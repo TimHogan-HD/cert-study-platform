@@ -992,7 +992,7 @@ td code { font-size: 0.8rem; }
   display: flex;
   align-items: center;
   overflow-x: auto;
-  height: 40px;
+  height: 44px;
   padding: 0 0.5rem;
   gap: 0.15rem;
   scrollbar-width: none;
@@ -1010,11 +1010,13 @@ td code { font-size: 0.8rem; }
   #domain-subnav-bar { margin-inline: -0.75rem; }
 }
 #domain-subnav-bar::-webkit-scrollbar { display: none; }
+#domain-subnav-bar.at-end { -webkit-mask-image: none; mask-image: none; }
 .domain-subnav-link {
-  padding: 0.2rem 0.6rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.6rem;
   border-radius: var(--radius);
   font-size: 0.77rem;
-  color: var(--muted);
+  color: var(--text);
   white-space: nowrap;
   flex-shrink: 0;
   transition: background 0.12s, color 0.12s;
@@ -2400,7 +2402,7 @@ td code { font-size: 0.8rem; }
 /* ── PBQ Lab (netplus/pbq/*) ──────────────────────────────────── */
 /* One exam-style question window. Flex/grid below lays out block children
    (chips, slots, cards, rows); prose inside them stays in normal flow. */
-.pbq { border: 1px solid var(--border2); border-radius: var(--radius-lg); background: var(--surface); margin: 1.5rem 0 2rem; overflow: hidden; }
+.pbq { border: 1px solid var(--border2); border-radius: var(--radius-lg); background: var(--surface); margin: 1.5rem 0 2rem; overflow: clip; } /* clip, not hidden: hidden would break the sticky chip bank */
 .pbq-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.1rem; background: var(--surface3); border-bottom: 1px solid var(--border2); }
 .pbq-head h2, .pbq-head h3 { margin: 0; font-size: 1.05rem; }
 .pbq-kicker { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--purple); }
@@ -2506,6 +2508,8 @@ input.lab-input { font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospac
 .terminal.pbq-term .pbq-term-tab:hover { color: #f0f6fc; }
 .terminal.pbq-term .pbq-term-tab.active { background: #0d1117; color: #f0f6fc; border-color: rgba(255,255,255,0.12); }
 .terminal.pbq-term .pbq-term-out { min-height: 12rem; max-height: 26rem; overflow: auto; cursor: text; }
+/* Command output keeps its columns and scrolls sideways; the simulator's own notes (connect banner, help) wrap. */
+.terminal.pbq-term .pbq-term-out > .tn { white-space: pre-wrap; overflow-wrap: anywhere; }
 .terminal.pbq-term .pbq-term-line { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 1.1rem 0.7rem; border-top: 1px solid rgba(255,255,255,0.06); font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace; font-size: 0.8rem; }
 .terminal.pbq-term .pbq-term-line input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #f0f6fc; font: inherit; caret-color: #7ee787; }
 .terminal.pbq-term .pbq-term-host { display: none; }
@@ -2577,5 +2581,9 @@ input.vlsm-name { font-family: inherit; }
   .pbq-arrow { text-align: center; transform: rotate(90deg); }
   .pbq-slot { width: 100%; }
   .lab-input, .terminal.pbq-term .pbq-term-line { font-size: 16px; }
+  .terminal.pbq-term .pbq-term-tab { padding: 0.5rem 0.9rem; }
+  /* Keep the chips in reach while scrolling through a long list of slots: stick under the header and sub-nav bar. */
+  .pbq-bank { position: sticky; top: 6rem; z-index: 4; max-height: 40vh; overflow-y: auto; box-shadow: 0 6px 12px -8px var(--bg); }
+  .pbq-exam .pbq-bank { position: static; max-height: none; }
   .sc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

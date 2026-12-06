@@ -7,6 +7,15 @@
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const words = s => s.trim().split(/\s+/).filter(Boolean);
 
+/* The shortest abbreviation real IOS accepts for each keyword the labs use. A shorter prefix is
+   ambiguous on a real device (sh i i b: i could be ip, ipv6, interfaces…), so it is refused here too.
+   Keywords not listed accept any prefix. */
+const IOS_MIN = {
+  show: 2, ip: 2, interface: 3, interfaces: 3, brief: 2, arp: 2, vlan: 2, mac: 3, 'address-table': 2,
+  cdp: 2, 'running-config': 2, trunk: 3, status: 5, route: 2, logging: 3, dhcp: 2, ping: 2,
+};
+const tooShort = typed => Object.entries(IOS_MIN).some(([k, min]) => k.startsWith(typed) && typed.length < Math.min(k.length, min));
+
 const OS = {
   windows: {
     promptClass: 'tpw',
@@ -16,9 +25,11 @@ const OS = {
   },
   ios: {
     promptClass: 'tpc',
-    wordMatches: (pattern, typed) => pattern.startsWith(typed),
+    wordMatches: (pattern, typed) => pattern.startsWith(typed) && typed.length >= Math.min(pattern.length, IOS_MIN[pattern] || 1),
+    isAmbiguous: typed => words(typed.toLowerCase()).some(tooShort),
     clear: [],
     unknown: () => "% Invalid input detected at '^' marker.",
+    ambiguous: typed => `% Ambiguous command:  "${esc(typed.trim())}"`,
   },
 };
 
@@ -120,6 +131,7 @@ export function setupTerminal(term) {
       const first = words(verb)[0];
       const known = h.commands.some(c => c.patterns.some(p => p[0] === first));
       body = hit ? hit.cmd.html.replace(/\{(\d)\}/g, (_, n) => esc(hit.args[n - 1] || ''))
+        : h.os.isAmbiguous?.(typed) ? `<span class="te">${h.os.ambiguous(typed)}</span>`
         : known && h.os === OS.windows ? `<span class="tn">That form of ${esc(first)} is not part of this simulation. Type help to list the commands this device accepts.</span>`
         : `<span class="te">${h.os.unknown(words(typed)[0])}</span>`;
     }
