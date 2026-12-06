@@ -86,7 +86,7 @@ function startTimer(pbq) {
 
 /* Passed PBQs, keyed by each .pbq's data-pbq id: { [id]: { best: seconds } }. Per-browser only. */
 const PROGRESS_KEY = 'csp-pbq-progress';
-export function readProgress() {
+function readProgress() {
   try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch { return {}; }
 }
 function recordPass(id, seconds) {
