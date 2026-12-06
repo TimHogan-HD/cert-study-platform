@@ -281,6 +281,16 @@ function injectDomainSubNav(path) {
   const contentArea = document.getElementById('content-area');
   contentArea.insertBefore(bar, contentArea.firstChild);
 
+  /* The bar scrolls sideways when its links overflow: keep the active one in view, and drop the
+     right-edge fade once there is nothing further to scroll to. */
+  const fade = () => bar.classList.toggle('at-end', bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 2);
+  const reveal = btn => {
+    bar.scrollLeft = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+    fade();
+  };
+  bar.addEventListener('scroll', fade, { passive: true });
+  if (linkMap.has(path)) reveal(linkMap.get(path)); else fade();
+
   /* Scroll-spy: observe all anchored sections in the loaded fragment */
   const sections = Array.from(contentArea.querySelectorAll('[id^="obj-"]'));
   if (sections.length === 0) return;
@@ -307,6 +317,7 @@ function injectDomainSubNav(path) {
     const activeObjPath = idToPath.get(topEntry.target.id);
     if (!activeObjPath) return;
     linkMap.forEach((btn, p) => btn.classList.toggle('active', p === activeObjPath));
+    reveal(linkMap.get(activeObjPath));
   }, { rootMargin: '-10% 0px -70% 0px', threshold: 0 });
 
   sections.forEach(el => scrollSpyObserver.observe(el));

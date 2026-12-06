@@ -313,7 +313,7 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.2 lists <em>spanning tree</em> without naming its protection features. <strong>PortFast</strong>, <strong>BPDU Guard</strong>, <strong>Root Guard</strong>, and <strong>Loop Guard</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because they are the standard hardening for any spanning-tree deployment and appear in configuration scenarios.</p>
 
-  <h3>EtherChannel / LACP</h3>
+  <h3>EtherChannel / <abbr title="Link Aggregation Control Protocol">LACP</abbr></h3>
   <p>EtherChannel bundles multiple physical links into one logical link — more bandwidth and redundancy without STP blocking the redundant links (STP treats the bundle as one link).</p>
   <ul>
     <li><strong>LACP (802.3ad)</strong> — Open standard; preferred. Dynamically negotiates EtherChannel.</li>
@@ -391,6 +391,7 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
       <li><code>show ip interface brief</code> — Shows L3 interface status and IPs</li>
       <li><code>show spanning-tree</code> — Shows STP topology, root bridge, port states/roles</li>
     </ul>
+    <p><strong>Practise it:</strong> <a href="#" class="inline-nav" data-path="netplus/pbq/switch-vlans">Switch Ports &amp; VLANs</a> has the port configuration and EtherChannel uplink PBQ, and <a href="#" class="inline-nav" data-path="netplus/pbq/cli-troubleshooting">CLI Troubleshooting Labs</a> has the network discovery simulation with working show commands.</p>
   </div>
 
   <div class="terminal">

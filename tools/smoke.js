@@ -220,6 +220,9 @@ const SCENARIOS = {
       await term.locator('.pbq-term-line input').fill('show bogus');
       await term.locator('.pbq-term-line input').press('Enter');
       assert((await term.locator('.pbq-term-out:visible').textContent()).includes('% Invalid input'), 'unknown command not rejected');
+      await term.locator('.pbq-term-line input').fill('sh i i b');
+      await term.locator('.pbq-term-line input').press('Enter');
+      assert((await term.locator('.pbq-term-out:visible').textContent()).includes('% Ambiguous command'), 'ambiguous abbreviation not rejected');
     }],
     ['PBQ grades, reveals and resets', async p => {
       const q = p.locator('.pbq').first();
@@ -248,6 +251,13 @@ const SCENARIOS = {
     ['generated packet traces grade consistently', p => generatedScenariosGrade(p, 'firewall-rules-3')],
   ],
   'netplus/pbq/exam': [
+    ['sub-nav bar scrolls its active link into view', async p => {
+      const inView = await p.evaluate(() => {
+        const bar = document.getElementById('domain-subnav-bar'), b = bar.querySelector('.active').getBoundingClientRect(), r = bar.getBoundingClientRect();
+        return b.left >= r.left && b.right <= r.right;
+      });
+      assert(inView, 'active sub-nav link is scrolled out of view');
+    }],
     ['exam draws PBQs, hides checking, and grades on submit', async p => {
       await p.selectOption('.exam-count', '3');
       await p.click('.exam-begin');

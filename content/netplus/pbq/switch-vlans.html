@@ -1,9 +1,9 @@
 <div class="section-eyebrow">PBQ Lab · Objectives 2.2, 5.3</div>
 <h1 class="section-title">Switch Ports &amp; VLANs</h1>
-<p class="section-sub">Configure every port on an access switch, then fix a trunk that stopped carrying one VLAN.</p>
+<p class="section-sub">Configure every port on an access switch and bundle its uplinks, then fix a trunk that stopped carrying one VLAN.</p>
 
 <!-- ── PBQ 1: port configuration ────────────────────────────── -->
-<div class="pbq" data-pbq="switch-vlans-1" data-minutes="8">
+<div class="pbq" data-pbq="switch-vlans-1" data-minutes="10">
   <div class="pbq-head">
     <div><div class="pbq-kicker">PBQ 1 · Switch configuration</div><h2>Configure the ports on SW-FL2</h2></div>
     <span class="pbq-timer"></span>
@@ -16,6 +16,7 @@
         <li>For each port, choose <strong>Access</strong> (one device, one VLAN) or <strong>Trunk</strong> (carries several VLANs).</li>
         <li>Choose its VLAN. For a trunk, that is the native (untagged) VLAN.</li>
         <li>Choose a voice VLAN only where there is a phone.</li>
+        <li>Bundle the two uplinks so that losing either cable does not cut the floor off.</li>
       </ol>
       <div class="pbq-brief-label">VLANs</div>
       <div class="table-wrap">
@@ -33,6 +34,7 @@
       </div>
     </div>
 
+    <div class="pbq-step">Part 1. Configure the ports</div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Port</th><th>Connected device</th><th>Mode</th><th>Access / native VLAN</th><th>Voice VLAN</th></tr></thead>
@@ -69,6 +71,23 @@
       </table>
     </div>
 
+    <div class="pbq-step">Part 2. Make the uplink fault tolerant</div>
+    <p>A second cable now runs from Gi0/2 to the core switch. The core's two ports are already bundled with <abbr title="Link Aggregation Control Protocol">LACP</abbr> in <strong>passive</strong> mode. Gi0/1 and Gi0/2 will become members of Port-channel 1, which takes over Gi0/1's trunk settings.</p>
+    <div class="pbq-rows">
+      <div class="pbq-row"><div class="pbq-row-text">If both uplinks are left as separate trunks, what does <abbr title="Spanning Tree Protocol">STP</abbr> do?</div>
+        <select class="lab-input pbq-field" data-answer="Blocks one of them"><option value="">Select…</option><option>Forwards both, doubling bandwidth</option><option>Blocks one of them</option><option>Shuts down VLAN 99</option></select></div>
+      <div class="pbq-row"><div class="pbq-row-text">Bundling protocol on SW-FL2</div>
+        <select class="lab-input pbq-field" data-answer="LACP"><option value="">Select…</option><option>LACP</option><option>PAgP</option><option>Static (mode on)</option></select></div>
+      <div class="pbq-row"><div class="pbq-row-text">Channel mode on Gi0/1 and Gi0/2</div>
+        <select class="lab-input pbq-field" data-answer="active"><option value="">Select…</option><option>active</option><option>passive</option><option>desirable</option><option>auto</option></select></div>
+      <div class="pbq-row"><div class="pbq-row-text">Port-channel 1 mode</div>
+        <select class="lab-input pbq-field" data-answer="Trunk"><option value="">Select…</option><option>Access</option><option>Trunk</option></select></div>
+      <div class="pbq-row"><div class="pbq-row-text">Port-channel 1 native VLAN</div>
+        <select class="lab-input pbq-field" data-answer="99"><option value="">Select…</option><option>1</option><option>10</option><option>99</option><option>999</option></select></div>
+      <div class="pbq-row"><div class="pbq-row-text">If the Gi0/1 cable is cut, traffic</div>
+        <select class="lab-input pbq-field" data-answer="Keeps flowing on Gi0/2"><option value="">Select…</option><option>Keeps flowing on Gi0/2</option><option>Stops until STP reconverges</option><option>Stops until Gi0/1 is replaced</option></select></div>
+    </div>
+
     <div class="pbq-actions"><button type="button" class="pbq-check">Check answers</button><button type="button" class="pbq-reveal">Show answers</button><button type="button" class="pbq-reset">Reset</button></div>
     <div class="pbq-result" hidden></div>
     <div class="pbq-explain" hidden>
@@ -79,6 +98,9 @@
         <li><strong>Every single-purpose device</strong> gets an access port in its own VLAN: staff PC in 10, printer in 30, kiosk in 40.</li>
         <li><strong>The unused port</strong> goes into the parking VLAN rather than VLAN 1, so anyone who plugs in lands on a VLAN with no services. In production you would also <code>shutdown</code> it.</li>
         <li><strong>Why not VLAN 1 anywhere:</strong> it is the default for every port, so leaving devices or the native VLAN on it makes VLAN hopping and accidental access easier.</li>
+        <li><strong>Two separate uplinks make a loop,</strong> so STP blocks one and it sits idle until the other fails. Bundling them into one EtherChannel (port aggregation) gives STP a single logical link: both cables forward, and losing one only drops the bandwidth.</li>
+        <li><strong>LACP active, because the core is passive.</strong> LACP is the IEEE 802.3ad standard, so it works with any vendor's switch; PAgP is Cisco-only and cannot talk to LACP. Passive only answers, so passive on both ends never forms a channel. Static <code>mode on</code> does not negotiate at all, so it never forms with an LACP partner.</li>
+        <li><strong>The port channel carries the trunk settings:</strong> trunk mode and native VLAN 99, the same as Gi0/1 had. Member ports must match each other in speed, duplex, and VLAN settings or they are suspended from the bundle. On a Cisco switch: <code>channel-group 1 mode active</code> on both ports, then <code>switchport mode trunk</code> and <code>switchport trunk native vlan 99</code> on <code>interface port-channel 1</code>.</li>
       </ul>
     </div>
   </div>
