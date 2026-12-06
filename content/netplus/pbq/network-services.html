@@ -1,0 +1,338 @@
+<div class="section-eyebrow">PBQ Lab · Objectives 3.2, 3.3, 3.4, 3.5</div>
+<h1 class="section-title">Network Services &amp; Operations</h1>
+<p class="section-sub">Build a <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> scope and fix its relay, fill in a <abbr title="Domain Name System">DNS</abbr> zone, match recovery sites to business systems, and pick the right way to reach and watch the network.</p>
+
+<!-- ── PBQ 1: DHCP scope + relay ────────────────────────────── -->
+<div class="pbq" data-pbq="network-services-1" data-generator="dhcp" data-minutes="8">
+  <div class="pbq-head">
+    <div><div class="pbq-kicker">PBQ 1 · DHCP configuration</div><h2>Bring the new lab VLAN online</h2></div>
+    <span class="pbq-timer"></span>
+  </div>
+  <div class="pbq-body">
+    <div class="pbq-scenario">
+      <p>VLAN 40 is a new training lab on <strong data-gen="net">10.40.0.0/24</strong>, routed by R1 on subinterface Gi0/1.40. Laptops in the lab change every hour or two. Every lab laptop shows a 169.254.x.x address.</p>
+      <div class="pbq-brief-label">What you know</div>
+      <ul>
+        <li>The <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> server, DHCP-01, sits in the server VLAN and already serves VLANs 10 and 20.</li>
+        <li>The <abbr title="Domain Name System">DNS</abbr> server is 10.0.0.53.</li>
+        <li>R1's address on the lab VLAN is the first usable address. The next <strong data-gen="statics">20</strong> addresses after it are kept for printers and servers set by hand.</li>
+        <li>The lab printer, PRN-LAB, must always receive the same address, but from DHCP, so it can be re-addressed centrally later.</li>
+      </ul>
+      <div class="pbq-brief-label">Your task</div>
+      <ol>
+        <li>Use the console to find why the laptops get no address.</li>
+        <li>Fill in the scope for VLAN 40 and the fix on R1.</li>
+      </ol>
+    </div>
+
+    <div class="terminal pbq-term">
+      <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Console</span></div>
+      <div class="pbq-term-host" data-host="LAB-PC07" data-os="windows" data-prompt="PS C:\&gt;">
+<template data-cmd="ipconfig|ipconfig /all">
+Windows IP Configuration
+
+
+Ethernet adapter Ethernet0:
+
+   Connection-specific DNS Suffix  . :
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Autoconfiguration IPv4 Address. . : 169.254.71.18(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.0.0
+   Default Gateway . . . . . . . . . :
+</template>
+<template data-cmd="ipconfig /renew">
+Windows IP Configuration
+
+An error occurred while renewing interface Ethernet0 : unable to contact your DHCP server. Request has timed out.
+</template>
+<template data-cmd="ipconfig /release">
+Windows IP Configuration
+
+No operation can be performed on Ethernet0 while it has its media disconnected or has no DHCP lease.
+</template>
+      </div>
+      <div class="pbq-term-host" data-host="R1" data-os="ios" data-prompt="R1#">
+<template data-cmd="show ip interface brief" data-gen="t-brief">
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     10.0.0.1        YES manual up                    up
+GigabitEthernet0/1     unassigned      YES unset  up                    up
+GigabitEthernet0/1.10  10.10.0.1       YES manual up                    up
+GigabitEthernet0/1.20  10.20.0.1       YES manual up                    up
+GigabitEthernet0/1.40  10.40.0.1       YES manual up                    up
+</template>
+<template data-cmd="show running-config interface gi0/1.40|show running-config interface g0/1.40|show running-config interface gigabitethernet0/1.40" data-gen="t-run40">
+Building configuration...
+
+Current configuration : 112 bytes
+!
+interface GigabitEthernet0/1.40
+ description TRAINING-LAB
+ encapsulation dot1Q 40
+ ip address 10.40.0.1 255.255.255.0
+end
+</template>
+<template data-cmd="show running-config interface gi0/1.10|show running-config interface g0/1.10|show running-config interface gigabitethernet0/1.10">
+Building configuration...
+
+Current configuration : 143 bytes
+!
+interface GigabitEthernet0/1.10
+ description STAFF
+ encapsulation dot1Q 10
+ ip address 10.10.0.1 255.255.255.0
+ ip helper-address 10.0.0.10
+end
+</template>
+<template data-cmd="show running-config | include helper">
+ ip helper-address 10.0.0.10
+ ip helper-address 10.0.0.10
+</template>
+<template data-cmd="ping 10.0.0.10">
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.0.0.10, timeout is 2 seconds:
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms
+</template>
+      </div>
+    </div>
+
+    <div class="pbq-step">Part 1. The scope on DHCP-01</div>
+    <div class="pbq-rows">
+      <div class="pbq-row"><div class="pbq-row-text">Pool start address</div><input class="lab-input pbq-field" data-check="ip" data-gen="start" data-answer="10.40.0.22" placeholder="e.g. 10.0.0.10"></div>
+      <div class="pbq-row"><div class="pbq-row-text">Pool end address</div><input class="lab-input pbq-field" data-check="ip" data-gen="end" data-answer="10.40.0.254" placeholder="e.g. 10.0.0.200"></div>
+      <div class="pbq-row"><div class="pbq-row-text">Subnet mask</div><input class="lab-input pbq-field" data-check="mask" data-gen="mask" data-answer="255.255.255.0" placeholder="e.g. 255.255.255.0"></div>
+      <div class="pbq-row"><div class="pbq-row-text">Option 3, default gateway</div><input class="lab-input pbq-field" data-check="ip" data-gen="gw" data-answer="10.40.0.1" placeholder="e.g. 10.0.0.1"></div>
+      <div class="pbq-row"><div class="pbq-row-text">Option 6, DNS server</div><input class="lab-input pbq-field" data-check="ip" data-answer="10.0.0.53" placeholder="e.g. 10.0.0.2"></div>
+      <div class="pbq-row"><div class="pbq-row-text">Lease time</div>
+        <select class="lab-input pbq-field" data-answer="2 hours"><option value="">Select…</option><option>Infinite</option><option>8 days</option><option>24 hours</option><option>2 hours</option></select></div>
+      <div class="pbq-row"><div class="pbq-row-text">How PRN-LAB gets its fixed address</div>
+        <select class="lab-input pbq-field" data-answer="reservation"><option value="">Select…</option><option value="exclusion">An exclusion for its address</option><option value="reservation">A reservation tied to its MAC address</option><option value="static">A static address typed on the printer</option><option value="lease">An infinite lease</option></select></div>
+    </div>
+
+    <div class="pbq-step">Part 2. The fix on R1</div>
+    <div class="pbq-rows">
+      <div class="pbq-row"><div class="pbq-row-text">Add this so lab DHCP requests reach DHCP-01</div>
+        <select class="lab-input pbq-field" data-answer="helper40"><option value="">Select…</option><option value="helper0">ip helper-address 10.0.0.10 on Gi0/0, the server side</option><option value="helper40">ip helper-address 10.0.0.10 on Gi0/1.40</option><option value="dns40">ip helper-address 10.0.0.53 on Gi0/1.40</option><option value="pool">ip dhcp pool LAB on R1, alongside DHCP-01</option></select></div>
+    </div>
+
+    <div class="pbq-actions"><button type="button" class="pbq-check">Check answers</button><button type="button" class="pbq-reveal">Show answers</button><button type="button" class="pbq-reset">Reset</button></div>
+    <div class="pbq-result" hidden></div>
+    <div class="pbq-explain" hidden>
+      <div class="pbq-explain-title">Explanation</div>
+      <div data-gen="explain">
+      <ul>
+        <li><strong>The 169.254 address is <abbr title="Automatic Private IP Addressing">APIPA</abbr>:</strong> the laptop asked for an address and nobody answered. <code>ipconfig /renew</code> times out, yet R1 can ping DHCP-01, so the server is reachable from the router.</li>
+        <li><strong>The cause is on R1:</strong> Gi0/1.10 has <code>ip helper-address 10.0.0.10</code> and Gi0/1.40 does not. DHCP Discover is a broadcast, and routers do not forward broadcasts. The helper (DHCP relay) goes on the interface facing the <em>clients</em> and points at the DHCP server, not the DNS server.</li>
+        <li><strong>Pool:</strong> 10.40.0.0/24 has usable hosts 10.40.0.1 to 10.40.0.254. .1 is R1 and .2 to .21 are kept for static devices, so the pool runs 10.40.0.22 to 10.40.0.254. Leaving the gateway inside the pool means DHCP can hand out the router's address.</li>
+        <li><strong>Options:</strong> option 3 is the gateway, 10.40.0.1, and option 6 is the DNS server, 10.0.0.53.</li>
+        <li><strong>Lease:</strong> laptops come and go every hour or two, so a short lease returns addresses to the pool quickly. An 8-day lease would exhaust the pool.</li>
+        <li><strong>PRN-LAB:</strong> a reservation always gives the same MAC address the same <abbr title="Internet Protocol v4/v6">IP</abbr>, and it is still managed in DHCP. An exclusion only stops DHCP using an address.</li>
+      </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PBQ 2: DNS zone ──────────────────────────────────────── -->
+<div class="pbq" data-pbq="network-services-2" data-minutes="6">
+  <div class="pbq-head">
+    <div><div class="pbq-kicker">PBQ 2 · DNS records</div><h2>Build the example.com zone</h2></div>
+    <span class="pbq-timer"></span>
+  </div>
+  <div class="pbq-body">
+    <div class="pbq-scenario">
+      <p>You are moving example.com to a new DNS provider and have to recreate its records.</p>
+      <div class="pbq-brief-label">Your task</div>
+      <ol>
+        <li>Drop the record type that meets each requirement. Two types are not used.</li>
+        <li>Answer the three questions about the zone.</li>
+      </ol>
+    </div>
+
+    <div class="pbq-step">Part 1. Record types</div>
+    <div class="pbq-bank">
+      <div class="pbq-bank-label">Record types</div>
+      <button type="button" class="pbq-chip" data-value="srv">SRV</button>
+      <button type="button" class="pbq-chip" data-value="mx">MX</button>
+      <button type="button" class="pbq-chip" data-value="aaaa">AAAA</button>
+      <button type="button" class="pbq-chip" data-value="soa">SOA</button>
+      <button type="button" class="pbq-chip" data-value="cname">CNAME</button>
+      <button type="button" class="pbq-chip" data-value="ptr">PTR</button>
+      <button type="button" class="pbq-chip" data-value="a">A</button>
+      <button type="button" class="pbq-chip" data-value="caa">CAA</button>
+      <button type="button" class="pbq-chip" data-value="ns">NS</button>
+      <button type="button" class="pbq-chip" data-value="txt">TXT</button>
+    </div>
+    <div class="pbq-rows">
+      <div class="pbq-row"><div class="pbq-row-text"><code>www.example.com</code> resolves to 203.0.113.10</div><button type="button" class="pbq-slot" data-answer="a">Drop type</button></div>
+      <div class="pbq-row"><div class="pbq-row-text"><code>www.example.com</code> also answers on 2001:db8::10</div><button type="button" class="pbq-slot" data-answer="aaaa">Drop type</button></div>
+      <div class="pbq-row"><div class="pbq-row-text"><code>shop.example.com</code> always goes wherever <code>www</code> goes, without its own address</div><button type="button" class="pbq-slot" data-answer="cname">Drop type</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">Mail for <code>@example.com</code> is delivered to mail1, or mail2 if mail1 is down</div><button type="button" class="pbq-slot" data-answer="mx">Drop type</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">Receiving servers can check which servers may send mail for example.com</div><button type="button" class="pbq-slot" data-answer="txt">Drop type</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">A lookup of 203.0.113.25 returns <code>mail1.example.com</code></div><button type="button" class="pbq-slot" data-answer="ptr">Drop type</button></div>
+      <div class="pbq-row"><div class="pbq-row-text"><code>lab.example.com</code> is answered by the lab team's own DNS servers</div><button type="button" class="pbq-slot" data-answer="ns">Drop type</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">The zone's primary server, admin contact, serial number, and refresh timers</div><button type="button" class="pbq-slot" data-answer="soa">Drop type</button></div>
+    </div>
+
+    <div class="pbq-step">Part 2. The zone</div>
+    <div class="pbq-qs">
+      <label class="pbq-label">mail1's MX preference is 10. What should mail2's be, so it is used only when mail1 is down?</label>
+      <select class="lab-input pbq-field" data-answer="20"><option value="">Select…</option><option>5</option><option>10</option><option>20</option></select>
+      <label class="pbq-label">Which zone holds the record for the 203.0.113.25 lookup?</label>
+      <select class="lab-input pbq-field" data-answer="reverse"><option value="">Select…</option><option value="forward">The example.com forward zone</option><option value="reverse">The 113.0.203.in-addr.arpa reverse zone</option><option value="root">The root zone</option></select>
+      <label class="pbq-label">Can <code>example.com</code> itself, the zone apex, be a CNAME to the hosting provider?</label>
+      <select class="lab-input pbq-field" data-answer="no"><option value="">Select…</option><option value="yes">Yes, as long as the target has an A record</option><option value="no">No. The apex holds the SOA and NS records, and a CNAME cannot sit beside other records</option></select>
+    </div>
+
+    <div class="pbq-actions"><button type="button" class="pbq-check">Check answers</button><button type="button" class="pbq-reveal">Show answers</button><button type="button" class="pbq-reset">Reset</button></div>
+    <div class="pbq-result" hidden></div>
+    <div class="pbq-explain" hidden>
+      <div class="pbq-explain-title">Explanation</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>Maps</th><th>Requirement</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>Name → IPv4 address</td><td><code>www</code> → 203.0.113.10</td></tr>
+            <tr><td>AAAA</td><td>Name → IPv6 address</td><td><code>www</code> → 2001:db8::10</td></tr>
+            <tr><td>CNAME</td><td>Name → another name</td><td><code>shop</code> → <code>www</code></td></tr>
+            <tr><td>MX</td><td>Domain → mail servers, with a preference</td><td>mail1 and mail2</td></tr>
+            <tr><td>TXT</td><td>Name → free text, used for SPF, DKIM, and domain verification</td><td>Allowed senders (SPF)</td></tr>
+            <tr><td>PTR</td><td>IP address → name</td><td>203.0.113.25 → <code>mail1</code></td></tr>
+            <tr><td>NS</td><td>Zone → its authoritative servers</td><td>Delegating <code>lab</code></td></tr>
+            <tr><td>SOA</td><td>Zone → primary server, contact, serial, timers</td><td>One per zone, at the apex</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>Not used:</strong> SRV locates a service by protocol and port (for example <abbr title="Session Initiation Protocol — VoIP call setup and teardown">SIP</abbr> or <abbr title="Lightweight Directory Access Protocol">LDAP</abbr>). CAA says which certificate authorities may issue certificates for the domain.</li>
+        <li><strong>MX preference:</strong> the lowest number is tried first, so mail2 needs a higher number than 10. An equal number would share the load instead of acting as a backup.</li>
+        <li><strong>PTR records live in the reverse zone,</strong> named from the address octets backwards under in-addr.arpa (ip6.arpa for IPv6), not in the forward zone.</li>
+        <li><strong>No CNAME at the apex:</strong> a CNAME must be the only record for its name, and the apex always has SOA and NS records. Providers work around this with ALIAS or ANAME records, which are not standard types.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── PBQ 3: DR sites and HA ───────────────────────────────── -->
+<div class="pbq" data-pbq="network-services-3" data-minutes="6">
+  <div class="pbq-head">
+    <div><div class="pbq-kicker">PBQ 3 · Disaster recovery</div><h2>Pick the recovery design</h2></div>
+    <span class="pbq-timer"></span>
+  </div>
+  <div class="pbq-body">
+    <div class="pbq-scenario">
+      <p>Each business system has an agreed <abbr title="Recovery Point Objective">RPO</abbr> and <abbr title="Recovery Time Objective">RTO</abbr>. Management wants the cheapest recovery site that still meets the RTO.</p>
+      <div class="pbq-brief-label">Your task</div>
+      <ol>
+        <li>Choose a recovery site for each system.</li>
+        <li>Name the high-availability approach for each pair of devices.</li>
+        <li>Answer the questions on recovery metrics and testing.</li>
+      </ol>
+    </div>
+
+    <div class="pbq-step">Part 1. Recovery sites</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>System</th><th>RPO</th><th>RTO</th><th>Recovery site</th></tr></thead>
+        <tbody>
+          <tr><td>Online payments</td><td>Near zero</td><td>15 minutes</td>
+            <td><select class="lab-input pbq-field" data-answer="Hot"><option value="">Select…</option><option>Hot</option><option>Warm</option><option>Cold</option></select></td></tr>
+          <tr><td>Order management</td><td>1 hour</td><td>12 hours</td>
+            <td><select class="lab-input pbq-field" data-answer="Warm"><option value="">Select…</option><option>Hot</option><option>Warm</option><option>Cold</option></select></td></tr>
+          <tr><td>HR records</td><td>24 hours</td><td>24 hours</td>
+            <td><select class="lab-input pbq-field" data-answer="Warm"><option value="">Select…</option><option>Hot</option><option>Warm</option><option>Cold</option></select></td></tr>
+          <tr><td>Marketing archive</td><td>1 week</td><td>3 weeks</td>
+            <td><select class="lab-input pbq-field" data-answer="Cold"><option value="">Select…</option><option>Hot</option><option>Warm</option><option>Cold</option></select></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pbq-step">Part 2. High availability</div>
+    <div class="pbq-rows">
+      <div class="pbq-row"><div class="pbq-row-text">Two firewalls. One passes all traffic; the other takes over only if the first fails.</div>
+        <select class="lab-input pbq-field" data-answer="Active-passive"><option value="">Select…</option><option>Active-active</option><option>Active-passive</option></select></div>
+      <div class="pbq-row"><div class="pbq-row-text">Two web servers behind a load balancer, both serving customers all the time.</div>
+        <select class="lab-input pbq-field" data-answer="Active-active"><option value="">Select…</option><option>Active-active</option><option>Active-passive</option></select></div>
+    </div>
+
+    <div class="pbq-step">Part 3. Metrics and testing</div>
+    <div class="pbq-qs">
+      <label class="pbq-label">Order management's RPO of 1 hour means</label>
+      <select class="lab-input pbq-field" data-answer="loss"><option value="">Select…</option><option value="down">It can be down for at most 1 hour</option><option value="loss">At most 1 hour of data can be lost, so it needs a copy at least hourly</option><option value="repair">A repair takes 1 hour on average</option></select>
+      <label class="pbq-label">A switch vendor quotes 200,000 hours MTBF and 4 hours MTTR. Which figure tells you how long a typical repair takes?</label>
+      <select class="lab-input pbq-field" data-answer="MTTR"><option value="">Select…</option><option>MTBF</option><option>MTTR</option></select>
+      <label class="pbq-label">Which test proves the systems actually start and work at the recovery site?</label>
+      <select class="lab-input pbq-field" data-answer="validation"><option value="">Select…</option><option value="tabletop">A tabletop exercise</option><option value="validation">A validation test that fails over to the site</option></select>
+    </div>
+
+    <div class="pbq-actions"><button type="button" class="pbq-check">Check answers</button><button type="button" class="pbq-reveal">Show answers</button><button type="button" class="pbq-reset">Reset</button></div>
+    <div class="pbq-result" hidden></div>
+    <div class="pbq-explain" hidden>
+      <div class="pbq-explain-title">Explanation</div>
+      <ul>
+        <li><strong>Match the site to the RTO, the cheapest that meets it.</strong> A hot site runs live and takes over in minutes. A warm site has hardware but must load data and configuration, which takes hours to days. A cold site is space, power, and connectivity, so recovery takes days to weeks.</li>
+        <li><strong>Payments:</strong> a 15-minute RTO and near-zero RPO need a hot site with live replication. <strong>Order management</strong> (12 hours) and <strong>HR records</strong> (24 hours) both fit a warm site; hot would meet them at far higher cost. <strong>Marketing archive</strong> can wait 3 weeks, so cold.</li>
+        <li><strong>RPO is data loss, RTO is downtime.</strong> The RPO sets how often data is copied; the RTO sets how fast the site must take over.</li>
+        <li><strong>Active-passive</strong> keeps a standby idle until failover. <strong>Active-active</strong> uses both at once and keeps running on one if the other fails.</li>
+        <li><strong>MTBF</strong> (mean time between failures) is how often it breaks; <strong>MTTR</strong> (mean time to repair) is how long a fix takes.</li>
+        <li><strong>A tabletop exercise</strong> walks through the plan in a meeting and finds gaps in procedures. Only a <strong>validation test</strong> shows the systems really run at the recovery site.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── PBQ 4: access and monitoring methods ─────────────────── -->
+<div class="pbq" data-pbq="network-services-4" data-minutes="5">
+  <div class="pbq-head">
+    <div><div class="pbq-kicker">PBQ 4 · Access and monitoring</div><h2>Give each task the right method</h2></div>
+    <span class="pbq-timer"></span>
+  </div>
+  <div class="pbq-body">
+    <div class="pbq-scenario">
+      <div class="pbq-brief-label">Your task</div>
+      <p>Drop the access or monitoring method that meets each requirement. Three methods are not used.</p>
+    </div>
+
+    <div class="pbq-bank">
+      <div class="pbq-bank-label">Methods</div>
+      <button type="button" class="pbq-chip" data-value="syslog">Syslog collector</button>
+      <button type="button" class="pbq-chip" data-value="full">Full-tunnel VPN</button>
+      <button type="button" class="pbq-chip" data-value="jump">Jump box</button>
+      <button type="button" class="pbq-chip" data-value="clientless">Clientless VPN</button>
+      <button type="button" class="pbq-chip" data-value="snmp2">SNMPv2c</button>
+      <button type="button" class="pbq-chip" data-value="oob">Out-of-band console</button>
+      <button type="button" class="pbq-chip" data-value="s2s">Site-to-site VPN</button>
+      <button type="button" class="pbq-chip" data-value="telnet">Telnet</button>
+      <button type="button" class="pbq-chip" data-value="mirror">Port mirroring</button>
+      <button type="button" class="pbq-chip" data-value="split">Split-tunnel VPN</button>
+      <button type="button" class="pbq-chip" data-value="snmp3">SNMPv3</button>
+    </div>
+    <div class="pbq-rows">
+      <div class="pbq-row"><div class="pbq-row-text">Reach a core switch's command line while its management network is down</div><button type="button" class="pbq-slot" data-answer="oob">Drop method</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">A contractor uses one internal web app from a browser, with nothing installed</div><button type="button" class="pbq-slot" data-answer="clientless">Drop method</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">Home workers send company traffic through the VPN, but video calls go straight to the internet</div><button type="button" class="pbq-slot" data-answer="split">Drop method</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">A branch office's LAN joins head office permanently over the internet</div><button type="button" class="pbq-slot" data-answer="s2s">Drop method</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">Poll interface counters from 200 switches with authentication and encryption</div><button type="button" class="pbq-slot" data-answer="snmp3">Drop method</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">Keep every device's log messages in one place for searching and alerting</div><button type="button" class="pbq-slot" data-answer="syslog">Drop method</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">Send a copy of all traffic on the internet uplink to an <abbr title="Intrusion Detection System">IDS</abbr> sensor</div><button type="button" class="pbq-slot" data-answer="mirror">Drop method</button></div>
+      <div class="pbq-row"><div class="pbq-row-text">Admins reach production servers only through one hardened, logged host</div><button type="button" class="pbq-slot" data-answer="jump">Drop method</button></div>
+    </div>
+
+    <div class="pbq-actions"><button type="button" class="pbq-check">Check answers</button><button type="button" class="pbq-reveal">Show answers</button><button type="button" class="pbq-reset">Reset</button></div>
+    <div class="pbq-result" hidden></div>
+    <div class="pbq-explain" hidden>
+      <div class="pbq-explain-title">Explanation</div>
+      <ul>
+        <li><strong>Out-of-band console:</strong> management over a separate path (a console server, often with its own cellular or modem link), so it works when the production network does not. In-band management shares the network it manages.</li>
+        <li><strong>Clientless VPN:</strong> runs in the browser over <abbr title="Transport Layer Security">TLS</abbr>, with no VPN client to install. Good for one web app; not for full network access.</li>
+        <li><strong>Split tunnel:</strong> only company traffic goes through the VPN. A <strong>full tunnel</strong> sends everything, including the video calls, through head office.</li>
+        <li><strong>Site-to-site VPN:</strong> joins two networks gateway to gateway, so users need no client.</li>
+        <li><strong>SNMPv3</strong> adds authentication and encryption. <strong>SNMPv2c</strong> sends its community string in clear text.</li>
+        <li><strong>Syslog collector:</strong> log aggregation; a SIEM can then correlate and alert on what it gathers.</li>
+        <li><strong>Port mirroring</strong> (<abbr title="Switched Port Analyzer">SPAN</abbr>) copies a port's traffic to a monitoring port without being in the path.</li>
+        <li><strong>Jump box:</strong> one hardened host that admins connect to first, so access to the servers is controlled and logged in one place. <strong>Telnet</strong> fits nothing here: it sends credentials in clear text.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+

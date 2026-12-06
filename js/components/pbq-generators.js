@@ -3,6 +3,7 @@
    marked data-gen inside that PBQ: the numbers in the brief, each field's data-answer, the chip
    labels, and the explanation. The hand-written markup is the first scenario. */
 import { parseIp, fmtIp, subnet, maskOf } from '../ipv4.js';
+import { setupTerminal } from './pbq-terminal.js';
 
 const rand = n => Math.floor(Math.random() * n);
 const pick = arr => arr[rand(arr.length)];
@@ -147,6 +148,45 @@ const GENERATORS = {
       tr.querySelector('.pbq-field').dataset.answer = String(rows[i][4]);
     });
     one('explain').innerHTML = `<ul>${rows.map((r, i) => `<li><strong>${LETTERS[i]}, rule ${r[4]}:</strong> ${r[5]}.</li>`).join('')}</ul>`;
+  },
+  /* A lab VLAN on a random private /23–/25 with a block of static addresses after the gateway.
+     Rewrites the brief, the scope answers, R1's console output, and the explanation. */
+  dhcp(pbq) {
+    const { one } = hooks(pbq);
+    const prefix = pick([23, 24, 24, 25]);
+    const size = 2 ** (32 - prefix);
+    /* An aligned block inside one of the private ranges. */
+    const base = pick([ip(10, 40 + rand(60), 0, 0), ip(172, 16 + rand(16), 0, 0), ip(192, 168, 0, 0)]);
+    const net = parseIp(base) + rand(65536 / size) * size;
+    const s = subnet(net, prefix);
+    const statics = pick([9, 19, 29]);
+    const start = s.first + statics + 1;
+    const [mask, gw, cidr] = [fmtIp(s.mask), fmtIp(s.first), `${fmtIp(s.network)}/${prefix}`];
+
+    one('net').textContent = cidr;
+    one('statics').textContent = String(statics);
+    one('start').dataset.answer = fmtIp(start);
+    one('end').dataset.answer = fmtIp(s.last);
+    one('mask').dataset.answer = mask;
+    one('gw').dataset.answer = gw;
+
+    one('t-brief').innerHTML = one('t-brief').innerHTML.replace(/(GigabitEthernet0\/1\.40\s+)\S+\s+/, (_, a) => `${a}${gw.padEnd(15)} `);
+    one('t-run40').innerHTML = one('t-run40').innerHTML.replace(/ip address \S+ \S+/, `ip address ${gw} ${mask}`);
+    /* The console was built from the old templates: rebuild it, unless it has not been set up yet (exam mode sets it up after this). */
+    pbq.querySelectorAll('.pbq-term').forEach(term => {
+      if (!term.querySelector('.pbq-term-tabs')) return;
+      term.querySelectorAll('.pbq-term-tabs, .pbq-term-out, .pbq-term-line').forEach(el => el.remove());
+      setupTerminal(term);
+    });
+
+    one('explain').innerHTML = `<ul>
+        <li><strong>The 169.254 address is APIPA:</strong> the laptop asked for an address and nobody answered. <code>ipconfig /renew</code> times out, yet R1 can ping DHCP-01, so the server is reachable from the router.</li>
+        <li><strong>The cause is on R1:</strong> Gi0/1.10 has <code>ip helper-address 10.0.0.10</code> and Gi0/1.40 does not. DHCP Discover is a broadcast, and routers do not forward broadcasts. The helper (DHCP relay) goes on the interface facing the <em>clients</em> and points at the DHCP server, not the DNS server.</li>
+        <li><strong>Pool:</strong> ${cidr} has usable hosts ${gw} to ${fmtIp(s.last)}. ${gw} is R1 and ${fmtIp(s.first + 1)} to ${fmtIp(s.first + statics)} are kept for static devices, so the pool runs ${fmtIp(start)} to ${fmtIp(s.last)}. The /${prefix} mask is ${mask}. Leaving the gateway inside the pool means DHCP can hand out the router's address.</li>
+        <li><strong>Options:</strong> option 3 is the gateway, ${gw}, and option 6 is the DNS server, 10.0.0.53.</li>
+        <li><strong>Lease:</strong> laptops come and go every hour or two, so a short lease returns addresses to the pool quickly. An 8-day lease would exhaust the pool.</li>
+        <li><strong>PRN-LAB:</strong> a reservation always gives the same MAC address the same IP, and it is still managed in DHCP. An exclusion only stops DHCP using an address.</li>
+      </ul>`;
   },
 };
 

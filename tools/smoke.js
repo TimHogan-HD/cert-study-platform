@@ -250,6 +250,29 @@ const SCENARIOS = {
   'netplus/pbq/firewall-rules': [
     ['generated packet traces grade consistently', p => generatedScenariosGrade(p, 'firewall-rules-3')],
   ],
+  'netplus/pbq/network-services': [
+    ['generated DHCP scopes grade consistently', p => generatedScenariosGrade(p, 'network-services-1')],
+    ['DHCP console follows the generated subnet', async p => {
+      const q = p.locator('.pbq[data-pbq="network-services-1"]');
+      await q.locator('.pbq-new').click();
+      const gw = await q.locator('[data-gen="gw"]').getAttribute('data-answer');
+      const term = q.locator('.pbq-term');
+      assert(await term.locator('.pbq-term-tab').count() === 2, 'console tabs duplicated after a new scenario');
+      await term.locator('.pbq-term-tab', { hasText: 'R1' }).click();
+      await term.locator('.pbq-term-line input').fill('sh run int gi0/1.40');
+      await term.locator('.pbq-term-line input').press('Enter');
+      const out = await term.locator('.pbq-term-out:visible').textContent();
+      assert(out.includes(`ip address ${gw} `) && !out.includes('ip helper-address'), `console does not show ${gw} without a helper`);
+    }],
+    ['DNS record chips grade', async p => {
+      const q = p.locator('.pbq[data-pbq="network-services-2"]');
+      await q.locator('.pbq-chip[data-value="a"]').click();
+      await q.locator('.pbq-slot').first().click();
+      await q.locator('.pbq-check').click();
+      assert(await q.locator('.pbq-slot').first().getAttribute('data-state') === 'right', 'A record not accepted');
+      assert(/^1 \/ 11/.test(await q.locator('.pbq-result').textContent()), 'DNS PBQ total is not 11');
+    }],
+  ],
   'netplus/pbq/exam': [
     ['sub-nav bar scrolls its active link into view', async p => {
       const inView = await p.evaluate(() => {

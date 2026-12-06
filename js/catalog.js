@@ -70,6 +70,7 @@ export const CERTS = [
           ['netplus/pbq/switch-vlans', 'Switch Ports & VLANs'],
           ['netplus/pbq/firewall-rules', 'Firewall Rules'],
           ['netplus/pbq/wireless', 'Wireless AP Configuration'],
+          ['netplus/pbq/network-services', 'Network Services & Operations'],
           ['netplus/pbq/cabling-placement', 'Cabling & Device Placement'],
           ['netplus/pbq/tools', 'Tools & Cable Faults'],
           ['netplus/pbq/ports-methodology', 'Ports & Methodology'],
