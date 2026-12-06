@@ -97,7 +97,7 @@ export const CERTS = [
 ];
 
 /* Pages reachable without a sidebar entry. */
-export const EXTRA_ROUTES = ['home', 'secplus/stub'];
+const EXTRA_ROUTES = ['home', 'secplus/stub'];
 
 /* Old routes that still resolve, so bookmarks keep working. */
 export const ALIASES = { 'az104/stub': 'az104/az900-cram' };

@@ -48,7 +48,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.1 lists <em>static and dynamic routing, route selection, address translation,</em> and <em><abbr title="First Hop Redundancy Protocol">FHRP</abbr></em>. <strong>VRF</strong> is not enumerated and is not in the N10-009 acronym list. CompTIA states its lists are non-exhaustive, and VRF is kept because it is a one-line concept once routing tables are understood, so it sits here rather than in a section of its own.</p>
 
-  <!-- C1: Route Selection Decision Flow -->
+  <!-- Route Selection Decision Flow -->
   <h3>Route Selection — Prefix Length, AD, Metric</h3>
   <p>When a router must choose how to forward a packet, three criteria are applied <strong>in a fixed order</strong>. Getting the order right matters more than memorising any single value.</p>
   <div class="concept-visual">
@@ -253,7 +253,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     </table>
   </div>
 
-  <!-- C2: NAT Inside/Outside Packet Flow -->
+  <!-- NAT Inside/Outside Packet Flow -->
   <div class="concept-visual">
     <div class="concept-visual-title">NAT Terminology — Packet Flow</div>
     <div class="concept-visual-sub">Outbound packet: 192.168.1.10 → 8.8.8.8 (Google <abbr title="Domain Name System">DNS</abbr>)</div>
@@ -338,7 +338,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     <p>All FHRP protocols present a shared <strong>virtual IP address</strong> to hosts as the default gateway. Hosts configure this VIP as their gateway — they never need to know which physical router is active. When the active/master router fails, the standby/backup router assumes the VIP (and virtual MAC) within seconds, providing transparent failover with no host reconfiguration needed.</p>
   </div>
 
-  <!-- C3: FHRP Virtual IP Topology -->
+  <!-- FHRP Virtual IP Topology -->
   <div class="concept-visual">
     <div class="concept-visual-title">FHRP — Virtual IP Topology</div>
     <div class="fhrp-wrap">
@@ -395,7 +395,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     <p>A single router physical interface is divided into logical <strong>subinterfaces</strong> — one per VLAN. Each subinterface is configured with 802.1Q encapsulation (<code>encapsulation dot1q [vlan-id]</code>) and an IP address that serves as the default gateway for that VLAN. The connected switch port must be a <strong>trunk port</strong>. This enables inter-VLAN routing without a dedicated physical interface per VLAN.</p>
   </div>
 
-  <!-- C4: Router-on-a-Stick Subinterface Diagram -->
+  <!-- Router-on-a-Stick Subinterface Diagram -->
   <div class="concept-visual">
     <div class="concept-visual-title">Router-on-a-Stick — Subinterface Layout</div>
     <div class="roas-wrap">

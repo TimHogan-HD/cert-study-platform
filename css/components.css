@@ -197,45 +197,6 @@ td code { font-size: 0.8rem; }
 }
 .accordion-body.open { display: block; }
 
-/* ---------- Domain Weight Bar Chart ------------------------ */
-.domain-bars { margin: 1.25rem 0; display: flex; flex-direction: column; gap: 0.75rem; }
-.domain-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.domain-bar-label {
-  width: 200px;
-  font-size: 0.82rem;
-  color: var(--text);
-  flex-shrink: 0;
-  line-height: 1.35;
-}
-.domain-bar-track {
-  flex: 1;
-  height: 24px;
-  background: var(--surface3);
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid var(--border2);
-}
-.domain-bar-fill {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding-left: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #fff;
-  border-radius: 4px;
-  transition: width 0.8s ease;
-}
-.bar-d1 { background: linear-gradient(90deg, #3b82f6, #2563eb); }
-.bar-d2 { background: linear-gradient(90deg, #22c55e, #16a34a); }
-.bar-d3 { background: linear-gradient(90deg, #f59e0b, #d97706); }
-.bar-d4 { background: linear-gradient(90deg, #ef4444, #dc2626); }
-.bar-d5 { background: linear-gradient(90deg, #a855f7, #9333ea); }
-
 /* ---------- Flashcards ------------------------------------- */
 .flashcard-deck { margin: 1rem 0; }
 .deck-nav {
@@ -493,15 +454,6 @@ td code { font-size: 0.8rem; }
   margin-bottom: 0.5rem;
 }
 
-/* ---------- Study Plan Cards ------------------------------ */
-.plan-week {
-  background: var(--surface3);
-  border-radius: var(--radius);
-  padding: 0.6rem 0.75rem;
-  margin: 0.4rem 0;
-  font-size: 0.82rem;
-}
-
 /* ---------- Badge ----------------------------------------- */
 .badge {
   display: inline-block;
@@ -514,9 +466,6 @@ td code { font-size: 0.8rem; }
 }
 .badge-blue   { background: var(--blue-bg);   color: var(--blue);   border: 1px solid var(--blue-border); }
 .badge-amber  { background: var(--amber-bg);  color: var(--amber);  border: 1px solid var(--amber-border); }
-
-/* ---------- Coming Soon Overlay --------------------------- */
-.coming-soon-page { text-align: center; padding: 4rem 2rem; }
 
 /* ---------- Reading Progress Bar -------------------------- */
 #reading-progress {
@@ -753,7 +702,9 @@ td code { font-size: 0.8rem; }
 .plan-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; }
 .plan-weeks { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
 .plan-week {
+  background: var(--surface3);
   border-radius: var(--radius);
+  margin: 0.4rem 0;
   border: 1px solid var(--border);
   padding: 1rem 1.1rem;
   font-size: 0.875rem;
@@ -796,7 +747,7 @@ td code { font-size: 0.8rem; }
 .toggle-container { margin-top: 1rem; }
 
 /* ---------- Coming Soon Pages ----------------------------- */
-.coming-soon-page { padding: 2rem 0; }
+.coming-soon-page { text-align: center; padding: 2rem 0; }
 .coming-soon-header { margin-bottom: 2rem; }
 .coming-soon-banner {
   text-align: center;
@@ -810,13 +761,14 @@ td code { font-size: 0.8rem; }
 .coming-soon-banner h2 { margin: 0 0 0.5rem; font-size: 1.4rem; }
 .coming-soon-banner p { color: var(--text); margin: 0; }
 
-/* Domain bars for stub pages */
+/* Domain weight bars (Net+ overview, Sec+ stub) */
 .domain-bars { margin: 1rem 0; display: flex; flex-direction: column; gap: 0.6rem; }
 .domain-bar-row { display: flex; align-items: center; gap: 0.75rem; }
-.domain-bar-label { width: 200px; flex-shrink: 0; font-size: 0.83rem; color: var(--text); }
-.domain-bar-track { flex: 1; background: var(--surface3); border-radius: 4px; height: 24px; overflow: hidden; }
+.domain-bar-label { width: 200px; flex-shrink: 0; font-size: 0.83rem; line-height: 1.35; color: var(--text); }
+.domain-bar-track { flex: 1; background: var(--surface3); border: 1px solid var(--border2); border-radius: 4px; height: 24px; overflow: hidden; }
 .domain-bar-fill {
   height: 100%;
+  border-radius: 4px;
   background: var(--blue-bg2);
   border-right: 2px solid var(--blue);
   display: flex;
@@ -1924,7 +1876,7 @@ td code { font-size: 0.8rem; }
 .ipv6-shorten-groups { display: flex; align-items: center; flex-wrap: wrap; gap: 0; font-family: monospace; font-weight: 600; }
 .ipv6-shorten-sep { color: var(--muted); padding: 0 1px; font-size: 0.88rem; }
 .ipv6-shorten-grp { display: inline-flex; flex-direction: column; align-items: center; border-radius: 4px; padding: 0.3rem 0.3rem 0.18rem; text-align: center; }
-.ipv6-shorten-grp-val { font-size: 0.85rem; font-weight: 700; line-height: 1; }
+.ipv6-shorten-grp-val { font-size: 0.9rem; font-weight: 700; line-height: 1; }
 .ipv6-shorten-grp-sub { font-size: 0.48rem; margin-top: 0.18rem; font-weight: 400; }
 .ipv6-shorten-normal { color: var(--text); }
 .ipv6-shorten-zero-full { color: var(--amber); }
@@ -1933,7 +1885,6 @@ td code { font-size: 0.8rem; }
 .ipv6-shorten-note { font-size: 0.72rem; color: var(--text); line-height: 1.6; }
 .ipv6-shorten-note strong { color: var(--text); }
 .ipv6-shorten-connector { display: flex; align-items: center; justify-content: center; height: 1.25rem; background: var(--surface3); border-bottom: 1px solid var(--border2); }
-.ipv6-shorten-result-val { font-family: monospace; font-weight: 700; color: var(--text); }
 
 /* ── TCP/IP comparison table — polish ────────────────────────── */
 /* Specificity bump needed: .tcpip-comparison td {padding:0} (0-1-1) beats bare class rules (0-1-0) */
@@ -1954,7 +1905,6 @@ td code { font-size: 0.8rem; }
 .addr-class-row[data-class="e"] { background: var(--red-bg); border-left: 3px solid var(--red); }
 .addr-class-row[data-class] { border-top-color: transparent; }
 
-.ipv6-shorten-grp-val { font-size: 0.9rem; }
 .ipv6-shorten-normal .ipv6-shorten-grp-val { color: var(--text); }
 
 /* ── IDS/IPS flip cards ──────────────────────────────────────── */
@@ -2180,8 +2130,8 @@ td code { font-size: 0.8rem; }
 .fhrp-vip-label { font-size: 10px; color: var(--blue); margin-top: 2px; font-family: inherit; font-weight: 400; }
 .fhrp-routers { display: flex; gap: 16px; justify-content: center; margin-top: 4px; flex-wrap: wrap; }
 .fhrp-router { border-radius: 8px; padding: 8px 12px; text-align: center; border: .5px solid; min-width: 100px; }
-.fhrp-router-active { background: var(--green-bg); border-color: var(--green-border); }
-.fhrp-router-standby { background: color-mix(in srgb, var(--muted) 7%, transparent); border-color: var(--border2); }
+.fhrp-router-active { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+.fhrp-router-standby { background: color-mix(in srgb, var(--muted) 7%, transparent); border-color: var(--border2); color: var(--text); }
 .fhrp-router-name { font-size: 11px; font-weight: 700; }
 .fhrp-router-role { font-size: 10px; margin-top: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 .fhrp-router-ip { font-size: 10px; font-family: var(--mono, monospace); margin-top: 3px; color: var(--text); }
@@ -2191,8 +2141,6 @@ td code { font-size: 0.8rem; }
 .fhrp-gw { font-family: var(--mono, monospace); font-size: 10px; color: var(--text); }
 .fhrp-drops { display: flex; gap: 36px; justify-content: center; }
 .fhrp-router-note { font-size: 10px; margin-top: 3px; }
-.fhrp-router-active { color: var(--green); }
-.fhrp-router-standby { color: var(--text); }
 
 /* ── Router-on-a-Stick subinterface diagram ─────────────────── */
 .roas-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
