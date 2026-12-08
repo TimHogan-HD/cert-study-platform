@@ -20,7 +20,7 @@
   </div>
 
   <h4>Anomaly Alerting &amp; Notification</h4>
-  <p>Collecting metrics is only half of it — a metric nobody looks at catches nothing. The baseline established in <strong>3.1</strong> is what makes alerting possible: it defines "normal" so the monitoring system can flag deviation from it and notify someone.</p>
+  <p>A metric nobody looks at catches nothing. The baseline from <strong>3.1</strong> defines "normal", so the monitoring system can flag deviation from it and notify someone.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Concept</th><th>What it does</th><th>Exam notes</th></tr></thead>
@@ -68,7 +68,12 @@
   </div>
 
   <h3>Syslog</h3>
-  <p>Syslog sends system log messages to a central server (UDP port 514). The exam calls that central server a <strong>syslog collector</strong>, and the practice of gathering every device's logs in one place <strong>log aggregation</strong>. Aggregation matters because a single incident leaves traces on many devices; only with the logs together, on synchronized clocks (<abbr title="Network Time Protocol">NTP</abbr>), can you put the events in order. A SIEM is a log aggregator with correlation and alerting added on top.</p>
+  <p>Syslog sends system log messages to a central server on UDP port 514.</p>
+  <ul>
+    <li><strong>Syslog collector:</strong> the exam's name for that central server.</li>
+    <li><strong>Log aggregation:</strong> gathering every device's logs in one place. One incident leaves traces on many devices, and only with the logs together, on synchronized clocks (<abbr title="Network Time Protocol">NTP</abbr>), can you put the events in order.</li>
+    <li><strong>SIEM:</strong> a log aggregator with correlation and alerting added on top.</li>
+  </ul>
 
   <h4>Syslog Severity Levels (0 = Most Severe)</h4>
   <div class="table-wrap">
@@ -123,7 +128,7 @@
   </div>
 
   <h3><abbr title="Application Programming Interface">API</abbr> Integration</h3>
-  <p>SNMP polling is the traditional method; modern platforms increasingly pull device state through an <abbr title="Application Programming Interface">API</abbr> instead. Rather than walking a <abbr title="Management Information Base">MIB</abbr> for numeric <abbr title="Object Identifier">OID</abbr>s, the monitoring system requests structured data — usually JSON or XML — directly from the device or from a cloud controller.</p>
+  <p>SNMP polling is the traditional method; modern platforms increasingly pull device state through an <abbr title="Application Programming Interface">API</abbr>. Instead of walking a <abbr title="Management Information Base">MIB</abbr> for numeric <abbr title="Object Identifier">OID</abbr>s, the monitoring system requests structured data (usually JSON or XML) from the device or a cloud controller.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Interface</th><th>What it is</th><th>Why it is used</th></tr></thead>
@@ -134,10 +139,16 @@
       </tbody>
     </table>
   </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Why this matters beyond monitoring</span><span class="deep-dive-gist">SNMP mostly reads; APIs read and write, so the tool that spots config drift can also fix it.</span></summary>
+    <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title">Why This Matters Beyond Monitoring</div>
-    <p>API access is what makes <strong>automation</strong> and <abbr title="Infrastructure as Code">IaC</abbr> possible. The same interface that reports interface state can push configuration, so a monitoring system that detects drift from the golden config (<strong>3.1</strong>) can also remediate it. SNMP was designed primarily to read; APIs read and write. This section covers the API as a <em>monitoring</em> method; see <strong>3.5</strong> for the API as an administrative <em>access</em> method, with its port numbers.</p>
+    <p>API access is what makes <strong>automation</strong> and <abbr title="Infrastructure as Code">IaC</abbr> possible. The interface that reports interface state can also push configuration, so a monitoring system that detects drift from the golden config (<strong>3.1</strong>) can remediate it. SNMP was designed primarily to read; APIs read and write.</p>
+    <p>This section covers the API as a <em>monitoring</em> method. See <strong>3.5</strong> for the API as an administrative <em>access</em> method, with its port numbers.</p>
   </div>
+    </div>
+  </details>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
@@ -157,7 +168,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Port Mirroring / <abbr title="Switched Port Analyzer">SPAN</abbr></div>
-    <p>Copies traffic from one or more source ports (or VLANs) to a designated mirror port where a packet analyzer (Wireshark, <abbr title="Intrusion Detection System">IDS</abbr>/<abbr title="Intrusion Prevention System">IPS</abbr> sensor) is connected. Traffic flows on the source port are unaffected — SPAN is non-intrusive. The mirror port is effectively read-only for analysis.</p>
+    <p>Copies traffic from one or more source ports (or VLANs) to a mirror port where a packet analyzer (Wireshark, <abbr title="Intrusion Detection System">IDS</abbr>/<abbr title="Intrusion Prevention System">IPS</abbr> sensor) is connected. Source-port traffic is unaffected, so SPAN is non-intrusive. The mirror port is effectively read-only for analysis.</p>
   </div>
 
   <div class="table-wrap">
@@ -175,7 +186,12 @@
   </div>
 
   <h3>Monitoring Solutions</h3>
-  <p>Objective 3.2 splits into <strong>methods</strong> and <strong>solutions</strong>. Everything above is a method — <em>how</em> data is gathered (SNMP, flow, syslog, packet capture, mirroring, APIs). A solution is <em>what question the monitoring answers</em>. The same method feeds several solutions: SNMP data can serve availability monitoring and performance monitoring at once.</p>
+  <p>Objective 3.2 splits into <strong>methods</strong> and <strong>solutions</strong>.</p>
+  <ul>
+    <li><strong>Method:</strong> <em>how</em> data is gathered. Everything above is a method (SNMP, flow, syslog, packet capture, mirroring, APIs).</li>
+    <li><strong>Solution:</strong> <em>what question the monitoring answers</em>.</li>
+  </ul>
+  <p>One method feeds several solutions: SNMP data can serve availability and performance monitoring at once.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Solution</th><th>Question it answers</th><th>Typical tooling</th></tr></thead>

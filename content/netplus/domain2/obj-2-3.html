@@ -20,7 +20,7 @@
         <div class="std-field"><div class="std-field-label">Speed</div><div class="std-field-val">11 Mbps</div></div>
         <div class="std-field"><div class="std-field-label">Band</div><div class="std-field-val">2.4 GHz only</div></div>
         <div class="std-field"><div class="std-field-label">Tech</div><div class="std-field-val">DSSS</div></div>
-        <div class="std-notes">Long range, very susceptible to interference (microwaves, Bluetooth). Legacy — slow.</div>
+        <div class="std-notes">Long range, very susceptible to interference (microwaves, Bluetooth). Legacy and slow.</div>
       </div>
     </div>
     <div class="std-card s-g">
@@ -29,7 +29,7 @@
         <div class="std-field"><div class="std-field-label">Speed</div><div class="std-field-val">54 Mbps</div></div>
         <div class="std-field"><div class="std-field-label">Band</div><div class="std-field-val">2.4 GHz only</div></div>
         <div class="std-field"><div class="std-field-label">Tech</div><div class="std-field-val">OFDM</div></div>
-        <div class="std-notes">Faster than b, backward compatible with b. Still suffers 2.4 GHz interference problems.</div>
+        <div class="std-notes">Faster than b and backward compatible with it. Still suffers 2.4 GHz interference.</div>
       </div>
     </div>
     <div class="std-card s-n">
@@ -73,7 +73,12 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <strong>2.4 GHz</strong> = longer range, better wall penetration, but only 3 non-overlapping channels (1, 6, 11) and more interference. <strong>5 GHz</strong> = higher throughput and far more non-overlapping channels — <strong>25 at 20 MHz in the US, of which only 9 avoid <abbr title="Dynamic Frequency Selection">DFS</abbr></strong> — but shorter range. <strong>6 GHz</strong> (Wi-Fi 6E) = cleanest spectrum, shortest range. Channel counts fall as channel width rises and vary by regulatory domain.
+    <ul>
+      <li><strong>2.4 GHz</strong> = longer range, better wall penetration, but only 3 non-overlapping channels (1, 6, 11) and more interference.</li>
+      <li><strong>5 GHz</strong> = higher throughput and far more non-overlapping channels (<strong>25 at 20 MHz in the US, of which only 9 avoid <abbr title="Dynamic Frequency Selection">DFS</abbr></strong>), but shorter range.</li>
+      <li><strong>6 GHz</strong> (Wi-Fi 6E) = cleanest spectrum, shortest range.</li>
+    </ul>
+    Channel counts fall as channel width rises and vary by regulatory domain.
   </div>
 
   <div class="callout callout-blue">
@@ -81,7 +86,7 @@
     <p>The 802.11 standards are enumerated under objective 1.5 (transmission media). They are taught here because 2.3's channel, band, and width decisions depend on them.</p>
   </div>
   <h3>Wireless Network Types</h3>
-  <p>Four topologies are officially enumerated. The discriminator on the exam is almost always <em>whether an access point is involved</em> and <em>how many endpoints the link serves</em>.</p>
+  <p>Four topologies are officially enumerated. On the exam, tell them apart by <em>whether an access point is involved</em> and <em>how many endpoints the link serves</em>.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -117,7 +122,12 @@
   </div>
   <div class="callout callout-blue">
     <div class="callout-title">Distinguishing the four</div>
-    <p><strong>Infrastructure vs ad hoc</strong> is the presence of an AP. <strong>Mesh vs infrastructure</strong> is whether the APs backhaul to each other wirelessly instead of each having its own wired uplink. <strong>Point to point vs everything else</strong> is that it serves two fixed sites rather than a population of roaming clients — a point-to-multipoint variant fans one hub out to several remote sites. Directional antenna selection for point-to-point links is covered in the antenna section below.</p>
+    <ul>
+      <li><strong>Infrastructure vs ad hoc:</strong> is there an AP?</li>
+      <li><strong>Mesh vs infrastructure:</strong> do the APs backhaul to each other wirelessly instead of each having its own wired uplink?</li>
+      <li><strong>Point to point vs everything else:</strong> it serves two fixed sites, not a population of roaming clients. A point-to-multipoint variant fans one hub out to several remote sites.</li>
+    </ul>
+    <p>Directional antennas for point-to-point links are covered in the antenna section below.</p>
   </div>
 
   <!-- Wireless Security Evolution Strip -->
@@ -161,11 +171,11 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">WPA3 Key Improvement</div>
-    WPA3-Personal replaces WPA2's <abbr title="Pre-Shared Key">PSK</abbr> authentication with <strong>SAE (Simultaneous Authentication of Equals)</strong>. A 4-way handshake still runs afterward to derive session keys, but it starts from a key SAE produced rather than one derived directly from the passphrase. SAE prevents offline dictionary attacks — even if someone captures the handshake, they can't crack the password offline.
+    WPA3-Personal replaces WPA2's <abbr title="Pre-Shared Key">PSK</abbr> authentication with <strong>SAE (Simultaneous Authentication of Equals)</strong>. SAE prevents offline dictionary attacks: a captured handshake can't be cracked offline. A 4-way handshake still runs afterward to derive session keys, but it starts from a key SAE produced, not one derived directly from the passphrase.
   </div>
 
   <h3>Authentication Methods — PSK vs Enterprise</h3>
-  <p>WPA2 and WPA3 each ship in two modes. The encryption is identical; what differs is <strong>how a client proves it is allowed on the network</strong>.</p>
+  <p>WPA2 and WPA3 each come in two modes. The encryption is identical. What differs is <strong>how a client proves it is allowed on the network</strong>.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -182,11 +192,18 @@
     </table>
   </div>
 
-  <div class="callout callout-blue">
-    <div class="callout-title">Why Enterprise solves what PSK cannot</div>
-    <p>A pre-shared key is a <strong>shared secret</strong>, and shared secrets leak. Once one employee's laptop is compromised or one departing staff member remembers the passphrase, the key is effectively public — and rotating it means touching every device on the network at once.</p>
-    <p>Enterprise mode also blunts the <strong>evil twin</strong> attack. With PSK there is nothing tying the network name to a legitimate operator, so a rogue AP broadcasting the same <abbr title="Service Set Identifier">SSID</abbr> looks identical to the real one. Under 802.1X the authentication is mutual: the client validates the RADIUS server's certificate before releasing its credentials, so a rogue AP with no valid certificate fails the exchange. That protection depends on clients being configured to actually validate the server certificate rather than blindly trusting it.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Why Enterprise solves what PSK cannot</span><span class="deep-dive-gist">A shared passphrase leaks and can't be revoked per user; 802.1X also lets clients reject an evil twin.</span></summary>
+    <div class="deep-dive-body">
+  <p>A pre-shared key is a <strong>shared secret</strong>, and shared secrets leak. One compromised laptop or one departing employee who remembers the passphrase makes the key effectively public. Rotating it means touching every device on the network at once.</p>
+  <p>Enterprise mode also blunts the <strong>evil twin</strong> attack:</p>
+  <ul>
+    <li><strong>With PSK</strong>, nothing ties the network name to a legitimate operator. A rogue AP broadcasting the same <abbr title="Service Set Identifier">SSID</abbr> looks identical to the real one.</li>
+    <li><strong>Under 802.1X</strong>, authentication is mutual. The client validates the RADIUS server's certificate before releasing its credentials, so a rogue AP with no valid certificate fails the exchange.</li>
+  </ul>
+  <p>That protection only works if clients are configured to actually validate the server certificate, not blindly trust it.</p>
+    </div>
+  </details>
 
   <h3>Wireless Channels</h3>
   <div class="table-wrap">
@@ -256,7 +273,7 @@
   </div>
 
   <h3>Channel Width</h3>
-  <p>Channels can be bonded together into wider ones. Doubling the width roughly doubles throughput — and simultaneously halves the number of channels available and doubles the noise the radio takes in.</p>
+  <p>Channels can be bonded into wider ones. Doubling the width roughly doubles throughput, but also halves the number of available channels and doubles the noise the radio takes in.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -274,11 +291,11 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <strong>Wide channels are impractical in 2.4 GHz.</strong> The entire band is about 72 MHz wide and already holds only three non-overlapping 20 MHz channels. A single 40 MHz channel consumes roughly two of the three, leaving no room for neighbouring APs and guaranteeing co-channel interference. Wide channels belong in 5 GHz and especially 6 GHz. The same logic applies in reverse in dense environments: when many APs must coexist, <em>narrowing</em> to 20 MHz gives more usable channels and often produces better real-world performance than a wider channel fighting its neighbours.
+    <strong>Wide channels are impractical in 2.4 GHz.</strong> The whole band is about 72 MHz wide and holds only three non-overlapping 20 MHz channels. One 40 MHz channel consumes roughly two of the three, leaving no room for neighbouring APs and guaranteeing co-channel interference. Wide channels belong in 5 GHz and especially 6 GHz. In dense environments the logic runs in reverse: when many APs must coexist, <em>narrowing</em> to 20 MHz gives more usable channels and often beats a wider channel fighting its neighbours.
   </div>
 
   <h3>Regulatory Impacts — 802.11h, DFS and <abbr title="Transmit Power Control">TPC</abbr></h3>
-  <p>Wi-Fi shares the 5 GHz band with incumbent users — most importantly weather, military, and aviation <strong>radar</strong>. <strong>802.11h</strong> is the amendment that makes this coexistence legal, and it defines two mechanisms:</p>
+  <p>Wi-Fi shares the 5 GHz band with incumbent users, most importantly weather, military, and aviation <strong>radar</strong>. <strong>802.11h</strong> is the amendment that makes this coexistence legal. It defines two mechanisms:</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -299,32 +316,43 @@
 
   <div class="callout callout-red">
     <div class="callout-title">Regulatory domains — why channel availability differs by country</div>
-    <p><strong>There is no single global channel plan.</strong> Each country's regulator decides which frequencies are permitted, at what power, indoors or outdoors, and which require DFS. 2.4 GHz already shows this — the US allows channels 1–11 while much of Europe allows 1–13 — and the variation is far wider at 5 GHz.</p>
-    <p>Practically, this means an AP has a <strong>regulatory domain</strong> setting that must match its physical location. Set it wrong and the AP either refuses to use channels that are legal locally, or transmits on channels and power levels that are not — which is a compliance violation, not merely a misconfiguration. It also explains a support pattern worth recognising: a client device bought abroad may be unable to see an SSID on a channel its own regulatory profile does not permit.</p>
+    <p><strong>There is no single global channel plan.</strong> Each country's regulator decides which frequencies are permitted, at what power, indoors or outdoors, and which require DFS. In 2.4 GHz the US allows channels 1–11 while much of Europe allows 1–13. The variation is far wider at 5 GHz.</p>
+    <p>So an AP has a <strong>regulatory domain</strong> setting that must match its physical location. Set it wrong and the AP either:</p>
+    <ul>
+      <li>refuses to use channels that are legal locally, or</li>
+      <li>transmits on channels and power levels that are not. That is a compliance violation, not merely a misconfiguration.</li>
+    </ul>
+    <p>Support pattern: a client device bought abroad may be unable to see an SSID on a channel its own regulatory profile does not permit.</p>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">DFS in practice</div>
-    A DFS radar event looks like an outage to users: the AP changes channel with little warning and clients briefly drop. Intermittent, unexplained disconnects on 5 GHz that correlate with nearby airport or weather radar are a classic DFS symptom — and the usual fix is to pin the AP to the nine non-DFS channels, accepting fewer channels in exchange for stability.
+    A DFS radar event looks like an outage to users: the AP changes channel with little warning and clients briefly drop. Intermittent 5 GHz disconnects that correlate with nearby airport or weather radar point to DFS. The usual fix is to pin the AP to the nine non-DFS channels, trading fewer channels for stability.
   </div>
 
   <h3>Band Steering</h3>
-  <p><strong>Band steering</strong> is an AP feature that nudges dual-band-capable clients off the crowded 2.4 GHz band and onto 5 GHz. Left alone, many clients default to whichever signal is strongest — usually 2.4 GHz, because it travels further — and pile onto the band with only three non-overlapping channels while the far roomier 5 GHz radio sits idle.</p>
-  <p>The AP achieves this by selectively withholding responses: it delays or ignores the client's probe requests on 2.4 GHz while answering immediately on 5 GHz, so the client concludes 5 GHz is the better option and associates there. It is a nudge rather than a rule — a client that only supports 2.4 GHz, or one that has roamed to the edge of coverage where 5 GHz has faded, still connects on 2.4 GHz.</p>
+  <p><strong>Band steering</strong> is an AP feature that nudges dual-band clients off the crowded 2.4 GHz band and onto 5 GHz. It is a nudge, not a rule: a 2.4 GHz-only client, or one at the edge of coverage where 5 GHz has faded, still connects on 2.4 GHz.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">How band steering works</span><span class="deep-dive-gist">The AP stalls a client's 2.4 GHz probes and answers on 5 GHz at once, so the client picks 5 GHz.</span></summary>
+    <div class="deep-dive-body">
+  <p>Left alone, many clients pick the strongest signal. That is usually 2.4 GHz, because it travels further, so clients pile onto the band with only three non-overlapping channels while the roomier 5 GHz radio sits idle.</p>
+  <p>The AP selectively withholds responses. It delays or ignores the client's probe requests on 2.4 GHz while answering immediately on 5 GHz. The client concludes 5 GHz is the better option and associates there.</p>
+    </div>
+  </details>
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference</div>
-    <p>Band steering also appears in <strong>Objective 5.4</strong> as a remedy for wireless performance problems — specifically for the <em>sticky client</em> that clings to a distant or congested radio instead of roaming. This section is the definition; 5.4 covers applying it during troubleshooting.</p>
+    <p>Band steering also appears in <strong>Objective 5.4</strong> as a fix for the <em>sticky client</em> that clings to a distant or congested radio instead of roaming. This section is the definition; 5.4 covers applying it during troubleshooting.</p>
   </div>
 
   <h3>Wireless Architecture Types</h3>
   <ul>
-    <li><strong>Autonomous AP</strong> — also called <em>standalone</em> or <em>fat</em> AP: Self-contained — holds its own SSID, security, and radio configuration on board. Simple deployment, no controller needed. Difficult to manage at scale, because every change must be repeated on every AP.</li>
-    <li><strong>Lightweight AP</strong> — also called <em>controller-based</em> or <em>thin</em> AP: The AP is little more than a radio. All management, SSID config, RF optimisation, and roaming are handled by a central <abbr title="Wireless LAN Controller">WLC</abbr>. Best for enterprise. A lightweight AP cannot function without its controller.</li>
-    <li><strong>Cloud-Managed:</strong> APs managed from cloud portal (e.g., Cisco Meraki, Ubiquiti UniFi). Zero-touch provisioning, centralized visibility.</li>
+    <li><strong>Autonomous AP</strong> (also <em>standalone</em> or <em>fat</em> AP): self-contained, with its own SSID, security, and radio configuration on board. Simple to deploy, no controller needed. Hard to manage at scale, because every change must be repeated on every AP.</li>
+    <li><strong>Lightweight AP</strong> (also <em>controller-based</em> or <em>thin</em> AP): little more than a radio. A central <abbr title="Wireless LAN Controller">WLC</abbr> handles all management, SSID config, RF optimisation, and roaming. Best for enterprise. A lightweight AP cannot function without its controller.</li>
+    <li><strong>Cloud-managed:</strong> APs managed from a cloud portal (e.g., Cisco Meraki, Ubiquiti UniFi). Zero-touch provisioning, centralized visibility.</li>
   </ul>
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference</div>
-    <p><strong>Autonomous</strong> and <strong>lightweight</strong> are the terms the official objectives use; <em>fat/thin</em> and <em>standalone/controller-based</em> are the same distinction under vendor naming, and the exam may use any of them. The full treatment of the WLC and the autonomous-vs-lightweight split — including why a lightweight AP is inoperable without its controller — is in <strong>Objective 1.2</strong> under networking devices.</p>
+    <p><strong>Autonomous</strong> and <strong>lightweight</strong> are the official objective terms. <em>Fat/thin</em> and <em>standalone/controller-based</em> are vendor names for the same split, and the exam may use any of them. <strong>Objective 1.2</strong> (networking devices) covers the WLC and the autonomous-vs-lightweight split in full, including why a lightweight AP is inoperable without its controller.</p>
   </div>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.3 lists <em>autonomous vs. lightweight access point</em>. <strong>Cloud-managed</strong> APs are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because many current deployments use them.</p>
@@ -332,15 +360,21 @@
   <h3>Guest Networks and Captive Portals</h3>
   <p>A <strong>guest network</strong> is a separate SSID for visitors and untrusted devices, mapped to its own VLAN with a route to the internet and no route to internal resources. Configuring one has three parts:</p>
   <ul>
-    <li><strong>Separate SSID and VLAN</strong> — the guest SSID is bound to a dedicated VLAN whose gateway ACL permits internet-bound traffic only. Guests never share a broadcast domain with corporate devices.</li>
-    <li><strong>Client isolation</strong> — sometimes called AP or peer-to-peer isolation. Prevents guest devices from reaching <em>each other</em> over the wireless link, so one compromised laptop cannot scan the phone next to it.</li>
-    <li><strong>Bandwidth limits</strong> — per-client or per-SSID rate limiting keeps guest traffic from starving the business network.</li>
+    <li><strong>Separate SSID and VLAN:</strong> the guest SSID is bound to a dedicated VLAN whose gateway ACL permits internet-bound traffic only. Guests never share a broadcast domain with corporate devices.</li>
+    <li><strong>Client isolation</strong> (also AP or peer-to-peer isolation): guest devices can't reach <em>each other</em> over the wireless link, so one compromised laptop cannot scan the phone next to it.</li>
+    <li><strong>Bandwidth limits:</strong> per-client or per-SSID rate limiting keeps guest traffic from starving the business network.</li>
   </ul>
-  <p>A <strong>captive portal</strong> is the web page a guest is redirected to before being granted access — used to present terms of use, collect an email or room number, or accept a voucher code. Until the user completes it, the AP holds the client in a restricted state where <abbr title="Domain Name System">DNS</abbr> and <abbr title="HyperText Transfer Protocol">HTTP</abbr> are intercepted and everything else is blocked.</p>
+  <p>A <strong>captive portal</strong> is the web page a guest is redirected to before getting access. It presents terms of use, collects an email or room number, or accepts a voucher code.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">How a captive portal holds a client</span><span class="deep-dive-gist">Web requests are redirected to the portal, and all other traffic is blocked until the guest completes it.</span></summary>
+    <div class="deep-dive-body">
+  <p>Until the user completes the portal, the AP holds the client in a restricted state. <abbr title="Domain Name System">DNS</abbr> and <abbr title="HyperText Transfer Protocol">HTTP</abbr> are intercepted and redirected to the portal page; everything else is blocked.</p>
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference</div>
-    <p>This section covers the <em>configuration</em> side. Guest networks as a <strong>segmentation and zone</strong> decision — where the guest zone sits relative to trusted and screened subnets — belong to <strong>Objective 4.1</strong>. <strong>Troubleshooting</strong> a portal that fails to appear, most often because <abbr title="HTTP Secure">HTTPS</abbr> enforcement or DNS-over-HTTPS defeats the redirect, is covered in <strong>Objective 5.4</strong>.</p>
+    <p>This section covers the <em>configuration</em> side. Guest networks as a <strong>segmentation and zone</strong> decision (where the guest zone sits relative to trusted and screened subnets) belong to <strong>Objective 4.1</strong>. <strong>Troubleshooting</strong> a portal that fails to appear, most often because <abbr title="HTTP Secure">HTTPS</abbr> enforcement or DNS-over-HTTPS defeats the redirect, is covered in <strong>Objective 5.4</strong>.</p>
   </div>
+    </div>
+  </details>
 
   <h3>Key Wireless Terms</h3>
   <div class="table-wrap">
@@ -353,7 +387,7 @@
         <tr><td><strong>BSSID</strong></td><td>Basic Service Set Identifier — MAC address of a single AP radio. Identifies a specific radio/AP.</td></tr>
         <tr><td><strong>BSS</strong></td><td>Basic Service Set — single AP with associated clients.</td></tr>
         <tr><td><strong>ESS</strong></td><td>Extended Service Set — multiple APs sharing same SSID for seamless roaming.</td></tr>
-        <tr><td><strong>ESSID</strong></td><td>Extended SSID — the network name shared by every AP in an <strong>ESS</strong>. In practice ESSID and SSID name the same string, and the terms are used interchangeably; ESSID simply makes explicit that the name spans multiple APs rather than one. Contrast with <strong>BSSID</strong>, which is the MAC address of one individual radio.</td></tr>
+        <tr><td><strong>ESSID</strong></td><td>Extended SSID — the network name shared by every AP in an <strong>ESS</strong>. In practice ESSID and SSID are the same string and used interchangeably; ESSID just makes explicit that the name spans multiple APs. Contrast with <strong>BSSID</strong>, the MAC address of one individual radio.</td></tr>
         <tr><td><strong>MIMO</strong></td><td>Multiple Input Multiple Output — multiple antennas for simultaneous streams. 802.11n introduced it.</td></tr>
         <tr><td><strong>MU-MIMO</strong></td><td>Multi-User MIMO — AP transmits to multiple clients simultaneously. 802.11ac (downlink), 802.11ax (uplink + downlink).</td></tr>
         <tr><td><strong>OFDMA</strong></td><td>Orthogonal Frequency Division Multiple Access — divides channel into subcarriers for multiple clients simultaneously. Wi-Fi 6/6E.</td></tr>
@@ -474,19 +508,22 @@
     </div>
   </div>
 
-  <div class="callout callout-blue">
-    <div class="callout-title">Antenna Gain — dBi</div>
-    <p><strong>dBi</strong> = decibels relative to an isotropic radiator (theoretical perfect omnidirectional antenna). Higher dBi means more focused radiation in a specific direction — <em>not</em> more transmit power. A high-gain directional antenna concentrates signal into a narrow beam, increasing range in that direction but reducing coverage area. Higher gain is not always better — it depends on the deployment scenario.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Antenna gain: what dBi measures</span><span class="deep-dive-gist">Higher dBi means a more focused beam, not more transmit power.</span></summary>
+    <div class="deep-dive-body">
+  <p><strong>dBi</strong> = decibels relative to an isotropic radiator (a theoretical perfect omnidirectional antenna). Higher dBi means more focused radiation in one direction, <em>not</em> more transmit power.</p>
+  <p>A high-gain directional antenna concentrates signal into a narrow beam: more range in that direction, less coverage area. Higher gain is not always better; it depends on the deployment.</p>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title">Wireless Site Surveys</div>
     <p>A site survey determines optimal AP placement, channel assignment, and TX power settings.</p>
     <ul>
-      <li><strong>Passive survey:</strong> Listen-only mode — the surveyor walks the area with a WiFi analyzer to measure existing signal, noise, and interference without connecting to any network.</li>
-      <li><strong>Active survey:</strong> Connect to an AP and measure real-world throughput, latency, and packet loss at various locations.</li>
-      <li><strong>Predictive survey:</strong> Software models RF propagation using floor plan data — no physical walk-through. Faster but less accurate; used for initial planning.</li>
-      <li><strong>Output:</strong> A <strong>heat map</strong> showing RSSI coverage, dead zones, and channel overlap areas across the floor plan.</li>
+      <li><strong>Passive survey:</strong> listen-only. The surveyor walks the area with a WiFi analyzer, measuring existing signal, noise, and interference without connecting to any network.</li>
+      <li><strong>Active survey:</strong> connect to an AP and measure real-world throughput, latency, and packet loss at various locations.</li>
+      <li><strong>Predictive survey:</strong> software models RF propagation from floor plan data, with no physical walk-through. Faster but less accurate; used for initial planning.</li>
+      <li><strong>Output:</strong> a <strong>heat map</strong> showing RSSI coverage, dead zones, and channel overlap areas across the floor plan.</li>
     </ul>
   </div>
 

@@ -28,6 +28,9 @@
     </table>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Read the output: show ip route</span><span class="deep-dive-gist">Each learned route shows [AD/metric], so [110/20] is OSPF with a cost of 20.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — show ip route</span></div>
     <pre class="terminal-body"><span class="tpc">Router#</span> show ip route
@@ -43,14 +46,27 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 <span class="tn"># Format: [AD/Metric] — e.g. [110/20] = OSPF (AD 110), cost of 20</span>
 <span class="tn"># C = directly connected (AD 0)  S = static (AD 1)  O = OSPF (AD 110)</span></pre>
   </div>
+    </div>
+  </details>
 
-  <p>That is <em>one</em> routing table, which is all a router normally holds. <strong><abbr title="Virtual Routing and Forwarding">VRF</abbr></strong> lets a single physical router hold several completely independent ones, with each interface assigned to exactly one of them. Traffic in one cannot reach another without an explicit route leak, and because the tables never see each other, two customers can both use 10.0.0.0/8 on the same box. VRF is to routing what a VLAN is to switching — one device, several separate networks — and it is what makes a provider's <abbr title="Multiprotocol Label Switching">MPLS</abbr> L3VPN possible.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Several routing tables on one router</span><span class="deep-dive-gist"><abbr title="Virtual Routing and Forwarding">VRF</abbr> gives each network its own routing table, so overlapping addresses can share one router.</span></summary>
+    <div class="deep-dive-body">
+  <p>A router normally holds <em>one</em> routing table. <strong>VRF</strong> lets one physical router hold several independent tables, with each interface assigned to exactly one of them.</p>
+  <ul>
+    <li>Traffic in one table cannot reach another without an explicit route leak.</li>
+    <li>The tables never see each other, so two customers can both use 10.0.0.0/8 on the same box.</li>
+    <li>VRF is to routing what a VLAN is to switching: one device, several separate networks.</li>
+    <li>It is what makes a provider's <abbr title="Multiprotocol Label Switching">MPLS</abbr> L3VPN possible.</li>
+  </ul>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.1 lists <em>static and dynamic routing, route selection, address translation,</em> and <em><abbr title="First Hop Redundancy Protocol">FHRP</abbr></em>. <strong>VRF</strong> is not enumerated and is not in the N10-009 acronym list. CompTIA states its lists are non-exhaustive, and VRF is kept because it is a one-line concept once routing tables are understood, so it sits here rather than in a section of its own.</p>
+    </div>
+  </details>
 
   <!-- Route Selection Decision Flow -->
   <h3>Route Selection — Prefix Length, AD, Metric</h3>
-  <p>When a router must choose how to forward a packet, three criteria are applied <strong>in a fixed order</strong>. Getting the order right matters more than memorising any single value.</p>
+  <p>A router chooses between routes using three criteria <strong>in a fixed order</strong>. The order matters more than any single value.</p>
   <div class="concept-visual">
     <div class="concept-visual-title">Route Selection — Three-Stage Decision Flow</div>
     <div class="decision-wrap">
@@ -85,8 +101,9 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     </div>
   </div>
 
-  <div class="callout callout-purple">
-    <div class="callout-title">Worked Example — a longer prefix beats a better AD</div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Worked example: a longer prefix beats a better AD</span><span class="deep-dive-gist">A /24 via RIP beats a /16 via OSPF. AD only decides between routes with the same prefix length.</span></summary>
+    <div class="deep-dive-body">
     <p>A router holds two routes and receives a packet destined for <code>10.1.1.50</code>:</p>
     <div class="table-wrap">
       <table class="table--reference">
@@ -99,8 +116,9 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         </tbody>
       </table>
     </div>
-    <p><strong>The /24 RIP route wins.</strong> Both routes match the destination, so the router picks the most specific one first — the /24. RIP's worse administrative distance never enters the decision, because AD is only consulted when two routes carry the <em>same</em> prefix length. If both routes were <code>/24</code>, OSPF's AD of 110 would then beat RIP's 120 and the OSPF route would win instead.</p>
-  </div>
+    <p><strong>The /24 RIP route wins.</strong> Both routes match, so the router picks the most specific one: the /24. RIP's worse administrative distance never enters the decision, because AD is only consulted when two routes have the <em>same</em> prefix length. If both were <code>/24</code>, OSPF's AD of 110 would beat RIP's 120 and the OSPF route would win.</p>
+    </div>
+  </details>
 
   <h3>Administrative Distance Table</h3>
   <div class="table-wrap">
@@ -124,7 +142,12 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 
   <div class="callout callout-blue">
     <div class="callout-title">KEY DISTINCTION</div>
-    <strong>Distance-vector (RIP):</strong> each router shares its full routing table with neighbors at intervals — slow to converge, simple to configure. EIGRP is an advanced distance-vector protocol that sends only partial updates, and only when the topology changes, so it converges fast. <strong>Link-state (OSPF, IS-IS):</strong> each router floods link information so every router builds the same topology map — fast convergence, more CPU/RAM. Convergence speed is the most common exam discriminator.
+    <ul>
+      <li><strong>Distance-vector (RIP):</strong> each router shares its full routing table with neighbors at intervals. Slow to converge, simple to configure.</li>
+      <li><strong>Advanced distance-vector (EIGRP):</strong> sends only partial updates, and only when the topology changes, so it converges fast.</li>
+      <li><strong>Link-state (OSPF, IS-IS):</strong> each router floods link information so every router builds the same topology map. Fast convergence, more CPU/RAM.</li>
+    </ul>
+    <p>Convergence speed is the most common exam discriminator.</p>
   </div>
 
   <h3>Routing Protocol Comparison</h3>
@@ -200,7 +223,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
   <h3>OSPF Key Concepts</h3>
   <ul>
     <li><strong>Areas:</strong> OSPF uses areas to limit LSA flooding. <code>Area 0</code> = backbone area. All non-zero areas must connect to <code>Area 0</code>.</li>
-    <li><strong>DR/BDR Election:</strong> On multi-access segments (broadcast networks like Ethernet), routers elect a Designated Router (DR) and Backup DR (BDR) to reduce adjacency count. Highest interface priority wins (default 1; priority 0 never becomes DR); the highest Router-ID breaks ties.</li>
+    <li><strong>DR/BDR Election:</strong> On multi-access (broadcast) segments such as Ethernet, routers elect a Designated Router (DR) and Backup DR (BDR) to reduce adjacency count. Highest interface priority wins (default 1; priority 0 never becomes DR). Highest Router-ID breaks ties.</li>
     <li><strong>Hello Packets:</strong> Routers send hellos to discover and maintain neighbor relationships. Default: 10s on broadcast, 30s on NBMA.</li>
     <li><strong>LSA Types:</strong> Type 1 (Router), Type 2 (Network), Type 3 (Summary), Type 5 (External AS), Type 7 (NSSA External).</li>
     <li><strong>Metric:</strong> OSPF cost = <code>100 Mbps / link bandwidth</code>. Lower cost = preferred path.</li>
@@ -209,12 +232,26 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
   <h3>EIGRP Key Concepts</h3>
   <ul>
     <li><strong>DUAL:</strong> EIGRP's Diffusing Update Algorithm keeps a loop-free backup route ready before it is needed, which is why EIGRP converges almost instantly.</li>
-    <li><strong>Successor:</strong> the best route to a destination — the one installed in the routing table.</li>
-    <li><strong>Feasible successor:</strong> a backup route kept in the topology table. It qualifies only if the neighbor's own distance to the destination (reported distance) is lower than the current best total distance (feasible distance), which guarantees it does not loop back through this router. If the successor fails, the feasible successor is used at once, with no recalculation.</li>
-    <li><strong>Three tables:</strong> neighbor table (adjacent EIGRP routers), topology table (every route learned, including feasible successors), and routing table (successors only).</li>
-    <li><strong>Updates:</strong> hellos every 5 seconds on a LAN keep neighbors alive. Routing updates are partial and sent only when something changes — never the full table on a timer.</li>
+    <li><strong>Updates:</strong> hellos every 5 seconds on a LAN keep neighbors alive. Routing updates are partial and sent only when something changes, never the full table on a timer.</li>
     <li><strong>Metric:</strong> bandwidth and delay by default. EIGRP can also load-balance across paths with <em>unequal</em> cost (the <code>variance</code> command), which OSPF cannot.</li>
   </ul>
+
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Successors, feasible successors and the three tables</span><span class="deep-dive-gist">The successor is the installed best route. A loop-free feasible successor waits in the topology table for instant failover.</span></summary>
+    <div class="deep-dive-body">
+  <ul>
+    <li><strong>Successor:</strong> the best route to a destination, the one installed in the routing table.</li>
+    <li><strong>Feasible successor:</strong> a backup route kept in the topology table. It qualifies only if the neighbor's own distance to the destination (reported distance) is lower than the current best total distance (feasible distance). That guarantees it does not loop back through this router. If the successor fails, the feasible successor is used at once, with no recalculation.</li>
+    <li><strong>Three tables:</strong>
+      <ul>
+        <li>Neighbor table: adjacent EIGRP routers.</li>
+        <li>Topology table: every route learned, including feasible successors.</li>
+        <li>Routing table: successors only.</li>
+      </ul>
+    </li>
+  </ul>
+    </div>
+  </details>
 
   <h3>BGP Key Concepts</h3>
   <ul>
@@ -230,7 +267,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     <ul>
       <li><strong>Longest prefix match is checked first — before AD.</strong> A /24 learned via RIP (AD 120) beats a /16 learned via OSPF (AD 110), because specificity outranks trustworthiness. If a question gives you routes with different prefix lengths, the AD values are a distractor.</li>
       <li>Lower AD wins between protocols. Lower metric wins within a protocol. Don't confuse them.</li>
-      <li>eBGP AD = 20. iBGP AD = 200. eBGP is much more trusted. This is commonly tested.</li>
+      <li>eBGP AD = 20. iBGP AD = 200. eBGP is much more trusted, and this is commonly tested.</li>
       <li>RIP max hop count is 15. A route with 16 hops = unreachable. This limits RIP to small networks.</li>
       <li>OSPF is classless; RIPv1 is classful (doesn't carry subnet masks). RIPv2 is classless.</li>
       <li>BGP is the internet's core routing protocol — it connects Autonomous Systems (AS).</li>
@@ -305,10 +342,17 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     <div class="concept-visual-caption"><strong>Outside Local</strong> = IP of external destination as seen from inside — usually identical to Outside Global unless bidirectional NAT is in use.</div>
   </div>
 
-  <div class="callout callout-blue">
-    <div class="callout-title">How PAT Works</div>
-    <p><abbr title="Port Address Translation">PAT</abbr> assigns a unique source port to each outbound session. The NAT table maps {inside local IP : original source port} → {inside global IP : translated port}. When return traffic arrives, the NAT table uses the destination port to identify which internal host gets the packet. Thousands of hosts share one public IP because port numbers (0–65535) provide enough unique combinations.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">How PAT tracks sessions</span><span class="deep-dive-gist">Each outbound session gets a unique source port, and return traffic is matched back to its host by that port.</span></summary>
+    <div class="deep-dive-body">
+    <p><abbr title="Port Address Translation">PAT</abbr> assigns a unique source port to each outbound session.</p>
+    <ul>
+      <li>The NAT table maps {inside local IP : original source port} → {inside global IP : translated port}.</li>
+      <li>When return traffic arrives, the NAT table uses the destination port to find the internal host.</li>
+      <li>Port numbers (0–65535) give enough unique combinations for thousands of hosts to share one public IP.</li>
+    </ul>
+    </div>
+  </details>
 
   <div class="callout callout-amber">
     <div class="callout-title">NAT Exam Traps</div>
@@ -335,7 +379,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 
   <div class="callout callout-blue">
     <div class="callout-title">Virtual IP (<abbr title="Virtual IP">VIP</abbr>) Concept</div>
-    <p>All FHRP protocols present a shared <strong>virtual IP address</strong> to hosts as the default gateway. Hosts configure this VIP as their gateway — they never need to know which physical router is active. When the active/master router fails, the standby/backup router assumes the VIP (and virtual MAC) within seconds, providing transparent failover with no host reconfiguration needed.</p>
+    <p>Every FHRP presents a shared <strong>virtual IP address</strong> that hosts use as their default gateway, so they never need to know which physical router is active. If the active/master router fails, the standby/backup router takes over the VIP (and virtual MAC) within seconds. Failover is transparent and hosts need no reconfiguration.</p>
   </div>
 
   <!-- FHRP Virtual IP Topology -->
@@ -392,7 +436,12 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 
   <div class="callout callout-blue">
     <div class="callout-title">Router-on-a-Stick / Subinterfaces</div>
-    <p>A single router physical interface is divided into logical <strong>subinterfaces</strong> — one per VLAN. Each subinterface is configured with 802.1Q encapsulation (<code>encapsulation dot1q [vlan-id]</code>) and an IP address that serves as the default gateway for that VLAN. The connected switch port must be a <strong>trunk port</strong>. This enables inter-VLAN routing without a dedicated physical interface per VLAN.</p>
+    <p>One physical router interface is split into logical <strong>subinterfaces</strong>, one per VLAN.</p>
+    <ul>
+      <li>Each subinterface uses 802.1Q encapsulation (<code>encapsulation dot1q [vlan-id]</code>) and has an IP address that is the VLAN's default gateway.</li>
+      <li>The switch port facing the router must be a <strong>trunk port</strong>.</li>
+      <li>Result: inter-VLAN routing without a dedicated physical interface per VLAN.</li>
+    </ul>
   </div>
 
   <!-- Router-on-a-Stick Subinterface Diagram -->

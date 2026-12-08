@@ -44,6 +44,9 @@
     </svg>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">DORA step by step</span><span class="deep-dive-gist">Discover and Request are broadcasts; the Offer carries the address, mask, gateway, <abbr title="Domain Name System">DNS</abbr> server and lease time.</span></summary>
+    <div class="deep-dive-body">
   <div class="steps">
     <div class="step-box">
       <div class="step-num">D</div>
@@ -56,7 +59,7 @@
       <div class="step-num">O</div>
       <div class="step-content">
         <div class="step-title">Offer (Server → Broadcast/Unicast)</div>
-        <div class="step-desc">DHCP server responds with an IP address offer — IP, mask, gateway, <abbr title="Domain Name System">DNS</abbr>, lease time. Can be broadcast (client has no IP yet) or unicast.</div>
+        <div class="step-desc">DHCP server responds with an IP address offer — IP, mask, gateway, DNS, lease time. Can be broadcast (client has no IP yet) or unicast.</div>
       </div>
     </div>
     <div class="step-box">
@@ -74,6 +77,8 @@
       </div>
     </div>
   </div>
+    </div>
+  </details>
 
 
   <div class="callout callout-amber">
@@ -98,10 +103,10 @@
   </div>
 
   <h3>DHCP Relay (IP Helper)</h3>
-  <p>DHCP uses broadcasts — routers don't forward broadcasts between subnets. A <strong>DHCP Relay Agent</strong> (configured with <code>ip helper-address</code> on the router) forwards DHCP broadcasts from clients to the DHCP server as unicast, enabling one DHCP server to serve multiple subnets.</p>
+  <p>DHCP uses broadcasts, and routers don't forward broadcasts between subnets. A <strong>DHCP Relay Agent</strong> (<code>ip helper-address</code> on the router) forwards client broadcasts to the DHCP server as unicast, so one server can serve many subnets.</p>
 
   <h3>DHCP Scope, Reservations &amp; Exclusions</h3>
-  <p>A <strong>scope</strong> is the pool of addresses a DHCP server offers for one subnet. Everything else here is a rule about which addresses inside that pool the server may hand out, and to whom.</p>
+  <p>A <strong>scope</strong> is the pool of addresses a DHCP server offers for one subnet. The other settings control which addresses in that pool go out, and to whom.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -118,18 +123,21 @@
 
   <div class="callout callout-purple">
     <div class="callout-title">Reservation vs. Exclusion vs. Host-Side Static — A Classic Exam Item</div>
-    <p>All three end with a device holding a consistent IP address, which is exactly why they are confusable. The difference is <em>who knows about the assignment</em>:</p>
+    <p>All three give a device a consistent IP address. The difference is <em>who knows about the assignment</em>:</p>
     <ul>
-      <li><strong>Reservation</strong> — configured on the <em>DHCP server</em>. The device is still a DHCP client and still leases the address. Change the address centrally and the device picks it up on renewal. Best practice for printers and APs.</li>
-      <li><strong>Exclusion</strong> — configured on the <em>DHCP server</em>, but assigns nothing. It only stops the server from leasing addresses you have assigned by hand elsewhere.</li>
-      <li><strong>Host-side static</strong> — configured on the <em>device</em>. The DHCP server has no knowledge of it. If that address is not also excluded from the scope, the server can lease it to another host and cause an <strong>address conflict</strong>.</li>
+      <li><strong>Reservation</strong> — on the <em>DHCP server</em>. The device is still a DHCP client and still leases the address; change it centrally and the device picks it up on renewal. Best practice for printers and APs.</li>
+      <li><strong>Exclusion</strong> — on the <em>DHCP server</em>, but assigns nothing. It only stops the server leasing addresses you assigned by hand.</li>
+      <li><strong>Host-side static</strong> — on the <em>device</em>. The DHCP server doesn't know about it; unless the address is excluded from the scope, the server can lease it to another host and cause an <strong>address conflict</strong>.</li>
     </ul>
-    <p>The exam-relevant pairing: a host-side static address needs a matching exclusion. A reservation needs neither, because the server is already the one making the assignment.</p>
+    <p>On the exam: a host-side static address needs a matching exclusion. A reservation needs neither, because the server makes the assignment.</p>
   </div>
 
   <h3>IPv6 Address Assignment — <abbr title="Stateless Address Autoconfiguration">SLAAC</abbr> vs. DHCPv6</h3>
-  <p>IPv6 hosts can configure themselves without any server at all. <strong><abbr title="Stateless Address Autoconfiguration">SLAAC</abbr></strong> — stateless address autoconfiguration — is how that works, and it is the mechanism with no IPv4 equivalent.</p>
+  <p>IPv6 hosts can configure themselves with no server. <strong><abbr title="Stateless Address Autoconfiguration">SLAAC</abbr></strong> (stateless address autoconfiguration) does this, and has no IPv4 equivalent.</p>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">How SLAAC builds an address</span><span class="deep-dive-gist">The router advertises a /64 prefix; the host adds its own 64-bit interface ID and checks nobody else has it.</span></summary>
+    <div class="deep-dive-body">
   <div class="steps-list">
     <div class="step-item">
       <div class="step-num">1</div>
@@ -152,8 +160,10 @@
       <div class="step-body"><strong>Duplicate Address Detection:</strong> the host checks that nobody else is already using the address before it starts using it.</div>
     </div>
   </div>
+    </div>
+  </details>
 
-  <p>The router hands out a <em>prefix</em>, not an address, and keeps no record of which host took what. That is what makes SLAAC <strong>stateless</strong>.</p>
+  <p>The router hands out a <em>prefix</em>, not an address, and keeps no record of which host took what. That makes SLAAC <strong>stateless</strong>.</p>
 
   <div class="table-wrap">
     <table class="table--comparison">
@@ -170,7 +180,13 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">The RA Flags That Decide</div>
-    <p>The Router Advertisement tells hosts which of the three modes to use. The <strong>M flag</strong> (Managed) set to 1 means "get your address from stateful DHCPv6." The <strong>O flag</strong> (Other) set to 1 means "build your own address, but ask DHCPv6 for DNS and other settings" — stateless DHCPv6. Both flags clear means pure SLAAC. DHCPv6 itself uses <strong><abbr title="User Datagram Protocol">UDP</abbr> 546</strong> on the client and <strong>UDP 547</strong> on the server — not 67/68, which are IPv4 DHCP.</p>
+    <p>The Router Advertisement tells hosts which of the three modes to use:</p>
+    <ul>
+      <li><strong>M flag</strong> (Managed) = 1: get your address from stateful DHCPv6.</li>
+      <li><strong>O flag</strong> (Other) = 1: build your own address, but ask DHCPv6 for DNS and other settings (stateless DHCPv6).</li>
+      <li>Both flags clear: pure SLAAC.</li>
+    </ul>
+    <p>DHCPv6 uses <strong><abbr title="User Datagram Protocol">UDP</abbr> 546</strong> on the client and <strong>UDP 547</strong> on the server, not 67/68, which are IPv4 DHCP.</p>
   </div>
 
   <h3>DNS Record Types</h3>
@@ -232,7 +248,7 @@
   </ol>
 
   <h3>DNS Zones</h3>
-  <p>A <strong>zone</strong> is the portion of the DNS namespace a given server is responsible for. Zones come in two directions and two roles.</p>
+  <p>A <strong>zone</strong> is the part of the DNS namespace a server is responsible for. Zones come in two directions and two roles.</p>
 
   <h4>Forward vs. Reverse Zones</h4>
   <div class="table-wrap">
@@ -260,10 +276,22 @@
     </table>
   </div>
 
-  <p>A <strong>zone transfer</strong> is how the secondary gets its copy. The secondary polls the primary's SOA serial number; if it has increased, the secondary requests the zone. A full transfer is <strong>AXFR</strong>, an incremental one <strong>IXFR</strong>. Zone transfers use <strong><abbr title="Transmission Control Protocol">TCP</abbr> port 53</strong> — not UDP — because reliability matters more than speed for a bulk copy. Servers restrict which hosts may request a transfer, since an unrestricted one hands an attacker a complete map of the network.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Zone transfers: AXFR and IXFR</span><span class="deep-dive-gist">The secondary copies the zone from the primary over <abbr title="Transmission Control Protocol">TCP</abbr> 53: AXFR for a full copy, IXFR for changes only.</span></summary>
+    <div class="deep-dive-body">
+  <p>A <strong>zone transfer</strong> is how the secondary gets its copy.</p>
+  <ul>
+    <li>The secondary polls the primary's SOA serial number. If it has increased, the secondary requests the zone.</li>
+    <li>A full transfer is <strong>AXFR</strong>, an incremental one <strong>IXFR</strong>.</li>
+    <li>Transfers use <strong>TCP port 53</strong>, not UDP, because reliability matters more than speed for a bulk copy.</li>
+    <li>Servers restrict which hosts may request a transfer, since an unrestricted one hands an attacker a complete map of the network.</li>
+  </ul>
+    </div>
+  </details>
+
 
   <h3>Local Resolution — The Hosts File</h3>
-  <p>Before a client sends a single DNS query, it resolves locally. The order is <strong>local cache → hosts file → DNS server</strong>, so a hosts file entry <em>overrides DNS entirely</em> — the query is never sent, and no amount of fixing the DNS server will change the answer.</p>
+  <p>A client resolves locally before it sends any DNS query. The order is <strong>local cache → hosts file → DNS server</strong>, so a hosts file entry <em>overrides DNS entirely</em>: the query is never sent, and fixing the DNS server changes nothing.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -275,7 +303,11 @@
       </tbody>
     </table>
   </div>
-  <p>This makes the hosts file useful for testing a cutover before changing public DNS — and a favourite persistence trick for malware, which adds entries redirecting security-vendor domains to <code>127.0.0.1</code>. If one machine resolves a name differently from every other machine on the network, check its hosts file before suspecting DNS.</p>
+  <ul>
+    <li><strong>Legitimate use:</strong> testing a cutover before changing public DNS.</li>
+    <li><strong>Malware use:</strong> a persistence trick that redirects security-vendor domains to <code>127.0.0.1</code>.</li>
+    <li><strong>Troubleshooting:</strong> if one machine resolves a name differently from every other, check its hosts file before suspecting DNS.</li>
+  </ul>
 
   <h3>DNS Troubleshooting Commands</h3>
   <div class="table-wrap">
@@ -292,6 +324,9 @@
     </table>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">See it in nslookup and Resolve-DnsName</span><span class="deep-dive-gist">Lower MX number means higher priority. If a query fails locally but works against 8.8.8.8, the internal DNS server is the problem.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">PowerShell — nslookup</span></div>
     <pre class="terminal-body"><span class="tpw">PS C:\&gt;</span> nslookup example.com
@@ -333,6 +368,8 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
 <span class="tn"># If local fails but -Server 8.8.8.8 works → internal DNS server is the problem</span>
 <span class="tn"># If both fail → domain doesn't exist, or DNS traffic is being blocked</span></pre>
   </div>
+    </div>
+  </details>
 
   <h3><abbr title="Network Time Protocol">NTP</abbr> (Network Time Protocol)</h3>
   <div class="table-wrap">
@@ -352,7 +389,7 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
 
   <div class="callout callout-blue">
     <div class="callout-title">NTP and Kerberos</div>
-    Kerberos authentication (used in Active Directory) requires all devices to be within <strong>5 minutes</strong> of each other in clock time. If NTP fails and clocks drift more than 5 minutes, Kerberos tickets will be rejected and users can't authenticate. NTP is security-critical.
+    Kerberos (used in Active Directory) requires clocks within <strong>5 minutes</strong> of each other. If NTP fails and clocks drift further, Kerberos rejects tickets and users can't authenticate. NTP is security-critical.
   </div>
 
   <div class="callout callout-amber">
@@ -385,6 +422,9 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
     </table>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Step by step: resolving www.example.com</span><span class="deep-dive-gist">The client asks once; the resolver walks root, TLD and authoritative servers, then caches the answer for its TTL.</span></summary>
+    <div class="deep-dive-body">
   <div class="steps-list">
     <div class="step-item">
       <div class="step-num">1</div>
@@ -411,11 +451,17 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
       <div class="step-body"><strong>Resolver → Client:</strong> Returns the answer and caches it for the record's TTL duration.</div>
     </div>
   </div>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title">Authoritative vs Non-Authoritative Responses</div>
-    <p>An <strong>authoritative</strong> response comes directly from the zone's name server — it's the definitive source. A <strong>non-authoritative</strong> response comes from a resolver's cache. In <code>dig</code> output, the <code>aa</code> flag indicates an authoritative answer. Use <code>dig +trace example.com</code> to see the full iterative resolution chain.</p>
-    <p>Reverse DNS: PTR records map IP → hostname, stored in <code>in-addr.arpa</code> zones. Mail servers use reverse DNS to detect spam — a sending IP with no PTR record is suspicious.</p>
+    <ul>
+      <li><strong>Authoritative:</strong> comes directly from the zone's name server, the definitive source. In <code>dig</code> output, the <code>aa</code> flag marks it.</li>
+      <li><strong>Non-authoritative:</strong> comes from a resolver's cache.</li>
+      <li><code>dig +trace example.com</code> shows the full iterative resolution chain.</li>
+    </ul>
+    <p>Reverse DNS: PTR records map IP → hostname, stored in <code>in-addr.arpa</code> zones. Mail servers use reverse DNS to detect spam: a sending IP with no PTR record is suspicious.</p>
   </div>
 
   <h3>DNS Security and Privacy Extensions</h3>
@@ -434,9 +480,11 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
 
   <div class="callout callout-blue">
     <div class="callout-title">DNSSEC vs DoT vs DoH — The Key Distinction</div>
-    <p><strong>DNSSEC</strong> = <em>integrity</em>. It signs DNS records with cryptographic signatures so you know the answer hasn't been forged. It does <strong>NOT encrypt</strong> queries — anyone can still see what you're resolving.<br>
-    <strong>DoT / DoH</strong> = <em>privacy</em>. They encrypt the DNS query and response in transit. They do NOT validate the content of DNS records (that's DNSSEC's job).<br>
-    These are complementary, not alternatives — DNSSEC + DoT together provides both integrity and privacy.</p>
+    <ul>
+      <li><strong>DNSSEC</strong> = <em>integrity</em>. It signs DNS records so you know the answer hasn't been forged. It does <strong>NOT encrypt</strong> queries; anyone can still see what you're resolving.</li>
+      <li><strong>DoT / DoH</strong> = <em>privacy</em>. They encrypt the DNS query and response in transit. They do NOT validate record content (that's DNSSEC's job).</li>
+    </ul>
+    <p>They are complementary, not alternatives: DNSSEC + DoT together give both integrity and privacy.</p>
   </div>
 
   <div class="callout callout-amber">
