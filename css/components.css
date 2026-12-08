@@ -574,6 +574,8 @@ td { font-variant-numeric: tabular-nums; }
 .breadcrumb-sep { color: var(--hint); user-select: none; }
 .breadcrumb-item { color: var(--muted); }
 .breadcrumb-current { color: var(--text); font-weight: 500; }
+.breadcrumb-link { width: auto; border-radius: 4px; color: var(--text); text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px; }
+.breadcrumb-link:hover { text-decoration-color: currentColor; }
 
 /* ---------- Prev / Next objective footer ------------------- */
 .obj-nav-footer {

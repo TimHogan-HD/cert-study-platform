@@ -65,7 +65,7 @@
 /* ---------- Reset ------------------------------------------ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 button { background: none; border: none; color: inherit; font: inherit; cursor: pointer; text-align: left; width: 100%; }
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   font-size: 15px;
@@ -195,6 +195,7 @@ hr { border: 0; height: 1px; background: var(--border); margin: 2.25rem 0 1.75re
 .layout {
   display: flex;
   min-height: calc(100vh - 52px);
+  min-height: calc(100dvh - 52px);
 }
 .sidebar {
   width: 220px;
@@ -205,7 +206,10 @@ hr { border: 0; height: 1px; background: var(--border); margin: 2.25rem 0 1.75re
   position: sticky;
   top: 52px;
   height: calc(100vh - 52px);
+  height: calc(100dvh - 52px);
   overflow-y: auto;
+  /* A scroll that reaches the end of the sidebar stops there instead of moving the page. */
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--border2) transparent;
   transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease, border-color 0.25s ease;
@@ -229,6 +233,8 @@ hr { border: 0; height: 1px; background: var(--border); margin: 2.25rem 0 1.75re
   min-width: 0;
 }
 .main > #content-area {
+  /* Anchored sections land below the sticky header and objective bar, not under them. */
+  --anchor-offset: calc(52px + 44px + 0.75rem);
   width: 100%;
   max-width: var(--content-max);
   margin-inline: auto;
@@ -381,6 +387,10 @@ hr { border: 0; height: 1px; background: var(--border); margin: 2.25rem 0 1.75re
 .skeleton-line.sm { height: 12px; width: 75%; }
 .skeleton-block   { height: 110px; margin: 1.25rem 0; }
 
+#content-area [id] { scroll-margin-top: var(--anchor-offset); }
+/* The router focuses the content after a page change; that focus is a reading position, not a control. */
+#content-area:focus { outline: none; }
+
 /* ---------- Sidebar backdrop (mobile overlay) -------------- */
 #sidebar-backdrop {
   display: none;
@@ -408,12 +418,16 @@ hr { border: 0; height: 1px; background: var(--border); margin: 2.25rem 0 1.75re
     top: 52px;
     left: 0;
     height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
     transform: translateX(-100%);
     transition: transform 0.25s ease;
     z-index: 200;
     box-shadow: 4px 0 20px rgba(0,0,0,0.4);
   }
   .sidebar.open { transform: translateX(0); }
+  /* The open drawer owns scrolling: the page behind it stays put. */
+  html.drawer-open, html.drawer-open body { overflow: hidden; }
+  #sidebar-backdrop { touch-action: none; }
   .main {
     padding: 1.25rem 1rem;
     /* clip (not hidden) — prevents overflow without breaking position:sticky children */

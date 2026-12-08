@@ -47,28 +47,98 @@ function showSkeleton() {
     </div>`;
 }
 
-/* ── Sidebar open/close with backdrop ───────────────────────── */
-function openSidebar() {
-  const sidebar = document.querySelector('.sidebar');
-  const backdrop = document.getElementById('sidebar-backdrop');
-  sidebar?.classList.add('open');
-  backdrop?.classList.add('visible');
+/* ── Scrolling ──────────────────────────────────────────────── */
+/* The router owns scroll position: it puts each page at its top, its anchor, or (on back/forward)
+   wherever the reader left it. */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const glide = () => (reducedMotion.matches ? 'instant' : 'smooth');
+
+/* Keep the reader's position on the current history entry, so back/forward can return to it. */
+let saveTimer = 0;
+function saveScroll() {
+  clearTimeout(saveTimer);
+  if (history.state?.path) history.replaceState({ ...history.state, scrollY: window.scrollY }, '');
 }
 
-function closeSidebar() {
-  const sidebar = document.querySelector('.sidebar');
-  const backdrop = document.getElementById('sidebar-backdrop');
-  sidebar?.classList.remove('open');
-  backdrop?.classList.remove('visible');
+function scrollToAnchor(anchor, behavior) {
+  const el = anchor && document.getElementById(anchor);
+  if (el) el.scrollIntoView({ behavior, block: 'start' });
+  return !!el;
 }
 
-async function loadFragment(path, anchor, { push = true } = {}) {
+/* ── Sidebar open/close (mobile drawer) ─────────────────────── */
+const mobileMQ = window.matchMedia('(max-width: 768px)');
+
+function setDrawer(open, { restoreFocus = true } = {}) {
+  const sidebar = document.querySelector('.sidebar');
+  const hamburger = document.getElementById('hamburger');
+  if (!sidebar) return;
+  const wasOpen = sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', open);
+  document.getElementById('sidebar-backdrop')?.classList.toggle('visible', open);
+  /* Lock the page behind the drawer so a scroll over it moves the drawer, not the content. */
+  document.documentElement.classList.toggle('drawer-open', open);
+  hamburger?.setAttribute('aria-expanded', String(open));
+  syncSidebarInert();
+  if (open && !wasOpen) {
+    const target = sidebar.querySelector('[id^="sidebar-"]:not([style*="none"]) .active')
+      || sidebar.querySelector('[id^="sidebar-"]:not([style*="none"]) [data-path]');
+    target?.focus({ preventScroll: true });
+    revealActiveNav();
+  } else if (!open && wasOpen && restoreFocus && sidebar.contains(document.activeElement)) {
+    hamburger?.focus({ preventScroll: true });
+  }
+}
+const openSidebar = () => setDrawer(true);
+
+/* Hidden sidebar links must not be reachable by Tab: the closed drawer on mobile, the collapsed
+   sidebar on desktop. */
+function syncSidebarInert() {
+  const sidebar = document.querySelector('.sidebar');
+  if (!sidebar) return;
+  const hidden = mobileMQ.matches ? !sidebar.classList.contains('open') : sidebar.classList.contains('sidebar-collapsed');
+  sidebar.inert = hidden;
+  if (hidden) sidebar.setAttribute('aria-hidden', 'true'); else sidebar.removeAttribute('aria-hidden');
+}
+const closeSidebar = opts => setDrawer(false, opts);
+
+/* Scroll the sidebar (never the page) so the active link is visible. */
+function revealActiveNav() {
+  const sidebar = document.querySelector('.sidebar');
+  const active = sidebar?.querySelector('[id^="sidebar-"]:not([style*="none"]) .active');
+  if (!active) return;
+  const s = sidebar.getBoundingClientRect(), a = active.getBoundingClientRect();
+  if (a.top < s.top + 8 || a.bottom > s.bottom - 8) {
+    sidebar.scrollTop += a.top - s.top - (s.height - a.height) / 2;
+  }
+}
+
+/* ── Router ─────────────────────────────────────────────────── */
+let currentPath = null;
+let navSeq = 0; /* a newer navigation wins over a slower fetch that started earlier */
+
+async function loadFragment(path, anchor, { push = true, scrollY = null } = {}) {
   path = ALIASES[path] || path;
+  const hashStr = anchor ? `#/${path}#${anchor}` : `#/${path}`;
+
+  /* Same page: just move to the anchor. Re-rendering would wipe answers, drills and open panels. */
+  if (path === currentPath && document.getElementById('content-area').childElementCount) {
+    if (push && location.hash !== hashStr) {
+      saveScroll();
+      history.pushState({ path, anchor }, '', hashStr);
+    } else if (!history.state?.path) {
+      history.replaceState({ path, anchor }, '', hashStr);
+    }
+    updateActiveNav(path, anchor);
+    if (scrollY != null) window.scrollTo({ top: scrollY, behavior: 'instant' });
+    else if (!scrollToAnchor(anchor, glide())) window.scrollTo({ top: 0, behavior: glide() });
+    return;
+  }
+
+  const seq = ++navSeq;
+  if (push) saveScroll();
   showCert(path.split('/')[0]);
-  /* Tear down scroll-spy from previous page */
-  if (scrollSpyObserver) { scrollSpyObserver.disconnect(); scrollSpyObserver = null; }
-  /* Remove domain sub-nav bar from previous page */
-  document.getElementById('domain-subnav-bar')?.remove();
 
   const url = `${CONTENT_ROOT}/${path}.html`;
   try {
@@ -77,28 +147,45 @@ async function loadFragment(path, anchor, { push = true } = {}) {
       html = fragmentCache.get(path);
     } else {
       showSkeleton();
+      currentPath = null; /* the old page is gone, so a click back to it must load it again */
       const res = await fetch(url);
+      if (seq !== navSeq) return;
       if (!res.ok) { showError(path); return; }
       html = await res.text();
+      if (seq !== navSeq) return;
       fragmentCache.set(path, html);
     }
-    document.getElementById('content-area').innerHTML = html;
-    const hashStr = anchor ? `#/${path}#${anchor}` : `#/${path}`;
-    if (push) history.pushState({ path, anchor }, '', hashStr);
-    if (anchor) {
-      setTimeout(() => {
-        const el = document.getElementById(anchor);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
-    } else {
-      window.scrollTo(0, 0);
+    /* Tear down the previous page's scroll-spy and sub-nav bar */
+    if (scrollSpyObserver) { scrollSpyObserver.disconnect(); scrollSpyObserver = null; }
+    document.getElementById('domain-subnav-bar')?.remove();
+
+    const contentArea = document.getElementById('content-area');
+    const hadFocus = document.activeElement && document.activeElement !== document.body;
+    contentArea.innerHTML = html;
+    currentPath = path;
+    if (push) {
+      const same = location.hash === hashStr;
+      history[same ? 'replaceState' : 'pushState']({ path, anchor }, '', hashStr);
+    } else if (!history.state?.path) {
+      history.replaceState({ path, anchor }, '', hashStr);
     }
     updateActiveNav(path, anchor);
     injectBreadcrumb(path);
     injectPrevNext(path);
     initFragmentComponents(path);
+
+    if (scrollY != null) {
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
+    } else if (!scrollToAnchor(anchor, 'instant')) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    /* Put keyboard and screen-reader users at the start of the new page, not back on the link. */
+    if (push && hadFocus && !contentArea.contains(document.activeElement)) {
+      contentArea.focus({ preventScroll: true });
+    }
+    revealActiveNav();
   } catch (e) {
-    showError(path);
+    if (seq === navSeq) showError(path);
   }
 }
 
@@ -176,9 +263,13 @@ function injectBreadcrumb(path) {
       sep.textContent = '›';
       bc.appendChild(sep);
     }
-    const item = document.createElement('span');
-    item.className = 'breadcrumb-item' + (i === crumbs.length - 1 ? ' breadcrumb-current' : '');
+    /* The cert crumb leads back to that cert's home page. */
+    const certHome = certFor(certKey)?.home;
+    const linked = i === 0 && certHome && certHome !== path;
+    const item = document.createElement(linked ? 'button' : 'span');
+    item.className = 'breadcrumb-item' + (i === crumbs.length - 1 ? ' breadcrumb-current' : '') + (linked ? ' breadcrumb-link' : '');
     item.textContent = label;
+    if (linked) item.addEventListener('click', () => loadFragment(certHome));
     bc.appendChild(item);
   });
 
@@ -359,7 +450,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('click', e => {
       e.preventDefault();
       loadFragment(el.dataset.path, el.dataset.anchor || null);
-      closeSidebar();
+      closeSidebar({ restoreFocus: false });
     });
   });
 
@@ -391,27 +482,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* Hamburger + sidebar backdrop */
+  /* Hamburger, backdrop, Escape and swipe close the mobile drawer */
   const hamburger = document.getElementById('hamburger');
   const backdrop = document.getElementById('sidebar-backdrop');
   const sidebar = document.querySelector('.sidebar');
   if (hamburger && sidebar) {
+    hamburger.setAttribute('aria-controls', 'sidebar');
+    sidebar.id = 'sidebar';
+    setDrawer(false, { restoreFocus: false });
     hamburger.addEventListener('click', e => {
       e.stopPropagation();
       sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
     });
-    backdrop?.addEventListener('click', closeSidebar);
+    backdrop?.addEventListener('click', () => closeSidebar());
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) closeSidebar();
+    });
+    /* Leaving the mobile layout with the drawer open must not leave the page locked. */
+    mobileMQ.addEventListener('change', () => setDrawer(false, { restoreFocus: false }));
 
-    /* Mobile: swipe-left to close sidebar */
-    let touchStartX = 0;
+    /* Swipe left to close: only a mostly-horizontal swipe, so scrolling the drawer never closes it. */
+    let startX = 0, startY = 0;
     document.addEventListener('touchstart', e => {
-      touchStartX = e.touches[0].clientX;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
     }, { passive: true });
     document.addEventListener('touchend', e => {
-      const delta = touchStartX - e.changedTouches[0].clientX;
-      if (delta > 50 && sidebar.classList.contains('open')) {
-        closeSidebar();
-      }
+      const dx = startX - e.changedTouches[0].clientX;
+      const dy = Math.abs(startY - e.changedTouches[0].clientY);
+      if (dx > 60 && dx > dy * 1.5 && sidebar.classList.contains('open')) closeSidebar();
     }, { passive: true });
   }
 
@@ -427,15 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function applySidebarCollapsed(collapsed) {
     sidebar?.classList.toggle('sidebar-collapsed', collapsed);
-    if (sidebar) {
-      if (collapsed) {
-        sidebar.setAttribute('aria-hidden', 'true');
-        sidebar.inert = true;
-      } else {
-        sidebar.removeAttribute('aria-hidden');
-        sidebar.inert = false;
-      }
-    }
+    syncSidebarInert();
     if (sidebarDesktopToggle) {
       sidebarDesktopToggle.textContent = collapsed ? '›' : '‹';
       sidebarDesktopToggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
@@ -452,9 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* When the viewport shrinks to mobile, clear any desktop-collapsed state */
   desktopMQ.addEventListener('change', (e) => {
-    if (!e.matches) {
-      applySidebarCollapsed(false);
-    }
+    applySidebarCollapsed(e.matches && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1');
   });
 
   sidebarDesktopToggle?.addEventListener('click', () => {
@@ -475,31 +564,31 @@ document.addEventListener('DOMContentLoaded', () => {
     if (backToTop) {
       backToTop.classList.toggle('visible', scrollTop > 400);
     }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveScroll, 150);
   }, { passive: true });
 
   /* Back-to-top click */
-  backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  backToTop?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: glide() });
+    document.getElementById('content-area').focus({ preventScroll: true });
+  });
 
   /* Initial load from hash */
-  const hash = location.hash.replace('#/', '');
-  if (hash) {
-    const parts = hash.split('#');
-    loadFragment(parts[0], parts[1] || null);
-  } else {
-    loadFragment('home');
-  }
+  /* A reload keeps its history entry, so it reopens at the same scroll position too. */
+  const [startPath, startAnchor] = location.hash.replace('#/', '').split('#');
+  const resumeY = history.state?.path && history.state.path === (ALIASES[startPath] || startPath) ? history.state.scrollY : null;
+  loadFragment(startPath || 'home', startAnchor || null, { push: false, scrollY: resumeY ?? null });
 
-  /* Popstate for back/forward navigation */
+  /* Back/forward: reopen the page where the reader left it. The fallback covers hand-edited hashes. */
   window.addEventListener('popstate', e => {
-    if (e.state && e.state.path) {
-      loadFragment(e.state.path, e.state.anchor || null, { push: false });
-    } else {
-      /* Fallback: derive path/anchor from location.hash */
-      const hash = location.hash.replace('#/', '');
-      if (hash) {
-        const parts = hash.split('#');
-        loadFragment(parts[0], parts[1] || null, { push: false });
-      }
+    let path = e.state?.path, anchor = e.state?.anchor || null;
+    if (!path) {
+      const parts = location.hash.replace('#/', '').split('#');
+      path = parts[0] || 'home';
+      anchor = parts[1] || null;
     }
+    closeSidebar({ restoreFocus: false });
+    loadFragment(path, anchor, { push: false, scrollY: e.state?.scrollY ?? null });
   });
 });

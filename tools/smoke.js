@@ -116,6 +116,41 @@ const SCENARIOS = {
     }],
   ],
   'netplus/domain1/obj-1-1': [
+    ['back and forward return to where the reader left each page', async p => {
+      await p.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
+      await p.waitForTimeout(300);
+      /* Click without scrolling to the button, so the saved position is the one set above. */
+      await p.evaluate(() => document.querySelector('.obj-nav-next').click());
+      await routeIs(p, 'netplus/domain1/obj-1-2');
+      assert(await p.evaluate(() => scrollY) === 0, 'new page did not open at its top');
+      await p.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' }));
+      await p.waitForTimeout(300);
+      await p.goBack();
+      await routeIs(p, 'netplus/domain1/obj-1-1');
+      assert(Math.abs(await p.evaluate(() => scrollY) - 1200) < 2, 'back did not restore the scroll position');
+      await p.goForward();
+      await routeIs(p, 'netplus/domain1/obj-1-2');
+      assert(Math.abs(await p.evaluate(() => scrollY) - 700) < 2, 'forward did not restore the scroll position');
+    }],
+    ['mobile drawer scrolls itself, locks the page, and closes on Escape', async p => {
+      await p.setViewportSize({ width: 390, height: 700 });
+      await p.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+      const sidebar = p.locator('.sidebar');
+      /* The layout switch reaches the page through a media-query change event, so wait for it. */
+      await p.waitForFunction(() => document.querySelector('.sidebar').inert, null, { timeout: 2000 })
+        .catch(() => { throw new Error('closed drawer links are still tabbable'); });
+      await p.click('#hamburger');
+      assert(await p.getAttribute('#hamburger', 'aria-expanded') === 'true', 'hamburger does not report the drawer open');
+      await p.waitForTimeout(350);
+      await p.mouse.move(100, 400);
+      for (let i = 0; i < 10; i++) await p.mouse.wheel(0, 300);
+      await p.waitForTimeout(400);
+      assert(await sidebar.evaluate(e => e.scrollTop) > 0, 'drawer did not scroll');
+      assert(await p.evaluate(() => scrollY) === 600, 'page scrolled behind the open drawer');
+      await p.keyboard.press('Escape');
+      assert(!(await sidebar.evaluate(e => e.classList.contains('open'))), 'Escape did not close the drawer');
+      assert(await p.evaluate(() => document.activeElement.id) === 'hamburger', 'focus did not return to the menu button');
+    }],
     ['OSI card expands', async p => {
       const card = p.locator('.osi-flip-card').first();
       await card.click();
@@ -241,6 +276,16 @@ const SCENARIOS = {
   'netplus/domain3/obj-3-4': [['DNS matching game pairs', p => matchOnePair(p, '.matching-game')]],
   'netplus/domain4/obj-4-2': [['attack matching game pairs', p => matchOnePair(p, '.matching-game')]],
   'netplus/pbq/subnet-calculator': [
+    ['jump links move within the page without resetting it', async p => {
+      await p.fill('.sc-ip', '10.1.2.3');
+      await p.click('.pbq-jump .inline-nav[data-anchor="sc-vlsm"]');
+      await p.waitForFunction(() => location.hash === '#/netplus/pbq/subnet-calculator#sc-vlsm');
+      await p.waitForTimeout(900);
+      assert(await p.inputValue('.sc-ip') === '10.1.2.3', 'jump link re-rendered the page and lost the calculator input');
+      const top = await p.evaluate(() => document.getElementById('sc-vlsm').getBoundingClientRect().top);
+      const covered = await p.evaluate(() => document.getElementById('domain-subnav-bar')?.getBoundingClientRect().bottom || 52);
+      assert(top >= covered, `anchored heading hidden under the sticky bars (${top} < ${covered})`);
+    }],
     ['calculator recomputes as you type', async p => {
       await p.fill('.sc-ip', '10.0.0.200');
       await p.fill('.sc-prefix', '255.255.255.224');

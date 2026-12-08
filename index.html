@@ -14,7 +14,7 @@
 
 <!-- ══════════ APP HEADER ══════════ -->
 <header class="app-header">
-  <button id="hamburger" class="hamburger" aria-label="Toggle navigation">☰</button>
+  <button id="hamburger" class="hamburger" aria-label="Toggle navigation" aria-expanded="false">☰</button>
   <button id="sidebar-desktop-toggle" class="sidebar-desktop-toggle" aria-label="Collapse sidebar" title="Toggle sidebar">‹</button>
   <button id="home-logo" class="header-logo" aria-label="Go to home screen">
     Cert Study
@@ -34,7 +34,7 @@
 
   <!-- ══ MAIN CONTENT ══ -->
   <main class="main" id="main-content">
-    <div id="content-area">
+    <div id="content-area" tabindex="-1">
       <div class="skeleton-loading">
         <div class="skeleton-line lg skeleton-pulse"></div>
         <div class="skeleton-line skeleton-pulse"></div>
