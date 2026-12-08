@@ -228,6 +228,15 @@ const SCENARIOS = {
       await card.click();
       assert(await card.evaluate(e => e.classList.contains('is-flipped')), 'flip card did not flip');
     }],
+    ['deep dive opens and closes', async p => {
+      const dive = p.locator('.deep-dive').first();
+      const body = dive.locator('.deep-dive-body');
+      assert(await body.isHidden(), 'deep dive starts open');
+      await dive.locator('summary').click();
+      await body.waitFor({ state: 'visible' });
+      await dive.locator('summary').press('Enter');
+      await body.waitFor({ state: 'hidden' });
+    }],
   ],
   'netplus/domain3/obj-3-4': [['DNS matching game pairs', p => matchOnePair(p, '.matching-game')]],
   'netplus/domain4/obj-4-2': [['attack matching game pairs', p => matchOnePair(p, '.matching-game')]],
