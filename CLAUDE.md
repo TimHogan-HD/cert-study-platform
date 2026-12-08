@@ -37,7 +37,7 @@ Files under `content/` are plain HTML fragments (no `<html>`, `<head>`, or `<bod
   <h2>Title</h2>
   <!-- content, callouts, tables, terminals, interactive components -->
   <div class="ai-explain-area">
-    <button class="ai-explain-btn" data-topic="topic description">✦ Explain Differently</button>
+    <button class="ai-explain-btn" data-topic="topic description">Explain differently</button>
   </div>
 </div>
 ```

@@ -44,7 +44,7 @@ export function initAIExplain() {
           'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✦ Explain Differently';
+        btn.textContent = 'Explain differently';
       }
     });
   });
@@ -61,7 +61,7 @@ function showAIOutput(btn, text, type) {
   out.textContent = '';
   const title = document.createElement('div');
   title.className = 'callout-title';
-  title.textContent = type === 'error' ? '⚠ Error' : '✦ AI Explanation';
+  title.textContent = type === 'error' ? 'Error' : 'AI explanation';
   const body = document.createElement('p');
   body.textContent = text;
   out.appendChild(title);

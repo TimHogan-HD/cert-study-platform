@@ -757,7 +757,6 @@ td code { font-size: 0.8rem; }
   border-radius: var(--radius-lg);
   margin: 1.5rem 0 2rem;
 }
-.coming-soon-lock { font-size: 3rem; margin-bottom: 0.75rem; }
 .coming-soon-banner h2 { margin: 0 0 0.5rem; font-size: 1.4rem; }
 .coming-soon-banner p { color: var(--text); margin: 0; }
 
@@ -835,42 +834,21 @@ td code { font-size: 0.8rem; }
   flex-direction: column;
   gap: 0.35rem;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+  transition: border-color 0.15s;
   width: 100%;
 }
-.cert-home-card:not(.disabled):hover {
-  border-color: var(--blue-border);
-  box-shadow: 0 4px 16px var(--blue-bg);
-  transform: translateY(-2px);
+.cert-home-card:not(.disabled):hover { border-color: var(--blue-border); }
+.cert-home-card.disabled { cursor: default; }
+.cert-home-code {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
 }
-.cert-home-card.disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-.cert-home-badge {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0.15rem 0.5rem;
-  border-radius: 20px;
-  width: fit-content;
-}
-.cert-home-badge-blue   { background: var(--blue-bg);   color: var(--blue);   }
-.cert-home-badge-purple { background: var(--purple-bg); color: var(--purple); }
-.cert-home-badge-teal   { background: var(--teal-bg);   color: var(--teal);   }
 .cert-home-name {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--text);
   line-height: 1.2;
-  margin-top: 0.25rem;
-}
-.cert-home-code {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text);
-  font-family: 'SF Mono', 'Fira Code', monospace;
 }
 .cert-home-desc {
   font-size: 0.83rem;
@@ -879,31 +857,16 @@ td code { font-size: 0.8rem; }
   margin: 0.4rem 0 0.25rem;
   flex: 1;
 }
-.cert-home-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-}
-.cert-home-domains {
-  font-size: 0.72rem;
-  color: var(--hint);
-}
-.cert-home-status {
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.1rem 0.45rem;
-  border-radius: 20px;
-}
-.cert-home-status-active { background: var(--green-bg); color: var(--green); }
-.cert-home-status-soon   { background: var(--surface3); color: var(--muted); }
 .cert-home-cta {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--blue);
   margin-top: 0.5rem;
 }
-.cert-home-card.disabled .cert-home-cta { color: var(--hint); }
+.cert-home-card.disabled .cert-home-name,
+.cert-home-card.disabled .cert-home-code,
+.cert-home-card.disabled .cert-home-desc,
+.cert-home-card.disabled .cert-home-cta { color: var(--muted); }
 
 /* ---------- Concept visuals -------------------------------- */
 .concept-visual {
@@ -2314,9 +2277,8 @@ td code { font-size: 0.8rem; }
 .dc-label { font-size: 10px; font-weight: 700; text-align: center; }
 .dc-cold .dc-label { color: var(--blue); }
 .dc-hot  .dc-label { color: var(--red); }
-.dc-arrow { font-size: 20px; text-align: center; }
-.dc-cold .dc-arrow, .dc-cold .dc-flow { color: var(--blue); }
-.dc-hot  .dc-arrow, .dc-hot  .dc-flow { color: var(--red); }
+.dc-cold .dc-flow { color: var(--blue); }
+.dc-hot  .dc-flow { color: var(--red); }
 .dc-flow { font-size: 10px; text-align: center; }
 .dc-ports { font-size: 10px; color: var(--text); text-align: center; margin-top: 4px; }
 .dc-mid { flex: 0 0 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--surface3); }

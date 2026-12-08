@@ -127,9 +127,9 @@ for (const f of content) {
   const css = read(f);
   const ACCENTS = /rgba?\(\s*(59,\s*130,\s*246|34,\s*197,\s*94|245,\s*158,\s*11|239,\s*68,\s*68|168,\s*85,\s*247|20,\s*184,\s*166|255,\s*255,\s*255|136,\s*136,\s*136)\s*,|#(3b82f6|22c55e|f59e0b|ef4444|a855f7|14b8a6)\b/gi;
   // The terminal is a fixed dark surface; its palette is literal on purpose.
-  const EXEMPT = /\.terminal|^\s*\.t[a-z]{1,2}\b|\.bar-d\d/;
+  const EXEMPT = /\.terminal|^\s*\.t[a-z]{1,2}\b/;
   // Opacity that carries meaning: game state, disabled controls, de-emphasised bits.
-  const OPACITY_OK = new Set(['.match-item.matched', '.ai-explain-btn:disabled', '.cert-home-card.disabled', '.sg-check-btn:hover', '.binary-dim', '.ipv6-digit-dropped', '.ipv6-shorten-grp-sub-expanded']);
+  const OPACITY_OK = new Set(['.match-item.matched', '.ai-explain-btn:disabled', '.sg-check-btn:hover', '.binary-dim', '.ipv6-digit-dropped', '.ipv6-shorten-grp-sub-expanded']);
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].replace(/\/\*[\s\S]*?\*\//g, '').trim().replace(/\s+/g, ' ');
     if (sel.startsWith('@') || sel.startsWith(':root') || sel.startsWith('[data-theme')) continue;
