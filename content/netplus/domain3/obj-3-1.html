@@ -42,10 +42,15 @@
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 3.1 lists <em>physical vs. logical diagrams, rack diagrams, cable maps and diagrams, network diagrams by layer, asset inventory, IPAM, service-level agreement,</em> and <em>wireless survey/heat maps</em> as documentation. <strong>Standard operating procedure</strong> and <strong>knowledge base article</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and both are the documents a help desk actually reaches for during an incident, so they are kept here alongside the enumerated types.</p>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Golden configuration and drift</span><span class="deep-dive-gist">The golden config is the approved standard for a device class. Any deviation from it is configuration drift.</span></summary>
+    <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title">Golden Configuration</div>
-    <p>A <strong>golden config</strong> is the approved, security-hardened baseline for a specific device class (e.g., "all branch routers"). It is version-controlled and serves as the reference state. <abbr title="Infrastructure as Code">IaC</abbr> tools (Ansible, Terraform, NAPALM) continuously compare running configs against the golden config and alert on or remediate <strong>configuration drift</strong> — unauthorized or accidental changes.</p>
+    <p>A <strong>golden config</strong> is the approved, security-hardened baseline for a device class (e.g., "all branch routers"). It is version-controlled and serves as the reference state. <abbr title="Infrastructure as Code">IaC</abbr> tools (Ansible, Terraform, NAPALM) continuously compare running configs against it and alert on or remediate <strong>configuration drift</strong>: unauthorized or accidental changes.</p>
   </div>
+    </div>
+  </details>
 
   <h3>Incident Response Steps (Network Context)</h3>
   <div class="table-wrap">
@@ -64,10 +69,10 @@
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 3.1 lists <em>documentation, life-cycle management, change management,</em> and <em>configuration management</em>. <strong>Incident response</strong> is not enumerated. CompTIA states its lists are non-exhaustive, and the steps are kept because a network technician is usually part of the response, and the sequence explains where change and configuration records get used.</p>
 
   <h3>System Life Cycle Management</h3>
-  <p>Every device and platform moves through the same arc: procure → deploy → maintain → retire. The exam cares about the two ends of that arc — the vendor dates that end support, and the process for taking a system out of service cleanly.</p>
+  <p>Every device moves through the same arc: procure → deploy → maintain → retire. The exam tests both ends: the vendor dates that end support, and taking a system out of service cleanly.</p>
 
   <h4>Software Management</h4>
-  <p>"Keeping it patched" is three distinct managed artefacts on the exam, and they are updated on different schedules by different teams:</p>
+  <p>"Keeping it patched" means three separate artefacts, updated on different schedules by different teams:</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Artefact</th><th>What it updates</th><th>Operational notes</th></tr></thead>
@@ -79,8 +84,10 @@
     </table>
   </div>
 
-  <h4>Decommissioning</h4>
-  <p>Decommissioning is a <em>process</em>, not just the document that records it. Skipping steps is how stale DNS entries and undocumented open ports outlive the hardware that justified them:</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Decommissioning</span><span class="deep-dive-gist">Archive the config, sanitize data, reclaim addressing, clean up dependencies, then dispose of the asset.</span></summary>
+    <div class="deep-dive-body">
+  <p>Decommissioning is a <em>process</em>, not just the document that records it. Skipped steps leave stale DNS entries and undocumented open ports behind after the hardware is gone:</p>
   <ul>
     <li><strong>Archive the configuration</strong> — export the final running config before power-off; it is the only record of how the device was actually set up.</li>
     <li><strong>Sanitize the data</strong> — wipe or physically destroy any storage. Certificates and cached credentials live on network gear too, not just servers.</li>
@@ -88,9 +95,11 @@
     <li><strong>Clean up dependencies</strong> — remove monitoring checks, firewall rules, <abbr title="Access Control List">ACL</abbr> entries, and routing/VLAN references that pointed at the device.</li>
     <li><strong>Dispose of the asset</strong> — update the asset inventory and record the disposal chain of custody.</li>
   </ul>
+    </div>
+  </details>
 
   <h3>Change Management Process</h3>
-  <p>The change management <em>document</em> is listed above; the objective also wants the <strong>request process</strong> itself. A change request (also called a service request) moves through named stages, and every stage is a place the exam can stop and ask "what happens here?"</p>
+  <p>The objective covers the <strong>request process</strong> as well as the change management document above. A change request (also called a service request) moves through five named stages, and the exam can ask what happens at any of them.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Stage</th><th>What happens</th><th>Why it matters</th></tr></thead>
@@ -105,21 +114,25 @@
   </div>
 
   <h3>Configuration Management</h3>
-  <p>Three configurations exist for any managed device at the same time. Telling them apart is the exam point:</p>
+  <p>Every managed device has three configurations at once. The exam tests telling them apart:</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Configuration</th><th>What it is</th><th>When you use it</th></tr></thead>
       <tbody>
         <tr><td><strong>Production Configuration</strong></td><td>The live running config on the device right now — including any change made since the last backup</td><td>This is the state that is actually forwarding traffic. It may legitimately differ from both of the others</td></tr>
         <tr><td><strong>Backup Configuration</strong></td><td>An archived copy of <em>this specific device's</em> config, taken at a point in time</td><td>Restoring after a failed change or replacing failed hardware — it returns one device to how it was</td></tr>
-        <tr><td><strong>Baseline / Golden Configuration</strong></td><td>The approved standard for an entire <em>device class</em>, not one device</td><td>Provisioning new devices and auditing existing ones. Deviation from it is <strong>configuration drift</strong> — see the callout above</td></tr>
+        <tr><td><strong>Baseline / Golden Configuration</strong></td><td>The approved standard for an entire <em>device class</em>, not one device</td><td>Provisioning new devices and auditing existing ones. Deviation from it is <strong>configuration drift</strong> (see "Golden configuration and drift" above)</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-purple">
     <div class="callout-title">Backup Config vs. Golden Config</div>
-    <p>Both are "a saved config," which is exactly why they get confused. A <strong>backup config</strong> is per-device and historical — it answers <em>"how was this switch set up on Tuesday?"</em> A <strong>golden config</strong> is per-class and prescriptive — it answers <em>"how should every branch switch be set up?"</em> Restoring a backup returns one device to its own past state; restoring from golden brings a device into line with the standard, discarding whatever drift it had accumulated.</p>
+    <p>Both are "a saved config," which is why they get confused.</p>
+    <ul>
+      <li><strong>Backup config:</strong> per-device and historical. It answers <em>"how was this switch set up on Tuesday?"</em> Restoring it returns one device to its own past state.</li>
+      <li><strong>Golden config:</strong> per-class and prescriptive. It answers <em>"how should every branch switch be set up?"</em> Restoring from it brings a device into line with the standard and discards any drift.</li>
+    </ul>
   </div>
 
   <h3>Network Policies</h3>

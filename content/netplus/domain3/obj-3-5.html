@@ -68,7 +68,7 @@
   <p>Clientless VPNs run over <strong>HTTPS on port 443</strong>, which is why they traverse restrictive firewalls and hotel or captive-portal networks that block IPsec.</p>
 
   <h4>Split Tunnel vs. Full Tunnel</h4>
-  <p>This applies to client-based VPNs and decides one thing: which of the user's traffic is forced through the tunnel.</p>
+  <p>Applies to client-based VPNs. It decides which of the user's traffic is forced through the tunnel.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -101,7 +101,11 @@
 
   <div class="callout callout-purple">
     <div class="callout-title">The Trade-off in One Line</div>
-    <p><strong>Full tunnel buys inspection at the cost of bandwidth; split tunnel buys performance at the cost of visibility.</strong> Exam scenarios usually signal which is wanted: mentions of <em>compliance, monitoring, content filtering,</em> or <em>inspecting all user traffic</em> point to full tunnel. Mentions of <em>VPN concentrator saturation, slow video calls,</em> or <em>backhauling cloud traffic</em> point to split tunnel.</p>
+    <p><strong>Full tunnel buys inspection at the cost of bandwidth; split tunnel buys performance at the cost of visibility.</strong> Read the scenario's clues:</p>
+    <ul>
+      <li><strong>Full tunnel:</strong> <em>compliance, monitoring, content filtering,</em> or <em>inspecting all user traffic</em>.</li>
+      <li><strong>Split tunnel:</strong> <em>VPN concentrator saturation, slow video calls,</em> or <em>backhauling cloud traffic</em>.</li>
+    </ul>
   </div>
 
   <h3>IPsec Components</h3>
@@ -122,7 +126,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference — Objective 1.4</div>
-    <p>IPsec, AH, ESP, and IKE are enumerated under objective 1.4 (protocols and traffic types). They are taught here because they are what site-to-site and client-to-site VPNs run on.</p>
+    <p>IPsec, AH, ESP, and IKE are enumerated under objective 1.4 (protocols and traffic types). They are taught here because site-to-site and client-to-site VPNs run on them.</p>
   </div>
 
   <h3><abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr> vs TACACS+</h3>
@@ -157,15 +161,30 @@
     </table>
   </div>
 
-  <h4>EAP and <abbr title="EAP over LAN">EAPoL</abbr> — What 802.1X Actually Carries</h4>
-  <p><strong><abbr title="Extensible Authentication Protocol">EAP</abbr></strong> is not an authentication method. It is a <em>framework</em> — an envelope that carries whatever method the two ends agree on, which is why 802.1X can authenticate a certificate, a password, or a token without the switch understanding any of them. The methods themselves are the EAP <em>types</em>: <strong>EAP-TLS</strong> (certificates on both sides — strongest, and the reason it needs a <abbr title="Public Key Infrastructure">PKI</abbr>), <strong>PEAP</strong> (a TLS tunnel from the server's certificate alone, with a password authenticated inside it), and <strong>EAP-TTLS</strong> (similar tunnelling, broader legacy method support). "We use EAP" says nothing about how strong the authentication is; the type does.</p>
-  <p><strong><abbr title="EAP over LAN">EAPoL</abbr></strong> is how those EAP messages travel across the wired or wireless LAN between supplicant and authenticator, before the supplicant has an IP address at all. The authenticator then unwraps each EAP message and re-sends it to the RADIUS server inside a RADIUS packet — so <strong>EAPoL runs supplicant → authenticator, and RADIUS runs authenticator → authentication server</strong>. The EAP conversation is end-to-end between supplicant and server; only its transport changes in the middle.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">EAP and <abbr title="EAP over LAN">EAPoL</abbr>: what 802.1X actually carries</span><span class="deep-dive-gist">EAP is a framework, and the EAP type sets the strength. EAPoL carries it to the switch; RADIUS carries it on to the server.</span></summary>
+    <div class="deep-dive-body">
+  <p><strong><abbr title="Extensible Authentication Protocol">EAP</abbr></strong> is not an authentication method. It is a <em>framework</em>: an envelope for whatever method the two ends agree on. That is why 802.1X can authenticate a certificate, a password, or a token without the switch understanding any of them. The methods are the EAP <em>types</em>:</p>
+  <ul>
+    <li><strong>EAP-TLS:</strong> certificates on both sides. Strongest, and the reason it needs a <abbr title="Public Key Infrastructure">PKI</abbr>.</li>
+    <li><strong>PEAP:</strong> a TLS tunnel built from the server's certificate alone, with a password authenticated inside it.</li>
+    <li><strong>EAP-TTLS:</strong> similar tunnelling, broader legacy method support.</li>
+  </ul>
+  <p>"We use EAP" says nothing about how strong the authentication is; the type does.</p>
+  <p><strong>EAPoL</strong> carries EAP messages across the wired or wireless LAN between supplicant and authenticator, before the supplicant has an IP address. The authenticator unwraps each EAP message and re-sends it to the RADIUS server inside a RADIUS packet:</p>
+  <ul>
+    <li><strong>EAPoL:</strong> supplicant → authenticator</li>
+    <li><strong>RADIUS:</strong> authenticator → authentication server</li>
+  </ul>
+  <p>The EAP conversation is end-to-end between supplicant and server; only its transport changes in the middle.</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 3.5 lists <em>VPN types, remote access protocols,</em> and <em>access management methods</em>. <strong>EAP</strong> and <strong>EAPoL</strong> are not enumerated in any bullet. EAPoL appears in the N10-009 acronym list; EAP does not. Both are kept because 802.1X, which is enumerated under 4.3, cannot be explained without them.</p>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-Reference — Objectives 4.1 and 4.3</div>
-    <p>RADIUS and TACACS+ are officially <abbr title="Authentication, Authorization, and Accounting">AAA</abbr> topics under objective 4.1, and 802.1X is enumerated under 4.3 (network access control). They are kept here with the remote-access material because the comparison table is heavily exam-weighted — see <strong>4.1 Security Concepts</strong> for the wider AAA context and <strong>4.3</strong> for 802.1X as a NAC control.</p>
+    <p>RADIUS and TACACS+ are officially <abbr title="Authentication, Authorization, and Accounting">AAA</abbr> topics under objective 4.1, and 802.1X is enumerated under 4.3 (network access control). They are kept here with the remote-access material because the comparison table is heavily exam-weighted. See <strong>4.1 Security Concepts</strong> for the wider AAA context and <strong>4.3</strong> for 802.1X as a NAC control.</p>
   </div>
 
   <h3>Remote Access Protocols</h3>
@@ -188,7 +207,7 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>RADIUS = UDP | TACACS+ = TCP. This is the #1 most-tested RADIUS/TACACS+ fact.</li>
+      <li>RADIUS = UDP | TACACS+ = TCP. The most-tested RADIUS/TACACS+ fact.</li>
       <li>TACACS+ encrypts the <em>entire</em> packet. RADIUS encrypts only the <em>password</em>.</li>
       <li>TACACS+ is for device (router/switch) management. RADIUS is for network access (Wi-Fi, VPN).</li>
       <li>IPsec ESP provides encryption. IPsec AH does NOT encrypt — it only authenticates.</li>
