@@ -9,13 +9,13 @@
 <div class="obj-section" id="obj-1-1">
   <div class="section-eyebrow">Objective 1.1</div>
   <h2>1.1 OSI Model &amp; Network Models</h2>
-  <p>The OSI (Open Systems Interconnection) model is the reference model for how data moves across a network. Every protocol, device, and troubleshooting scenario on the exam maps back to it.</p>
+  <p>The OSI (Open Systems Interconnection) model describes how data moves across a network. Every protocol, device, and troubleshooting scenario on the exam maps back to it.</p>
 
   <h3>The 7 OSI Layers</h3>
 
   <div class="osi-card-stack">
     <div class="osi-card-stack-header">
-      <span>#</span><span>Layer</span><span><abbr title="Power Distribution Unit">PDU</abbr></span><span>Protocols / Technologies</span><span>Devices</span><span></span>
+      <span>#</span><span>Layer</span><span><abbr title="Protocol Data Unit">PDU</abbr></span><span>Protocols / Technologies</span><span>Devices</span><span></span>
     </div>
 
     <!-- Layer 7 -->
@@ -319,11 +319,19 @@
   </div>
 
   <h3>Encapsulation &amp; Decapsulation</h3>
-  <p>When data travels down the OSI stack (sender side), each layer <strong>adds a header</strong> (encapsulation). When data travels up the stack (receiver side), each layer <strong>strips the header</strong> (decapsulation).</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Encapsulation flow in words</span><span class="deep-dive-gist">The sender adds a header at each layer going down; the receiver strips them going up.</span></summary>
+    <div class="deep-dive-body">
+  <ul>
+    <li><strong>Encapsulation (sender):</strong> data travels down the stack and each layer <strong>adds a header</strong>.</li>
+    <li><strong>Decapsulation (receiver):</strong> data travels up the stack and each layer <strong>strips the header</strong>.</li>
+  </ul>
   <div class="callout callout-teal">
     <div class="callout-title">Encapsulation Flow</div>
     Application data → Transport adds TCP/UDP header → Network adds IP header → Data Link adds Ethernet header/trailer → Physical transmits bits
   </div>
+    </div>
+  </details>
 
   <!-- Matching Game 1.1 -->
   <h3>Practice: OSI Layer → Protocol/Device</h3>
@@ -356,9 +364,9 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>Multilayer (L3) switches operate at Layer 3 AND 2 — but the question may say "a device that routes between VLANs" → it's a Layer 3 switch.</li>
-      <li>ARP is debated: it bridges L2 and L3. CompTIA typically places it at Layer 2 or 3 (both are accepted contexts).</li>
-      <li>Routers operate at Layer 3. Switches at Layer 2. Hubs at Layer 1. Know which device = which layer cold.</li>
+      <li>Multilayer (L3) switches work at Layers 3 and 2. "A device that routes between VLANs" means a Layer 3 switch.</li>
+      <li>ARP bridges L2 and L3. CompTIA accepts either Layer 2 or Layer 3.</li>
+      <li>Router = Layer 3, switch = Layer 2, hub = Layer 1. Know these cold.</li>
       <li>PDU names: Data (L7-5), Segment (L4-TCP), Datagram (L4-UDP), Packet (L3), Frame (L2), Bit (L1).</li>
     </ul>
   </div>

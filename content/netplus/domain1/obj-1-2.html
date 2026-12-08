@@ -1,13 +1,24 @@
 <div class="obj-section" id="obj-1-2">
   <div class="section-eyebrow">Objective 1.2</div>
   <h2>1.2 Networking Devices</h2>
-  <p>Know which device does what — and critically, which OSI layer it operates at.</p>
+  <p>Know what each device does and which OSI layer it operates at.</p>
 
-  <div class="callout callout-blue">
-    <div class="callout-title">Physical vs Virtual Appliances</div>
-    <p><strong>Physical appliance:</strong> dedicated hardware device with fixed capacity deployed on-premises (e.g., a rack-mounted Cisco firewall or hardware load balancer). <strong>Virtual appliance:</strong> the same logical function running as a software instance on a hypervisor or in a cloud environment. Every device in this section has a virtual counterpart.</p>
-    <p>Examples: virtual router (Cisco CSR1000v), virtual firewall (Cisco ASAv, Palo Alto VM-Series), virtual load balancer (F5 BIG-IP VE). The function is identical — the form factor is software rather than dedicated silicon. Cloud and virtualized environments rely almost entirely on virtual appliances.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Physical vs virtual appliances</span><span class="deep-dive-gist">Every device below also runs as software on a hypervisor or in the cloud. The function is the same; only the form factor changes.</span></summary>
+    <div class="deep-dive-body">
+  <ul>
+    <li><strong>Physical appliance:</strong> dedicated hardware with fixed capacity, deployed on-premises (e.g., a rack-mounted Cisco firewall or hardware load balancer).</li>
+    <li><strong>Virtual appliance:</strong> the same logical function running as a software instance on a hypervisor or in a cloud environment. Every device in this section has one.</li>
+  </ul>
+  <p>Examples:</p>
+  <ul>
+    <li>Virtual router: Cisco CSR1000v</li>
+    <li>Virtual firewall: Cisco ASAv, Palo Alto VM-Series</li>
+    <li>Virtual load balancer: F5 BIG-IP VE</li>
+  </ul>
+  <p>The function is identical; the form factor is software rather than dedicated silicon. Cloud and virtualized environments rely almost entirely on virtual appliances.</p>
+    </div>
+  </details>
 
   <!-- L7 Application -->
   <div class="device-layer-group">
@@ -57,7 +68,7 @@
       <div class="device-card">
         <div class="device-card-name">VPN / VPN Concentrator</div>
         <div class="device-card-desc">Creates encrypted tunnels over untrusted networks</div>
-        <div class="device-card-detail"><strong>VPN (function):</strong> encrypts traffic between two endpoints so it traverses the internet as if on a private network. Can be implemented on a router, firewall, or dedicated hardware. <strong>VPN Concentrator (device):</strong> dedicated appliance optimized to terminate large numbers of simultaneous VPN tunnels — used when firewall VPN capacity is insufficient. Handles IPsec/SSL VPN.</div>
+        <div class="device-card-detail"><strong>VPN (function):</strong> encrypts traffic between two endpoints so it crosses the internet as if on a private network. Runs on a router, firewall, or dedicated hardware. <strong>VPN Concentrator (device):</strong> appliance built to terminate many simultaneous VPN tunnels, used when firewall VPN capacity is insufficient. Handles IPsec/SSL VPN.</div>
       </div>
     </div>
   </div>
@@ -105,7 +116,7 @@
       <div class="device-card">
         <div class="device-card-name">Wireless Controller</div>
         <div class="device-card-desc">Centrally manages multiple lightweight APs</div>
-        <div class="device-card-detail"><strong><abbr title="Wireless LAN Controller">WLC</abbr> (Wireless LAN Controller):</strong> manages configuration, firmware, roaming, RF optimization, and security policy for lightweight (thin) APs from one control point. Lightweight APs have no local intelligence — they cannot function without the controller. Contrast with <strong>autonomous (fat) APs</strong>, which operate fully independently with all configuration on-board.</div>
+        <div class="device-card-detail"><strong><abbr title="Wireless LAN Controller">WLC</abbr> (Wireless LAN Controller):</strong> manages configuration, firmware, roaming, RF optimization, and security policy for lightweight (thin) APs from one control point. Lightweight APs have no local intelligence and cannot function without the controller. <strong>Autonomous (fat) APs</strong> operate independently with all configuration on-board.</div>
       </div>
     </div>
   </div>
@@ -138,17 +149,17 @@
       <div class="device-card">
         <div class="device-card-name"><abbr title="Network-Attached Storage">NAS</abbr></div>
         <div class="device-card-desc">File-level shared storage over the network</div>
-        <div class="device-card-detail"><strong><abbr title="Network-Attached Storage">NAS</abbr>:</strong> a storage device connected directly to the network, providing file-level access to multiple clients simultaneously via <strong>NFS</strong> (Linux/Unix) or <strong><abbr title="Server Message Block — Windows file/print sharing">SMB</abbr>/CIFS</strong> (Windows). Functions as a dedicated file server appliance. Any client with network access and permissions can mount the share.</div>
+        <div class="device-card-detail"><strong><abbr title="Network-Attached Storage">NAS</abbr>:</strong> a storage device on the network giving many clients file-level access at once via <strong>NFS</strong> (Linux/Unix) or <strong><abbr title="Server Message Block — Windows file/print sharing">SMB</abbr>/CIFS</strong> (Windows). A dedicated file server appliance: any client with network access and permissions can mount the share.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name"><abbr title="Storage Area Network">SAN</abbr></div>
         <div class="device-card-desc">Block-level storage over a dedicated network</div>
-        <div class="device-card-detail"><strong><abbr title="Storage Area Network">SAN</abbr>:</strong> a dedicated high-speed network that provides block-level storage to servers. Servers treat a SAN <abbr title="Logical Unit Number">LUN</abbr> as a locally attached disk — the OS formats and mounts it directly. Protocols: <strong>Fibre Channel (<abbr title="Fibre Channel">FC</abbr>)</strong>, <strong>iSCSI</strong> (SCSI commands over TCP/IP, no FC involved), <strong>FCoE</strong> (FC frames over Ethernet). Not accessible as a file share.</div>
+        <div class="device-card-detail"><strong><abbr title="Storage Area Network">SAN</abbr>:</strong> a dedicated high-speed network providing block-level storage to servers. A server treats a SAN <abbr title="Logical Unit Number">LUN</abbr> as a local disk; the OS formats and mounts it directly. Protocols: <strong>Fibre Channel (<abbr title="Fibre Channel">FC</abbr>)</strong>, <strong>iSCSI</strong> (SCSI commands over TCP/IP, no FC involved), <strong>FCoE</strong> (FC frames over Ethernet). Not accessible as a file share.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name"><abbr title="Direct-Attached Storage">DAS</abbr></div>
         <div class="device-card-desc">Block-level storage cabled to one host</div>
-        <div class="device-card-detail"><strong><abbr title="Direct-Attached Storage">DAS</abbr>:</strong> disks connected straight to a single server over <strong>SAS</strong>, <strong>SATA</strong>, or USB, with no network in the path. Block-level like a SAN, but usable only by the host it is cabled to — there is no fabric and no sharing. Cheapest and lowest-latency of the three; the storage becomes unreachable if that one server fails.</div>
+        <div class="device-card-detail"><strong><abbr title="Direct-Attached Storage">DAS</abbr>:</strong> disks cabled straight to one server over <strong>SAS</strong>, <strong>SATA</strong>, or USB, with no network in the path. Block-level like a SAN, but usable only by that host: no fabric, no sharing. Cheapest and lowest-latency of the three; the storage is unreachable if that server fails.</div>
       </div>
     </div>
   </div>
@@ -275,8 +286,8 @@
       <li>A WAP is NOT a router — it's only a Layer 2 device unless it's a combined router/WAP.</li>
       <li>Bridges are software-based; switches are hardware-based and faster.</li>
       <li>A proxy server caches and filters at L7. A <abbr title="Network Address Translation">NAT</abbr> device changes IP addresses at L3.</li>
-      <li><strong>NAS = file-level access over the network (NFS/SMB). SAN = block-level access over a dedicated storage network (FC/iSCSI).</strong> A scenario describing shared folder access across a LAN is NAS. A scenario describing a server that needs raw block storage for a database is SAN.</li>
-      <li><strong>Autonomous <abbr title="Access Point">AP</abbr> = full intelligence on-board, standalone operation. Lightweight AP = zero local intelligence, requires a WLC.</strong> A scenario about centrally managing dozens of APs is describing a WLC deployment. Lightweight APs cannot function without their controller.</li>
+      <li><strong>NAS = file-level access over the network (NFS/SMB). SAN = block-level access over a dedicated storage network (FC/iSCSI).</strong> Shared folder access across a LAN = NAS. A server needing raw block storage for a database = SAN.</li>
+      <li><strong>Autonomous <abbr title="Access Point">AP</abbr> = full intelligence on-board, standalone operation. Lightweight AP = zero local intelligence, requires a WLC.</strong> Centrally managing dozens of APs = a WLC deployment. Lightweight APs cannot function without their controller.</li>
     </ul>
   </div>
 
@@ -284,7 +295,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title"><abbr title="Content Delivery Network">CDN</abbr> — Content Delivery Network</div>
-    <p>A geographically distributed network of edge servers that cache static content (images, video, JS, CSS) close to end users. Requests are routed to the nearest edge node, dramatically reducing latency. Examples: Cloudflare, Akamai, Amazon CloudFront. The origin server is only hit for cache misses or dynamic content.</p>
+    <p>Geographically distributed edge servers that cache static content (images, video, JS, CSS) close to users. Requests go to the nearest edge node, cutting latency. The origin server is hit only for cache misses or dynamic content. Examples: Cloudflare, Akamai, Amazon CloudFront.</p>
   </div>
 
   <h3>Quality of Service (<abbr title="Quality of Service">QoS</abbr>)</h3>
@@ -303,10 +314,17 @@
     </table>
   </div>
 
-  <div class="callout callout-blue">
-    <div class="callout-title"><abbr title="Time To Live">TTL</abbr> — Time to Live</div>
-    <p>An 8-bit field in the IPv4 header (Hop Limit in IPv6). Each router decrements TTL by 1 before forwarding. When TTL reaches 0, the packet is discarded and the router sends an <strong><abbr title="Internet Control Message Protocol">ICMP</abbr> Time Exceeded</strong> message back to the source. <code>traceroute</code> exploits this: it sends packets with progressively increasing TTL (1, 2, 3…) to map each hop along the path.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title"><abbr title="Time To Live">TTL</abbr> and how traceroute uses it</span><span class="deep-dive-gist">Each router subtracts 1; at 0 the packet is dropped and an <abbr title="Internet Control Message Protocol">ICMP</abbr> Time Exceeded goes back to the source.</span></summary>
+    <div class="deep-dive-body">
+  <ul>
+    <li>An 8-bit field in the IPv4 header (Hop Limit in IPv6).</li>
+    <li>Each router decrements TTL by 1 before forwarding.</li>
+    <li>At 0, the packet is discarded and the router sends an <strong>ICMP Time Exceeded</strong> message back to the source.</li>
+  </ul>
+  <p><code>traceroute</code> exploits this: it sends packets with increasing TTL (1, 2, 3…) to map each hop along the path.</p>
+    </div>
+  </details>
 
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 1.2</div>

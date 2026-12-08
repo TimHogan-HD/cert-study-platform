@@ -1,7 +1,12 @@
 <div class="obj-section" id="obj-1-6">
   <div class="section-eyebrow">Objective 1.6</div>
   <h2>1.6 Network Topologies, Architectures &amp; Types</h2>
-  <p>Topology describes how devices are physically and logically connected. Physical topology is how cables are run; logical topology is how data flows. Corporate architectures describe how those topologies are layered to meet scale and performance requirements.</p>
+  <p>Topology describes how devices connect:</p>
+  <ul>
+    <li><strong>Physical topology:</strong> how the cables run.</li>
+    <li><strong>Logical topology:</strong> how data flows.</li>
+  </ul>
+  <p>Corporate architectures layer those topologies to meet scale and performance needs.</p>
 
   <h3>Topology Diagrams</h3>
   <div class="topology-grid">
@@ -599,7 +604,7 @@
   </div>
 
   <h3>Traffic Flow Patterns</h3>
-  <p>Network architects classify data center traffic by its direction. The dominant flow pattern determines which architecture is the right fit.</p>
+  <p>Data center traffic is classified by direction. The dominant flow decides which architecture fits.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -621,14 +626,26 @@
       </tbody>
     </table>
   </div>
-  <div class="callout callout-blue">
-    <div class="callout-title">Why the Shift to Spine-Leaf</div>
-    <p>Traditional three-tier was designed when the bottleneck was the internet uplink (north-south). Modern cloud-native and microservices applications generate <strong>far more east-west traffic</strong> — often 80 %+ of data center traffic is server-to-server. Spine-leaf exists to handle this: consistent two-hop latency regardless of which servers communicate, with horizontal scalability by simply adding spine or leaf switches.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Why the shift to spine-leaf</span><span class="deep-dive-gist">Most data center traffic is now server-to-server, and spine-leaf gives every pair the same two-hop path.</span></summary>
+    <div class="deep-dive-body">
+  <p>Three-tier was designed when the bottleneck was the internet uplink (north-south). Cloud-native and microservices applications generate <strong>far more east-west traffic</strong>: often 80 %+ of data center traffic is server-to-server.</p>
+  <p>Spine-leaf is built for this:</p>
+  <ul>
+    <li>Consistent two-hop latency, whichever servers communicate.</li>
+    <li>Horizontal scaling: add spine or leaf switches.</li>
+  </ul>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title">KEY DISTINCTION</div>
-    <strong>What breaks when one device fails?</strong> <strong>Bus:</strong> a single break splits the network in two. <strong>Ring:</strong> one failed node breaks the whole loop (unless dual-ring). <strong>Star:</strong> only the failed node loses connectivity — the rest keep working. This is why star is the dominant LAN topology.
+    <p><strong>What breaks when one device fails?</strong></p>
+    <ul>
+      <li><strong>Bus:</strong> a single break splits the network in two.</li>
+      <li><strong>Ring:</strong> one failed node breaks the whole loop (unless dual-ring).</li>
+      <li><strong>Star:</strong> only the failed node loses connectivity; the rest keep working. This is why star is the dominant LAN topology.</li>
+    </ul>
   </div>
 
   <div class="callout callout-amber">

@@ -1,7 +1,7 @@
 <div class="obj-section" id="obj-1-4">
   <div class="section-eyebrow">Objective 1.4</div>
   <h2>1.4 Ports, Protocols &amp; Traffic Types</h2>
-  <p>Memorize the port table. You <em>will</em> see port number questions on the exam. Focus especially on the ones with non-obvious transports or common confusions.</p>
+  <p>Memorize the port table: the exam <em>will</em> ask port numbers. Focus on non-obvious transports and commonly confused pairs.</p>
 
   <div class="concept-visual">
     <div class="concept-visual-title"><abbr title="Transmission Control Protocol">TCP</abbr> 3-Way Handshake</div>
@@ -56,9 +56,19 @@
     </table>
   </div>
 
-  <p><strong><abbr title="Stream Control Transmission Protocol">SCTP</abbr></strong> is a third transport protocol (<abbr title="Internet Protocol v4/v6">IP</abbr> protocol number <strong>132</strong>) that takes reliability and sequencing from TCP but delivers whole <em>messages</em> rather than a byte stream. Two features set it apart: <strong>multi-streaming</strong>, so a loss on one stream does not stall the others, and <strong>multi-homing</strong>, where one association spans several IP addresses on each endpoint and fails over between them. It carries telecom signalling — <abbr title="Signalling System No. 7">SS7</abbr> over IP and Diameter — rather than general application traffic.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">A third transport: <abbr title="Stream Control Transmission Protocol">SCTP</abbr></span><span class="deep-dive-gist">Reliable like TCP but message-based, with multi-streaming and multi-homing. It carries telecom signalling, not general traffic.</span></summary>
+    <div class="deep-dive-body">
+  <p><strong>SCTP</strong> is a third transport protocol (<abbr title="Internet Protocol v4/v6">IP</abbr> protocol number <strong>132</strong>). It takes reliability and sequencing from TCP but delivers whole <em>messages</em> rather than a byte stream. Two features set it apart:</p>
+  <ul>
+    <li><strong>Multi-streaming:</strong> a loss on one stream does not stall the others.</li>
+    <li><strong>Multi-homing:</strong> one association spans several IP addresses on each endpoint and fails over between them.</li>
+  </ul>
+  <p>It carries telecom signalling (<abbr title="Signalling System No. 7">SS7</abbr> over IP, and Diameter) rather than general application traffic.</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 1.4 enumerates <em>TCP</em> and <em>UDP</em> as the transport protocols. <strong>SCTP</strong> is not enumerated and is not in the N10-009 acronym list. CompTIA states its lists are non-exhaustive, and SCTP is kept as one line of context: it is a third transport protocol, so "TCP and UDP are the only transports" is not quite true.</p>
+    </div>
+  </details>
 
   <h3>Port &amp; Protocol Reference — By Category</h3>
   <p id="protocol-flip-help" class="protocol-ref-help">Select a row (click, Enter, or Space) to flip the summary and view a real-world example.</p>
@@ -400,7 +410,7 @@
   </div>
 
   <h3>IP Protocol Types</h3>
-  <p>These are <strong>Layer 3 IP protocol numbers</strong> — the value in the IP header's <em>Protocol</em> field that identifies which upper-layer protocol the payload belongs to. Distinct from TCP/UDP port numbers.</p>
+  <p>These are <strong>Layer 3 IP protocol numbers</strong>: the IP header's <em>Protocol</em> field, which names the upper-layer protocol in the payload. They are not TCP/UDP port numbers.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -715,9 +725,9 @@
     <div class="callout-title">Exam Traps</div>
     <ul>
       <li>DNS uses <strong>both UDP and TCP</strong> — don't say "DNS is always UDP." Zone transfers use TCP.</li>
-      <li>RADIUS uses UDP. TACACS+ uses TCP. This is the #1 RADIUS/TACACS+ mistake.</li>
+      <li>RADIUS uses UDP; TACACS+ uses TCP. This is the #1 RADIUS/TACACS+ mistake.</li>
       <li>SNMP trap direction: <strong>agent sends trap TO manager on port 162</strong>. Manager polls agent on 161.</li>
-      <li>FTP has TWO ports: 20 (data) and 21 (control). Many questions test whether you know both.</li>
+      <li>FTP has TWO ports: 20 (data) and 21 (control). Questions often test both.</li>
       <li>IMAP (143) keeps mail on server. POP3 (110) downloads and deletes — important for multi-device scenarios.</li>
       <li>SFTP uses port <strong>22</strong> — it is SSH-based file transfer, not FTP. FTP is 20/21 and cleartext; SFTP is always encrypted.</li>
       <li><strong>SFTP ≠ FTPS.</strong> SFTP is file transfer inside an SSH session on port 22 — one connection, no FTP in it at all. FTPS is ordinary FTP wrapped in TLS on 989/990, keeping FTP's two-channel behaviour. Same goal, unrelated protocols.</li>

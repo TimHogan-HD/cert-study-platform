@@ -25,7 +25,7 @@
   </div>
 
   <h3>T568A &amp; T568B Wiring Standards</h3>
-  <p>TIA/EIA-568 defines two pinout patterns for RJ45 connectors. Either standard works — the choice must be <em>consistent</em> throughout the installation.</p>
+  <p>TIA/EIA-568 defines two RJ45 pinouts. Either works, as long as one is used <em>consistently</em> across the installation.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -37,13 +37,19 @@
       </tbody>
     </table>
   </div>
-  <div class="callout callout-blue">
-    <div class="callout-title">Straight-Through vs Crossover Cables</div>
-    <p><strong>Straight-through:</strong> both ends use the same wiring standard. Connects unlike devices (PC → switch, switch → router). <strong>Crossover:</strong> one end T568A, the other T568B — connects like devices (switch → switch, PC → PC). Modern switches with <abbr title="Auto Medium-Dependent Interface Crossover">Auto-MDIX</abbr> detect and compensate, so crossover cables are rarely needed today.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Straight-through vs crossover cables</span><span class="deep-dive-gist">Same standard on both ends joins unlike devices; T568A on one end and T568B on the other joins like devices.</span></summary>
+    <div class="deep-dive-body">
+  <ul>
+    <li><strong>Straight-through:</strong> both ends use the same wiring standard. Connects unlike devices (PC → switch, switch → router).</li>
+    <li><strong>Crossover:</strong> T568A on one end, T568B on the other. Connects like devices (switch → switch, PC → PC).</li>
+  </ul>
+  <p>Modern switches with <abbr title="Auto Medium-Dependent Interface Crossover">Auto-MDIX</abbr> detect and compensate, so crossover cables are rarely needed today.</p>
+    </div>
+  </details>
 
   <h3>Coaxial Cable</h3>
-  <p>A central copper conductor surrounded by insulation, a braided metal shield, and an outer jacket. The shield reduces interference. Used for cable TV, legacy Ethernet, and CCTV.</p>
+  <p>A central copper conductor inside insulation, a braided metal shield that reduces interference, and an outer jacket. Used for cable TV, legacy Ethernet, and CCTV.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -56,10 +62,16 @@
       </tbody>
     </table>
   </div>
-  <div class="callout callout-blue">
-    <div class="callout-title">F-type vs BNC</div>
-    <p><strong>F-type:</strong> threaded screw-on connector used on RG-6 for cable TV and satellite. <strong><abbr title="Bayonet Neill–Concelman">BNC</abbr>:</strong> quarter-turn bayonet lock used on RG-58 for legacy Ethernet and test equipment. Different connector always signals a different use case.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">F-type vs BNC connectors</span><span class="deep-dive-gist">F-type screws onto RG-6 for cable TV; BNC twists onto RG-58 for legacy Ethernet. The connector tells you the use case.</span></summary>
+    <div class="deep-dive-body">
+  <ul>
+    <li><strong>F-type:</strong> threaded screw-on connector used on RG-6 for cable TV and satellite.</li>
+    <li><strong><abbr title="Bayonet Neill–Concelman">BNC</abbr>:</strong> quarter-turn bayonet lock used on RG-58 for legacy Ethernet and test equipment.</li>
+  </ul>
+  <p>A different connector always signals a different use case.</p>
+    </div>
+  </details>
 
   <h3>Fiber Optic</h3>
   <div class="table-wrap">
