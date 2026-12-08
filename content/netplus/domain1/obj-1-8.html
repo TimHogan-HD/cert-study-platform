@@ -1,7 +1,7 @@
 <div class="obj-section" id="obj-1-8">
   <div class="section-eyebrow">Objective 1.8</div>
   <h2>1.8 Modern Network Environments</h2>
-  <p>IPv6 addressing, software-defined networking, and modern WAN/security architectures are all tested on N10-009. IPv4's 32-bit address space (~4.3 billion addresses) was formally exhausted by <abbr title="Internet Assigned Numbers Authority">IANA</abbr> in February 2011 — the primary driver behind IPv6 adoption. This section covers IPv6 address types and shortening rules, then <abbr title="Software-Defined Networking">SDN</abbr>, SD-WAN, <abbr title="Virtual Extensible LAN">VXLAN</abbr>, <abbr title="Zero Trust Architecture">ZTA</abbr>, <abbr title="Secure Access Service Edge">SASE</abbr>, and <abbr title="Infrastructure as Code">IaC</abbr> concepts.</p>
+  <p>N10-009 tests IPv6 addressing, software-defined networking, and modern WAN and security architectures. <abbr title="Internet Assigned Numbers Authority">IANA</abbr> exhausted IPv4's 32-bit space (~4.3 billion addresses) in February 2011, the main driver of IPv6 adoption. This page covers IPv6 address types and shortening rules, then <abbr title="Software-Defined Networking">SDN</abbr>, SD-WAN, <abbr title="Virtual Extensible LAN">VXLAN</abbr>, <abbr title="Zero Trust Architecture">ZTA</abbr>, <abbr title="Secure Access Service Edge">SASE</abbr>, and <abbr title="Infrastructure as Code">IaC</abbr> concepts.</p>
 
   <h3>IPv4 vs IPv6 Comparison</h3>
   <div class="table-wrap">
@@ -26,7 +26,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">KEY DISTINCTION</div>
-    <strong>Link-local (fe80::/10)</strong> is auto-configured on every IPv6 interface and only routable on the local link — never crosses a router. <strong>Global unicast (2000::/3)</strong> is the public, routable equivalent of an IPv4 public address. If you see <code>fe80::</code> in a question, it cannot reach the internet.
+    <strong>Link-local (fe80::/10)</strong> is auto-configured on every IPv6 interface and stays on the local link; it never crosses a router. <strong>Global unicast (2000::/3)</strong> is the routable equivalent of a public IPv4 address. A <code>fe80::</code> address in a question cannot reach the internet.
   </div>
 
   <!-- C10-A: IPv6 Address Anatomy Bar -->
@@ -237,7 +237,7 @@
   </div>
 
   <h3>Common IPv6 Multicast Addresses</h3>
-  <p class="ipv6-mcast-intro">IPv6 has <strong>no broadcast</strong> — multicast replaces it entirely. Each protocol registers a well-known multicast group address (always <code>ff02::</code> for link-local scope) so routers and nodes only receive packets relevant to them. The <code>ff02</code> prefix means link-local scope: packets never cross a router.</p>
+  <p class="ipv6-mcast-intro">IPv6 has <strong>no broadcast</strong>; multicast replaces it entirely. Each protocol uses a well-known multicast group, so nodes receive only the packets meant for them. The groups below all start <code>ff02::</code>, which means link-local scope: they never cross a router.</p>
   <div class="ipv6-mcast-wrap">
     <div class="ipv6-mcast-head">
       <span>Address</span><span>Scope</span><span>What It Does</span>
@@ -273,7 +273,7 @@
       <div class="ipv6-mcast-cell"><span class="ipv6-mcast-used">RIPng routers</span><span class="ipv6-mcast-desc">RIPng (<abbr title="Routing Information Protocol">RIP</abbr> for IPv6) uses this instead of the IPv4 224.0.0.9. Distance-vector routing updates sent here on <abbr title="User Datagram Protocol">UDP</abbr> port 521.</span></div>
     </div>
   </div>
-  <p class="guide-note">All <code>ff02::</code> addresses are link-local scope — they never cross a router. The <code>ff</code> prefix marks any address as multicast; the second byte encodes scope (<code>02</code> = link-local, <code>05</code> = site-local, <code>0e</code> = global).</p>
+  <p class="guide-note">The <code>ff</code> prefix marks any address as multicast; the second byte encodes scope (<code>02</code> = link-local, <code>05</code> = site-local, <code>0e</code> = global).</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 1.8 lists IPv6 <em>mitigating address exhaustion</em> and <em>compatibility requirements</em> (tunneling, dual stack, NAT64). The <strong>address types</strong> (global unicast, link-local, unique local, multicast, anycast) and the <strong>well-known multicast groups</strong> above are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because IPv6 addresses cannot be read or troubleshot without them.</p>
 
@@ -328,10 +328,10 @@
 
   <div class="callout callout-blue">
     <div class="callout-title"><abbr title="Software-Defined Networking">SDN</abbr> — Software-Defined Networking</div>
-    <p><strong>SDN</strong> separates the <strong>control plane</strong> (the logic that decides where traffic goes) from the <strong>data plane</strong> (the hardware that actually forwards packets). The control plane moves to a centralized <strong>SDN controller</strong>; network devices become programmable forwarding elements.</p>
+    <p><strong>SDN</strong> separates the <strong>control plane</strong> (decides where traffic goes) from the <strong>data plane</strong> (forwards the packets). The control plane moves to a centralized <strong>SDN controller</strong>, and network devices become programmable forwarding elements.</p>
     <ul>
-      <li><strong>Southbound <abbr title="Application Programming Interface">API</abbr></strong> — interface between the SDN controller and the network devices (data plane). <strong><abbr title="OpenFlow">OpenFlow</abbr></strong> is the most common southbound protocol; it instructs switches on exactly how to forward each flow via flow tables.</li>
-      <li><strong>Northbound API</strong> — interface between the SDN controller and applications or orchestration systems above it. Typically a <abbr title="Representational State Transfer">REST</abbr> API that lets network apps request bandwidth, policies, or routing changes programmatically.</li>
+      <li><strong>Southbound <abbr title="Application Programming Interface">API</abbr></strong>: controller to network devices (data plane). <strong><abbr title="OpenFlow">OpenFlow</abbr></strong> is the most common southbound protocol; it programs each switch's flow tables to say how to forward each flow.</li>
+      <li><strong>Northbound API</strong>: controller to the applications or orchestration systems above it. Usually a <abbr title="Representational State Transfer">REST</abbr> API that lets apps request bandwidth, policies, or routing changes programmatically.</li>
     </ul>
   </div>
 
@@ -351,14 +351,22 @@
     </table>
   </div>
 
-  <div class="callout callout-blue">
-    <div class="callout-title">SD-WAN — Why It Matters</div>
-    <p>Traditional WAN forces all branch traffic back to HQ over MPLS (hairpinning) before reaching the internet or cloud apps. SD-WAN enables <strong>direct cloud breakout</strong> at the branch — Office 365, Salesforce, and SaaS traffic goes directly to the internet instead of traversing expensive MPLS circuits.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Why SD-WAN matters: direct cloud breakout</span><span class="deep-dive-gist">Branches send SaaS traffic straight to the internet instead of hairpinning it through HQ over MPLS.</span></summary>
+    <div class="deep-dive-body">
+  <p>A traditional WAN sends all branch traffic back to HQ over MPLS (hairpinning) before it reaches the internet or cloud apps. SD-WAN enables <strong>direct cloud breakout</strong> at the branch: Office 365, Salesforce, and other SaaS traffic goes straight to the internet instead of crossing expensive MPLS circuits.</p>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title"><abbr title="Virtual Extensible LAN">VXLAN</abbr> — Virtual Extensible LAN</div>
-    <p>A network virtualization technology that encapsulates Layer 2 Ethernet frames inside UDP packets (port <strong>4789</strong>), allowing L2 segments to span L3 networks. Uses a <strong>24-bit <abbr title="VXLAN Network Identifier">VNI</abbr></strong> (16 million segments vs 12-bit 802.1Q's 4,096 VLANs). Common in data center interconnect (<abbr title="Data Center Interconnect">DCI</abbr>) and multi-tenant cloud environments. Defined in <abbr title="Request for Comments">RFC</abbr> 7348.</p>
+    <p>Encapsulates Layer 2 Ethernet frames inside UDP packets so L2 segments can span L3 networks.</p>
+    <ul>
+      <li>UDP port <strong>4789</strong></li>
+      <li><strong>24-bit <abbr title="VXLAN Network Identifier">VNI</abbr></strong>: 16 million segments, vs 4,096 VLANs with 802.1Q's 12-bit ID</li>
+      <li>Used for data center interconnect (<abbr title="Data Center Interconnect">DCI</abbr>) and multi-tenant cloud</li>
+      <li>Defined in <abbr title="Request for Comments">RFC</abbr> 7348</li>
+    </ul>
   </div>
 
   <div class="table-wrap">
@@ -371,15 +379,17 @@
         <tr><td><strong>Policy-based authentication</strong></td><td>Access decisions based on identity, device posture, location, and resource sensitivity — not just credentials</td></tr>
         <tr><td><strong>Least privilege</strong></td><td>Users and systems get minimum access required for their role — no standing admin rights</td></tr>
         <tr><td><strong>Microsegmentation</strong></td><td>Workloads isolated individually; lateral movement blocked even inside the network perimeter</td></tr>
-        <tr><td><strong>Explicit authorization</strong></td><td>Every access request requires continuous, per-session authorization — authenticated identity alone is not sufficient; permission must be granted per resource, per session</td></tr>
+        <tr><td><strong>Explicit authorization</strong></td><td>Authentication alone is not enough: permission is granted continuously, per resource and per session</td></tr>
       </tbody>
     </table>
   </div>
 
-  <div class="callout callout-blue">
-    <div class="callout-title">NIST SP 800-207 — Zero Trust Architecture</div>
-    <p>The definitive US government framework for ZTA. Defines the Policy Engine, Policy Administrator, and Policy Enforcement Point model. CompTIA N10-009 references ZTA concepts; know the core principles above and that NIST 800-207 is the authoritative reference.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">NIST SP 800-207: the zero trust reference</span><span class="deep-dive-gist">The authoritative ZTA framework. Know the principles above and that 800-207 defines them.</span></summary>
+    <div class="deep-dive-body">
+  <p>NIST SP 800-207 is the US government's reference framework for ZTA. It defines the Policy Engine, Policy Administrator, and Policy Enforcement Point model. N10-009 tests ZTA concepts: know the core principles above and that NIST 800-207 is the authoritative reference.</p>
+    </div>
+  </details>
 
   <div class="table-wrap">
     <table class="table--comparison">
@@ -400,17 +410,31 @@
       </thead>
       <tbody>
         <tr><td><strong>Playbooks / Templates</strong></td><td>Declarative or imperative files (Ansible playbook, Terraform template) that define desired infrastructure state</td></tr>
-        <tr><td><strong>Configuration drift</strong></td><td>When a device's actual config diverges from the defined baseline — IaC tools detect and remediate drift</td></tr>
-        <tr><td><strong>Upgrades</strong></td><td>Firmware and OS upgrades run as automated jobs: the playbook stages the image, checks free space and version, upgrades devices in batches, and verifies each one before moving to the next — so hundreds of switches are upgraded consistently, with a rollback path if a batch fails</td></tr>
+        <tr><td><strong>Configuration drift</strong></td><td>A device's actual config diverges from the defined baseline; IaC tools detect and remediate it</td></tr>
+        <tr><td><strong>Upgrades</strong></td><td>Firmware and OS upgrades run as automated, batched jobs with a rollback path</td></tr>
         <tr><td><strong>Source / version control</strong></td><td>Network configs stored in Git; every change tracked, attributed, and reversible</td></tr>
         <tr><td><strong>Branching</strong></td><td>Separate development and production config branches; changes tested before merging</td></tr>
         <tr><td><strong>Conflict identification</strong></td><td>Version control surfaces merge conflicts when two engineers change the same config simultaneously</td></tr>
-        <tr><td><strong>Reusable tasks / roles</strong></td><td>Common config steps (hardening, VLAN setup, <abbr title="Network Time Protocol">NTP</abbr>) packaged as reusable modules or roles — applied consistently across many devices without duplication</td></tr>
-        <tr><td><strong>Dynamic inventories</strong></td><td>Target device list generated automatically from a <abbr title="Configuration Management Database">CMDB</abbr>, cloud API, or discovery tool — adapts as infrastructure scales without manual host-file updates</td></tr>
-        <tr><td><strong>Central repository</strong></td><td>Single authoritative source for all infrastructure configs and playbooks — prevents shadow configs and ensures every change goes through version control and peer review</td></tr>
+        <tr><td><strong>Reusable tasks / roles</strong></td><td>Common config steps (hardening, VLAN setup, <abbr title="Network Time Protocol">NTP</abbr>) packaged as modules or roles and applied consistently across many devices</td></tr>
+        <tr><td><strong>Dynamic inventories</strong></td><td>Target device list built automatically from a <abbr title="Configuration Management Database">CMDB</abbr>, cloud API, or discovery tool, so it scales without manual host-file updates</td></tr>
+        <tr><td><strong>Central repository</strong></td><td>Single authoritative source for all configs and playbooks; prevents shadow configs and puts every change through version control and peer review</td></tr>
       </tbody>
     </table>
   </div>
+
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">How an IaC upgrade job runs</span><span class="deep-dive-gist">The playbook upgrades devices in verified batches, so hundreds of switches end up consistent.</span></summary>
+    <div class="deep-dive-body">
+  <p>A firmware or OS upgrade playbook:</p>
+  <ul>
+    <li>stages the image</li>
+    <li>checks free space and the current version</li>
+    <li>upgrades devices in batches</li>
+    <li>verifies each device before moving to the next</li>
+  </ul>
+  <p>Hundreds of switches are upgraded consistently, with a rollback path if a batch fails.</p>
+    </div>
+  </details>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>

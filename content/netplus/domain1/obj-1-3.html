@@ -5,7 +5,11 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">KEY DISTINCTION</div>
-    <strong><abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> lease</strong> = address assigned automatically for a finite duration; the client can end up with a different address next time. <strong>Static (reservation)</strong> = a specific MAC always gets the same <abbr title="Internet Protocol v4/v6">IP</abbr> from the DHCP pool. <strong>Manual static</strong> = configured directly on the host, no DHCP involvement at all. Reservations are the right answer for printers and servers that need DNS-stable addresses.
+    <ul>
+      <li><strong><abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> lease</strong> = address assigned automatically for a finite time; the client may get a different address next time.</li>
+      <li><strong>Static (reservation)</strong> = a specific MAC always gets the same <abbr title="Internet Protocol v4/v6">IP</abbr> from the DHCP pool. Reservations are the right answer for printers and servers that need DNS-stable addresses.</li>
+      <li><strong>Manual static</strong> = configured directly on the host; no DHCP involved.</li>
+    </ul>
   </div>
 
   <h3>Cloud Concepts &amp; Connectivity</h3>
@@ -26,7 +30,7 @@
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 1.3 lists <em>IaaS</em>, <em>PaaS</em>, and <em>SaaS</em> as the service models. <strong>NaaS</strong> is not enumerated and is not in the N10-009 acronym list. CompTIA states its lists are non-exhaustive, and NaaS is kept because it is the fourth model in the same family — the networking equivalent of IaaS, where the customer buys connectivity as a subscription instead of owning the hardware.</p>
 
   <h4>Shared Responsibility Model</h4>
-  <p>In every cloud model, responsibility for security and management is <strong>split between the customer and the cloud provider</strong>. As you move from IaaS → PaaS → SaaS, the provider takes on more layers.</p>
+  <p>In every cloud model, security and management are <strong>split between the customer and the cloud provider</strong>. From IaaS → PaaS → SaaS, the provider takes on more layers.</p>
 
   <div class="sr-diagram">
     <div class="sr-grid">
@@ -147,14 +151,28 @@
 
   <h3>Cloud Networking Constructs</h3>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">NFV as a cloud service</span><span class="deep-dive-gist">Virtual firewalls and load balancers are software on commodity servers, deployed beside your IaaS instances.</span></summary>
+    <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title"><abbr title="Network Functions Virtualization">NFV</abbr> — Network Functions Virtualization</div>
-    <p>Replaces dedicated physical appliances (firewalls, load balancers, routers, WAN optimizers) with software running on commodity x86 servers or in cloud VMs. Enables faster deployment, elastic scaling, and lower CapEx. Cloud providers offer NFV-based services natively — e.g., virtual firewalls, virtual load balancers — as virtual appliances alongside IaaS instances.</p>
+    <p>Replaces dedicated physical appliances (firewalls, load balancers, routers, WAN optimizers) with software on commodity x86 servers or cloud VMs.</p>
+    <ul>
+      <li>Benefits: faster deployment, elastic scaling, lower CapEx.</li>
+      <li>Cloud providers offer NFV-based services natively, such as virtual firewalls and virtual load balancers, as virtual appliances alongside IaaS instances.</li>
+    </ul>
   </div>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title"><abbr title="Virtual Private Cloud">VPC</abbr> — Virtual Private Cloud</div>
-    <p>An isolated logical network within a public cloud provider's infrastructure. Defined by a <abbr title="Classless Inter-Domain Routing">CIDR</abbr> block (e.g., 10.0.0.0/16). Subdivided into subnets (public and private). Connectivity options: VPC peering (direct VPC-to-VPC), Transit Gateway (hub-and-spoke between many VPCs), VPN Gateway, or Direct Connect/ExpressRoute. <strong>AWS-specific:</strong> new AWS accounts include a <em>default VPC</em> in each region; other providers use different defaults and terminology.</p>
+    <p>An isolated logical network inside a public cloud provider's infrastructure.</p>
+    <ul>
+      <li>Defined by a <abbr title="Classless Inter-Domain Routing">CIDR</abbr> block (e.g., 10.0.0.0/16) and split into public and private subnets.</li>
+      <li>Connectivity: VPC peering (direct VPC-to-VPC), Transit Gateway (hub-and-spoke between many VPCs), VPN Gateway, or Direct Connect/ExpressRoute.</li>
+      <li><strong>AWS-specific:</strong> new AWS accounts include a <em>default VPC</em> in each region; other providers use different defaults and terminology.</li>
+    </ul>
   </div>
 
   <div class="table-wrap">
@@ -185,15 +203,24 @@
     </table>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Elasticity and multitenancy</span><span class="deep-dive-gist">Elastic means scaling up and down automatically; multitenant means customers share hardware but stay logically isolated.</span></summary>
+    <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title">Scalability vs Elasticity</div>
-    <p><strong>Scalability</strong> = the ability to add capacity (scale up/out) to handle more load. <strong>Elasticity</strong> = automatic <em>bidirectional</em> scaling — resources are provisioned when demand rises and de-provisioned when demand falls. Cloud infrastructure is elastic; traditional on-premises infrastructure is merely scalable (you provision for peak, waste capacity at off-peak).</p>
+    <ul>
+      <li><strong>Scalability</strong> = the ability to add capacity (scale up/out) to handle more load.</li>
+      <li><strong>Elasticity</strong> = automatic <em>bidirectional</em> scaling: resources are provisioned when demand rises and de-provisioned when it falls.</li>
+    </ul>
+    <p>Cloud infrastructure is elastic. Traditional on-premises infrastructure is merely scalable: you provision for peak and waste capacity off-peak.</p>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Multitenancy</div>
-    <p>Multiple customers (tenants) share the same physical infrastructure while being logically isolated from one another. Logical isolation is enforced through hypervisors, VPCs, VLANs, and IAM policies. Multitenancy is the economic foundation of public cloud — shared infrastructure reduces per-tenant cost.</p>
+    <p>Multiple customers (tenants) share the same physical infrastructure but are logically isolated by hypervisors, VPCs, VLANs, and IAM policies. Multitenancy is the economic foundation of public cloud: shared infrastructure lowers per-tenant cost.</p>
   </div>
+    </div>
+  </details>
 
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 1.3</div>

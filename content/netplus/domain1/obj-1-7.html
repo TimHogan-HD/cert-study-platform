@@ -1,10 +1,10 @@
 <div class="obj-section" id="obj-1-7">
   <div class="section-eyebrow">Objective 1.7</div>
   <h2>1.7 IPv4 Addressing &amp; Subnetting</h2>
-  <p>Subnetting is guaranteed to appear on the exam — as a standard question AND as a PBQ. Master it.</p>
+  <p>Subnetting is guaranteed on the exam, both as a standard question and as a PBQ.</p>
 
   <h3>What Is an <abbr title="Internet Protocol v4/v6">IP</abbr> Address?</h3>
-  <p>An <strong>IPv4 address</strong> is a 32-bit number that uniquely identifies a device on a network. It is written as four <strong>octets</strong> (8-bit groups) in dotted-decimal notation — for example, <code>192.168.1.50</code>. Each octet ranges from 0 to 255.</p>
+  <p>An <strong>IPv4 address</strong> is a 32-bit number that uniquely identifies a device on a network. It is written as four <strong>octets</strong> (8-bit groups) in dotted-decimal notation, such as <code>192.168.1.50</code>. Each octet ranges from 0 to 255.</p>
 
   <!-- Binary Conversion Explainer -->
   <div class="accordion-header">Binary Conversion — How IP Addresses Work in Binary</div>
@@ -95,15 +95,15 @@
   </div>
 
   <h4>The Subnet Mask</h4>
-  <p>The <strong>subnet mask</strong> tells a device which bits are the network portion and which are the host portion. It's always a block of consecutive 1s followed by 0s. Two common notations:</p>
+  <p>The <strong>subnet mask</strong> marks which bits are the network portion and which are the host portion. It is always consecutive 1s followed by 0s. Two notations:</p>
   <ul>
     <li><strong>Dotted-decimal:</strong> <code>255.255.255.0</code> — the 1s cover the first three octets (network), 0s cover the last (host).</li>
     <li><strong><abbr title="Classless Inter-Domain Routing — uses a /prefix to denote the subnet mask length">CIDR</abbr> prefix notation:</strong> <code>/24</code> — means the first 24 bits are the network mask. Same as 255.255.255.0.</li>
   </ul>
-  <p>A host determines whether a destination IP is on the <em>same subnet</em> by <strong>ANDing</strong> both IPs with the subnet mask. If the network portions match, the destination is local (no router needed). If they differ, the packet goes to the default gateway.</p>
+  <p>To decide whether a destination is on the <em>same subnet</em>, a host <strong>ANDs</strong> both IPs with the subnet mask. Matching network portions mean the destination is local (no router needed). Different ones send the packet to the default gateway.</p>
 
   <h4>Public vs. Private Addresses</h4>
-  <p><strong>Private addresses</strong> (<abbr title="RFC 1918 — the IETF standard that defines non-routable private IP ranges">RFC 1918</abbr>) are reserved for use inside private networks. They are <em>not routable on the internet</em>. Routers at the network edge use <strong><abbr title="Network Address Translation — maps private IPs to a public IP for internet access">NAT</abbr></strong> (Network Address Translation) to convert private source addresses to a public IP before forwarding traffic to the internet.</p>
+  <p><strong>Private addresses</strong> (<abbr title="RFC 1918 — the IETF standard that defines non-routable private IP ranges">RFC 1918</abbr>) are reserved for private networks and are <em>not routable on the internet</em>. Edge routers use <strong><abbr title="Network Address Translation — maps private IPs to a public IP for internet access">NAT</abbr></strong> (Network Address Translation) to swap private source addresses for a public IP before forwarding traffic to the internet.</p>
   <p>The three RFC 1918 private ranges are: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, and <code>192.168.0.0/16</code>.</p>
 
   <h3>IP Address Classes</h3>
@@ -152,10 +152,10 @@
       <div class="addr-class-cell">Experimental — the whole block is <code>240.0.0.0/4</code>. Study material calls it "experimental" or "reserved" interchangeably; both name the same block. Not used in production.</div>
     </div>
   </div>
-  <p class="guide-note">The <strong>leading bits</strong> are what actually define a class — a router reading the first bits of the address knows the class before it reads anything else. The first-octet ranges are just those bit patterns expressed in decimal.</p>
+  <p class="guide-note">The <strong>leading bits</strong> define a class: a router knows the class from the first bits before it reads anything else. The first-octet ranges are those bit patterns in decimal.</p>
   <div class="callout callout-amber">
     <div class="callout-title">Where Did 127 Go?</div>
-    Class A's first-octet span is quoted as <strong>1–126</strong> and Class B starts at <strong>128</strong> — the missing <code>127</code> is not a typo. <code>127.0.0.0/8</code> sits inside the Class A bit pattern but is reserved for loopback, so it is excluded from the usable Class A range. See <strong>Special IPv4 Addresses</strong> below for what loopback does.
+    Class A is quoted as <strong>1–126</strong> and Class B starts at <strong>128</strong>. The missing <code>127</code> is not a typo: <code>127.0.0.0/8</code> fits the Class A bit pattern but is reserved for loopback, so it is excluded from the usable Class A range. See <strong>Special IPv4 Addresses</strong> below for what loopback does.
   </div>
 
   <h3>Special IPv4 Addresses</h3>
@@ -184,7 +184,7 @@
   <p class="guide-note">Also note: <code>224.0.0.0/4</code> = multicast range (Class D). The last address of any subnet = directed broadcast to that subnet (<code>.255</code> only for a /24).</p>
 
   <h3>CIDR Subnet Reference</h3>
-  <p class="section-note"><strong>Classful addressing and CIDR are separate topics, and the exam tests them separately.</strong> Classes are a legacy scheme fixed at /8, /16, and /24; CIDR replaced it, letting a prefix land on any bit boundary. The Class A/B/C tags below mark only the three prefixes that happen to coincide with the old default masks — a /26 has no class at all.</p>
+  <p class="section-note"><strong>Classful addressing and CIDR are separate topics, and the exam tests them separately.</strong> Classes are a legacy scheme fixed at /8, /16, and /24. CIDR replaced it, letting a prefix land on any bit boundary. The Class A/B/C tags below mark only the three prefixes that match the old default masks; a /26 has no class.</p>
   <div class="cidr-grid-wrap">
     <div class="cidr-grid-head">
       <span>Prefix</span><span>Subnet Mask</span><span>Total Addr</span><span>Usable</span><span>Common Use</span>
@@ -276,6 +276,9 @@
   </div>
 
   <!-- Mask derivation explainer -->
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">How to convert a CIDR prefix to a subnet mask</span><span class="deep-dive-gist">Every full 8 bits is a 255 octet; add the leftover bits in the next octet as 128, 64, 32, 16, 8, 4, 2, 1.</span></summary>
+    <div class="deep-dive-body">
   <div class="mask-derive-box">
     <div class="mask-derive-header">How to convert a CIDR prefix to a subnet mask</div>
 
@@ -379,10 +382,12 @@
       </div>
     </div>
   </div>
+    </div>
+  </details>
 
   <!-- Subnetting Methods — Full Guides -->
   <h3>Subnetting Methods</h3>
-  <p class="section-note">Three core approaches plus a chart-based speed method for the exam. Pick the one that clicks and drill it until it's automatic — most people blend Powers of 2 for host counts with Magic Number for network addresses.</p>
+  <p class="section-note">Three core approaches plus a chart-based speed method for the exam. Drill the one that clicks until it is automatic. Most people combine Powers of 2 for host counts with Magic Number for network addresses.</p>
 
   <!-- Method 1: Powers of 2 -->
   <div class="method-card">
@@ -483,6 +488,9 @@
   </div>
 
   <!-- Method 3: Binary AND -->
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Method 3: Binary AND</span><span class="deep-dive-gist">AND the IP with the mask to get the network address, then set every host bit to 1 for the broadcast.</span></summary>
+    <div class="deep-dive-body">
   <div class="method-card">
     <div class="method-header">
       <div class="method-name">Method 3 — Binary AND</div>
@@ -513,17 +521,19 @@
       </div>
     </div>
   </div>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title">PBQ Strategy</div>
-    Common PBQ: given a network like 10.0.0.0/8 and 5 departments needing 200, 100, 50, 25, and 10 hosts — assign the most efficient subnet to each. <strong>Always work largest to smallest.</strong> Use powers of 2 to find the right prefix, then magic number to assign non-overlapping ranges. /24 for 200, /25 for 100, /26 for 50, /27 for 25, /28 for 10.
+    Common PBQ: given a network like 10.0.0.0/8 and 5 departments needing 200, 100, 50, 25, and 10 hosts, assign the most efficient subnet to each. <strong>Always work largest to smallest.</strong> Use powers of 2 to pick each prefix, then the magic number to assign non-overlapping ranges: /24 for 200, /25 for 100, /26 for 50, /27 for 25, /28 for 10.
   </div>
 
   <!-- Method 4: 7-Second Method -->
   <h4>Method 4 — Professor Messer's 7-Second Subnetting</h4>
   <div class="ss-intro">
     <div class="ss-intro-title">Almost zero math — build two charts, answer every question by lookup</div>
-    <div class="ss-intro-body">The core insight: instead of calculating subnetting math under exam pressure, write two reference charts on your scratch paper in the first 60 seconds of the exam. Every subnetting question then becomes a lookup, not a calculation.</div>
+    <div class="ss-intro-body">Instead of calculating under exam pressure, write two reference charts on scratch paper in the first 60 seconds of the exam. Every subnetting question then becomes a lookup, not a calculation.</div>
     <div class="ss-intro-attr">— Professor Messer, CompTIA Network+ N10-009, Objective 1.7 (professormesser.com)</div>
   </div>
 
@@ -594,20 +604,22 @@
     </div>
   </div>
 
-  <p class="guide-note"><strong>The 4-step process</strong></p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">The 4-step lookup, worked through</span><span class="deep-dive-gist">Find the host in a Chart 2 block: the start is the network, the end is the broadcast, and the hosts sit one in from each end.</span></summary>
+    <div class="deep-dive-body">
   <div class="ss-steps-wrap">
     <div class="ss-step-card">
       <div class="ss-step-num">1</div>
       <div class="ss-step-body">
         <div class="ss-step-title">Convert to decimal</div>
-        <div class="ss-step-desc">If the mask is given in CIDR notation (e.g. /26), look it up in Chart 1 to get the decimal mask (255.255.255.192) and the number of hosts per subnet (62 usable). Chart 1 does this in one glance — no math.</div>
+        <div class="ss-step-desc">If the mask is given in CIDR notation (e.g. /26), look it up in Chart 1 for the decimal mask (255.255.255.192) and the hosts per subnet (62 usable). One glance, no math.</div>
       </div>
     </div>
     <div class="ss-step-card">
       <div class="ss-step-num">2</div>
       <div class="ss-step-body">
         <div class="ss-step-title">Find the network address</div>
-        <div class="ss-step-desc">Look at the host's value in the last active octet. Find which block range it falls in using Chart 2. The start of that range is the network address.</div>
+        <div class="ss-step-desc">Take the host's value in the last active octet and find its block range in Chart 2. The start of that range is the network address.</div>
         <div class="ss-step-tip">e.g. host = .88, /26 → block size 64 → ranges: 0–63, 64–127 → .88 is in 64–127 → network = x.x.x.64</div>
       </div>
     </div>
@@ -615,7 +627,7 @@
       <div class="ss-step-num">3</div>
       <div class="ss-step-body">
         <div class="ss-step-title">Find the broadcast address</div>
-        <div class="ss-step-desc">The broadcast address is the last address in the same range — the end of the block from Chart 2. No calculation needed.</div>
+        <div class="ss-step-desc">The broadcast address is the end of the same Chart 2 range. No calculation needed.</div>
         <div class="ss-step-tip">Continuing the example: range is 64–127 → broadcast = x.x.x.127</div>
       </div>
     </div>
@@ -663,11 +675,13 @@
       </div>
     </div>
   </div>
+    </div>
+  </details>
 
-  <div class="ss-exam-tip"><strong>Exam strategy:</strong> Spend the first 60–90 seconds writing both charts on scratch paper before answering a single question. Once they're on paper, every subnetting question is a lookup. The only math you do is +1 and −1. <strong>Practice until writing the charts takes under 60 seconds.</strong> The method works for /16–/30 — for /8 Class A questions, the magic number or powers of 2 is faster.</div>
+  <div class="ss-exam-tip"><strong>Exam strategy:</strong> Spend the first 60–90 seconds writing both charts on scratch paper before answering a single question. After that, every subnetting question is a lookup and the only math is +1 and −1. <strong>Practice until writing the charts takes under 60 seconds.</strong> The method works for /16–/30; for /8 Class A questions, the magic number or powers of 2 is faster.</div>
 
   <h3><abbr title="Variable Length Subnet Masking">VLSM</abbr> — Variable Length Subnet Masking</h3>
-  <p><strong>VLSM</strong> allows different subnets within the same network to use <em>different</em> prefix lengths — allocating only the address space each subnet actually needs. This is how modern networks are designed.</p>
+  <p><strong>VLSM</strong> lets subnets within the same network use <em>different</em> prefix lengths, so each gets only the address space it needs. Modern networks are designed this way.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -681,9 +695,12 @@
       </tbody>
     </table>
   </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">VLSM in practice: the PBQ allocation</span><span class="deep-dive-gist">Largest first from 10.0.0.0: /24, then /25, /26, /27, /28, each starting where the last one ends.</span></summary>
+    <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title">VLSM in Practice — The PBQ Scenario</div>
-    <p>When a PBQ asks you to subnet 10.0.0.0/8 for departments needing 200, 100, 50, 25, and 10 hosts, you are applying VLSM. <strong>Always work largest to smallest</strong> to prevent ranges from overlapping:</p>
+    <p>Subnetting 10.0.0.0/8 for departments needing 200, 100, 50, 25, and 10 hosts is VLSM. <strong>Always work largest to smallest</strong> so ranges cannot overlap:</p>
     <ul>
       <li>200 hosts → /24 (254 usable) → 10.0.0.0/24</li>
       <li>100 hosts → /25 (126 usable) → 10.0.1.0/25</li>
@@ -692,6 +709,8 @@
       <li>10 hosts → /28 (14 usable) → 10.0.1.224/28</li>
     </ul>
   </div>
+    </div>
+  </details>
 
   <h3>Guided Subnetting Practice</h3>
   <div id="subnet-guide" class="subnet-guide">
