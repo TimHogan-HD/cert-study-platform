@@ -1,7 +1,7 @@
 <div class="obj-section" id="obj-5-2">
   <div class="section-eyebrow">Objective 5.2</div>
   <h2>Cable &amp; Physical Troubleshooting</h2>
-  <p>Physical layer issues are the most common real-world network problems and a reliable source of exam questions. Know the tools, the error types, and what each symptom indicates.</p>
+  <p>Physical layer faults are the most common real-world network problems and a reliable exam topic. Know the tools, the error types, and what each symptom points to.</p>
 
   <h3>Hardware Troubleshooting Tools</h3>
   <div class="table-wrap">
@@ -71,7 +71,7 @@
   </div>
 
   <h3>Incorrect Cable Selection</h3>
-  <p>A cable can be terminated perfectly and still be the wrong cable. These faults present as "it works, but not at the speed or distance it should" — the link trains at a lower rate, or fails only on the longest runs. Full media specifications are in <strong>1.5 Cables, Media &amp; Transceivers</strong>; the table below is the diagnostic view.</p>
+  <p>A perfectly terminated cable can still be the wrong cable. The symptom is "it works, but not at the speed or distance it should": the link trains at a lower rate, or fails only on the longest runs. Full media specifications are in <strong>1.5 Cables, Media &amp; Transceivers</strong>. The table below is the diagnostic view.</p>
 
   <div class="table-wrap">
     <table class="table--reference">
@@ -86,7 +86,12 @@
   </div>
 
   <h3>Port Status</h3>
-  <p>A port that is not passing traffic is not necessarily faulty. Three states look similar from the user's side and have completely different causes — one is a protection mechanism firing, one is deliberate, one is a configuration mismatch. Distinguishing them is the exam-tested point.</p>
+  <p>A port that passes no traffic is not necessarily faulty. Three states look the same to the user but have different causes, and telling them apart is what the exam tests:</p>
+  <ul>
+    <li><strong>Error disabled:</strong> a protection mechanism fired.</li>
+    <li><strong>Administratively down:</strong> someone shut it on purpose.</li>
+    <li><strong>Suspended:</strong> a configuration mismatch.</li>
+  </ul>
 
   <div class="table-wrap">
     <table class="table--comparison">
@@ -111,10 +116,21 @@
     </table>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Reading the difference in show interface</span><span class="deep-dive-gist">The status line names the state. A plain "down" with no qualifier is the real physical fault.</span></summary>
+    <div class="deep-dive-body">
+  <p><code>show interface</code> separates the three states in its first line:</p>
+  <ul>
+    <li><strong>"administratively down, line protocol is down"</strong>: someone shut it.</li>
+    <li><strong>"err-disabled"</strong>: shown as the interface status in <code>show interface status</code>.</li>
+    <li><strong>"down, line protocol is down"</strong> with no qualifier: the actual physical fault (cable, transceiver, or far-end device).</li>
+  </ul>
+    </div>
+  </details>
+
   <div class="callout callout-blue">
-    <div class="callout-title">Reading the Difference</div>
-    <p><code>show interface</code> distinguishes all three in its first line. <strong>"administratively down, line protocol is down"</strong> means someone shut it. <strong>"err-disabled"</strong> appears as the interface status in <code>show interface status</code>. A plain <strong>"down, line protocol is down"</strong> with no qualifier is the actual physical fault — cable, transceiver, or far-end device.</p>
-    <p>The security mechanisms that trigger err-disabled — BPDU Guard, Root Guard, port security — are covered in <strong>2.2</strong>. Note the distinction made there: BPDU Guard puts the port in err-disabled and requires manual recovery, while Root Guard uses root-inconsistent state and recovers on its own.</p>
+    <div class="callout-title">Err-disabled Triggers: See 2.2</div>
+    <p>BPDU Guard, Root Guard, and port security are covered in <strong>2.2</strong>. BPDU Guard puts the port in err-disabled and needs manual recovery. Root Guard uses the root-inconsistent state and recovers on its own.</p>
   </div>
 
   <h3>Hardware Issues</h3>
@@ -143,10 +159,16 @@
     </table>
   </div>
 
-  <div class="callout callout-blue">
-    <div class="callout-title">dBm — Reading Optical Power</div>
-    <p>Optical power is negative in dBm: <strong>closer to zero is stronger</strong>. −3 dBm is a strong signal, −20 dBm is weak, and a typical multimode receiver bottoms out around −17 dBm. Each 3 dB of loss halves the power. If the measured level sits below the transceiver's rated receive sensitivity, the link will error or fail — that is the number to compare against, not an absolute threshold.</p>
-  </div>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">dBm — reading optical power</span><span class="deep-dive-gist">Optical power is negative dBm, and closer to zero is stronger. Compare it with the transceiver's receive sensitivity.</span></summary>
+    <div class="deep-dive-body">
+  <ul>
+    <li>−3 dBm is strong, −20 dBm is weak. A typical multimode receiver bottoms out around −17 dBm.</li>
+    <li>Each 3 dB of loss halves the power.</li>
+    <li>Below the transceiver's rated receive sensitivity, the link errors or fails. Compare against that number, not an absolute threshold.</li>
+  </ul>
+    </div>
+  </details>
 
   <div class="callout callout-amber pbq-prep">
     <div class="callout-title">PBQ Prep — Cable Identification</div>

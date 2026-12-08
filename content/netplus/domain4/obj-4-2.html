@@ -128,7 +128,11 @@
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.2 lists <em>evil twin</em> as the wireless attack. <strong>Deauthentication</strong>, <strong>WPS attacks</strong>, and <strong>wardriving</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because an evil twin attack usually starts with deauthentication, which forces clients off the real AP.</p>
 
   <h3>Rogue Devices and Services</h3>
-  <p>A <strong>rogue</strong> device or service is one operating on the network without authorization. The category matters on its own because the cause is very often <em>not</em> an attacker — an employee plugging in a personal access point for better coverage, or a lab virtual machine left with a <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> server enabled, produces the same exposure as a deliberate attack.</p>
+  <p>A <strong>rogue</strong> device or service runs on the network without authorization. The cause is often <em>not</em> an attacker, but the exposure is the same as a deliberate attack:</p>
+  <ul>
+    <li>an employee plugs in a personal access point for better coverage</li>
+    <li>a lab virtual machine is left with a <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> server enabled</li>
+  </ul>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -153,21 +157,26 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Rogue AP vs. Evil Twin — Know the Difference</div>
-    <p>These are related but not the same attack, and the exam separates them.</p>
+    <p>Related, but the exam treats them as different attacks.</p>
     <ul>
-      <li><strong>Rogue AP</strong> — an unauthorized AP <em>physically attached to your network</em>. Usually not malicious in origin; the danger is the unmanaged backdoor into the wired LAN. It does not need to impersonate anything.</li>
-      <li><strong>Evil Twin</strong> — an attacker-operated AP that <em>impersonates a legitimate SSID</em> to lure clients. It is typically <em>not</em> connected to your network at all; it only needs to look like it is.</li>
+      <li><strong>Rogue AP</strong>: an unauthorized AP <em>physically attached to your network</em>. Usually not malicious in origin. The danger is an unmanaged backdoor into the wired LAN. It impersonates nothing.</li>
+      <li><strong>Evil Twin</strong>: an attacker-operated AP that <em>impersonates a legitimate SSID</em> to lure clients. Usually <em>not</em> connected to your network at all; it only needs to look like it is.</li>
     </ul>
-    <p>Shorthand: a rogue AP is a <strong>connection</strong> problem (something unauthorized joined the network), an evil twin is an <strong>impersonation</strong> problem (something is pretending to be the network). An evil twin run on hardware that is also plugged into the LAN is both at once.</p>
+    <p>Shorthand: a rogue AP is a <strong>connection</strong> problem (something unauthorized joined the network). An evil twin is an <strong>impersonation</strong> problem (something pretends to be the network). An evil twin on hardware also plugged into the LAN is both.</p>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-Reference — Objective 5.3</div>
-    <p>Rogue devices are treated here as attack categories. The <em>troubleshooting</em> side — the symptoms a rogue DHCP server produces, the <code>ipconfig /all</code> and <code>show ip dhcp snooping binding</code> output that identifies it, and how to trace the offending MAC back to a physical port — is covered in <strong>5.3 Network Troubleshooting</strong> under "Rogue DHCP Server Scenario."</p>
+    <p>Here rogue devices are attack categories. The <em>troubleshooting</em> side is in <strong>5.3 Network Troubleshooting</strong> under "Rogue DHCP Server Scenario":</p>
+    <ul>
+      <li>the symptoms a rogue DHCP server produces</li>
+      <li>the <code>ipconfig /all</code> and <code>show ip dhcp snooping binding</code> output that identifies it</li>
+      <li>tracing the offending MAC back to a physical port</li>
+    </ul>
   </div>
 
   <h3>Malware</h3>
-  <p>Net+ tests <em>recognition</em> of malware types and their network impact, not malware analysis. Know what each one is in a sentence and what it looks like on the wire.</p>
+  <p>Net+ tests <em>recognition</em> of malware types and their network impact, not malware analysis. Know each one in a sentence and what it looks like on the wire.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -190,7 +199,14 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">The Net+ Angle — Network-Observable Indicators</div>
-    <p>You are far more likely to be asked how malware <em>presents on the network</em> than how it works internally. Watch for <strong>unusual outbound traffic</strong> to unfamiliar destinations, <strong>C2 beaconing</strong> (regular, low-volume connections on a fixed interval — the regularity is the tell), <strong>lateral movement</strong> as a host suddenly scans or authenticates to peers it never touched before, and <strong>traffic on unexpected ports</strong>. These are the same indicators of compromise covered in <strong>5.3 Network Troubleshooting</strong>, approached there from the diagnostic side.</p>
+    <p>Expect questions on how malware <em>presents on the network</em>, not how it works internally. Watch for:</p>
+    <ul>
+      <li><strong>Unusual outbound traffic</strong> to unfamiliar destinations</li>
+      <li><strong>C2 beaconing</strong>: regular, low-volume connections on a fixed interval. The regularity is the tell.</li>
+      <li><strong>Lateral movement</strong>: a host suddenly scans or authenticates to peers it never touched before</li>
+      <li><strong>Traffic on unexpected ports</strong></li>
+    </ul>
+    <p>These are the indicators of compromise in <strong>5.3 Network Troubleshooting</strong>, seen there from the diagnostic side.</p>
   </div>
 
   <h3>Social Engineering Attacks</h3>

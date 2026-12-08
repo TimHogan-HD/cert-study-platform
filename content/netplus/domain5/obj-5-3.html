@@ -1,7 +1,7 @@
 <div class="obj-section" id="obj-5-3">
   <div class="section-eyebrow">Objective 5.3</div>
   <h2>Network Issues &amp; CLI Troubleshooting</h2>
-  <p>You must know every CLI tool, what it does, and how to read its output. The network discovery PBQ specifically tests your ability to cross-reference show command outputs to locate a device.</p>
+  <p>Know each CLI tool, what it does, and how to read its output. The network discovery PBQ tests whether you can cross-reference show command output to locate a device.</p>
 
   <h3>CLI Troubleshooting Tools</h3>
   <div class="table-wrap">
@@ -91,6 +91,9 @@
 
   <h3>Command Output Examples</h3>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Reading ping, tracert and ipconfig</span><span class="deep-dive-gist">Ping proves Layer 3 reachability, <code>* * *</code> in tracert means ICMP is filtered, and <code>ipconfig /all</code> shows the full address, gateway, DNS and DHCP picture.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">PowerShell — ping</span></div>
     <pre class="terminal-body"><span class="tpw">PS C:\&gt;</span> ping -n 4 8.8.8.8
@@ -147,7 +150,12 @@ Ethernet adapter Ethernet0:
 <span class="tn"># /flushdns — clears DNS cache  |  /renew — forces new DHCP lease</span>
 <span class="tn"># Linux equivalent: ip addr show  |  ifconfig (legacy)</span></pre>
   </div>
+    </div>
+  </details>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Reading nslookup, arp and netstat</span><span class="deep-dive-gist">Check which server answered a name, which MAC sits behind an IP, and which ports are listening or connected.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">PowerShell — nslookup</span></div>
     <pre class="terminal-body"><span class="tpw">PS C:\&gt;</span> nslookup example.com
@@ -190,7 +198,12 @@ Active Connections
 <span class="tn"># -an = all connections + numeric (no DNS lookup).  Port 68 = DHCP client</span>
 <span class="tn"># netstat -r = routing table  |  netstat -s = per-protocol statistics</span></pre>
   </div>
+    </div>
+  </details>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Reading dig, tcpdump and nmap</span><span class="deep-dive-gist">NOERROR vs NXDOMAIN in dig, Discovers with no Offer in tcpdump, and open vs closed vs filtered in nmap.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">dig — DNS query with full detail</span></div>
     <pre class="terminal-body"><span class="tpw">admin@lnx:~$</span> dig example.com A
@@ -230,13 +243,20 @@ PORT     STATE    SERVICE  VERSION
 3389/tcp <span class="te">open</span>     ms-wbt-server   <span class="tn">← RDP open on a server that should not offer it</span>
 <span class="tn"># open = service answering | closed = host reachable, nothing listening | filtered = blocked in the path</span></pre>
   </div>
+    </div>
+  </details>
 
   <h3><abbr title="Automatic Private IP Addressing">APIPA</abbr> — Diagnostic Indicator</h3>
   <div class="callout callout-blue">
     <div class="callout-title">169.254.x.x — What It Means</div>
-    <p>If a Windows device self-assigns an address in <strong>169.254.0.0/16</strong> (APIPA — Automatic Private IP Addressing), it means DHCP failed. The device sent DHCP Discover broadcasts but received no Offer within timeout.</p>
-    <p><strong>Diagnose:</strong> Is the DHCP server down? Is there a DHCP relay (ip helper-address) misconfigured? Is the client on the wrong VLAN where no DHCP server exists?</p>
-    <p><strong>APIPA devices can communicate only with other APIPA devices on the same link</strong> — no internet, no cross-subnet access.</p>
+    <p>A Windows device that self-assigns an address in <strong>169.254.0.0/16</strong> (APIPA, Automatic Private IP Addressing) failed DHCP: it sent Discover broadcasts and got no Offer before timeout.</p>
+    <p><strong>Diagnose:</strong></p>
+    <ul>
+      <li>Is the DHCP server down?</li>
+      <li>Is the DHCP relay (ip helper-address) misconfigured?</li>
+      <li>Is the client on the wrong VLAN, where no DHCP server exists?</li>
+    </ul>
+    <p><strong>APIPA devices can reach only other APIPA devices on the same link.</strong> No internet, no cross-subnet access.</p>
   </div>
 
   <h3>Common Network Issues</h3>
@@ -264,7 +284,7 @@ PORT     STATE    SERVICE  VERSION
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 5.3 lists <em>incorrect VLAN assignment, ACLs, route selection, address pool exhaustion, incorrect default gateway, incorrect IP address</em> (including duplicates), and <em>incorrect subnet mask</em>. <strong>Routing loops</strong>, <strong>asymmetric routing</strong>, <strong>MTU mismatch</strong>, and <strong>DNS failure</strong> are not enumerated in 5.3. CompTIA states its lists are non-exhaustive, and they are kept because each one causes symptoms that look like the listed faults.</p>
 
   <h3>Switching Issues</h3>
-  <p>Spanning Tree faults present as performance and stability problems, not as obvious switch errors. The mechanics of STP — how the root bridge is elected, what each port role does, and the state timers — are covered in <strong>2.2</strong>. This section is the diagnostic view: what the failure looks like from the network, and which command confirms it.</p>
+  <p>Spanning Tree faults show up as performance and stability problems, not obvious switch errors. STP mechanics (root bridge election, port roles, state timers) are in <strong>2.2</strong>. This section is the diagnostic view: what the failure looks like and which command confirms it.</p>
 
   <div class="table-wrap">
     <table class="table--reference">
@@ -281,18 +301,33 @@ PORT     STATE    SERVICE  VERSION
 
   <div class="callout callout-red">
     <div class="callout-title">Never Fix a Loop by Disabling STP</div>
-    <p>A broadcast storm makes the switch's management interface unresponsive, and disabling spanning tree makes the symptom appear to change — which is why it is a tempting wrong answer. It removes the only mechanism preventing the loop. Break the loop physically (unplug the redundant link) to restore control, then find why STP was not blocking it: STP disabled on the VLAN, a mismatched STP mode between vendors, or a device that does not participate in STP at all.</p>
+    <p>A broadcast storm makes the switch's management interface unresponsive. Disabling spanning tree makes the symptom appear to change, which makes it a tempting wrong answer, but it removes the only mechanism preventing the loop. Break the loop physically (unplug the redundant link) to restore control, then find why STP was not blocking it:</p>
+    <ul>
+      <li>STP disabled on the VLAN</li>
+      <li>a mismatched STP mode between vendors</li>
+      <li>a device that does not participate in STP at all</li>
+    </ul>
   </div>
 
   <h3>Address Pool Exhaustion</h3>
-  <p>A DHCP scope has a finite number of leasable addresses. When they are all committed, the server stops answering new clients — while every device that already holds a lease continues working normally. The result is a fault that appears to affect only new arrivals.</p>
+  <p>A DHCP scope has a finite number of leasable addresses. Once all are committed, the server stops answering new clients, while every device that already holds a lease keeps working. The fault appears to affect only new arrivals.</p>
 
   <div class="callout callout-blue">
     <div class="callout-title">Symptoms, Causes, Resolution</div>
-    <p><strong>Symptom:</strong> New devices fail to get an address and fall back to <strong>APIPA (169.254.x.x)</strong> — the same signature as a dead DHCP server, described in the APIPA section above. The distinguishing detail is that existing clients are unaffected, and the problem tracks arrivals rather than time. It shows up first in high-turnover areas: guest Wi-Fi, conference rooms, lobbies.</p>
-    <p><strong>Causes:</strong> a scope sized for fewer hosts than the subnet now carries; a <strong>lease time too long</strong> for a transient population, so addresses stay reserved for hours after a device has left; too many addresses withheld by exclusion ranges or reservations; or rogue and unauthorised devices quietly consuming leases.</p>
+    <p><strong>Symptom:</strong> New devices fail to get an address and fall back to <strong>APIPA (169.254.x.x)</strong>, the same signature as a dead DHCP server (see APIPA above). The difference: existing clients are unaffected, and the problem tracks arrivals, not time. It shows up first in high-turnover areas: guest Wi-Fi, conference rooms, lobbies.</p>
+    <p><strong>Causes:</strong></p>
+    <ul>
+      <li>a scope sized for fewer hosts than the subnet now carries</li>
+      <li>a <strong>lease time too long</strong> for a transient population, so addresses stay reserved for hours after a device has left</li>
+      <li>too many addresses withheld by exclusion ranges or reservations</li>
+      <li>rogue and unauthorised devices quietly consuming leases</li>
+    </ul>
     <p><strong>Confirm it:</strong> check the DHCP server's scope statistics for percentage in use. At or near 100% with pending discovers in the log is conclusive.</p>
-    <p><strong>Resolve it:</strong> shorten the lease duration — the fastest fix for a guest or conference network, and often the only one needed. Otherwise enlarge the scope (which may mean re-subnetting to a shorter prefix), reclaim addresses held by exclusions, or split the population across an additional subnet.</p>
+    <p><strong>Resolve it:</strong></p>
+    <ul>
+      <li>Shorten the lease duration. This is the fastest fix for a guest or conference network, and often the only one needed.</li>
+      <li>Otherwise enlarge the scope (which may mean re-subnetting to a shorter prefix), reclaim addresses held by exclusions, or split the population across an additional subnet.</li>
+    </ul>
   </div>
 
   <div class="callout callout-amber">
@@ -306,7 +341,7 @@ PORT     STATE    SERVICE  VERSION
   </div>
 
   <h3>Security Symptoms in a Troubleshooting Context</h3>
-  <p>Security issues often masquerade as network problems. Recognizing the indicators of compromise is exam-tested, and the symptoms below sit alongside the duplicate-IP and DHCP failures already covered above.</p>
+  <p>Security issues often masquerade as network problems. Recognizing indicators of compromise is exam-tested; these symptoms sit alongside the duplicate-IP and DHCP failures above.</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 5.3 covers network-service faults and does not list security symptoms. The <strong>indicators of compromise</strong> and the <strong>rogue DHCP</strong> and <strong>ARP poisoning</strong> scenarios below are not enumerated in 5.3; the underlying attacks are listed under objective 4.2. CompTIA states its lists are non-exhaustive, and the section is kept because these attacks produce the same symptoms as the misconfigurations above, such as wrong gateways and duplicate addresses.</p>
 
@@ -328,6 +363,9 @@ PORT     STATE    SERVICE  VERSION
     </table>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Unexpected open port, annotated</span><span class="deep-dive-gist">Compare listening ports against a baseline; an unlisted port such as 4444 is a possible backdoor.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">PowerShell — unexpected open ports (IoC)</span></div>
     <pre class="terminal-body"><span class="tpw">PS C:\&gt;</span> netstat -an | findstr LISTENING
@@ -340,16 +378,21 @@ TCP    0.0.0.0:3389    0.0.0.0:0    <span class="ts">LISTENING</span>   <span cl
 <span class="tn"># Baseline: document expected open ports. Any unlisted port = potential backdoor</span>
 <span class="tn"># Follow up: identify the process listening on 4444 with "netstat -anb" (Windows)</span></pre>
   </div>
+    </div>
+  </details>
 
   <h3>Rogue DHCP Server Scenario</h3>
   <div class="callout callout-blue">
     <div class="callout-title">Symptoms &amp; Response</div>
     <p><strong>Symptom:</strong> Some clients receive wrong default gateway or wrong DNS server; internet stops working for affected machines; <code>ipconfig /all</code> shows unexpected gateway IP.</p>
     <p><strong>Cause:</strong> A rogue DHCP server (unauthorized device, misconfigured VM, or attacker device) is responding to DHCP Discover before the legitimate server.</p>
-    <p><strong>Fix:</strong> Enable <strong>DHCP snooping</strong> on the switch — marks only specific trusted ports as allowed to send DHCP Offers/Acks. DHCP Offers arriving on untrusted ports are dropped; the port stays up (it is err-disabled only if a configured rate limit is exceeded).</p>
+    <p><strong>Fix:</strong> Enable <strong>DHCP snooping</strong> on the switch. Only trusted ports may send DHCP Offers/Acks. Offers arriving on untrusted ports are dropped; the port stays up (it is err-disabled only if a configured rate limit is exceeded).</p>
     <p><strong>Locate rogue server:</strong> Capture a DHCP Offer to get the rogue server's source MAC, then <code>show mac address-table address</code> on the switch traces that MAC to a physical port.</p>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Rogue DHCP: victim output and switch trace</span><span class="deep-dive-gist">A wrong gateway, DHCP server and DNS server point to the rogue; the MAC address table traces it to a port.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Rogue DHCP — victim ipconfig &amp; switch MAC lookup</span></div>
     <pre class="terminal-body"><span class="tpw">PS C:\&gt;</span> ipconfig /all
@@ -371,6 +414,8 @@ Vlan    Mac Address       Type        Ports
 <span class="tn"># Rogue server is on Fa0/12 — physically locate and disconnect</span>
 <span class="tn"># Enable DHCP snooping: only trusted ports (uplinks) can send DHCP Offers/Acks</span></pre>
   </div>
+    </div>
+  </details>
 
   <h3>ARP Poisoning Scenario</h3>
   <div class="callout callout-blue">
@@ -380,6 +425,9 @@ Vlan    Mac Address       Type        Ports
     <p><strong>Fix:</strong> Enable <strong>Dynamic ARP Inspection (DAI)</strong> — validates ARP packets against DHCP snooping binding table. Forged ARP replies are dropped.</p>
   </div>
 
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">ARP poisoning: spotting the spoofed gateway MAC</span><span class="deep-dive-gist">Gateway and attacker share one MAC in <code>arp -a</code>; the switch shows the real gateway MAC is different.</span></summary>
+    <div class="deep-dive-body">
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">ARP Poisoning — detecting spoofed gateway MAC</span></div>
     <pre class="terminal-body"><span class="tpw">PS C:\&gt;</span> arp -a
@@ -398,6 +446,8 @@ Interface: 192.168.1.50 --- 0x3
 <span class="tn"># Gateway's true MAC is cc-dd-ee-77-88-99 — NOT aa-bb-cc-11-22-33</span>
 <span class="tn"># Enable DAI (Dynamic ARP Inspection) to drop forged ARP replies automatically</span></pre>
   </div>
+    </div>
+  </details>
 
   <h3>Network Discovery PBQ — Full Walkthrough</h3>
   <div class="callout callout-amber pbq-prep">
