@@ -242,7 +242,7 @@ function injectBreadcrumb(path) {
     if (subnav) {
       const toggle = subnav.previousElementSibling;
       if (toggle && toggle.classList.contains('domain-toggle')) {
-        const domainText = toggle.querySelector('span')?.textContent?.trim();
+        const domainText = toggle.dataset.title || toggle.textContent.trim();
         if (domainText) crumbs.push(domainText);
       }
     }
