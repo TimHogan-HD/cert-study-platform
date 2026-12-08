@@ -104,6 +104,7 @@ h2 { font-size: 1.45rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.75
 h3 { font-size: 1.3rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.5rem; }
 h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; }
 p { margin-bottom: 0.85rem; }
+hr { border: 0; height: 1px; background: var(--border); margin: 2.25rem 0 1.75rem; }
 .main p { max-width: 68ch; }
 
 /* h3 inside the main content area gets a subtle left accent for scannability */

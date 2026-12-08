@@ -77,20 +77,18 @@ table {
   font-size: 0.875rem;
   min-width: 400px;
 }
-thead { background: var(--surface3); }
+thead { background: var(--surface2); }
 th {
-  padding: 0.75rem 1rem;
+  padding: 0.6rem 1rem;
   text-align: left;
   font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   color: var(--text);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border2);
   white-space: nowrap;
 }
 td {
-  padding: 0.75rem 1rem;
+  padding: 0.65rem 1rem;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
   line-height: 1.5;
@@ -98,6 +96,7 @@ td {
 tr:last-child td { border-bottom: none; }
 tbody tr:hover { background: var(--surface2); }
 td code { font-size: 0.8rem; }
+td { font-variant-numeric: tabular-nums; }
 
 /* Reference table — ports, cable specs, standards: compact + monospace values */
 .table--reference td { font-size: 0.82rem; padding-top: 0.45rem; padding-bottom: 0.45rem; }
@@ -200,12 +199,20 @@ td code { font-size: 0.8rem; }
 }
 .accordion-header:hover { background: var(--surface3); }
 .accordion-header::after {
-  content: '▶';
-  font-size: 0.65rem;
-  color: var(--hint);
-  transition: transform 0.2s;
+  content: '';
+  flex-shrink: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.75rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.32s cubic-bezier(.3,1.5,.5,1), border-color 0.15s;
 }
-.accordion-header.open::after { transform: rotate(90deg); }
+.accordion-header:hover::after { border-color: var(--text); }
+.accordion-header.open::after { transform: rotate(45deg); }
+.accordion-header.open { border-radius: var(--radius) var(--radius) 0 0; margin-bottom: 0; }
+.accordion-header:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .accordion-body {
   display: none;
   padding: 0.85rem 1rem;
@@ -234,10 +241,9 @@ td code { font-size: 0.8rem; }
   color: var(--text);
   font-size: 0.85rem;
   cursor: pointer;
-  transition: all 0.15s;
   font-weight: 500;
 }
-.deck-nav button:hover { background: var(--surface3); }
+.deck-nav button:hover { background: var(--surface3); border-color: var(--blue-border); }
 .card-counter {
   font-size: 0.8rem;
   color: var(--text);
@@ -383,11 +389,11 @@ td code { font-size: 0.8rem; }
   border: 1px solid var(--border2);
   border-radius: var(--radius);
   font-size: 0.82rem;
+  font-weight: 500;
   cursor: pointer;
-  color: var(--muted);
-  transition: all 0.15s;
+  color: var(--text);
 }
-.reset-btn:hover { background: var(--surface3); color: var(--text); }
+.reset-btn:hover { background: var(--surface3); border-color: var(--blue-border); }
 
 /* ---------- AI Explain ------------------------------------- */
 .ai-explain-area {
@@ -408,10 +414,32 @@ td code { font-size: 0.8rem; }
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s;
 }
 .ai-explain-btn:hover { background: color-mix(in srgb, var(--purple) 18%, transparent); }
 .ai-explain-btn:disabled { opacity: 0.6; cursor: wait; }
+/* ---------- Shared button feel ------------------------------ */
+/* One press response for every plain button: colour eases, the body dips on
+   press and springs back (Construct's press curve). No lift on hover. */
+.deck-nav button, .deck-sort button, .reset-btn, .obj-nav-btn, .ai-explain-btn, .quicknav-card {
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.32s cubic-bezier(.3,1.5,.5,1);
+}
+.deck-nav button:active, .deck-sort button:active, .reset-btn:active, .obj-nav-btn:active,
+.ai-explain-btn:active:not(:disabled), .quicknav-card:active {
+  transform: scale(0.97);
+  transition-duration: 0.15s, 0.15s, 0.15s, 0.08s;
+}
+.deck-nav button:focus-visible, .deck-sort button:focus-visible, .reset-btn:focus-visible,
+.obj-nav-btn:focus-visible, .ai-explain-btn:focus-visible, .quicknav-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-nav button, .deck-sort button, .reset-btn, .obj-nav-btn, .ai-explain-btn, .quicknav-card,
+  .accordion-header::after { transition: none; }
+  .deck-nav button:active, .deck-sort button:active, .reset-btn:active, .obj-nav-btn:active,
+  .ai-explain-btn:active, .quicknav-card:active { transform: none; }
+}
+
 .ai-explain-output { display: none; font-size: 0.9rem; line-height: 1.65; }
 
 /* ---------- Quick Recall Checklist ------------------------- */
@@ -569,7 +597,6 @@ td code { font-size: 0.8rem; }
   font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
   max-width: 46%;
   width: auto;
   text-align: left;
@@ -644,7 +671,6 @@ td code { font-size: 0.8rem; }
   border-radius: var(--radius);
   padding: 0.85rem 1rem;
   cursor: pointer;
-  transition: all 0.15s;
   text-decoration: none;
   color: var(--text);
   display: block;
@@ -1070,20 +1096,20 @@ td code { font-size: 0.8rem; }
 .port-group .table-wrap { margin-top: 0; }
 .table-wrap[data-variant="bare"] { border: 0; border-radius: 0; margin: 0; }
 .port-group table { margin-top: 0; border-top: none; }
-.port-group table thead th { padding-top: 0.4rem; padding-bottom: 0.4rem; font-size: 0.72rem; }
+.port-group table thead th { padding-top: 0.4rem; padding-bottom: 0.4rem; font-size: 0.75rem; }
 .port-group table tbody td { padding-top: 0.45rem; padding-bottom: 0.45rem; font-size: 0.82rem; }
 
 /* Group accent colors */
-.port-group[data-group="web"]     .port-group-title { border-left-color: #0d6efd; }
-.port-group[data-group="file"]    .port-group-title { border-left-color: #7ee787; }
-.port-group[data-group="email"]   .port-group-title { border-left-color: #ffa657; }
-.port-group[data-group="remote"]  .port-group-title { border-left-color: #79c0ff; }
-.port-group[data-group="infra"]   .port-group-title { border-left-color: #0dcaf0; }
-.port-group[data-group="auth"]    .port-group-title { border-left-color: #6f42c1; }
-.port-group[data-group="mgmt"]    .port-group-title { border-left-color: #febc2e; }
-.port-group[data-group="voip"]    .port-group-title { border-left-color: #f47067; }
-.port-group[data-group="routing"] .port-group-title { border-left-color: #adb5bd; }
-.port-group[data-group="db"]      .port-group-title { border-left-color: #e85d75; }
+.port-group[data-group="web"]     .port-group-title { border-left-color: var(--blue); }
+.port-group[data-group="file"]    .port-group-title { border-left-color: var(--green); }
+.port-group[data-group="email"]   .port-group-title { border-left-color: var(--amber); }
+.port-group[data-group="remote"]  .port-group-title { border-left-color: var(--teal); }
+.port-group[data-group="infra"]   .port-group-title { border-left-color: var(--blue); }
+.port-group[data-group="auth"]    .port-group-title { border-left-color: var(--purple); }
+.port-group[data-group="mgmt"]    .port-group-title { border-left-color: var(--amber); }
+.port-group[data-group="voip"]    .port-group-title { border-left-color: var(--red); }
+.port-group[data-group="routing"] .port-group-title { border-left-color: var(--teal); }
+.port-group[data-group="db"]      .port-group-title { border-left-color: var(--red); }
 
 /* ── Protocol/service reference flip rows ───────────────────── */
 .protocol-ref-help {
