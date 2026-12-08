@@ -64,7 +64,12 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">KEY DISTINCTION</div>
-    <strong>Confidentiality</strong> = only authorized parties can read the data (encryption, ACLs). <strong>Integrity</strong> = data has not been altered (hashes, digital signatures). <strong>Availability</strong> = authorized users can access the system when needed (redundancy, DDoS protection). On the exam, match the failure to the leg: data leak → C, tampering → I, outage → A.
+    <ul>
+      <li><strong>Confidentiality</strong> = only authorized parties can read the data (encryption, ACLs).</li>
+      <li><strong>Integrity</strong> = data has not been altered (hashes, digital signatures).</li>
+      <li><strong>Availability</strong> = authorized users can reach the system when needed (redundancy, DDoS protection).</li>
+    </ul>
+    On the exam, match the failure to the leg: data leak → C, tampering → I, outage → A.
   </div>
 
   <h3>Authentication Factors</h3>
@@ -146,7 +151,11 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">The Two Are Not Substitutes</div>
-    <p>Protecting one state says nothing about the other. A laptop with full-disk encryption still leaks credentials over an unencrypted <abbr title="HyperText Transfer Protocol">HTTP</abbr> session, and a TLS-protected web application still exposes its database if the drive is stolen. When a question describes stolen backup tapes or a lost laptop, the control is <strong>encryption at rest</strong>; when it describes packet capture or a hostile Wi-Fi network, it is <strong>encryption in transit</strong>.</p>
+    <p>Protecting one state does nothing for the other. A full-disk-encrypted laptop still leaks credentials over an unencrypted <abbr title="HyperText Transfer Protocol">HTTP</abbr> session; a TLS-protected web app still exposes its database if the drive is stolen.</p>
+    <ul>
+      <li>Stolen backup tapes or a lost laptop → <strong>encryption at rest</strong>.</li>
+      <li>Packet capture or a hostile Wi-Fi network → <strong>encryption in transit</strong>.</li>
+    </ul>
   </div>
 
   <h3>Hashing Algorithms</h3>
@@ -193,7 +202,14 @@
       </tbody>
     </table>
   </div>
-  <p>A self-signed certificate provides the <em>same encryption</em> as a CA-issued one — the cipher suite and key length have nothing to do with who signed it. What it does not provide is <strong>identity assurance</strong>: nothing stops an attacker generating a self-signed certificate carrying your domain name. That is the entire reason for the browser warning, and why clicking through it on a public site defeats the point of TLS. Root CA certificates are also self-signed; the difference is that they are distributed in advance through the OS or browser trust store, so their trust is established out-of-band rather than by the certificate itself.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Why the browser warns about self-signed certificates</span><span class="deep-dive-gist">Same encryption as a CA-issued certificate, but no proof of identity.</span></summary>
+    <div class="deep-dive-body">
+  <p>A self-signed certificate gives the <em>same encryption</em> as a CA-issued one. The cipher suite and key length have nothing to do with who signed it.</p>
+  <p>What it lacks is <strong>identity assurance</strong>: anyone can generate a self-signed certificate carrying your domain name. That is the reason for the browser warning, and why clicking through it on a public site defeats the point of TLS.</p>
+  <p>Root CA certificates are also self-signed. The difference is that they are distributed in advance through the OS or browser trust store, so their trust is established out-of-band, not by the certificate itself.</p>
+    </div>
+  </details>
 
   <h3>Zero Trust Security Model</h3>
   <ul>
@@ -209,7 +225,7 @@
   </div>
 
   <h3><abbr title="Authentication, Authorization, and Accounting">AAA</abbr> — Authentication, Authorization, Accounting</h3>
-  <p><abbr title="Authentication, Authorization, and Accounting">AAA</abbr> is the model that every access-control system implements. The three A's answer three different questions, in order:</p>
+  <p><abbr title="Authentication, Authorization, and Accounting">AAA</abbr> is the model every access-control system implements. The three A's answer three questions, in order:</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -222,11 +238,19 @@
       </tbody>
     </table>
   </div>
-  <p>Authentication without authorization gets you through the door with no permissions; authorization without authentication hands permissions to an unverified party. Accounting is the leg most often forgotten, and it is the one a question is asking about when it describes needing a record of <em>who did what, and when</em>.</p>
+  <ul>
+    <li>Authentication without authorization gets you through the door with no permissions.</li>
+    <li>Authorization without authentication hands permissions to an unverified party.</li>
+    <li>Accounting is the leg most often forgotten. A question that needs a record of <em>who did what, and when</em> is asking about accounting.</li>
+  </ul>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-Reference — Objective 3.5</div>
-    <p>The two AAA protocols, <strong><abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr></strong> and <strong>TACACS+</strong>, are compared in full in <strong>3.5 Network Access &amp; Management Methods</strong> alongside 802.1X. The consequence of the model to carry into that table: <strong>TACACS+ separates all three functions</strong>, so it can authorize an individual command on a router and log that command by itself, while <strong>RADIUS combines authentication and authorization</strong> into a single accept/reject exchange and keeps only accounting separate. That separation is why TACACS+ is the answer for device administration and RADIUS is the answer for network access.</p>
+    <p>The two AAA protocols, <strong><abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr></strong> and <strong>TACACS+</strong>, are compared in full in <strong>3.5 Network Access &amp; Management Methods</strong> alongside 802.1X. The point to carry into that table:</p>
+    <ul>
+      <li><strong>TACACS+ separates all three functions</strong>, so it can authorize and log an individual command on a router. It is the answer for device administration.</li>
+      <li><strong>RADIUS combines authentication and authorization</strong> into one accept/reject exchange and keeps only accounting separate. It is the answer for network access.</li>
+    </ul>
   </div>
 
   <h3>Identity and Access Management</h3>
@@ -258,9 +282,19 @@
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.1 lists <em>role-based access control</em> under authorization. <strong>ABAC</strong> is not enumerated. CompTIA states its lists are non-exhaustive, and it is kept as the contrast that makes RBAC easy to recognize in a scenario.</p>
 
-  <h4>How Single Sign-On Works</h4>
-  <p>With <strong>SSO</strong>, the user authenticates once to an <strong>identity provider (IdP)</strong> such as Microsoft Entra ID or Okta. When the user then opens an application (the <strong>service provider</strong>), the application does not ask for a password. It redirects the browser to the IdP, which returns a signed <strong>assertion</strong> (SAML) or token (OpenID Connect) saying who the user is. The application trusts the IdP's signature and lets the user in.</p>
-  <p>The benefit is one strong login, usually with MFA, instead of a password per application, plus one place to disable an account when someone leaves. The trade-off is concentration: a stolen IdP session or credential opens every connected application, and an IdP outage locks users out of all of them. That is why SSO is almost always paired with MFA.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">How single sign-on works</span><span class="deep-dive-gist">Log in once to an identity provider; apps trust its signed assertion. One stolen session opens every app, so SSO is paired with MFA.</span></summary>
+    <div class="deep-dive-body">
+  <ol>
+    <li>The user authenticates once to an <strong>identity provider (IdP)</strong> such as Microsoft Entra ID or Okta.</li>
+    <li>The user opens an application (the <strong>service provider</strong>). It does not ask for a password; it redirects the browser to the IdP.</li>
+    <li>The IdP returns a signed <strong>assertion</strong> (SAML) or token (OpenID Connect) saying who the user is.</li>
+    <li>The application trusts the IdP's signature and lets the user in.</li>
+  </ol>
+  <p><strong>Benefit:</strong> one strong login, usually with MFA, instead of a password per application, and one place to disable an account when someone leaves.</p>
+  <p><strong>Trade-off:</strong> concentration. A stolen IdP session or credential opens every connected application, and an IdP outage locks users out of all of them. That is why SSO is almost always paired with MFA.</p>
+    </div>
+  </details>
 
   <h3>Security Terminology — Know the Distinctions</h3>
   <div class="table-wrap">
@@ -324,7 +358,7 @@
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.1 lists only <em>camera</em> and <em>locks</em> under physical security. <strong>Access control vestibules</strong>, <strong>badges</strong>, and <strong>RFID</strong> are not enumerated — RFID appears in the official N10-009 acronym list, and the other two are the controls scenario questions about tailgating and physical audit trails actually turn on, so all three are kept here.</p>
 
   <h3>Deception Technologies</h3>
-  <p>Deception technologies are decoys deployed in order to be attacked. They hold no production data and have no legitimate users, and that is exactly what makes them useful: <strong>any</strong> interaction with one is suspicious by definition, so they generate almost no false positives.</p>
+  <p>Deception technologies are decoys deployed to be attacked. They hold no production data and have no legitimate users, so <strong>any</strong> interaction with one is suspicious and they generate almost no false positives.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -363,7 +397,7 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">OT/ICS CIA Priority — High-Frequency Exam Scenario</div>
-    <p><abbr title="Operational Technology">OT</abbr>/<abbr title="Industrial Control Systems">ICS</abbr>/<abbr title="Supervisory Control and Data Acquisition">SCADA</abbr> systems <strong>prioritize AVAILABILITY over Confidentiality and Integrity</strong> — the opposite of standard IT. A power grid or water treatment plant being inaccessible (unavailable) is catastrophic and potentially life-threatening; a brief loss of confidentiality is a secondary concern. When a CompTIA question involves industrial control systems and asks which CIA principle is most important, the answer is <strong>Availability</strong>.</p>
+    <p><abbr title="Operational Technology">OT</abbr>/<abbr title="Industrial Control Systems">ICS</abbr>/<abbr title="Supervisory Control and Data Acquisition">SCADA</abbr> systems <strong>prioritize AVAILABILITY over Confidentiality and Integrity</strong>, the opposite of standard IT. An unavailable power grid or water treatment plant is catastrophic and potentially life-threatening; a brief loss of confidentiality is secondary. If a question involves industrial control systems and asks which CIA principle matters most, the answer is <strong>Availability</strong>.</p>
   </div>
 
   <div class="callout callout-amber">

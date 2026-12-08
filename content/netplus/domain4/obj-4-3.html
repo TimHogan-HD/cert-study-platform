@@ -3,7 +3,7 @@
   <h2>Network Hardening &amp; Defense</h2>
 
   <h3>Defense-in-Depth</h3>
-  <p>Multiple overlapping security layers — if one fails, others prevent breach. No single control is sufficient.</p>
+  <p>Layer overlapping controls so that if one fails, another stops the breach. No single control is enough.</p>
   <ul>
     <li>Physical security → Network perimeter → Host-based → Application → Data → Monitoring</li>
   </ul>
@@ -50,7 +50,7 @@
   </div>
 
   <h3>Security Zones — Trusted vs. Untrusted</h3>
-  <p>Underneath any specific perimeter design sits a simple model: every firewall interface belongs to a <strong>zone</strong>, each zone carries a trust level, and rules are written <em>between zones</em> rather than between individual hosts.</p>
+  <p>Every firewall interface belongs to a <strong>zone</strong>. Each zone has a trust level, and rules are written <em>between zones</em>, not between individual hosts.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -63,15 +63,25 @@
       </tbody>
     </table>
   </div>
-  <p>The controlling principle is that traffic flows from higher trust to lower trust more freely than the reverse. A trusted workstation may open a session to the internet; the internet may not open a session to that workstation. The screened subnet exists precisely because some servers must be reachable from the untrusted side — putting them in a middle zone means that compromising a public web server does not hand the attacker the internal LAN.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Why trust flows one way</span><span class="deep-dive-gist">Higher trust may open sessions toward lower trust, not the reverse. The screened subnet keeps a hacked public server away from the LAN.</span></summary>
+    <div class="deep-dive-body">
+  <p>Traffic flows from higher trust to lower trust more freely than the reverse:</p>
+  <ul>
+    <li>A trusted workstation may open a session to the internet.</li>
+    <li>The internet may not open a session to that workstation.</li>
+  </ul>
+  <p>Some servers must be reachable from the untrusted side. Putting them in a middle zone, the screened subnet, means a compromised public web server does not hand the attacker the internal LAN.</p>
+    </div>
+  </details>
 
   <div class="callout callout-blue">
     <div class="callout-title">Zero Trust Revises "Trusted"</div>
-    <p>This model assigns trust by <em>location</em> — being on the internal LAN implies trust. Zero trust (<strong>4.1 Security Concepts</strong>) rejects that assumption outright and re-verifies every request regardless of origin. Know the classic model, because zone terminology and firewall rule design are still built on it, but recognise that "internal, therefore trusted" is exactly what modern designs are moving away from.</p>
+    <p>This model assigns trust by <em>location</em>: being on the internal LAN implies trust. Zero trust (<strong>4.1 Security Concepts</strong>) rejects that and re-verifies every request regardless of origin. Know the zone model, because zone terminology and firewall rule design still build on it, but "internal, therefore trusted" is what modern designs are moving away from.</p>
   </div>
 
   <h3>DMZ Architecture</h3>
-  <p>The DMZ (Demilitarized Zone) is a network segment between the internet and the internal network. Public-facing servers (web, email, DNS) sit in the DMZ — isolated from internal systems.</p>
+  <p>The DMZ (Demilitarized Zone) is a segment between the internet and the internal network. Public-facing servers (web, email, DNS) sit there, isolated from internal systems.</p>
   <ul>
     <li>Traffic from internet can reach DMZ (with firewall rules).</li>
     <li>Traffic from internet to internal network = blocked.</li>
@@ -81,12 +91,12 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Screened Subnet = DMZ (N10-009 Terminology)</div>
-    <p>CompTIA N10-009 uses the term <strong>"screened subnet"</strong> as the official synonym for DMZ. Both terms describe the same architecture: a network segment isolated between two firewall boundaries (or a three-legged firewall) where public-facing servers reside. If the exam uses "screened subnet," it means DMZ. The terms are interchangeable — know both.</p>
+    <p>N10-009 uses <strong>"screened subnet"</strong> as the official term for DMZ: a segment between two firewall boundaries (or a three-legged firewall) where public-facing servers live. The terms are interchangeable; know both.</p>
     <p>Exam trap: UTM = all-in-one for small and medium businesses; NGFW = enterprise-grade deep packet inspection. Both operate at L7, but NGFW is more capable and scales better for enterprise.</p>
   </div>
 
   <h3>Device Hardening</h3>
-  <p>Hardening reduces the <strong>attack surface</strong> — the set of things an attacker can reach and attempt to use. Every live port and every listening service is one more thing that must be defended.</p>
+  <p>Hardening shrinks the <strong>attack surface</strong>: everything an attacker can reach and try to use. Every live port and listening service is one more thing to defend.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -106,7 +116,8 @@
       </tbody>
     </table>
   </div>
-  <p>The two are halves of the same idea: disabling unused ports and services closes the paths you are not using, and changing default passwords closes the one that ships open. Note that <em>disabling</em> an unused port is stronger than relying on port security alone — port security governs who may use an enabled port, whereas hardening removes the port from play entirely.</p>
+  <p>Disabling unused ports and services closes the paths you are not using; changing default passwords closes the one that ships open.</p>
+  <p><em>Disabling</em> an unused port is stronger than port security alone. Port security governs who may use an enabled port; disabling removes the port entirely.</p>
 
   <h3>Switch Security Features</h3>
   <div class="table-wrap">
@@ -151,8 +162,8 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">MAC Filtering Is Not Access Control</div>
-    <p>A MAC address is neither secret nor verified. It travels in cleartext in the header of every single frame, so an attacker need only observe the wire or the air briefly to harvest a permitted address, then set their own interface to it with one command. Filtering also scales badly — every new or replaced device means a manual list edit.</p>
-    <p>MAC filtering raises the effort marginally and is <strong>not a substitute for 802.1X</strong>, which authenticates the device or user cryptographically before the port forwards any traffic at all. When a scenario asks for genuine network access control, the answer is 802.1X; MAC filtering is the distractor.</p>
+    <p>A MAC address is neither secret nor verified. It is cleartext in every frame header, so an attacker briefly watching the wire or the air can harvest a permitted address and set their own interface to it with one command. Filtering also scales badly: every new or replaced device means a manual list edit.</p>
+    <p>MAC filtering raises the effort slightly and is <strong>not a substitute for 802.1X</strong>, which authenticates the device or user cryptographically before the port forwards any traffic. When a scenario asks for real network access control, the answer is 802.1X; MAC filtering is the distractor.</p>
   </div>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.3 lists <em>port security, 802.1X,</em> and <em>MAC filtering</em> under network access control. <strong>DHCP snooping</strong>, <strong>Dynamic ARP Inspection</strong>, and <strong>IP Source Guard</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because they are the switch defenses against the rogue DHCP and ARP attacks listed in objective 4.2.</p>
@@ -177,10 +188,14 @@
       </tbody>
     </table>
   </div>
-  <p>ACL placement: Standard ACLs = place close to destination. Extended ACLs = place close to source (filter early, reduce unnecessary traffic).</p>
+  <p>ACL placement:</p>
+  <ul>
+    <li><strong>Standard ACLs:</strong> close to the destination.</li>
+    <li><strong>Extended ACLs:</strong> close to the source (filter early, reduce unnecessary traffic).</li>
+  </ul>
 
   <h3>URL Filtering vs. Content Filtering</h3>
-  <p>ACLs filter on addresses and ports. These two act higher up the stack, and what separates them is <em>what they examine</em>.</p>
+  <p>ACLs filter on addresses and ports. These two act higher up the stack and differ in <em>what they examine</em>.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -194,14 +209,30 @@
       </tbody>
     </table>
   </div>
-  <p>They are complementary rather than alternatives. URL filtering will not stop a malicious executable downloaded from an <em>allowed</em> site, and content filtering will not stop a user reaching a site that is simply against policy. Both need <abbr title="Transport Layer Security">TLS</abbr> inspection to be useful against <abbr title="HTTP Secure">HTTPS</abbr> traffic, since neither can act on what it cannot decrypt.</p>
+  <p>They complement each other:</p>
+  <ul>
+    <li>URL filtering will not stop a malicious executable downloaded from an <em>allowed</em> site.</li>
+    <li>Content filtering will not stop a user reaching a site that is simply against policy.</li>
+    <li>Both need <abbr title="Transport Layer Security">TLS</abbr> inspection to work on <abbr title="HTTP Secure">HTTPS</abbr> traffic, since neither can act on what it cannot decrypt.</li>
+  </ul>
 
-  <p><strong><abbr title="Data Loss Prevention">DLP</abbr></strong> is content filtering pointed the other way. Content filtering inspects what is coming <em>in</em> and asks whether it is dangerous; DLP inspects what is going <em>out</em> and asks whether it is allowed to leave. It matches payloads against patterns for sensitive data — card numbers, national insurance or social security numbers, tagged documents — and then blocks, quarantines, or alerts on the transfer. It sits wherever data exits: email gateway, web proxy, cloud storage connector, and endpoint agents for USB copies. The exam framing is exfiltration: a question about a user emailing a customer list to a personal address is a DLP question, not a firewall one, because the traffic itself is permitted and only its <em>content</em> makes it a violation.</p>
+  <details class="deep-dive">
+    <summary class="deep-dive-summary"><span class="deep-dive-title">DLP: content filtering for outbound data</span><span class="deep-dive-gist">DLP asks whether data is allowed to leave. A permitted transfer with sensitive content is a DLP question, not a firewall one.</span></summary>
+    <div class="deep-dive-body">
+  <p><strong><abbr title="Data Loss Prevention">DLP</abbr></strong> is content filtering pointed the other way. Content filtering inspects what comes <em>in</em> and asks whether it is dangerous; DLP inspects what goes <em>out</em> and asks whether it may leave.</p>
+  <ul>
+    <li><strong>What it matches:</strong> patterns for sensitive data, such as card numbers, national insurance or social security numbers, and tagged documents.</li>
+    <li><strong>What it does:</strong> blocks, quarantines, or alerts on the transfer.</li>
+    <li><strong>Where it sits:</strong> wherever data exits: email gateway, web proxy, cloud storage connector, and endpoint agents for USB copies.</li>
+  </ul>
+  <p>The exam framing is exfiltration. A user emailing a customer list to a personal address is a DLP question, not a firewall one: the traffic itself is permitted, and only its <em>content</em> makes it a violation.</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.3 lists <em>device hardening, network access control, key management, security rules,</em> and <em>zones</em>. <strong>DLP</strong> is not enumerated, but it appears in the official N10-009 acronym list and is the outbound counterpart to the content filtering above, so it is defined here rather than in a section of its own.</p>
+    </div>
+  </details>
 
   <h3>Key Management</h3>
-  <p>Encryption is only ever as strong as the handling of its keys. An attacker who obtains a key has no need to break the algorithm — <abbr title="Advanced Encryption Standard">AES</abbr>-256 with a leaked key provides exactly no confidentiality. Key management is the lifecycle that prevents that.</p>
+  <p>Encryption is only as strong as its key handling. An attacker with the key need not break the algorithm: <abbr title="Advanced Encryption Standard">AES</abbr>-256 with a leaked key gives no confidentiality. Key management is the lifecycle that prevents that.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -220,7 +251,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-Reference — Objective 4.1</div>
-    <p>The <abbr title="Public Key Infrastructure">PKI</abbr> components implementing several of these stages — certificate authorities, CRL, and OCSP — are covered in <strong>4.1 Security Concepts</strong>. PKI is the most visible key-management system on a network: issuance is generation and distribution, expiry and reissue are rotation, and CRL/OCSP is revocation.</p>
+    <p>The <abbr title="Public Key Infrastructure">PKI</abbr> components behind several of these stages (certificate authorities, CRL, OCSP) are covered in <strong>4.1 Security Concepts</strong>. PKI is the most visible key-management system on a network: issuance is generation and distribution, expiry and reissue are rotation, and CRL/OCSP is revocation.</p>
   </div>
 
   <h3>Other Security Tools</h3>
