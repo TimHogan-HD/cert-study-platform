@@ -136,7 +136,9 @@ const SCENARIOS = {
       await p.setViewportSize({ width: 390, height: 700 });
       await p.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
       const sidebar = p.locator('.sidebar');
-      assert(await sidebar.evaluate(e => e.inert), 'closed drawer links are still tabbable');
+      /* The layout switch reaches the page through a media-query change event, so wait for it. */
+      await p.waitForFunction(() => document.querySelector('.sidebar').inert, null, { timeout: 2000 })
+        .catch(() => { throw new Error('closed drawer links are still tabbable'); });
       await p.click('#hamburger');
       assert(await p.getAttribute('#hamburger', 'aria-expanded') === 'true', 'hamburger does not report the drawer open');
       await p.waitForTimeout(350);
