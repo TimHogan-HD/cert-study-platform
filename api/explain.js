@@ -1,5 +1,5 @@
 /* api/explain.js — Vercel serverless function for "Explain Differently" */
-import { TOPICS } from './topics.js';
+import { TOPICS } from './_topics.js';
 
 const MODEL = 'claude-opus-5-5';
 
@@ -16,7 +16,7 @@ const originAllowed = origin =>
   ORIGINS.has(origin) || PREVIEW.test(origin) || (process.env.VERCEL_ENV === 'development' && LOCAL.test(origin));
 
 /* Only the site's own topics are answerable, so the API key cannot be used as a
-   general-purpose model. tools/check.js keeps topics.js in sync with the content. */
+   general-purpose model. tools/check.js keeps _topics.js in sync with the content. */
 const KNOWN_TOPICS = new Set(TOPICS);
 
 /* Best-effort per-instance limit; instances are short-lived, so this blunts bursts
