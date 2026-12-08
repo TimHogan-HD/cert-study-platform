@@ -3,6 +3,7 @@
    from a .pbq-bank of .pbq-chip buttons (drag, or click a chip then a slot). Each field names
    how it is graded with data-check (a CHECKS key, default "exact") and what it expects with
    data-answer. Check grades every field, Show answers fills them, Reset clears them. */
+import { paintPbqRail } from './stage-rail.js';
 import { parseIp, parseCidr, parsePrefix, subnet } from '../ipv4.js';
 
 const norm = v => String(v).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -226,11 +227,7 @@ function paintProgress() {
     badge.dataset.complete = String(passed === ids.length);
     badge.textContent = `${passed} / ${ids.length} passed`;
   });
-  const total = document.querySelector('.pbq-total');
-  if (total) {
-    const ids = [...document.querySelectorAll('[data-pbqs]')].flatMap(el => el.dataset.pbqs.split(' '));
-    total.textContent = `You have passed ${ids.filter(id => done[id]).length} of ${ids.length} PBQs in this browser.`;
-  }
+  paintPbqRail(done);
 }
 
 export function initPbqProgress() {

@@ -14,6 +14,7 @@ import { initPbqTerminals } from './components/pbq-terminal.js';
 import { initPbqGenerators } from './components/pbq-generators.js';
 import { initPbqExam } from './components/pbq-exam.js';
 import { initSubnetTools } from './components/subnet-calc.js';
+import { initDomainRail } from './components/stage-rail.js';
 import { ALIASES } from './catalog.js';
 import { renderSidebar, showCert, certFor } from './sidebar.js';
 
@@ -22,6 +23,7 @@ import { renderSidebar, showCert, certFor } from './sidebar.js';
 const COMPONENTS = [
   initAccordions, initToggleGroups, initFlashcards, initMatching, initAIExplain, initFlips,
   initDayTabs, initChecklist, initBinaryBits, initGuidedSubnetting, initPbq, initPbqProgress, initPbqGenerators, initPbqTerminals, initSubnetTools, initPbqExam,
+  initDomainRail,
 ];
 
 renderSidebar(document.querySelector('.sidebar'));

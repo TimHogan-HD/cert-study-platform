@@ -65,8 +65,8 @@ Every fragment swap replaces the DOM, so inits attach listeners to fresh element
 | Init function | Module | Triggered by |
 |---|---|---|
 | `initAccordions(path)` | `components/accordions.js` | `.accordion-header` + next-sibling `.accordion-body` |
-| `initToggleGroups()` | `components/toggle-groups.js` | `.toggle-group .toggle-btn[data-target]` |
-| `initFlashcards(path)` | `components/flashcards.js` | `.flashcard-deck` / `.flashcard` |
+| `initToggleGroups()` | `components/toggle-groups.js` | `.toggle-group .toggle-btn[data-target]` — segmented control; JS adds the travelling `.toggle-pill` and arrow keys |
+| `initFlashcards(path)` | `components/flashcards.js` | `.flashcard-deck` / `.flashcard` — tap flips; drag or the Again / Know it buttons sort the top card |
 | `initMatching()` | `components/matching.js` | `.matching-game` |
 | `initAIExplain()` | `components/ai-explain.js` | `.ai-explain-btn` |
 | `initFlips()` | `components/flips.js` | `.osi-flip-card`, `.arch-flip-card`, `.flip-card`, `.ids-ips-flip-card`, `.protocol-ref-row` — one `VARIANTS` row each |
@@ -80,6 +80,7 @@ Every fragment swap replaces the DOM, so inits attach listeners to fresh element
 | `initPbqExam()` | `components/pbq-exam.js` | `.pbq-exam[data-pages]` — draws random `.pbq`s from those lab pages |
 | `initPbqTerminals()` | `components/pbq-terminal.js` | `.pbq-term` with one `.pbq-term-host` per device, each answering its `<template data-cmd>` children |
 | `initSubnetTools()` | `components/subnet-calc.js` | `.subnet-calc`, `.vlsm`, `.subnet-drill` |
+| `initDomainRail()` | `components/stage-rail.js` | `.domain-rail` with `.domain-rail-seg[data-domain][data-pct]` and matching `.domain-rail-panel`s (Net+ overview). The same module draws the PBQ overview's `.pbq-rail` from `paintProgress` in `pbq.js` |
 
 Links inside fragments (`.inline-nav`, `.quicknav-card`, `.cert-home-card`) call the router, so they are wired in `initFragmentComponents` itself.
 
@@ -90,6 +91,8 @@ All `init*` functions are no-ops if their target elements are absent, so they're
 Storage keys are `csp-` prefixed, with one exception: `.checklist[data-store]` uses its `data-store` attribute value verbatim as the storage key, so these keys are *not* `csp-` prefixed (`az900v2-cloud`, `az900v2-arch`, …). New checklists should keep following the existing `data-store` values in their own content area rather than inventing a parallel scheme.
 
 ## Design Philosophy
+
+**Construct ports.** The segmented control, AI thinking line, flashcard swipe deck and the two stage rails are vanilla rebuilds of Construct MCP components (`segmented-control`, `thinking-shimmer`, `swipe-deck`, `stage-progress`). Construct ships React, so port a design's behaviour and curves into a component here; never add React or a build step. Every port honours `prefers-reduced-motion`, has no autoplay or sound, and uses only the tokens below.
 
 **Avoid generic fonts.** Body text uses the system UI stack defined in `css/base.css`. Do not introduce Inter, Roboto, or Space Grotesk; if a component needs a display font, choose one with actual character.
 
