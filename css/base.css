@@ -144,15 +144,6 @@ p { margin-bottom: 0.85rem; }
   gap: 0.4rem;
 }
 .header-logo:hover { background: var(--surface2); }
-.logo-badge {
-  background: var(--blue-bg);
-  color: var(--blue);
-  border-radius: var(--radius);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  padding: 0.1rem 0.4rem;
-}
 .theme-toggle {
   background: none;
   border: 1px solid var(--border2);
@@ -169,6 +160,7 @@ p { margin-bottom: 0.85rem; }
   transition: background 0.15s;
 }
 .theme-toggle:hover { background: var(--surface2); }
+.theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hamburger {
   display: none;
   background: none;

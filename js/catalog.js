@@ -7,7 +7,7 @@ export const CERTS = [
     label: 'CompTIA Network+',
     crumb: 'Net+ N10-009',
     home: 'netplus/overview',
-    before: [{ path: 'netplus/overview', label: '📊 Exam Overview', className: 'sidebar-link nav-overview' }],
+    before: [{ path: 'netplus/overview', label: 'Exam Overview', className: 'sidebar-link nav-overview' }],
     domains: [
       {
         title: 'Domain 1: Networking Concepts', weight: 23, open: true,
@@ -78,7 +78,7 @@ export const CERTS = [
         ],
       },
     ],
-    after: [{ path: 'netplus/study-plans', label: '📅 Study Plans', className: 'sidebar-study-plans', divider: true }],
+    after: [{ path: 'netplus/study-plans', label: 'Study Plans', className: 'sidebar-study-plans', divider: true }],
   },
   {
     key: 'secplus',
