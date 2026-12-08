@@ -239,8 +239,24 @@ const SCENARIOS = {
       await p.goBack();
       await routeIs(p, 'netplus/domain1/obj-1-7');
     }],
+    ['sidebar highlight sits on the active link and follows it', async p => {
+      const onActive = () => p.evaluate(() => new Promise(res => setTimeout(() => {
+        const hl = document.querySelector('.sidebar-hl.is-on');
+        const a = document.querySelector('.sidebar .obj-link.active');
+        if (!hl || !a) return res(false);
+        const h = hl.getBoundingClientRect(), r = a.getBoundingClientRect();
+        res(Math.abs(h.top - r.top) < 2 && Math.abs(h.height - r.height) < 2);
+      }, 700)));
+      assert(await onActive(), 'highlight not on the active link');
+      await p.click('.sidebar .obj-link[data-path="netplus/domain1/obj-1-3"]');
+      await routeIs(p, 'netplus/domain1/obj-1-3');
+      assert(await onActive(), 'highlight did not follow to the new link');
+      await p.goBack();
+      await routeIs(p, 'netplus/domain1/obj-1-7');
+    }],
     ['breadcrumb and domain sub-nav are injected', async p => {
       assert(await p.locator('#breadcrumb').count() === 1, 'no breadcrumb');
+      assert(/Domain 1: Networking Concepts/.test(await p.locator('#breadcrumb').textContent()), 'breadcrumb lost the domain title');
       assert(await p.locator('#domain-subnav-bar .domain-subnav-link').count() === 8, 'domain sub-nav should list 8 objectives');
     }],
     ['AI explain shows the thinking line, then a (stubbed) answer', async p => {
