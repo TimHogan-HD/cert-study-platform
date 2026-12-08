@@ -61,9 +61,42 @@ function saveScroll() {
   if (history.state?.path) history.replaceState({ ...history.state, scrollY: window.scrollY }, '');
 }
 
+/* Open every collapsed <details> and accordion around an anchor, so a jump never lands on a
+   hidden target. Accordions open through their header, so their remembered state stays right. */
+function revealAnchor(el) {
+  let opened = false;
+  if (el.tagName === 'DETAILS' && !el.open) { el.open = true; opened = true; }
+  for (let n = el.parentElement; n && n.id !== 'content-area'; n = n.parentElement) {
+    if (n.tagName === 'DETAILS' && !n.open) { n.open = true; opened = true; }
+    if (n.classList.contains('accordion-body') && !n.classList.contains('open')) {
+      const header = n.previousElementSibling;
+      if (header?.classList.contains('accordion-header')) { header.click(); opened = true; }
+    }
+  }
+  return opened;
+}
+
+/* A just-opened deep dive animates its height and keeps its content hidden until the animation
+   ends, and scrollIntoView on hidden content does nothing. So wait until the target's position
+   holds still for a few frames (at most ~0.6 s), then scroll. */
+function scrollWhenSettled(el, behavior) {
+  let last = NaN, still = 0, frames = 0;
+  const step = () => {
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    still = Math.abs(top - last) < 0.5 && el.getClientRects().length ? still + 1 : 0;
+    last = top;
+    if (still >= 3 || ++frames > 36) el.scrollIntoView({ behavior, block: 'start' });
+    else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function scrollToAnchor(anchor, behavior) {
   const el = anchor && document.getElementById(anchor);
-  if (el) el.scrollIntoView({ behavior, block: 'start' });
+  if (el) {
+    if (revealAnchor(el)) scrollWhenSettled(el, behavior);
+    else el.scrollIntoView({ behavior, block: 'start' });
+  }
   return !!el;
 }
 
