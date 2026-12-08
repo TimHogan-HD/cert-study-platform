@@ -67,6 +67,19 @@ async function generatedScenariosGrade(page, id) {
 }
 
 const SCENARIOS = {
+  'netplus/domain5/obj-5-5': [
+    ['a jump into a collapsed deep dive opens it first', async p => {
+      const deep = p.locator('details.deep-dive').first();
+      assert(!(await deep.evaluate(d => d.open)), 'deep dive starts open');
+      await deep.evaluate(d => { d.lastElementChild.id = 'smoke-deep-target'; });
+      await p.evaluate(() => { location.hash = '#/netplus/domain5/obj-5-5#smoke-deep-target'; });
+      await p.waitForFunction(() => document.querySelector('details.deep-dive').open, null, { timeout: 2000 })
+        .catch(() => { throw new Error('deep dive stayed closed'); });
+      await p.waitForTimeout(900);
+      const top = await p.evaluate(() => document.getElementById('smoke-deep-target').getBoundingClientRect().top);
+      assert(top >= 52 && top < 400, `target not scrolled into view (top ${top})`);
+    }],
+  ],
   home: [
     ['cert card opens the Net+ overview', async p => {
       await p.click('.cert-home-card[data-cert="netplus"]');
