@@ -2687,3 +2687,55 @@ input.vlsm-name { font-family: inherit; }
   .ai-thinking-step, .domain-rail-name { animation: none; }
   .flashcard.is-settling, .flashcard.is-thrown, .pbq-rail-seg::after { transition: none; }
 }
+
+/* ---------- Deep dive (collapsible depth) ------------------ */
+/* Native <details>: secondary depth (worked config, history, the "why")
+   folds under a one-line gist so the exam-critical spine reads straight
+   through. Exam traps and quick recall stay outside, always visible. */
+.deep-dive {
+  margin: 1rem 0;
+  border-top: 1px solid var(--border2);
+  border-bottom: 1px solid var(--border2);
+  interpolate-size: allow-keywords;
+}
+.deep-dive + .deep-dive { margin-top: -1rem; border-top: none; }
+.deep-dive-summary {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  column-gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.75rem 0.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+.deep-dive-summary::-webkit-details-marker { display: none; }
+.deep-dive-summary::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid var(--blue);
+  border-bottom: 2px solid var(--blue);
+  transform: translateY(-0.1rem) rotate(-45deg);
+  transition: transform 0.2s ease;
+  justify-self: center;
+}
+.deep-dive[open] > .deep-dive-summary::before { transform: translateY(-0.2rem) rotate(45deg); }
+.deep-dive-summary:hover .deep-dive-title { color: var(--blue); }
+.deep-dive-summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: var(--radius); }
+.deep-dive-title { grid-column: 2; font-weight: 600; color: var(--text); transition: color 0.15s; }
+.deep-dive-gist { grid-column: 2; font-size: 0.9rem; color: var(--text); }
+.deep-dive-body { padding: 0 0.25rem 0.9rem 1.85rem; }
+.deep-dive-body > :first-child { margin-top: 0; }
+.deep-dive-body > :last-child { margin-bottom: 0; }
+.deep-dive::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+}
+.deep-dive[open]::details-content { block-size: auto; }
+@media (max-width: 600px) {
+  .deep-dive-body { padding-left: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deep-dive-summary::before, .deep-dive::details-content { transition: none; }
+}
