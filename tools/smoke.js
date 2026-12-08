@@ -74,6 +74,19 @@ const SCENARIOS = {
     }],
   ],
   'netplus/overview': [
+    ['domain rail picks a domain and its objectives', async p => {
+      const seg = p.locator('.domain-rail-seg[data-domain="2"]');
+      await seg.click();
+      assert(await seg.getAttribute('aria-selected') === 'true', 'segment not selected');
+      assert(await p.locator('#domain-rail-2').isVisible(), 'domain 2 panel not shown');
+      assert(await p.locator('#domain-rail-5').isHidden(), 'previous panel still shown');
+      await seg.press('ArrowRight');
+      assert(await p.locator('.domain-rail').getAttribute('data-active') === '3', 'arrow key did not move the pick');
+      const link = p.locator('#domain-rail-3 .inline-nav').first();
+      const target = await link.getAttribute('data-path');
+      await link.click();
+      await routeIs(p, target);
+    }],
     ['quicknav card navigates', async p => {
       const card = p.locator('.quicknav-card[data-path]').first();
       const target = await card.getAttribute('data-path');
@@ -87,6 +100,13 @@ const SCENARIOS = {
       const target = await btn.getAttribute('data-target');
       await btn.click();
       assert(await p.locator(`#${target}`).evaluate(e => e.classList.contains('active')), 'toggle panel did not activate');
+      await p.locator(`.toggle-btn[data-target="${target}"]`).press('ArrowRight');
+      const next = p.locator('.toggle-group .toggle-btn.active');
+      assert(await next.getAttribute('data-target') !== target, 'arrow key did not move the pick');
+      const box = await next.boundingBox();
+      await p.waitForTimeout(500);
+      const settled = await p.locator('.toggle-pill').boundingBox();
+      assert(Math.abs(settled.x - box.x) < 2 && Math.abs(settled.width - box.width) < 2, 'pill did not settle on the active tab');
     }],
     ['inline nav link navigates', async p => {
       const link = p.locator('.inline-nav[data-path]:visible').first();
@@ -115,9 +135,32 @@ const SCENARIOS = {
       const deck = p.locator('.flashcard-deck').first();
       await deck.locator('.next-btn').click();
       assert(/^2 \//.test(await deck.locator('.card-counter').textContent()), 'deck counter did not advance');
-      const card = deck.locator('.flashcard:visible');
+      const card = deck.locator('.flashcard:not(.is-under):visible');
       await card.click();
       assert(await card.evaluate(e => e.classList.contains('flipped')), 'flashcard did not flip');
+    }],
+    ['flashcard drag right sorts it as known, left sends it back', async p => {
+      const deck = p.locator('.flashcard-deck').first();
+      const total = Number((await deck.locator('.card-counter').textContent()).split('/')[1]);
+      await deck.scrollIntoViewIfNeeded();
+      const drag = async dx => {
+        const box = await deck.locator('.flashcard:not(.is-under):visible').boundingBox();
+        const y = box.y + box.height / 2, x = box.x + box.width / 2;
+        await p.mouse.move(x, y);
+        await p.mouse.down();
+        for (let i = 1; i <= 8; i++) await p.mouse.move(x + (dx * i) / 8, y);
+        await p.mouse.up();
+        await p.waitForTimeout(500);
+      };
+      await drag(200);
+      assert(new RegExp(`Known 1 of ${total}`).test(await deck.locator('.deck-tally').textContent()), 'right drag did not mark known');
+      assert(new RegExp(`/ ${total - 1}$`).test(await deck.locator('.card-counter').textContent()), 'known card stayed in the queue');
+      const first = await deck.locator('.flashcard:not(.is-under):visible .flashcard-front').textContent();
+      await drag(-200);
+      assert(new RegExp(`/ ${total - 1}$`).test(await deck.locator('.card-counter').textContent()), 'again card left the queue');
+      assert(await deck.locator('.flashcard:not(.is-under):visible .flashcard-front').textContent() !== first, 'again card did not move to the back');
+      await drag(40);
+      assert(/Known 1 /.test(await deck.locator('.deck-tally').textContent()), 'short drag sorted the card');
     }],
     ['protocol reference row flips', async p => {
       const row = p.locator('.protocol-ref-row').first();
@@ -165,8 +208,15 @@ const SCENARIOS = {
       assert(await p.locator('#breadcrumb').count() === 1, 'no breadcrumb');
       assert(await p.locator('#domain-subnav-bar .domain-subnav-link').count() === 8, 'domain sub-nav should list 8 objectives');
     }],
-    ['AI explain renders a (stubbed) answer', async p => {
+    ['AI explain shows the thinking line, then a (stubbed) answer', async p => {
+      await p.route('**/api/explain', async r => {
+        await new Promise(res => setTimeout(res, 600));
+        await r.fulfill({ json: { explanation: 'A stubbed explanation.' } });
+      });
       await p.locator('.ai-explain-btn').first().click();
+      const thinking = p.locator('.ai-thinking').first();
+      await thinking.waitFor();
+      assert(/Asking Claude/.test(await thinking.textContent()), 'thinking line shows no step');
       const out = p.locator('.ai-explain-output').first();
       await out.waitFor();
       assert(/stubbed explanation/.test(await out.textContent()), 'explanation not rendered');
@@ -331,6 +381,10 @@ const SCENARIOS = {
       await routeIs(p, 'netplus/pbq/overview');
       const card = p.locator('.quicknav-card[data-path="netplus/pbq/ip-addressing"] .pbq-progress');
       assert(await card.textContent() === '1 / 2 passed', `overview shows "${await card.textContent()}"`);
+      await p.waitForTimeout(900);
+      assert(/^1 \/ \d+$/.test(await p.locator('.pbq-total-figure').textContent()), 'progress figure did not count the pass');
+      const seg = p.locator('.pbq-rail-seg[aria-label^="IP Addressing"]');
+      assert(await seg.evaluate(e => e.style.getPropertyValue('--fill')) === '50%', 'lab segment not half filled');
     }],
     ['host field accepts any usable address but not the gateway', async p => {
       const q = p.locator('.pbq').first();
