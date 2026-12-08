@@ -19,7 +19,7 @@ Open `http://localhost:8080`. Changes to HTML/CSS/JS are reflected on next page 
 npx vercel dev
 ```
 
-**`tools/`** holds the dev utilities. `check.js` checks the content and CSS rules below (balanced tags, table wrappers, first-use `<abbr>`, navigation targets, inline styles, colour tokens); `smoke.js` clicks through every interactive component; `shot.js` screenshots one route in dark, light, and mobile; `snap.js` screenshots every route and compares two snapshot sets pixel by pixel. CI runs `check.js` and `smoke.js` on every PR (`.github/workflows/check.yml`). None of them is a build step: the site remains plain static files with no runtime dependencies, and nothing under `tools/` is served or shipped. All but `check.js` need Playwright available to node (`npm i -g playwright`).
+**`tools/`** holds the dev utilities. `check.js` checks the content and CSS rules below (balanced tags, table wrappers, first-use `<abbr>`, navigation targets, inline styles, colour tokens); `smoke.js` clicks through every interactive component; `shot.js` screenshots one route in dark, light, and mobile; `snap.js` screenshots every route and compares two snapshot sets pixel by pixel. CI runs `check.js` and `smoke.js` on every PR (`.github/workflows/check.yml`). None of them is a build step: the site remains plain static files with no runtime dependencies, and nothing under `tools/` is served or shipped. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
 
 ## Architecture
 
@@ -102,12 +102,12 @@ Storage keys are `csp-` prefixed, with one exception: `.checklist[data-store]` u
 - `--muted` (`#888` dark, `#495057` light) is for genuinely secondary/decorative text only (timestamps, separators, "click to flip" hints) — never for labels, values, notes, or anything a student needs to read
 - Never use `opacity` to fade readable text — use an explicit color token instead
 
-Much of the existing CSS predates these rules: `components.css` still has ~120 hardcoded hex/`rgba()` colours, `--muted` on body copy, and opacity-faded text. Don't copy a nearby rule as precedent without checking it against the rules above.
+Much of the existing CSS predates these rules: `components.css` still has ~45 hardcoded hex/`rgba()` colours, `--muted` on body copy, and opacity-faded text. Don't copy a nearby rule as precedent without checking it against the rules above.
 
 ## Content Conventions
 
 - **Terminals:** Use `.terminal` + `.terminal-bar` + `.terminal-body`. Host-side prompts use `<span class="tpw">PS C:\&gt;</span>` (PowerShell). Cisco IOS prompts use `<span class="tpc">Switch1#</span>`. Syntax classes: `.th` (highlight), `.ts` (success), `.te` (error), `.tn` (annotation/comment).
-- **AI Explain buttons:** every `.ai-explain-btn` needs a `data-topic`. `api/explain.js` answers only the topics listed in `api/topics.js`, so the key can't be used as a general-purpose model; after adding or editing a topic, run `node tools/check.js --fix` to regenerate that list (CI fails until you do).
+- **AI Explain buttons:** every `.ai-explain-btn` needs a `data-topic`. `api/explain.js` answers only the topics listed in `api/_topics.js` (underscore so Vercel does not deploy it as a second function), so the key can't be used as a general-purpose model; after adding or editing a topic, run `node tools/check.js --fix` to regenerate that list (CI fails until you do).
 - **Callouts:** `<div class="callout callout-{blue|teal|amber|green|red|purple}">` with a `<div class="callout-title">` child.
 - **Acronyms:** Wrap first use of each acronym in `<abbr title="Full expansion">ABBR</abbr>`. `node tools/check.js --fix` wraps any first use it can resolve from the expansions already used in the same certification's pages; an acronym with two meanings there (STP) is reported for you to wrap by hand.
 - **Tables:** Always wrap in `<div class="table-wrap">` for horizontal scroll on mobile. The AZ-900 page uses the equivalent `.cmp-wrap`; don't introduce another wrapper class.
