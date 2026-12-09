@@ -1,43 +1,43 @@
 <div class="obj-section" id="obj-5-4">
   <div class="section-eyebrow">Objective 5.4</div>
   <h2>Performance Troubleshooting</h2>
-  <p>Performance troubleshooting covers wired and wireless networks. Symptoms range from high latency under load to intermittent drops. RF conditions, bandwidth saturation, and duplex mismatches all show up as performance problems.</p>
+  <p>Covers wired and wireless performance, from latency under load to intermittent drops. RF conditions, bandwidth saturation and duplex mismatches all look like performance problems.</p>
 
   <h3>Wired Performance Issues</h3>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Issue</th><th>Symptom</th><th>Diagnostic Tool</th><th>Fix</th></tr></thead>
       <tbody>
-        <tr><td><strong>Bandwidth saturation / congestion</strong></td><td>High latency under load; downloads slow all traffic</td><td>NetFlow; <code>show interface</code> (output drops); <code>iperf3</code></td><td><abbr title="Quality of Service">QoS</abbr> policy; upgrade link; traffic shaping; offload to secondary <abbr title="Internet Service Provider">ISP</abbr></td></tr>
-        <tr><td><strong>Bottleneck</strong></td><td>One hop is consistently slow; fast before and after</td><td><code>traceroute</code> + <code>show interfaces [interface]</code> (check speed/duplex lines)</td><td>Upgrade that link; redistribute load; check for duplex mismatch at bottleneck</td></tr>
-        <tr><td><strong>High latency</strong></td><td>Slow interactive sessions (<abbr title="Secure Shell">SSH</abbr>, <abbr title="Remote Desktop Protocol — Windows GUI remote access">RDP</abbr>, web); VoIP choppy</td><td><code>ping</code> <abbr title="Round-Trip Time">RTT</abbr>; <code>pathping</code> per-hop latency</td><td>Check for routing loops; reduce queue depth; prioritize with QoS</td></tr>
-        <tr><td><strong>Packet loss</strong></td><td><abbr title="Transmission Control Protocol">TCP</abbr> retransmissions; file transfers stall; VoIP gaps</td><td><code>show interface</code> errors and drops; <code>ping</code> extended</td><td>Replace cable; check for CRC errors (physical layer); verify duplex; check queue drops</td></tr>
-        <tr><td><strong>Jitter</strong></td><td>Inconsistent VoIP quality; variable response times</td><td>QoS monitoring; VoIP call statistics on UCM/controller</td><td>Enable QoS; prioritize <abbr title="Real-time Transport Protocol">RTP</abbr> traffic (<abbr title="Differentiated Services Code Point">DSCP</abbr> EF); reduce network load at congested links</td></tr>
+        <tr><td><strong>Bandwidth saturation / congestion</strong></td><td>Latency under load; downloads slow everything</td><td>NetFlow; <code>show interface</code> (output drops); <code>iperf3</code></td><td><abbr title="Quality of Service">QoS</abbr>; upgrade link; shaping; offload to secondary <abbr title="Internet Service Provider">ISP</abbr></td></tr>
+        <tr><td><strong>Bottleneck</strong></td><td>One hop always slow; fast either side</td><td><code>traceroute</code> + <code>show interfaces [interface]</code> (speed/duplex)</td><td>Upgrade that link; spread load; check duplex mismatch</td></tr>
+        <tr><td><strong>High latency</strong></td><td>Slow <abbr title="Secure Shell">SSH</abbr>, <abbr title="Remote Desktop Protocol — Windows GUI remote access">RDP</abbr>, web; choppy VoIP</td><td><code>ping</code> <abbr title="Round-Trip Time">RTT</abbr>; <code>pathping</code> per hop</td><td>Check routing loops; reduce queue depth; QoS priority</td></tr>
+        <tr><td><strong>Packet loss</strong></td><td><abbr title="Transmission Control Protocol">TCP</abbr> retransmits; transfers stall; VoIP gaps</td><td><code>show interface</code> errors/drops; extended <code>ping</code></td><td>Replace cable; check CRC errors (physical); verify duplex; check queue drops</td></tr>
+        <tr><td><strong>Jitter</strong></td><td>Uneven VoIP quality; variable response</td><td>QoS monitoring; VoIP call stats on UCM/controller</td><td>QoS: prioritize <abbr title="Real-time Transport Protocol">RTP</abbr> (<abbr title="Differentiated Services Code Point">DSCP</abbr> EF); reduce load on congested links</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">Objective 5.4 Coverage — Both Wired AND Wireless</div>
-    <p>N10-009 objective 5.4 covers performance troubleshooting for <strong>both wired and wireless</strong> networks. Bandwidth saturation, bottlenecks, high latency, packet loss, jitter, and the wireless content below are all 5.4 topics. Expect exam questions on both.</p>
+    <p>N10-009 5.4 tests <strong>both wired and wireless</strong>: saturation, bottlenecks, latency, loss, jitter, and all the wireless content below.</p>
   </div>
 
   <h4>Bandwidth vs. Throughput</h4>
   <ul>
-    <li><strong>Bandwidth</strong> is a link's rated capacity, such as 1 Gbps.</li>
-    <li><strong>Throughput</strong> is the rate actually achieved end to end. It is always lower, because of protocol overhead, retransmissions, and the slowest link on the path.</li>
+    <li><strong>Bandwidth:</strong> rated link capacity, e.g. 1 Gbps.</li>
+    <li><strong>Throughput:</strong> rate achieved end to end. Always lower: protocol overhead, retransmissions, slowest link.</li>
   </ul>
-  <p>When users say "the network is slow", measure throughput with <code>iperf3</code> or a speed tester and compare it with the bandwidth of every link on the path. The link where the two are closest is the <strong>bottleneck</strong>.</p>
+  <p>For "the network is slow", measure throughput with <code>iperf3</code> or a speed tester and compare to each link's bandwidth. Where they are closest is the <strong>bottleneck</strong>.</p>
 
   <h4>How the Five Wired Symptoms Connect</h4>
-  <p><strong>Congestion</strong> (also called <strong>contention</strong>, when many hosts compete for one link) is the root of most wired performance problems. One saturated link can produce all five symptoms at once.</p>
+  <p><strong>Congestion</strong> (<strong>contention</strong>: many hosts competing for one link) causes most wired problems. One saturated link can produce all five symptoms.</p>
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">How a full queue causes latency, jitter, and loss</span><span class="deep-dive-gist">Queueing adds delay, a changing queue adds jitter, and an overflowing queue drops packets.</span></summary>
     <div class="deep-dive-body">
   <ul>
-    <li>Once an interface's output queue fills, packets wait in it. That wait shows up as <strong>latency</strong>.</li>
-    <li>The queue length keeps changing, so the waits vary. That shows up as <strong>jitter</strong>.</li>
-    <li>When the queue overflows, the interface drops packets. That shows up as <strong>packet loss</strong>.</li>
+    <li>Packets waiting in a full output queue: <strong>latency</strong>.</li>
+    <li>Queue length changing, so waits vary: <strong>jitter</strong>.</li>
+    <li>Queue overflowing, packets dropped: <strong>packet loss</strong>.</li>
   </ul>
     </div>
   </details>
@@ -45,9 +45,9 @@
     <table class="table--reference">
       <thead><tr><th>Metric</th><th>Rule-of-thumb limit for voice and video</th><th>What exceeding it feels like</th></tr></thead>
       <tbody>
-        <tr><td><strong>Latency</strong> (one-way)</td><td>Under 150 ms (ITU-T G.114)</td><td>Callers talk over each other; noticeable delay in interactive sessions</td></tr>
-        <tr><td><strong>Jitter</strong></td><td>Under 30 ms</td><td>Choppy or robotic audio; video freezes and jumps</td></tr>
-        <tr><td><strong>Packet loss</strong></td><td>Under 1%</td><td>Words drop out of calls; file transfers stall while TCP retransmits</td></tr>
+        <tr><td><strong>Latency</strong> (one-way)</td><td>Under 150 ms (ITU-T G.114)</td><td>Callers talk over each other; laggy sessions</td></tr>
+        <tr><td><strong>Jitter</strong></td><td>Under 30 ms</td><td>Choppy, robotic audio; video freezes</td></tr>
+        <tr><td><strong>Packet loss</strong></td><td>Under 1%</td><td>Words drop out; transfers stall on TCP retransmits</td></tr>
       </tbody>
     </table>
   </div>
@@ -59,9 +59,9 @@
     <div class="callout-title">Worked Scenario — "Calls Break Up Every Afternoon"</div>
     <p>A branch office reports choppy VoIP calls from 1 p.m. to 4 p.m.</p>
     <ul>
-      <li>Pinging the head-office call server from a branch PC shows the symptoms.</li>
-      <li>The branch router's WAN interface shows the cause.</li>
-      <li><code>iperf3</code> confirms how little throughput is left.</li>
+      <li>Ping the head-office call server from a branch PC: symptoms.</li>
+      <li>Branch router WAN interface: cause.</li>
+      <li><code>iperf3</code>: remaining throughput.</li>
     </ul>
   </div>
   <div class="terminal">
@@ -93,10 +93,10 @@ GigabitEthernet0/0 is up, line protocol is up
     <table class="table--reference">
       <thead><tr><th>Metric</th><th>Definition</th><th>Good Value</th><th>Problem Threshold</th></tr></thead>
       <tbody>
-        <tr><td><strong>RSSI</strong> (Received Signal Strength Indicator)</td><td>Received signal power, in negative dBm</td><td>-50 to -67 dBm</td><td>Below -80 dBm: poor connectivity; below -90: unusable</td></tr>
-        <tr><td><strong>SNR</strong> (Signal-to-Noise Ratio)</td><td>Signal power relative to noise floor, in dB</td><td>&gt;20 dB</td><td>Below 10 dB: high error rates, poor throughput</td></tr>
-        <tr><td><strong>Noise floor</strong></td><td>Background RF interference level</td><td>-90 dBm or lower</td><td>Rising noise floor shrinks effective range</td></tr>
-        <tr><td><strong>Channel utilization</strong></td><td>Percentage of airtime in use</td><td>&lt;50%</td><td>Above 75%: contention causes performance issues</td></tr>
+        <tr><td><strong>RSSI</strong> (Received Signal Strength Indicator)</td><td>Received power, negative dBm</td><td>-50 to -67 dBm</td><td>Below -80 dBm poor; below -90 unusable</td></tr>
+        <tr><td><strong>SNR</strong> (Signal-to-Noise Ratio)</td><td>Signal over noise floor, dB</td><td>&gt;20 dB</td><td>Below 10 dB: high errors, poor throughput</td></tr>
+        <tr><td><strong>Noise floor</strong></td><td>Background RF level</td><td>-90 dBm or lower</td><td>Rising floor shrinks range</td></tr>
+        <tr><td><strong>Channel utilization</strong></td><td>% of airtime in use</td><td>&lt;50%</td><td>Above 75%: contention</td></tr>
       </tbody>
     </table>
   </div>
@@ -108,75 +108,75 @@ GigabitEthernet0/0 is up, line protocol is up
       <tbody>
         <tr>
           <td><strong>Channel overlap / interference</strong></td>
-          <td>Slow speeds, high retransmits, inconsistent throughput</td>
-          <td>Adjacent APs using overlapping channels (e.g., channels 2, 3, 4 in 2.4GHz)</td>
-          <td>Use only channels 1, 6, 11 in 2.4GHz; use non-overlapping 5GHz channels</td>
+          <td>Slow, high retransmits, uneven throughput</td>
+          <td>Adjacent APs on overlapping channels (e.g. 2, 3, 4 in 2.4GHz)</td>
+          <td>2.4GHz: 1, 6, 11 only; non-overlapping 5GHz channels</td>
         </tr>
         <tr>
           <td><strong>RF interference</strong></td>
-          <td>Intermittent drops, poor performance in specific areas</td>
+          <td>Intermittent drops in specific areas</td>
           <td>Microwaves (2.4GHz), Bluetooth, baby monitors, neighboring Wi-Fi, cordless phones</td>
-          <td>Spectrum analyzer to identify source; move to 5GHz; change channels</td>
+          <td>Spectrum analyzer to find source; move to 5GHz; change channel</td>
         </tr>
         <tr>
           <td><strong>Hidden node problem</strong></td>
-          <td>Excessive collisions; two clients can't "hear" each other but both reach the <abbr title="Access Point">AP</abbr></td>
-          <td>Physical obstacles block direct client-to-client signal</td>
-          <td>Enable RTS/CTS (Request to Send / Clear to Send) — forces coordination through AP</td>
+          <td>Collisions; clients can't "hear" each other but both reach the <abbr title="Access Point">AP</abbr></td>
+          <td>Obstacle blocks client-to-client signal</td>
+          <td>RTS/CTS (Request to Send / Clear to Send): AP coordinates</td>
         </tr>
         <tr>
           <td><strong>Sticky client</strong></td>
-          <td>Device stays connected to distant/weak AP even when closer AP is available</td>
-          <td>Client controls roaming decision; older clients hold connections too long</td>
-          <td>Band steering, 802.11r fast roaming, RSSI thresholds on controller, deauth to force reconnect</td>
+          <td>Stays on distant, weak AP when a closer one exists</td>
+          <td>Client decides roaming; older clients hold on too long</td>
+          <td>Band steering, 802.11r fast roaming, controller RSSI thresholds, deauth to force reconnect</td>
         </tr>
         <tr>
           <td><strong>Wrong <abbr title="Pre-Shared Key">PSK</abbr> / passphrase</strong></td>
-          <td>Authentication failure; "incorrect password" error</td>
-          <td>Client configured with wrong pre-shared key</td>
-          <td>Re-enter passphrase; verify PSK on AP side</td>
+          <td>Auth fails; "incorrect password"</td>
+          <td>Wrong key on client</td>
+          <td>Re-enter passphrase; verify PSK on AP</td>
         </tr>
         <tr>
           <td><strong><abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr> auth failure</strong></td>
-          <td>Authentication fails in 802.1X environment</td>
-          <td>Expired certificate, wrong RADIUS secret, NPS misconfiguration</td>
-          <td>Check RADIUS logs; verify certificate validity; confirm shared secret matches AP config</td>
+          <td>Auth fails under 802.1X</td>
+          <td>Expired cert, wrong RADIUS secret, NPS misconfig</td>
+          <td>RADIUS logs; cert validity; shared secret matches AP</td>
         </tr>
         <tr>
           <td><strong>Evil twin / rogue AP</strong></td>
-          <td>Users associate to attacker's AP; credentials stolen</td>
-          <td>Attacker broadcasts same <abbr title="Service Set Identifier">SSID</abbr> with stronger signal</td>
-          <td>802.1X (certificate-based auth); rogue AP detection on wireless controller</td>
+          <td>Users join attacker's AP; credentials stolen</td>
+          <td>Same <abbr title="Service Set Identifier">SSID</abbr>, stronger signal</td>
+          <td>802.1X (certificate auth); controller rogue AP detection</td>
         </tr>
         <tr>
           <td><strong>Captive portal issues</strong></td>
-          <td>Browser doesn't redirect to login page; <abbr title="HTTP Secure">HTTPS</abbr> sites block redirect</td>
-          <td>HTTPS enforcement prevents captive portal redirect; DNS-based redirect blocked</td>
-          <td>Modern devices use captive portal detection (<abbr title="HyperText Transfer Protocol">HTTP</abbr> probe to known URL); configure correctly</td>
+          <td>No redirect to login page; <abbr title="HTTP Secure">HTTPS</abbr> sites block it</td>
+          <td>HTTPS enforcement; DNS-based redirect blocked</td>
+          <td>Configure captive portal detection correctly (<abbr title="HyperText Transfer Protocol">HTTP</abbr> probe to known URL)</td>
         </tr>
         <tr>
           <td><strong>Antenna placement</strong></td>
-          <td>Dead zones despite nearby APs; signal stronger in corridor than target area</td>
-          <td>Incorrect antenna aiming; omnidirectional used where directional needed</td>
-          <td>Reposition AP; switch to directional (patch/panel) antenna; conduct site survey to identify dead zones</td>
+          <td>Dead zones near APs; corridor stronger than target area</td>
+          <td>Bad aiming; omnidirectional where directional needed</td>
+          <td>Reposition AP; directional (patch/panel) antenna; site survey for dead zones</td>
         </tr>
         <tr>
           <td><strong>Disassociation</strong></td>
-          <td>Sudden client disconnect mid-session; frequent reconnection required</td>
-          <td>RF interference; AP firmware bug; client driver issue; deauth attack</td>
-          <td>Check deauth reason codes in controller logs; update AP firmware; investigate interference sources</td>
+          <td>Sudden disconnects; frequent reconnects</td>
+          <td>RF interference; AP firmware bug; client driver; deauth attack</td>
+          <td>Deauth reason codes in controller logs; update AP firmware; find interference</td>
         </tr>
         <tr>
           <td><strong>Roaming failure</strong></td>
-          <td>Drops when moving between AP coverage areas; sticky client can't roam; call drops</td>
+          <td>Drops moving between APs; sticky client; calls drop</td>
           <td>802.11r not configured; RSSI threshold too low; band steering disabled</td>
-          <td>Enable 802.11r (fast BSS transition); configure RSSI threshold for roam trigger; enable band steering</td>
+          <td>802.11r (fast BSS transition); RSSI roam threshold; band steering</td>
         </tr>
         <tr>
           <td><strong>Coverage gap / dead zone</strong></td>
-          <td>No Wi-Fi signal in specific area despite adjacent APs</td>
-          <td>Insufficient AP density; physical obstacles (concrete, metal); TX power too low</td>
-          <td>Add AP in dead zone; conduct site survey; increase TX power or use directional antenna</td>
+          <td>No signal in one area despite adjacent APs</td>
+          <td>Too few APs; obstacles (concrete, metal); TX power too low</td>
+          <td>Add AP; site survey; raise TX power or use directional antenna</td>
         </tr>
       </tbody>
     </table>
@@ -189,10 +189,10 @@ GigabitEthernet0/0 is up, line protocol is up
     <table class="table--reference">
       <thead><tr><th>Tool</th><th>Purpose</th><th>Key Output</th></tr></thead>
       <tbody>
-        <tr><td><strong>Wireless analyzer</strong> (e.g., inSSIDer, NetSpot)</td><td>Survey Wi-Fi networks, measure RSSI and channel utilization</td><td>SSID list, channels in use, signal strength per AP, security type</td></tr>
-        <tr><td><strong>Spectrum analyzer</strong></td><td>View all RF energy across frequency band, not just Wi-Fi</td><td>Frequency vs. amplitude; identify non-802.11 interference (microwave, Bluetooth)</td></tr>
-        <tr><td><strong>Wireless controller dashboard</strong></td><td>View client associations, RSSI, roaming history, auth logs</td><td>Per-client SNR, association time, auth failures</td></tr>
-        <tr><td><strong>Protocol analyzer (Wireshark)</strong></td><td>Capture and decode 802.11 management frames</td><td>Beacon frames, probe requests, authentication frames, deauth reasons</td></tr>
+        <tr><td><strong>Wireless analyzer</strong> (e.g., inSSIDer, NetSpot)</td><td>Survey Wi-Fi: RSSI, channel utilization</td><td>SSIDs, channels, per-AP signal, security type</td></tr>
+        <tr><td><strong>Spectrum analyzer</strong></td><td>All RF energy in the band, not just Wi-Fi</td><td>Frequency vs. amplitude; non-802.11 interference (microwave, Bluetooth)</td></tr>
+        <tr><td><strong>Wireless controller dashboard</strong></td><td>Client associations, RSSI, roaming history, auth logs</td><td>Per-client SNR, association time, auth failures</td></tr>
+        <tr><td><strong>Protocol analyzer (Wireshark)</strong></td><td>Decode 802.11 management frames</td><td>Beacons, probe requests, auth frames, deauth reasons</td></tr>
       </tbody>
     </table>
   </div>
@@ -200,28 +200,24 @@ GigabitEthernet0/0 is up, line protocol is up
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>2.4GHz has only 3 non-overlapping channels: <strong>1, 6, 11</strong> — using any other combination causes overlap</li>
-      <li>Spectrum analyzer ≠ wireless analyzer — spectrum analyzer sees all RF (non-Wi-Fi too); wireless analyzer sees 802.11 only</li>
-      <li>Hidden node solution is RTS/CTS — not changing channels</li>
-      <li>Sticky client is a client-side decision — the AP can't force roaming without sending a deauth or using BSS transition management (802.11v)</li>
-      <li>RSSI is negative dBm — closer to zero = stronger signal (−40 is better than −80)</li>
+      <li>2.4GHz has only 3 non-overlapping channels: <strong>1, 6, 11</strong>; any other set overlaps</li>
+      <li>Spectrum analyzer sees all RF (non-Wi-Fi too); wireless analyzer sees 802.11 only</li>
+      <li>Hidden node fix is RTS/CTS, not a channel change</li>
+      <li>Sticky client is client-side: AP can only push via deauth or BSS transition management (802.11v)</li>
+      <li>RSSI is negative dBm; closer to zero is stronger (−40 beats −80)</li>
     </ul>
   </div>
 
   <div class="callout callout-green">
     <div class="callout-title">Quick Recall — 5.4</div>
     <ul>
-      <li>Obj 5.4 = BOTH wired performance AND wireless troubleshooting</li>
-      <li>Congestion = high latency under load; check <code>show interface</code> output drops + iperf3</li>
-      <li>Packet loss = CRC errors, duplex mismatch, or queue drops; jitter = inconsistent delay (QoS fixes it)</li>
-      <li>2.4GHz non-overlapping channels: 1, 6, 11 only</li>
-      <li>RSSI closer to 0 = stronger (−40 > −80)</li>
-      <li>SNR &gt;20 dB = good; &lt;10 dB = poor</li>
-      <li>Hidden node fix: RTS/CTS</li>
-      <li>Sticky client: device stays on far AP; fix with band steering or deauth</li>
-      <li>Evil twin prevention: 802.1X certificate-based authentication</li>
-      <li>Spectrum analyzer identifies non-Wi-Fi interference; wireless analyzer shows 802.11 networks only</li>
-      <li>Roaming failure → enable 802.11r; configure RSSI roam threshold; band steering</li>
+      <li>Obj 5.4 = wired performance AND wireless</li>
+      <li>Congestion = latency under load; <code>show interface</code> output drops + iperf3</li>
+      <li>Loss = CRC errors, duplex mismatch, queue drops; jitter = uneven delay (QoS)</li>
+      <li>SNR &gt;20 dB good; &lt;10 dB poor</li>
+      <li>Sticky client: stays on far AP; band steering or deauth</li>
+      <li>Evil twin: 802.1X certificate-based authentication</li>
+      <li>Roaming failure: 802.11r, RSSI roam threshold, band steering</li>
     </ul>
   </div>
 
