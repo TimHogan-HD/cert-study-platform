@@ -9,25 +9,25 @@
         <tr><th>Metric</th><th>Definition</th><th>Issue When…</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Bandwidth</strong></td><td>Maximum data rate of a link (bps)</td><td>Utilization consistently &gt;80% — risk of congestion</td></tr>
-        <tr><td><strong>Throughput</strong></td><td>Actual data transfer rate achieved</td><td>Far below bandwidth — indicates loss, errors, or protocol overhead</td></tr>
-        <tr><td><strong>Latency</strong></td><td>Time for data to travel from source to destination (ms)</td><td>&gt;150ms one-way — VoIP quality degrades; &gt;100ms round-trip may affect interactive apps</td></tr>
-        <tr><td><strong>Jitter</strong></td><td>Variation in packet delay (ms)</td><td>&gt;30ms — VoIP and streaming audio/video suffer</td></tr>
-        <tr><td><strong>Packet Loss</strong></td><td>Percentage of packets that don't arrive</td><td>&gt;1% — noticeable performance issues; &gt;5% VoIP is unusable</td></tr>
-        <tr><td><strong>Error Rate</strong></td><td>Ratio of errored frames to total frames</td><td>Any significant errors — indicates physical layer issues</td></tr>
+        <tr><td><strong>Bandwidth</strong></td><td>Maximum link data rate (bps)</td><td>Utilization consistently &gt;80%: congestion risk</td></tr>
+        <tr><td><strong>Throughput</strong></td><td>Actual transfer rate achieved</td><td>Far below bandwidth: loss, errors or protocol overhead</td></tr>
+        <tr><td><strong>Latency</strong></td><td>Source-to-destination travel time (ms)</td><td>&gt;150ms one-way degrades VoIP; &gt;100ms round-trip can hurt interactive apps</td></tr>
+        <tr><td><strong>Jitter</strong></td><td>Variation in packet delay (ms)</td><td>&gt;30ms: VoIP and streaming suffer</td></tr>
+        <tr><td><strong>Packet Loss</strong></td><td>% of packets not arriving</td><td>&gt;1% noticeable; &gt;5% VoIP unusable</td></tr>
+        <tr><td><strong>Error Rate</strong></td><td>Errored frames ÷ total frames</td><td>Any significant rate: physical layer issue</td></tr>
       </tbody>
     </table>
   </div>
 
   <h4>Anomaly Alerting &amp; Notification</h4>
-  <p>A metric nobody looks at catches nothing. The baseline from <strong>3.1</strong> defines "normal", so the monitoring system can flag deviation from it and notify someone.</p>
+  <p>The <strong>3.1</strong> baseline defines "normal"; monitoring flags deviation and notifies someone.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Concept</th><th>What it does</th><th>Exam notes</th></tr></thead>
       <tbody>
-        <tr><td><strong>Threshold Alert</strong></td><td>Fires when a metric crosses a fixed value — WAN utilization above 80%, CPU above 90%</td><td>Simple and predictable. Poorly chosen thresholds are the main source of alert fatigue</td></tr>
-        <tr><td><strong>Anomaly Alert</strong></td><td>Fires when current behaviour deviates from the <em>baseline</em> for that time and day, even if no fixed threshold is crossed</td><td>Catches what thresholds miss — 40% utilization at 3&nbsp;a.m. is normal at noon but anomalous overnight</td></tr>
-        <tr><td><strong>Notification</strong></td><td>Delivers the alert to a human or system — email, SMS, chat webhook, or a ticket raised automatically</td><td>Alerts are usually tiered by severity so a Sunday-night page is reserved for genuine emergencies</td></tr>
+        <tr><td><strong>Threshold Alert</strong></td><td>Fires when a metric crosses a fixed value (WAN utilization &gt;80%, CPU &gt;90%)</td><td>Simple, predictable. Bad thresholds cause most alert fatigue</td></tr>
+        <tr><td><strong>Anomaly Alert</strong></td><td>Fires on deviation from the <em>baseline</em> for that time and day, no threshold needed</td><td>Catches what thresholds miss: 40% utilization is normal at noon, anomalous at 3&nbsp;a.m.</td></tr>
+        <tr><td><strong>Notification</strong></td><td>Delivers the alert: email, SMS, chat webhook, auto-raised ticket</td><td>Tiered by severity; night pages only for real emergencies</td></tr>
       </tbody>
     </table>
   </div>
@@ -39,11 +39,11 @@
         <tr><th>Component</th><th>Role</th><th>Port</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>NMS (Manager)</strong></td><td>Polls agents for information; receives traps</td><td>162 <abbr title="User Datagram Protocol">UDP</abbr> (receives traps)</td></tr>
-        <tr><td><strong>Agent</strong></td><td>Runs on managed devices (routers, switches); reports data; sends traps</td><td>161 UDP (receives polls)</td></tr>
-        <tr><td><strong><abbr title="Management Information Base">MIB</abbr></strong> (Management Information Base)</td><td>Database of objects that can be monitored/managed. Each has an <abbr title="Object Identifier">OID</abbr>.</td><td>—</td></tr>
-        <tr><td><strong>OID</strong> (Object Identifier)</td><td>Unique identifier for a specific data point (e.g., interface counters)</td><td>—</td></tr>
-        <tr><td><strong>Community String</strong></td><td>Password-like authentication in SNMPv1/v2c. "public" = read-only, "private" = read-write.</td><td>—</td></tr>
+        <tr><td><strong>NMS (Manager)</strong></td><td>Polls agents; receives traps</td><td>162 <abbr title="User Datagram Protocol">UDP</abbr> (receives traps)</td></tr>
+        <tr><td><strong>Agent</strong></td><td>On managed devices (routers, switches); reports data, sends traps</td><td>161 UDP (receives polls)</td></tr>
+        <tr><td><strong><abbr title="Management Information Base">MIB</abbr></strong> (Management Information Base)</td><td>Database of manageable objects, each with an <abbr title="Object Identifier">OID</abbr></td><td>—</td></tr>
+        <tr><td><strong>OID</strong> (Object Identifier)</td><td>Unique ID for one data point (e.g., interface counters)</td><td>—</td></tr>
+        <tr><td><strong>Community String</strong></td><td>SNMPv1/v2c password. "public" = read-only, "private" = read-write</td><td>—</td></tr>
       </tbody>
     </table>
   </div>
@@ -54,25 +54,27 @@
         <tr><th>SNMP Version</th><th>Security</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>SNMPv1</strong></td><td>Community strings (cleartext)</td><td>Original, no encryption or auth. Legacy.</td></tr>
-        <tr><td><strong>SNMPv2c</strong></td><td>Community strings (cleartext)</td><td>Adds bulk retrieval, improved error handling. Still cleartext.</td></tr>
-        <tr><td><strong>SNMPv3</strong></td><td>Authentication + Encryption</td><td>Three security levels: noAuthNoPriv, authNoPriv, authPriv (SHA/<abbr title="Advanced Encryption Standard">AES</abbr>). Enterprise recommended.</td></tr>
+        <tr><td><strong>SNMPv1</strong></td><td>Community strings (cleartext)</td><td>Original; no encryption or auth. Legacy</td></tr>
+        <tr><td><strong>SNMPv2c</strong></td><td>Community strings (cleartext)</td><td>Adds bulk retrieval, better error handling. Still cleartext</td></tr>
+        <tr><td><strong>SNMPv3</strong></td><td>Authentication + Encryption</td><td>Levels: noAuthNoPriv, authNoPriv, authPriv (SHA/<abbr title="Advanced Encryption Standard">AES</abbr>). Enterprise choice</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">SNMP Trap vs Poll Direction</div>
-    <strong>Poll (Get):</strong> NMS manager initiates — sends request to agent on port 161. Agent responds with data.<br>
-    <strong>Trap:</strong> Agent initiates — sends unsolicited alert to NMS manager on port 162. Triggered by an event (interface down, high CPU, etc.)
+    <ul>
+      <li><strong>Poll (Get):</strong> NMS manager asks agent on port 161; agent replies.</li>
+      <li><strong>Trap:</strong> agent sends an unsolicited alert to NMS on port 162 on an event (interface down, high CPU).</li>
+    </ul>
   </div>
 
   <h3>Syslog</h3>
-  <p>Syslog sends system log messages to a central server on UDP port 514.</p>
+  <p>Syslog sends log messages to a central server on UDP port 514.</p>
   <ul>
-    <li><strong>Syslog collector:</strong> the exam's name for that central server.</li>
-    <li><strong>Log aggregation:</strong> gathering every device's logs in one place. One incident leaves traces on many devices, and only with the logs together, on synchronized clocks (<abbr title="Network Time Protocol">NTP</abbr>), can you put the events in order.</li>
-    <li><strong>SIEM:</strong> a log aggregator with correlation and alerting added on top.</li>
+    <li><strong>Syslog collector:</strong> that central server.</li>
+    <li><strong>Log aggregation:</strong> all devices' logs in one place, on synchronized clocks (<abbr title="Network Time Protocol">NTP</abbr>), so one incident can be put in order across devices.</li>
+    <li><strong>SIEM:</strong> log aggregator plus correlation and alerting.</li>
   </ul>
 
   <h4>Syslog Severity Levels (0 = Most Severe)</h4>
@@ -82,21 +84,21 @@
         <tr><th>Level</th><th>Name</th><th>Meaning</th><th>Example</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>0</strong></td><td>Emergency</td><td>System is unusable</td><td>Complete system crash, catastrophic failure</td></tr>
+        <tr><td><strong>0</strong></td><td>Emergency</td><td>System is unusable</td><td>System crash</td></tr>
         <tr><td><strong>1</strong></td><td>Alert</td><td>Immediate action required</td><td>Core network device failure</td></tr>
         <tr><td><strong>2</strong></td><td>Critical</td><td>Critical condition</td><td>Hardware failure, software exception</td></tr>
         <tr><td><strong>3</strong></td><td>Error</td><td>Error conditions</td><td>Interface errors, configuration errors</td></tr>
         <tr><td><strong>4</strong></td><td>Warning</td><td>Warning conditions</td><td>Disk space low, high utilization</td></tr>
         <tr><td><strong>5</strong></td><td>Notice</td><td>Normal but significant events</td><td>Interface up/down, user login</td></tr>
         <tr><td><strong>6</strong></td><td>Informational</td><td>Informational messages</td><td>Normal operational events</td></tr>
-        <tr><td><strong>7</strong></td><td>Debug</td><td>Debug-level messages</td><td>Detailed troubleshooting output — very verbose</td></tr>
+        <tr><td><strong>7</strong></td><td>Debug</td><td>Debug-level messages</td><td>Verbose troubleshooting output</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Mnemonic for Syslog Levels</div>
-    <strong>Every Awesome Cisco Engineer Will Need Ice-cream Daily</strong> (Emergency 0, Alert 1, Critical 2, Error 3, Warning 4, Notice 5, Informational 6, Debug 7). Lower number = more severe.
+    <strong>Every Awesome Cisco Engineer Will Need Ice-cream Daily</strong> (0 to 7). Lower number = more severe.
   </div>
 
   <h3>Flow Analysis Protocols</h3>
@@ -106,9 +108,9 @@
         <tr><th>Protocol</th><th>How It Works</th><th>Origin</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>NetFlow</strong></td><td>Router/switch exports flow records (src/dst <abbr title="Internet Protocol v4/v6">IP</abbr>, port, protocol, byte count) to collector. Active — device processes traffic.</td><td>Cisco proprietary (IETF standardized as IPFIX)</td></tr>
-        <tr><td><strong>IPFIX</strong></td><td>IETF standard version of NetFlow. More flexible template-based format.</td><td>Open standard (<abbr title="Request for Comments">RFC</abbr> 7011)</td></tr>
-        <tr><td><strong>sFlow</strong></td><td>Passive sampling — randomly samples 1-in-N packets and sends to collector. Less CPU than NetFlow but less precise.</td><td>Open standard, common in data centers</td></tr>
+        <tr><td><strong>NetFlow</strong></td><td>Router/switch exports flow records (src/dst <abbr title="Internet Protocol v4/v6">IP</abbr>, port, protocol, byte count) to a collector. Active: device processes all traffic</td><td>Cisco proprietary (IETF version: IPFIX)</td></tr>
+        <tr><td><strong>IPFIX</strong></td><td>IETF standard NetFlow; flexible templates</td><td>Open standard (<abbr title="Request for Comments">RFC</abbr> 7011)</td></tr>
+        <tr><td><strong>sFlow</strong></td><td>Passive sampling of 1-in-N packets. Less CPU than NetFlow, less precise</td><td>Open standard, data centers</td></tr>
       </tbody>
     </table>
   </div>
@@ -120,22 +122,22 @@
         <tr><th>System</th><th>Purpose</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>NMS</strong> (Network Management System)</td><td>Centralized platform for monitoring/managing network devices via SNMP, NetFlow, etc. (e.g., SolarWinds, PRTG, Zabbix).</td></tr>
-        <tr><td><strong>SIEM</strong> (Security Information and Event Management)</td><td>Collects and correlates log data from many sources for security analysis, alerting, and compliance reporting. (e.g., Splunk, QRadar, Microsoft Sentinel).</td></tr>
-        <tr><td><strong>Packet Capture / Protocol Analyzer</strong></td><td>Captures raw network packets for deep inspection. Wireshark is the standard tool; tcpdump is the command-line equivalent. Capture filters and reading a capture are covered in objective 5.5.</td></tr>
+        <tr><td><strong>NMS</strong> (Network Management System)</td><td>Central device monitoring/management via SNMP, NetFlow, etc. (SolarWinds, PRTG, Zabbix)</td></tr>
+        <tr><td><strong>SIEM</strong> (Security Information and Event Management)</td><td>Collects and correlates logs for security analysis, alerting, compliance (Splunk, QRadar, Microsoft Sentinel)</td></tr>
+        <tr><td><strong>Packet Capture / Protocol Analyzer</strong></td><td>Captures raw packets for deep inspection. Wireshark (GUI), tcpdump (CLI). Filters and reading captures: objective 5.5</td></tr>
       </tbody>
     </table>
   </div>
 
   <h3><abbr title="Application Programming Interface">API</abbr> Integration</h3>
-  <p>SNMP polling is the traditional method; modern platforms increasingly pull device state through an <abbr title="Application Programming Interface">API</abbr>. Instead of walking a <abbr title="Management Information Base">MIB</abbr> for numeric <abbr title="Object Identifier">OID</abbr>s, the monitoring system requests structured data (usually JSON or XML) from the device or a cloud controller.</p>
+  <p>Modern platforms pull device state through an <abbr title="Application Programming Interface">API</abbr> instead of SNMP: structured JSON or XML from the device or cloud controller, not numeric <abbr title="Object Identifier">OID</abbr>s walked from a <abbr title="Management Information Base">MIB</abbr>.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Interface</th><th>What it is</th><th>Why it is used</th></tr></thead>
       <tbody>
-        <tr><td><strong><abbr title="Representational State Transfer">REST</abbr> API</strong></td><td><abbr title="HTTP Secure">HTTPS</abbr> requests returning JSON; the standard interface for cloud-managed wireless, SD-WAN, and firewall platforms</td><td>Easy to consume from scripts and dashboards; authenticated with a token rather than a community string</td></tr>
-        <tr><td><strong><abbr title="Network Configuration Protocol">NETCONF</abbr></strong></td><td>XML-based protocol over <abbr title="Secure Shell">SSH</abbr> for retrieving and changing device configuration</td><td>Transaction-based — a config change either fully applies or rolls back, unlike a partial CLI paste</td></tr>
-        <tr><td><strong><abbr title="RESTful Network Configuration Protocol">RESTCONF</abbr></strong></td><td>REST-style HTTPS interface to the same <abbr title="Yet Another Next Generation">YANG</abbr> data models NETCONF uses</td><td>Combines NETCONF's structured models with ordinary REST tooling</td></tr>
+        <tr><td><strong><abbr title="Representational State Transfer">REST</abbr> API</strong></td><td><abbr title="HTTP Secure">HTTPS</abbr> returning JSON; standard for cloud-managed wireless, SD-WAN, firewalls</td><td>Easy for scripts and dashboards; token auth, not community string</td></tr>
+        <tr><td><strong><abbr title="Network Configuration Protocol">NETCONF</abbr></strong></td><td>XML over <abbr title="Secure Shell">SSH</abbr>; reads and changes device config</td><td>Transactional: a change fully applies or rolls back</td></tr>
+        <tr><td><strong><abbr title="RESTful Network Configuration Protocol">RESTCONF</abbr></strong></td><td>REST-style HTTPS to NETCONF's <abbr title="Yet Another Next Generation">YANG</abbr> data models</td><td>NETCONF models, ordinary REST tooling</td></tr>
       </tbody>
     </table>
   </div>
@@ -144,8 +146,8 @@
     <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title">Why This Matters Beyond Monitoring</div>
-    <p>API access is what makes <strong>automation</strong> and <abbr title="Infrastructure as Code">IaC</abbr> possible. The interface that reports interface state can also push configuration, so a monitoring system that detects drift from the golden config (<strong>3.1</strong>) can remediate it. SNMP was designed primarily to read; APIs read and write.</p>
-    <p>This section covers the API as a <em>monitoring</em> method. See <strong>3.5</strong> for the API as an administrative <em>access</em> method, with its port numbers.</p>
+    <p>APIs enable <strong>automation</strong> and <abbr title="Infrastructure as Code">IaC</abbr>. The same interface that reports state can push config, so a tool that detects drift from the golden config (<strong>3.1</strong>) can fix it. SNMP mostly reads; APIs read and write.</p>
+    <p>Here the API is a <em>monitoring</em> method; <strong>3.5</strong> covers it as an <em>access</em> method, with ports.</p>
   </div>
     </div>
   </details>
@@ -153,14 +155,14 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>SNMP trap: <strong>agent sends TO manager on port 162</strong>. Manager polls agent on 161. Direction matters!</li>
-      <li>Syslog severity 0 = Emergency (most severe). 7 = Debug (least severe). <strong>Lower number = worse problem.</strong></li>
-      <li>SNMPv3 is the only version with authentication AND encryption. SNMPv1/v2c = community strings (cleartext).</li>
-      <li>NMS ≠ SIEM. NMS focuses on device performance. SIEM focuses on security events and correlation.</li>
-      <li>Bandwidth ≠ throughput. Bandwidth is the link capacity; throughput is what you actually get.</li>
-      <li><strong>Method ≠ solution</strong> — a method is <em>how</em> you collect (SNMP, flow, packet capture, API); a solution is <em>what it answers</em> (discovery, traffic, performance, availability, configuration). One method can feed several solutions.</li>
-      <li><strong>Threshold ≠ anomaly</strong> — a threshold alert fires on a fixed number; an anomaly alert fires on deviation from the baseline. Anomaly detection catches problems that never cross a threshold.</li>
-      <li>Ad hoc discovery is run on demand by a person; scheduled discovery runs on a recurring interval. Only scheduled discovery keeps the asset inventory current.</li>
+      <li>SNMP trap: <strong>agent sends TO manager on port 162</strong>; manager polls agent on 161.</li>
+      <li>Syslog 0 = Emergency, 7 = Debug. <strong>Lower number = worse problem.</strong></li>
+      <li>Only SNMPv3 has authentication AND encryption; SNMPv1/v2c use cleartext community strings.</li>
+      <li>NMS ≠ SIEM: device performance vs security event correlation.</li>
+      <li>Bandwidth ≠ throughput: link capacity vs what you actually get.</li>
+      <li><strong>Method ≠ solution</strong>: <em>how</em> you collect (SNMP, flow, packet capture, API) vs <em>what it answers</em> (discovery, traffic, performance, availability, configuration).</li>
+      <li><strong>Threshold ≠ anomaly</strong>: fixed number vs deviation from baseline; anomaly catches problems below any threshold.</li>
+      <li>Only scheduled (recurring) discovery keeps the asset inventory current; ad hoc is a one-off.</li>
     </ul>
   </div>
 
@@ -168,7 +170,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Port Mirroring / <abbr title="Switched Port Analyzer">SPAN</abbr></div>
-    <p>Copies traffic from one or more source ports (or VLANs) to a mirror port where a packet analyzer (Wireshark, <abbr title="Intrusion Detection System">IDS</abbr>/<abbr title="Intrusion Prevention System">IPS</abbr> sensor) is connected. Source-port traffic is unaffected, so SPAN is non-intrusive. The mirror port is effectively read-only for analysis.</p>
+    <p>Copies traffic from source ports (or VLANs) to a mirror port with an analyzer (Wireshark, <abbr title="Intrusion Detection System">IDS</abbr>/<abbr title="Intrusion Prevention System">IPS</abbr> sensor). Non-intrusive; mirror port is read-only.</p>
   </div>
 
   <div class="table-wrap">
@@ -177,10 +179,10 @@
         <tr><th>Method</th><th>Scope</th><th>Transport</th><th>Use Case</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>SPAN</strong> (local)</td><td>Same switch</td><td>Switched port</td><td>Capture traffic between ports on one switch; analyzer plugged in locally</td></tr>
-        <tr><td><strong>RSPAN</strong> (Remote SPAN)</td><td>Across switches via VLAN</td><td>Dedicated RSPAN VLAN</td><td>Analyzer on a different switch; mirror traffic sent across trunk using a reserved VLAN</td></tr>
-        <tr><td><strong>ERSPAN</strong> (Encapsulated RSPAN)</td><td>Across Layer 3 boundaries</td><td><abbr title="Generic Routing Encapsulation">GRE</abbr> tunnel</td><td>Analyzer in a different subnet or data center; mirror traffic encapsulated in GRE over IP</td></tr>
-        <tr><td><strong>Network TAP</strong></td><td>Inline on a cable</td><td>Passive optical/electrical</td><td>Hardware tap inserted into fiber or copper — passively copies all traffic; no switch involvement; cannot be disabled by software</td></tr>
+        <tr><td><strong>SPAN</strong> (local)</td><td>Same switch</td><td>Switched port</td><td>Analyzer on the same switch</td></tr>
+        <tr><td><strong>RSPAN</strong> (Remote SPAN)</td><td>Across switches via VLAN</td><td>Dedicated RSPAN VLAN</td><td>Analyzer on another switch; mirror sent over trunk in reserved VLAN</td></tr>
+        <tr><td><strong>ERSPAN</strong> (Encapsulated RSPAN)</td><td>Across Layer 3 boundaries</td><td><abbr title="Generic Routing Encapsulation">GRE</abbr> tunnel</td><td>Analyzer in another subnet or data center; GRE over IP</td></tr>
+        <tr><td><strong>Network TAP</strong></td><td>Inline on a cable</td><td>Passive optical/electrical</td><td>Hardware on fiber or copper; copies all traffic; no switch; cannot be disabled by software</td></tr>
       </tbody>
     </table>
   </div>
@@ -188,19 +190,18 @@
   <h3>Monitoring Solutions</h3>
   <p>Objective 3.2 splits into <strong>methods</strong> and <strong>solutions</strong>.</p>
   <ul>
-    <li><strong>Method:</strong> <em>how</em> data is gathered. Everything above is a method (SNMP, flow, syslog, packet capture, mirroring, APIs).</li>
-    <li><strong>Solution:</strong> <em>what question the monitoring answers</em>.</li>
+    <li><strong>Method:</strong> <em>how</em> data is gathered (everything above: SNMP, flow, syslog, packet capture, mirroring, APIs).</li>
+    <li><strong>Solution:</strong> <em>what question it answers</em>. One method feeds several (SNMP serves availability and performance).</li>
   </ul>
-  <p>One method feeds several solutions: SNMP data can serve availability and performance monitoring at once.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Solution</th><th>Question it answers</th><th>Typical tooling</th></tr></thead>
       <tbody>
-        <tr><td><strong>Network Discovery</strong></td><td>"What is actually on the network?" — finds devices, addresses, and how they interconnect, building the topology and feeding the asset inventory</td><td>Nmap, SNMP sweeps, <abbr title="Link Layer Discovery Protocol">LLDP</abbr>/<abbr title="Cisco Discovery Protocol">CDP</abbr> neighbour data, NMS auto-discovery</td></tr>
-        <tr><td><strong>Traffic Analysis</strong></td><td>"Who is talking to whom, and what is consuming the bandwidth?" — top talkers, application mix, unexpected flows</td><td>NetFlow/IPFIX/sFlow collectors, packet analyzers via SPAN or TAP</td></tr>
-        <tr><td><strong>Performance Monitoring</strong></td><td>"Is it fast enough?" — latency, jitter, loss, throughput, and utilization measured against the baseline</td><td>NMS polling, synthetic probes, <abbr title="Internet Protocol Service Level Agreement">IP SLA</abbr></td></tr>
-        <tr><td><strong>Availability Monitoring</strong></td><td>"Is it up?" — reachability and uptime of devices, links, and services, and the source of most alerting</td><td><abbr title="Internet Control Message Protocol">ICMP</abbr>/port checks, SNMP traps, service health checks</td></tr>
-        <tr><td><strong>Configuration Monitoring</strong></td><td>"Has anything changed that should not have?" — detects <strong>configuration drift</strong> from the approved baseline and flags unauthorized changes</td><td>Config backup and comparison tools, IaC platforms auditing against the <strong>golden configuration</strong> (see <strong>3.1</strong>)</td></tr>
+        <tr><td><strong>Network Discovery</strong></td><td>"What is on the network?" Devices, addresses, interconnections; builds topology and asset inventory</td><td>Nmap, SNMP sweeps, <abbr title="Link Layer Discovery Protocol">LLDP</abbr>/<abbr title="Cisco Discovery Protocol">CDP</abbr> neighbour data, NMS auto-discovery</td></tr>
+        <tr><td><strong>Traffic Analysis</strong></td><td>"Who talks to whom, what uses bandwidth?" Top talkers, app mix, unexpected flows</td><td>NetFlow/IPFIX/sFlow collectors, packet analyzers via SPAN or TAP</td></tr>
+        <tr><td><strong>Performance Monitoring</strong></td><td>"Is it fast enough?" Latency, jitter, loss, throughput, utilization vs baseline</td><td>NMS polling, synthetic probes, <abbr title="Internet Protocol Service Level Agreement">IP SLA</abbr></td></tr>
+        <tr><td><strong>Availability Monitoring</strong></td><td>"Is it up?" Reachability and uptime; most alerting</td><td><abbr title="Internet Control Message Protocol">ICMP</abbr>/port checks, SNMP traps, service health checks</td></tr>
+        <tr><td><strong>Configuration Monitoring</strong></td><td>"Has anything changed that should not have?" <strong>Configuration drift</strong> and unauthorized changes</td><td>Config backup/compare tools, IaC audits against the <strong>golden configuration</strong> (<strong>3.1</strong>)</td></tr>
       </tbody>
     </table>
   </div>
@@ -210,8 +211,8 @@
     <table class="table--reference">
       <thead><tr><th>Mode</th><th>How it runs</th><th>When you use it</th></tr></thead>
       <tbody>
-        <tr><td><strong>Ad Hoc</strong></td><td>Run on demand, by a person, against a chosen target range</td><td>Investigating a specific problem or verifying a change — "what is on this VLAN right now?" A point-in-time snapshot</td></tr>
-        <tr><td><strong>Scheduled</strong></td><td>Runs automatically on a recurring interval — nightly or weekly sweeps</td><td>Keeping the asset inventory and topology current, and catching rogue or unexpected devices that appear between sweeps</td></tr>
+        <tr><td><strong>Ad Hoc</strong></td><td>On demand, by a person, on a chosen range</td><td>Investigating a problem or verifying a change; point-in-time snapshot</td></tr>
+        <tr><td><strong>Scheduled</strong></td><td>Automatic, recurring (nightly or weekly)</td><td>Keeps inventory and topology current; catches rogue devices</td></tr>
       </tbody>
     </table>
   </div>
@@ -220,23 +221,18 @@
     <div class="callout-title">Quick Recall — 3.2</div>
     <ul>
       <li>SNMP: Manager polls agent on 161 UDP | Agent sends trap to manager on 162 UDP</li>
-      <li>SNMPv3 = authentication + encryption (SHA/AES). v1/v2c = community strings only.</li>
-      <li>Syslog: 0=Emergency (worst) → 7=Debug (least severe). Port 514 UDP.</li>
+            <li>Syslog: port 514 UDP</li>
       <li>NetFlow = active flow export | sFlow = passive sampling | IPFIX = open standard of NetFlow</li>
-      <li>SIEM = security event correlation | NMS = network performance management</li>
-      <li>SPAN = same switch | RSPAN = across switches (VLAN) | ERSPAN = across L3 (GRE) | TAP = passive hardware</li>
-      <li>Jitter = packet delay variation — bad for VoIP | Latency = total one-way delay</li>
-      <li>Five solutions: network discovery | traffic analysis | performance | availability | configuration monitoring</li>
-      <li>Discovery: ad hoc = on-demand scan | scheduled = recurring inventory sweep</li>
-      <li>Configuration monitoring = drift detection against the golden config (3.1)</li>
-      <li>API integration: REST (JSON over HTTPS) | NETCONF (XML over SSH) | RESTCONF — read <em>and</em> write, unlike SNMP</li>
-      <li>Threshold alert = fixed value crossed | Anomaly alert = deviation from baseline</li>
-    </ul>
+            <li>SPAN = same switch | RSPAN = across switches (VLAN) | ERSPAN = across L3 (GRE) | TAP = passive hardware</li>
+      <li>Jitter = delay variation (bad for VoIP) | Latency = one-way delay</li>
+      <li>Five solutions: network discovery | traffic analysis | performance | availability | configuration (drift vs golden config, 3.1)</li>
+                  <li>API: REST (JSON/HTTPS) | NETCONF (XML/SSH) | RESTCONF; read <em>and</em> write</li>
+          </ul>
   </div>
 
   <div class="pbq-prep">
     <div class="pbq-prep-title">PBQ Practice</div>
-    <p>PBQ 4 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a> in the PBQ Lab has you choose between SNMPv3 and SNMPv2c, a syslog collector, and port mirroring for monitoring tasks.</p>
+    <p>PBQ 4 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a>: choose SNMPv3 vs SNMPv2c, a syslog collector and port mirroring for monitoring tasks.</p>
   </div>
 
   <div class="ai-explain-area">
