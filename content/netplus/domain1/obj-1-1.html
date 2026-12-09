@@ -1,6 +1,6 @@
 <div class="section-eyebrow">Domain 1 · 23% of Exam</div>
 <h1 class="section-title">Networking Concepts</h1>
-<p class="section-sub">OSI model, devices, topologies, ports, cables, services, IPv4 subnetting, and IPv6. This domain is 23% of the exam, and every other domain builds on it.</p>
+<p class="section-sub">OSI model, devices, topologies, ports, cables, services, IPv4 subnetting, and IPv6. Every other domain builds on it.</p>
 
 <!-- ═══════════════════════════════════════════
      OBJ 1.1 — OSI Model
@@ -9,7 +9,7 @@
 <div class="obj-section" id="obj-1-1">
   <div class="section-eyebrow">Objective 1.1</div>
   <h2>1.1 OSI Model &amp; Network Models</h2>
-  <p>The OSI (Open Systems Interconnection) model describes how data moves across a network. Every protocol, device, and troubleshooting scenario on the exam maps back to it.</p>
+  <p>The OSI (Open Systems Interconnection) model describes how data moves across a network. Every exam protocol, device and fault maps to it.</p>
 
   <h3>The 7 OSI Layers</h3>
 
@@ -202,7 +202,7 @@
   </div>
 
   <h3>Encapsulation &amp; De-Encapsulation</h3>
-  <p class="section-note">Sending side wraps data with headers going <strong>down</strong> the stack; receiving side strips them going <strong>up</strong>. L2 also adds a trailer (<abbr title="Frame Check Sequence">FCS</abbr>).</p>
+  <p class="section-note">Sender adds headers going <strong>down</strong>; receiver strips them going <strong>up</strong>. L2 also adds a trailer (<abbr title="Frame Check Sequence">FCS</abbr>).</p>
   <div class="encap-dual">
     <div class="encap-dual-side">
       <div class="encap-dual-header">&#8595; Encapsulation — Sender</div>
@@ -265,7 +265,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Mnemonic</div>
-    <strong>All People Seem To Need Data Processing</strong> (layers 7→1: Application, Presentation, Session, Transport, Network, Data Link, Physical). Going up: <strong>Please Do Not Throw Sausage Pizza Away</strong>.
+    <strong>All People Seem To Need Data Processing</strong> (7→1: Application, Presentation, Session, Transport, Network, Data Link, Physical). Upward: <strong>Please Do Not Throw Sausage Pizza Away</strong>.
   </div>
 
   <h3>TCP/IP Model vs OSI Model</h3>
@@ -320,15 +320,15 @@
 
   <h3>Encapsulation &amp; Decapsulation</h3>
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title">Encapsulation flow in words</span><span class="deep-dive-gist">The sender adds a header at each layer going down; the receiver strips them going up.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Encapsulation flow in words</span><span class="deep-dive-gist">Sender adds a header per layer going down; receiver strips them going up.</span></summary>
     <div class="deep-dive-body">
   <ul>
-    <li><strong>Encapsulation (sender):</strong> data travels down the stack and each layer <strong>adds a header</strong>.</li>
-    <li><strong>Decapsulation (receiver):</strong> data travels up the stack and each layer <strong>strips the header</strong>.</li>
+    <li><strong>Encapsulation (sender):</strong> each layer going down <strong>adds a header</strong>.</li>
+    <li><strong>Decapsulation (receiver):</strong> each layer going up <strong>strips its header</strong>.</li>
   </ul>
   <div class="callout callout-teal">
     <div class="callout-title">Encapsulation Flow</div>
-    Application data → Transport adds TCP/UDP header → Network adds IP header → Data Link adds Ethernet header/trailer → Physical transmits bits
+    App data → TCP/UDP header (Transport) → IP header (Network) → Ethernet header/trailer (Data Link) → bits (Physical)
   </div>
     </div>
   </details>
@@ -364,10 +364,9 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>Multilayer (L3) switches work at Layers 3 and 2. "A device that routes between VLANs" means a Layer 3 switch.</li>
-      <li>ARP bridges L2 and L3. CompTIA accepts either Layer 2 or Layer 3.</li>
-      <li>Router = Layer 3, switch = Layer 2, hub = Layer 1. Know these cold.</li>
-      <li>PDU names: Data (L7-5), Segment (L4-TCP), Datagram (L4-UDP), Packet (L3), Frame (L2), Bit (L1).</li>
+      <li>Multilayer (L3) switch = Layers 3 and 2; "routes between VLANs" = Layer 3 switch</li>
+      <li>ARP bridges L2 and L3; CompTIA accepts either</li>
+      <li>PDUs: Data (L7-5), Segment (L4-TCP), Datagram (L4-UDP), Packet (L3), Frame (L2), Bit (L1)</li>
     </ul>
   </div>
 
@@ -375,10 +374,9 @@
     <div class="callout-title">Quick Recall — 1.1</div>
     <ul>
       <li>7 OSI layers: Application → Presentation → Session → Transport → Network → Data Link → Physical</li>
-      <li>TCP/IP has 4 layers (collapses OSI 5-6-7 into Application)</li>
+      <li>TCP/IP: 4 layers (OSI 5-6-7 = Application)</li>
       <li>Router = L3 | Switch = L2 | Hub = L1</li>
-      <li>Segment (TCP L4) → Packet (IP L3) → Frame (Ethernet L2) → Bit (L1)</li>
-      <li>Encapsulation: sender adds headers going down; decapsulation: receiver strips going up</li>
+      <li>Encapsulation adds headers going down; decapsulation strips them going up</li>
     </ul>
   </div>
 

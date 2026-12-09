@@ -1,12 +1,12 @@
 <div class="obj-section" id="obj-1-6">
   <div class="section-eyebrow">Objective 1.6</div>
   <h2>1.6 Network Topologies, Architectures &amp; Types</h2>
-  <p>Topology describes how devices connect:</p>
+  <p>Topology = how devices connect:</p>
   <ul>
-    <li><strong>Physical topology:</strong> how the cables run.</li>
-    <li><strong>Logical topology:</strong> how data flows.</li>
+    <li><strong>Physical topology:</strong> cable layout.</li>
+    <li><strong>Logical topology:</strong> data flow.</li>
   </ul>
-  <p>Corporate architectures layer those topologies to meet scale and performance needs.</p>
+  <p>Architectures layer topologies for scale and performance.</p>
 
   <h3>Topology Diagrams</h3>
   <div class="topology-grid">
@@ -171,39 +171,39 @@
       <tbody>
         <tr>
           <td><strong>Star</strong></td>
-          <td>All devices connect to a central switch/hub</td>
-          <td>Easy troubleshoot; one device failure doesn't affect others</td>
+          <td>Devices connect to central switch/hub</td>
+          <td>Easy to troubleshoot; failures isolated</td>
           <td>Central switch = single point of failure</td>
         </tr>
         <tr>
           <td><strong>Bus</strong></td>
-          <td>All devices on one shared cable (terminated at both ends)</td>
+          <td>One shared cable, terminated both ends</td>
           <td>Simple, cheap, minimal cabling</td>
-          <td>Collision-prone; cable break kills entire network. Legacy (10BASE-2 coax).</td>
+          <td>Collisions; cable break kills network. Legacy (10BASE-2 coax)</td>
         </tr>
         <tr>
           <td><strong>Ring</strong></td>
-          <td>Devices connected in a circle; data travels in one direction</td>
-          <td>Predictable performance; no collisions with token passing</td>
-          <td>Single break disrupts entire ring (unless dual-ring / FDDI)</td>
+          <td>Circle; data flows one direction</td>
+          <td>Predictable; token passing = no collisions</td>
+          <td>One break kills ring (unless dual-ring / FDDI)</td>
         </tr>
         <tr>
           <td><strong>Mesh (Full)</strong></td>
-          <td>Every device connects to every other device</td>
-          <td>Maximum redundancy; no single point of failure</td>
-          <td>Expensive; # connections = n(n-1)/2; complex management</td>
+          <td>Every device to every device</td>
+          <td>Max redundancy; no single point of failure</td>
+          <td>Expensive, complex; n(n-1)/2 links</td>
         </tr>
         <tr>
           <td><strong>Mesh (Partial)</strong></td>
-          <td>Some but not all devices have redundant paths</td>
-          <td>Balance of cost and redundancy</td>
-          <td>Some paths remain single points of failure</td>
+          <td>Some redundant paths</td>
+          <td>Balances cost and redundancy</td>
+          <td>Some single points of failure remain</td>
         </tr>
         <tr>
           <td><strong>Hybrid</strong></td>
-          <td>Combination of topologies (star-bus, star-ring)</td>
-          <td>Flexible; most modern networks are hybrid</td>
-          <td>Complex design and troubleshooting</td>
+          <td>Mixed topologies (star-bus, star-ring)</td>
+          <td>Flexible; most modern networks</td>
+          <td>Complex to design and troubleshoot</td>
         </tr>
       </tbody>
     </table>
@@ -318,11 +318,11 @@
         <tr><th>WAN Type</th><th>Description</th><th>Use Case</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Point-to-Point</strong></td><td>Dedicated link between two sites</td><td>Branch to HQ connection, T1/E1 leased lines, fiber</td></tr>
-        <tr><td><strong>Hub-and-Spoke</strong></td><td>Central hub site connects to multiple spoke sites</td><td>Cost-effective for many branches; spokes can't communicate without going through hub</td></tr>
-        <tr><td><strong>Full Mesh WAN</strong></td><td>Every site connects to every other site</td><td>Maximum redundancy; very expensive for many sites</td></tr>
-        <tr><td><strong>MPLS</strong></td><td>Multi-Protocol Label Switching — traffic-engineered WAN</td><td>Enterprise WAN; supports <abbr title="Quality of Service">QoS</abbr>; provider-managed</td></tr>
-        <tr><td><strong>SD-WAN</strong></td><td>Software-defined WAN abstraction over multiple transports</td><td>Modern replacement for MPLS; uses broadband + <abbr title="Long-Term Evolution">LTE</abbr> + MPLS intelligently</td></tr>
+        <tr><td><strong>Point-to-Point</strong></td><td>Dedicated link, two sites</td><td>Branch to HQ; T1/E1 leased lines, fiber</td></tr>
+        <tr><td><strong>Hub-and-Spoke</strong></td><td>Central hub links many spokes</td><td>Cheap for many branches; spoke-to-spoke goes via hub</td></tr>
+        <tr><td><strong>Full Mesh WAN</strong></td><td>Every site to every site</td><td>Max redundancy; costly at scale</td></tr>
+        <tr><td><strong>MPLS</strong></td><td>Multi-Protocol Label Switching; traffic-engineered WAN</td><td>Enterprise WAN, <abbr title="Quality of Service">QoS</abbr>, provider-managed</td></tr>
+        <tr><td><strong>SD-WAN</strong></td><td>Software-defined overlay on multiple transports</td><td>Replaces MPLS; steers across broadband + <abbr title="Long-Term Evolution">LTE</abbr> + MPLS</td></tr>
       </tbody>
     </table>
   </div>
@@ -385,14 +385,14 @@
         <tr><th>Type</th><th>Scope</th><th>Examples</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>PAN</strong> (Personal Area Network)</td><td>~10m</td><td>Bluetooth headset to phone, USB to laptop</td></tr>
-        <tr><td><strong>LAN</strong> (Local Area Network)</td><td>Building / floor</td><td>Office Ethernet network, home Wi-Fi</td></tr>
-        <tr><td><strong>WLAN</strong> (Wireless LAN)</td><td>Building / campus</td><td>Wi-Fi network, 802.11</td></tr>
-        <tr><td><strong>CAN</strong> (Campus Area Network)</td><td>Multiple buildings</td><td>University campus, corporate campus</td></tr>
-        <tr><td><strong>MAN</strong> (Metropolitan Area Network)</td><td>City / metro area</td><td>City fiber ring, cable TV infrastructure</td></tr>
-        <tr><td><strong>WAN</strong> (Wide Area Network)</td><td>Country / global</td><td>Internet, MPLS across states, T1 between cities</td></tr>
-        <tr><td><strong><abbr title="Storage Area Network">SAN</abbr></strong> (Storage Area Network)</td><td>Data center</td><td>iSCSI, Fibre Channel — high-speed storage access</td></tr>
-        <tr><td><strong>SOHO</strong> (Small Office / Home Office)</td><td>Small local network</td><td>Home router with switch+WAP, small business</td></tr>
+        <tr><td><strong>PAN</strong> (Personal Area Network)</td><td>~10m</td><td>Bluetooth headset, USB to laptop</td></tr>
+        <tr><td><strong>LAN</strong> (Local Area Network)</td><td>Building / floor</td><td>Office Ethernet, home Wi-Fi</td></tr>
+        <tr><td><strong>WLAN</strong> (Wireless LAN)</td><td>Building / campus</td><td>Wi-Fi (802.11)</td></tr>
+        <tr><td><strong>CAN</strong> (Campus Area Network)</td><td>Multiple buildings</td><td>University or corporate campus</td></tr>
+        <tr><td><strong>MAN</strong> (Metropolitan Area Network)</td><td>City / metro area</td><td>City fiber ring, cable TV</td></tr>
+        <tr><td><strong>WAN</strong> (Wide Area Network)</td><td>Country / global</td><td>Internet, MPLS, T1 between cities</td></tr>
+        <tr><td><strong><abbr title="Storage Area Network">SAN</abbr></strong> (Storage Area Network)</td><td>Data center</td><td>iSCSI, Fibre Channel storage access</td></tr>
+        <tr><td><strong>SOHO</strong> (Small Office / Home Office)</td><td>Small local network</td><td>Home router (switch+WAP), small business</td></tr>
       </tbody>
     </table>
   </div>
@@ -604,7 +604,7 @@
   </div>
 
   <h3>Traffic Flow Patterns</h3>
-  <p>Data center traffic is classified by direction. The dominant flow decides which architecture fits.</p>
+  <p>Traffic is classed by direction; the dominant flow picks the architecture.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -614,14 +614,14 @@
         <tr>
           <td><strong>North-South</strong></td>
           <td>Client ↔ Server</td>
-          <td>Traffic crossing the data center perimeter — users reaching servers, servers reaching the internet. Passes through firewalls, load balancers, and internet gateways.</td>
-          <td><strong>Three-tier</strong> — hierarchical design; traffic flows vertically through Core → Distribution → Access layers.</td>
+          <td>Crosses DC perimeter (users, internet) via firewalls, load balancers, internet gateways</td>
+          <td><strong>Three-tier</strong>: vertical through Core → Distribution → Access</td>
         </tr>
         <tr>
           <td><strong>East-West</strong></td>
           <td>Server ↔ Server</td>
-          <td>Lateral traffic staying inside the data center — microservices calling each other, storage replication, VM live migration. Never leaves the fabric.</td>
-          <td><strong>Spine-Leaf</strong> — every leaf connects to every spine; any server reaches any other server in exactly two hops with equal latency.</td>
+          <td>Lateral, stays in the fabric: microservices, storage replication, VM live migration</td>
+          <td><strong>Spine-Leaf</strong>: every leaf to every spine; any server to any server in two hops, equal latency</td>
         </tr>
       </tbody>
     </table>
@@ -629,10 +629,9 @@
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Why the shift to spine-leaf</span><span class="deep-dive-gist">Most data center traffic is now server-to-server, and spine-leaf gives every pair the same two-hop path.</span></summary>
     <div class="deep-dive-body">
-  <p>Three-tier was designed when the bottleneck was the internet uplink (north-south). Cloud-native and microservices applications generate <strong>far more east-west traffic</strong>: often 80 %+ of data center traffic is server-to-server.</p>
-  <p>Spine-leaf is built for this:</p>
+  <p>Three-tier targeted the internet uplink (north-south). Cloud-native and microservices apps are <strong>mostly east-west</strong>: often 80 %+ server-to-server. Spine-leaf gives:</p>
   <ul>
-    <li>Consistent two-hop latency, whichever servers communicate.</li>
+    <li>Two-hop latency between any servers.</li>
     <li>Horizontal scaling: add spine or leaf switches.</li>
   </ul>
     </div>
@@ -642,36 +641,35 @@
     <div class="callout-title">KEY DISTINCTION</div>
     <p><strong>What breaks when one device fails?</strong></p>
     <ul>
-      <li><strong>Bus:</strong> a single break splits the network in two.</li>
-      <li><strong>Ring:</strong> one failed node breaks the whole loop (unless dual-ring).</li>
-      <li><strong>Star:</strong> only the failed node loses connectivity; the rest keep working. This is why star is the dominant LAN topology.</li>
+      <li><strong>Bus:</strong> one break splits the network.</li>
+      <li><strong>Ring:</strong> one failed node breaks the loop (unless dual-ring).</li>
+      <li><strong>Star:</strong> only the failed node drops; hence dominant LAN topology.</li>
     </ul>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>Star topology = most common physical LAN topology today. The "hub" in the center of a star is now a <em>switch</em>.</li>
-      <li>Bus topology is obsolete but still tested. Know it uses terminators at both cable ends.</li>
-      <li>Full mesh connections: a network of 6 devices needs 6×5/2 = 15 connections.</li>
-      <li>SOHO routers combine router + switch + WAP — they span multiple OSI layers.</li>
-      <li>Spine-Leaf = data center design optimized for east-west (server-to-server) traffic. Three-tier = traditional enterprise design for north-south (client-to-server) traffic.</li>
+      <li>Star = most common physical LAN; center is now a <em>switch</em>, not a hub.</li>
+      <li>Bus: obsolete but tested; terminators at both cable ends.</li>
+      <li>Full mesh of 6 devices: 6×5/2 = 15 connections.</li>
+      <li>SOHO router = router + switch + WAP, spanning multiple OSI layers.</li>
+      <li>Spine-Leaf = data center, east-west (server-to-server). Three-tier = enterprise, north-south (client-to-server).</li>
     </ul>
   </div>
 
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 1.6</div>
     <ul>
-      <li>Star = most common LAN; central device failure = total outage</li>
-      <li>Bus = legacy coax, terminators at ends; cable break = full outage</li>
+      <li>Star = most common LAN; central device fails = total outage</li>
+      <li>Bus = legacy coax, terminators; cable break = full outage</li>
       <li>Full mesh connections = n(n-1)/2</li>
-      <li>WAN types: point-to-point, hub-and-spoke, full mesh, MPLS, SD-WAN</li>
+      <li>WAN: point-to-point, hub-and-spoke, full mesh, MPLS, SD-WAN</li>
       <li>SAN = storage network (Fibre Channel / iSCSI), not a LAN</li>
       <li>Three-tier: Core (speed) → Distribution (policy) → Access (endpoints)</li>
-      <li>Collapsed Core: Core+Dist merged — two-tier design for smaller networks</li>
-      <li>Spine-leaf: data center, every leaf connects to every spine, equal latency</li>
-      <li>North-south = client↔server traffic crossing the perimeter | East-west = server↔server lateral traffic inside the DC</li>
-      <li>Three-tier optimizes north-south | Spine-leaf optimizes east-west (2 hops, equal latency, horizontal scale)</li>
+      <li>Collapsed Core: Core+Dist merged, two-tier, smaller networks</li>
+      <li>North-south = client↔server across perimeter → three-tier</li>
+      <li>East-west = server↔server inside DC → spine-leaf (every leaf to every spine, 2 hops, equal latency, horizontal scale)</li>
     </ul>
   </div>
 

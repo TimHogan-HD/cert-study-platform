@@ -1,7 +1,7 @@
 <div class="obj-section" id="obj-1-4">
   <div class="section-eyebrow">Objective 1.4</div>
   <h2>1.4 Ports, Protocols &amp; Traffic Types</h2>
-  <p>Memorize the port table: the exam <em>will</em> ask port numbers. Focus on non-obvious transports and commonly confused pairs.</p>
+  <p>The exam <em>will</em> ask port numbers. Focus on non-obvious transports and commonly confused pairs.</p>
 
   <div class="concept-visual">
     <div class="concept-visual-title"><abbr title="Transmission Control Protocol">TCP</abbr> 3-Way Handshake</div>
@@ -47,24 +47,24 @@
         <tr><th>Feature</th><th>TCP</th><th>UDP</th></tr>
       </thead>
       <tbody>
-        <tr><td>Connection</td><td>Connection-oriented (3-way handshake: SYN, SYN-ACK, ACK)</td><td>Connectionless — fire and forget</td></tr>
-        <tr><td>Reliability</td><td>Guaranteed delivery, retransmission of lost packets</td><td>No guarantee; best-effort</td></tr>
-        <tr><td>Ordering</td><td>Sequenced — packets arrive in order</td><td>No sequencing</td></tr>
-        <tr><td>Speed</td><td>Slower (overhead for acknowledgment)</td><td>Faster (no overhead)</td></tr>
+        <tr><td>Connection</td><td>Connection-oriented (SYN, SYN-ACK, ACK)</td><td>Connectionless</td></tr>
+        <tr><td>Reliability</td><td>Guaranteed; retransmits losses</td><td>Best-effort</td></tr>
+        <tr><td>Ordering</td><td>Sequenced, in order</td><td>None</td></tr>
+        <tr><td>Speed</td><td>Slower (ACK overhead)</td><td>Faster</td></tr>
         <tr><td>Use Cases</td><td><abbr title="HyperText Transfer Protocol">HTTP</abbr>, <abbr title="HTTP Secure">HTTPS</abbr>, <abbr title="File Transfer Protocol">FTP</abbr>, <abbr title="Secure Shell">SSH</abbr>, <abbr title="Simple Mail Transfer Protocol">SMTP</abbr>, email</td><td><abbr title="Domain Name System">DNS</abbr> queries, <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr>, <abbr title="Simple Network Management Protocol">SNMP</abbr>, VoIP, streaming, <abbr title="Trivial File Transfer Protocol — no authentication">TFTP</abbr></td></tr>
       </tbody>
     </table>
   </div>
 
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title">A third transport: <abbr title="Stream Control Transmission Protocol">SCTP</abbr></span><span class="deep-dive-gist">Reliable like TCP but message-based, with multi-streaming and multi-homing. It carries telecom signalling, not general traffic.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title">A third transport: <abbr title="Stream Control Transmission Protocol">SCTP</abbr></span><span class="deep-dive-gist">Reliable like TCP but message-based, with multi-streaming and multi-homing. Carries telecom signalling.</span></summary>
     <div class="deep-dive-body">
-  <p><strong>SCTP</strong> is a third transport protocol (<abbr title="Internet Protocol v4/v6">IP</abbr> protocol number <strong>132</strong>). It takes reliability and sequencing from TCP but delivers whole <em>messages</em> rather than a byte stream. Two features set it apart:</p>
+  <p><strong>SCTP</strong> (<abbr title="Internet Protocol v4/v6">IP</abbr> protocol number <strong>132</strong>): TCP's reliability and sequencing, but delivers whole <em>messages</em>, not a byte stream.</p>
   <ul>
-    <li><strong>Multi-streaming:</strong> a loss on one stream does not stall the others.</li>
-    <li><strong>Multi-homing:</strong> one association spans several IP addresses on each endpoint and fails over between them.</li>
+    <li><strong>Multi-streaming:</strong> a loss on one stream does not stall others.</li>
+    <li><strong>Multi-homing:</strong> one association spans several IPs per endpoint, with failover.</li>
   </ul>
-  <p>It carries telecom signalling (<abbr title="Signalling System No. 7">SS7</abbr> over IP, and Diameter) rather than general application traffic.</p>
+  <p>Used for telecom signalling (<abbr title="Signalling System No. 7">SS7</abbr> over IP, Diameter).</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 1.4 enumerates <em>TCP</em> and <em>UDP</em> as the transport protocols. <strong>SCTP</strong> is not enumerated and is not in the N10-009 acronym list. CompTIA states its lists are non-exhaustive, and SCTP is kept as one line of context: it is a third transport protocol, so "TCP and UDP are the only transports" is not quite true.</p>
     </div>
@@ -410,20 +410,20 @@
   </div>
 
   <h3>IP Protocol Types</h3>
-  <p>These are <strong>Layer 3 IP protocol numbers</strong>: the IP header's <em>Protocol</em> field, which names the upper-layer protocol in the payload. They are not TCP/UDP port numbers.</p>
+  <p><strong>Layer 3 IP protocol numbers</strong> (IP header <em>Protocol</em> field, naming the payload's protocol). Not TCP/UDP ports.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>Protocol #</th><th>Name</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>1</strong></td><td><abbr title="Internet Control Message Protocol">ICMP</abbr></td><td>Diagnostic and error reporting — ping, traceroute. No ports; carried directly inside IP (Layer 3) rather than over TCP or UDP.</td></tr>
-        <tr><td><strong>6</strong></td><td>TCP</td><td>Reliable, connection-oriented transport. 3-way handshake, sequencing, retransmission.</td></tr>
-        <tr><td><strong>17</strong></td><td>UDP</td><td>Fast, connectionless transport. No handshake, no guaranteed delivery.</td></tr>
-        <tr><td><strong>47</strong></td><td><abbr title="Generic Routing Encapsulation">GRE</abbr></td><td>Encapsulates other protocols inside IP tunnels. Used in site-to-site VPNs and <abbr title="Point-to-Point Tunneling Protocol">PPTP</abbr>. No built-in encryption.</td></tr>
-        <tr><td><strong>50</strong></td><td><abbr title="Encapsulating Security Payload">ESP</abbr></td><td>IPSec protocol — encrypts <em>and</em> authenticates the packet payload. The IPSec protocol used in almost every deployment (either mode, tunnel or transport).</td></tr>
-        <tr><td><strong>51</strong></td><td><abbr title="Authentication Header">AH</abbr></td><td>IPSec component — authenticates the packet but does <em>not</em> encrypt. AH alone ≠ confidentiality.</td></tr>
-        <tr><td><strong>UDP 500</strong></td><td><abbr title="Internet Key Exchange">IKE</abbr> / ISAKMP</td><td>IPSec key exchange and <abbr title="Security Association">SA</abbr> negotiation. Uses UDP port 500; UDP 4500 for <abbr title="Network Address Translation">NAT</abbr> traversal.</td></tr>
+        <tr><td><strong>1</strong></td><td><abbr title="Internet Control Message Protocol">ICMP</abbr></td><td>Diagnostics and errors (ping, traceroute). No ports; rides directly in IP, not TCP/UDP</td></tr>
+        <tr><td><strong>6</strong></td><td>TCP</td><td>Reliable, connection-oriented; 3-way handshake, sequencing, retransmission</td></tr>
+        <tr><td><strong>17</strong></td><td>UDP</td><td>Fast, connectionless; no handshake or delivery guarantee</td></tr>
+        <tr><td><strong>47</strong></td><td><abbr title="Generic Routing Encapsulation">GRE</abbr></td><td>Tunnels other protocols in IP (site-to-site VPNs, <abbr title="Point-to-Point Tunneling Protocol">PPTP</abbr>). No encryption</td></tr>
+        <tr><td><strong>50</strong></td><td><abbr title="Encapsulating Security Payload">ESP</abbr></td><td>IPSec: encrypts <em>and</em> authenticates payload. Used in almost every deployment (tunnel or transport mode)</td></tr>
+        <tr><td><strong>51</strong></td><td><abbr title="Authentication Header">AH</abbr></td><td>IPSec: authenticates, does <em>not</em> encrypt (no confidentiality)</td></tr>
+        <tr><td><strong>UDP 500</strong></td><td><abbr title="Internet Key Exchange">IKE</abbr> / ISAKMP</td><td>IPSec key exchange, <abbr title="Security Association">SA</abbr> negotiation. UDP 4500 for <abbr title="Network Address Translation">NAT</abbr> traversal</td></tr>
       </tbody>
     </table>
   </div>
@@ -435,17 +435,21 @@
         <tr><th>Type</th><th>Direction</th><th>Description</th><th>Examples</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Unicast</strong></td><td>One → One</td><td>Single source to a single destination. The vast majority of internet traffic.</td><td>HTTP/HTTPS browsing, SSH sessions, email delivery</td></tr>
-        <tr><td><strong>Multicast</strong></td><td>One → Group</td><td>Single source to a subscribed group of receivers. Hosts join groups via <abbr title="Internet Group Management Protocol">IGMP</abbr>. Efficient — one stream, many recipients.</td><td>IPTV, OSPF/EIGRP routing updates (224.0.0.x), video conferencing</td></tr>
-        <tr><td><strong>Broadcast</strong></td><td>One → All</td><td>Single source to all hosts in the broadcast domain. Contained by routers — does not cross Layer 3 boundaries.</td><td><abbr title="Address Resolution Protocol">ARP</abbr> requests, DHCP Discover</td></tr>
-        <tr><td><strong>Anycast</strong></td><td>One → Nearest</td><td>Multiple nodes share the same address; traffic routes to the topologically nearest one. Required in IPv6.</td><td>DNS root servers, <abbr title="Content Delivery Network">CDN</abbr> edge nodes, IPv6 subnet-router anycast address</td></tr>
+        <tr><td><strong>Unicast</strong></td><td>One → One</td><td>Single destination; most internet traffic</td><td>HTTP/HTTPS browsing, SSH sessions, email delivery</td></tr>
+        <tr><td><strong>Multicast</strong></td><td>One → Group</td><td>Subscribed group; hosts join via <abbr title="Internet Group Management Protocol">IGMP</abbr>. One stream, many receivers</td><td>IPTV, OSPF/EIGRP routing updates (224.0.0.x), video conferencing</td></tr>
+        <tr><td><strong>Broadcast</strong></td><td>One → All</td><td>All hosts in broadcast domain; routers stop it at Layer 3</td><td><abbr title="Address Resolution Protocol">ARP</abbr> requests, DHCP Discover</td></tr>
+        <tr><td><strong>Anycast</strong></td><td>One → Nearest</td><td>Nodes share one address; nearest one answers. Required in IPv6</td><td>DNS root servers, <abbr title="Content Delivery Network">CDN</abbr> edge nodes, IPv6 subnet-router anycast address</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Multicast vs Broadcast</div>
-    <p><strong>Broadcast</strong> goes to <em>every</em> host in the subnet whether they want it or not. <strong>Multicast</strong> goes only to hosts that have explicitly joined the group via IGMP. IPv6 eliminates broadcast entirely — it uses multicast and anycast instead.</p>
+    <ul>
+      <li><strong>Broadcast:</strong> <em>every</em> host in the subnet, wanted or not.</li>
+      <li><strong>Multicast:</strong> only hosts that joined via IGMP.</li>
+      <li><strong>IPv6:</strong> no broadcast; uses multicast and anycast.</li>
+    </ul>
   </div>
 
   <!-- Flashcard Deck -->
@@ -724,15 +728,14 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>DNS uses <strong>both UDP and TCP</strong> — don't say "DNS is always UDP." Zone transfers use TCP.</li>
-      <li>RADIUS uses UDP; TACACS+ uses TCP. This is the #1 RADIUS/TACACS+ mistake.</li>
-      <li>SNMP trap direction: <strong>agent sends trap TO manager on port 162</strong>. Manager polls agent on 161.</li>
-      <li>FTP has TWO ports: 20 (data) and 21 (control). Questions often test both.</li>
-      <li>IMAP (143) keeps mail on server. POP3 (110) downloads and deletes — important for multi-device scenarios.</li>
-      <li>SFTP uses port <strong>22</strong> — it is SSH-based file transfer, not FTP. FTP is 20/21 and cleartext; SFTP is always encrypted.</li>
-      <li><strong>SFTP ≠ FTPS.</strong> SFTP is file transfer inside an SSH session on port 22 — one connection, no FTP in it at all. FTPS is ordinary FTP wrapped in TLS on 989/990, keeping FTP's two-channel behaviour. Same goal, unrelated protocols.</li>
-      <li>ESP (50) encrypts <em>and</em> authenticates. AH (51) authenticates only — <strong>AH provides no confidentiality</strong>.</li>
-      <li>Broadcast is confined to the subnet — routers do not forward it. Multicast requires IGMP group membership. Anycast routes to the <em>nearest</em> node, not all nodes.</li>
+      <li>DNS uses <strong>both UDP and TCP</strong>; zone transfers use TCP.</li>
+      <li>RADIUS = UDP; TACACS+ = TCP. The #1 RADIUS/TACACS+ mistake.</li>
+      <li>SNMP: <strong>agent sends trap TO manager on 162</strong>; manager polls agent on 161.</li>
+      <li>FTP has TWO ports: 20 (data), 21 (control).</li>
+      <li>IMAP (143) keeps mail on server; POP3 (110) downloads and deletes. Matters for multi-device scenarios.</li>
+      <li><strong>SFTP ≠ FTPS.</strong> SFTP = file transfer inside SSH on port <strong>22</strong>, one connection, always encrypted, no FTP in it. FTPS = FTP wrapped in TLS on 989/990, still two channels. FTP (20/21) is cleartext.</li>
+      <li>ESP (50) encrypts <em>and</em> authenticates; <strong>AH (51) provides no confidentiality</strong>.</li>
+      <li>Broadcast stays in the subnet (routers don't forward it). Multicast needs IGMP membership. Anycast reaches the <em>nearest</em> node, not all.</li>
     </ul>
   </div>
 
@@ -740,11 +743,11 @@
     <div class="callout-title">Quick Recall — 1.4</div>
     <ul>
       <li>SSH=22 | Telnet=23 | SMTP=25 | DNS=53 | DHCP=67/68 | HTTP=80 | HTTPS=443</li>
-      <li>SNMP: 161 (poll) / 162 (trap) — both UDP</li>
+      <li>SNMP: 161 (poll) / 162 (trap), both UDP</li>
       <li>RADIUS: 1812/1813 UDP | TACACS+: 49 TCP (full encryption)</li>
       <li>RDP=3389 TCP | LDAP=389 / LDAPS=636 TCP | NTP=123 UDP | Syslog=514 UDP</li>
       <li>TCP = reliable, connection-oriented | UDP = fast, connectionless</li>
-      <li>SFTP=22 TCP (SSH-based, always encrypted) | FTP=20/21 TCP (cleartext) | SMTPS=587 TCP (STARTTLS)</li>
+      <li>SFTP=22 TCP (SSH, encrypted) | FTP=20/21 TCP (cleartext) | SMTPS=587 TCP (STARTTLS)</li>
       <li>IP protocol numbers: ICMP=1 | TCP=6 | UDP=17 | GRE=47 | ESP=50 | AH=51 | IKE=UDP 500</li>
       <li>Unicast=one→one | Multicast=one→group (IGMP) | Broadcast=one→all-in-subnet | Anycast=one→nearest</li>
     </ul>
