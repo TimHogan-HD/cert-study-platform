@@ -1,6 +1,6 @@
 <div class="section-eyebrow">Domain 2 · 20% of Exam</div>
 <h1 class="section-title">Network Implementation</h1>
-<p class="section-sub">Routing technologies, switching and VLANs, wireless standards, and physical installation. This domain heavily tests <abbr title="Spanning Tree Protocol">STP</abbr>, VLAN configuration, and 802.11 standards — all frequent PBQ and MCQ topics.</p>
+<p class="section-sub">Routing, switching and VLANs, wireless standards, physical installation. Heavily tested in PBQ and MCQ items: <abbr title="Spanning Tree Protocol">STP</abbr>, VLAN configuration, 802.11 standards.</p>
 
 <!-- ═══════════════════════════════════════════
      OBJ 2.1 — Routing Technologies
@@ -11,19 +11,19 @@
   <h2>Routing Technologies</h2>
 
   <h3>Routing Table Components</h3>
-  <p>A router uses its routing table to decide where to send packets. Each route entry contains:</p>
+  <p>Each routing table entry contains:</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>Field</th><th>Description</th><th>Example</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Destination Network</strong></td><td>The target network/host</td><td>192.168.10.0/24</td></tr>
-        <tr><td><strong>Subnet Mask / Prefix</strong></td><td>Defines network boundary</td><td>/24 = 255.255.255.0</td></tr>
-        <tr><td><strong>Next Hop</strong></td><td><abbr title="Internet Protocol v4/v6">IP</abbr> of the next router to send traffic to</td><td>10.0.0.1</td></tr>
-        <tr><td><strong>Exit Interface</strong></td><td>Which interface to use</td><td>GigabitEthernet0/1</td></tr>
-        <tr><td><strong>Metric</strong></td><td>Cost of the route (lower = preferred within same protocol)</td><td><abbr title="Open Shortest Path First">OSPF</abbr> cost=100, <abbr title="Routing Information Protocol">RIP</abbr> hops=2</td></tr>
-        <tr><td><strong>Administrative Distance (AD)</strong></td><td>Trustworthiness of route source (lower = preferred between protocols)</td><td>OSPF=110, RIP=120</td></tr>
+        <tr><td><strong>Destination Network</strong></td><td>Target network/host</td><td>192.168.10.0/24</td></tr>
+        <tr><td><strong>Subnet Mask / Prefix</strong></td><td>Network boundary</td><td>/24 = 255.255.255.0</td></tr>
+        <tr><td><strong>Next Hop</strong></td><td><abbr title="Internet Protocol v4/v6">IP</abbr> of the next router</td><td>10.0.0.1</td></tr>
+        <tr><td><strong>Exit Interface</strong></td><td>Outgoing interface</td><td>GigabitEthernet0/1</td></tr>
+        <tr><td><strong>Metric</strong></td><td>Route cost; lower wins within a protocol</td><td><abbr title="Open Shortest Path First">OSPF</abbr> cost=100, <abbr title="Routing Information Protocol">RIP</abbr> hops=2</td></tr>
+        <tr><td><strong>Administrative Distance (AD)</strong></td><td>Source trustworthiness; lower wins between protocols</td><td>OSPF=110, RIP=120</td></tr>
       </tbody>
     </table>
   </div>
@@ -52,12 +52,12 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Several routing tables on one router</span><span class="deep-dive-gist"><abbr title="Virtual Routing and Forwarding">VRF</abbr> gives each network its own routing table, so overlapping addresses can share one router.</span></summary>
     <div class="deep-dive-body">
-  <p>A router normally holds <em>one</em> routing table. <strong>VRF</strong> lets one physical router hold several independent tables, with each interface assigned to exactly one of them.</p>
+  <p><strong>VRF</strong> gives one router several independent routing tables; each interface belongs to exactly one.</p>
   <ul>
-    <li>Traffic in one table cannot reach another without an explicit route leak.</li>
-    <li>The tables never see each other, so two customers can both use 10.0.0.0/8 on the same box.</li>
-    <li>VRF is to routing what a VLAN is to switching: one device, several separate networks.</li>
-    <li>It is what makes a provider's <abbr title="Multiprotocol Label Switching">MPLS</abbr> L3VPN possible.</li>
+    <li>No traffic between tables without an explicit route leak.</li>
+    <li>Tables are isolated, so two customers can both use 10.0.0.0/8 on one box.</li>
+    <li>VRF is to routing what a VLAN is to switching.</li>
+    <li>It enables a provider's <abbr title="Multiprotocol Label Switching">MPLS</abbr> L3VPN possible.</li>
   </ul>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.1 lists <em>static and dynamic routing, route selection, address translation,</em> and <em><abbr title="First Hop Redundancy Protocol">FHRP</abbr></em>. <strong>VRF</strong> is not enumerated and is not in the N10-009 acronym list. CompTIA states its lists are non-exhaustive, and VRF is kept because it is a one-line concept once routing tables are understood, so it sits here rather than in a section of its own.</p>
@@ -66,11 +66,11 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 
   <!-- Route Selection Decision Flow -->
   <h3>Route Selection — Prefix Length, AD, Metric</h3>
-  <p>A router chooses between routes using three criteria <strong>in a fixed order</strong>. The order matters more than any single value.</p>
+  <p>A router compares routes on three criteria <strong>in a fixed order</strong>.</p>
   <div class="concept-visual">
     <div class="concept-visual-title">Route Selection — Three-Stage Decision Flow</div>
     <div class="decision-wrap">
-      <div class="decision-box dec-question">Router has multiple candidate routes toward a destination</div>
+      <div class="decision-box dec-question">Several candidate routes to one destination</div>
       <div class="dec-line"></div>
       <div class="decision-box decision-stage dec-prefix">
         <div class="decision-stage-label">Stage 1 — Longest prefix match · checked first</div>
@@ -78,7 +78,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         <div class="decision-stage-detail">/32 &gt; /24 &gt; /16 &gt; /8 &gt; /0</div>
       </div>
       <div class="dec-line"></div>
-      <div class="dec-note">Most specific route wins — <strong>regardless of which protocol learned it</strong></div>
+      <div class="dec-note">Most specific route wins, <strong>whatever protocol learned it</strong></div>
       <div class="dec-line"></div>
       <div class="decision-box decision-stage dec-ad">
         <div class="decision-stage-label">Stage 2 — Inter-protocol · only among equal prefixes</div>
@@ -97,14 +97,14 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
       <div class="decision-box dec-winner">Route installed in routing table ✓</div>
     </div>
     <div class="concept-visual-note">
-      <strong>Exam trap:</strong> Prefix length is evaluated <em>before</em> administrative distance — a more specific route from a less trusted protocol still wins. AD only breaks ties between protocols offering the <em>same</em> prefix (which source to trust). Metric only breaks ties within a single protocol (which path to take). Prefix → AD → metric, always in that order.
+      <strong>Exam trap:</strong> Prefix length comes <em>before</em> AD, so a more specific route from a less trusted protocol still wins. AD breaks ties between protocols for the <em>same</em> prefix; metric breaks ties within one protocol. Prefix → AD → metric.
     </div>
   </div>
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Worked example: a longer prefix beats a better AD</span><span class="deep-dive-gist">A /24 via RIP beats a /16 via OSPF. AD only decides between routes with the same prefix length.</span></summary>
     <div class="deep-dive-body">
-    <p>A router holds two routes and receives a packet destined for <code>10.1.1.50</code>:</p>
+    <p>Two routes, packet for <code>10.1.1.50</code>:</p>
     <div class="table-wrap">
       <table class="table--reference">
         <thead>
@@ -116,7 +116,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         </tbody>
       </table>
     </div>
-    <p><strong>The /24 RIP route wins.</strong> Both routes match, so the router picks the most specific one: the /24. RIP's worse administrative distance never enters the decision, because AD is only consulted when two routes have the <em>same</em> prefix length. If both were <code>/24</code>, OSPF's AD of 110 would beat RIP's 120 and the OSPF route would win.</p>
+    <p><strong>The /24 RIP route wins</strong>: most specific match. AD only decides between <em>equal</em> prefixes; if both were <code>/24</code>, OSPF (110) would beat RIP (120).</p>
     </div>
   </details>
 
@@ -127,15 +127,15 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         <tr><th>Route Source</th><th>AD Value</th><th>Memory Aid</th></tr>
       </thead>
       <tbody>
-        <tr><td>Directly Connected</td><td><strong>0</strong></td><td>Can't be more trusted than a cable you're plugged into</td></tr>
-        <tr><td>Static Route</td><td><strong>1</strong></td><td>Admin-configured = very trusted</td></tr>
-        <tr><td>eBGP (external <abbr title="Border Gateway Protocol">BGP</abbr>)</td><td><strong>20</strong></td><td>Internet's backbone routing protocol</td></tr>
-        <tr><td>EIGRP (internal)</td><td><strong>90</strong></td><td>Cisco's advanced hybrid protocol</td></tr>
+        <tr><td>Directly Connected</td><td><strong>0</strong></td><td>Nothing beats a cable you're plugged into</td></tr>
+        <tr><td>Static Route</td><td><strong>1</strong></td><td>Admin-configured</td></tr>
+        <tr><td>eBGP (external <abbr title="Border Gateway Protocol">BGP</abbr>)</td><td><strong>20</strong></td><td>Internet backbone protocol</td></tr>
+        <tr><td>EIGRP (internal)</td><td><strong>90</strong></td><td>Cisco's hybrid protocol</td></tr>
         <tr><td>OSPF</td><td><strong>110</strong></td><td>"One-Ten for OSPF"</td></tr>
         <tr><td>IS-IS</td><td><strong>115</strong></td><td>Service provider IGP</td></tr>
-        <tr><td>RIP</td><td><strong>120</strong></td><td>"RIP = 120 = risky old protocol"</td></tr>
-        <tr><td>EIGRP External</td><td><strong>170</strong></td><td>Redistributed routes — less trusted</td></tr>
-        <tr><td>iBGP (internal BGP)</td><td><strong>200</strong></td><td>iBGP = least trusted dynamic route</td></tr>
+        <tr><td>RIP</td><td><strong>120</strong></td><td>"RIP = 120 = risky old"</td></tr>
+        <tr><td>EIGRP External</td><td><strong>170</strong></td><td>Redistributed, less trusted</td></tr>
+        <tr><td>iBGP (internal BGP)</td><td><strong>200</strong></td><td>Least trusted dynamic route</td></tr>
       </tbody>
     </table>
   </div>
@@ -143,11 +143,11 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
   <div class="callout callout-blue">
     <div class="callout-title">KEY DISTINCTION</div>
     <ul>
-      <li><strong>Distance-vector (RIP):</strong> each router shares its full routing table with neighbors at intervals. Slow to converge, simple to configure.</li>
-      <li><strong>Advanced distance-vector (EIGRP):</strong> sends only partial updates, and only when the topology changes, so it converges fast.</li>
-      <li><strong>Link-state (OSPF, IS-IS):</strong> each router floods link information so every router builds the same topology map. Fast convergence, more CPU/RAM.</li>
+      <li><strong>Distance-vector (RIP):</strong> full table to neighbors on a timer. Slow convergence, simple.</li>
+      <li><strong>Advanced distance-vector (EIGRP):</strong> partial updates, only on change. Fast convergence.</li>
+      <li><strong>Link-state (OSPF, IS-IS):</strong> floods link info; every router builds the same topology map. Fast convergence, more CPU/RAM.</li>
     </ul>
-    <p>Convergence speed is the most common exam discriminator.</p>
+    <p>Convergence speed is the usual exam discriminator.</p>
   </div>
 
   <h3>Routing Protocol Comparison</h3>
@@ -169,7 +169,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
           <td><strong>OSPF</strong></td>
           <td>Link State</td>
           <td>Dijkstra (SPF)</td>
-          <td>Cost (based on bandwidth)</td>
+          <td>Cost (bandwidth)</td>
           <td>110</td>
           <td>IGP — enterprise standard</td>
         </tr>
@@ -179,7 +179,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
           <td>DUAL</td>
           <td>Bandwidth + delay (+ load, reliability)</td>
           <td>90</td>
-          <td>IGP — Cisco-developed; published as informational <abbr title="Request for Comments">RFC</abbr> 7868 (2016)</td>
+          <td>IGP — Cisco; informational <abbr title="Request for Comments">RFC</abbr> 7868 (2016)</td>
         </tr>
         <tr>
           <td><strong>BGP</strong></td>
@@ -210,11 +210,11 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         <tr><th>Feature</th><th>Static Routes</th><th>Dynamic Routes</th></tr>
       </thead>
       <tbody>
-        <tr><td>Configuration</td><td>Manually configured by admin</td><td>Learned via routing protocol</td></tr>
-        <tr><td>AD</td><td>1 (very trusted)</td><td>Varies by protocol (90–200)</td></tr>
-        <tr><td>Scalability</td><td>Poor (grows with network)</td><td>Good — protocols adapt automatically</td></tr>
-        <tr><td>Failover</td><td>None — if next hop fails, traffic is dropped</td><td>Automatic — protocol finds alternate path</td></tr>
-        <tr><td>Overhead</td><td>None on router CPU</td><td>CPU/bandwidth used for protocol messages</td></tr>
+        <tr><td>Configuration</td><td>Manual, by admin</td><td>Learned via protocol</td></tr>
+        <tr><td>AD</td><td>1 (very trusted)</td><td>90–200 by protocol</td></tr>
+        <tr><td>Scalability</td><td>Poor; work grows with network</td><td>Good; adapts automatically</td></tr>
+        <tr><td>Failover</td><td>None; next hop fails, traffic drops</td><td>Automatic alternate path</td></tr>
+        <tr><td>Overhead</td><td>None on CPU</td><td>CPU/bandwidth for protocol messages</td></tr>
         <tr><td>Use Cases</td><td>Default routes, small networks, stub networks</td><td>Large networks, redundant topologies</td></tr>
       </tbody>
     </table>
@@ -222,26 +222,26 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 
   <h3>OSPF Key Concepts</h3>
   <ul>
-    <li><strong>Areas:</strong> OSPF uses areas to limit LSA flooding. <code>Area 0</code> = backbone area. All non-zero areas must connect to <code>Area 0</code>.</li>
-    <li><strong>DR/BDR Election:</strong> On multi-access (broadcast) segments such as Ethernet, routers elect a Designated Router (DR) and Backup DR (BDR) to reduce adjacency count. Highest interface priority wins (default 1; priority 0 never becomes DR). Highest Router-ID breaks ties.</li>
-    <li><strong>Hello Packets:</strong> Routers send hellos to discover and maintain neighbor relationships. Default: 10s on broadcast, 30s on NBMA.</li>
+    <li><strong>Areas:</strong> limit LSA flooding. <code>Area 0</code> = backbone; every other area must connect to it.</li>
+    <li><strong>DR/BDR Election:</strong> on multi-access (broadcast) segments like Ethernet, a Designated Router (DR) and Backup DR (BDR) cut adjacencies. Highest priority wins (default 1; 0 never DR); then highest Router-ID.</li>
+    <li><strong>Hello Packets:</strong> discover and keep neighbors. Default 10s on broadcast, 30s on NBMA.</li>
     <li><strong>LSA Types:</strong> Type 1 (Router), Type 2 (Network), Type 3 (Summary), Type 5 (External AS), Type 7 (NSSA External).</li>
-    <li><strong>Metric:</strong> OSPF cost = <code>100 Mbps / link bandwidth</code>. Lower cost = preferred path.</li>
+    <li><strong>Metric:</strong> cost = <code>100 Mbps / link bandwidth</code>; lower preferred.</li>
   </ul>
 
   <h3>EIGRP Key Concepts</h3>
   <ul>
-    <li><strong>DUAL:</strong> EIGRP's Diffusing Update Algorithm keeps a loop-free backup route ready before it is needed, which is why EIGRP converges almost instantly.</li>
-    <li><strong>Updates:</strong> hellos every 5 seconds on a LAN keep neighbors alive. Routing updates are partial and sent only when something changes, never the full table on a timer.</li>
-    <li><strong>Metric:</strong> bandwidth and delay by default. EIGRP can also load-balance across paths with <em>unequal</em> cost (the <code>variance</code> command), which OSPF cannot.</li>
+    <li><strong>DUAL:</strong> Diffusing Update Algorithm keeps a loop-free backup route ready, so EIGRP converges almost instantly.</li>
+    <li><strong>Updates:</strong> hellos every 5 seconds on a LAN. Updates are partial and only on change, never the full table on a timer.</li>
+    <li><strong>Metric:</strong> bandwidth and delay by default. Can load-balance over <em>unequal</em>-cost paths (<code>variance</code>); OSPF cannot.</li>
   </ul>
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Successors, feasible successors and the three tables</span><span class="deep-dive-gist">The successor is the installed best route. A loop-free feasible successor waits in the topology table for instant failover.</span></summary>
     <div class="deep-dive-body">
   <ul>
-    <li><strong>Successor:</strong> the best route to a destination, the one installed in the routing table.</li>
-    <li><strong>Feasible successor:</strong> a backup route kept in the topology table. It qualifies only if the neighbor's own distance to the destination (reported distance) is lower than the current best total distance (feasible distance). That guarantees it does not loop back through this router. If the successor fails, the feasible successor is used at once, with no recalculation.</li>
+    <li><strong>Successor:</strong> the best route, installed in the routing table.</li>
+    <li><strong>Feasible successor:</strong> loop-free backup in the topology table: the neighbor's own distance (reported distance) must be lower than the current best total (feasible distance). Takes over at once, no recalculation.</li>
     <li><strong>Three tables:</strong>
       <ul>
         <li>Neighbor table: adjacent EIGRP routers.</li>
@@ -255,22 +255,23 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
 
   <h3>BGP Key Concepts</h3>
   <ul>
-    <li><strong>Autonomous system (AS):</strong> a network under one administrative control, identified by an AS number (ASN). Public ASNs are assigned by the regional internet registries; 64512–65534 are private, like RFC 1918 addresses.</li>
-    <li><strong>Peering:</strong> BGP neighbors are configured by hand and connect over <strong><abbr title="Transmission Control Protocol">TCP</abbr> port 179</strong>. Unlike OSPF and EIGRP, BGP does not discover neighbors automatically.</li>
-    <li><strong>eBGP vs. iBGP:</strong> eBGP runs between different autonomous systems (an enterprise and its <abbr title="Internet Service Provider">ISP</abbr>, or two ISPs); iBGP carries those routes between routers inside one AS.</li>
-    <li><strong>Path selection:</strong> BGP picks routes by policy attributes, not speed. The best-known is <strong>AS path</strong> — the list of autonomous systems a route has crossed; a shorter path is preferred, and seeing its own ASN in the path tells a router the route would loop.</li>
-    <li><strong>When it is the answer:</strong> an organization connecting to two ISPs for redundancy (multihoming) and advertising its own public prefix, or any routing between ISPs. BGP converges slowly by design, because the global table holds around a million IPv4 prefixes and stability matters more than speed.</li>
+    <li><strong>Autonomous system (AS):</strong> a network under one administrative control, identified by an AS number (ASN). Regional internet registries assign public ASNs; 64512–65534 are private (like RFC 1918).</li>
+    <li><strong>Peering:</strong> neighbors configured by hand over <strong><abbr title="Transmission Control Protocol">TCP</abbr> port 179</strong>; no automatic discovery like OSPF and EIGRP.</li>
+    <li><strong>eBGP vs. iBGP:</strong> eBGP between autonomous systems (enterprise and <abbr title="Internet Service Provider">ISP</abbr>, or two ISPs); iBGP inside one AS.</li>
+    <li><strong>Path selection:</strong> policy attributes, not speed. Chiefly <strong>AS path</strong> (autonomous systems crossed): shorter wins; own ASN in it = loop.</li>
+    <li><strong>When it is the answer:</strong> two ISPs for redundancy (multihoming) with your own public prefix, or routing between ISPs.</li>
+    <li><strong>Slow convergence by design:</strong> about a million IPv4 prefixes; stability beats speed.</li>
   </ul>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li><strong>Longest prefix match is checked first — before AD.</strong> A /24 learned via RIP (AD 120) beats a /16 learned via OSPF (AD 110), because specificity outranks trustworthiness. If a question gives you routes with different prefix lengths, the AD values are a distractor.</li>
-      <li>Lower AD wins between protocols. Lower metric wins within a protocol. Don't confuse them.</li>
-      <li>eBGP AD = 20. iBGP AD = 200. eBGP is much more trusted, and this is commonly tested.</li>
-      <li>RIP max hop count is 15. A route with 16 hops = unreachable. This limits RIP to small networks.</li>
-      <li>OSPF is classless; RIPv1 is classful (doesn't carry subnet masks). RIPv2 is classless.</li>
-      <li>BGP is the internet's core routing protocol — it connects Autonomous Systems (AS).</li>
+      <li><strong>Longest prefix match comes before AD:</strong> a /24 via RIP (AD 120) beats a /16 via OSPF (AD 110). Different prefix lengths make AD a distractor.</li>
+      <li>Lower AD wins between protocols; lower metric wins within one.</li>
+      <li>eBGP AD = 20, iBGP AD = 200. Commonly tested.</li>
+      <li>RIP max hop count 15; 16 hops = unreachable, so small networks only.</li>
+      <li>OSPF and RIPv2 are classless; RIPv1 is classful (no subnet masks).</li>
+      <li>BGP = internet core, connects Autonomous Systems (AS).</li>
     </ul>
   </div>
 
@@ -282,10 +283,10 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         <tr><th>Term</th><th>Description</th><th>Key Detail</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong><abbr title="Network Address Translation">NAT</abbr></strong></td><td>Translates private IP addresses to public IP addresses at the router/firewall</td><td>Hides internal addressing; required because IPv4 public space is exhausted</td></tr>
-        <tr><td><strong>Static NAT</strong></td><td>One-to-one mapping of a private IP to a specific public IP — permanent</td><td>Used for inbound servers (web, mail) that must be reachable from internet with fixed public IP</td></tr>
-        <tr><td><strong>Dynamic NAT</strong></td><td>Pool of public IPs assigned on demand to outbound connections</td><td>Not one-to-one; pool exhaustion = no outbound access</td></tr>
-        <tr><td><strong><abbr title="Port Address Translation">PAT</abbr> / NAT Overload</strong></td><td>Many private IPs share a single public IP — differentiated by unique source port numbers</td><td>The most common NAT type; allows thousands of hosts to share one public IP</td></tr>
+        <tr><td><strong><abbr title="Network Address Translation">NAT</abbr></strong></td><td>Private to public IP at router/firewall</td><td>Hides internal addressing; public IPv4 is exhausted</td></tr>
+        <tr><td><strong>Static NAT</strong></td><td>Permanent one-to-one private-to-public mapping</td><td>Inbound servers (web, mail) needing a fixed public IP</td></tr>
+        <tr><td><strong>Dynamic NAT</strong></td><td>Pool of public IPs assigned on demand outbound</td><td>Not one-to-one; pool exhausted = no outbound access</td></tr>
+        <tr><td><strong><abbr title="Port Address Translation">PAT</abbr> / NAT Overload</strong></td><td>Many private IPs share one public IP, told apart by unique source ports</td><td>Most common NAT type; thousands of hosts per public IP</td></tr>
       </tbody>
     </table>
   </div>
@@ -328,18 +329,18 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     <div class="nat-term-row">
       <div class="nat-term" data-tone="blue">
         <div class="nat-term-name">Inside Local</div>
-        <div class="nat-term-def">Private IP of internal host — what the host thinks it is</div>
+        <div class="nat-term-def">Private IP of internal host, as the host sees itself</div>
       </div>
       <div class="nat-term" data-tone="green">
         <div class="nat-term-name">Inside Global</div>
-        <div class="nat-term-def">Public IP after NAT — what the internet sees</div>
+        <div class="nat-term-def">Public IP after NAT, as the internet sees it</div>
       </div>
       <div class="nat-term" data-tone="teal">
         <div class="nat-term-name">Outside Global</div>
-        <div class="nat-term-def">Real IP of the external destination server</div>
+        <div class="nat-term-def">Real IP of the external server</div>
       </div>
     </div>
-    <div class="concept-visual-caption"><strong>Outside Local</strong> = IP of external destination as seen from inside — usually identical to Outside Global unless bidirectional NAT is in use.</div>
+    <div class="concept-visual-caption"><strong>Outside Local</strong> = external destination IP as seen from inside; same as Outside Global unless bidirectional NAT is in use.</div>
   </div>
 
   <details class="deep-dive">
@@ -347,9 +348,9 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
     <div class="deep-dive-body">
     <p><abbr title="Port Address Translation">PAT</abbr> assigns a unique source port to each outbound session.</p>
     <ul>
-      <li>The NAT table maps {inside local IP : original source port} → {inside global IP : translated port}.</li>
-      <li>When return traffic arrives, the NAT table uses the destination port to find the internal host.</li>
-      <li>Port numbers (0–65535) give enough unique combinations for thousands of hosts to share one public IP.</li>
+      <li>NAT table maps {inside local IP : original source port} → {inside global IP : translated port}.</li>
+      <li>Return traffic is matched to the internal host by destination port.</li>
+      <li>Ports 0–65535 let thousands of hosts share one public IP.</li>
     </ul>
     </div>
   </details>
@@ -357,9 +358,9 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
   <div class="callout callout-amber">
     <div class="callout-title">NAT Exam Traps</div>
     <ul>
-      <li><strong>PAT = NAT overload</strong> — same thing, different names. CompTIA may use either.</li>
-      <li><strong>Inbound</strong> connections need a static mapping: static NAT (one public IP per server) or port forwarding (static PAT, one public IP shared by port). Dynamic NAT and dynamic PAT do not support inbound-initiated connections.</li>
-      <li>"Inside Local" = private IP of internal host. "Inside Global" = public IP after translation.</li>
+      <li><strong>PAT = NAT overload</strong>; CompTIA may use either name.</li>
+      <li><strong>Inbound</strong> needs a static mapping: static NAT (one public IP per server) or port forwarding (static PAT, one IP shared by port). Dynamic NAT/PAT cannot.</li>
+      <li>"Inside Local" = private IP of internal host; "Inside Global" = public IP after translation.</li>
     </ul>
   </div>
 
@@ -370,16 +371,16 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         <tr><th>Protocol</th><th>Standard</th><th>Roles</th><th>Key Detail</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>HSRP</strong></td><td>Cisco proprietary</td><td>Active / Standby</td><td>Higher priority = Active (default 100); <code>preempt</code> allows higher priority to reclaim Active role; virtual IP + virtual MAC</td></tr>
-        <tr><td><strong>VRRP</strong></td><td>Open standard (<abbr title="Request for Comments">RFC</abbr> 5798)</td><td>Master / Backup</td><td>Higher priority = Master; vendor-agnostic; virtual IP may be one router's real IP</td></tr>
-        <tr><td><strong>GLBP</strong></td><td>Cisco proprietary</td><td><abbr title="Active Virtual Gateway">AVG</abbr> + up to 4 AVFs</td><td>Load balances across multiple gateways simultaneously; <abbr title="Active Virtual Gateway">AVG</abbr> assigns virtual MACs to <abbr title="Active Virtual Forwarder">AVF</abbr>s</td></tr>
+        <tr><td><strong>HSRP</strong></td><td>Cisco proprietary</td><td>Active / Standby</td><td>Higher priority = Active (default 100); <code>preempt</code> lets higher priority reclaim Active; virtual IP + virtual MAC</td></tr>
+        <tr><td><strong>VRRP</strong></td><td>Open standard (<abbr title="Request for Comments">RFC</abbr> 5798)</td><td>Master / Backup</td><td>Higher priority = Master; vendor-agnostic; virtual IP may be a router's real IP</td></tr>
+        <tr><td><strong>GLBP</strong></td><td>Cisco proprietary</td><td><abbr title="Active Virtual Gateway">AVG</abbr> + up to 4 AVFs</td><td>Load balances across gateways at once; <abbr title="Active Virtual Gateway">AVG</abbr> assigns virtual MACs to <abbr title="Active Virtual Forwarder">AVF</abbr>s</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Virtual IP (<abbr title="Virtual IP">VIP</abbr>) Concept</div>
-    <p>Every FHRP presents a shared <strong>virtual IP address</strong> that hosts use as their default gateway, so they never need to know which physical router is active. If the active/master router fails, the standby/backup router takes over the VIP (and virtual MAC) within seconds. Failover is transparent and hosts need no reconfiguration.</p>
+    <p>Hosts use a shared <strong>virtual IP address</strong> as gateway. If the active/master fails, the standby/backup takes the VIP (and virtual MAC) within seconds; hosts are not reconfigured.</p>
   </div>
 
   <!-- FHRP Virtual IP Topology -->
@@ -398,7 +399,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
       </div>
       <div class="fhrp-vip">
         10.0.0.1 (VIP)
-        <div class="fhrp-vip-label">Virtual IP — all hosts use this as default gateway</div>
+        <div class="fhrp-vip-label">Virtual IP: every host's default gateway</div>
       </div>
       <div class="fhrp-arrow-down"></div>
       <div class="fhrp-routers">
@@ -426,21 +427,21 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
   <div class="callout callout-blue">
     <div class="callout-title">PBQ Prep — FHRP Scenarios</div>
     <ul>
-      <li>If asked to identify the <strong>active router</strong>: look for highest priority (default 100); if tied, highest IP wins.</li>
-      <li><strong>VIP vs physical IP</strong>: hosts use the VIP as gateway; the physical IP is only for management.</li>
-      <li><strong>Preempt behavior</strong>: without <code>preempt</code>, a recovered higher-priority router stays standby; with preempt, it reclaims Active.</li>
-      <li>HSRP group number must match on both routers; VRRP virtual router ID must match.</li>
+      <li><strong>Active router:</strong> highest priority (default 100); tie = highest IP.</li>
+      <li><strong>VIP vs physical IP:</strong> hosts use the VIP as gateway; physical IP is for management only.</li>
+      <li><strong>Preempt:</strong> without <code>preempt</code>, a recovered higher-priority router stays standby; with it, it reclaims Active.</li>
+      <li>HSRP group number and VRRP virtual router ID must match on both routers.</li>
     </ul>
     <p><strong>Practise it:</strong> <a href="#" class="inline-nav" data-path="netplus/pbq/routing">Routing Tables</a> in the PBQ Lab has graded route-selection, administrative distance, and router console PBQs.</p>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Router-on-a-Stick / Subinterfaces</div>
-    <p>One physical router interface is split into logical <strong>subinterfaces</strong>, one per VLAN.</p>
+    <p>One physical interface is split into logical <strong>subinterfaces</strong>, one per VLAN.</p>
     <ul>
-      <li>Each subinterface uses 802.1Q encapsulation (<code>encapsulation dot1q [vlan-id]</code>) and has an IP address that is the VLAN's default gateway.</li>
-      <li>The switch port facing the router must be a <strong>trunk port</strong>.</li>
-      <li>Result: inter-VLAN routing without a dedicated physical interface per VLAN.</li>
+      <li>Each uses 802.1Q (<code>encapsulation dot1q [vlan-id]</code>); its IP is the VLAN's gateway.</li>
+      <li>Switch port facing the router = <strong>trunk port</strong>.</li>
+      <li>Inter-VLAN routing without one physical interface per VLAN.</li>
     </ul>
   </div>
 
@@ -459,7 +460,7 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
         <div class="roas-vlan roas-v30">VLAN 30<div class="roas-vlan-sub">Gi0/0.30<br>192.168.30.1/24</div></div>
       </div>
     </div>
-    <div class="concept-visual-note">One physical interface → multiple logical subinterfaces via <code>encapsulation dot1Q [vlan-id]</code>. Switch port connecting to router must be a trunk. Router becomes the inter-VLAN gateway.</div>
+    <div class="concept-visual-note">One physical interface → several subinterfaces via <code>encapsulation dot1Q [vlan-id]</code>. Switch port to router is a trunk; router is the inter-VLAN gateway.</div>
   </div>
 
   <div class="terminal">
@@ -578,14 +579,11 @@ Gateway of last resort is <span class="th">10.0.0.2</span> to network 0.0.0.0
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 2.1</div>
     <ul>
-      <li>Route selection order: <strong>longest prefix match → administrative distance → metric</strong></li>
-      <li>Prefix length beats AD — a /24 via RIP wins over a /16 via OSPF</li>
-      <li>AD: Connected=0, Static=1, eBGP=20, EIGRP=90, OSPF=110, RIP=120, iBGP=200</li>
-      <li>Lower AD = more trusted = preferred between protocols</li>
+      <li>Route selection: <strong>longest prefix match → administrative distance → metric</strong>; a /24 via RIP beats a /16 via OSPF</li>
+      <li>AD (lower = more trusted): Connected=0, Static=1, eBGP=20, EIGRP=90, OSPF=110, RIP=120, iBGP=200</li>
       <li>OSPF = link-state, SPF algorithm, area-based | RIP = distance-vector, hop count max 15</li>
-      <li>BGP = path vector, connects autonomous systems, runs internet routing</li>
-      <li>PAT = NAT Overload; many hosts share one public IP via unique source ports</li>
-      <li>Static NAT = one-to-one, required for inbound servers</li>
+      <li>BGP = path vector, connects autonomous systems</li>
+      <li>PAT = NAT Overload: many hosts, one public IP, unique source ports | Static NAT = one-to-one, for inbound servers</li>
       <li>Inside Local = private IP | Inside Global = public IP after translation</li>
       <li>HSRP = Cisco, Active/Standby | VRRP = open standard, Master/Backup | GLBP = Cisco, load balances</li>
       <li>FHRP VIP = shared virtual gateway IP; hosts never reconfigure on failover</li>
