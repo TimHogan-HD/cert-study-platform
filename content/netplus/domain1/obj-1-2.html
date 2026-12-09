@@ -1,14 +1,14 @@
 <div class="obj-section" id="obj-1-2">
   <div class="section-eyebrow">Objective 1.2</div>
   <h2>1.2 Networking Devices</h2>
-  <p>Know what each device does and which OSI layer it operates at.</p>
+  <p>Know each device's job and its OSI layer.</p>
 
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title">Physical vs virtual appliances</span><span class="deep-dive-gist">Every device below also runs as software on a hypervisor or in the cloud. The function is the same; only the form factor changes.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Physical vs virtual appliances</span><span class="deep-dive-gist">Every device below also runs as software on a hypervisor or in the cloud. Same function, different form factor.</span></summary>
     <div class="deep-dive-body">
   <ul>
-    <li><strong>Physical appliance:</strong> dedicated hardware with fixed capacity, deployed on-premises (e.g., a rack-mounted Cisco firewall or hardware load balancer).</li>
-    <li><strong>Virtual appliance:</strong> the same logical function running as a software instance on a hypervisor or in a cloud environment. Every device in this section has one.</li>
+    <li><strong>Physical appliance:</strong> dedicated on-premises hardware, fixed capacity (e.g., rack-mounted Cisco firewall, hardware load balancer).</li>
+    <li><strong>Virtual appliance:</strong> same function as software on a hypervisor or in the cloud. Every device here has one.</li>
   </ul>
   <p>Examples:</p>
   <ul>
@@ -16,7 +16,7 @@
     <li>Virtual firewall: Cisco ASAv, Palo Alto VM-Series</li>
     <li>Virtual load balancer: F5 BIG-IP VE</li>
   </ul>
-  <p>The function is identical; the form factor is software rather than dedicated silicon. Cloud and virtualized environments rely almost entirely on virtual appliances.</p>
+  <p>Cloud and virtualized environments run almost entirely on virtual appliances.</p>
     </div>
   </details>
 
@@ -28,13 +28,13 @@
     <div class="device-layer-cards">
       <div class="device-card">
         <div class="device-card-name">Proxy Server</div>
-        <div class="device-card-desc">Acts as intermediary — caches content, filters requests</div>
-        <div class="device-card-detail">Forward proxy = client-facing. Reverse proxy = server-facing (also a load balancer).</div>
+        <div class="device-card-desc">Intermediary: caches content, filters requests</div>
+        <div class="device-card-detail">Forward = client-facing. Reverse = server-facing (also load balances).</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">Content Filter</div>
         <div class="device-card-desc">Blocks or allows content by URL or category</div>
-        <div class="device-card-detail">Web filtering. Often integrated into NGFW or proxy.</div>
+        <div class="device-card-detail">Often built into NGFW or proxy.</div>
       </div>
     </div>
   </div>
@@ -48,27 +48,27 @@
       <div class="device-card">
         <div class="device-card-name">Firewall</div>
         <div class="device-card-desc">Filters traffic by rules (ACLs)</div>
-        <div class="device-card-detail">Packet filter (L3/4), Stateful (L4), NGFW (L7). Know all three types.</div>
+        <div class="device-card-detail">Packet filter (L3/4), stateful (L4), NGFW (L7).</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">Load Balancer</div>
         <div class="device-card-desc">Distributes traffic across multiple servers</div>
-        <div class="device-card-detail">L4 = <abbr title="Transmission Control Protocol">TCP</abbr>/<abbr title="User Datagram Protocol">UDP</abbr> port-based. L7 = URL/content-aware (cookie, path).</div>
+        <div class="device-card-detail">L4 = <abbr title="Transmission Control Protocol">TCP</abbr>/<abbr title="User Datagram Protocol">UDP</abbr> port. L7 = URL/content (cookie, path).</div>
       </div>
       <div class="device-card">
         <div class="device-card-name"><abbr title="Intrusion Detection System">IDS</abbr></div>
-        <div class="device-card-desc">Monitors traffic for threats — alerts only (passive)</div>
-        <div class="device-card-detail">Out-of-band via <abbr title="Switched Port Analyzer">SPAN</abbr>/mirror port. Cannot block traffic.</div>
+        <div class="device-card-desc">Watches for threats, alerts only (passive)</div>
+        <div class="device-card-detail">Out-of-band via <abbr title="Switched Port Analyzer">SPAN</abbr>/mirror port. Cannot block.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name"><abbr title="Intrusion Prevention System">IPS</abbr></div>
-        <div class="device-card-desc">Monitors AND blocks malicious traffic (active)</div>
-        <div class="device-card-detail">Inline — traffic flows through it. Can drop packets. Single point of failure if it fails.</div>
+        <div class="device-card-desc">Detects AND blocks (active)</div>
+        <div class="device-card-detail">Inline: traffic flows through it, can drop packets. Single point of failure.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">VPN / VPN Concentrator</div>
-        <div class="device-card-desc">Creates encrypted tunnels over untrusted networks</div>
-        <div class="device-card-detail"><strong>VPN (function):</strong> encrypts traffic between two endpoints so it crosses the internet as if on a private network. Runs on a router, firewall, or dedicated hardware. <strong>VPN Concentrator (device):</strong> appliance built to terminate many simultaneous VPN tunnels, used when firewall VPN capacity is insufficient. Handles IPsec/SSL VPN.</div>
+        <div class="device-card-desc">Encrypted tunnels over untrusted networks</div>
+        <div class="device-card-detail"><strong>VPN (function):</strong> encrypts traffic between endpoints across the internet; runs on a router, firewall or dedicated hardware. <strong>VPN Concentrator (device):</strong> terminates many simultaneous IPsec/SSL tunnels when firewall VPN capacity runs out.</div>
       </div>
     </div>
   </div>
@@ -81,13 +81,13 @@
     <div class="device-layer-cards">
       <div class="device-card">
         <div class="device-card-name">Router</div>
-        <div class="device-card-desc">Routes packets between networks using <abbr title="Internet Protocol v4/v6">IP</abbr> addresses</div>
-        <div class="device-card-detail">Separates broadcast domains. Maintains routing table. Default gateway device.</div>
+        <div class="device-card-desc">Routes between networks by <abbr title="Internet Protocol v4/v6">IP</abbr> address</div>
+        <div class="device-card-detail">Separates broadcast domains. Routing table. Default gateway.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">L3 Switch</div>
-        <div class="device-card-desc">Routes between VLANs — operates at L2 AND L3</div>
-        <div class="device-card-detail">Inter-VLAN routing without a separate router. Faster than a dedicated router for this task.</div>
+        <div class="device-card-desc">Routes between VLANs at L2 AND L3</div>
+        <div class="device-card-detail">Inter-VLAN routing without a separate router, and faster.</div>
       </div>
     </div>
   </div>
@@ -100,23 +100,23 @@
     <div class="device-layer-cards">
       <div class="device-card">
         <div class="device-card-name">Switch</div>
-        <div class="device-card-desc">Forwards frames based on MAC address table</div>
-        <div class="device-card-detail">Each port = separate collision domain. All ports share one broadcast domain (unless VLANs).</div>
+        <div class="device-card-desc">Forwards frames by MAC address table</div>
+        <div class="device-card-detail">Each port = own collision domain. One broadcast domain (unless VLANs).</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">Bridge</div>
-        <div class="device-card-desc">Connects two segments, filters by MAC</div>
-        <div class="device-card-detail">Software-based; largely replaced by switches.</div>
+        <div class="device-card-desc">Joins two segments, filters by MAC</div>
+        <div class="device-card-detail">Software-based; replaced by switches.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">WAP</div>
-        <div class="device-card-desc">Converts wired Ethernet to wireless (802.11)</div>
-        <div class="device-card-detail">Not a router. Just an access point unless it's a combined SOHO device.</div>
+        <div class="device-card-desc">Wired Ethernet to wireless (802.11)</div>
+        <div class="device-card-detail">Not a router, unless a combined SOHO device.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">Wireless Controller</div>
         <div class="device-card-desc">Centrally manages multiple lightweight APs</div>
-        <div class="device-card-detail"><strong><abbr title="Wireless LAN Controller">WLC</abbr> (Wireless LAN Controller):</strong> manages configuration, firmware, roaming, RF optimization, and security policy for lightweight (thin) APs from one control point. Lightweight APs have no local intelligence and cannot function without the controller. <strong>Autonomous (fat) APs</strong> operate independently with all configuration on-board.</div>
+        <div class="device-card-detail"><strong><abbr title="Wireless LAN Controller">WLC</abbr> (Wireless LAN Controller):</strong> one point for config, firmware, roaming, RF optimization and security policy. Lightweight (thin) APs have no local intelligence and fail without it. <strong>Autonomous (fat) APs</strong> run standalone, config on board.</div>
       </div>
     </div>
   </div>
@@ -129,13 +129,13 @@
     <div class="device-layer-cards">
       <div class="device-card">
         <div class="device-card-name">Hub</div>
-        <div class="device-card-desc">Repeats signal to ALL ports — one collision domain</div>
-        <div class="device-card-detail">Legacy. Causes collisions. Every device on a hub shares bandwidth.</div>
+        <div class="device-card-desc">Repeats signal to ALL ports; one collision domain</div>
+        <div class="device-card-detail">Legacy. Collisions; all devices share bandwidth.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name">Repeater</div>
         <div class="device-card-desc">Regenerates signal to extend cable distance</div>
-        <div class="device-card-detail">No intelligence — boosts signal only. Modern equivalent: powered fiber extender.</div>
+        <div class="device-card-detail">No intelligence. Modern equivalent: powered fiber extender.</div>
       </div>
     </div>
   </div>
@@ -149,17 +149,17 @@
       <div class="device-card">
         <div class="device-card-name"><abbr title="Network-Attached Storage">NAS</abbr></div>
         <div class="device-card-desc">File-level shared storage over the network</div>
-        <div class="device-card-detail"><strong><abbr title="Network-Attached Storage">NAS</abbr>:</strong> a storage device on the network giving many clients file-level access at once via <strong>NFS</strong> (Linux/Unix) or <strong><abbr title="Server Message Block — Windows file/print sharing">SMB</abbr>/CIFS</strong> (Windows). A dedicated file server appliance: any client with network access and permissions can mount the share.</div>
+        <div class="device-card-detail"><strong><abbr title="Network-Attached Storage">NAS</abbr>:</strong> file server appliance; many clients mount shares at once via <strong>NFS</strong> (Linux/Unix) or <strong><abbr title="Server Message Block — Windows file/print sharing">SMB</abbr>/CIFS</strong> (Windows), given permissions.</div>
       </div>
       <div class="device-card">
         <div class="device-card-name"><abbr title="Storage Area Network">SAN</abbr></div>
         <div class="device-card-desc">Block-level storage over a dedicated network</div>
-        <div class="device-card-detail"><strong><abbr title="Storage Area Network">SAN</abbr>:</strong> a dedicated high-speed network providing block-level storage to servers. A server treats a SAN <abbr title="Logical Unit Number">LUN</abbr> as a local disk; the OS formats and mounts it directly. Protocols: <strong>Fibre Channel (<abbr title="Fibre Channel">FC</abbr>)</strong>, <strong>iSCSI</strong> (SCSI commands over TCP/IP, no FC involved), <strong>FCoE</strong> (FC frames over Ethernet). Not accessible as a file share.</div>
+        <div class="device-card-detail"><strong><abbr title="Storage Area Network">SAN</abbr>:</strong> dedicated high-speed network for block storage. Server OS formats and mounts a <abbr title="Logical Unit Number">LUN</abbr> as a local disk; not a file share. Protocols: <strong>Fibre Channel (<abbr title="Fibre Channel">FC</abbr>)</strong>, <strong>iSCSI</strong> (SCSI over TCP/IP, no FC), <strong>FCoE</strong> (FC frames over Ethernet).</div>
       </div>
       <div class="device-card">
         <div class="device-card-name"><abbr title="Direct-Attached Storage">DAS</abbr></div>
         <div class="device-card-desc">Block-level storage cabled to one host</div>
-        <div class="device-card-detail"><strong><abbr title="Direct-Attached Storage">DAS</abbr>:</strong> disks cabled straight to one server over <strong>SAS</strong>, <strong>SATA</strong>, or USB, with no network in the path. Block-level like a SAN, but usable only by that host: no fabric, no sharing. Cheapest and lowest-latency of the three; the storage is unreachable if that server fails.</div>
+        <div class="device-card-detail"><strong><abbr title="Direct-Attached Storage">DAS</abbr>:</strong> disks cabled to one server via <strong>SAS</strong>, <strong>SATA</strong> or USB; no network. Block-level, one host only, no sharing. Cheapest, lowest latency; unreachable if that server fails.</div>
       </div>
     </div>
   </div>
@@ -271,10 +271,10 @@
         <tr><th>Type</th><th>OSI Layer</th><th>Capability</th></tr>
       </thead>
       <tbody>
-        <tr><td>Packet-filtering firewall</td><td>L3/L4</td><td>Checks source/dest IP, port, protocol. Stateless — each packet evaluated independently.</td></tr>
-        <tr><td>Stateful firewall</td><td>L4</td><td>Tracks active connections (connection state table). Allows return traffic automatically.</td></tr>
-        <tr><td>NGFW (Next-Generation Firewall)</td><td>L7</td><td>Deep packet inspection, application awareness, IPS built-in, SSL inspection, user identity-based rules.</td></tr>
-        <tr><td>WAF (Web Application Firewall)</td><td>L7</td><td>Protects web apps specifically — blocks SQLi, XSS, OWASP Top 10.</td></tr>
+        <tr><td>Packet-filtering firewall</td><td>L3/L4</td><td>Source/dest IP, port, protocol. Stateless: each packet judged alone</td></tr>
+        <tr><td>Stateful firewall</td><td>L4</td><td>Connection state table; return traffic allowed automatically</td></tr>
+        <tr><td>NGFW (Next-Generation Firewall)</td><td>L7</td><td>Deep packet inspection, app awareness, built-in IPS, SSL inspection, user-identity rules</td></tr>
+        <tr><td>WAF (Web Application Firewall)</td><td>L7</td><td>Web apps only: blocks SQLi, XSS, OWASP Top 10</td></tr>
       </tbody>
     </table>
   </div>
@@ -282,12 +282,12 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>IDS = out-of-band/SPAN port (passive). IPS = inline (active). This distinction is heavily tested.</li>
-      <li>A WAP is NOT a router — it's only a Layer 2 device unless it's a combined router/WAP.</li>
-      <li>Bridges are software-based; switches are hardware-based and faster.</li>
-      <li>A proxy server caches and filters at L7. A <abbr title="Network Address Translation">NAT</abbr> device changes IP addresses at L3.</li>
-      <li><strong>NAS = file-level access over the network (NFS/SMB). SAN = block-level access over a dedicated storage network (FC/iSCSI).</strong> Shared folder access across a LAN = NAS. A server needing raw block storage for a database = SAN.</li>
-      <li><strong>Autonomous <abbr title="Access Point">AP</abbr> = full intelligence on-board, standalone operation. Lightweight AP = zero local intelligence, requires a WLC.</strong> Centrally managing dozens of APs = a WLC deployment. Lightweight APs cannot function without their controller.</li>
+      <li>IDS = out-of-band/SPAN port (passive). IPS = inline (active). Heavily tested.</li>
+      <li>A WAP is NOT a router: Layer 2 only unless a combined router/WAP.</li>
+      <li>Bridges are software; switches are hardware and faster.</li>
+      <li>Proxy = L7 caching and filtering. <abbr title="Network Address Translation">NAT</abbr> changes IP addresses at L3.</li>
+      <li><strong>NAS = file-level (NFS/SMB). SAN = block-level, dedicated network (FC/iSCSI).</strong> Shared LAN folders → NAS. Raw block storage for a database → SAN.</li>
+      <li><strong>Autonomous <abbr title="Access Point">AP</abbr> = standalone, config on board. Lightweight AP = no local intelligence, needs a WLC.</strong> Centrally managing dozens of APs → WLC.</li>
     </ul>
   </div>
 
@@ -295,7 +295,11 @@
 
   <div class="callout callout-blue">
     <div class="callout-title"><abbr title="Content Delivery Network">CDN</abbr> — Content Delivery Network</div>
-    <p>Geographically distributed edge servers that cache static content (images, video, JS, CSS) close to users. Requests go to the nearest edge node, cutting latency. The origin server is hit only for cache misses or dynamic content. Examples: Cloudflare, Akamai, Amazon CloudFront.</p>
+    <ul>
+      <li><strong>What:</strong> edge servers cache static content (images, video, JS, CSS) near users; nearest node answers.</li>
+      <li><strong>Origin:</strong> hit only for cache misses or dynamic content.</li>
+      <li><strong>Examples:</strong> Cloudflare, Akamai, Amazon CloudFront.</li>
+    </ul>
   </div>
 
   <h3>Quality of Service (<abbr title="Quality of Service">QoS</abbr>)</h3>
@@ -305,11 +309,11 @@
         <tr><th>Mechanism</th><th>Layer</th><th>How It Works</th><th>Key Detail</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>QoS / <abbr title="Differentiated Services Code Point">DSCP</abbr></strong></td><td>L3</td><td>IP header <abbr title="Differentiated Services Code Point">DSCP</abbr> field (6-bit) marks packet priority</td><td>EF (Expedited Forwarding) = VoIP, DSCP 46; AF = Assured Forwarding; BE = Best Effort (default, 0)</td></tr>
-        <tr><td><strong>CoS</strong></td><td>L2</td><td>802.1p 3-bit field in 802.1Q VLAN tag marks priority</td><td>0–7; only present on tagged (trunk) frames; lost at L3 boundary</td></tr>
-        <tr><td><strong>Traffic Shaping</strong></td><td>L3–L4</td><td>Buffers excess traffic to smooth bursts — adds latency; drops only when the buffer overflows</td><td>Smooth, compliant with contracted rate; introduces delay</td></tr>
-        <tr><td><strong>Traffic Policing</strong></td><td>L3–L4</td><td>Drops or re-marks packets that exceed a defined rate — no buffering</td><td>Bursty drops; typically at <abbr title="Internet Service Provider">ISP</abbr> edge or WAN handoff</td></tr>
-        <tr><td><strong>Queuing</strong></td><td>L3</td><td>Scheduler determines order packets leave interface</td><td><abbr title="Priority Queuing">PQ</abbr> = strict priority; <abbr title="Weighted Fair Queuing">WFQ</abbr> = bandwidth share; <abbr title="Class-Based WFQ">CBWFQ</abbr> = class-defined bandwidth</td></tr>
+        <tr><td><strong>QoS / <abbr title="Differentiated Services Code Point">DSCP</abbr></strong></td><td>L3</td><td>6-bit <abbr title="Differentiated Services Code Point">DSCP</abbr> field in IP header marks priority</td><td>EF (Expedited Forwarding) = VoIP, DSCP 46; AF = Assured Forwarding; BE = Best Effort (default, 0)</td></tr>
+        <tr><td><strong>CoS</strong></td><td>L2</td><td>3-bit 802.1p field in 802.1Q VLAN tag</td><td>0–7; tagged (trunk) frames only; lost at L3 boundary</td></tr>
+        <tr><td><strong>Traffic Shaping</strong></td><td>L3–L4</td><td>Buffers excess to smooth bursts; drops only on buffer overflow</td><td>Smooth, meets contract rate; adds delay</td></tr>
+        <tr><td><strong>Traffic Policing</strong></td><td>L3–L4</td><td>Drops or re-marks traffic over a set rate; no buffering</td><td>Bursty drops; <abbr title="Internet Service Provider">ISP</abbr> edge or WAN handoff</td></tr>
+        <tr><td><strong>Queuing</strong></td><td>L3</td><td>Scheduler sets order packets leave interface</td><td><abbr title="Priority Queuing">PQ</abbr> = strict priority; <abbr title="Weighted Fair Queuing">WFQ</abbr> = bandwidth share; <abbr title="Class-Based WFQ">CBWFQ</abbr> = class-defined bandwidth</td></tr>
       </tbody>
     </table>
   </div>
@@ -318,28 +322,27 @@
     <summary class="deep-dive-summary"><span class="deep-dive-title"><abbr title="Time To Live">TTL</abbr> and how traceroute uses it</span><span class="deep-dive-gist">Each router subtracts 1; at 0 the packet is dropped and an <abbr title="Internet Control Message Protocol">ICMP</abbr> Time Exceeded goes back to the source.</span></summary>
     <div class="deep-dive-body">
   <ul>
-    <li>An 8-bit field in the IPv4 header (Hop Limit in IPv6).</li>
+    <li>8-bit IPv4 header field (Hop Limit in IPv6).</li>
     <li>Each router decrements TTL by 1 before forwarding.</li>
-    <li>At 0, the packet is discarded and the router sends an <strong>ICMP Time Exceeded</strong> message back to the source.</li>
+    <li>At 0, the packet is dropped and the router returns <strong>ICMP Time Exceeded</strong> to the source.</li>
   </ul>
-  <p><code>traceroute</code> exploits this: it sends packets with increasing TTL (1, 2, 3…) to map each hop along the path.</p>
+  <p><code>traceroute</code> sends packets with TTL 1, 2, 3… to map each hop.</p>
     </div>
   </details>
 
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 1.2</div>
     <ul>
-      <li>Hub = L1 (all ports one collision domain) → Switch = L2 (each port separate collision domain)</li>
-      <li>Switch = L2 (MAC addresses) → Router = L3 (IP addresses)</li>
-      <li>IDS = passive, SPAN port, alerts only | IPS = inline, can block</li>
-      <li>NGFW includes IPS + app awareness + deep packet inspection</li>
-      <li>Load balancer: L4 (port-based) or L7 (content-aware)</li>
-      <li>CDN = edge caching near users; reduces latency for static content</li>
+      <li>Hub = L1 (one collision domain) → Switch = L2 (MAC, collision domain per port) → Router = L3 (IP)</li>
+      <li>IDS = passive, SPAN port, alerts | IPS = inline, blocks</li>
+      <li>NGFW = IPS + app awareness + deep packet inspection</li>
+      <li>Load balancer: L4 (port) or L7 (content)</li>
+      <li>CDN = edge caching of static content near users</li>
       <li>QoS DSCP EF = VoIP (DSCP 46) | Shaping = buffers (delays) | Policing = drops</li>
-      <li>TTL decrements per hop; 0 = ICMP Time Exceeded; traceroute uses this</li>
-      <li>NAS = file-level (NFS/SMB) | SAN = block-level (FC/iSCSI) — different access models</li>
-      <li>WLC = manages lightweight APs centrally | Autonomous AP = standalone, full on-board config</li>
-      <li>Physical appliance = dedicated hardware | Virtual appliance = same function in software on hypervisor/cloud</li>
+      <li>TTL drops 1 per hop; 0 = ICMP Time Exceeded; traceroute uses this</li>
+      <li>NAS = file-level (NFS/SMB) | SAN = block-level (FC/iSCSI)</li>
+      <li>WLC = central control of lightweight APs | Autonomous AP = standalone</li>
+      <li>Physical appliance = dedicated hardware | Virtual = same function on hypervisor/cloud</li>
     </ul>
   </div>
 

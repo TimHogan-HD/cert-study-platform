@@ -1,10 +1,10 @@
 <div class="obj-section" id="obj-1-7">
   <div class="section-eyebrow">Objective 1.7</div>
   <h2>1.7 IPv4 Addressing &amp; Subnetting</h2>
-  <p>Subnetting is guaranteed on the exam, both as a standard question and as a PBQ.</p>
+  <p>Subnetting is guaranteed on the exam, as a standard question and a PBQ.</p>
 
   <h3>What Is an <abbr title="Internet Protocol v4/v6">IP</abbr> Address?</h3>
-  <p>An <strong>IPv4 address</strong> is a 32-bit number that uniquely identifies a device on a network. It is written as four <strong>octets</strong> (8-bit groups) in dotted-decimal notation, such as <code>192.168.1.50</code>. Each octet ranges from 0 to 255.</p>
+  <p>An <strong>IPv4 address</strong> is a 32-bit device identifier, written as four <strong>octets</strong> (8-bit groups, 0 to 255) in dotted decimal: <code>192.168.1.50</code>.</p>
 
   <!-- Binary Conversion Explainer -->
   <div class="accordion-header">Binary Conversion — How IP Addresses Work in Binary</div>
@@ -95,16 +95,15 @@
   </div>
 
   <h4>The Subnet Mask</h4>
-  <p>The <strong>subnet mask</strong> marks which bits are the network portion and which are the host portion. It is always consecutive 1s followed by 0s. Two notations:</p>
+  <p>The <strong>subnet mask</strong> splits network bits from host bits: always consecutive 1s, then 0s.</p>
   <ul>
-    <li><strong>Dotted-decimal:</strong> <code>255.255.255.0</code> — the 1s cover the first three octets (network), 0s cover the last (host).</li>
-    <li><strong><abbr title="Classless Inter-Domain Routing — uses a /prefix to denote the subnet mask length">CIDR</abbr> prefix notation:</strong> <code>/24</code> — means the first 24 bits are the network mask. Same as 255.255.255.0.</li>
+    <li><strong>Dotted-decimal:</strong> <code>255.255.255.0</code>: first three octets network, last octet host.</li>
+    <li><strong><abbr title="Classless Inter-Domain Routing — uses a /prefix to denote the subnet mask length">CIDR</abbr> prefix notation:</strong> <code>/24</code> = first 24 bits are network. Same as 255.255.255.0.</li>
   </ul>
-  <p>To decide whether a destination is on the <em>same subnet</em>, a host <strong>ANDs</strong> both IPs with the subnet mask. Matching network portions mean the destination is local (no router needed). Different ones send the packet to the default gateway.</p>
+  <p>A host <strong>ANDs</strong> both IPs with the mask: matching network portions = local (no router); different = send to the default gateway.</p>
 
   <h4>Public vs. Private Addresses</h4>
-  <p><strong>Private addresses</strong> (<abbr title="RFC 1918 — the IETF standard that defines non-routable private IP ranges">RFC 1918</abbr>) are reserved for private networks and are <em>not routable on the internet</em>. Edge routers use <strong><abbr title="Network Address Translation — maps private IPs to a public IP for internet access">NAT</abbr></strong> (Network Address Translation) to swap private source addresses for a public IP before forwarding traffic to the internet.</p>
-  <p>The three RFC 1918 private ranges are: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, and <code>192.168.0.0/16</code>.</p>
+  <p><strong>Private addresses</strong> (<abbr title="RFC 1918 — the IETF standard that defines non-routable private IP ranges">RFC 1918</abbr>) are <em>not routable on the internet</em>. Edge routers use <strong><abbr title="Network Address Translation — maps private IPs to a public IP for internet access">NAT</abbr></strong> (Network Address Translation) to swap them for a public IP. The three ranges: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>.</p>
 
   <h3>IP Address Classes</h3>
   <div class="addr-class-wrap">
@@ -117,7 +116,7 @@
       <div class="addr-class-cell addr-class-mono">1–126</div>
       <div class="addr-class-cell addr-class-mono">/8 (255.0.0.0)</div>
       <div class="addr-class-cell addr-class-mono">10.0.0.0 – 10.255.255.255</div>
-      <div class="addr-class-cell">Large networks; 16M hosts per network. The 127 block is carved out for loopback, so the usable span stops at 126.</div>
+      <div class="addr-class-cell">Large networks; 16M hosts each. 127 reserved for loopback, so stops at 126.</div>
     </div>
     <div class="addr-class-row" data-class="b">
       <div class="addr-class-cell"><span class="addr-class-badge addr-class-b">B</span></div>
@@ -125,7 +124,7 @@
       <div class="addr-class-cell addr-class-mono">128–191</div>
       <div class="addr-class-cell addr-class-mono">/16 (255.255.0.0)</div>
       <div class="addr-class-cell addr-class-mono">172.16.0.0 – 172.31.255.255</div>
-      <div class="addr-class-cell">Medium networks; 65,534 hosts per network.</div>
+      <div class="addr-class-cell">Medium networks; 65,534 hosts each.</div>
     </div>
     <div class="addr-class-row" data-class="c">
       <div class="addr-class-cell"><span class="addr-class-badge addr-class-c">C</span></div>
@@ -133,7 +132,7 @@
       <div class="addr-class-cell addr-class-mono">192–223</div>
       <div class="addr-class-cell addr-class-mono">/24 (255.255.255.0)</div>
       <div class="addr-class-cell addr-class-mono">192.168.0.0 – 192.168.255.255</div>
-      <div class="addr-class-cell">Small networks; 254 hosts per network. Most common in SOHO.</div>
+      <div class="addr-class-cell">Small networks; 254 hosts each. Common in SOHO.</div>
     </div>
     <div class="addr-class-row" data-class="d">
       <div class="addr-class-cell"><span class="addr-class-badge addr-class-d">D</span></div>
@@ -141,7 +140,7 @@
       <div class="addr-class-cell addr-class-mono">224–239</div>
       <div class="addr-class-cell">N/A</div>
       <div class="addr-class-cell">N/A</div>
-      <div class="addr-class-cell">Multicast only — the whole block is <code>224.0.0.0/4</code>. <abbr title="Open Shortest Path First">OSPF</abbr>=224.0.0.5/6, <abbr title="Routing Information Protocol">RIP</abbr>=224.0.0.9, PIM=224.0.0.13.</div>
+      <div class="addr-class-cell">Multicast only: <code>224.0.0.0/4</code>. <abbr title="Open Shortest Path First">OSPF</abbr>=224.0.0.5/6, <abbr title="Routing Information Protocol">RIP</abbr>=224.0.0.9, PIM=224.0.0.13.</div>
     </div>
     <div class="addr-class-row" data-class="e">
       <div class="addr-class-cell"><span class="addr-class-badge addr-class-e">E</span></div>
@@ -149,13 +148,13 @@
       <div class="addr-class-cell addr-class-mono">240–255</div>
       <div class="addr-class-cell">N/A</div>
       <div class="addr-class-cell">N/A</div>
-      <div class="addr-class-cell">Experimental — the whole block is <code>240.0.0.0/4</code>. Study material calls it "experimental" or "reserved" interchangeably; both name the same block. Not used in production.</div>
+      <div class="addr-class-cell">Experimental (also called "reserved"): <code>240.0.0.0/4</code>. Not used in production.</div>
     </div>
   </div>
-  <p class="guide-note">The <strong>leading bits</strong> define a class: a router knows the class from the first bits before it reads anything else. The first-octet ranges are those bit patterns in decimal.</p>
+  <p class="guide-note">The <strong>leading bits</strong> define the class; first-octet ranges are those bit patterns in decimal.</p>
   <div class="callout callout-amber">
     <div class="callout-title">Where Did 127 Go?</div>
-    Class A is quoted as <strong>1–126</strong> and Class B starts at <strong>128</strong>. The missing <code>127</code> is not a typo: <code>127.0.0.0/8</code> fits the Class A bit pattern but is reserved for loopback, so it is excluded from the usable Class A range. See <strong>Special IPv4 Addresses</strong> below for what loopback does.
+    Class A is <strong>1–126</strong>, Class B starts at <strong>128</strong>. <code>127.0.0.0/8</code> fits the Class A bit pattern but is reserved for loopback (see <strong>Special IPv4 Addresses</strong>).
   </div>
 
   <h3>Special IPv4 Addresses</h3>
@@ -163,28 +162,28 @@
     <div class="special-addr-card special-addr-card-loopback">
       <div class="special-addr-addr">127.0.0.1 / <strong>localhost</strong> <span class="addr-sub">(127.0.0.0/8)</span></div>
       <div class="special-addr-name">Loopback</div>
-      <div class="special-addr-desc">Tests the local IP stack without sending traffic on the network. Never routed. <code>ping 127.0.0.1</code> always succeeds if <abbr title="Transmission Control Protocol">TCP</abbr>/IP is functioning. <strong>localhost</strong> is the well-known hostname alias for 127.0.0.1 — defined in the OS hosts file on every platform (<code>ping localhost</code> = <code>ping 127.0.0.1</code>).</div>
+      <div class="special-addr-desc">Tests the local IP stack; never routed. <code>ping 127.0.0.1</code> succeeds if <abbr title="Transmission Control Protocol">TCP</abbr>/IP works. <strong>localhost</strong> is its alias in the OS hosts file (<code>ping localhost</code> = <code>ping 127.0.0.1</code>).</div>
     </div>
     <div class="special-addr-card special-addr-card-apipa">
       <div class="special-addr-addr">169.254.0.0/16</div>
       <div class="special-addr-name"><abbr title="Automatic Private IP Addressing">APIPA</abbr></div>
-      <div class="special-addr-desc">Auto-assigned when <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> fails. Seeing 169.254.x.x on a host means the DHCP server is unreachable — check DHCP service and network connectivity.</div>
+      <div class="special-addr-desc">Self-assigned when <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> fails. 169.254.x.x = DHCP server unreachable: check the DHCP service and connectivity.</div>
     </div>
     <div class="special-addr-card special-addr-card-default">
       <div class="special-addr-addr">0.0.0.0</div>
       <div class="special-addr-name">Default / Unspecified</div>
-      <div class="special-addr-desc">Default route — matches all traffic not in the routing table (gateway of last resort). Also means "all interfaces" when binding a network service to listen on every available address.</div>
+      <div class="special-addr-desc">Default route: matches anything not in the routing table (gateway of last resort). Also "all interfaces" when a service binds to listen.</div>
     </div>
     <div class="special-addr-card special-addr-card-broadcast">
       <div class="special-addr-addr">255.255.255.255</div>
       <div class="special-addr-name">Limited Broadcast</div>
-      <div class="special-addr-desc">Sent to all hosts in the local subnet. Not routed by any router. Directed broadcast (the last address of a subnet, e.g. <code>192.168.1.63</code> for <code>192.168.1.0/26</code>) targets a specific subnet; mostly blocked by routers to prevent Smurf attacks.</div>
+      <div class="special-addr-desc">All hosts on the local subnet; never routed. Directed broadcast (last address of a subnet, e.g. <code>192.168.1.63</code> for <code>192.168.1.0/26</code>) targets one subnet; routers usually block it to stop Smurf attacks.</div>
     </div>
   </div>
-  <p class="guide-note">Also note: <code>224.0.0.0/4</code> = multicast range (Class D). The last address of any subnet = directed broadcast to that subnet (<code>.255</code> only for a /24).</p>
+  <p class="guide-note">Also: <code>224.0.0.0/4</code> = multicast (Class D). Last address of any subnet = its directed broadcast (<code>.255</code> only for a /24).</p>
 
   <h3>CIDR Subnet Reference</h3>
-  <p class="section-note"><strong>Classful addressing and CIDR are separate topics, and the exam tests them separately.</strong> Classes are a legacy scheme fixed at /8, /16, and /24. CIDR replaced it, letting a prefix land on any bit boundary. The Class A/B/C tags below mark only the three prefixes that match the old default masks; a /26 has no class.</p>
+  <p class="section-note"><strong>Classful addressing and CIDR are tested separately.</strong> Classes are legacy, fixed at /8, /16, /24. CIDR allows any bit boundary. The Class tags below only mark the old default masks; a /26 has no class.</p>
   <div class="cidr-grid-wrap">
     <div class="cidr-grid-head">
       <span>Prefix</span><span>Subnet Mask</span><span>Total Addr</span><span>Usable</span><span>Common Use</span>
@@ -272,7 +271,12 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <strong>/24</strong> = 256 addresses, 254 usable hosts (subtract network + broadcast). <strong>/30</strong> = 4 addresses, 2 usable hosts — the standard choice for point-to-point WAN links. <strong>/31</strong> = 2 addresses, both usable on point-to-point links per RFC 3021. <strong>/32</strong> = a single host route.
+    <ul>
+      <li><strong>/24</strong> = 256 addresses, 254 usable (minus network + broadcast).</li>
+      <li><strong>/30</strong> = 4 addresses, 2 usable: standard for point-to-point WAN links.</li>
+      <li><strong>/31</strong> = 2 addresses, both usable on point-to-point links (RFC 3021).</li>
+      <li><strong>/32</strong> = single host route.</li>
+    </ul>
   </div>
 
   <!-- Mask derivation explainer -->
@@ -336,7 +340,7 @@
       </div>
     </div>
 
-    <p class="mask-derive-rule">The same rule applies to any prefix. Divide by 8 to find how many full 255 octets come first, then count the remaining bits into the next octet and add their values from the left. The bit positions are always 128, 64, 32, 16, 8, 4, 2, 1.</p>
+    <p class="mask-derive-rule">Any prefix: divide by 8 for the number of full 255 octets, then add the remaining bits' values from the left in the next octet. Bit positions are always 128, 64, 32, 16, 8, 4, 2, 1.</p>
 
     <div class="mask-derive-sublabel">Bit positions — same values apply to whichever octet is active</div>
     <div class="mask-derive-bitrow">
@@ -387,7 +391,7 @@
 
   <!-- Subnetting Methods — Full Guides -->
   <h3>Subnetting Methods</h3>
-  <p class="section-note">Three core approaches plus a chart-based speed method for the exam. Drill the one that clicks until it is automatic. Most people combine Powers of 2 for host counts with Magic Number for network addresses.</p>
+  <p class="section-note">Three core methods plus a chart-based speed method. Drill one until automatic; most people pair Powers of 2 (host counts) with Magic Number (network addresses).</p>
 
   <!-- Method 1: Powers of 2 -->
   <div class="method-card">
@@ -452,7 +456,7 @@
       <div>
         <div class="method-col-label">How it works</div>
         <ol class="method-steps">
-          <li>Find the last active octet — the one that isn't 255 or 0 in the mask</li>
+          <li>Find the last active octet (not 255 or 0 in the mask)</li>
           <li>Magic number = <code>256 − last active octet</code></li>
           <li>Magic number = block size (subnets increment by this)</li>
           <li>Largest multiple of the block ≤ host's octet = network address</li>
@@ -505,7 +509,7 @@
           <li>Result is the network address</li>
           <li>Flip all host bits to 1 for the broadcast address</li>
         </ol>
-        <div class="and-rules-note">AND rules: <code>1·1=1</code> &nbsp; <code>1·0=0</code> &nbsp; <code>0·0=0</code><br>Only 1 AND 1 produces 1 — the mask filters, keeping only the network bits.</div>
+        <div class="and-rules-note">AND rules: <code>1·1=1</code> &nbsp; <code>1·0=0</code> &nbsp; <code>0·0=0</code><br>Only 1 AND 1 = 1, so the mask keeps only network bits.</div>
       </div>
       <div>
         <div class="method-col-label">Example — network address of 192.168.1.50 /24</div>
@@ -526,18 +530,22 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">PBQ Strategy</div>
-    Common PBQ: given a network like 10.0.0.0/8 and 5 departments needing 200, 100, 50, 25, and 10 hosts, assign the most efficient subnet to each. <strong>Always work largest to smallest.</strong> Use powers of 2 to pick each prefix, then the magic number to assign non-overlapping ranges: /24 for 200, /25 for 100, /26 for 50, /27 for 25, /28 for 10.
+    <ul>
+      <li><strong>Task:</strong> 10.0.0.0/8, 5 departments needing 200, 100, 50, 25, 10 hosts; assign the most efficient subnet to each.</li>
+      <li><strong>Rule:</strong> always work largest to smallest.</li>
+      <li><strong>Method:</strong> powers of 2 picks each prefix, magic number assigns non-overlapping ranges: /24 for 200, /25 for 100, /26 for 50, /27 for 25, /28 for 10.</li>
+    </ul>
   </div>
 
   <!-- Method 4: 7-Second Method -->
   <h4>Method 4 — Professor Messer's 7-Second Subnetting</h4>
   <div class="ss-intro">
     <div class="ss-intro-title">Almost zero math — build two charts, answer every question by lookup</div>
-    <div class="ss-intro-body">Instead of calculating under exam pressure, write two reference charts on scratch paper in the first 60 seconds of the exam. Every subnetting question then becomes a lookup, not a calculation.</div>
+    <div class="ss-intro-body">Write two reference charts on scratch paper in the first 60 seconds. Every subnetting question then becomes a lookup.</div>
     <div class="ss-intro-attr">— Professor Messer, CompTIA Network+ N10-009, Objective 1.7 (professormesser.com)</div>
   </div>
 
-  <p class="guide-note"><strong>Step 0</strong> — Write these two charts on scratch paper before you start the exam.</p>
+  <p class="guide-note"><strong>Step 0</strong>: write both charts on scratch paper before starting.</p>
 
   <div class="ss-charts-grid">
     <!-- Chart 1 -->
@@ -612,14 +620,14 @@
       <div class="ss-step-num">1</div>
       <div class="ss-step-body">
         <div class="ss-step-title">Convert to decimal</div>
-        <div class="ss-step-desc">If the mask is given in CIDR notation (e.g. /26), look it up in Chart 1 for the decimal mask (255.255.255.192) and the hosts per subnet (62 usable). One glance, no math.</div>
+        <div class="ss-step-desc">Look up a CIDR prefix (e.g. /26) in Chart 1 for the decimal mask (255.255.255.192) and hosts per subnet (62 usable).</div>
       </div>
     </div>
     <div class="ss-step-card">
       <div class="ss-step-num">2</div>
       <div class="ss-step-body">
         <div class="ss-step-title">Find the network address</div>
-        <div class="ss-step-desc">Take the host's value in the last active octet and find its block range in Chart 2. The start of that range is the network address.</div>
+        <div class="ss-step-desc">Find the host's last-active-octet value in Chart 2. Range start = network address.</div>
         <div class="ss-step-tip">e.g. host = .88, /26 → block size 64 → ranges: 0–63, 64–127 → .88 is in 64–127 → network = x.x.x.64</div>
       </div>
     </div>
@@ -627,7 +635,7 @@
       <div class="ss-step-num">3</div>
       <div class="ss-step-body">
         <div class="ss-step-title">Find the broadcast address</div>
-        <div class="ss-step-desc">The broadcast address is the end of the same Chart 2 range. No calculation needed.</div>
+        <div class="ss-step-desc">Range end = broadcast address.</div>
         <div class="ss-step-tip">Continuing the example: range is 64–127 → broadcast = x.x.x.127</div>
       </div>
     </div>
@@ -635,7 +643,7 @@
       <div class="ss-step-num">4</div>
       <div class="ss-step-body">
         <div class="ss-step-title">Find first and last usable hosts</div>
-        <div class="ss-step-desc">First host = network + 1 &nbsp;·&nbsp; Last host = broadcast − 1. This is the only arithmetic in the entire method.</div>
+        <div class="ss-step-desc">First host = network + 1 &nbsp;·&nbsp; Last host = broadcast − 1. The only arithmetic in the method.</div>
         <div class="ss-step-tip">First = x.x.x.65 &nbsp;·&nbsp; Last = x.x.x.126</div>
       </div>
     </div>
@@ -678,20 +686,20 @@
     </div>
   </details>
 
-  <div class="ss-exam-tip"><strong>Exam strategy:</strong> Spend the first 60–90 seconds writing both charts on scratch paper before answering a single question. After that, every subnetting question is a lookup and the only math is +1 and −1. <strong>Practice until writing the charts takes under 60 seconds.</strong> The method works for /16–/30; for /8 Class A questions, the magic number or powers of 2 is faster.</div>
+  <div class="ss-exam-tip"><strong>Exam strategy:</strong> spend the first 60–90 seconds writing both charts; then the only math is +1 and −1. <strong>Practice until the charts take under 60 seconds.</strong> Works for /16–/30; for /8 Class A, magic number or powers of 2 is faster.</div>
 
   <h3><abbr title="Variable Length Subnet Masking">VLSM</abbr> — Variable Length Subnet Masking</h3>
-  <p><strong>VLSM</strong> lets subnets within the same network use <em>different</em> prefix lengths, so each gets only the address space it needs. Modern networks are designed this way.</p>
+  <p><strong>VLSM</strong> gives subnets in one network <em>different</em> prefix lengths, each sized to its need. Standard in modern networks.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
         <tr><th></th><th>FLSM (Fixed Length)</th><th>VLSM (Variable Length)</th></tr>
       </thead>
       <tbody>
-        <tr><td>Subnet sizes</td><td>All subnets use the same prefix</td><td>Each subnet gets its own prefix sized to fit</td></tr>
-        <tr><td>Address efficiency</td><td>Wasteful — everything sized to the largest need</td><td>Efficient — small subnets for small segments</td></tr>
-        <tr><td>Routing protocol</td><td>Works with classful RIPv1 (no mask in updates)</td><td>Requires classless: RIPv2, OSPF, EIGRP, <abbr title="Border Gateway Protocol">BGP</abbr></td></tr>
-        <tr><td>Example</td><td>All subnets /26 regardless of actual host count</td><td>/24 for 200 hosts, /27 for 25 hosts, /30 for P2P link</td></tr>
+        <tr><td>Subnet sizes</td><td>Same prefix everywhere</td><td>Own prefix per subnet, sized to fit</td></tr>
+        <tr><td>Address efficiency</td><td>Wasteful: all sized to largest need</td><td>Efficient: small subnets for small segments</td></tr>
+        <tr><td>Routing protocol</td><td>Classful RIPv1 OK (no mask in updates)</td><td>Classless only: RIPv2, OSPF, EIGRP, <abbr title="Border Gateway Protocol">BGP</abbr></td></tr>
+        <tr><td>Example</td><td>All /26 regardless of host count</td><td>/24 for 200 hosts, /27 for 25 hosts, /30 for P2P link</td></tr>
       </tbody>
     </table>
   </div>
@@ -700,7 +708,7 @@
     <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title">VLSM in Practice — The PBQ Scenario</div>
-    <p>Subnetting 10.0.0.0/8 for departments needing 200, 100, 50, 25, and 10 hosts is VLSM. <strong>Always work largest to smallest</strong> so ranges cannot overlap:</p>
+    <p>The 10.0.0.0/8 PBQ (200, 100, 50, 25, 10 hosts) is VLSM. <strong>Largest to smallest</strong> so ranges cannot overlap:</p>
     <ul>
       <li>200 hosts → /24 (254 usable) → 10.0.0.0/24</li>
       <li>100 hosts → /25 (126 usable) → 10.0.1.0/25</li>
@@ -753,21 +761,21 @@
 
   <div class="pbq-prep">
     <div class="pbq-prep-title">PBQ Prep — Subnetting</div>
-    <p><strong>Common PBQ scenario:</strong> "You have the network 10.0.0.0/8 and need to create subnets for 5 departments: 200 hosts, 100 hosts, 50 hosts, 25 hosts, 10 hosts. Assign the most efficient subnet to each."</p>
-    <p><strong>Approach:</strong> Always solve the largest subnet first. Work from largest requirement to smallest. Check your answers with the <a href="#" class="inline-nav" data-path="netplus/pbq/subnet-calculator">subnet calculator and planner</a> in the PBQ Lab.</p>
+    <p><strong>Common PBQ scenario:</strong> "Network 10.0.0.0/8; subnet 5 departments of 200, 100, 50, 25 and 10 hosts as efficiently as possible."</p>
+    <p><strong>Approach:</strong> largest subnet first. Check answers with the <a href="#" class="inline-nav" data-path="netplus/pbq/subnet-calculator">subnet calculator and planner</a> in the PBQ Lab.</p>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>Always subtract 2 for usable hosts (network address + broadcast address). Exception: /31 and /32.</li>
-      <li>169.254.x.x = APIPA — the device couldn't reach a DHCP server. Check DHCP service and connectivity.</li>
-      <li>/30 = 4 addresses, 2 usable — most efficient for point-to-point links between routers.</li>
-      <li>The question might give an IP like 192.168.10.77/28 and ask "what network is this host on?" — must find the network address by ANDing with the mask.</li>
-      <li><strong>localhost</strong> = 127.0.0.1. <code>ping localhost</code> and <code>ping 127.0.0.1</code> are identical — both test the local IP stack without sending traffic on the wire.</li>
-      <li>VLSM requires a <strong>classless</strong> routing protocol. RIPv1 is classful — it does not carry the subnet mask in its updates and therefore cannot support VLSM.</li>
-      <li><strong>127 is inside the Class A bit pattern but is not a usable Class A address.</strong> Class A is 1–126 because <code>127.0.0.0/8</code> is reserved for loopback. If a question offers 127.0.0.1 as a valid host address on a Class A network, that is the trap.</li>
-      <li>Class D (224–239) and Class E (240–255) have <strong>no default subnet mask</strong> — they are not assigned to hosts, so "what is the default mask for Class D?" has no valid answer among /8, /16, /24.</li>
+      <li>Usable hosts = total − 2 (network + broadcast), except /31 and /32.</li>
+      <li>169.254.x.x = APIPA: no DHCP server reached. Check DHCP service and connectivity.</li>
+      <li>/30 = 4 addresses, 2 usable: most efficient for router point-to-point links.</li>
+      <li>"What network is 192.168.10.77/28 on?": AND the IP with the mask.</li>
+      <li><strong>localhost</strong> = 127.0.0.1; <code>ping localhost</code> and <code>ping 127.0.0.1</code> both test the local stack without touching the wire.</li>
+      <li>VLSM needs a <strong>classless</strong> protocol; classful RIPv1 sends no mask in updates.</li>
+      <li><strong>127 fits the Class A bit pattern but is not a usable host address</strong> (<code>127.0.0.0/8</code> = loopback). 127.0.0.1 offered as a Class A host is the trap.</li>
+      <li>Class D (224–239) and E (240–255) have <strong>no default subnet mask</strong>; none of /8, /16, /24 is right.</li>
     </ul>
   </div>
 
@@ -780,7 +788,7 @@
       <li>APIPA = 169.254.x.x = DHCP failed</li>
       <li>/24 = 254 hosts | /25 = 126 | /26 = 62 | /27 = 30 | /28 = 14 | /29 = 6 | /30 = 2</li>
       <li>Usable hosts = 2^(32-prefix) - 2</li>
-      <li>localhost = 127.0.0.1 (loopback alias) — always responds if TCP/IP stack is functional</li>
+      <li>localhost = 127.0.0.1 (loopback alias), responds if TCP/IP stack works</li>
       <li>VLSM = different subnet sizes within one network | requires classless routing (RIPv2, OSPF, EIGRP, BGP) | always subnet largest-to-smallest</li>
     </ul>
   </div>

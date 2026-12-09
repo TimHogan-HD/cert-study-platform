@@ -9,67 +9,67 @@
         <tr><th>Category</th><th>Max Speed</th><th>Max Distance</th><th>Use Case</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td>Cat 5</td><td>100 Mbps</td><td>100m</td><td>Legacy FastEthernet</td><td>Obsolete. 4 pairs, no longer sold.</td></tr>
-        <tr><td>Cat 5e</td><td>1 Gbps</td><td>100m</td><td>GbE for older installs</td><td>"e" = enhanced, reduced crosstalk vs Cat5.</td></tr>
-        <tr><td>Cat 6</td><td>1 Gbps (100m) / 10 Gbps (55m)</td><td>55m @ 10G</td><td>GbE &amp; short 10GbE runs</td><td>Thicker, spline separator, strict spec.</td></tr>
-        <tr><td>Cat 6A</td><td>10 Gbps</td><td>100m</td><td>10GbE full runs</td><td>"A" = augmented. Larger diameter, often STP. <strong>Recommended for new installs.</strong></td></tr>
-        <tr><td>Cat 7</td><td>10 Gbps</td><td>100m</td><td>Data center, proprietary</td><td>Not TIA/EIA standard; uses GG45 or TERA connectors (not RJ45).</td></tr>
-        <tr><td>Cat 8</td><td>25–40 Gbps</td><td>30m</td><td>Data center top-of-rack</td><td>Very short runs between servers and switches. Uses RJ45 or TERA.</td></tr>
+        <tr><td>Cat 5</td><td>100 Mbps</td><td>100m</td><td>Legacy FastEthernet</td><td>Obsolete; 4 pairs, no longer sold.</td></tr>
+        <tr><td>Cat 5e</td><td>1 Gbps</td><td>100m</td><td>GbE for older installs</td><td>"e" = enhanced; less crosstalk.</td></tr>
+        <tr><td>Cat 6</td><td>1 Gbps (100m) / 10 Gbps (55m)</td><td>55m @ 10G</td><td>GbE &amp; short 10GbE runs</td><td>Thicker, spline separator.</td></tr>
+        <tr><td>Cat 6A</td><td>10 Gbps</td><td>100m</td><td>10GbE full runs</td><td>"A" = augmented; thicker, often STP. <strong>Best for new installs.</strong></td></tr>
+        <tr><td>Cat 7</td><td>10 Gbps</td><td>100m</td><td>Data center, proprietary</td><td>Not TIA/EIA standard; GG45 or TERA, not RJ45.</td></tr>
+        <tr><td>Cat 8</td><td>25–40 Gbps</td><td>30m</td><td>Data center top-of-rack</td><td>Short server-to-switch runs; RJ45 or TERA.</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <strong>Cat 6A</strong> = 10 GbE up to the full 100m run. <strong>Cat 6</strong> = 10 GbE only to 55m. <strong>Cat 5e</strong> = 1 GbE max. If a question pairs "10 Gbps" with "100 meters", the answer is Cat 6A.
+    <strong>Cat 6A</strong> = 10 GbE to 100m. <strong>Cat 6</strong> = 10 GbE only to 55m. <strong>Cat 5e</strong> = 1 GbE max. "10 Gbps" + "100 meters" = Cat 6A.
   </div>
 
   <h3>T568A &amp; T568B Wiring Standards</h3>
-  <p>TIA/EIA-568 defines two RJ45 pinouts. Either works, as long as one is used <em>consistently</em> across the installation.</p>
+  <p>TIA/EIA-568 defines two RJ45 pinouts. Either works if used <em>consistently</em>.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
         <tr><th>Standard</th><th>Pins 1–2</th><th>Pins 3–6</th><th>When to Use</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>T568B</strong></td><td>Orange/White, Orange</td><td>Green/White, Green</td><td>De-facto commercial standard in North America — more widely deployed.</td></tr>
-        <tr><td><strong>T568A</strong></td><td>Green/White, Green</td><td>Orange/White, Orange</td><td>Required for U.S. government installations; common in some international standards.</td></tr>
+        <tr><td><strong>T568B</strong></td><td>Orange/White, Orange</td><td>Green/White, Green</td><td>De-facto North American commercial standard</td></tr>
+        <tr><td><strong>T568A</strong></td><td>Green/White, Green</td><td>Orange/White, Orange</td><td>Required for U.S. government; some international standards</td></tr>
       </tbody>
     </table>
   </div>
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title">Straight-through vs crossover cables</span><span class="deep-dive-gist">Same standard on both ends joins unlike devices; T568A on one end and T568B on the other joins like devices.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Straight-through vs crossover cables</span><span class="deep-dive-gist">Same standard both ends joins unlike devices; T568A to T568B joins like devices.</span></summary>
     <div class="deep-dive-body">
   <ul>
-    <li><strong>Straight-through:</strong> both ends use the same wiring standard. Connects unlike devices (PC → switch, switch → router).</li>
-    <li><strong>Crossover:</strong> T568A on one end, T568B on the other. Connects like devices (switch → switch, PC → PC).</li>
+    <li><strong>Straight-through:</strong> same standard both ends; unlike devices (PC → switch, switch → router).</li>
+    <li><strong>Crossover:</strong> T568A one end, T568B the other; like devices (switch → switch, PC → PC).</li>
   </ul>
-  <p>Modern switches with <abbr title="Auto Medium-Dependent Interface Crossover">Auto-MDIX</abbr> detect and compensate, so crossover cables are rarely needed today.</p>
+  <p><abbr title="Auto Medium-Dependent Interface Crossover">Auto-MDIX</abbr> switches compensate, so crossover cables are rarely needed.</p>
     </div>
   </details>
 
   <h3>Coaxial Cable</h3>
-  <p>A central copper conductor inside insulation, a braided metal shield that reduces interference, and an outer jacket. Used for cable TV, legacy Ethernet, and CCTV.</p>
+  <p>Copper core, insulation, braided shield, jacket. Cable TV, legacy Ethernet, CCTV.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>Type</th><th>Impedance</th><th>Connector</th><th>Use Case</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>RG-6</strong></td><td>75 Ω</td><td>F-type (threaded)</td><td>Cable TV, satellite dish, cable modem. Standard residential/commercial coax today.</td></tr>
-        <tr><td><strong>RG-59</strong></td><td>75 Ω</td><td>F-type or <abbr title="Bayonet Neill–Concelman">BNC</abbr></td><td>Older analog CCTV/video. Lower shielding than RG-6 — largely replaced.</td></tr>
-        <tr><td><strong>RG-58</strong></td><td>50 Ω</td><td>BNC (bayonet)</td><td>Legacy 10BASE2 (Thinnet) Ethernet. Rarely seen today.</td></tr>
+        <tr><td><strong>RG-6</strong></td><td>75 Ω</td><td>F-type (threaded)</td><td>Cable TV, satellite, cable modem; today's standard coax</td></tr>
+        <tr><td><strong>RG-59</strong></td><td>75 Ω</td><td>F-type or <abbr title="Bayonet Neill–Concelman">BNC</abbr></td><td>Older analog CCTV/video; less shielding than RG-6, largely replaced</td></tr>
+        <tr><td><strong>RG-58</strong></td><td>50 Ω</td><td>BNC (bayonet)</td><td>Legacy 10BASE2 (Thinnet) Ethernet</td></tr>
       </tbody>
     </table>
   </div>
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title">F-type vs BNC connectors</span><span class="deep-dive-gist">F-type screws onto RG-6 for cable TV; BNC twists onto RG-58 for legacy Ethernet. The connector tells you the use case.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title">F-type vs BNC connectors</span><span class="deep-dive-gist">F-type screws onto RG-6 (cable TV); BNC twists onto RG-58 (legacy Ethernet).</span></summary>
     <div class="deep-dive-body">
   <ul>
-    <li><strong>F-type:</strong> threaded screw-on connector used on RG-6 for cable TV and satellite.</li>
-    <li><strong><abbr title="Bayonet Neill–Concelman">BNC</abbr>:</strong> quarter-turn bayonet lock used on RG-58 for legacy Ethernet and test equipment.</li>
+    <li><strong>F-type:</strong> threaded, screw-on; RG-6 for cable TV and satellite.</li>
+    <li><strong><abbr title="Bayonet Neill–Concelman">BNC</abbr>:</strong> quarter-turn bayonet lock; RG-58 for legacy Ethernet and test equipment.</li>
   </ul>
-  <p>A different connector always signals a different use case.</p>
+  <p>Different connector, different use case.</p>
     </div>
   </details>
 
@@ -86,7 +86,7 @@
           <td>Laser (coherent)</td>
           <td>Up to 100km+</td>
           <td>High</td>
-          <td>Long-haul WAN, <abbr title="Internet Service Provider">ISP</abbr> backbone, inter-building campus links</td>
+          <td>Long-haul WAN, <abbr title="Internet Service Provider">ISP</abbr> backbone, between buildings</td>
         </tr>
         <tr>
           <td><strong><abbr title="Multimode Fiber">MMF</abbr></strong> (Multi-Mode Fiber)</td>
@@ -94,7 +94,7 @@
           <td>LED or VCSEL</td>
           <td>Up to ~550m (OM4)</td>
           <td>Lower</td>
-          <td>Data center, campus backbone, within-building runs</td>
+          <td>Data center, campus backbone, in-building</td>
         </tr>
       </tbody>
     </table>
@@ -102,7 +102,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">SMF vs MMF Memory Aid</div>
-    <strong>Single-mode = Single long path</strong> (laser, long distance, yellow jacket). <strong>Multi-mode = Multiple light paths</strong> (LED, short distance, orange/aqua jacket).
+    <strong>Single-mode = Single long path</strong>: laser, long distance, yellow. <strong>Multi-mode = Multiple light paths</strong>: LED, short distance, orange/aqua.
   </div>
 
   <h3>Fiber Connector Types</h3>
@@ -112,13 +112,13 @@
         <tr><th>Connector</th><th>Type</th><th>Coupling</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>LC</strong> (Lucent Connector)</td><td>Small form-factor</td><td>Push-pull latch</td><td>Most common in data centers; SFP transceivers. Duplex LC = two fibers side-by-side.</td></tr>
-        <tr><td><strong>SC</strong> (Subscriber Connector)</td><td>Square</td><td>Push-pull snap</td><td>"Snap and Click." Older installations, campus fiber.</td></tr>
-        <tr><td><strong>ST</strong> (Straight Tip)</td><td>Round</td><td>Bayonet twist-lock</td><td>Older campus/enterprise. "Stick and Twist."</td></tr>
-        <tr><td><strong><abbr title="Ferrule Connector">FC</abbr></strong> (Ferrule Connector)</td><td>Round, threaded</td><td>Screw-on</td><td>Telecom and test equipment. Vibration-resistant.</td></tr>
-        <tr><td><strong>MPO/MTP</strong></td><td>Multi-fiber</td><td>Push-pull</td><td>12 or 24 fibers in one connector. Data center high-density. Used with QSFP.</td></tr>
-        <tr><td><strong>RJ45</strong></td><td>Copper (not fiber)</td><td>Tab-and-click</td><td>Standard Ethernet connector for UTP/STP cables. 8 pins.</td></tr>
-        <tr><td><strong>RJ11</strong></td><td>Copper (telephone)</td><td>Tab-and-click</td><td>6-position, 2-4 conductors. Phone lines, DSL modems.</td></tr>
+        <tr><td><strong>LC</strong> (Lucent Connector)</td><td>Small form-factor</td><td>Push-pull latch</td><td>Data center favourite; SFP. Duplex = two fibers side by side.</td></tr>
+        <tr><td><strong>SC</strong> (Subscriber Connector)</td><td>Square</td><td>Push-pull snap</td><td>"Snap and Click." Older, campus.</td></tr>
+        <tr><td><strong>ST</strong> (Straight Tip)</td><td>Round</td><td>Bayonet twist-lock</td><td>"Stick and Twist." Older campus/enterprise.</td></tr>
+        <tr><td><strong><abbr title="Ferrule Connector">FC</abbr></strong> (Ferrule Connector)</td><td>Round, threaded</td><td>Screw-on</td><td>Telecom, test gear; vibration-resistant</td></tr>
+        <tr><td><strong>MPO/MTP</strong></td><td>Multi-fiber</td><td>Push-pull</td><td>12 or 24 fibers; high-density data center; QSFP</td></tr>
+        <tr><td><strong>RJ45</strong></td><td>Copper</td><td>Tab-and-click</td><td>Ethernet over UTP/STP; 8 pins</td></tr>
+        <tr><td><strong>RJ11</strong></td><td>Copper (telephone)</td><td>Tab-and-click</td><td>6-position, 2-4 conductors; phone lines, DSL modems</td></tr>
       </tbody>
     </table>
   </div>
@@ -126,21 +126,21 @@
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 1.5 lists <em>SC, LC, ST, MPO, RJ11, RJ45, F-type,</em> and <em>BNC</em> as connector types. The <strong>FC (Ferrule Connector)</strong> is not enumerated; the FC in objective 1.5 is Fibre Channel, a protocol. CompTIA states its lists are non-exhaustive, and the ferrule connector is kept because it is still common on test equipment, and the shared acronym is a trap worth knowing. CompTIA expands LC as "Local connector"; "Lucent Connector" is the industry name for the same plug.</p>
 
   <h3>802.3 Ethernet Standards</h3>
-  <p>IEEE 802.3 defines wired Ethernet. The naming convention is <strong>speed-BASE-medium</strong>: e.g., 1000BASE-T = 1 Gbps, baseband, twisted pair.</p>
+  <p>IEEE 802.3 is wired Ethernet. Names read <strong>speed-BASE-medium</strong>: 1000BASE-T = 1 Gbps, baseband, twisted pair.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>Standard</th><th>Speed</th><th>Medium</th><th>Max Distance</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>10BASE-T</strong></td><td>10 Mbps</td><td>Cat 3+ UTP</td><td>100m</td><td>Legacy Ethernet. Obsolete.</td></tr>
-        <tr><td><strong>100BASE-TX</strong></td><td>100 Mbps</td><td>Cat 5 UTP</td><td>100m</td><td>Fast Ethernet — still common in older installs.</td></tr>
-        <tr><td><strong>1000BASE-T</strong></td><td>1 Gbps</td><td>Cat 5e/6 UTP</td><td>100m</td><td>GbE over copper — the baseline for modern desktops.</td></tr>
-        <tr><td><strong>1000BASE-SX</strong></td><td>1 Gbps</td><td>MMF</td><td>550m</td><td>GbE, short-range multimode fiber.</td></tr>
-        <tr><td><strong>1000BASE-LX</strong></td><td>1 Gbps</td><td>SMF or MMF</td><td>5km (SMF)</td><td>GbE, long-range fiber — SMF for inter-building runs.</td></tr>
-        <tr><td><strong>10GBASE-T</strong></td><td>10 Gbps</td><td>Cat 6A UTP</td><td>100m</td><td>10GbE over copper — requires Cat 6A for full 100m run.</td></tr>
-        <tr><td><strong>10GBASE-SR</strong></td><td>10 Gbps</td><td>MMF</td><td>300m</td><td>10GbE short-range multimode. Very common in data centers.</td></tr>
-        <tr><td><strong>10GBASE-LR</strong></td><td>10 Gbps</td><td>SMF</td><td>10km</td><td>10GbE long-range single-mode.</td></tr>
+        <tr><td><strong>10BASE-T</strong></td><td>10 Mbps</td><td>Cat 3+ UTP</td><td>100m</td><td>Obsolete</td></tr>
+        <tr><td><strong>100BASE-TX</strong></td><td>100 Mbps</td><td>Cat 5 UTP</td><td>100m</td><td>Fast Ethernet; older installs</td></tr>
+        <tr><td><strong>1000BASE-T</strong></td><td>1 Gbps</td><td>Cat 5e/6 UTP</td><td>100m</td><td>Copper GbE; modern desktop baseline</td></tr>
+        <tr><td><strong>1000BASE-SX</strong></td><td>1 Gbps</td><td>MMF</td><td>550m</td><td>Short range</td></tr>
+        <tr><td><strong>1000BASE-LX</strong></td><td>1 Gbps</td><td>SMF or MMF</td><td>5km (SMF)</td><td>Long-range; SMF between buildings</td></tr>
+        <tr><td><strong>10GBASE-T</strong></td><td>10 Gbps</td><td>Cat 6A UTP</td><td>100m</td><td>Copper 10GbE; Cat 6A for full 100m</td></tr>
+        <tr><td><strong>10GBASE-SR</strong></td><td>10 Gbps</td><td>MMF</td><td>300m</td><td>Short-range; data center staple</td></tr>
+        <tr><td><strong>10GBASE-LR</strong></td><td>10 Gbps</td><td>SMF</td><td>10km</td><td>Long-range</td></tr>
       </tbody>
     </table>
   </div>
@@ -152,13 +152,13 @@
         <tr><th>Transceiver</th><th>Speed</th><th>Use</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>SFP</strong> (Small Form-factor Pluggable)</td><td>Up to 1 Gbps</td><td>GbE fiber or copper; plugs into SFP port on switch/router</td></tr>
-        <tr><td><strong>SFP+</strong></td><td>Up to 10 Gbps</td><td>10GbE; same form factor as SFP but faster</td></tr>
-        <tr><td><strong>QSFP</strong> (Quad SFP)</td><td>40 Gbps (4×10G)</td><td>Data center switches; can be broken out to 4×SFP+</td></tr>
-        <tr><td><strong>QSFP28</strong></td><td>100 Gbps (4×25G)</td><td>Spine-leaf data center fabric; high-density 100GbE</td></tr>
-        <tr><td><strong>GBIC</strong> (older)</td><td>Up to 1 Gbps</td><td>Legacy — replaced by SFP. Larger form factor.</td></tr>
-        <tr><td><strong>FC Transceiver</strong> (<abbr title="Fibre Channel">FC</abbr> SFP/SFP+)</td><td>8G / 16G / 32G FC</td><td>Storage Area Networks (<abbr title="Storage Area Network">SAN</abbr>). Carries Fiber Channel protocol — not Ethernet. Requires FC switch infrastructure.</td></tr>
-        <tr><td><strong><abbr title="Direct Attach Copper">DAC</abbr> Cable</strong> (<abbr title="Direct Attach Copper">DAC</abbr>)</td><td>10G / 25G / 40G / 100G</td><td>Twinaxial copper cable with SFP+/QSFP plugs pre-attached at both ends. ≤7m runs. No separate transceiver module — significantly cheaper than fiber for short data center links.</td></tr>
+        <tr><td><strong>SFP</strong> (Small Form-factor Pluggable)</td><td>Up to 1 Gbps</td><td>GbE fiber or copper; switch/router SFP port</td></tr>
+        <tr><td><strong>SFP+</strong></td><td>Up to 10 Gbps</td><td>10GbE; same form factor as SFP</td></tr>
+        <tr><td><strong>QSFP</strong> (Quad SFP)</td><td>40 Gbps (4×10G)</td><td>Data center switches; breaks out to 4×SFP+</td></tr>
+        <tr><td><strong>QSFP28</strong></td><td>100 Gbps (4×25G)</td><td>Spine-leaf fabric; dense 100GbE</td></tr>
+        <tr><td><strong>GBIC</strong> (older)</td><td>Up to 1 Gbps</td><td>Legacy, larger; replaced by SFP</td></tr>
+        <tr><td><strong>FC Transceiver</strong> (<abbr title="Fibre Channel">FC</abbr> SFP/SFP+)</td><td>8G / 16G / 32G FC</td><td><abbr title="Storage Area Network">SAN</abbr>s. Fiber Channel, not Ethernet; needs FC switches.</td></tr>
+        <tr><td><strong><abbr title="Direct Attach Copper">DAC</abbr> Cable</strong> (<abbr title="Direct Attach Copper">DAC</abbr>)</td><td>10G / 25G / 40G / 100G</td><td>Twinaxial copper, SFP+/QSFP plugs fixed both ends. ≤7m. No module; far cheaper than fiber for short links.</td></tr>
       </tbody>
     </table>
   </div>
@@ -172,38 +172,37 @@
         <tr><th>Rating</th><th>Where Used</th><th>Key Property</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Plenum</strong></td><td>Air-handling spaces (above drop ceilings, under raised floors)</td><td>Low-smoke, fire-retardant jacket. Required by fire code in HVAC spaces. More expensive.</td></tr>
-        <tr><td><strong>Riser</strong></td><td>Vertical runs between floors (riser conduits)</td><td>Fire-retardant but not as strict as plenum. Cannot use in plenum spaces.</td></tr>
-        <tr><td><strong>PVC</strong></td><td>General use areas with conduit</td><td>Standard jacket. Toxic smoke when burned — only use where enclosed in conduit.</td></tr>
-        <tr><td><strong>Direct Burial</strong></td><td>Underground, exterior</td><td>Weatherproof, moisture-resistant. Gel-filled or armored.</td></tr>
+        <tr><td><strong>Plenum</strong></td><td>Air-handling spaces (above drop ceilings, under raised floors)</td><td>Low-smoke, fire-retardant; fire code for HVAC spaces. Costlier.</td></tr>
+        <tr><td><strong>Riser</strong></td><td>Vertical runs between floors</td><td>Fire-retardant, less strict; not allowed in plenum</td></tr>
+        <tr><td><strong>PVC</strong></td><td>General use areas with conduit</td><td>Standard; toxic smoke when burned, so conduit only</td></tr>
+        <tr><td><strong>Direct Burial</strong></td><td>Underground, exterior</td><td>Weatherproof; gel-filled or armored</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="pbq-prep">
     <div class="pbq-prep-title">PBQ Prep — Cable Identification</div>
-    <p>Expect a drag-and-drop PBQ where you match cable/connector types to scenarios:</p>
+    <p>Match cable/connector types to scenarios:</p>
     <ul>
-      <li><strong>Scenario:</strong> "Run 10GbE for 80 meters within a building" → <strong>Cat 6A</strong> (UTP or STP)</li>
-      <li><strong>Scenario:</strong> "Connect two data centers 15km apart" → <strong>SMF fiber</strong> with LC connectors</li>
-      <li><strong>Scenario:</strong> "Cable through HVAC plenum space" → <strong>Plenum-rated Cat 6A</strong></li>
-      <li><strong>Scenario:</strong> "SFP+ port on switch, 300m to another building" → <strong>MMF fiber, SFP+ transceiver, LC connectors</strong></li>
+      <li>"10GbE, 80 meters, in one building" → <strong>Cat 6A</strong> (UTP or STP)</li>
+      <li>"Two data centers 15km apart" → <strong>SMF fiber</strong> with LC connectors</li>
+      <li>"Through HVAC plenum space" → <strong>Plenum-rated Cat 6A</strong></li>
+      <li>"SFP+ switch port, 300m to another building" → <strong>MMF fiber, SFP+ transceiver, LC connectors</strong></li>
     </ul>
-    <p><strong>Practise it:</strong> <a href="#" class="inline-nav" data-path="netplus/pbq/cabling-placement">Cabling &amp; Device Placement</a> in the PBQ Lab has this drag-and-drop as a graded PBQ.</p>
+    <p><strong>Practise it:</strong> <a href="#" class="inline-nav" data-path="netplus/pbq/cabling-placement">Cabling &amp; Device Placement</a> in the PBQ Lab grades this.</p>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>Cat 6 is only 10 Gbps for <strong>55 meters</strong> — not 100m. Cat 6A goes 10 Gbps for the full 100m.</li>
-      <li>Plenum cable is required in air-handling spaces — not just "expensive cable." Fire codes mandate it.</li>
-      <li>SMF = yellow jacket (usually). MMF = orange (OM2/OM3) or aqua (OM4). But cable color can vary — know the specs.</li>
-      <li>RJ45 ≠ RJ11. RJ45 = 8 pins (Ethernet). RJ11 = 6 pins (telephone).</li>
-      <li>LC connector is small (used by SFP ports). SC is square/larger. ST is round with a bayonet twist.</li>
-      <li>T568B is the commercial standard. A <strong>crossover cable = T568A on one end, T568B on the other</strong>. Straight-through uses the same standard on both ends.</li>
-      <li>BNC = coaxial connector for legacy Ethernet (RG-58 / 10BASE2). F-type = coaxial for cable TV/satellite (RG-6). Different connectors, different use cases.</li>
-      <li>DAC (Direct Attach Copper) = twinaxial cable with SFP+ ends, max ~7 meters. Much cheaper than fiber for short data center runs.</li>
-      <li>802.11ac (Wi-Fi 5) is <strong>5 GHz only</strong>. 802.11n (Wi-Fi 4) was the first dual-band standard (2.4 GHz and 5 GHz).</li>
+      <li>Plenum is fire-code mandated in air-handling spaces.</li>
+      <li>SMF usually yellow; MMF orange (OM2/OM3) or aqua (OM4). Colors vary; know the specs.</li>
+      <li>RJ45 = 8 pins (Ethernet) ≠ RJ11 = 6 pins (telephone).</li>
+      <li>LC small (SFP); SC square; ST round, bayonet twist.</li>
+      <li>T568B = commercial. <strong>Crossover = T568A to T568B</strong>; straight-through = same both ends.</li>
+      <li>BNC = legacy Ethernet coax (RG-58 / 10BASE2); F-type = cable TV/satellite coax (RG-6).</li>
+      <li>DAC (Direct Attach Copper) = twinaxial, SFP+ ends, max ~7 meters; cheaper than fiber.</li>
+      <li>802.11ac (Wi-Fi 5) is <strong>5 GHz only</strong>; 802.11n (Wi-Fi 4) was first dual-band (2.4 GHz and 5 GHz).</li>
     </ul>
   </div>
 
@@ -219,7 +218,7 @@
         <div class="std-field"><div class="std-field-label">Frequency</div><div class="std-field-val">5 GHz</div></div>
         <div class="std-field"><div class="std-field-label">Max Speed</div><div class="std-field-val">54 Mbps</div></div>
         <div class="std-field"><div class="std-field-label">Modulation</div><div class="std-field-val">OFDM</div></div>
-        <div class="std-notes">5 GHz only — less interference than 2.4 GHz but shorter range. Rarely deployed today.</div>
+        <div class="std-notes">Less interference, shorter range. Rare.</div>
       </div>
     </div>
     <div class="std-card s-b">
@@ -232,7 +231,7 @@
         <div class="std-field"><div class="std-field-label">Frequency</div><div class="std-field-val">2.4 GHz</div></div>
         <div class="std-field"><div class="std-field-label">Max Speed</div><div class="std-field-val">11 Mbps</div></div>
         <div class="std-field"><div class="std-field-label">Modulation</div><div class="std-field-val">DSSS</div></div>
-        <div class="std-notes">First widely adopted Wi-Fi standard. Slow; high interference at crowded 2.4 GHz band. Legacy only.</div>
+        <div class="std-notes">First widely adopted Wi-Fi. Slow, crowded band. Legacy.</div>
       </div>
     </div>
     <div class="std-card s-g">
@@ -245,7 +244,7 @@
         <div class="std-field"><div class="std-field-label">Frequency</div><div class="std-field-val">2.4 GHz</div></div>
         <div class="std-field"><div class="std-field-label">Max Speed</div><div class="std-field-val">54 Mbps</div></div>
         <div class="std-field"><div class="std-field-label">Modulation</div><div class="std-field-val">OFDM</div></div>
-        <div class="std-notes">Backward compatible with 802.11b. Improved speed at 2.4 GHz using OFDM. Still single-band.</div>
+        <div class="std-notes">Backward compatible with 802.11b. Single-band.</div>
       </div>
     </div>
     <div class="std-card s-n">
@@ -258,7 +257,7 @@
         <div class="std-field"><div class="std-field-label">Frequency</div><div class="std-field-val">2.4 / 5 GHz</div></div>
         <div class="std-field"><div class="std-field-label">Max Speed</div><div class="std-field-val">600 Mbps</div></div>
         <div class="std-field"><div class="std-field-label">Technology</div><div class="std-field-val">MIMO</div></div>
-        <div class="std-notes">First dual-band standard. Introduced MIMO (multiple antennas). Channel bonding up to 40 MHz.</div>
+        <div class="std-notes">First dual-band. Introduced MIMO (multiple antennas). Bonding to 40 MHz.</div>
       </div>
     </div>
     <div class="std-card s-ac">
@@ -271,7 +270,7 @@
         <div class="std-field"><div class="std-field-label">Frequency</div><div class="std-field-val">5 GHz only</div></div>
         <div class="std-field"><div class="std-field-label">Max Speed</div><div class="std-field-val">3.5 Gbps</div></div>
         <div class="std-field"><div class="std-field-label">Technology</div><div class="std-field-val">MU-MIMO</div></div>
-        <div class="std-notes">5 GHz only — no 2.4 GHz. MU-MIMO allows simultaneous transmission to multiple clients. Up to 160 MHz channels, 8 spatial streams.</div>
+        <div class="std-notes">MU-MIMO: many clients at once. 160 MHz channels, 8 spatial streams.</div>
       </div>
     </div>
     <div class="std-card s-ax">
@@ -284,7 +283,7 @@
         <div class="std-field"><div class="std-field-label">Frequency</div><div class="std-field-val">2.4 / 5 / 6 GHz</div></div>
         <div class="std-field"><div class="std-field-label">Max Speed</div><div class="std-field-val">9.6 Gbps</div></div>
         <div class="std-field"><div class="std-field-label">Technology</div><div class="std-field-val">OFDMA</div></div>
-        <div class="std-notes">Designed for high-density environments. OFDMA subdivides channels for simultaneous multi-client access. Wi-Fi 6E extends into the uncrowded 6 GHz band.</div>
+        <div class="std-notes">High density. OFDMA splits channels across clients. 6E adds uncrowded 6 GHz.</div>
       </div>
     </div>
     <div class="std-card s-be">
@@ -297,7 +296,7 @@
         <div class="std-field"><div class="std-field-label">Frequency</div><div class="std-field-val">2.4 / 5 / 6 GHz</div></div>
         <div class="std-field"><div class="std-field-label">Max Speed</div><div class="std-field-val">46 Gbps</div></div>
         <div class="std-field"><div class="std-field-label">Technology</div><div class="std-field-val">MLO</div></div>
-        <div class="std-notes">Multi-Link Operation (MLO) uses multiple bands simultaneously. 320 MHz channels. Emerging standard — unlikely to appear heavily on current N10-009 exams.</div>
+        <div class="std-notes">Multi-Link Operation (MLO): several bands at once. 320 MHz channels. Light on N10-009.</div>
       </div>
     </div>
   </div>
@@ -309,11 +308,11 @@
         <tr><th>Media Type</th><th>Technology</th><th>Typical Throughput</th><th>Typical Latency</th><th>Use Case</th><th>Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>4G <abbr title="Long-Term Evolution">LTE</abbr></strong></td><td>Cellular (licensed spectrum)</td><td>10–100 Mbps</td><td>30–70 ms</td><td>WAN backup, mobile workers, <abbr title="Software-Defined Wide Area Network">SD-WAN</abbr> transport</td><td>Valid SD-WAN transport option; performance varies by signal</td></tr>
-        <tr><td><strong>5G Sub-6 GHz</strong></td><td>Cellular (licensed)</td><td>100–900 Mbps</td><td>10–30 ms</td><td>Primary WAN, fixed wireless access</td><td>Good coverage; available in most urban/suburban areas</td></tr>
-        <tr><td><strong>5G mmWave</strong></td><td>Cellular (millimeter wave)</td><td>1–10 Gbps</td><td>&lt;10 ms</td><td>Dense urban, stadiums, enterprise campus</td><td>Very short range; blocked by walls and rain</td></tr>
-        <tr><td><strong>LEO Satellite</strong></td><td>Low Earth Orbit (~550 km)</td><td>50–200 Mbps</td><td>20–40 ms</td><td>Rural/remote locations, maritime, aviation</td><td>Starlink is the leading example; usable for VoIP</td></tr>
-        <tr><td><strong>GEO Satellite</strong></td><td>Geostationary Orbit (~35,786 km)</td><td>25–100 Mbps</td><td>500–700 ms</td><td>Remote areas with no LEO coverage; broadcast</td><td>~600 ms <abbr title="Round-Trip Time">RTT</abbr> disqualifies VoIP and real-time apps</td></tr>
+        <tr><td><strong>4G <abbr title="Long-Term Evolution">LTE</abbr></strong></td><td>Cellular (licensed spectrum)</td><td>10–100 Mbps</td><td>30–70 ms</td><td>WAN backup, mobile, <abbr title="Software-Defined Wide Area Network">SD-WAN</abbr> transport</td><td>Valid SD-WAN transport; varies with signal</td></tr>
+        <tr><td><strong>5G Sub-6 GHz</strong></td><td>Cellular (licensed)</td><td>100–900 Mbps</td><td>10–30 ms</td><td>Primary WAN, fixed wireless access</td><td>Most urban/suburban areas</td></tr>
+        <tr><td><strong>5G mmWave</strong></td><td>Cellular (millimeter wave)</td><td>1–10 Gbps</td><td>&lt;10 ms</td><td>Dense urban, stadiums, campus</td><td>Very short range; blocked by walls, rain</td></tr>
+        <tr><td><strong>LEO Satellite</strong></td><td>Low Earth Orbit (~550 km)</td><td>50–200 Mbps</td><td>20–40 ms</td><td>Rural/remote, maritime, aviation</td><td>e.g. Starlink; VoIP-capable</td></tr>
+        <tr><td><strong>GEO Satellite</strong></td><td>Geostationary Orbit (~35,786 km)</td><td>25–100 Mbps</td><td>500–700 ms</td><td>Remote, no LEO coverage; broadcast</td><td>~600 ms <abbr title="Round-Trip Time">RTT</abbr> rules out VoIP, real-time apps</td></tr>
       </tbody>
     </table>
   </div>
@@ -321,9 +320,9 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps — Wireless WAN</div>
     <ul>
-      <li><strong>GEO satellite ≈ 600 ms RTT</strong> — disqualifies VoIP (max ~150 ms one-way). LEO (Starlink) is low enough for VoIP.</li>
-      <li>Cellular (4G/5G) is a <strong>valid SD-WAN transport option</strong> — commonly used as backup or primary WAN link.</li>
-      <li>mmWave = very high throughput but <strong>very short range</strong> — not suitable for wide-area coverage.</li>
+      <li><strong>GEO ≈ 600 ms RTT</strong> rules out VoIP (max ~150 ms one-way); LEO (Starlink) is fine.</li>
+      <li>4G/5G = <strong>valid SD-WAN transport</strong>, backup or primary.</li>
+      <li>mmWave = huge throughput, <strong>very short range</strong>.</li>
     </ul>
   </div>
 
@@ -331,16 +330,15 @@
     <div class="callout-title">Quick Recall — 1.5</div>
     <ul>
       <li>Cat 5e = 1G/100m | Cat 6 = 10G/55m | Cat 6A = 10G/100m | Cat 8 = 40G/30m</li>
-      <li>SMF = laser, long distance, single path | MMF = LED, short distance, multi-path</li>
-      <li>LC = small, data center favorite | SC = square | ST = twist lock (bayonet)</li>
+      <li>SMF = laser, long, single path | MMF = LED, short, multi-path</li>
+      <li>LC = small, data center | SC = square | ST = bayonet twist</li>
       <li>Plenum = air-handling spaces | Riser = between floors | PVC = conduit only</li>
       <li>SFP = 1G | SFP+ = 10G | QSFP = 40G | QSFP28 = 100G</li>
-      <li>GEO satellite ≈ 600 ms RTT — disqualifies VoIP | LEO (Starlink) ≈ 20–40 ms — usable</li>
-      <li>4G/5G cellular = valid SD-WAN transport option</li>
-      <li>T568B = commercial standard | T568A = government | Crossover = T568A↔T568B | Auto-MDIX eliminates need for crossover cables</li>
+      <li>GEO ≈ 600 ms RTT, no VoIP | LEO (Starlink) ≈ 20–40 ms, usable | 4G/5G = valid SD-WAN transport</li>
+      <li>T568B = commercial | T568A = government | Crossover = T568A↔T568B | Auto-MDIX makes it unneeded</li>
       <li>RG-6 + F-type = cable TV/satellite | RG-58 + BNC = legacy 10BASE2 Ethernet</li>
       <li>802.3: 100BASE-TX = 100M Cat5 | 1000BASE-T = 1G Cat5e | 10GBASE-T = 10G Cat6A | 10GBASE-SR = 10G MMF (300m)</li>
-      <li>DAC = twinaxial + SFP+ ends, ≤7m, no module needed | FC transceiver = SAN storage (not Ethernet)</li>
+      <li>DAC = twinax + SFP+ ends, ≤7m | FC transceiver = SAN, not Ethernet</li>
       <li>802.11n = Wi-Fi 4, first dual-band | 802.11ac = Wi-Fi 5, 5 GHz only, MU-MIMO | 802.11ax = Wi-Fi 6, OFDMA | 802.11be = Wi-Fi 7, MLO</li>
     </ul>
   </div>
