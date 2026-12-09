@@ -11,32 +11,32 @@
       <tbody>
         <tr>
           <td><strong><abbr title="Address Resolution Protocol">ARP</abbr> Spoofing / Poisoning</strong></td>
-          <td>Attacker sends fake ARP replies, associating their MAC with a legitimate <abbr title="Internet Protocol v4/v6">IP</abbr> (e.g., default gateway). Poisons ARP cache of victims.</td>
-          <td>On-path (MITM) attack — attacker intercepts all traffic meant for gateway. Can eavesdrop, modify, or drop packets.</td>
+          <td>Fake ARP replies map attacker's MAC to a legitimate <abbr title="Internet Protocol v4/v6">IP</abbr> (e.g., default gateway); poisons victims' ARP cache</td>
+          <td>On-path (MITM): intercepts gateway traffic; can eavesdrop, modify or drop packets</td>
           <td>Dynamic ARP Inspection (DAI), static ARP entries, encrypted protocols (<abbr title="HTTP Secure">HTTPS</abbr>, <abbr title="Secure Shell">SSH</abbr>)</td>
         </tr>
         <tr>
           <td><strong>MAC Flooding</strong></td>
-          <td>Attacker sends thousands of frames with random source MACs, overflowing the switch's MAC address table.</td>
-          <td>Switch enters "fail-open" mode and floods all frames to all ports — effectively acts like a hub. Attacker can capture all traffic.</td>
+          <td>Thousands of frames with random source MACs overflow the MAC address table</td>
+          <td>Switch "fails open", floods all frames to all ports like a hub; attacker captures everything</td>
           <td>Port Security (MAC address limits per port)</td>
         </tr>
         <tr>
           <td><strong>VLAN Hopping (Switch Spoofing)</strong></td>
-          <td>Attacker's device acts as a switch and negotiates a trunk link (using DTP), gaining access to all VLANs.</td>
-          <td>Attacker can send/receive traffic on any VLAN.</td>
-          <td>Disable DTP on all access ports (<code>switchport nonegotiate</code>), disable unused ports, put access ports in manual mode</td>
+          <td>Attacker's device poses as a switch, negotiates a trunk via DTP, reaches all VLANs</td>
+          <td>Send/receive on any VLAN</td>
+          <td>Disable DTP on access ports (<code>switchport nonegotiate</code>), disable unused ports, access ports in manual mode</td>
         </tr>
         <tr>
           <td><strong>VLAN Hopping (Double Tagging)</strong></td>
-          <td>Attacker sends frame with two 802.1Q tags. Outer tag = native VLAN (stripped at first switch), inner tag = target VLAN (forwarded by second switch).</td>
-          <td>One-way traffic to target VLAN — useful for DoS, difficult to intercept data back.</td>
-          <td>Change native VLAN to unused VLAN (not VLAN 1), tag the native VLAN explicitly</td>
+          <td>Two 802.1Q tags: outer = native VLAN (stripped at first switch), inner = target VLAN (forwarded by second switch)</td>
+          <td>One-way only to target VLAN; useful for DoS, replies don't come back</td>
+          <td>Native VLAN = unused VLAN (not VLAN 1); tag native VLAN explicitly</td>
         </tr>
         <tr>
           <td><strong><abbr title="Spanning Tree Protocol">STP</abbr> Attack</strong></td>
-          <td>Attacker sends superior BPDUs to become root bridge — all traffic rerouted through attacker's device.</td>
-          <td>On-path attack. Traffic disruption during STP convergence.</td>
+          <td>Superior BPDUs make attacker root bridge; traffic reroutes through it</td>
+          <td>On-path; disruption during STP convergence</td>
           <td>BPDU Guard on access ports, Root Guard on non-core-facing ports</td>
         </tr>
       </tbody>
@@ -54,37 +54,37 @@
       <tbody>
         <tr>
           <td><strong>DoS (Denial of Service)</strong></td>
-          <td>Single attacker sends massive traffic or exploits vulnerability to exhaust resources (bandwidth, CPU, connections).</td>
+          <td>One source floods or exploits a flaw to exhaust bandwidth, CPU or connections</td>
           <td>Rate limiting, firewall rules, upstream <abbr title="Internet Service Provider">ISP</abbr> filtering, traffic scrubbing</td>
         </tr>
         <tr>
           <td><strong>DDoS (Distributed DoS)</strong></td>
-          <td>Attack launched from thousands of compromised hosts (botnet) simultaneously. Much harder to block by source IP.</td>
+          <td>Thousands of compromised hosts (botnet) at once; hard to block by source IP</td>
           <td>Cloud DDoS mitigation (Cloudflare, Akamai), ISP black-holing, anycast routing</td>
         </tr>
         <tr>
           <td><strong>Reflection/Amplification</strong></td>
-          <td>Attacker sends small request with spoofed source IP (victim's IP) to servers (<abbr title="Domain Name System">DNS</abbr>, <abbr title="Network Time Protocol">NTP</abbr>, SSDP). Servers send large responses to victim.</td>
-          <td>BCP38 (source IP validation), disable amplification services, rate limiting on DNS/NTP</td>
+          <td>Small requests spoofed with victim's IP sent to servers (<abbr title="Domain Name System">DNS</abbr>, <abbr title="Network Time Protocol">NTP</abbr>, SSDP); large responses hit victim</td>
+          <td>BCP38 (source IP validation), disable amplification services, rate-limit DNS/NTP</td>
         </tr>
         <tr>
           <td><strong>DNS Poisoning</strong></td>
-          <td>Corrupts a <em>stored</em> answer: false records are planted in a resolver's cache (or a hosts file), so every client that asks that resolver gets the attacker's IP until the entry expires — fake website, credential theft.</td>
-          <td><abbr title="DNS Security Extensions">DNSSEC</abbr> validation on the resolver, patched resolvers with randomized query IDs and source ports, short <abbr title="Time To Live">TTL</abbr> to limit how long a bad entry lasts</td>
+          <td>Corrupts a <em>stored</em> answer: false records in a resolver cache (or hosts file); every client gets attacker's IP until expiry. Fake site, credential theft</td>
+          <td><abbr title="DNS Security Extensions">DNSSEC</abbr> validation, patched resolvers (randomized query IDs and source ports), short <abbr title="Time To Live">TTL</abbr></td>
         </tr>
         <tr>
           <td><strong>DNS Spoofing</strong></td>
-          <td>Forges the <em>answer</em> itself: an on-path attacker or rogue DNS server replies to a victim's query with a fake response before (or instead of) the real server. Nothing has to be cached — one victim, one forged reply.</td>
-          <td>DNSSEC validation, encrypted DNS (<abbr title="DNS over HTTPS">DoH</abbr>/<abbr title="DNS over TLS">DoT</abbr>) to a trusted resolver, <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> snooping to stop a rogue DHCP server from handing out a rogue DNS server</td>
+          <td>Forges the <em>answer</em>: on-path attacker or rogue DNS server replies before (or instead of) the real one. Nothing cached; one victim, one forged reply</td>
+          <td>DNSSEC validation, encrypted DNS (<abbr title="DNS over HTTPS">DoH</abbr>/<abbr title="DNS over TLS">DoT</abbr>) to a trusted resolver, <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> snooping (blocks rogue DHCP handing out rogue DNS)</td>
         </tr>
         <tr>
           <td><strong>On-Path (MITM)</strong></td>
-          <td>Attacker positions between two communicating parties (via ARP spoofing, rogue WAP, etc.) — reads and/or modifies traffic.</td>
+          <td>Attacker sits between two parties (ARP spoofing, rogue WAP, etc.); reads and/or modifies traffic</td>
           <td>Encryption (<abbr title="Transport Layer Security">TLS</abbr>/HTTPS), certificate validation, VPN, MFA, HTTPS Strict Transport Security (HSTS)</td>
         </tr>
         <tr>
           <td><strong>IP Spoofing</strong></td>
-          <td>Attacker sends packets with a forged source IP address. Used in amplification attacks and to evade detection.</td>
+          <td>Forged source IP; used in amplification and to evade detection</td>
           <td>BCP38 egress filtering, uRPF (Unicast Reverse Path Forwarding)</td>
         </tr>
       </tbody>
@@ -103,22 +103,22 @@
       <tbody>
         <tr>
           <td><strong>Evil Twin</strong></td>
-          <td>Attacker stands up an <abbr title="Access Point">AP</abbr> impersonating a legitimate <abbr title="Service Set Identifier">SSID</abbr>. Higher signal strength causes clients to associate with the attacker's AP instead of the real one, putting the attacker on-path.</td>
+          <td>Attacker <abbr title="Access Point">AP</abbr> impersonates a legitimate <abbr title="Service Set Identifier">SSID</abbr>; stronger signal lures clients, putting attacker on-path</td>
           <td>WIDS (Wireless <abbr title="Intrusion Detection System">IDS</abbr>), 802.1X authentication (not just <abbr title="Pre-Shared Key">PSK</abbr>), user education</td>
         </tr>
         <tr>
           <td><strong>Deauthentication Attack</strong></td>
-          <td>Attacker sends spoofed deauth frames (management frames are unauthenticated in WPA2), disconnecting clients. Forces reconnect — can capture handshake for offline cracking.</td>
+          <td>Spoofed deauth frames (management frames unauthenticated in WPA2) disconnect clients; reconnect exposes handshake for offline cracking</td>
           <td>WPA3 (management frame protection - PMF/802.11w), WIDS</td>
         </tr>
         <tr>
           <td><strong>WPS Attack (Pixie Dust)</strong></td>
-          <td>WPS PIN brute force or Pixie Dust attack — exploits WPS protocol weakness to recover WPA2 passphrase in seconds.</td>
+          <td>WPS PIN brute force or Pixie Dust; recovers WPA2 passphrase in seconds</td>
           <td>Disable WPS on all APs</td>
         </tr>
         <tr>
           <td><strong>Wardriving</strong></td>
-          <td>Driving around with a laptop/antenna to discover and map wireless networks. Used to find open or weak networks.</td>
+          <td>Driving with laptop/antenna to map open or weak wireless networks</td>
           <td>Strong encryption (WPA3), minimal signal broadcast outside facility</td>
         </tr>
       </tbody>
@@ -128,10 +128,10 @@
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.2 lists <em>evil twin</em> as the wireless attack. <strong>Deauthentication</strong>, <strong>WPS attacks</strong>, and <strong>wardriving</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because an evil twin attack usually starts with deauthentication, which forces clients off the real AP.</p>
 
   <h3>Rogue Devices and Services</h3>
-  <p>A <strong>rogue</strong> device or service runs on the network without authorization. The cause is often <em>not</em> an attacker, but the exposure is the same as a deliberate attack:</p>
+  <p>A <strong>rogue</strong> device or service runs without authorization. Often <em>not</em> an attacker, same exposure:</p>
   <ul>
-    <li>an employee plugs in a personal access point for better coverage</li>
-    <li>a lab virtual machine is left with a <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> server enabled</li>
+    <li>employee's personal access point</li>
+    <li>lab virtual machine left with a <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> server enabled</li>
   </ul>
   <div class="table-wrap">
     <table class="table--reference">
@@ -141,15 +141,15 @@
       <tbody>
         <tr>
           <td><strong>Rogue <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> Server</strong></td>
-          <td>An unauthorized device answering DHCP Discover messages. Because clients accept the <em>first</em> offer to arrive, a rogue server that responds faster than the legitimate one wins the race.</td>
-          <td>Clients receive a wrong default gateway or DNS server — which hands the rogue operator an on-path position — or simply lose connectivity.</td>
-          <td><strong>DHCP snooping</strong>: mark uplinks trusted, access ports untrusted; only trusted ports may send DHCP Offers.</td>
+          <td>Unauthorized device answering DHCP Discovers; clients take the <em>first</em> offer, so the faster server wins</td>
+          <td>Wrong default gateway or DNS server (on-path position), or lost connectivity</td>
+          <td><strong>DHCP snooping</strong>: uplinks trusted, access ports untrusted; only trusted ports send DHCP Offers</td>
         </tr>
         <tr>
           <td><strong>Rogue <abbr title="Access Point">AP</abbr></strong></td>
-          <td>An unauthorized access point attached to the corporate network — commonly a consumer AP added by a well-meaning employee, often with weak or no encryption.</td>
-          <td>Creates an unmonitored entry point that bypasses the perimeter entirely. The wired network is extended into the car park.</td>
-          <td>Wireless IDS/<abbr title="Intrusion Prevention System">IPS</abbr> scanning for unknown BSSIDs, 802.1X on wired ports, port security, periodic site surveys.</td>
+          <td>Unauthorized AP on the corporate network, often an employee's consumer AP with weak or no encryption</td>
+          <td>Unmonitored entry that bypasses the perimeter; wired LAN extends into the car park</td>
+          <td>Wireless IDS/<abbr title="Intrusion Prevention System">IPS</abbr> scanning for unknown BSSIDs, 802.1X on wired ports, port security, periodic site surveys</td>
         </tr>
       </tbody>
     </table>
@@ -157,40 +157,39 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Rogue AP vs. Evil Twin — Know the Difference</div>
-    <p>Related, but the exam treats them as different attacks.</p>
     <ul>
-      <li><strong>Rogue AP</strong>: an unauthorized AP <em>physically attached to your network</em>. Usually not malicious in origin. The danger is an unmanaged backdoor into the wired LAN. It impersonates nothing.</li>
-      <li><strong>Evil Twin</strong>: an attacker-operated AP that <em>impersonates a legitimate SSID</em> to lure clients. Usually <em>not</em> connected to your network at all; it only needs to look like it is.</li>
+      <li><strong>Rogue AP</strong>: unauthorized AP <em>physically attached to your network</em>, usually not malicious. A <strong>connection</strong> problem: unmanaged backdoor into the wired LAN; impersonates nothing.</li>
+      <li><strong>Evil Twin</strong>: attacker AP that <em>impersonates a legitimate SSID</em>. An <strong>impersonation</strong> problem: usually <em>not</em> connected to your network at all.</li>
     </ul>
-    <p>Shorthand: a rogue AP is a <strong>connection</strong> problem (something unauthorized joined the network). An evil twin is an <strong>impersonation</strong> problem (something pretends to be the network). An evil twin on hardware also plugged into the LAN is both.</p>
+    <p>An evil twin also plugged into the LAN is both.</p>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-Reference — Objective 5.3</div>
-    <p>Here rogue devices are attack categories. The <em>troubleshooting</em> side is in <strong>5.3 Network Troubleshooting</strong> under "Rogue DHCP Server Scenario":</p>
+    <p><em>Troubleshooting</em> is in <strong>5.3 Network Troubleshooting</strong>, "Rogue DHCP Server Scenario":</p>
     <ul>
-      <li>the symptoms a rogue DHCP server produces</li>
-      <li>the <code>ipconfig /all</code> and <code>show ip dhcp snooping binding</code> output that identifies it</li>
-      <li>tracing the offending MAC back to a physical port</li>
+      <li>symptoms</li>
+      <li><code>ipconfig /all</code> and <code>show ip dhcp snooping binding</code> output that identifies it</li>
+      <li>tracing the MAC to a physical port</li>
     </ul>
   </div>
 
   <h3>Malware</h3>
-  <p>Net+ tests <em>recognition</em> of malware types and their network impact, not malware analysis. Know each one in a sentence and what it looks like on the wire.</p>
+  <p>Net+ tests <em>recognition</em> and network impact, not malware analysis.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>Type</th><th>What Distinguishes It</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Virus</strong></td><td>Attaches to a host file or program and requires a user to execute it in order to spread.</td></tr>
-        <tr><td><strong>Worm</strong></td><td>Self-replicating and self-propagating — spreads across the network with no user action, which is why worms drive traffic spikes.</td></tr>
-        <tr><td><strong>Trojan</strong></td><td>Disguised as legitimate software; the user installs it willingly. Often the delivery vehicle for a backdoor.</td></tr>
-        <tr><td><strong>Ransomware</strong></td><td>Encrypts data and demands payment. An availability attack — hence the CIA mapping to <em>A</em>.</td></tr>
-        <tr><td><strong>Spyware</strong></td><td>Covertly collects user activity and data, then exfiltrates it to the operator.</td></tr>
-        <tr><td><strong>Rootkit</strong></td><td>Hides at OS or firmware level to conceal its own presence and maintain privileged access. Hardest to detect from the host itself.</td></tr>
-        <tr><td><strong>Keylogger</strong></td><td>Records keystrokes to capture credentials. Exists as both software and inline hardware.</td></tr>
-        <tr><td><strong>Botnet Client</strong></td><td>Turns the host into a remotely controlled node used for DDoS, spam, or crypto-mining.</td></tr>
+        <tr><td><strong>Virus</strong></td><td>Attaches to a file or program; needs a user to run it</td></tr>
+        <tr><td><strong>Worm</strong></td><td>Self-replicating, self-propagating; no user action; causes traffic spikes</td></tr>
+        <tr><td><strong>Trojan</strong></td><td>Disguised as legitimate software, installed willingly; often delivers a backdoor</td></tr>
+        <tr><td><strong>Ransomware</strong></td><td>Encrypts data, demands payment; availability attack (CIA <em>A</em>)</td></tr>
+        <tr><td><strong>Spyware</strong></td><td>Covertly collects and exfiltrates user activity and data</td></tr>
+        <tr><td><strong>Rootkit</strong></td><td>Hides at OS or firmware level, keeps privileged access; hardest to detect from the host</td></tr>
+        <tr><td><strong>Keylogger</strong></td><td>Records keystrokes for credentials; software or inline hardware</td></tr>
+        <tr><td><strong>Botnet Client</strong></td><td>Remotely controlled node for DDoS, spam or crypto-mining</td></tr>
       </tbody>
     </table>
   </div>
@@ -199,14 +198,14 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">The Net+ Angle — Network-Observable Indicators</div>
-    <p>Expect questions on how malware <em>presents on the network</em>, not how it works internally. Watch for:</p>
+    <p>Know how malware <em>presents on the network</em>:</p>
     <ul>
       <li><strong>Unusual outbound traffic</strong> to unfamiliar destinations</li>
-      <li><strong>C2 beaconing</strong>: regular, low-volume connections on a fixed interval. The regularity is the tell.</li>
-      <li><strong>Lateral movement</strong>: a host suddenly scans or authenticates to peers it never touched before</li>
+      <li><strong>C2 beaconing</strong>: regular, low-volume, fixed-interval connections</li>
+      <li><strong>Lateral movement</strong>: host scans or authenticates to new peers</li>
       <li><strong>Traffic on unexpected ports</strong></li>
     </ul>
-    <p>These are the indicators of compromise in <strong>5.3 Network Troubleshooting</strong>, seen there from the diagnostic side.</p>
+    <p>Same indicators of compromise as <strong>5.3 Network Troubleshooting</strong>.</p>
   </div>
 
   <h3>Social Engineering Attacks</h3>
@@ -216,14 +215,14 @@
         <tr><th>Attack</th><th>Description</th><th>Mitigation</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Phishing</strong></td><td>Mass fraudulent email appearing legitimate — tricks recipients into clicking links or providing credentials.</td><td>Email filtering, user training, MFA</td></tr>
-        <tr><td><strong>Spear Phishing</strong></td><td>Targeted phishing at specific individuals using personalized information. Higher success rate than generic phishing.</td><td>Email filtering, targeted user training, MFA</td></tr>
-        <tr><td><strong>Vishing</strong></td><td>Voice phishing — phone call from attacker pretending to be IT support, bank, etc.</td><td>Verification procedures, callback policy, user training</td></tr>
-        <tr><td><strong>Smishing</strong></td><td>SMS/text phishing — malicious links or fake requests via text message.</td><td>SMS filtering, user training, never act on links sent by text</td></tr>
-        <tr><td><strong>Tailgating / Piggybacking</strong></td><td>Attacker physically follows authorized person through a secured door without badging in.</td><td>Mantraps, security awareness, badge-only access with enforcement</td></tr>
-        <tr><td><strong>Shoulder Surfing</strong></td><td>Observing someone's screen or keyboard to steal passwords or information.</td><td>Privacy screens, lock-screen policy, awareness training</td></tr>
-        <tr><td><strong>Pretexting</strong></td><td>Creating a fabricated scenario (pretext) to manipulate victims into revealing information or taking actions.</td><td>Identity verification procedures, awareness training</td></tr>
-        <tr><td><strong>Dumpster Diving</strong></td><td>Recovering sensitive information from discarded physical materials — printed configs, network diagrams, password notes, decommissioned drives.</td><td>Shredding, secure disposal policy, locked and controlled waste collection, media sanitisation before disposal</td></tr>
+        <tr><td><strong>Phishing</strong></td><td>Mass fake email; lures clicks or credentials</td><td>Email filtering, user training, MFA</td></tr>
+        <tr><td><strong>Spear Phishing</strong></td><td>Targeted, personalized phishing; higher success rate</td><td>Email filtering, targeted user training, MFA</td></tr>
+        <tr><td><strong>Vishing</strong></td><td>Voice phishing: caller poses as IT support, bank, etc.</td><td>Verification procedures, callback policy, user training</td></tr>
+        <tr><td><strong>Smishing</strong></td><td>SMS/text phishing: malicious links or fake requests</td><td>SMS filtering, user training, never act on links sent by text</td></tr>
+        <tr><td><strong>Tailgating / Piggybacking</strong></td><td>Following an authorized person through a secured door without badging</td><td>Mantraps, security awareness, badge-only access with enforcement</td></tr>
+        <tr><td><strong>Shoulder Surfing</strong></td><td>Watching a screen or keyboard for passwords or data</td><td>Privacy screens, lock-screen policy, awareness training</td></tr>
+        <tr><td><strong>Pretexting</strong></td><td>Fabricated scenario (pretext) to manipulate victims into revealing info or acting</td><td>Identity verification procedures, awareness training</td></tr>
+        <tr><td><strong>Dumpster Diving</strong></td><td>Sensitive info from discarded printed configs, network diagrams, password notes, decommissioned drives</td><td>Shredding, secure disposal policy, locked waste collection, media sanitisation</td></tr>
       </tbody>
     </table>
   </div>
@@ -263,15 +262,15 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>DAI (Dynamic ARP Inspection) prevents ARP spoofing — requires DHCP snooping to be configured first.</li>
-      <li>Port Security limits MAC addresses per port — mitigates MAC flooding. Default action = shutdown port.</li>
-      <li>VLAN hopping via native VLAN (double-tagging) only works in ONE direction — attacker can send traffic to target VLAN but cannot receive responses directly.</li>
-      <li>Evil twin = fake AP with same SSID. Deauth attack = forces disconnect. These are different attacks but often combined.</li>
-      <li>DNSSEC = signs DNS records with cryptographic signatures. Prevents cache poisoning.</li>
-      <li><strong>Rogue AP ≠ evil twin.</strong> Rogue AP = unauthorized AP <em>attached to your network</em>, usually by an employee, no impersonation required. Evil twin = attacker-operated AP <em>impersonating your SSID</em>, usually not attached to your network at all.</li>
-      <li>Rogue DHCP wins because clients accept the <strong>first</strong> offer received — it does not need to defeat the real server, only to beat it.</li>
-      <li>Worm spreads by itself; a virus needs a user to run the infected file. If a scenario has no user interaction, it is a worm.</li>
-      <li>Ransomware attacks <strong>availability</strong>, not confidentiality — the data is still there, just inaccessible.</li>
+      <li>DAI (Dynamic ARP Inspection) stops ARP spoofing; needs DHCP snooping first.</li>
+      <li>Port Security limits MACs per port (MAC flooding); default action = shutdown port.</li>
+      <li>Double-tagging is ONE-way: can send to target VLAN, cannot receive replies.</li>
+      <li>Evil twin (fake AP, same SSID) and deauth (forced disconnect) are different but often combined.</li>
+      <li>DNSSEC signs DNS records cryptographically; prevents cache poisoning.</li>
+      <li><strong>Rogue AP ≠ evil twin:</strong> rogue AP is <em>attached to your network</em>, no impersonation; evil twin <em>impersonates your SSID</em>, usually not attached.</li>
+      <li>Rogue DHCP only has to answer <strong>first</strong>, not defeat the real server.</li>
+      <li>No user interaction = worm; a virus needs a user to run the file.</li>
+      <li>Ransomware hits <strong>availability</strong>, not confidentiality: data is there but inaccessible.</li>
     </ul>
   </div>
 
@@ -279,15 +278,14 @@
     <div class="callout-title">Quick Recall — 4.2</div>
     <ul>
       <li>ARP spoofing → DAI | MAC flooding → Port Security | VLAN hopping → disable DTP, change native VLAN</li>
-      <li>DNS poisoning → DNSSEC | Evil twin → 802.1X + WIDS | WPS → disable WPS</li>
+      <li>DNS poisoning → DNSSEC | Evil twin → 802.1X + WIDS | WPS → disable WPS | Dumpster diving → shredding and secure disposal</li>
       <li>DoS = single source | DDoS = botnet (distributed) | Amplification = spoofed source + large responses</li>
-      <li>On-path (MITM) = attacker between two parties | ARP spoofing is a common on-path technique</li>
+      <li>On-path (MITM) = attacker between two parties, often via ARP spoofing</li>
       <li>Rogue AP = unauthorized AP on your network | Evil twin = attacker AP impersonating your SSID</li>
       <li>Rogue DHCP → DHCP snooping (trusted vs. untrusted ports) | troubleshooting walkthrough in 5.3</li>
       <li>Virus needs a user | Worm self-propagates | Trojan is disguised | Ransomware = availability attack</li>
       <li>Rootkit hides itself | Keylogger captures credentials | Botnet client = remote-controlled host</li>
       <li>Malware on the wire: odd outbound traffic, regular C2 beaconing, lateral movement, unexpected ports</li>
-      <li>Dumpster diving → shredding and secure disposal</li>
     </ul>
   </div>
 

@@ -3,7 +3,7 @@
   <h2>Network Hardening &amp; Defense</h2>
 
   <h3>Defense-in-Depth</h3>
-  <p>Layer overlapping controls so that if one fails, another stops the breach. No single control is enough.</p>
+  <p>Layer overlapping controls so one failure doesn't mean a breach.</p>
   <ul>
     <li>Physical security → Network perimeter → Host-based → Application → Data → Monitoring</li>
   </ul>
@@ -17,12 +17,12 @@
         <tr><th>Type</th><th>Layer</th><th>Capability</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Packet-Filtering</strong></td><td>L3/4</td><td>Stateless. Checks src/dst <abbr title="Internet Protocol v4/v6">IP</abbr>, port, protocol. Simple <abbr title="Access Control List">ACL</abbr> rules. Fast but limited.</td></tr>
-        <tr><td><strong>Stateful Inspection</strong></td><td>L4</td><td>Tracks connection state. Automatically allows return traffic. More secure than stateless.</td></tr>
-        <tr><td><strong>NGFW (Next-Generation)</strong></td><td>L7</td><td>DPI, application awareness, integrated <abbr title="Intrusion Prevention System">IPS</abbr>, SSL inspection, user identity, URL filtering. Gold standard.</td></tr>
-        <tr><td><strong>WAF (Web Application Firewall)</strong></td><td>L7</td><td>Protects web apps specifically. Blocks OWASP Top 10: SQLi, XSS, CSRF, etc.</td></tr>
-        <tr><td><strong>Host-based Firewall</strong></td><td>L4/7</td><td>Software firewall on individual host (Windows Firewall, iptables). First and last line of defense per host.</td></tr>
-        <tr><td><strong><abbr title="Unified Threat Management">UTM</abbr></strong></td><td>L3–L7</td><td>All-in-one appliance: firewall + IPS + AV + web filter + email filter + VPN. Common in small and medium businesses (SMBs). Performance tradeoff vs dedicated appliances.</td></tr>
+        <tr><td><strong>Packet-Filtering</strong></td><td>L3/4</td><td>Stateless: src/dst <abbr title="Internet Protocol v4/v6">IP</abbr>, port, protocol. Simple <abbr title="Access Control List">ACL</abbr> rules. Fast, limited.</td></tr>
+        <tr><td><strong>Stateful Inspection</strong></td><td>L4</td><td>Tracks connection state; return traffic allowed automatically. Safer than stateless.</td></tr>
+        <tr><td><strong>NGFW (Next-Generation)</strong></td><td>L7</td><td>DPI, app awareness, integrated <abbr title="Intrusion Prevention System">IPS</abbr>, SSL inspection, user identity, URL filtering.</td></tr>
+        <tr><td><strong>WAF (Web Application Firewall)</strong></td><td>L7</td><td>Web apps only. Blocks OWASP Top 10: SQLi, XSS, CSRF, etc.</td></tr>
+        <tr><td><strong>Host-based Firewall</strong></td><td>L4/7</td><td>Software on one host (Windows Firewall, iptables). Last line of defense per host.</td></tr>
+        <tr><td><strong><abbr title="Unified Threat Management">UTM</abbr></strong></td><td>L3–L7</td><td>All-in-one: firewall + IPS + AV + web filter + email filter + VPN. Common in small and medium businesses (SMBs); slower than dedicated appliances.</td></tr>
       </tbody>
     </table>
   </div>
@@ -36,67 +36,67 @@
         <tr><th>Feature</th><th>IDS</th><th>IPS</th></tr>
       </thead>
       <tbody>
-        <tr><td>Placement</td><td>Out-of-band / passive (<abbr title="Switched Port Analyzer">SPAN</abbr>/mirror port)</td><td>Inline — traffic flows through it</td></tr>
-        <tr><td>Can Block?</td><td>No — alert only</td><td>Yes — can drop/block malicious packets</td></tr>
-        <tr><td>Failure Mode</td><td>Fails safely — no impact on traffic</td><td>If fails, can cause outage (fail-open vs fail-closed)</td></tr>
-        <tr><td>Latency Impact</td><td>None — out of band</td><td>Adds latency — traffic must be inspected before forwarding</td></tr>
+        <tr><td>Placement</td><td>Out-of-band / passive (<abbr title="Switched Port Analyzer">SPAN</abbr>/mirror port)</td><td>Inline (traffic flows through it)</td></tr>
+        <tr><td>Can Block?</td><td>No, alert only</td><td>Yes, drops malicious packets</td></tr>
+        <tr><td>Failure Mode</td><td>No traffic impact</td><td>Can cause outage (fail-open vs fail-closed)</td></tr>
+        <tr><td>Latency Impact</td><td>None</td><td>Adds latency (inspects before forwarding)</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference — Objective 1.2</div>
-    <p>IDS and IPS are enumerated under objective 1.2 (networking appliances). Their placement is taught here because 4.3 asks where to deploy a defensive control.</p>
+    <p>IDS and IPS are listed under objective 1.2 (networking appliances); placement is here because 4.3 asks where to deploy controls.</p>
   </div>
 
   <h3>Security Zones — Trusted vs. Untrusted</h3>
-  <p>Every firewall interface belongs to a <strong>zone</strong>. Each zone has a trust level, and rules are written <em>between zones</em>, not between individual hosts.</p>
+  <p>Each firewall interface belongs to a <strong>zone</strong> with a trust level; rules are written <em>between zones</em>, not hosts.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
         <tr><th>Zone</th><th>Trust Level</th><th>What Lives There</th><th>Default Posture</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Untrusted</strong></td><td>None</td><td>The internet, and any network outside your administrative control</td><td>Deny inbound by default; assume every host is hostile</td></tr>
-        <tr><td><strong>Screened Subnet (DMZ)</strong></td><td>Partial</td><td>Public-facing servers that must be reachable from outside — web, mail, external <abbr title="Domain Name System">DNS</abbr></td><td>Reachable from untrusted on specific ports; tightly restricted toward trusted</td></tr>
-        <tr><td><strong>Trusted</strong></td><td>Full (traditionally)</td><td>The internal corporate LAN — workstations, file servers, internal applications</td><td>Never reachable directly from untrusted</td></tr>
+        <tr><td><strong>Untrusted</strong></td><td>None</td><td>Internet; any network you don't control</td><td>Deny inbound; assume hostile</td></tr>
+        <tr><td><strong>Screened Subnet (DMZ)</strong></td><td>Partial</td><td>Public servers: web, mail, external <abbr title="Domain Name System">DNS</abbr></td><td>Specific ports from untrusted; tightly restricted toward trusted</td></tr>
+        <tr><td><strong>Trusted</strong></td><td>Full (traditionally)</td><td>Internal LAN: workstations, file servers, internal apps</td><td>Never reachable directly from untrusted</td></tr>
       </tbody>
     </table>
   </div>
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Why trust flows one way</span><span class="deep-dive-gist">Higher trust may open sessions toward lower trust, not the reverse. The screened subnet keeps a hacked public server away from the LAN.</span></summary>
     <div class="deep-dive-body">
-  <p>Traffic flows from higher trust to lower trust more freely than the reverse:</p>
+  <p>Traffic flows from higher to lower trust more freely:</p>
   <ul>
     <li>A trusted workstation may open a session to the internet.</li>
-    <li>The internet may not open a session to that workstation.</li>
+    <li>The internet may not open one to that workstation.</li>
   </ul>
-  <p>Some servers must be reachable from the untrusted side. Putting them in a middle zone, the screened subnet, means a compromised public web server does not hand the attacker the internal LAN.</p>
+  <p>Public servers go in the middle zone, the screened subnet, so a compromised web server doesn't hand over the internal LAN.</p>
     </div>
   </details>
 
   <div class="callout callout-blue">
     <div class="callout-title">Zero Trust Revises "Trusted"</div>
-    <p>This model assigns trust by <em>location</em>: being on the internal LAN implies trust. Zero trust (<strong>4.1 Security Concepts</strong>) rejects that and re-verifies every request regardless of origin. Know the zone model, because zone terminology and firewall rule design still build on it, but "internal, therefore trusted" is what modern designs are moving away from.</p>
+    <p>Zones assign trust by <em>location</em>. Zero trust (<strong>4.1 Security Concepts</strong>) re-verifies every request regardless of origin. Know zones (rule design still builds on them), but "internal, therefore trusted" is being abandoned.</p>
   </div>
 
   <h3>DMZ Architecture</h3>
-  <p>The DMZ (Demilitarized Zone) is a segment between the internet and the internal network. Public-facing servers (web, email, DNS) sit there, isolated from internal systems.</p>
+  <p>The DMZ (Demilitarized Zone) sits between the internet and the internal network, holding public servers (web, email, DNS).</p>
   <ul>
-    <li>Traffic from internet can reach DMZ (with firewall rules).</li>
-    <li>Traffic from internet to internal network = blocked.</li>
-    <li>DMZ servers can connect to internal resources with strict rules (only specific ports/IPs).</li>
-    <li>Often implemented with two firewalls or a three-legged firewall (three interfaces).</li>
+    <li>Internet → DMZ: allowed by firewall rules.</li>
+    <li>Internet → internal: blocked.</li>
+    <li>DMZ → internal: only specific ports/IPs.</li>
+    <li>Built with two firewalls or a three-legged firewall (three interfaces).</li>
   </ul>
 
   <div class="callout callout-blue">
     <div class="callout-title">Screened Subnet = DMZ (N10-009 Terminology)</div>
-    <p>N10-009 uses <strong>"screened subnet"</strong> as the official term for DMZ: a segment between two firewall boundaries (or a three-legged firewall) where public-facing servers live. The terms are interchangeable; know both.</p>
-    <p>Exam trap: UTM = all-in-one for small and medium businesses; NGFW = enterprise-grade deep packet inspection. Both operate at L7, but NGFW is more capable and scales better for enterprise.</p>
+    <p>N10-009's official term for DMZ is <strong>"screened subnet"</strong>. Know both.</p>
+    <p>Exam trap: UTM = all-in-one for small and medium businesses; NGFW = enterprise deep packet inspection. Both L7; NGFW scales better.</p>
   </div>
 
   <h3>Device Hardening</h3>
-  <p>Hardening shrinks the <strong>attack surface</strong>: everything an attacker can reach and try to use. Every live port and listening service is one more thing to defend.</p>
+  <p>Hardening shrinks the <strong>attack surface</strong>: every live port and listening service an attacker can reach.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -105,19 +105,18 @@
       <tbody>
         <tr>
           <td><strong>Disable Unused Ports and Services</strong></td>
-          <td>Administratively shut down switch ports with nothing attached (<code>shutdown</code>), and turn off services a device does not need — Telnet, <abbr title="HyperText Transfer Protocol">HTTP</abbr> management, unused routing protocols, discovery protocols on edge-facing interfaces.</td>
-          <td>An enabled port in an unlocked meeting room is network access for anyone with a patch cable. A listening service is a remotely reachable target whether or not it is patched.</td>
+          <td><code>shutdown</code> empty switch ports; turn off unneeded services: Telnet, <abbr title="HyperText Transfer Protocol">HTTP</abbr> management, unused routing protocols, discovery protocols on edge interfaces.</td>
+          <td>A live port in a meeting room is access for anyone with a cable. A listening service is a target, patched or not.</td>
         </tr>
         <tr>
           <td><strong>Change Default Passwords</strong></td>
-          <td>Replace vendor default credentials on every device before it goes into service — switches, routers, APs, cameras, printers, IoT.</td>
-          <td>Defaults are published in vendor documentation and collected into public lists. This is among the most reliably successful real-world compromise vectors, and it requires no exploit at all.</td>
+          <td>Before deployment, on every device: switches, routers, APs, cameras, printers, IoT.</td>
+          <td>Defaults are published and listed online. A top real-world compromise vector; no exploit needed.</td>
         </tr>
       </tbody>
     </table>
   </div>
-  <p>Disabling unused ports and services closes the paths you are not using; changing default passwords closes the one that ships open.</p>
-  <p><em>Disabling</em> an unused port is stronger than port security alone. Port security governs who may use an enabled port; disabling removes the port entirely.</p>
+  <p><em>Disabling</em> an unused port beats port security: port security limits who uses an enabled port; disabling removes it.</p>
 
   <h3>Switch Security Features</h3>
   <div class="table-wrap">
@@ -128,33 +127,33 @@
       <tbody>
         <tr>
           <td><strong>Port Security</strong></td>
-          <td>Limits number of MAC addresses allowed per port. Can sticky-learn or statically define allowed MACs.</td>
-          <td>MAC flooding, unauthorized devices connecting to switch ports</td>
+          <td>Limits MAC addresses per port; sticky-learned or static.</td>
+          <td>MAC flooding, unauthorized devices</td>
         </tr>
         <tr>
           <td><strong><abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> Snooping</strong></td>
-          <td>Marks ports as trusted (uplinks) or untrusted (access). Only trusted ports can send DHCP offers/ACKs. Also builds binding table for DAI.</td>
+          <td>Trusted (uplink) vs untrusted (access) ports; only trusted send DHCP offers/ACKs. Builds the binding table for DAI.</td>
           <td>Rogue DHCP servers, DHCP starvation attacks</td>
         </tr>
         <tr>
           <td><strong>DAI (Dynamic <abbr title="Address Resolution Protocol">ARP</abbr> Inspection)</strong></td>
-          <td>Validates ARP packets against DHCP snooping binding table. Drops ARP packets that don't match.</td>
+          <td>Drops ARP packets that don't match the DHCP snooping binding table.</td>
           <td>ARP spoofing/poisoning (requires DHCP snooping first)</td>
         </tr>
         <tr>
           <td><strong>IP Source Guard</strong></td>
-          <td>Filters IP packets based on DHCP snooping binding table — only allows traffic from IPs/MACs that were legitimately assigned.</td>
+          <td>Allows only IP/MAC pairs in the DHCP snooping binding table.</td>
           <td>IP spoofing at the access layer</td>
         </tr>
         <tr>
           <td><strong>802.1X NAC</strong></td>
-          <td>Requires authentication before granting network access at the port level. Port blocked until credentials verified by <abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr>.</td>
-          <td>Unauthorized device access to the network</td>
+          <td>Port blocked until <abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr> verifies credentials.</td>
+          <td>Unauthorized devices</td>
         </tr>
         <tr>
           <td><strong>MAC Filtering</strong></td>
-          <td>Permits or denies devices by hardware address against an allowlist. Configured on switch ports, and very commonly on wireless APs.</td>
-          <td>Casual unauthorized devices only — see the caveat below</td>
+          <td>Allowlist of hardware addresses, on switch ports and often wireless APs.</td>
+          <td>Casual unauthorized devices only (see below)</td>
         </tr>
       </tbody>
     </table>
@@ -162,8 +161,11 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">MAC Filtering Is Not Access Control</div>
-    <p>A MAC address is neither secret nor verified. It is cleartext in every frame header, so an attacker briefly watching the wire or the air can harvest a permitted address and set their own interface to it with one command. Filtering also scales badly: every new or replaced device means a manual list edit.</p>
-    <p>MAC filtering raises the effort slightly and is <strong>not a substitute for 802.1X</strong>, which authenticates the device or user cryptographically before the port forwards any traffic. When a scenario asks for real network access control, the answer is 802.1X; MAC filtering is the distractor.</p>
+    <ul>
+      <li><strong>Spoofable:</strong> MACs are cleartext in every frame header; sniff a permitted one and copy it with one command.</li>
+      <li><strong>Scales badly:</strong> every new device means a manual list edit.</li>
+      <li><strong>Not a substitute for 802.1X,</strong> which authenticates cryptographically before forwarding. Real access control = 802.1X; MAC filtering is the distractor.</li>
+    </ul>
   </div>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.3 lists <em>port security, 802.1X,</em> and <em>MAC filtering</em> under network access control. <strong>DHCP snooping</strong>, <strong>Dynamic ARP Inspection</strong>, and <strong>IP Source Guard</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because they are the switch defenses against the rogue DHCP and ARP attacks listed in objective 4.2.</p>
@@ -182,7 +184,7 @@
         </tr>
         <tr>
           <td><strong>Extended ACL</strong></td>
-          <td>Source + destination IP, protocol, port number</td>
+          <td>Source + destination IP, protocol, port</td>
           <td>100–199, 2000–2699</td>
         </tr>
       </tbody>
@@ -191,67 +193,67 @@
   <p>ACL placement:</p>
   <ul>
     <li><strong>Standard ACLs:</strong> close to the destination.</li>
-    <li><strong>Extended ACLs:</strong> close to the source (filter early, reduce unnecessary traffic).</li>
+    <li><strong>Extended ACLs:</strong> close to the source (filter early).</li>
   </ul>
 
   <h3>URL Filtering vs. Content Filtering</h3>
-  <p>ACLs filter on addresses and ports. These two act higher up the stack and differ in <em>what they examine</em>.</p>
+  <p>Both act above ACLs (addresses and ports) and differ in <em>what they examine</em>.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
         <tr><th>Property</th><th>URL Filtering</th><th>Content Filtering</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Acts On</strong></td><td>The destination — the web address itself, or the category it belongs to</td><td>The payload — what the traffic is actually carrying</td></tr>
+        <tr><td><strong>Acts On</strong></td><td>Destination: the address or its category</td><td>Payload</td></tr>
         <tr><td><strong>Question It Answers</strong></td><td><em>Where is this going?</em></td><td><em>What is being carried?</em></td></tr>
-        <tr><td><strong>Typical Decision</strong></td><td>Block a category such as gambling or social media, or a specific named site, by reputation or classification</td><td>Block executables, scripts, or attachments by file type; strip malicious content; catch data matching a sensitive pattern</td></tr>
+        <tr><td><strong>Typical Decision</strong></td><td>Block a category (gambling, social media) or named site, by reputation or classification</td><td>Block executables, scripts, attachments by file type; strip malicious content; match sensitive patterns</td></tr>
         <tr><td><strong>Where It Runs</strong></td><td>NGFW, UTM, secure web gateway, proxy</td><td>NGFW, UTM, email security gateway, <abbr title="Data Loss Prevention">DLP</abbr></td></tr>
       </tbody>
     </table>
   </div>
   <p>They complement each other:</p>
   <ul>
-    <li>URL filtering will not stop a malicious executable downloaded from an <em>allowed</em> site.</li>
-    <li>Content filtering will not stop a user reaching a site that is simply against policy.</li>
-    <li>Both need <abbr title="Transport Layer Security">TLS</abbr> inspection to work on <abbr title="HTTP Secure">HTTPS</abbr> traffic, since neither can act on what it cannot decrypt.</li>
+    <li>URL filtering misses malware from an <em>allowed</em> site.</li>
+    <li>Content filtering misses a site that is merely against policy.</li>
+    <li>Both need <abbr title="Transport Layer Security">TLS</abbr> inspection for <abbr title="HTTP Secure">HTTPS</abbr>.</li>
   </ul>
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">DLP: content filtering for outbound data</span><span class="deep-dive-gist">DLP asks whether data is allowed to leave. A permitted transfer with sensitive content is a DLP question, not a firewall one.</span></summary>
     <div class="deep-dive-body">
-  <p><strong><abbr title="Data Loss Prevention">DLP</abbr></strong> is content filtering pointed the other way. Content filtering inspects what comes <em>in</em> and asks whether it is dangerous; DLP inspects what goes <em>out</em> and asks whether it may leave.</p>
+  <p><strong><abbr title="Data Loss Prevention">DLP</abbr></strong> is content filtering reversed: content filtering asks if what comes <em>in</em> is dangerous; DLP asks if what goes <em>out</em> may leave.</p>
   <ul>
-    <li><strong>What it matches:</strong> patterns for sensitive data, such as card numbers, national insurance or social security numbers, and tagged documents.</li>
-    <li><strong>What it does:</strong> blocks, quarantines, or alerts on the transfer.</li>
-    <li><strong>Where it sits:</strong> wherever data exits: email gateway, web proxy, cloud storage connector, and endpoint agents for USB copies.</li>
+    <li><strong>Matches:</strong> card numbers, national insurance or social security numbers, tagged documents.</li>
+    <li><strong>Action:</strong> block, quarantine or alert.</li>
+    <li><strong>Where:</strong> wherever data exits: email gateway, web proxy, cloud storage connector, endpoint agents (USB).</li>
   </ul>
-  <p>The exam framing is exfiltration. A user emailing a customer list to a personal address is a DLP question, not a firewall one: the traffic itself is permitted, and only its <em>content</em> makes it a violation.</p>
+  <p>Exam framing: exfiltration. Emailing a customer list to a personal address is DLP, not firewall: the traffic is permitted; only its <em>content</em> violates.</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 4.3 lists <em>device hardening, network access control, key management, security rules,</em> and <em>zones</em>. <strong>DLP</strong> is not enumerated, but it appears in the official N10-009 acronym list and is the outbound counterpart to the content filtering above, so it is defined here rather than in a section of its own.</p>
     </div>
   </details>
 
   <h3>Key Management</h3>
-  <p>Encryption is only as strong as its key handling. An attacker with the key need not break the algorithm: <abbr title="Advanced Encryption Standard">AES</abbr>-256 with a leaked key gives no confidentiality. Key management is the lifecycle that prevents that.</p>
+  <p>Encryption is only as strong as its key handling: <abbr title="Advanced Encryption Standard">AES</abbr>-256 with a leaked key protects nothing.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>Stage</th><th>What It Involves</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Generation</strong></td><td>Create the key at sufficient length from a cryptographically secure random source. Predictable generation is a break regardless of key size.</td></tr>
-        <tr><td><strong>Distribution</strong></td><td>Deliver the key to the parties that need it without exposing it in transit — asymmetric key exchange, or an out-of-band channel.</td></tr>
-        <tr><td><strong>Storage</strong></td><td>Protect the key at rest in an <abbr title="Hardware Security Module">HSM</abbr>, <abbr title="Trusted Platform Module">TPM</abbr>, or dedicated key vault — never a config file or a source-code repository.</td></tr>
-        <tr><td><strong>Rotation</strong></td><td>Replace keys on a schedule. Limits how much data any single compromised key exposes, and shortens how long a stolen key stays useful.</td></tr>
-        <tr><td><strong>Revocation</strong></td><td>Invalidate a key ahead of its natural expiry when it is compromised or the holder's access ends. <abbr title="Certificate Revocation List">CRL</abbr> and <abbr title="Online Certificate Status Protocol">OCSP</abbr> do this for certificates.</td></tr>
-        <tr><td><strong>Destruction</strong></td><td>Securely destroy retired keys and every copy, so that recovered media cannot be used to decrypt archived data.</td></tr>
+        <tr><td><strong>Generation</strong></td><td>Sufficient length, cryptographically secure random source. Predictable = broken, whatever the size.</td></tr>
+        <tr><td><strong>Distribution</strong></td><td>Without exposure in transit: asymmetric key exchange or out-of-band channel.</td></tr>
+        <tr><td><strong>Storage</strong></td><td>At rest in an <abbr title="Hardware Security Module">HSM</abbr>, <abbr title="Trusted Platform Module">TPM</abbr> or key vault; never a config file or source-code repository.</td></tr>
+        <tr><td><strong>Rotation</strong></td><td>Scheduled replacement. Limits data exposed by one key and how long a stolen key works.</td></tr>
+        <tr><td><strong>Revocation</strong></td><td>Invalidate before expiry on compromise or when access ends. <abbr title="Certificate Revocation List">CRL</abbr> and <abbr title="Online Certificate Status Protocol">OCSP</abbr> for certificates.</td></tr>
+        <tr><td><strong>Destruction</strong></td><td>Destroy retired keys and all copies so recovered media can't decrypt archives.</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-Reference — Objective 4.1</div>
-    <p>The <abbr title="Public Key Infrastructure">PKI</abbr> components behind several of these stages (certificate authorities, CRL, OCSP) are covered in <strong>4.1 Security Concepts</strong>. PKI is the most visible key-management system on a network: issuance is generation and distribution, expiry and reissue are rotation, and CRL/OCSP is revocation.</p>
+    <p><abbr title="Public Key Infrastructure">PKI</abbr> (certificate authorities, CRL, OCSP) is in <strong>4.1 Security Concepts</strong>. Issuance = generation and distribution, expiry and reissue = rotation, CRL/OCSP = revocation.</p>
   </div>
 
   <h3>Other Security Tools</h3>
@@ -261,8 +263,8 @@
         <tr><th>Tool</th><th>Purpose</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Vulnerability Scanner</strong></td><td>Automated tool that scans systems for known vulnerabilities without exploiting them. (e.g., Nessus, Qualys, OpenVAS).</td></tr>
-        <tr><td><strong>Penetration Testing</strong></td><td>Authorized simulated attack to identify vulnerabilities that can actually be exploited. More comprehensive than scanning.</td></tr>
+        <tr><td><strong>Vulnerability Scanner</strong></td><td>Automated scan for known vulnerabilities, no exploitation (e.g., Nessus, Qualys, OpenVAS).</td></tr>
+        <tr><td><strong>Penetration Testing</strong></td><td>Authorized simulated attack proving what is exploitable. Deeper than scanning.</td></tr>
       </tbody>
     </table>
   </div>
@@ -271,16 +273,16 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>IDS = out-of-band (SPAN port), alerts only. IPS = inline, can block. This is the most important distinction.</li>
-      <li>DHCP snooping must be configured BEFORE DAI — DAI uses the DHCP snooping binding table.</li>
-      <li>Standard ACL = source IP only. Extended ACL = src + dst + port. Place standard ACLs near destination.</li>
-      <li>Vulnerability scanning ≠ penetration testing. Scanning finds potential vulnerabilities. Pen testing exploits them.</li>
-      <li><strong>MAC filtering is trivially spoofable</strong> — MACs are cleartext in every frame header. It is never the right answer when a question asks for real network access control; that is 802.1X.</li>
-      <li><strong>URL filtering acts on the destination; content filtering acts on the payload.</strong> "Where is it going?" vs. "What is it carrying?" Neither works on HTTPS without TLS inspection.</li>
-      <li><strong>DLP is about data leaving.</strong> If the traffic is permitted and only its content makes it a violation — a customer list emailed out, a file copied to USB — the answer is DLP, not a firewall rule.</li>
-      <li>Disabling an unused port beats relying on port security for it — port security controls who may use an <em>enabled</em> port; disabling removes it entirely.</li>
-      <li>Key rotation limits exposure; key revocation handles compromise before expiry. A strong algorithm with a leaked key protects nothing.</li>
-      <li>Zones are about trust direction: higher trust may initiate toward lower trust, not the reverse. The screened subnet is the controlled middle, not a third "safe" network.</li>
+      <li>IDS = out-of-band (SPAN port), alerts only. IPS = inline, can block. The key distinction.</li>
+      <li>Configure DHCP snooping BEFORE DAI; DAI uses its binding table.</li>
+      <li>Standard ACL = source IP only, near destination. Extended ACL = src + dst + port.</li>
+      <li>Vulnerability scanning finds potential vulnerabilities; pen testing exploits them.</li>
+      <li><strong>MAC filtering is trivially spoofable</strong> (cleartext in every frame header). Real network access control = 802.1X.</li>
+      <li><strong>URL filtering = destination; content filtering = payload.</strong> Neither works on HTTPS without TLS inspection.</li>
+      <li><strong>DLP = data leaving.</strong> Permitted traffic with violating content (customer list emailed, file to USB) → DLP, not a firewall rule.</li>
+      <li>Disable unused ports rather than rely on port security, which only controls an <em>enabled</em> port.</li>
+      <li>Rotation limits exposure; revocation handles compromise before expiry. A leaked key defeats any algorithm.</li>
+      <li>Higher trust initiates toward lower, not the reverse. The screened subnet is the controlled middle, not a third "safe" network.</li>
     </ul>
   </div>
 
