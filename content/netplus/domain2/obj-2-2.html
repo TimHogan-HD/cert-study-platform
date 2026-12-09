@@ -1,7 +1,7 @@
 <div class="obj-section" id="obj-2-2">
   <div class="section-eyebrow">Objective 2.2</div>
   <h2>Switching &amp; VLANs</h2>
-  <p>VLANs and <abbr title="Spanning Tree Protocol">STP</abbr> are among the most-tested topics in Domain 2. Expect both MCQ and PBQ coverage.</p>
+  <p>VLANs and <abbr title="Spanning Tree Protocol">STP</abbr> are heavily tested in Domain 2, in MCQs and PBQs.</p>
 
   <!-- VLAN Segmentation Topology -->
   <div class="concept-visual">
@@ -37,15 +37,15 @@
 
   <h3>Switch MAC Address Table Operation</h3>
   <ol>
-    <li>Switch receives a frame — records source MAC + incoming port in the MAC address table.</li>
-    <li>Looks up destination MAC in the table.</li>
-    <li>If found: forwards frame out only that port (unicast).</li>
-    <li>If not found: floods frame out all ports except incoming (unknown unicast flood).</li>
-    <li>MAC entries age out after 300 seconds (default) if not refreshed.</li>
+    <li>Frame arrives: switch records source MAC + incoming port in the MAC address table.</li>
+    <li>Looks up destination MAC.</li>
+    <li>Found: forwards out only that port (unicast).</li>
+    <li>Not found: floods out all ports except incoming (unknown unicast flood).</li>
+    <li>Unrefreshed entries age out after 300 seconds (default).</li>
   </ol>
 
   <h3>VLAN Concepts</h3>
-  <p>VLANs create separate broadcast domains on a single physical switch. Benefits: security isolation, traffic management, reduced broadcast domains.</p>
+  <p>VLANs split one switch into separate broadcast domains for security isolation and traffic management.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -54,22 +54,22 @@
       <tbody>
         <tr>
           <td><strong>Access Port</strong></td>
-          <td>Belongs to one VLAN; carries untagged traffic. Connects to end devices.</td>
+          <td>One VLAN, untagged. End devices.</td>
           <td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td>
         </tr>
         <tr>
           <td><strong>Trunk Port</strong></td>
-          <td>Carries traffic for multiple VLANs; uses 802.1Q tags. Connects switches or routers.</td>
+          <td>Multiple VLANs, 802.1Q tagged. Switches or routers.</td>
           <td><code>switchport mode trunk</code><br><code>switchport trunk allowed vlan 10,20,30</code></td>
         </tr>
         <tr>
           <td><strong>Native VLAN</strong></td>
-          <td>Traffic sent untagged on a trunk port. Default VLAN 1 on Cisco. Must match on both ends!</td>
+          <td>Untagged traffic on a trunk. Default VLAN 1 on Cisco. Must match both ends.</td>
           <td><code>switchport trunk native vlan 99</code></td>
         </tr>
         <tr>
           <td><strong>Voice VLAN</strong></td>
-          <td>Dedicated VLAN for VoIP traffic. <abbr title="Quality of Service">QoS</abbr> and segmentation for phones.</td>
+          <td>VoIP traffic; <abbr title="Quality of Service">QoS</abbr> and segmentation for phones.</td>
           <td><code>switchport voice vlan 100</code></td>
         </tr>
       </tbody>
@@ -78,14 +78,23 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <strong>Default VLAN = VLAN 1</strong> (cannot be deleted on Cisco <abbr title="Internetwork Operating System">IOS</abbr>). <strong>Native VLAN</strong> carries a trunk's untagged frames and must match on both ends, or you risk VLAN hopping. <strong>Voice VLAN</strong> rides alongside data on access ports for <abbr title="Internet Protocol v4/v6">IP</abbr> phones, tagged with 802.1p priority.
+    <ul>
+      <li><strong>Default VLAN:</strong> VLAN 1; cannot be deleted on Cisco <abbr title="Internetwork Operating System">IOS</abbr>.</li>
+      <li><strong>Native VLAN:</strong> a trunk's untagged frames; mismatch on either end risks VLAN hopping.</li>
+      <li><strong>Voice VLAN:</strong> shares access ports with data for <abbr title="Internet Protocol v4/v6">IP</abbr> phones; 802.1p priority tag.</li>
+    </ul>
   </div>
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">How a voice VLAN shares one port</span><span class="deep-dive-gist">The phone tags its voice frames; the PC behind it stays untagged in the data VLAN.</span></summary>
     <div class="deep-dive-body">
-  <p>The phone sits between the wall jack and the PC, so one access port carries two VLANs. The phone <strong>tags</strong> voice frames with the voice VLAN ID and an 802.1p priority; the PC's frames pass through <strong>untagged</strong> into the data VLAN. The switch tells the phone its VLAN through <abbr title="Cisco Discovery Protocol">CDP</abbr> or LLDP-MED (see objective 5.5).</p>
-  <p>Phone landing in the data VLAN, or poor call quality? Check the voice VLAN is configured on the port and that the phone is learning it.</p>
+  <p>The phone sits between wall jack and PC, so one access port carries two VLANs.</p>
+  <ul>
+    <li>Phone <strong>tags</strong> voice frames with the voice VLAN ID and 802.1p priority.</li>
+    <li>PC frames pass through <strong>untagged</strong> into the data VLAN.</li>
+    <li>Switch tells the phone its VLAN via <abbr title="Cisco Discovery Protocol">CDP</abbr> or LLDP-MED (objective 5.5).</li>
+    <li>Phone in data VLAN or poor call quality? Check the port's voice VLAN and that the phone learns it.</li>
+  </ul>
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — access port with a voice VLAN</span></div>
     <pre class="terminal-body"><span class="tpc">Switch1(config)#</span> interface GigabitEthernet0/5
@@ -97,11 +106,14 @@
   </details>
 
   <h3>The VLAN Database</h3>
-  <p>VLAN definitions live in a separate <strong>VLAN database</strong>, not the running-config. On Cisco IOS it is <code>vlan.dat</code> in flash. The running-config records only <em>which VLAN a port belongs to</em>.</p>
+  <p>VLAN definitions live in a separate <strong>VLAN database</strong> (<code>vlan.dat</code> in flash on Cisco IOS). The running-config holds only <em>port membership</em>.</p>
 
   <div class="callout callout-red">
     <div class="callout-title">Why this matters — the config-restore trap</div>
-    <p><strong>Restoring a config backup does not restore your VLANs.</strong> Ports come up assigned to VLANs that no longer exist, go inactive, and hosts lose connectivity while the config looks correct. <code>erase startup-config</code> also leaves <code>vlan.dat</code> alone; a true factory reset needs <code>delete flash:vlan.dat</code> too.</p>
+    <ul>
+      <li><strong>Restoring a config backup does not restore VLANs.</strong> Ports point at missing VLANs and go inactive; config looks correct.</li>
+      <li><code>erase startup-config</code> leaves <code>vlan.dat</code>; a factory reset also needs <code>delete flash:vlan.dat</code>.</li>
+    </ul>
   </div>
 
   <details class="deep-dive">
@@ -131,23 +143,27 @@ Erasing the nvram filesystem... <span class="ts">[OK]</span>
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title"><abbr title="VLAN Trunking Protocol">VTP</abbr>: propagating the database</span><span class="deep-dive-gist">Cisco protocol that syncs VLANs across switches. The highest revision number wins, even from a client.</span></summary>
     <div class="deep-dive-body">
-  <p>VTP syncs the VLAN database across a VTP domain, so a VLAN created once on a server appears everywhere. Each change bumps a <strong>configuration revision number</strong>, and switches accept any update with a <em>higher</em> number than their own.</p>
+  <p>VTP syncs the VLAN database across a VTP domain. Each change bumps the <strong>configuration revision number</strong>; switches accept any <em>higher</em> number.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>VTP Mode</th><th>Can create/delete VLANs?</th><th>Behaviour</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Server</strong></td><td>Yes</td><td>Default mode. Creates, modifies, and deletes VLANs; advertises the database to the domain.</td></tr>
-        <tr><td><strong>Client</strong></td><td>No</td><td>Receives and applies the database from servers; forwards advertisements but cannot make local changes.</td></tr>
-        <tr><td><strong>Transparent</strong></td><td>Yes — locally only</td><td>Keeps its own independent database, forwards advertisements without applying them. Revision number stays 0.</td></tr>
+        <tr><td><strong>Server</strong></td><td>Yes</td><td>Default. Creates, modifies, deletes VLANs; advertises the database.</td></tr>
+        <tr><td><strong>Client</strong></td><td>No</td><td>Applies servers' database; forwards advertisements; no local changes.</td></tr>
+        <tr><td><strong>Transparent</strong></td><td>Yes — locally only</td><td>Own database; forwards advertisements unapplied. Revision stays 0.</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <strong>The classic VTP disaster:</strong> a lab switch plugged back in with a <em>higher</em> revision number overwrites every switch in the domain, deleting production VLANs network-wide. Set it to <strong>transparent mode</strong> (or reset its revision) before reintroducing it. Revision number, not mode, decides: a <em>client</em> with a higher number still overwrites a server.
+    <ul>
+      <li><strong>VTP disaster:</strong> a lab switch rejoins with a <em>higher</em> revision, wiping production VLANs domain-wide.</li>
+      <li><strong>Prevent:</strong> set <strong>transparent mode</strong> (or reset its revision) first.</li>
+      <li>Revision, not mode, decides: a higher-revision <em>client</em> still overwrites a server.</li>
+    </ul>
   </div>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.2 lists the <em>VLAN database</em>. <strong>VTP</strong> is not enumerated. CompTIA states its lists are non-exhaustive, and VTP is kept because it is how a VLAN database changes without anyone editing it, which is the failure the callout above describes.</p>
@@ -155,9 +171,9 @@ Erasing the nvram filesystem... <span class="ts">[OK]</span>
   </details>
 
   <h3>802.1Q Trunk Tagging</h3>
-  <p>802.1Q adds a 4-byte tag inside the Ethernet frame after the source MAC address:</p>
+  <p>802.1Q inserts a 4-byte tag after the source MAC:</p>
   <ul>
-    <li><strong>TPID:</strong> 0x8100 — identifies this as an 802.1Q frame</li>
+    <li><strong>TPID:</strong> 0x8100, marks an 802.1Q frame</li>
     <li><strong>Priority (PCP):</strong> 3-bit QoS markings (0–7)</li>
     <li><strong>VLAN ID (VID):</strong> 12-bit VLAN identifier (1–4094)</li>
   </ul>
@@ -171,13 +187,13 @@ Erasing the nvram filesystem... <span class="ts">[OK]</span>
       <tbody>
         <tr>
           <td><strong>Router-on-a-Stick</strong></td>
-          <td>Single router connected to switch via trunk link. Subinterfaces per VLAN on router.</td>
-          <td>Simple, cheap. Router becomes bottleneck for inter-VLAN traffic.</td>
+          <td>One router on a trunk; one subinterface per VLAN.</td>
+          <td>Simple, cheap. Router is the bottleneck.</td>
         </tr>
         <tr>
           <td><strong>Layer 3 Switch (SVI)</strong></td>
-          <td>Switch does inter-VLAN routing via Switch Virtual Interfaces (SVIs). No separate router needed.</td>
-          <td>Higher performance, less latency. Switch must support L3 routing.</td>
+          <td>Switch routes via Switch Virtual Interfaces (SVIs); no router.</td>
+          <td>Faster, lower latency. Needs L3-capable switch.</td>
         </tr>
       </tbody>
     </table>
@@ -186,11 +202,11 @@ Erasing the nvram filesystem... <span class="ts">[OK]</span>
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Configuring an SVI</span><span class="deep-dive-gist"><code>interface vlan 10</code> gives VLAN 10 a gateway IP. It stays down until the VLAN has an up port.</span></summary>
     <div class="deep-dive-body">
-  <p>A <strong>switch virtual interface (SVI)</strong> is a logical Layer 3 interface for a VLAN.</p>
+  <p>A <strong>switch virtual interface (SVI)</strong> is a VLAN's logical Layer 3 interface.</p>
   <ul>
-    <li><strong>Layer 3 switch:</strong> the SVI's address is the VLAN's default gateway, and the switch routes between SVIs.</li>
-    <li><strong>Layer 2 switch:</strong> one SVI is the <strong>management address</strong> you reach over <abbr title="Secure Shell">SSH</abbr>.</li>
-    <li><strong>SVI down?</strong> Usually the VLAN is missing or has no port up.</li>
+    <li><strong>Layer 3 switch:</strong> SVI address = VLAN's default gateway; switch routes between SVIs.</li>
+    <li><strong>Layer 2 switch:</strong> one SVI is the <strong>management address</strong> for <abbr title="Secure Shell">SSH</abbr>.</li>
+    <li><strong>SVI down?</strong> VLAN missing or no port up.</li>
   </ul>
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — SVIs for inter-VLAN routing</span></div>
@@ -209,7 +225,7 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
   </details>
 
   <h3>Spanning Tree Protocol (STP / 802.1D)</h3>
-  <p>STP prevents Layer 2 loops in redundant switched networks. Without STP, broadcast storms and MAC table instability result.</p>
+  <p>STP prevents Layer 2 loops in redundant switched networks; without it, broadcast storms and MAC table instability.</p>
 
   <!-- STP State Timeline + RSTP Mapping -->
   <h4>STP Port States (802.1D)</h4>
@@ -269,10 +285,10 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
         <tr><th>Role</th><th>Description</th><th>State</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Root Bridge</strong></td><td>The switch with the lowest Bridge ID (priority + MAC). All other switches calculate paths to root.</td><td>All ports forwarding</td></tr>
-        <tr><td><strong>Root Port</strong></td><td>Each non-root switch has exactly one root port — the port with the lowest cost path to the root bridge.</td><td>Forwarding</td></tr>
-        <tr><td><strong>Designated Port</strong></td><td>On each segment, the port closest to root that forwards traffic for that segment.</td><td>Forwarding</td></tr>
-        <tr><td><strong>Non-Designated Port</strong></td><td>All other ports — put into blocking state to prevent loops.</td><td>Blocking</td></tr>
+        <tr><td><strong>Root Bridge</strong></td><td>Lowest Bridge ID (priority + MAC). Others calculate paths to it.</td><td>All ports forwarding</td></tr>
+        <tr><td><strong>Root Port</strong></td><td>Exactly one per non-root switch: lowest-cost path to root.</td><td>Forwarding</td></tr>
+        <tr><td><strong>Designated Port</strong></td><td>Per segment, the port closest to root; forwards for that segment.</td><td>Forwarding</td></tr>
+        <tr><td><strong>Non-Designated Port</strong></td><td>All other ports; blocked to prevent loops.</td><td>Blocking</td></tr>
       </tbody>
     </table>
   </div>
@@ -285,16 +301,16 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
       </thead>
       <tbody>
         <tr><td>Convergence</td><td>30–50 seconds</td><td>&lt;1 second (typical)</td></tr>
-        <tr><td>Port States</td><td>5 states (Blocking, Listening, Learning, Forwarding, Disabled)</td><td>3 states (Discarding, Learning, Forwarding)</td></tr>
+        <tr><td>Port States</td><td>5: Blocking, Listening, Learning, Forwarding, Disabled</td><td>3: Discarding, Learning, Forwarding</td></tr>
         <tr><td>Port Roles</td><td>Root, Designated, Non-Designated</td><td>Root, Designated, Alternate, Backup</td></tr>
-        <tr><td>BPDU</td><td>Sent every 2 seconds; relies on timers</td><td>Active negotiation; faster convergence mechanism</td></tr>
+        <tr><td>BPDU</td><td>Every 2 seconds; timer-driven</td><td>Active negotiation</td></tr>
       </tbody>
     </table>
   </div>
 
   <!-- STP Security Feature Flip Cards -->
   <h3>STP Security Features</h3>
-  <p class="stp-sec-intro">Click any card to see what threat it protects against and the exam trap.</p>
+  <p class="stp-sec-intro">Click a card for the threat it blocks and the exam trap.</p>
   <div class="stp-sec-grid">
     <div class="stp-sec-card flip-card" tabindex="0" role="button" aria-expanded="false">
       <div class="stp-sec-front flip-front">
@@ -337,17 +353,17 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.2 lists <em>spanning tree</em> without naming its protection features. <strong>PortFast</strong>, <strong>BPDU Guard</strong>, <strong>Root Guard</strong>, and <strong>Loop Guard</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because they are the standard hardening for any spanning-tree deployment and appear in configuration scenarios.</p>
 
   <h3>EtherChannel / <abbr title="Link Aggregation Control Protocol">LACP</abbr></h3>
-  <p>EtherChannel bundles multiple physical links into one logical link — more bandwidth and redundancy without STP blocking the redundant links (STP treats the bundle as one link).</p>
+  <p>EtherChannel bundles physical links into one logical link: more bandwidth and redundancy, and STP blocks none of them.</p>
   <ul>
-    <li><strong>LACP (802.3ad)</strong> — Open standard; preferred. Dynamically negotiates EtherChannel.</li>
-    <li><strong>PAgP</strong> — Cisco proprietary EtherChannel negotiation.</li>
-    <li><strong>Static (mode on)</strong> — Forces EtherChannel without negotiation.</li>
+    <li><strong>LACP (802.3ad):</strong> open standard, preferred; negotiates dynamically.</li>
+    <li><strong>PAgP:</strong> Cisco proprietary negotiation.</li>
+    <li><strong>Static (mode on):</strong> forced, no negotiation.</li>
   </ul>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.2 lists <em>link aggregation</em>. <strong>PAgP</strong> is not enumerated. CompTIA states its lists are non-exhaustive, and it is kept so that LACP can be identified as the open-standard choice in a mixed-vendor scenario.</p>
 
   <h3>Interface Configuration — Speed and Duplex</h3>
-  <p>Every switch port has a <strong>speed</strong> and a <strong>duplex</strong> setting. Both default to auto-negotiation: the two ends agree on the best setting they share.</p>
+  <p>Each port has <strong>speed</strong> and <strong>duplex</strong>; both default to auto-negotiation (best shared setting).</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -361,7 +377,7 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
         </tr>
         <tr>
           <td><strong>Duplex</strong></td>
-          <td><strong>Full</strong> — send and receive simultaneously, no collisions.<br><strong>Half</strong> — one direction at a time, uses CSMA/CD, collisions are normal.</td>
+          <td><strong>Full:</strong> send and receive at once, no collisions.<br><strong>Half:</strong> one direction at a time, CSMA/CD, collisions normal.</td>
           <td><code>duplex auto</code><br><code>duplex full</code></td>
         </tr>
       </tbody>
@@ -370,23 +386,25 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
 
   <div class="callout callout-red">
     <div class="callout-title">The Auto/Hardcode Mismatch</div>
-    <p>Auto-negotiation works only when <strong>both</strong> ends are on auto. Hardcode one end and the auto side still senses the right <em>speed</em>, but it cannot detect duplex and falls back to <strong>half duplex</strong>. The link comes up looking healthy and degrades badly under load.</p>
-    <p>Fix: set both ends to auto, or hardcode both to the same values. Never mix.</p>
+    <ul>
+      <li><strong>Cause:</strong> one end hardcoded, other on auto. Auto side gets the right <em>speed</em> but falls back to <strong>half duplex</strong>.</li>
+      <li><strong>Symptom:</strong> link up, degrades under load. <strong>Fix:</strong> both auto, or both hardcoded the same. Never mix.</li>
+    </ul>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference — diagnosing a duplex mismatch</div>
-    <p>The symptoms (late collisions on the half side, runts and rising CRC errors on the full side) are troubleshooting, in <strong>Objective 5.2</strong>. Error counter definitions are in <strong>Objective 2.4</strong>.</p>
+    <p>Symptoms (late collisions on the half side; runts and CRC errors on the full side): <strong>Objective 5.2</strong>. Error counters: <strong>Objective 2.4</strong>.</p>
   </div>
 
   <h3><abbr title="Maximum Transmission Unit">MTU</abbr> and Jumbo Frames</h3>
-  <p><abbr title="Maximum Transmission Unit">MTU</abbr> is the largest payload one frame can carry. The Ethernet default is <strong>1500 bytes</strong> of IP packet; add the 18-byte Ethernet header and trailer and a full frame is 1518 bytes on the wire.</p>
+  <p><abbr title="Maximum Transmission Unit">MTU</abbr> is the largest payload per frame. Ethernet default: <strong>1500 bytes</strong> of IP packet, plus 18-byte header and trailer = 1518 bytes on the wire.</p>
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">When a packet is too big: fragmentation and PMTUD</span><span class="deep-dive-gist">It is fragmented, or dropped with an <abbr title="Internet Control Message Protocol">ICMP</abbr> reply. Block that ICMP and big packets silently vanish.</span></summary>
     <div class="deep-dive-body">
-  <p>A packet larger than the next link's MTU is either <strong>fragmented</strong>, or, if the Don't Fragment bit is set (and always in IPv6), <strong>dropped</strong> with an ICMP "fragmentation needed" reply to the sender.</p>
-  <p><strong>Path MTU Discovery</strong> uses those ICMP replies to find the smallest MTU on the path. If a firewall blocks ICMP, PMTUD fails silently: large packets vanish while small ones like pings succeed. That is the classic "web pages hang but the server answers ping" symptom.</p>
+  <p>A packet over the next link's MTU is <strong>fragmented</strong>, or, with Don't Fragment set (always in IPv6), <strong>dropped</strong> with an ICMP "fragmentation needed" reply.</p>
+  <p><strong>Path MTU Discovery</strong> uses those replies to find the path's smallest MTU. Block ICMP and PMTUD fails silently: "web pages hang but the server answers ping".</p>
     </div>
   </details>
 
@@ -398,30 +416,34 @@ Vlan20    10.10.20.1   YES manual <span class="ts">up</span>    <span class="ts"
       <tbody>
         <tr><td><strong>MTU (payload)</strong></td><td>1500 bytes</td><td>Typically 9000 bytes</td></tr>
         <tr><td><strong>Frame size on wire</strong></td><td>1518 bytes</td><td>~9018 bytes</td></tr>
-        <tr><td><strong>Overhead per byte moved</strong></td><td>Higher — more frames, more headers, more CPU interrupts</td><td>Lower — one header serves six times the data</td></tr>
-        <tr><td><strong>Where used</strong></td><td>Everywhere by default; required across the internet</td><td>Storage networks (iSCSI, NFS, FCoE), data centre east-west traffic, backup and replication networks</td></tr>
+        <tr><td><strong>Overhead per byte moved</strong></td><td>Higher: more frames, headers, CPU interrupts</td><td>Lower: one header per six times the data</td></tr>
+        <tr><td><strong>Where used</strong></td><td>Default everywhere; required across the internet</td><td>Storage (iSCSI, NFS, FCoE), data centre east-west, backup and replication</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-red">
     <div class="callout-title">Jumbo Frames Require End-to-End Support</div>
-    <p><strong>Every device in the path must be configured for jumbo frames</strong>: both hosts and every switch and router between them. There is no negotiation. One device left at 1500 bytes drops the frames as <strong>giants</strong> or forces fragmentation that wipes out the gain. So jumbo frames stay in controlled networks like a storage VLAN or data centre fabric, never across the internet.</p>
+    <ul>
+      <li><strong>Every device in the path</strong> (hosts, switches, routers) must be configured; no negotiation.</li>
+      <li>One device at 1500 bytes drops them as <strong>giants</strong> or fragments away the gain.</li>
+      <li>Controlled networks only (storage VLAN, data centre fabric).</li>
+    </ul>
   </div>
 
   <div class="pbq-prep">
     <div class="pbq-prep-title">PBQ Prep — VLAN &amp; Network Discovery</div>
-    <p>Common PBQ: "A user in VLAN 20 can't reach the server in VLAN 30. Using the switch CLI, diagnose the problem."</p>
-    <p><strong>Key show commands to know:</strong></p>
+    <p>PBQ: "A user in VLAN 20 can't reach the server in VLAN 30. Using the switch CLI, diagnose the problem."</p>
+    <p><strong>Key show commands:</strong></p>
     <ul>
-      <li><code>show mac address-table</code> — Maps MAC addresses to switch ports</li>
-      <li><code>show arp</code> — Maps IP addresses to MAC addresses</li>
-      <li><code>show vlan brief</code> — Shows VLAN assignments per port</li>
-      <li><code>show interfaces trunk</code> — Shows trunk ports and allowed VLANs</li>
-      <li><code>show ip interface brief</code> — Shows L3 interface status and IPs</li>
-      <li><code>show spanning-tree</code> — Shows STP topology, root bridge, port states/roles</li>
+      <li><code>show mac address-table</code>: MAC to port</li>
+      <li><code>show arp</code>: IP to MAC</li>
+      <li><code>show vlan brief</code>: VLAN per port</li>
+      <li><code>show interfaces trunk</code>: trunks and allowed VLANs</li>
+      <li><code>show ip interface brief</code>: L3 interface status and IPs</li>
+      <li><code>show spanning-tree</code>: STP topology, root bridge, port states/roles</li>
     </ul>
-    <p><strong>Practise it:</strong> <a href="#" class="inline-nav" data-path="netplus/pbq/switch-vlans">Switch Ports &amp; VLANs</a> has the port configuration and EtherChannel uplink PBQ, and <a href="#" class="inline-nav" data-path="netplus/pbq/cli-troubleshooting">CLI Troubleshooting Labs</a> has the network discovery simulation with working show commands.</p>
+    <p><strong>Practise it:</strong> <a href="#" class="inline-nav" data-path="netplus/pbq/switch-vlans">Switch Ports &amp; VLANs</a>: port configuration and EtherChannel uplink. <a href="#" class="inline-nav" data-path="netplus/pbq/cli-troubleshooting">CLI Troubleshooting Labs</a>: network discovery simulation with working show commands.</p>
   </div>
 
   <details class="deep-dive">
@@ -476,15 +498,15 @@ Gi0/2        <span class="th">Altn</span>   <span class="te">BLK</span>   4     
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>STP <em>states</em> ≠ STP <em>roles</em>. States = what the port is doing (Forwarding/Blocking). Roles = why it was chosen (Root/Designated).</li>
-      <li>Native VLAN <strong>must match</strong> on both ends of a trunk link. Mismatch = frames go to wrong VLAN (and this is a VLAN hopping attack vector).</li>
-      <li>PortFast should ONLY be on access ports. Enabling on a trunk port = potential STP loop.</li>
-      <li>RSTP replaces Blocking + Listening + Disabled with a single "Discarding" state — question might test which RSTP states exist.</li>
-      <li>Root bridge = switch with <strong>lowest</strong> Bridge ID (bridge priority + MAC). Default priority = 32768; lower wins.</li>
-      <li><strong>Jumbo frames must be supported by every device in the path.</strong> One switch left at 1500 bytes drops them as giants. There is no negotiation and no partial deployment.</li>
-      <li><strong>The VLAN database is separate from the running-config.</strong> Restoring a config backup does not restore VLANs — <code>vlan.dat</code> must be handled separately. <code>erase startup-config</code> does not remove it.</li>
-      <li>A VTP switch with a <strong>higher revision number</strong> overwrites the domain — including a client overwriting a server. Reset the revision (or use transparent mode) before reintroducing an old switch.</li>
-      <li>Hardcoding one end of a link and leaving the other on auto gives you the <strong>correct speed but half duplex</strong> on the auto side. The link comes up; the mismatch is silent until load exposes it.</li>
+      <li>STP <em>states</em> (what the port does: Forwarding/Blocking) ≠ <em>roles</em> (why: Root/Designated).</li>
+      <li>Native VLAN mismatch = frames in wrong VLAN; VLAN hopping vector.</li>
+      <li>PortFast on access ports only; on a trunk it risks an STP loop.</li>
+      <li>RSTP: Blocking + Listening + Disabled = "Discarding".</li>
+      <li>Root bridge = <strong>lowest</strong> Bridge ID (bridge priority + MAC); default priority 32768.</li>
+      <li>Jumbo frames: every device in the path, no negotiation; else giants.</li>
+      <li>Restoring a config backup does not restore VLANs; <code>vlan.dat</code> survives <code>erase startup-config</code>.</li>
+      <li>VTP: <strong>higher revision number</strong> overwrites the domain, even client over server.</li>
+      <li>Hardcoded + auto = <strong>right speed, half duplex</strong> on the auto side; silent until load.</li>
     </ul>
   </div>
 
@@ -496,13 +518,12 @@ Gi0/2        <span class="th">Altn</span>   <span class="te">BLK</span>   4     
       <li>STP: Blocking → Listening → Learning → Forwarding (30–50s total)</li>
       <li>RSTP: Discarding → Learning → Forwarding (&lt;1s)</li>
       <li>Root bridge = lowest Bridge ID | Root port = lowest cost path to root</li>
-      <li>PortFast + BPDU Guard = safe access port config; BPDU Guard shuts port if switch connects</li>
+      <li>PortFast + BPDU Guard = safe access port; BPDU Guard shuts port if a switch connects</li>
       <li>VLAN database = <code>vlan.dat</code> in flash, separate from running-config; survives <code>erase startup-config</code></li>
-      <li>VTP modes: Server (create/advertise) | Client (receive only) | Transparent (local only, revision stays 0)</li>
-      <li>VTP: highest configuration revision number wins — even a client can overwrite a server</li>
+      <li>VTP: Server (create/advertise) | Client (receive only) | Transparent (local only, revision 0); highest revision wins</li>
       <li>MTU default = 1500 bytes payload (1518-byte frame) | Jumbo = 9000 bytes</li>
-      <li>Jumbo frames need path-wide support — one non-jumbo device drops them as giants</li>
-      <li>Auto on one end + hardcoded on the other = right speed, half duplex, silent mismatch</li>
+      <li>Jumbo needs path-wide support; else giants</li>
+      <li>Auto + hardcoded = right speed, half duplex</li>
     </ul>
   </div>
 

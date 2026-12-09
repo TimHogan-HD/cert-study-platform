@@ -44,15 +44,15 @@
         <tr><th>Component</th><th>Description</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>MDF</strong> (Main Distribution Frame)</td><td>Central point of a structured cabling system. Where ISP connection enters and connects to core switches.</td></tr>
-        <tr><td><strong>IDF</strong> (Intermediate Distribution Frame)</td><td>Connects floor-level access switches to the MDF via backbone cabling. One per floor or area.</td></tr>
-        <tr><td><strong>Patch Panel</strong></td><td>Passive device that organizes and routes cable connections. Front = patch cords to switches; back = runs to wall jacks.</td></tr>
-        <tr><td><strong>Fiber Distribution Panel</strong></td><td>The fiber equivalent of a patch panel. Terminates incoming fiber backbone runs as connectorized ports (LC, SC) for patching to switch optics, houses the fusion splices or pigtails, and protects the fiber's minimum bend radius. Typically where the MDF-to-IDF backbone lands.</td></tr>
-        <tr><td><strong>Lockable Rack / Cabinet</strong></td><td>An enclosure with locking front and rear doors and side panels. A physical access control: anyone who can touch a switch can reset it, mirror a port, or attach a rogue device.</td></tr>
-        <tr><td><strong>66 Block</strong></td><td>Older punchdown block — used for analog voice (telephone). Not recommended for Cat 5e+ data.</td></tr>
-        <tr><td><strong>110 Block</strong></td><td>Modern punchdown block — supports Cat 5e and above for data. Preferred for structured cabling.</td></tr>
-        <tr><td><strong>Cable Tray</strong></td><td>Support structure that runs cable horizontally (horizontal cabling) in ceilings or under raised floors.</td></tr>
-        <tr><td><strong>Conduit</strong></td><td>Protective tube for cables — <abbr title="Electromagnetic Interference">EMI</abbr> shielding, physical protection, and NEC compliance in exposed areas.</td></tr>
+        <tr><td><strong>MDF</strong> (Main Distribution Frame)</td><td>Central point of the cabling system. ISP connection enters; core switches connect.</td></tr>
+        <tr><td><strong>IDF</strong> (Intermediate Distribution Frame)</td><td>Links floor access switches to the MDF over backbone cabling. One per floor or area.</td></tr>
+        <tr><td><strong>Patch Panel</strong></td><td>Passive. Front = patch cords to switches; back = runs to wall jacks.</td></tr>
+        <tr><td><strong>Fiber Distribution Panel</strong></td><td>Fiber patch panel. Terminates backbone runs as LC or SC ports for patching to switch optics; houses fusion splices or pigtails; protects minimum bend radius. Usually where the MDF-to-IDF backbone lands.</td></tr>
+        <tr><td><strong>Lockable Rack / Cabinet</strong></td><td>Locking doors and side panels. Physical access control: anyone who touches a switch can reset it, mirror a port or attach a rogue device.</td></tr>
+        <tr><td><strong>66 Block</strong></td><td>Older punchdown block for analog voice (telephone). Not for Cat 5e+ data.</td></tr>
+        <tr><td><strong>110 Block</strong></td><td>Modern punchdown block for Cat 5e+ data. Preferred for structured cabling.</td></tr>
+        <tr><td><strong>Cable Tray</strong></td><td>Carries horizontal cabling in ceilings or under raised floors.</td></tr>
+        <tr><td><strong>Conduit</strong></td><td>Protective tube: <abbr title="Electromagnetic Interference">EMI</abbr> shielding, physical protection, NEC compliance in exposed areas.</td></tr>
       </tbody>
     </table>
   </div>
@@ -64,14 +64,14 @@
     <div class="deep-dive-body">
   <div class="callout callout-blue">
     <div class="callout-title">Lockable enclosures as a security control</div>
-    <p>An MDF in a badge-access room is protected by the room. These are not, and are where a locking enclosure earns its keep:</p>
+    <p>An MDF in a badge-access room is protected by the room. A locking enclosure matters where the room is not:</p>
     <ul>
       <li>an <abbr title="Intermediate Distribution Frame">IDF</abbr> in a shared floor closet</li>
       <li>a switch in a retail back office</li>
       <li>a rack in a leased colocation cage</li>
     </ul>
-    <p>In multi-tenant facilities the cabinet lock is often the <em>only</em> boundary between your hardware and another tenant's staff.</p>
-    <p>Broader physical security controls (badge readers, mantraps, cameras, asset tracking) are covered in <strong>Objective 4.1</strong>.</p>
+    <p>In multi-tenant facilities the cabinet lock is often the <em>only</em> barrier against another tenant's staff.</p>
+    <p>Broader physical security (badge readers, mantraps, cameras, asset tracking): <strong>Objective 4.1</strong>.</p>
   </div>
     </div>
   </details>
@@ -85,14 +85,14 @@
       <tbody>
         <tr><td><strong>802.3af</strong> (PoE)</td><td>15.4 W (12.95 W at device)</td><td><abbr title="Internet Protocol v4/v6">IP</abbr> phones, basic <abbr title="Wireless Access Points">WAPs</abbr>, cameras</td></tr>
         <tr><td><strong>802.3at</strong> (PoE+)</td><td>30 W (25.5 W at device)</td><td>Higher-powered WAPs, PTZ cameras, thin clients</td></tr>
-        <tr><td><strong>802.3bt</strong> (PoE++ / 4PPoE)</td><td>60–90 W (Type 3: 60W, Type 4: 90W)</td><td>Video conferencing equipment, laptops, small UPS</td></tr>
+        <tr><td><strong>802.3bt</strong> (PoE++ / 4PPoE)</td><td>60–90 W (Type 3: 60W, Type 4: 90W)</td><td>Video conferencing, laptops, small UPS</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">PoE Budget</div>
-    Switches have a <strong>total PoE budget</strong> (e.g., 370W for a 24-port switch). Too many high-wattage devices exhaust it and ports stop powering. Check the <abbr title="Power Sourcing Equipment">PSE</abbr> (Power Sourcing Equipment) budget before deploying.
+    Switches have a <strong>total PoE budget</strong> (e.g., 370W for a 24-port switch). Exhaust it and ports stop powering. Check the <abbr title="Power Sourcing Equipment">PSE</abbr> budget before deploying.
   </div>
 
   <h3>Cable Testing Tools</h3>
@@ -102,15 +102,15 @@
         <tr><th>Tool</th><th>What It Tests</th><th>OSI Layer</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Cable Tester (Continuity)</strong></td><td>Verifies each wire is connected correctly end-to-end. Detects opens, shorts, reversed pairs, crossed pairs.</td><td>L1</td></tr>
-        <tr><td><strong><abbr title="Time-Domain Reflectometer">TDR</abbr></strong> (Time-Domain Reflectometer)</td><td>Sends pulse and measures reflection — finds location of breaks or faults in copper cable.</td><td>L1</td></tr>
-        <tr><td><strong><abbr title="Optical Time-Domain Reflectometer">OTDR</abbr></strong> (Optical TDR)</td><td>Same as TDR but for fiber optic — identifies breaks, splices, connectors and their distance.</td><td>L1</td></tr>
-        <tr><td><strong>Optical Power Meter / Light Meter</strong></td><td>Measures optical signal power (dBm) — determines if fiber has sufficient signal level.</td><td>L1</td></tr>
-        <tr><td><strong>Multimeter</strong></td><td>Measures voltage, current, resistance — tests power at outlets, checks for shorts.</td><td>L1</td></tr>
-        <tr><td><strong>Toner Probe / Fox &amp; Hound</strong></td><td>Injects tone on one end; probe detects it to trace cable path through walls or patch panels.</td><td>L1</td></tr>
+        <tr><td><strong>Cable Tester (Continuity)</strong></td><td>Checks each wire end-to-end: opens, shorts, reversed pairs, crossed pairs.</td><td>L1</td></tr>
+        <tr><td><strong><abbr title="Time-Domain Reflectometer">TDR</abbr></strong> (Time-Domain Reflectometer)</td><td>Sends a pulse, times the reflection; locates breaks or faults in copper.</td><td>L1</td></tr>
+        <tr><td><strong><abbr title="Optical Time-Domain Reflectometer">OTDR</abbr></strong> (Optical TDR)</td><td>TDR for fiber; locates breaks, splices, connectors and their distance.</td><td>L1</td></tr>
+        <tr><td><strong>Optical Power Meter / Light Meter</strong></td><td>Optical signal power (dBm); enough signal?</td><td>L1</td></tr>
+        <tr><td><strong>Multimeter</strong></td><td>Voltage, current, resistance; outlet power, shorts.</td><td>L1</td></tr>
+        <tr><td><strong>Toner Probe / Fox &amp; Hound</strong></td><td>Tone at one end; probe traces the cable through walls or patch panels.</td><td>L1</td></tr>
         <tr><td><strong>Punchdown Tool</strong></td><td>Terminates wires into a 110 or 66 block or keystone jack.</td><td>L1 (installation)</td></tr>
         <tr><td><strong>Wire Crimper</strong></td><td>Attaches RJ45 connectors to cable ends.</td><td>L1 (installation)</td></tr>
-        <tr><td><strong>Visual Fault Locator (VFL)</strong></td><td>Injects visible red laser into fiber — visible glow at breaks, bad connectors, or bends.</td><td>L1</td></tr>
+        <tr><td><strong>Visual Fault Locator (VFL)</strong></td><td>Visible red laser into fiber; glows at breaks, bad connectors, bends.</td><td>L1</td></tr>
       </tbody>
     </table>
   </div>
@@ -124,10 +124,10 @@
         <tr><th>Error</th><th>Symptom</th><th>Cause</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Late Collisions</strong></td><td>Counted on a port; degrade performance</td><td><strong>Duplex mismatch</strong> — one side full-duplex, other half-duplex</td></tr>
-        <tr><td><strong>Runts</strong></td><td>Frames shorter than 64 bytes</td><td>Collisions (half-duplex), speed mismatch, corrupted frames</td></tr>
+        <tr><td><strong>Late Collisions</strong></td><td>Counted on a port; degrade performance</td><td><strong>Duplex mismatch</strong>: one side full-duplex, other half</td></tr>
+        <tr><td><strong>Runts</strong></td><td>Frames shorter than 64 bytes</td><td>Collisions (half-duplex), speed mismatch, corruption</td></tr>
         <tr><td><strong>Giants</strong></td><td>Frames longer than 1518 bytes (without jumbo frames)</td><td>Misconfigured <abbr title="Maximum Transmission Unit">MTU</abbr>, jumbo frames on non-jumbo switch, jabber condition</td></tr>
-        <tr><td><strong>CRC Errors</strong></td><td>Frame has a bad checksum</td><td>Physical layer issues: bad cable, interference, connector issue, duplex mismatch</td></tr>
+        <tr><td><strong>CRC Errors</strong></td><td>Frame has a bad checksum</td><td>Physical layer: bad cable, interference, connector, duplex mismatch</td></tr>
         <tr><td><strong>Input/Output Errors</strong></td><td>General frame errors</td><td>Physical medium issues</td></tr>
       </tbody>
     </table>
@@ -136,17 +136,17 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li><strong>Late collisions = duplex mismatch</strong>. If you see late collisions, check duplex settings on both sides of the link.</li>
-      <li>OTDR is for <strong>fiber</strong>. TDR is for <strong>copper</strong>. Don't mix them up.</li>
-      <li>66 blocks are for <strong>voice/analog</strong>. 110 blocks support data (Cat 5e+).</li>
-      <li>802.3af = 15.4W (older PoE). 802.3at = 30W (PoE+). 802.3bt = 90W (PoE++). Know all three.</li>
-      <li>PoE power budget must be calculated for the entire switch — not just per-port.</li>
+      <li><strong>Late collisions = duplex mismatch</strong>; check duplex on both ends.</li>
+      <li>OTDR = <strong>fiber</strong>; TDR = <strong>copper</strong>.</li>
+      <li>66 block = <strong>voice/analog</strong>; 110 block = data (Cat 5e+).</li>
+      <li>802.3af = 15.4W (PoE); 802.3at = 30W (PoE+); 802.3bt = 90W (PoE++).</li>
+      <li>Calculate the PoE budget for the whole switch, not per port.</li>
     </ul>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference — Objective 5.2</div>
-    <p>The PoE standards, the power budget, and the interface error counters above are enumerated under objective 5.2 (cabling and physical interface issues). They appear here as installation facts; 5.2 covers how to troubleshoot them.</p>
+    <p>PoE, power budget and interface errors are listed under objective 5.2 (cabling and physical interface issues), which covers troubleshooting them.</p>
   </div>
 
   <!-- Hot/Cold Aisle Airflow Diagram -->
@@ -182,7 +182,7 @@
         <div class="dc-ports">Server<br>exhaust ports face hot aisle</div>
       </div>
     </div>
-    <div class="concept-visual-note">Containment (curtains/doors) prevents cold and hot air from mixing — significantly improves cooling efficiency. A hot spot = missing blanking panel or equipment installed in wrong airflow orientation.</div>
+    <div class="concept-visual-note">Containment (curtains/doors) stops hot and cold air mixing, improving cooling efficiency. Hot spot = missing blanking panel or equipment in the wrong airflow orientation.</div>
   </div>
 
   <div class="table-wrap">
@@ -191,14 +191,14 @@
         <tr><th>Concept</th><th>Description</th><th>Key Detail</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Hot Aisle</strong></td><td>Aisle where server exhaust ports face — collects hot air from server rear</td><td>Hot air is captured and routed back to CRAC/CRAH cooling units</td></tr>
-        <tr><td><strong>Cold Aisle</strong></td><td>Aisle where server intake ports face — delivers cool air from raised floor or ceiling</td><td>Servers draw cool air from the front; alternates with hot aisles</td></tr>
-        <tr><td><strong>Hot/Cold Aisle Containment</strong></td><td>Physical curtains, doors, or panels that separate hot and cold aisles</td><td>Prevents hot and cold air mixing; significantly improves cooling efficiency and PUE</td></tr>
-        <tr><td><strong>Port-side Intake</strong></td><td>Equipment draws cool air in through the side with the network ports</td><td>Port side must face the cold aisle. Common on servers, which mount ports-to-the-front</td></tr>
-        <tr><td><strong>Port-side Exhaust</strong></td><td>Equipment blows hot air out through the side with the network ports</td><td>Port side must face the hot aisle. Common on top-of-rack switches, which are often mounted ports-to-the-rear to face the servers' ports; buying the wrong airflow variant pushes hot air into the cold aisle</td></tr>
-        <tr><td><strong>Rack Unit (U / RU)</strong></td><td>Standard measurement of rack height</td><td>1U = 1.75 inches (44.45 mm); standard rack = 42U; used for capacity planning and asset documentation</td></tr>
-        <tr><td><strong>Rack Size</strong></td><td>Standard racks are 19 inches wide (between the mounting rails); height is counted in U (42U is common, 45U and 48U exist) and depth varies with equipment</td><td><strong>2-post</strong> open racks hold light network gear (switches, patch panels); <strong>4-post</strong> racks and enclosed cabinets hold deep, heavy servers on rails; <strong>wall-mount</strong> racks suit a small IDF. Check depth and weight rating before buying, not just U count</td></tr>
-        <tr><td><strong>Rack Diagram</strong></td><td>Visual documentation of equipment installed in each rack, by U position</td><td>Shows device model, U position, cabling; essential for capacity planning and change management</td></tr>
+        <tr><td><strong>Hot Aisle</strong></td><td>Server exhaust ports face it; collects hot air from server rears</td><td>Hot air returned to CRAC/CRAH cooling units</td></tr>
+        <tr><td><strong>Cold Aisle</strong></td><td>Server intake ports face it; cool air from raised floor or ceiling</td><td>Servers draw cool air from the front; alternates with hot aisles</td></tr>
+        <tr><td><strong>Hot/Cold Aisle Containment</strong></td><td>Curtains, doors or panels separating hot and cold aisles</td><td>Stops air mixing; improves cooling efficiency and PUE</td></tr>
+        <tr><td><strong>Port-side Intake</strong></td><td>Cool air drawn in through the port side</td><td>Port side faces cold aisle. Common on servers (mounted ports-to-the-front)</td></tr>
+        <tr><td><strong>Port-side Exhaust</strong></td><td>Hot air blown out through the port side</td><td>Port side faces hot aisle. Common on top-of-rack switches, mounted ports-to-the-rear. Wrong airflow variant blows hot air into the cold aisle</td></tr>
+        <tr><td><strong>Rack Unit (U / RU)</strong></td><td>Standard unit of rack height</td><td>1U = 1.75 inches (44.45 mm); standard rack = 42U; for capacity planning and asset documentation</td></tr>
+        <tr><td><strong>Rack Size</strong></td><td>19 inches wide between mounting rails; height in U (42U common, 45U and 48U exist); depth varies</td><td><strong>2-post</strong> open: light network gear (switches, patch panels). <strong>4-post</strong> and enclosed cabinets: deep, heavy servers on rails. <strong>Wall-mount</strong>: small IDF. Check depth and weight, not just U</td></tr>
+        <tr><td><strong>Rack Diagram</strong></td><td>Drawing of equipment in each rack, by U position</td><td>Device model, U position, cabling; for capacity planning and change management</td></tr>
       </tbody>
     </table>
   </div>
@@ -206,19 +206,19 @@
   <div class="callout callout-amber">
     <div class="callout-title">Datacenter Exam Traps</div>
     <ul>
-      <li>A <strong>hot spot</strong> inside a rack usually means <strong>misaligned airflow</strong> — a blanking panel is missing, or equipment with non-standard airflow direction is installed in the wrong orientation.</li>
-      <li>Most servers: <strong>intake from front (cold aisle), exhaust from rear (hot aisle)</strong>. Network equipment may vary — always check manufacturer airflow direction before installing.</li>
-      <li>Containment improves efficiency; without it, hot and cold air mix and cooling systems work harder.</li>
+      <li><strong>Hot spot</strong> in a rack = <strong>misaligned airflow</strong>: missing blanking panel, or non-standard-airflow gear installed the wrong way round.</li>
+      <li>Most servers: <strong>intake from front (cold aisle), exhaust from rear (hot aisle)</strong>. Network gear varies; check the manufacturer's airflow direction.</li>
+      <li>No containment = hot and cold air mix; cooling works harder.</li>
     </ul>
   </div>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.4 lists <em>rack size</em> and <em>port-side exhaust/intake</em>. <strong>Hot and cold aisles</strong> and <strong>aisle containment</strong> are not enumerated. CompTIA states its lists are non-exhaustive, and they are kept because port-side airflow only makes sense relative to them: a device's airflow direction is chosen to match the aisle its ports face.</p>
 
   <h3>Power</h3>
-  <p>Objective 2.4 enumerates four power topics: UPS, <abbr title="Power Distribution Unit">PDU</abbr>, power load, and voltage. The exam leans hardest on <em>how the three UPS types route the load</em>.</p>
+  <p>Objective 2.4 lists four power topics: UPS, <abbr title="Power Distribution Unit">PDU</abbr>, power load and voltage. Most tested: <em>how the three UPS types route the load</em>.</p>
 
   <h4>UPS Types</h4>
-  <p>All three deliver battery-backed power. They differ in whether the load normally runs from the mains or through the inverter, which sets how long the gap is when utility power fails.</p>
+  <p>They differ in whether the load normally runs from mains or through the inverter, which sets the gap on power failure.</p>
   <div class="ups-grid">
     <div class="ups-card" data-ups="standby">
       <div class="ups-name">Standby</div>
@@ -230,9 +230,9 @@
         <span class="ups-hop-sep">→</span>
         <span class="ups-hop">Load</span>
       </div>
-      <div class="ups-field"><span class="ups-field-label">Normal</span> Load runs straight off the mains. The inverter and battery sit idle.</div>
-      <div class="ups-field"><span class="ups-field-label">On failure</span> A transfer switch flips the load over to the inverter — a brief but real gap of a few milliseconds.</div>
-      <div class="ups-field"><span class="ups-field-label">Fits</span> Desktops and single workstations. Cheapest of the three.</div>
+      <div class="ups-field"><span class="ups-field-label">Normal</span> Load runs straight off mains; inverter and battery idle.</div>
+      <div class="ups-field"><span class="ups-field-label">On failure</span> Transfer switch flips the load to the inverter: a real gap of a few milliseconds.</div>
+      <div class="ups-field"><span class="ups-field-label">Fits</span> Desktops, single workstations. Cheapest.</div>
     </div>
     <div class="ups-card" data-ups="line">
       <div class="ups-name">Line-Interactive</div>
@@ -244,9 +244,9 @@
         <span class="ups-hop-sep">→</span>
         <span class="ups-hop">Load</span>
       </div>
-      <div class="ups-field"><span class="ups-field-label">Normal</span> The inverter is permanently connected to the output, and automatic voltage regulation corrects sags and surges <em>without</em> touching the battery.</div>
-      <div class="ups-field"><span class="ups-field-label">On failure</span> Draws from the battery only on an actual outage. Transition is smoother than standby.</div>
-      <div class="ups-field"><span class="ups-field-label">Fits</span> Wiring closets and small server rooms — the usual choice for an IDF.</div>
+      <div class="ups-field"><span class="ups-field-label">Normal</span> Inverter permanently wired to the output; automatic voltage regulation fixes sags and surges <em>without</em> the battery.</div>
+      <div class="ups-field"><span class="ups-field-label">On failure</span> Battery used only on an actual outage. Smoother than standby.</div>
+      <div class="ups-field"><span class="ups-field-label">Fits</span> Wiring closets, small server rooms; the usual IDF choice.</div>
     </div>
     <div class="ups-card" data-ups="online">
       <div class="ups-name">Online</div>
@@ -262,21 +262,21 @@
         <span class="ups-hop-sep">→</span>
         <span class="ups-hop">Load</span>
       </div>
-      <div class="ups-field"><span class="ups-field-label">Normal</span> AC is converted to DC and back to AC continuously. The load is <strong>always</strong> fed from the inverter, never directly from the mains.</div>
-      <div class="ups-field"><span class="ups-field-label">On failure</span> <strong>Zero transfer time</strong> — nothing switches, the rectifier simply stops contributing and the battery carries the DC bus.</div>
-      <div class="ups-field"><span class="ups-field-label">Fits</span> Data centres and anything intolerant of a power gap. Most expensive; the constant conversion costs efficiency.</div>
+      <div class="ups-field"><span class="ups-field-label">Normal</span> AC to DC and back to AC, continuously. Load <strong>always</strong> fed from the inverter, never directly from mains.</div>
+      <div class="ups-field"><span class="ups-field-label">On failure</span> <strong>Zero transfer time</strong>: nothing switches; the rectifier stops and the battery carries the DC bus.</div>
+      <div class="ups-field"><span class="ups-field-label">Fits</span> Data centres, anything intolerant of a power gap. Most expensive; constant conversion costs efficiency.</div>
     </div>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <p><strong>A UPS is a bridge, not a backup.</strong> Its runtime is minutes, enough to:</p>
+    <p><strong>A UPS is a bridge, not a backup.</strong> Minutes of runtime, enough to:</p>
     <ul>
       <li>ride out a brief sag</li>
-      <li>trigger a graceful shutdown of servers</li>
+      <li>trigger a graceful server shutdown</li>
       <li>hold the load for the 10–30 seconds a generator needs to start and stabilise</li>
     </ul>
-    <p>It is <em>not</em> a solution for an extended outage. The <strong>UPS covers the gap until the generator takes over</strong>, and the generator runs as long as it has fuel. "Online" and "double-conversion" are the same thing; "standby" is often written "offline."</p>
+    <p><em>Not</em> for extended outages: the <strong>UPS covers the gap until the generator takes over</strong>, which runs as long as it has fuel. "Online" = "double-conversion"; "standby" is often "offline."</p>
   </div>
 
   <h4>Power Distribution and Capacity</h4>
@@ -288,28 +288,28 @@
       <tbody>
         <tr>
           <td><strong><abbr title="Power Distribution Unit">PDU</abbr></strong><br>Power Distribution Unit</td>
-          <td>Takes one high-capacity input feed and distributes it to many outlets across a rack.</td>
-          <td>A <strong>basic</strong> PDU is a rack-mount power strip. A <strong>managed</strong> (intelligent) PDU adds per-outlet current monitoring and remote switching: power-cycle a hung device without a site visit, and measure actual draw instead of estimating it.</td>
+          <td>Distributes one high-capacity feed to many outlets across a rack.</td>
+          <td><strong>Basic</strong> = rack-mount power strip. <strong>Managed</strong> (intelligent) adds per-outlet current monitoring and remote power cycling.</td>
         </tr>
         <tr>
           <td><strong>Power load</strong></td>
-          <td>The total current every device in a rack draws, measured against the capacity of the circuit feeding it.</td>
-          <td>Calculate it <em>before</em> populating a rack. Overloading trips the breaker and drops everything on that circuit at once. Plan to the <strong>80% rule</strong>: load a continuous-load circuit to no more than 80% of its rating, so a 20 A circuit is budgeted at 16 A. A redundant dual-feed rack must survive on one feed, so each side needs headroom for the whole load.</td>
+          <td>Total current a rack draws vs the capacity of its circuit.</td>
+          <td>Calculate <em>before</em> populating a rack; overload trips the breaker and drops the whole circuit. <strong>80% rule</strong>: load a continuous-load circuit to at most 80% of rating (20 A circuit = 16 A). Dual-feed rack: each feed needs headroom for the whole load.</td>
         </tr>
         <tr>
           <td><strong>Voltage</strong></td>
-          <td>Common feeds are 120 V for general-purpose outlets and 208/240 V for higher-density racks.</td>
-          <td>Higher voltage delivers the same wattage at <em>lower current</em>: less heat lost in the conductors, more equipment per circuit, thinner cabling. Server power supplies are also slightly more efficient at 208–240 V. So data centres standardise on 208 V while an office closet runs on 120 V.</td>
+          <td>120 V for general outlets; 208/240 V for higher-density racks.</td>
+          <td>Same wattage at <em>lower current</em>: less conductor heat, more equipment per circuit, thinner cabling. Server power supplies slightly more efficient at 208–240 V. Data centres standardise on 208 V; office closets run 120 V.</td>
         </tr>
         <tr>
           <td><strong>Generator</strong></td>
-          <td>An engine-driven source that supplies the facility for extended outages.</td>
-          <td>Takes seconds to start and stabilise: the gap the UPS covers. Runtime is limited by fuel on site and resupply, not batteries. Needs periodic load testing; an untested generator is an assumption, not a control.</td>
+          <td>Engine-driven supply for extended outages.</td>
+          <td>Seconds to start and stabilise: the gap the UPS covers. Runtime limited by on-site fuel and resupply. Needs periodic load testing.</td>
         </tr>
         <tr>
           <td><strong><abbr title="Power Supply Unit">PSU</abbr></strong><br>Power Supply Unit</td>
-          <td>The module inside a switch, router, or server that converts incoming AC to the DC rails the hardware runs on.</td>
-          <td>The last single point of failure in a redundant power path: a rack on two feeds still drops if the switch's one PSU dies. Enterprise gear takes <strong>dual, hot-swappable PSUs</strong>, each cabled to a <em>different</em> PDU and feed, so a supply or a whole feed can fail with no outage. The common mistake is cabling both PSUs to the same PDU: hardware redundancy, no feed redundancy.</td>
+          <td>Module in a switch, router or server; converts incoming AC to DC rails.</td>
+          <td>Last single point of failure: a dual-feed rack still drops if the switch's one PSU dies. Enterprise gear uses <strong>dual, hot-swappable PSUs</strong>, each on a <em>different</em> PDU and feed. Common mistake: both PSUs on one PDU = hardware redundancy, no feed redundancy.</td>
         </tr>
       </tbody>
     </table>
@@ -318,7 +318,7 @@
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 2.4 enumerates <em>UPS, PDU, power load,</em> and <em>voltage</em> under power. <strong>Generator</strong> and <strong>PSU</strong> are not enumerated, and neither is in the N10-009 acronym list. CompTIA states its lists are non-exhaustive, and both are kept because they complete the power path: the generator is what the UPS bridges to in a long outage, and the PSU is the component everything upstream ultimately feeds.</p>
 
   <h3>Environmental Factors</h3>
-  <p>Three environmental factors are enumerated: humidity, temperature, and fire suppression.</p>
+  <p>Three factors are enumerated: humidity, temperature, fire suppression.</p>
 
   <h4>Humidity</h4>
   <div class="table-wrap">
@@ -327,25 +327,25 @@
         <tr><th>Condition</th><th>Risk</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Too low</strong> — below roughly 20% RH</td><td><strong>Electrostatic discharge.</strong> Dry air lets static build on people and equipment instead of dissipating. A discharge too small to feel can damage a circuit board, and the damage is often latent: the component fails weeks later.</td></tr>
-        <tr><td><strong>Too high</strong> — above roughly 60% RH</td><td><strong>Condensation and corrosion.</strong> Moisture forms on cool surfaces, corroding contacts and connector pins over time and risking short circuits.</td></tr>
-        <tr><td><strong>Target</strong></td><td>Data centres are commonly held around <strong>40–60% relative humidity</strong> — comfortably clear of the ESD floor and the condensation ceiling.</td></tr>
+        <tr><td><strong>Too low</strong> — below roughly 20% RH</td><td><strong>Electrostatic discharge.</strong> Static builds up. An unfelt discharge can damage a board that fails weeks later.</td></tr>
+        <tr><td><strong>Too high</strong> — above roughly 60% RH</td><td><strong>Condensation and corrosion.</strong> Moisture on cool surfaces corrodes contacts and pins; short-circuit risk.</td></tr>
+        <tr><td><strong>Target</strong></td><td><strong>40–60% relative humidity</strong> in data centres.</td></tr>
       </tbody>
     </table>
   </div>
   <div class="callout callout-red">
     <div class="callout-title">Exam trap — the direction matters</div>
-    <p><strong>Low</strong> humidity causes electrostatic discharge, not high. Linking "moisture" with "electrical problems" points the wrong way, and the exam tests that reversal. Dry air, winter heating, or a static shock from a door handle means ESD. The remedy is to <em>raise</em> humidity, plus an antistatic wrist strap and mat.</p>
+    <p><strong>Low</strong> humidity causes electrostatic discharge, not high; the exam tests that reversal. Dry air, winter heating or a door-handle shock = ESD. Fix: <em>raise</em> humidity, plus an antistatic wrist strap and mat.</p>
   </div>
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Temperature</span><span class="deep-dive-gist">Keep intake air at roughly 18–27 °C (64–81 °F); too hot means throttling, then thermal shutdown.</span></summary>
     <div class="deep-dive-body">
-  <p>ASHRAE's recommended envelope for data centre equipment intake air is roughly <strong>18–27 °C (64–81 °F)</strong>, with wider allowable ranges defined per equipment class.</p>
+  <p>ASHRAE's recommended intake envelope for data centre equipment is roughly <strong>18–27 °C (64–81 °F)</strong>; wider allowable ranges are defined per equipment class.</p>
   <ul>
-    <li><strong>Too hot:</strong> components throttle to protect themselves, lifespan shortens, and past a threshold devices perform an emergency <strong>thermal shutdown</strong>. A whole rack dropping offline with no configuration change and no power event is a cooling failure.</li>
-    <li><strong>Too cold:</strong> mostly wasted money, but running below the dew point risks condensation, and very dry cold air brings the ESD problem above.</li>
-    <li><strong>Airflow beats raw setpoint.</strong> A room can hold the correct average temperature while one rack cooks. Hot/cold aisles and containment (above) matter more than turning the thermostat down. Blanking panels in unused rack units stop hot exhaust recirculating to the intakes.</li>
+    <li><strong>Too hot:</strong> components throttle, lifespan shortens, and past a threshold devices do an emergency <strong>thermal shutdown</strong>. A whole rack dropping with no config change or power event is a cooling failure.</li>
+    <li><strong>Too cold:</strong> mostly wasted money, but below the dew point risks condensation, and very dry cold air brings ESD.</li>
+    <li><strong>Airflow beats raw setpoint.</strong> A room can average the right temperature while one rack cooks. Hot/cold aisles and containment matter more than a lower thermostat. Blanking panels in unused rack units stop exhaust recirculating to intakes.</li>
   </ul>
     </div>
   </details>
@@ -359,28 +359,28 @@
       <tbody>
         <tr>
           <td><strong>Clean agent</strong><br><span class="cell-aside">(FM-200, Novec 1230, inert gases)</span></td>
-          <td>Floods the room with a gas that interrupts combustion by absorbing heat or breaking the reaction chain. Leaves <strong>no residue</strong> and does not conduct.</td>
-          <td><strong>The data centre standard.</strong> The only category that suppresses a fire without destroying the energised electronics it is protecting. Replaced Halon, which was phased out as ozone-depleting.</td>
+          <td>Floods the room with gas that stops combustion by absorbing heat or breaking the reaction chain. <strong>No residue</strong>, non-conductive.</td>
+          <td><strong>Data centre standard.</strong> Suppresses fire without destroying energised electronics. Replaced Halon (phased out as ozone-depleting).</td>
         </tr>
         <tr>
           <td><strong>Wet pipe</strong></td>
-          <td>Pipes are permanently charged with water. Heat opens an individual sprinkler head and water flows immediately from that head only.</td>
-          <td>Cheapest and most common in ordinary occupied buildings. Poor fit above equipment — a burst pipe or a single accidental head activation soaks the hardware.</td>
+          <td>Pipes always full of water. Heat opens one sprinkler head; water flows from that head only.</td>
+          <td>Cheapest; most common in ordinary buildings. Poor above equipment: a burst pipe or one accidental head soaks the hardware.</td>
         </tr>
         <tr>
           <td><strong>Dry pipe</strong></td>
-          <td>Pipes hold pressurised air instead of water; water enters only after a head opens. Slight delay before discharge.</td>
-          <td>Unheated or freeze-prone spaces — parking structures, warehouses, exterior risers — where standing water in the pipe would freeze and burst it.</td>
+          <td>Pipes hold pressurised air; water enters only after a head opens. Slight delay.</td>
+          <td>Freeze-prone spaces (parking structures, warehouses, exterior risers) where standing water would freeze and burst the pipe.</td>
         </tr>
         <tr>
           <td><strong>Pre-action</strong></td>
-          <td>Requires <strong>two independent events</strong>: a detector must trip to charge the pipes, <em>and then</em> a sprinkler head must open before any water is released.</td>
-          <td>Rooms where a water system is mandated but accidental discharge would be catastrophic. The double interlock is what makes it acceptable near equipment.</td>
+          <td>Needs <strong>two independent events</strong>: a detector trips to charge the pipes, <em>then</em> a head opens.</td>
+          <td>Water mandated but accidental discharge catastrophic. Double interlock makes it acceptable near equipment.</td>
         </tr>
         <tr>
           <td><strong>Deluge</strong></td>
-          <td>All heads are open with no individual fusible link. When triggered, the system discharges over the <em>entire</em> protected area at once.</td>
-          <td>High-hazard areas with rapid fire spread — fuel handling, chemical storage, transformer rooms. Never appropriate for an equipment room.</td>
+          <td>All heads open, no fusible links. Discharges over the <em>entire</em> area at once.</td>
+          <td>High-hazard, fast-spreading fire: fuel handling, chemical storage, transformer rooms. Never an equipment room.</td>
         </tr>
       </tbody>
     </table>
@@ -389,35 +389,35 @@
   <div class="callout callout-amber">
     <div class="callout-title">Power &amp; Environmental Exam Traps</div>
     <ul>
-      <li><strong>Low humidity causes ESD, not high humidity.</strong> Below roughly 20% RH is the static risk; above roughly 60% brings condensation and corrosion. Do not reverse them.</li>
-      <li><strong>Clean agent is the answer for rooms full of energised electronics.</strong> It leaves no residue. Any water-based system — wet, dry, pre-action, deluge — damages what it is protecting; pre-action merely makes accidental discharge much less likely.</li>
-      <li><strong>A UPS bridges, it does not back up.</strong> Minutes of runtime for graceful shutdown or generator start. If a question describes an outage lasting hours, the answer involves a generator.</li>
-      <li><strong>Online (double-conversion) is the only UPS type with zero transfer time,</strong> because the load never leaves the inverter. Standby has a real switching gap; line-interactive narrows it but does not eliminate it.</li>
-      <li>Deluge opens <em>every</em> head at once; pre-action needs <em>two</em> triggers. Dry pipe exists for freezing conditions, not for protecting electronics.</li>
-      <li>Higher voltage (208/240 V) means lower current for the same wattage — less conductor heat and more equipment per circuit.</li>
+      <li><strong>Low humidity (below ~20% RH) = ESD</strong>; above ~60% = condensation and corrosion.</li>
+      <li><strong>Clean agent for energised electronics</strong>: no residue. Any water system (wet, dry, pre-action, deluge) damages them; pre-action only makes accidental discharge less likely.</li>
+      <li><strong>UPS bridges, not backs up</strong>: minutes, for graceful shutdown or generator start. Hours-long outage = generator.</li>
+      <li><strong>Only online (double-conversion) has zero transfer time</strong>: load never leaves the inverter. Standby has a real gap; line-interactive narrows it.</li>
+      <li>Deluge opens <em>every</em> head; pre-action needs <em>two</em> triggers; dry pipe is for freezing, not electronics.</li>
+      <li>208/240 V = lower current for same wattage: less conductor heat, more equipment per circuit.</li>
     </ul>
   </div>
 
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 2.4</div>
     <ul>
-      <li>MDF = main distribution point | IDF = per-floor access point</li>
+      <li>MDF = main distribution point | IDF = per-floor access</li>
       <li>66 block = voice | 110 block = data (Cat 5e+)</li>
       <li>PoE: 802.3af=15.4W | 802.3at=30W | 802.3bt=90W</li>
       <li>TDR = copper fault location | OTDR = fiber fault location</li>
       <li>Late collisions = duplex mismatch | Runts = collision/speed issue | Giants = MTU misconfiguration</li>
       <li>Cold aisle = server intakes face in | Hot aisle = server exhausts face in</li>
       <li>1U = 1.75 inches | Standard rack = 42U</li>
-      <li>Hot spot = missing blanking panel or misaligned airflow direction</li>
-      <li>Fiber distribution panel = patch panel for fiber; lockable rack = physical access control (see 4.1)</li>
-      <li>UPS types: Standby (offline, load on mains, real transfer gap) | Line-interactive (inverter always wired, AVR fixes sags without battery) | Online (double-conversion, load always on inverter, <strong>zero transfer time</strong>)</li>
-      <li>UPS = minutes, bridges to graceful shutdown or generator start | Generator = extended outage, limited by fuel</li>
-      <li>PDU = distributes one feed to many outlets; managed PDU adds per-outlet metering and remote power cycling</li>
-      <li>Power load: calculate before populating a rack; budget to 80% of circuit rating</li>
-      <li>Voltage: 208/240V = lower current for same wattage = less heat, more density than 120V</li>
+      <li>Hot spot = missing blanking panel or wrong airflow direction</li>
+      <li>Fiber distribution panel = fiber patch panel; lockable rack = physical access control (see 4.1)</li>
+      <li>UPS: Standby (offline, load on mains, transfer gap) | Line-interactive (inverter always wired, AVR fixes sags without battery) | Online (double-conversion, always on inverter, <strong>zero transfer time</strong>)</li>
+      <li>UPS = minutes, bridges to shutdown or generator | Generator = extended outage, fuel-limited</li>
+      <li>PDU = one feed to many outlets; managed adds per-outlet metering, remote power cycling</li>
+      <li>Power load: calculate before populating; budget 80% of circuit rating</li>
+      <li>Voltage: 208/240V = lower current, less heat, more density than 120V</li>
       <li><strong>Humidity below ~20% RH = ESD risk</strong> | above ~60% = condensation/corrosion | target 40–60%</li>
-      <li>Temperature: ASHRAE recommended intake roughly 18–27 °C (64–81 °F); too hot = throttling and thermal shutdown</li>
-      <li>Fire suppression: <strong>Clean agent = data centre choice</strong> (no residue) | Wet pipe = water always in pipes | Dry pipe = freeze-prone areas | Pre-action = two triggers required | Deluge = all heads open, high-hazard only</li>
+      <li>Temperature: ASHRAE intake ~18–27 °C (64–81 °F); too hot = throttling, thermal shutdown</li>
+      <li>Fire: <strong>Clean agent = data centre</strong> (no residue) | Wet pipe = always full | Dry pipe = freeze-prone | Pre-action = two triggers | Deluge = all heads open, high-hazard only</li>
     </ul>
   </div>
 
