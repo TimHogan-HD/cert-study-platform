@@ -1,7 +1,7 @@
 <div class="obj-section" id="obj-5-3">
   <div class="section-eyebrow">Objective 5.3</div>
   <h2>Network Issues &amp; CLI Troubleshooting</h2>
-  <p>Know each CLI tool, what it does, and how to read its output. The network discovery PBQ tests whether you can cross-reference show command output to locate a device.</p>
+  <p>Know each CLI tool and how to read its output. The network discovery PBQ tests whether you can cross-reference show commands to locate a device.</p>
 
   <h3>CLI Troubleshooting Tools</h3>
   <div class="table-wrap">
@@ -10,77 +10,78 @@
       <tbody>
         <tr>
           <td><code>ping</code></td><td>All</td>
-          <td>Test Layer 3 reachability (<abbr title="Internet Control Message Protocol">ICMP</abbr> echo)</td>
-          <td><abbr title="Round-Trip Time">RTT</abbr> in ms, packet loss %. <code>ping -t</code> (Windows continuous); <code>ping -c 4</code> (Linux count)</td>
+          <td>Layer 3 reachability (<abbr title="Internet Control Message Protocol">ICMP</abbr> echo)</td>
+          <td><abbr title="Round-Trip Time">RTT</abbr> (ms), loss %. <code>ping -t</code> continuous (Windows), <code>ping -c 4</code> count (Linux)</td>
         </tr>
         <tr>
           <td><code>traceroute</code> / <code>tracert</code></td><td>Linux / Windows</td>
-          <td>Show path packets take, hop by hop</td>
-          <td>Each hop = one router; RTT per hop; <code>* * *</code> = ICMP blocked (not necessarily down)</td>
+          <td>Hop-by-hop path</td>
+          <td>One line per router, RTT per hop. <code>* * *</code> = ICMP blocked, not necessarily down</td>
         </tr>
         <tr>
           <td><code>ipconfig</code> / <code>ifconfig</code></td><td>Windows / Linux</td>
-          <td>Show <abbr title="Internet Protocol v4/v6">IP</abbr> configuration</td>
-          <td><code>ipconfig /all</code>: IP, mask, gateway, <abbr title="Domain Name System">DNS</abbr>, MAC, <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> server. <code>ipconfig /flushdns</code>: clear DNS cache. <code>ipconfig /renew</code>: force DHCP renew</td>
+          <td>Local <abbr title="Internet Protocol v4/v6">IP</abbr> configuration</td>
+          <td><code>ipconfig /all</code>: IP, mask, gateway, <abbr title="Domain Name System">DNS</abbr>, MAC, <abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> server. <code>ipconfig /flushdns</code> clears DNS cache. <code>ipconfig /renew</code> renews the lease</td>
         </tr>
         <tr>
           <td><code>ip</code></td><td>Linux</td>
-          <td>Modern replacement for ifconfig/route</td>
+          <td>Replaces ifconfig and route</td>
           <td><code>ip addr show</code>, <code>ip route show</code>, <code>ip neigh show</code> (<abbr title="Address Resolution Protocol">ARP</abbr> table)</td>
         </tr>
         <tr>
           <td><code>nslookup</code></td><td>All</td>
-          <td>DNS query tool</td>
-          <td><code>nslookup example.com</code>: A record. <code>nslookup -type=mx example.com</code>: MX records. Test specific server: <code>nslookup example.com 8.8.8.8</code></td>
+          <td>DNS query</td>
+          <td><code>nslookup example.com</code> (A), <code>nslookup -type=mx example.com</code> (MX), <code>nslookup example.com 8.8.8.8</code> (ask a specific server)</td>
         </tr>
         <tr>
           <td><code>dig</code></td><td>Linux/Mac</td>
-          <td>Advanced DNS query tool</td>
-          <td><code>dig example.com</code>; shows full DNS response including <abbr title="Time To Live">TTL</abbr>, authority section. <code>dig +short</code> for brief output</td>
+          <td>Detailed DNS query</td>
+          <td><code>dig example.com</code>: full response with <abbr title="Time To Live">TTL</abbr> and authority section. <code>dig +short</code> = answer only</td>
         </tr>
         <tr>
           <td><code>netstat</code></td><td>All</td>
-          <td>Show active connections, listening ports, routing table</td>
-          <td><code>netstat -an</code>: all connections. <code>netstat -r</code>: routing table. <code>netstat -s</code>: per-protocol statistics</td>
+          <td>Connections, listening ports, routes</td>
+          <td><code>netstat -an</code> all connections, <code>netstat -r</code> routing table, <code>netstat -s</code> per-protocol stats</td>
         </tr>
         <tr>
           <td><code>arp</code></td><td>All</td>
-          <td>View/manage ARP cache (IP ↔ MAC mappings)</td>
-          <td><code>arp -a</code>: display ARP table. Static vs dynamic entries. <code>arp -d</code>: delete entry</td>
+          <td>ARP cache (IP ↔ MAC)</td>
+          <td><code>arp -a</code> show (static and dynamic), <code>arp -d</code> delete</td>
         </tr>
         <tr>
           <td><code>route</code></td><td>All</td>
-          <td>View/modify routing table</td>
-          <td><code>route print</code> (Windows) / <code>route -n</code> (Linux). Add/delete static routes</td>
+          <td>View/edit routing table</td>
+          <td><code>route print</code> (Windows), <code>route -n</code> (Linux); add/delete static routes</td>
         </tr>
         <tr>
           <td><code>nmap</code></td><td>All</td>
-          <td>Network discovery and port scanning</td>
-          <td><code>nmap -sV 192.168.1.0/24</code>: scan subnet. Shows open ports plus the service and version behind each (<code>-O</code> adds OS fingerprinting; <code>-A</code> does both). Use only on networks you own/have permission to test</td>
+          <td>Discovery and port scanning</td>
+          <td><code>nmap -sV 192.168.1.0/24</code>: open ports + service version, <code>-O</code> OS fingerprint, <code>-A</code> both. Only scan networks you are authorised to test</td>
         </tr>
         <tr>
           <td><code>pathping</code></td><td>Windows</td>
-          <td>Combines ping + traceroute with packet loss stats per hop</td>
-          <td>Shows latency AND loss at each hop; better than traceroute for identifying congested links</td>
+          <td>ping + traceroute</td>
+          <td>Latency <em>and</em> loss per hop; best for finding the congested link</td>
         </tr>
         <tr>
           <td><code>tcpdump</code></td><td>Linux</td>
-          <td>Capture packets from command line</td>
-          <td><code>tcpdump -i eth0 port 80</code>: capture <abbr title="HyperText Transfer Protocol">HTTP</abbr> on eth0. Write to file: <code>-w capture.pcap</code></td>
+          <td>CLI packet capture</td>
+          <td><code>tcpdump -i eth0 port 80</code> captures <abbr title="HyperText Transfer Protocol">HTTP</abbr> on eth0; <code>-w capture.pcap</code> saves to file</td>
         </tr>
         <tr>
           <td><code>Wireshark</code></td><td>GUI/All</td>
           <td>Graphical packet analyzer</td>
-          <td>Filter: <code>ip.addr == 10.1.1.1</code>; follow <abbr title="Transmission Control Protocol">TCP</abbr> stream; decode protocols</td>
+          <td>Filter <code>ip.addr == 10.1.1.1</code>; follow <abbr title="Transmission Control Protocol">TCP</abbr> stream; decode protocols</td>
         </tr>
         <tr>
           <td><code>iperf3</code></td><td>All (free)</td>
-          <td>Measure actual TCP/<abbr title="User Datagram Protocol">UDP</abbr> throughput between two endpoints</td>
-          <td><code>iperf3 -s</code> on server side; <code>iperf3 -c [server-ip]</code> on client. Reports achieved Mbps — use to verify actual link speed vs rated capacity and identify bandwidth bottlenecks</td>
+          <td>TCP/<abbr title="User Datagram Protocol">UDP</abbr> throughput between two endpoints</td>
+          <td><code>iperf3 -s</code> on server, <code>iperf3 -c [server-ip]</code> on client. Reports real Mbps vs rated speed to find bottlenecks</td>
         </tr>
       </tbody>
     </table>
   </div>
+
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> These command-line tools are enumerated under objective 5.5, not 5.3; they are taught here because 5.3's service faults are diagnosed with them. <strong>route</strong>, <strong>pathping</strong>, and <strong>iperf3</strong> are not enumerated in N10-009. CompTIA states its lists are non-exhaustive, and they are kept because they show the routing table, per-hop loss, and throughput that ping and traceroute alone do not.</p>
 
@@ -249,14 +250,8 @@ PORT     STATE    SERVICE  VERSION
   <h3><abbr title="Automatic Private IP Addressing">APIPA</abbr> — Diagnostic Indicator</h3>
   <div class="callout callout-blue">
     <div class="callout-title">169.254.x.x — What It Means</div>
-    <p>A Windows device that self-assigns an address in <strong>169.254.0.0/16</strong> (APIPA, Automatic Private IP Addressing) failed DHCP: it sent Discover broadcasts and got no Offer before timeout.</p>
-    <p><strong>Diagnose:</strong></p>
-    <ul>
-      <li>Is the DHCP server down?</li>
-      <li>Is the DHCP relay (ip helper-address) misconfigured?</li>
-      <li>Is the client on the wrong VLAN, where no DHCP server exists?</li>
-    </ul>
-    <p><strong>APIPA devices can reach only other APIPA devices on the same link.</strong> No internet, no cross-subnet access.</p>
+    <p>A Windows host in <strong>169.254.0.0/16</strong> (APIPA, Automatic Private IP Addressing) sent DHCP Discovers and got no Offer. It can reach only other APIPA hosts on the same link: no internet, no other subnets.</p>
+    <p><strong>Check:</strong> DHCP server down? Relay (<code>ip helper-address</code>) wrong? Client on a VLAN with no DHCP server?</p>
   </div>
 
   <h3>Common Network Issues</h3>
@@ -264,19 +259,19 @@ PORT     STATE    SERVICE  VERSION
     <table class="table--reference">
       <thead><tr><th>Issue</th><th>Symptom</th><th>Likely Cause</th><th>Diagnostic Command</th></tr></thead>
       <tbody>
-        <tr><td>IP conflict</td><td>Both devices lose connectivity intermittently</td><td>Two devices share same IP (static conflict or rogue DHCP)</td><td><code>arp -a</code>; check DHCP lease table</td></tr>
-        <tr><td>VLAN mismatch</td><td>Two devices can't communicate even on same switch</td><td>Devices assigned to different VLANs without routing</td><td><code>show vlan</code>; check port assignments</td></tr>
-        <tr><td>Routing loop</td><td>Packets loop; TTL exceeded errors; high CPU on routers</td><td>Misconfigured static routes, redistributed routes forming loop</td><td><code>traceroute</code>; <code>show ip route</code></td></tr>
-        <tr><td>Asymmetric routing</td><td>TCP sessions fail; one-way audio in VoIP</td><td>Traffic takes different path in each direction</td><td><code>traceroute</code> from both ends; compare paths</td></tr>
-        <tr><td><abbr title="Maximum Transmission Unit">MTU</abbr> mismatch</td><td>Large packets fail; small packets work; "black hole" routing</td><td>PMTUD blocked by firewall; VPN adds overhead</td><td><code>ping -f -l 1472</code> (Windows DF-bit test)</td></tr>
-        <tr><td>Missing route</td><td>Can't reach specific network; others work fine</td><td>Route not redistributed, summarized away, or filtered</td><td><code>show ip route [destination]</code></td></tr>
-        <tr><td>DNS failure</td><td>Names don't resolve; IPs work</td><td>DNS server down, wrong DNS configured, poisoned cache</td><td><code>nslookup</code>; <code>ipconfig /flushdns</code></td></tr>
-        <tr><td>Broadcast storm</td><td>Extreme network slowness; switch CPU maxed</td><td><abbr title="Spanning Tree Protocol">STP</abbr> failure causing a loop; broadcast traffic floods</td><td>Check STP topology; <code>show spanning-tree</code></td></tr>
-        <tr><td>Incorrect default gateway</td><td>Local subnet works perfectly; nothing off-subnet is reachable</td><td>Wrong gateway pushed by DHCP, static typo, or a gateway address that is not on the host's own subnet</td><td><code>ipconfig /all</code>; ping the gateway, then ping a remote host</td></tr>
-        <tr><td>Incorrect IP address</td><td>Host reaches nothing, or is reachable from some subnets but not its own</td><td>Static address configured in the wrong subnet, or a duplicate of an address already in use</td><td><code>ipconfig /all</code>; compare against the addressing plan</td></tr>
-        <tr><td>Incorrect subnet mask</td><td>Some destinations reachable, others not — inconsistent and confusing</td><td>Mask too long or too short, so the host misjudges which destinations are local and ARPs instead of routing (or the reverse)</td><td><code>ipconfig /all</code>; confirm the mask matches every other host on the segment</td></tr>
-        <tr><td>Blocked by <abbr title="Access Control List">ACL</abbr></td><td>Ping succeeds but an application fails, or one protocol works while another does not</td><td>An unintended <abbr title="Access Control List">ACL</abbr> match, or the implicit deny at the end of the list catching traffic nobody permitted</td><td><code>show access-lists</code> — check hit counters to see which line is matching; <code>show ip interface</code> for direction</td></tr>
-        <tr><td>Missing default route</td><td>All internal networks reachable; nothing on the internet is</td><td>No 0.0.0.0/0 in the table — removed by a change, or a failed dynamic route never replaced</td><td><code>show ip route</code>; look for <code>S*</code> and the gateway of last resort</td></tr>
+        <tr><td>IP conflict</td><td>Both hosts drop intermittently</td><td>Duplicate static IP or rogue DHCP</td><td><code>arp -a</code>; DHCP lease table</td></tr>
+        <tr><td>VLAN mismatch</td><td>Same switch, can't communicate</td><td>Different VLANs, no routing between them</td><td><code>show vlan</code>; port assignments</td></tr>
+        <tr><td>Routing loop</td><td>TTL exceeded; high router CPU</td><td>Static or redistributed routes pointing at each other</td><td><code>traceroute</code>; <code>show ip route</code></td></tr>
+        <tr><td>Asymmetric routing</td><td>TCP sessions fail; one-way VoIP audio</td><td>Different path each direction</td><td><code>traceroute</code> from both ends</td></tr>
+        <tr><td><abbr title="Maximum Transmission Unit">MTU</abbr> mismatch</td><td>Small packets work, large fail ("black hole")</td><td>PMTUD blocked by firewall; VPN overhead</td><td><code>ping -f -l 1472</code> (Windows DF-bit test)</td></tr>
+        <tr><td>Missing route</td><td>One network unreachable, others fine</td><td>Route not redistributed, summarized away, or filtered</td><td><code>show ip route [destination]</code></td></tr>
+        <tr><td>DNS failure</td><td>Names fail, IPs work</td><td>DNS server down, wrong server, poisoned cache</td><td><code>nslookup</code>; <code>ipconfig /flushdns</code></td></tr>
+        <tr><td>Broadcast storm</td><td>Network crawls; switch CPU maxed</td><td><abbr title="Spanning Tree Protocol">STP</abbr> failure, Layer 2 loop</td><td><code>show spanning-tree</code></td></tr>
+        <tr><td>Incorrect default gateway</td><td>Local subnet fine; nothing off-subnet</td><td>Wrong DHCP option, typo, or gateway outside the host's subnet</td><td><code>ipconfig /all</code>; ping gateway, then a remote host</td></tr>
+        <tr><td>Incorrect IP address</td><td>Reaches nothing, or reachable from some subnets but not its own</td><td>Static IP in the wrong subnet, or a duplicate</td><td><code>ipconfig /all</code> vs the addressing plan</td></tr>
+        <tr><td>Incorrect subnet mask</td><td>Some destinations work, others don't (inconsistent)</td><td>Mask too long or short: host ARPs for remote hosts or routes local ones</td><td><code>ipconfig /all</code>; match the mask to the segment</td></tr>
+        <tr><td>Blocked by <abbr title="Access Control List">ACL</abbr></td><td>Ping works, app fails; one protocol works, another doesn't</td><td>Unintended ACL match or the implicit deny</td><td><code>show access-lists</code> (hit counters); <code>show ip interface</code> (direction)</td></tr>
+        <tr><td>Missing default route</td><td>Internal fine, no internet</td><td>No 0.0.0.0/0: removed by a change, or a dynamic route not replaced</td><td><code>show ip route</code>; look for <code>S*</code> / gateway of last resort</td></tr>
       </tbody>
     </table>
   </div>
@@ -284,24 +279,24 @@ PORT     STATE    SERVICE  VERSION
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 5.3 lists <em>incorrect VLAN assignment, ACLs, route selection, address pool exhaustion, incorrect default gateway, incorrect IP address</em> (including duplicates), and <em>incorrect subnet mask</em>. <strong>Routing loops</strong>, <strong>asymmetric routing</strong>, <strong>MTU mismatch</strong>, and <strong>DNS failure</strong> are not enumerated in 5.3. CompTIA states its lists are non-exhaustive, and they are kept because each one causes symptoms that look like the listed faults.</p>
 
   <h3>Switching Issues</h3>
-  <p>Spanning Tree faults show up as performance and stability problems, not obvious switch errors. STP mechanics (root bridge election, port roles, state timers) are in <strong>2.2</strong>. This section is the diagnostic view: what the failure looks like and which command confirms it.</p>
+  <p>STP faults look like performance problems, not switch errors. Mechanics are in <strong>2.2</strong>; this is the diagnostic view.</p>
 
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Symptom</th><th>What is happening</th><th>Diagnostic action</th></tr></thead>
       <tbody>
-        <tr><td><strong>Broadcast storm</strong> — network unusable, switch CPU pinned at 100%, link LEDs on all ports flashing in unison</td><td>A Layer 2 loop with no STP blocking it. Broadcast frames have no TTL, so they circulate until the switch is saturated.</td><td><code>show spanning-tree</code> — is STP running on the VLAN at all? Look for a link added recently, or a small unmanaged switch plugged in by a user.</td></tr>
-        <tr><td><strong>MAC address flapping</strong> — log messages showing a MAC moving between two ports repeatedly</td><td>The same frame is arriving on two ports because a loop is delivering it by two paths. This is the clearest single confirmation of a loop.</td><td>Read the log entry — it names both ports. The loop is on the path between them. <code>show mac address-table</code> shows the entry changing port.</td></tr>
-        <tr><td><strong>Unexpected root bridge</strong> — traffic taking a slow or illogical path; a change in performance after new hardware was added</td><td>A switch with a lower priority (or a lower MAC at equal priority) won the election. Often a cheap access switch left at the default priority of 32768.</td><td><code>show spanning-tree</code> — the root bridge's ID and the local bridge ID are both shown. If "This bridge is the root" appears on an access switch, that is the fault. Set priority explicitly on the intended root.</td></tr>
-        <tr><td><strong>Port in an unexpected role or state</strong> — one link idle while another is congested</td><td>A port sitting in <em>blocking</em>/<em>discarding</em> is doing its job — STP chose the other path. The problem is usually that it chose the path you did not want, because of cost or priority.</td><td><code>show spanning-tree</code> lists role and state per port. Confirm which is root port and which is designated, then adjust cost or priority rather than disabling STP.</td></tr>
-        <tr><td><strong>Slow to pass traffic after link-up</strong> — a host times out on boot, or fails to get a DHCP lease</td><td>The port is walking through listening and learning before forwarding — roughly 30 seconds on classic STP.</td><td>Enable PortFast on access ports (with BPDU Guard). See 2.2 for the pairing.</td></tr>
+        <tr><td><strong>Broadcast storm</strong>: network unusable, switch CPU at 100%, all port LEDs flashing together</td><td>Layer 2 loop with nothing blocking it. Broadcasts have no TTL, so they circulate until the switch saturates.</td><td><code>show spanning-tree</code>: is STP running on the VLAN? Look for a new link or a user's unmanaged switch.</td></tr>
+        <tr><td><strong>MAC address flapping</strong>: logs show a MAC moving between two ports</td><td>A loop delivers the same frame by two paths. The clearest single proof of a loop.</td><td>The log names both ports; the loop is between them. <code>show mac address-table</code> shows the port changing.</td></tr>
+        <tr><td><strong>Unexpected root bridge</strong>: slow or odd paths after new hardware</td><td>A switch with lower priority (or lower MAC at equal priority) won. Often a cheap switch left at default 32768.</td><td><code>show spanning-tree</code> shows the root and local bridge IDs. "This bridge is the root" on an access switch is the fault. Set priority on the intended root.</td></tr>
+        <tr><td><strong>Unexpected port role/state</strong>: one link idle, another congested</td><td>Blocking/discarding is STP working. The problem is it blocked the path you wanted, due to cost or priority.</td><td><code>show spanning-tree</code> shows role and state per port. Adjust cost or priority; don't disable STP.</td></tr>
+        <tr><td><strong>Slow after link-up</strong>: host times out at boot or misses its DHCP lease</td><td>Port is in listening and learning, about 30 s on classic STP.</td><td>PortFast on access ports, with BPDU Guard (see 2.2).</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-red">
     <div class="callout-title">Never Fix a Loop by Disabling STP</div>
-    <p>A broadcast storm makes the switch's management interface unresponsive. Disabling spanning tree makes the symptom appear to change, which makes it a tempting wrong answer, but it removes the only mechanism preventing the loop. Break the loop physically (unplug the redundant link) to restore control, then find why STP was not blocking it:</p>
+    <p>It looks like it helps, but it removes the only loop protection. Unplug the redundant link to regain control, then find why STP wasn't blocking:</p>
     <ul>
       <li>STP disabled on the VLAN</li>
       <li>a mismatched STP mode between vendors</li>
@@ -310,23 +305,14 @@ PORT     STATE    SERVICE  VERSION
   </div>
 
   <h3>Address Pool Exhaustion</h3>
-  <p>A DHCP scope has a finite number of leasable addresses. Once all are committed, the server stops answering new clients, while every device that already holds a lease keeps working. The fault appears to affect only new arrivals.</p>
-
+  <p>Every address in the DHCP scope is leased. Existing clients keep working; new ones get nothing.</p>
   <div class="callout callout-blue">
     <div class="callout-title">Symptoms, Causes, Resolution</div>
-    <p><strong>Symptom:</strong> New devices fail to get an address and fall back to <strong>APIPA (169.254.x.x)</strong>, the same signature as a dead DHCP server (see APIPA above). The difference: existing clients are unaffected, and the problem tracks arrivals, not time. It shows up first in high-turnover areas: guest Wi-Fi, conference rooms, lobbies.</p>
-    <p><strong>Causes:</strong></p>
     <ul>
-      <li>a scope sized for fewer hosts than the subnet now carries</li>
-      <li>a <strong>lease time too long</strong> for a transient population, so addresses stay reserved for hours after a device has left</li>
-      <li>too many addresses withheld by exclusion ranges or reservations</li>
-      <li>rogue and unauthorised devices quietly consuming leases</li>
-    </ul>
-    <p><strong>Confirm it:</strong> check the DHCP server's scope statistics for percentage in use. At or near 100% with pending discovers in the log is conclusive.</p>
-    <p><strong>Resolve it:</strong></p>
-    <ul>
-      <li>Shorten the lease duration. This is the fastest fix for a guest or conference network, and often the only one needed.</li>
-      <li>Otherwise enlarge the scope (which may mean re-subnetting to a shorter prefix), reclaim addresses held by exclusions, or split the population across an additional subnet.</li>
+      <li><strong>Symptom:</strong> new devices fall back to <strong>APIPA (169.254.x.x)</strong> while leased devices are fine. Tracks arrivals, not time; hits guest Wi-Fi, conference rooms and lobbies first.</li>
+      <li><strong>Causes:</strong> scope too small for the subnet; <strong>lease time too long</strong> for a transient crowd; too many exclusions or reservations; rogue devices eating leases.</li>
+      <li><strong>Confirm:</strong> scope statistics at or near 100% with pending Discovers in the log.</li>
+      <li><strong>Fix:</strong> shorten the lease first (often all a guest network needs). Then enlarge the scope (may mean re-subnetting), reclaim exclusions, or add a subnet.</li>
     </ul>
   </div>
 
@@ -341,7 +327,8 @@ PORT     STATE    SERVICE  VERSION
   </div>
 
   <h3>Security Symptoms in a Troubleshooting Context</h3>
-  <p>Security issues often masquerade as network problems. Recognizing indicators of compromise is exam-tested; these symptoms sit alongside the duplicate-IP and DHCP failures above.</p>
+  <p>Attacks often look like network faults, and spotting indicators of compromise is exam-tested.</p>
+
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 5.3 covers network-service faults and does not list security symptoms. The <strong>indicators of compromise</strong> and the <strong>rogue DHCP</strong> and <strong>ARP poisoning</strong> scenarios below are not enumerated in 5.3; the underlying attacks are listed under objective 4.2. CompTIA states its lists are non-exhaustive, and the section is kept because these attacks produce the same symptoms as the misconfigurations above, such as wrong gateways and duplicate addresses.</p>
 
@@ -350,18 +337,19 @@ PORT     STATE    SERVICE  VERSION
     <table class="table--reference">
       <thead><tr><th>Symptom</th><th>Possible Cause</th><th>Investigative Step</th></tr></thead>
       <tbody>
-        <tr><td>Unusual outbound traffic spikes</td><td>Malware C2, data exfiltration, botnet participation</td><td>NetFlow analysis; check destination IPs against threat feeds; inspect DNS queries</td></tr>
-        <tr><td>Unexpected open ports on a server</td><td>Backdoor, malware listener, misconfiguration</td><td><code>netstat -an</code>; compare against baseline; port scan with nmap</td></tr>
-        <tr><td>Unknown devices on network</td><td>Rogue devices, unauthorized BYOD, network intrusion</td><td>ARP scan / nmap discovery; compare against DHCP lease table and asset inventory</td></tr>
-        <tr><td>Users locked out of accounts</td><td>Brute force attack, credential stuffing, attacker locking accounts</td><td>Check auth logs / SIEM; review failed login events; verify source IPs</td></tr>
-        <tr><td>Duplicate IP addresses</td><td>Rogue DHCP server, static IP conflict, IP spoofing</td><td><code>arp -a</code>; DHCP server logs; enable DHCP snooping</td></tr>
-        <tr><td>SSL/<abbr title="Transport Layer Security">TLS</abbr> certificate errors</td><td>Expired certificate, MITM attack, certificate mismatch</td><td>Inspect certificate details; check validity dates; verify CA chain</td></tr>
-        <tr><td>ARP table poisoning indicators</td><td>ARP spoofing attack — MAC for gateway changed</td><td><code>arp -a</code>; compare gateway MAC to known-good; enable Dynamic ARP Inspection</td></tr>
-        <tr><td>Unexpected DNS responses</td><td>DNS poisoning, rogue DNS server, DHCP option 6 hijacked</td><td><code>nslookup</code> against multiple servers; compare results; verify DHCP option 6</td></tr>
-        <tr><td>Performance degradation without explanation</td><td>DoS attack, crypto-mining malware, scanning activity</td><td>NetFlow; top talkers; check CPU/memory on devices; look for scanning patterns</td></tr>
+        <tr><td>Outbound traffic spikes</td><td>Malware C2, exfiltration, botnet</td><td>NetFlow; check destinations against threat feeds; inspect DNS queries</td></tr>
+        <tr><td>Unexpected open ports</td><td>Backdoor, malware listener, misconfiguration</td><td><code>netstat -an</code> vs baseline; nmap scan</td></tr>
+        <tr><td>Unknown devices</td><td>Rogue device, unauthorized BYOD, intrusion</td><td>ARP scan / nmap; compare to DHCP leases and asset inventory</td></tr>
+        <tr><td>Account lockouts</td><td>Brute force, credential stuffing, deliberate lockout</td><td>Auth logs / SIEM; failed logins; source IPs</td></tr>
+        <tr><td>Duplicate IP addresses</td><td>Rogue DHCP, static conflict, IP spoofing</td><td><code>arp -a</code>; DHCP logs; enable DHCP snooping</td></tr>
+        <tr><td>SSL/<abbr title="Transport Layer Security">TLS</abbr> certificate errors</td><td>Expired cert, MITM, name mismatch</td><td>Check validity dates and CA chain</td></tr>
+        <tr><td>Gateway MAC changed in ARP table</td><td>ARP spoofing</td><td><code>arp -a</code> vs known-good MAC; enable Dynamic ARP Inspection</td></tr>
+        <tr><td>Unexpected DNS answers</td><td>DNS poisoning, rogue DNS, hijacked DHCP option 6</td><td><code>nslookup</code> against several servers; verify option 6</td></tr>
+        <tr><td>Unexplained slowdown</td><td>DoS, crypto-mining, scanning</td><td>NetFlow top talkers; device CPU/memory; scan patterns</td></tr>
       </tbody>
     </table>
   </div>
+
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Unexpected open port, annotated</span><span class="deep-dive-gist">Compare listening ports against a baseline; an unlisted port such as 4444 is a possible backdoor.</span></summary>
@@ -384,11 +372,14 @@ TCP    0.0.0.0:3389    0.0.0.0:0    <span class="ts">LISTENING</span>   <span cl
   <h3>Rogue DHCP Server Scenario</h3>
   <div class="callout callout-blue">
     <div class="callout-title">Symptoms &amp; Response</div>
-    <p><strong>Symptom:</strong> Some clients receive wrong default gateway or wrong DNS server; internet stops working for affected machines; <code>ipconfig /all</code> shows unexpected gateway IP.</p>
-    <p><strong>Cause:</strong> A rogue DHCP server (unauthorized device, misconfigured VM, or attacker device) is responding to DHCP Discover before the legitimate server.</p>
-    <p><strong>Fix:</strong> Enable <strong>DHCP snooping</strong> on the switch. Only trusted ports may send DHCP Offers/Acks. Offers arriving on untrusted ports are dropped; the port stays up (it is err-disabled only if a configured rate limit is exceeded).</p>
-    <p><strong>Locate rogue server:</strong> Capture a DHCP Offer to get the rogue server's source MAC, then <code>show mac address-table address</code> on the switch traces that MAC to a physical port.</p>
+    <ul>
+      <li><strong>Symptom:</strong> some clients get the wrong gateway or DNS server and lose internet; <code>ipconfig /all</code> shows an unexpected gateway.</li>
+      <li><strong>Cause:</strong> an unauthorized server (rogue device, misconfigured VM, attacker) answers Discovers before the real one.</li>
+      <li><strong>Fix:</strong> <strong>DHCP snooping</strong>. Only trusted ports may send Offers/Acks; Offers on untrusted ports are dropped. The port stays up unless a configured rate limit err-disables it.</li>
+      <li><strong>Locate:</strong> take the rogue Offer's source MAC from a capture, then <code>show mac address-table address</code> traces it to a port.</li>
+    </ul>
   </div>
+
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">Rogue DHCP: victim output and switch trace</span><span class="deep-dive-gist">A wrong gateway, DHCP server and DNS server point to the rogue; the MAC address table traces it to a port.</span></summary>
@@ -420,10 +411,13 @@ Vlan    Mac Address       Type        Ports
   <h3>ARP Poisoning Scenario</h3>
   <div class="callout callout-blue">
     <div class="callout-title">Symptoms &amp; Response</div>
-    <p><strong>Symptom:</strong> Legitimate users experience intermittent connectivity or certificate errors; attacker is intercepting traffic between victim and gateway.</p>
-    <p><strong>Detect:</strong> <code>arp -a</code> on victim shows gateway IP mapped to an unexpected MAC address. The tell is two IPs (often the gateway and the attacker) sharing one MAC.</p>
-    <p><strong>Fix:</strong> Enable <strong>Dynamic ARP Inspection (DAI)</strong> — validates ARP packets against DHCP snooping binding table. Forged ARP replies are dropped.</p>
+    <ul>
+      <li><strong>Symptom:</strong> intermittent connectivity or certificate errors while an attacker intercepts victim-to-gateway traffic.</li>
+      <li><strong>Detect:</strong> <code>arp -a</code> maps the gateway IP to an unexpected MAC. The tell: two IPs (gateway and attacker) share one MAC.</li>
+      <li><strong>Fix:</strong> <strong>Dynamic ARP Inspection (DAI)</strong> checks ARP against the DHCP snooping binding table and drops forged replies.</li>
+    </ul>
   </div>
+
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">ARP poisoning: spotting the spoofed gateway MAC</span><span class="deep-dive-gist">Gateway and attacker share one MAC in <code>arp -a</code>; the switch shows the real gateway MAC is different.</span></summary>
@@ -452,9 +446,10 @@ Interface: 192.168.1.50 --- 0x3
   <h3>Network Discovery PBQ — Full Walkthrough</h3>
   <div class="callout callout-amber pbq-prep">
     <div class="callout-title">PBQ Prep — Network Discovery Simulation (Most Time-Consuming PBQ)</div>
-    <p><strong>What it looks like:</strong> You are given a terminal connected to a switch. You have 4 available commands. You must find: the MAC address of a target device, its IP address, which VLAN it's on, and which port it connects to — possibly across multiple switches.</p>
+    <p><strong>The task:</strong> from a switch terminal with 4 commands, find a target device's MAC, IP, VLAN and port, possibly across several switches.</p>
 
     <p><strong>The 4 commands you get:</strong></p>
+
     <div class="terminal">
       <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS</span></div>
       <pre class="terminal-body"><span class="tpc">Switch1#</span> show mac address-table   <span class="tn">← step 1: find MAC → port</span>
@@ -465,13 +460,14 @@ Interface: 192.168.1.50 --- 0x3
 
     <p><strong>Step-by-step process:</strong></p>
     <ol>
-      <li>Run <code>show mac address-table</code> — find which port the target MAC address appears on. If it's on a trunk port, the device is one switch further downstream.</li>
-      <li>Run <code>show vlan</code> — confirm which VLAN that port belongs to (shows access ports only; trunk ports are not listed).</li>
-      <li>Run <code>show arp</code> — resolve the MAC address to an IP address (only populated if this is a Layer 3 switch or router with SVIs).</li>
-      <li>Run <code>show ip interface brief</code> — verify which SVIs (Layer 3 interfaces) are up and what IPs are assigned to each VLAN.</li>
+      <li><code>show mac address-table</code>: find the target MAC's port. On a trunk port, the device is one switch further downstream.</li>
+      <li><code>show vlan</code>: confirm the port's VLAN (access ports only; trunks are not listed).</li>
+      <li><code>show arp</code>: resolve MAC to IP (populated only on a Layer 3 switch or router with SVIs).</li>
+      <li><code>show ip interface brief</code>: check which SVIs are up and their IPs per VLAN.</li>
     </ol>
 
     <p><strong>Sample output cross-reference scenario:</strong></p>
+
     <div class="terminal">
       <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — Network Discovery PBQ</span></div>
       <pre class="terminal-body"><span class="tpc">Switch1#</span> show mac address-table
@@ -492,68 +488,57 @@ Protocol  Address        Age  Hardware Addr       Interface
 Internet  <span class="th">10.10.10.50</span>   12   <span class="th">0050.7966.6800</span>     Vlan10  <span class="tn">← MAC → IP resolved</span></pre>
     </div>
 
-    <p><strong>Conclusion:</strong> Target device MAC <code>0050.7966.6800</code> is on port <code>Gi0/1</code>, VLAN <code>10</code>, IP address <code>10.10.10.50</code>.</p>
-    <p><strong>Multi-switch:</strong> If the MAC appears on a trunk port (e.g., Gi0/0), run the same commands on the downstream switch connected to that trunk port — the device is one hop further.</p>
-
-    <p><strong>Time management:</strong> Candidates report spending 8–10 minutes on this PBQ unprepared. Practice in Packet Tracer until running these 4 commands and cross-referencing output takes under 3 minutes.</p>
-    <p><strong>Exam strategy:</strong> Flag it, skip to MCQs, return with remaining time.</p>
+    <p><strong>Answer:</strong> MAC <code>0050.7966.6800</code> is on <code>Gi0/1</code>, VLAN <code>10</code>, IP <code>10.10.10.50</code>.</p>
+    <p><strong>Multi-switch:</strong> MAC on a trunk port (e.g. Gi0/0)? Repeat on the switch at the other end of that trunk.</p>
+    <p><strong>Time:</strong> unprepared candidates report 8–10 minutes. Practise in Packet Tracer until it takes under 3. On exam day, flag it, do the MCQs, come back.</p>
     <p><strong>Practise it:</strong> Simulation 1 in <a href="#" class="inline-nav" data-path="netplus/pbq/cli-troubleshooting">CLI Troubleshooting Labs</a> is this PBQ across a router and two switches, with commands you type.</p>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li><code>show vlan</code> only shows access ports — trunk ports don't appear in VLAN output</li>
-      <li><code>tracert</code> * * * means ICMP is blocked at that hop, not necessarily that the hop is down</li>
-      <li><code>netstat -r</code> shows routing table on a host (same as <code>route print</code> on Windows)</li>
-      <li>APIPA (169.254.x.x) = DHCP failure — not a bad IP address, a diagnostic signal</li>
-      <li><code>pathping</code> is Windows only; combines ping + traceroute; shows per-hop loss statistics</li>
-      <li><code>show arp</code> on a switch is only populated if the switch has SVIs (Layer 3 switch) or is a router</li>
-      <li><code>show power inline</code> — shows PoE status per port: power class, watts allocated, total budget used vs available. Run this when a PoE device (IP phone, <abbr title="Access Point">AP</abbr>, camera) fails to power on.</li>
-      <li><code>iperf3</code> = active throughput test tool; <em>not</em> built into <abbr title="Internetwork Operating System">IOS</abbr> — run on end hosts to verify actual link capacity vs rated speed.</li>
-      <li>DHCP snooping prevents rogue DHCP; DAI prevents ARP poisoning — these are different mitigations for different attacks</li>
-      <li>Certificate errors can indicate MITM — don't just click "proceed anyway" in a troubleshooting context</li>
-      <li>An ARP table where two IPs map to the same MAC is a strong indicator of ARP spoofing — not always a misconfiguration</li>
-      <li>APIPA has three distinct causes — server down (everyone, gradually), relay missing (one VLAN), pool exhausted (new devices only). The question tells you which by who is affected.</li>
-      <li>Address pool exhaustion is fixed fastest by <em>shortening the lease</em>, not by enlarging the scope — enlarging may require re-subnetting</li>
-      <li>Never resolve a broadcast storm by disabling STP — break the loop physically, then find why STP was not blocking</li>
-      <li>A port in blocking/discarding is STP working correctly, not a fault — the fault is if it blocked the link you wanted used</li>
-      <li>An unexpected root bridge is usually a cheap switch left at the default priority 32768, winning on lowest MAC</li>
-      <li>MAC address flapping between two ports is the clearest confirmation of a Layer 2 loop</li>
-      <li>Wrong subnet mask causes <em>inconsistent</em> reachability — some destinations work, others do not. A wrong gateway breaks all off-subnet traffic uniformly.</li>
-      <li>Ping works but the application fails → suspect an ACL, including the implicit deny at the end of the list</li>
+      <li><code>show vlan</code> lists access ports only; trunks don't appear</li>
+      <li><code>tracert</code> <code>* * *</code> = ICMP blocked at that hop, not necessarily down</li>
+      <li><code>netstat -r</code> = host routing table (same as <code>route print</code>)</li>
+      <li><code>pathping</code>: Windows only, ping + traceroute with per-hop loss</li>
+      <li><code>show arp</code> on a switch is populated only with SVIs (Layer 3 switch) or on a router</li>
+      <li><code>show power inline</code>: per-port PoE class, watts allocated, budget used vs available. Use when a PoE device (IP phone, <abbr title="Access Point">AP</abbr>, camera) won't power on.</li>
+      <li><code>iperf3</code> is <em>not</em> built into <abbr title="Internetwork Operating System">IOS</abbr>; run it on end hosts to test real vs rated capacity</li>
+      <li>APIPA (169.254.x.x) is a DHCP-failure signal, not a bad address. Who is affected tells you why: everyone, gradually = server down; one VLAN = relay missing; new devices only = pool exhausted</li>
+      <li>Pool exhaustion: fastest fix is <em>shortening the lease</em>; enlarging the scope may need re-subnetting</li>
+      <li>DHCP snooping stops rogue DHCP; DAI stops ARP poisoning. Different attacks, different fixes</li>
+      <li>Two IPs sharing one MAC in the ARP table = likely ARP spoofing, not just misconfiguration</li>
+      <li>Certificate errors can mean MITM; don't click "proceed anyway" while troubleshooting</li>
+      <li>Broadcast storm: never disable STP. Break the loop physically, then find why STP didn't block</li>
+      <li>Blocking/discarding is STP working; the fault is blocking the link you wanted</li>
+      <li>Unexpected root bridge = usually a cheap switch at default priority 32768 winning on lowest MAC</li>
+      <li>MAC flapping between two ports = clearest proof of a Layer 2 loop</li>
+      <li>Wrong mask = <em>inconsistent</em> reachability; wrong gateway = all off-subnet traffic fails</li>
+      <li>Ping works, app fails → ACL, including the implicit deny</li>
     </ul>
   </div>
 
   <div class="callout callout-green">
     <div class="callout-title">Quick Recall — 5.3</div>
     <ul>
-      <li>4 discovery commands: <code>show mac address-table</code>, <code>show arp</code>, <code>show vlan</code>, <code>show ip interface brief</code></li>
-      <li>MAC→Port: <code>show mac address-table</code></li>
-      <li>IP→MAC: <code>show arp</code></li>
-      <li>Port→VLAN: <code>show vlan</code></li>
-      <li>APIPA 169.254.x.x = DHCP server unreachable</li>
-      <li>DNS name fails but IP works → DNS issue, not routing</li>
-      <li><code>ipconfig /flushdns</code> clears DNS resolver cache</li>
-      <li>Routing loop → <code>traceroute</code> shows packets cycling between same hops</li>
-      <li><code>show power inline</code> → PoE device won't power on → check watts allocated and budget</li>
-      <li><code>iperf3 -s</code> (server) / <code>iperf3 -c [ip]</code> (client) → measures actual TCP/UDP throughput in Mbps</li>
-      <li>Rogue DHCP → DHCP snooping</li>
-      <li>ARP poisoning → Dynamic ARP Inspection (DAI)</li>
-      <li>Certificate error + traffic misdirection → suspect MITM</li>
-      <li>Unknown open port → check with <code>netstat -an</code></li>
-      <li>APIPA + DHCP failure → check DHCP snooping isn't blocking legitimate server</li>
-      <li>Two IPs sharing one MAC in the ARP table = ARP poisoning suspect, not just config error</li>
-      <li>Only new devices get APIPA → address pool exhausted. Everyone → server down. One VLAN → relay/helper missing.</li>
+      <li>Discovery: <code>show mac address-table</code> (MAC→port), <code>show vlan</code> (port→VLAN), <code>show arp</code> (MAC→IP), <code>show ip interface brief</code></li>
+      <li>APIPA 169.254.x.x = DHCP unreachable. Only new devices → pool exhausted; everyone → server down; one VLAN → relay/helper missing. Also check DHCP snooping isn't blocking the real server</li>
       <li>Pool exhaustion fix order: shorten lease → reclaim exclusions → enlarge scope</li>
-      <li>Loop symptoms: broadcast storm + MAC flapping + switch CPU spike</li>
-      <li>Unexpected root bridge → <code>show spanning-tree</code> → set priority on the intended root</li>
-      <li>Local works / off-subnet fails = wrong default gateway</li>
-      <li>Inconsistent reachability = wrong subnet mask</li>
-      <li>No internet, internal fine = missing default route (<code>S*</code> absent)</li>
-      <li>Ping OK but app fails = ACL (check hit counters, remember the implicit deny)</li>
+      <li>Name fails, IP works → DNS. <code>ipconfig /flushdns</code> clears the cache</li>
+      <li>Routing loop → <code>traceroute</code> cycles between the same hops</li>
+      <li>PoE device dead → <code>show power inline</code> (watts allocated, budget)</li>
+      <li><code>iperf3 -s</code> / <code>iperf3 -c [ip]</code> → real TCP/UDP Mbps</li>
+      <li>Rogue DHCP → DHCP snooping | ARP poisoning (two IPs, one MAC) → DAI</li>
+      <li>Certificate error + misdirected traffic → suspect MITM</li>
+      <li>Unknown open port → <code>netstat -an</code> vs baseline</li>
+      <li>Loop = broadcast storm + MAC flapping + switch CPU spike</li>
+      <li>Unexpected root → <code>show spanning-tree</code> → set priority on the intended root</li>
+      <li>Local works, off-subnet fails = wrong gateway | inconsistent reachability = wrong mask</li>
+      <li>Internal fine, no internet = missing default route (no <code>S*</code>)</li>
+      <li>Ping OK, app fails = ACL (hit counters, implicit deny)</li>
     </ul>
   </div>
+
 
   <button class="ai-explain-btn" data-topic="network discovery using show commands on Cisco switches">Explain differently</button>
 </div>
@@ -561,3 +546,4 @@ Internet  <span class="th">10.10.10.50</span>   12   <span class="th">0050.7966.
 <!-- ═══════════════════════════════════════════
      OBJ 5.4 — Performance Troubleshooting
      ═══════════════════════════════════════════ -->
+
