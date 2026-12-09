@@ -11,23 +11,23 @@
       <tbody>
         <tr>
           <td><strong>RPO</strong><br>(Recovery Point Objective)</td>
-          <td>Maximum acceptable data loss, measured in time. How old can the restored data be?</td>
-          <td>"How much data can we afford to lose?" → If RPO = 4 hours, backups must run every 4 hours.</td>
+          <td>Max acceptable data loss, measured in time</td>
+          <td>"How much data can we lose?" RPO = 4 hours → back up every 4 hours</td>
         </tr>
         <tr>
           <td><strong>RTO</strong><br>(Recovery Time Objective)</td>
-          <td>Maximum acceptable downtime. How quickly must systems be restored?</td>
-          <td>"How long can we be down?" → If RTO = 1 hour, systems must be back up within 1 hour of failure.</td>
+          <td>Max acceptable downtime</td>
+          <td>"How long can we be down?" RTO = 1 hour → back up within 1 hour</td>
         </tr>
         <tr>
           <td><strong>MTTR</strong><br>(Mean Time to Repair)</td>
-          <td>Average time to restore a failed system/component.</td>
-          <td>Lower MTTR = faster recovery capability.</td>
+          <td>Average time to restore a failed component</td>
+          <td>Lower = faster recovery</td>
         </tr>
         <tr>
           <td><strong>MTBF</strong><br>(Mean Time Between Failures)</td>
-          <td>Average time between system failures.</td>
-          <td>Higher MTBF = more reliable system. Used in hardware specs.</td>
+          <td>Average time between failures</td>
+          <td>Higher = more reliable; hardware specs</td>
         </tr>
       </tbody>
     </table>
@@ -42,24 +42,24 @@
       <tbody>
         <tr>
           <td><strong>Full</strong></td>
-          <td>All data, regardless of change</td>
+          <td>All data</td>
           <td>Cleared</td>
           <td>Fastest (1 backup set)</td>
           <td>Most space</td>
         </tr>
         <tr>
           <td><strong>Incremental</strong></td>
-          <td>Only data changed since last backup (full or incremental)</td>
+          <td>Changes since last backup (full or incremental)</td>
           <td>Cleared</td>
           <td>Slowest (need full + all incrementals)</td>
           <td>Least space</td>
         </tr>
         <tr>
           <td><strong>Differential</strong></td>
-          <td>All data changed since last full backup</td>
+          <td>Changes since last full</td>
           <td>NOT cleared</td>
           <td>Medium (need full + latest differential)</td>
-          <td>Grows over time until next full</td>
+          <td>Grows until next full</td>
         </tr>
       </tbody>
     </table>
@@ -76,25 +76,25 @@
       <tbody>
         <tr>
           <td><strong>Hot Site</strong></td>
-          <td>Fully operational duplicate — live systems, real-time data replication. Just redirect traffic.</td>
+          <td>Live duplicate, real-time replication; just redirect traffic</td>
           <td>Minutes to hours</td>
           <td>Very high</td>
         </tr>
         <tr>
           <td><strong>Warm Site</strong></td>
-          <td>Partially equipped — hardware present, data restored from backups. Some configuration needed.</td>
+          <td>Hardware present; restore data from backups, some configuration</td>
           <td>Hours to days</td>
           <td>Medium</td>
         </tr>
         <tr>
           <td><strong>Cold Site</strong></td>
-          <td>Just a space with power/connectivity — no hardware or data. Must provision everything.</td>
+          <td>Space, power and connectivity only; provision everything</td>
           <td>Days to weeks</td>
           <td>Lowest</td>
         </tr>
         <tr>
           <td><strong>Cloud DR</strong></td>
-          <td>Cloud-based failover — spin up cloud resources in another region on-demand.</td>
+          <td>Spin up resources in another cloud region on demand</td>
           <td>Minutes to hours (with automation)</td>
           <td>Pay-as-you-go</td>
         </tr>
@@ -106,18 +106,18 @@
 
   <h3>High Availability Concepts</h3>
   <ul>
-    <li><strong>Redundancy:</strong> Duplicate critical components — dual power supplies, redundant network links, multiple ISPs.</li>
-    <li><strong>Failover:</strong> Automatic switch to a backup system when the primary fails. See active-active vs. active-passive below.</li>
-    <li><strong>Load Balancing:</strong> Spreads traffic across multiple servers. Improves performance AND provides failover if one server dies.</li>
-    <li><strong>NIC Teaming / Bonding:</strong> Multiple <abbr title="Network Interface Cards">NICs</abbr> combined for bandwidth and redundancy. If one NIC fails, traffic continues on the others.</li>
-    <li><strong>UPS:</strong> Uninterruptible Power Supply. Battery backup that bridges power outages and allows a graceful shutdown.</li>
-    <li><strong>Generator:</strong> Long-term power backup for extended outages (hours to days).</li>
+    <li><strong>Redundancy:</strong> Duplicate critical parts: dual power supplies, redundant links, multiple ISPs.</li>
+    <li><strong>Failover:</strong> Automatic switch to backup when the primary fails.</li>
+    <li><strong>Load Balancing:</strong> Spreads traffic across servers; adds performance and failover.</li>
+    <li><strong>NIC Teaming / Bonding:</strong> Multiple <abbr title="Network Interface Cards">NICs</abbr> combined for bandwidth and redundancy.</li>
+    <li><strong>UPS:</strong> Uninterruptible Power Supply. Battery bridges outages, allows graceful shutdown.</li>
+    <li><strong>Generator:</strong> Power for extended outages (hours to days).</li>
   </ul>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 3.3 lists <em>active-active</em> and <em>active-passive</em> as high-availability approaches. <strong>Redundancy</strong>, <strong>failover</strong>, <strong>load balancing</strong>, <strong>NIC teaming</strong>, and <strong>generators</strong> are not enumerated here; UPS is listed under objective 2.4, and the load balancer under 1.2. CompTIA states its lists are non-exhaustive, and they are kept as the building blocks the two listed approaches are made from.</p>
 
   <h4>Active-Active vs. Active-Passive</h4>
-  <p>Both designs survive the loss of a node. They differ in what the second node does before the failure, and what you lose when it fails.</p>
+  <p>Both survive a node loss. They differ in what the second node does beforehand and what you lose on failure.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -126,28 +126,28 @@
       <tbody>
         <tr>
           <td><strong>Normal operation</strong></td>
-          <td>All nodes carry traffic simultaneously</td>
-          <td>One node carries all traffic; the standby sits idle</td>
+          <td>All nodes carry traffic</td>
+          <td>One node carries traffic; standby idle</td>
         </tr>
         <tr>
           <td><strong>Usable capacity</strong></td>
-          <td>Aggregate of all nodes — you get what you paid for</td>
-          <td>Capacity of one node; the standby's capacity is bought and unused</td>
+          <td>Aggregate of all nodes</td>
+          <td>One node; standby capacity bought but unused</td>
         </tr>
         <tr>
           <td><strong>Effect of a failure</strong></td>
-          <td>Availability is preserved but <em>capacity drops</em>. Size each node so the survivors can absorb the load, or a failure becomes an overload</td>
-          <td>Availability is preserved and capacity is unchanged — the standby was sized to take the whole load</td>
+          <td>Stays up, <em>capacity drops</em>. Size survivors to absorb the load or failure becomes overload</td>
+          <td>Stays up, capacity unchanged (standby sized for full load)</td>
         </tr>
         <tr>
           <td><strong>Failover behaviour</strong></td>
-          <td>Often seamless — traffic is already distributed, so sessions on surviving nodes are untouched</td>
-          <td>Brief interruption while the standby detects the failure and assumes the role</td>
+          <td>Often seamless; surviving sessions untouched</td>
+          <td>Brief interruption while standby takes over</td>
         </tr>
         <tr>
           <td><strong>Complexity</strong></td>
-          <td>Higher — requires load distribution and state synchronization between active nodes</td>
-          <td>Lower — simpler to configure, test, and reason about</td>
+          <td>Higher: load distribution, state synchronization</td>
+          <td>Lower: simpler to configure and test</td>
         </tr>
       </tbody>
     </table>
@@ -158,7 +158,7 @@
     <div class="deep-dive-body">
   <p>The first hop redundancy protocols in <strong>2.1</strong> are these two models applied to default gateways.</p>
   <ul>
-    <li><strong>HSRP</strong> (Active/Standby) and <strong>VRRP</strong> (Master/Backup) are <em>active-passive</em>. One router owns the virtual <abbr title="Internet Protocol v4/v6">IP</abbr> and the other waits.</li>
+    <li><strong>HSRP</strong> (Active/Standby) and <strong>VRRP</strong> (Master/Backup) are <em>active-passive</em>. One router owns the virtual <abbr title="Internet Protocol v4/v6">IP</abbr>; the other waits.</li>
     <li><strong>GLBP</strong> is effectively <em>active-active</em>. The <abbr title="Active Virtual Gateway">AVG</abbr> hands out virtual MACs so multiple forwarders carry traffic at the same time.</li>
   </ul>
   <p>Same trade-off, different layer.</p>
@@ -166,7 +166,7 @@
   </details>
 
   <h3>Disaster Recovery Testing</h3>
-  <p>An untested DR plan is an assumption, not a capability. The exam splits testing into two types: <strong>discussion vs. execution</strong>.</p>
+  <p>An untested DR plan is an assumption. Two types: <strong>discussion vs. execution</strong>.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -175,23 +175,23 @@
       <tbody>
         <tr>
           <td><strong>What happens</strong></td>
-          <td>Stakeholders talk through a scenario in a room — "the primary data centre has lost power, walk me through what you do"</td>
-          <td>The failover is actually performed — services are cut over to the DR site and verified</td>
+          <td>Stakeholders talk through a scenario ("primary data centre lost power, what do you do?")</td>
+          <td>Failover performed: services cut over to DR site and verified</td>
         </tr>
         <tr>
           <td><strong>Systems touched</strong></td>
-          <td>None. No configuration changes, no failover, no production risk</td>
-          <td>Real systems. Carries genuine risk, so it is scheduled in a maintenance window</td>
+          <td>None; no production risk</td>
+          <td>Real systems; real risk, so use a maintenance window</td>
         </tr>
         <tr>
           <td><strong>What it proves</strong></td>
-          <td>That the <em>plan and the people</em> hold up — roles are clear, contact lists are current, gaps in the documented procedure surface</td>
-          <td>That the <em>technology</em> works — the backups restore, the standby hardware comes up, RTO and RPO are actually achievable</td>
+          <td><em>Plan and people</em>: clear roles, current contact lists, procedure gaps</td>
+          <td><em>Technology</em>: backups restore, standby comes up, RTO and RPO achievable</td>
         </tr>
         <tr>
           <td><strong>Cost and frequency</strong></td>
-          <td>Cheap and low-disruption, so it can run often</td>
-          <td>Expensive and disruptive, so it runs far less frequently</td>
+          <td>Cheap, low-disruption; run often</td>
+          <td>Expensive, disruptive; run rarely</td>
         </tr>
       </tbody>
     </table>
@@ -200,34 +200,33 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li><strong>RPO = data loss tolerance.</strong> "We can't lose more than 2 hours of data" → RPO = 2 hours. Backup frequency must match.</li>
-      <li><strong>RTO = downtime tolerance.</strong> "Systems must be back up within 4 hours" → RTO = 4 hours.</li>
-      <li>Differential grows larger each day (until next full). Incremental stays small (only daily changes).</li>
-      <li>Restore from incremental = full + EVERY incremental. Differential = full + LATEST differential only.</li>
-      <li>Hot site costs the most. Cold site costs the least. RTO inversely correlates with cost.</li>
-      <li><strong>Tabletop = discussion, validation = execution.</strong> If the question says nobody touched a system and the team walked through a scenario, it is a tabletop exercise — no matter how realistic the scenario was.</li>
-      <li>Active-active does not mean "more available" than active-passive — both survive a node loss. Active-active loses <em>capacity</em> on failure; active-passive wastes capacity while idle.</li>
-      <li>A tabletop exercise cannot prove RTO or RPO are achievable — only a validation test does that.</li>
+      <li><strong>RPO = data loss tolerance.</strong> "Can't lose more than 2 hours of data" → RPO = 2 hours; backup frequency must match.</li>
+      <li><strong>RTO = downtime tolerance.</strong> "Back up within 4 hours" → RTO = 4 hours.</li>
+      <li>Differential grows daily until next full; incremental stays small.</li>
+      <li>Restore: incremental = full + EVERY incremental; differential = full + LATEST differential.</li>
+      <li>Hot site costs most, cold least; RTO inversely correlates with cost.</li>
+      <li><strong>Tabletop = discussion, validation = execution.</strong> Nobody touched a system → tabletop, however realistic. Only validation proves RTO/RPO.</li>
+      <li>Active-active is not "more available"; both survive a node loss. Active-active loses <em>capacity</em> on failure; active-passive wastes it while idle.</li>
     </ul>
   </div>
 
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 3.3</div>
     <ul>
-      <li>RPO = how much data can be lost (backup frequency) | RTO = how fast to recover (downtime tolerance)</li>
-      <li>Full = all data | Incremental = changes since last backup (fast backup) | Differential = changes since last full</li>
-      <li>Hot site = live systems, minutes to recover | Warm = hours | Cold = days</li>
-      <li>MTBF = reliability (time between failures) | MTTR = recovery speed</li>
-      <li>Active-active = all nodes serve traffic, aggregate capacity, failure cuts capacity</li>
-      <li>Active-passive = standby idle until failover, simpler, capacity unchanged on failure</li>
-      <li>FHRP mapping (2.1): HSRP and VRRP = active-passive | GLBP = active-active</li>
-      <li>Tabletop = discussion-based walkthrough, no systems touched | Validation test = real failover executed</li>
+      <li>RPO = data loss (backup frequency) | RTO = downtime tolerance</li>
+      <li>Full = all | Incremental = since last backup (fast backup) | Differential = since last full</li>
+      <li>Hot = minutes | Warm = hours | Cold = days</li>
+      <li>MTBF = reliability | MTTR = recovery speed</li>
+      <li>Active-active = all nodes serve, aggregate capacity, failure cuts capacity</li>
+      <li>Active-passive = idle standby, simpler, capacity unchanged on failure</li>
+      <li>FHRP (2.1): HSRP and VRRP = active-passive | GLBP = active-active</li>
+      <li>Tabletop = walkthrough, no systems touched | Validation = real failover</li>
     </ul>
   </div>
 
   <div class="pbq-prep">
     <div class="pbq-prep-title">PBQ Practice</div>
-    <p>PBQ 3 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a> in the PBQ Lab has you pick hot, warm, or cold sites from each system's RPO and RTO, plus active-active versus active-passive and tabletop versus validation testing.</p>
+    <p>PBQ 3 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a> in the PBQ Lab: pick hot, warm or cold sites from RPO and RTO, plus active-active vs active-passive and tabletop vs validation.</p>
   </div>
 
   <div class="ai-explain-area">

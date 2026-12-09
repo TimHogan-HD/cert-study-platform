@@ -3,7 +3,7 @@
   <h2>3.4 IPv4 &amp; IPv6 Network Services</h2>
 
   <h3><abbr title="Dynamic Host Configuration Protocol">DHCP</abbr> — <abbr title="Discover-Offer-Request-Acknowledge">DORA</abbr> Process</h3>
-  <p>DHCP automates <abbr title="Internet Protocol v4/v6">IP</abbr> address assignment. The DORA process is the four-step handshake:</p>
+  <p>DHCP automates <abbr title="Internet Protocol v4/v6">IP</abbr> address assignment with the four-step DORA handshake:</p>
 
   <div class="concept-visual">
     <div class="concept-visual-title">DORA Sequence — DHCP Handshake</div>
@@ -45,35 +45,35 @@
   </div>
 
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title">DORA step by step</span><span class="deep-dive-gist">Discover and Request are broadcasts; the Offer carries the address, mask, gateway, <abbr title="Domain Name System">DNS</abbr> server and lease time.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title">DORA step by step</span><span class="deep-dive-gist">Discover and Request are broadcasts; the Offer carries address, mask, gateway, <abbr title="Domain Name System">DNS</abbr> server and lease time.</span></summary>
     <div class="deep-dive-body">
   <div class="steps">
     <div class="step-box">
       <div class="step-num">D</div>
       <div class="step-content">
         <div class="step-title">Discover (Client → Broadcast)</div>
-        <div class="step-desc">Client has no IP. Sends broadcast (255.255.255.255) from 0.0.0.0. Asks "Is there a DHCP server?" Src port: 68, Dst port: 67.</div>
+        <div class="step-desc">Client has no IP, so it broadcasts to 255.255.255.255 from 0.0.0.0 looking for a server. Src port 68, dst port 67.</div>
       </div>
     </div>
     <div class="step-box">
       <div class="step-num">O</div>
       <div class="step-content">
         <div class="step-title">Offer (Server → Broadcast/Unicast)</div>
-        <div class="step-desc">DHCP server responds with an IP address offer — IP, mask, gateway, DNS, lease time. Can be broadcast (client has no IP yet) or unicast.</div>
+        <div class="step-desc">Server offers IP, mask, gateway, DNS and lease time, by broadcast (client has no IP yet) or unicast.</div>
       </div>
     </div>
     <div class="step-box">
       <div class="step-num">R</div>
       <div class="step-content">
         <div class="step-title">Request (Client → Broadcast)</div>
-        <div class="step-desc">Client accepts the offer. Sends broadcast request so all servers know which offer was accepted (multiple servers may have offered).</div>
+        <div class="step-desc">Client broadcasts its acceptance so every server that offered knows which offer won.</div>
       </div>
     </div>
     <div class="step-box">
       <div class="step-num">A</div>
       <div class="step-content">
         <div class="step-title">Acknowledge (Server → Client)</div>
-        <div class="step-desc">Server confirms the lease. Client can now use the assigned IP address. Lease timer starts.</div>
+        <div class="step-desc">Server confirms the lease; the client uses the IP and the lease timer starts.</div>
       </div>
     </div>
   </div>
@@ -83,7 +83,7 @@
 
   <div class="callout callout-amber">
     <div class="callout-title">REMEMBER THIS</div>
-    <strong>DORA</strong> — Discover, Offer, Request, Acknowledge — is the four-step DHCP exchange. Common DNS records: <strong>A</strong> = IPv4, <strong>AAAA</strong> = IPv6, <strong>CNAME</strong> = alias, <strong>MX</strong> = mail server, <strong>PTR</strong> = reverse lookup, <strong>TXT</strong> = SPF/DKIM/verification.
+    <strong>DORA</strong> (Discover, Offer, Request, Acknowledge) is the DHCP exchange. DNS records: <strong>A</strong> = IPv4, <strong>AAAA</strong> = IPv6, <strong>CNAME</strong> = alias, <strong>MX</strong> = mail server, <strong>PTR</strong> = reverse lookup, <strong>TXT</strong> = SPF/DKIM/verification.
   </div>
   <h3>DHCP Options</h3>
   <div class="table-wrap">
@@ -92,48 +92,48 @@
         <tr><th>Option Code</th><th>Description</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>3</strong></td><td>Default Gateway (router)</td></tr>
-        <tr><td><strong>6</strong></td><td>DNS Server address(es)</td></tr>
-        <tr><td><strong>15</strong></td><td>Domain Name (e.g., company.local)</td></tr>
-        <tr><td><strong>51</strong></td><td>Lease Time (seconds)</td></tr>
-        <tr><td><strong>66</strong></td><td><abbr title="Trivial File Transfer Protocol — no authentication">TFTP</abbr> Server Name (for booting PXE clients)</td></tr>
-        <tr><td><strong>67</strong></td><td>Bootfile Name (used with TFTP for PXE)</td></tr>
+        <tr><td><strong>3</strong></td><td>Default gateway (router)</td></tr>
+        <tr><td><strong>6</strong></td><td>DNS server(s)</td></tr>
+        <tr><td><strong>15</strong></td><td>Domain name (e.g., company.local)</td></tr>
+        <tr><td><strong>51</strong></td><td>Lease time (seconds)</td></tr>
+        <tr><td><strong>66</strong></td><td><abbr title="Trivial File Transfer Protocol — no authentication">TFTP</abbr> server name (PXE boot)</td></tr>
+        <tr><td><strong>67</strong></td><td>Bootfile name (TFTP, PXE)</td></tr>
       </tbody>
     </table>
   </div>
 
   <h3>DHCP Relay (IP Helper)</h3>
-  <p>DHCP uses broadcasts, and routers don't forward broadcasts between subnets. A <strong>DHCP Relay Agent</strong> (<code>ip helper-address</code> on the router) forwards client broadcasts to the DHCP server as unicast, so one server can serve many subnets.</p>
+  <p>Routers don't forward DHCP broadcasts. A <strong>DHCP Relay Agent</strong> (<code>ip helper-address</code> on the router) forwards them to the server as unicast, so one server covers many subnets.</p>
 
   <h3>DHCP Scope, Reservations &amp; Exclusions</h3>
-  <p>A <strong>scope</strong> is the pool of addresses a DHCP server offers for one subnet. The other settings control which addresses in that pool go out, and to whom.</p>
+  <p>A <strong>scope</strong> is a subnet's DHCP address pool; the other settings control who gets what.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
         <tr><th>Setting</th><th>What it does</th><th>Example</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Scope</strong></td><td>Defines the address range, mask, gateway, and options served to one subnet. A server can host many scopes, one per subnet</td><td>192.168.10.100 – 192.168.10.200 for VLAN 10</td></tr>
-        <tr><td><strong>Exclusion</strong></td><td>Addresses <em>inside</em> the scope range that the server must never hand out — carved out for statically-addressed infrastructure</td><td>Exclude 192.168.10.100 – 192.168.10.110 for switches and printers configured by hand</td></tr>
-        <tr><td><strong>Reservation</strong></td><td>Binds a specific MAC address to a specific IP inside the scope. The client still performs DORA and still holds a lease — it just always receives the same address</td><td>Reserve 192.168.10.150 for the label printer's MAC</td></tr>
-        <tr><td><strong>Lease Time</strong></td><td>How long a client may keep the address before renewing. Short leases suit guest and BYOD networks with high turnover; long leases reduce DHCP traffic on stable networks</td><td>8 days on a corporate LAN, 2 hours on guest Wi-Fi</td></tr>
+        <tr><td><strong>Scope</strong></td><td>Range, mask, gateway and options for one subnet; one scope per subnet</td><td>192.168.10.100 – 192.168.10.200 for VLAN 10</td></tr>
+        <tr><td><strong>Exclusion</strong></td><td>Addresses <em>inside</em> the range never handed out; kept for static infrastructure</td><td>Exclude 192.168.10.100 – 192.168.10.110 for hand-configured switches and printers</td></tr>
+        <tr><td><strong>Reservation</strong></td><td>Binds a MAC to a fixed IP in the scope. Client still does DORA and holds a lease, always for the same address</td><td>192.168.10.150 for the label printer's MAC</td></tr>
+        <tr><td><strong>Lease Time</strong></td><td>Time before renewal. Short for high-turnover guest/BYOD; long cuts DHCP traffic on stable networks</td><td>8 days corporate LAN, 2 hours guest Wi-Fi</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-purple">
     <div class="callout-title">Reservation vs. Exclusion vs. Host-Side Static — A Classic Exam Item</div>
-    <p>All three give a device a consistent IP address. The difference is <em>who knows about the assignment</em>:</p>
+    <p>All three give a consistent IP; the difference is <em>who knows about it</em>:</p>
     <ul>
-      <li><strong>Reservation</strong> — on the <em>DHCP server</em>. The device is still a DHCP client and still leases the address; change it centrally and the device picks it up on renewal. Best practice for printers and APs.</li>
-      <li><strong>Exclusion</strong> — on the <em>DHCP server</em>, but assigns nothing. It only stops the server leasing addresses you assigned by hand.</li>
-      <li><strong>Host-side static</strong> — on the <em>device</em>. The DHCP server doesn't know about it; unless the address is excluded from the scope, the server can lease it to another host and cause an <strong>address conflict</strong>.</li>
+      <li><strong>Reservation:</strong> on the <em>DHCP server</em>. Device still leases it; changes apply at renewal. Best practice for printers and APs.</li>
+      <li><strong>Exclusion:</strong> on the <em>DHCP server</em>, assigns nothing. Stops the server leasing hand-assigned addresses.</li>
+      <li><strong>Host-side static:</strong> on the <em>device</em>, unknown to the server. Without an exclusion the server can lease it again: <strong>address conflict</strong>.</li>
     </ul>
-    <p>On the exam: a host-side static address needs a matching exclusion. A reservation needs neither, because the server makes the assignment.</p>
+    <p>Exam rule: host-side static needs a matching exclusion; a reservation needs neither.</p>
   </div>
 
   <h3>IPv6 Address Assignment — <abbr title="Stateless Address Autoconfiguration">SLAAC</abbr> vs. DHCPv6</h3>
-  <p>IPv6 hosts can configure themselves with no server. <strong><abbr title="Stateless Address Autoconfiguration">SLAAC</abbr></strong> (stateless address autoconfiguration) does this, and has no IPv4 equivalent.</p>
+  <p><strong><abbr title="Stateless Address Autoconfiguration">SLAAC</abbr></strong> lets IPv6 hosts configure themselves with no server. It has no IPv4 equivalent.</p>
 
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">How SLAAC builds an address</span><span class="deep-dive-gist">The router advertises a /64 prefix; the host adds its own 64-bit interface ID and checks nobody else has it.</span></summary>
@@ -141,29 +141,29 @@
   <div class="steps-list">
     <div class="step-item">
       <div class="step-num">1</div>
-      <div class="step-body"><strong>Host joins the link</strong> and forms a link-local address (<code>fe80::/10</code>) so it can communicate before it has a routable address.</div>
+      <div class="step-body"><strong>Host joins the link</strong> and forms a link-local address (<code>fe80::/10</code>) to talk before it has a routable address.</div>
     </div>
     <div class="step-item">
       <div class="step-num">2</div>
-      <div class="step-body"><strong>Router Solicitation:</strong> the host multicasts an <abbr title="Internet Control Message Protocol version 6">ICMPv6</abbr> <strong>RS</strong> asking any router on the link to identify itself, rather than waiting for the next scheduled announcement.</div>
+      <div class="step-body"><strong>Router Solicitation:</strong> the host multicasts an <abbr title="Internet Control Message Protocol version 6">ICMPv6</abbr> <strong>RS</strong> asking routers to identify themselves now, not at the next scheduled announcement.</div>
     </div>
     <div class="step-item">
       <div class="step-num">3</div>
-      <div class="step-body"><strong>Router Advertisement:</strong> the router replies with an <strong>RA</strong> carrying the <strong>/64 prefix</strong> for the link, the default gateway, and flags describing how the host should configure itself.</div>
+      <div class="step-body"><strong>Router Advertisement:</strong> the router replies with an <strong>RA</strong> carrying the link's <strong>/64 prefix</strong>, default gateway, and configuration flags.</div>
     </div>
     <div class="step-item">
       <div class="step-num">4</div>
-      <div class="step-body"><strong>Host builds its own address:</strong> it appends a self-generated 64-bit interface identifier to the advertised prefix — historically <abbr title="Extended Unique Identifier">EUI-64</abbr> derived from the MAC address, now usually a randomized value for privacy.</div>
+      <div class="step-body"><strong>Host builds its own address:</strong> advertised prefix plus a self-generated 64-bit interface ID, historically <abbr title="Extended Unique Identifier">EUI-64</abbr> from the MAC, now usually randomized for privacy.</div>
     </div>
     <div class="step-item">
       <div class="step-num">5</div>
-      <div class="step-body"><strong>Duplicate Address Detection:</strong> the host checks that nobody else is already using the address before it starts using it.</div>
+      <div class="step-body"><strong>Duplicate Address Detection:</strong> the host checks nobody else already uses the address.</div>
     </div>
   </div>
     </div>
   </details>
 
-  <p>The router hands out a <em>prefix</em>, not an address, and keeps no record of which host took what. That makes SLAAC <strong>stateless</strong>.</p>
+  <p>The router hands out a <em>prefix</em>, not an address, and tracks nothing, so SLAAC is <strong>stateless</strong>.</p>
 
   <div class="table-wrap">
     <table class="table--comparison">
@@ -171,22 +171,22 @@
         <tr><th>Method</th><th>Who assigns the address</th><th>Server keeps state?</th><th>Typical use</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>SLAAC</strong></td><td>The host builds it from the RA prefix</td><td>No — no server involved at all</td><td>Default IPv6 behaviour; simple networks needing no per-host tracking</td></tr>
-        <tr><td><strong>Stateless DHCPv6</strong></td><td>The host builds it via SLAAC; DHCPv6 supplies only the extra information</td><td>No address state — it hands out DNS servers and domain search lists only</td><td>SLAAC networks that still need DNS configuration pushed centrally</td></tr>
-        <tr><td><strong>Stateful DHCPv6</strong></td><td>The DHCPv6 server assigns the address, as DHCP does for IPv4</td><td>Yes — it tracks which host holds which address</td><td>Enterprises needing address logging, auditing, or fixed assignments</td></tr>
+        <tr><td><strong>SLAAC</strong></td><td>Host, from the RA prefix</td><td>No; no server involved</td><td>Default IPv6; simple networks, no per-host tracking</td></tr>
+        <tr><td><strong>Stateless DHCPv6</strong></td><td>Host via SLAAC; DHCPv6 adds extra info only</td><td>No address state; DNS servers and domain search lists only</td><td>SLAAC networks needing central DNS config</td></tr>
+        <tr><td><strong>Stateful DHCPv6</strong></td><td>DHCPv6 server, like IPv4 DHCP</td><td>Yes; tracks which host holds which address</td><td>Enterprises needing address logging, auditing or fixed assignments</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">The RA Flags That Decide</div>
-    <p>The Router Advertisement tells hosts which of the three modes to use:</p>
+    <p>The Router Advertisement picks the mode:</p>
     <ul>
-      <li><strong>M flag</strong> (Managed) = 1: get your address from stateful DHCPv6.</li>
-      <li><strong>O flag</strong> (Other) = 1: build your own address, but ask DHCPv6 for DNS and other settings (stateless DHCPv6).</li>
+      <li><strong>M flag</strong> (Managed) = 1: address from stateful DHCPv6.</li>
+      <li><strong>O flag</strong> (Other) = 1: self-built address, DNS and other settings from DHCPv6 (stateless DHCPv6).</li>
       <li>Both flags clear: pure SLAAC.</li>
     </ul>
-    <p>DHCPv6 uses <strong><abbr title="User Datagram Protocol">UDP</abbr> 546</strong> on the client and <strong>UDP 547</strong> on the server, not 67/68, which are IPv4 DHCP.</p>
+    <p>DHCPv6 uses <strong><abbr title="User Datagram Protocol">UDP</abbr> 546</strong> (client) and <strong>UDP 547</strong> (server), not IPv4's 67/68.</p>
   </div>
 
   <h3>DNS Record Types</h3>
@@ -196,15 +196,15 @@
         <tr><th>Record Type</th><th>Purpose</th><th>Example</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>A</strong></td><td>Maps hostname to IPv4 address</td><td>www.example.com → 93.184.216.34</td></tr>
-        <tr><td><strong>AAAA</strong></td><td>Maps hostname to IPv6 address</td><td>www.example.com → 2606:2800:220:1:248:1893:25c8:1946</td></tr>
-        <tr><td><strong>CNAME</strong></td><td>Canonical Name — alias for another hostname</td><td>mail.example.com → example.com (CNAME = pointer)</td></tr>
-        <tr><td><strong>MX</strong></td><td>Mail Exchange — specifies mail servers for a domain, with priority</td><td>example.com MX 10 mail1.example.com</td></tr>
-        <tr><td><strong>PTR</strong></td><td>Pointer — maps IP address to hostname (reverse DNS)</td><td>34.216.184.93.in-addr.arpa → www.example.com</td></tr>
-        <tr><td><strong>TXT</strong></td><td>Text record — SPF, DKIM, DMARC, domain verification</td><td>v=spf1 include:example.com ~all</td></tr>
-        <tr><td><strong>NS</strong></td><td>Name Server — identifies authoritative DNS servers for a zone</td><td>example.com NS ns1.example.com</td></tr>
-        <tr><td><strong>SOA</strong></td><td>Start of Authority — primary NS, admin email, serial, timers for the zone</td><td>Zone housekeeping information</td></tr>
-        <tr><td><strong>SRV</strong></td><td>Service record — location of specific services (VoIP, <abbr title="Lightweight Directory Access Protocol">LDAP</abbr>, etc.)</td><td>_sip._tcp.example.com SRV 10 5 5060 sip.example.com</td></tr>
+        <tr><td><strong>A</strong></td><td>Hostname → IPv4</td><td>www.example.com → 93.184.216.34</td></tr>
+        <tr><td><strong>AAAA</strong></td><td>Hostname → IPv6</td><td>www.example.com → 2606:2800:220:1:248:1893:25c8:1946</td></tr>
+        <tr><td><strong>CNAME</strong></td><td>Canonical Name: alias for another hostname</td><td>mail.example.com → example.com</td></tr>
+        <tr><td><strong>MX</strong></td><td>Mail Exchange: domain's mail servers, with priority</td><td>example.com MX 10 mail1.example.com</td></tr>
+        <tr><td><strong>PTR</strong></td><td>Pointer: IP → hostname (reverse DNS)</td><td>34.216.184.93.in-addr.arpa → www.example.com</td></tr>
+        <tr><td><strong>TXT</strong></td><td>Text: SPF, DKIM, DMARC, domain verification</td><td>v=spf1 include:example.com ~all</td></tr>
+        <tr><td><strong>NS</strong></td><td>Name Server: zone's authoritative DNS servers</td><td>example.com NS ns1.example.com</td></tr>
+        <tr><td><strong>SOA</strong></td><td>Start of Authority: primary NS, admin email, serial, zone timers</td><td>Zone housekeeping</td></tr>
+        <tr><td><strong>SRV</strong></td><td>Service record: locates specific services (VoIP, <abbr title="Lightweight Directory Access Protocol">LDAP</abbr>, etc.)</td><td>_sip._tcp.example.com SRV 10 5 5060 sip.example.com</td></tr>
       </tbody>
     </table>
   </div>
@@ -241,14 +241,14 @@
 
   <h3>DNS Hierarchy</h3>
   <ol>
-    <li><strong>Root DNS Servers:</strong> 13 logical root server sets (a.root-servers.net through m.root-servers.net). Know where top-level domains (TLDs) are.</li>
-    <li><strong>TLD Name Servers:</strong> Manage .com, .org, .net, country codes (.uk, .de).</li>
-    <li><strong>Authoritative Name Servers:</strong> Hold actual DNS records for a domain. Final authority.</li>
-    <li><strong>Recursive Resolver:</strong> Your <abbr title="Internet Service Provider">ISP</abbr> or internal DNS server. Queries on behalf of clients, caches results (TTL-based).</li>
+    <li><strong>Root DNS Servers:</strong> 13 logical root server sets (a.root-servers.net through m.root-servers.net); know where the top-level domains (TLDs) are.</li>
+    <li><strong>TLD Name Servers:</strong> .com, .org, .net, country codes (.uk, .de).</li>
+    <li><strong>Authoritative Name Servers:</strong> hold a domain's actual records; final authority.</li>
+    <li><strong>Recursive Resolver:</strong> <abbr title="Internet Service Provider">ISP</abbr> or internal DNS server; queries for clients, caches results (TTL-based).</li>
   </ol>
 
   <h3>DNS Zones</h3>
-  <p>A <strong>zone</strong> is the part of the DNS namespace a server is responsible for. Zones come in two directions and two roles.</p>
+  <p>A <strong>zone</strong> is the part of the DNS namespace a server is responsible for: two directions, two roles.</p>
 
   <h4>Forward vs. Reverse Zones</h4>
   <div class="table-wrap">
@@ -257,8 +257,8 @@
         <tr><th>Zone Type</th><th>Answers</th><th>Records</th><th>Naming</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Forward Lookup Zone</strong></td><td>"What is the IP for this name?" — the direction almost all traffic uses</td><td>A, AAAA, CNAME, MX, TXT, NS, SRV</td><td>Named for the domain itself: <code>example.com</code></td></tr>
-        <tr><td><strong>Reverse Lookup Zone</strong></td><td>"What name owns this IP?" — used by logging, mail filtering, and troubleshooting</td><td><strong>PTR</strong> records</td><td>Special <code>in-addr.arpa</code> (IPv4) or <code>ip6.arpa</code> (IPv6) namespace, with the address written backwards — see the reverse DNS note below</td></tr>
+        <tr><td><strong>Forward Lookup Zone</strong></td><td>"Name → IP?" Almost all traffic</td><td>A, AAAA, CNAME, MX, TXT, NS, SRV</td><td>The domain itself: <code>example.com</code></td></tr>
+        <tr><td><strong>Reverse Lookup Zone</strong></td><td>"IP → name?" Logging, mail filtering, troubleshooting</td><td><strong>PTR</strong> records</td><td><code>in-addr.arpa</code> (IPv4) or <code>ip6.arpa</code> (IPv6), address written backwards (see reverse DNS note below)</td></tr>
       </tbody>
     </table>
   </div>
@@ -270,8 +270,8 @@
         <tr><th>Role</th><th>Zone copy</th><th>Purpose</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Primary</strong> (master)</td><td>Holds the read-write master copy — all edits are made here</td><td>The single source of truth for the zone. Its <strong>SOA</strong> serial number increments on every change</td></tr>
-        <tr><td><strong>Secondary</strong> (slave)</td><td>Holds a read-only replica received from the primary</td><td>Redundancy and load distribution. Both are <em>authoritative</em> — a secondary's answer is just as authoritative as the primary's</td></tr>
+        <tr><td><strong>Primary</strong> (master)</td><td>Read-write master copy; all edits here</td><td>Single source of truth. <strong>SOA</strong> serial increments on every change</td></tr>
+        <tr><td><strong>Secondary</strong> (slave)</td><td>Read-only replica from the primary</td><td>Redundancy and load distribution. Equally <em>authoritative</em> as the primary</td></tr>
       </tbody>
     </table>
   </div>
@@ -281,17 +281,17 @@
     <div class="deep-dive-body">
   <p>A <strong>zone transfer</strong> is how the secondary gets its copy.</p>
   <ul>
-    <li>The secondary polls the primary's SOA serial number. If it has increased, the secondary requests the zone.</li>
+    <li>The secondary polls the primary's SOA serial; if it increased, it requests the zone.</li>
     <li>A full transfer is <strong>AXFR</strong>, an incremental one <strong>IXFR</strong>.</li>
-    <li>Transfers use <strong>TCP port 53</strong>, not UDP, because reliability matters more than speed for a bulk copy.</li>
-    <li>Servers restrict which hosts may request a transfer, since an unrestricted one hands an attacker a complete map of the network.</li>
+    <li>Transfers use <strong>TCP port 53</strong>, not UDP: reliability beats speed for a bulk copy.</li>
+    <li>Servers restrict who may request a transfer; an open one hands an attacker a full network map.</li>
   </ul>
     </div>
   </details>
 
 
   <h3>Local Resolution — The Hosts File</h3>
-  <p>A client resolves locally before it sends any DNS query. The order is <strong>local cache → hosts file → DNS server</strong>, so a hosts file entry <em>overrides DNS entirely</em>: the query is never sent, and fixing the DNS server changes nothing.</p>
+  <p>Clients resolve locally first: <strong>local cache → hosts file → DNS server</strong>. A hosts file entry <em>overrides DNS entirely</em>: no query is sent, so DNS server fixes change nothing.</p>
   <div class="table-wrap">
     <table class="table--reference">
       <thead>
@@ -304,9 +304,9 @@
     </table>
   </div>
   <ul>
-    <li><strong>Legitimate use:</strong> testing a cutover before changing public DNS.</li>
-    <li><strong>Malware use:</strong> a persistence trick that redirects security-vendor domains to <code>127.0.0.1</code>.</li>
-    <li><strong>Troubleshooting:</strong> if one machine resolves a name differently from every other, check its hosts file before suspecting DNS.</li>
+    <li><strong>Legitimate use:</strong> test a cutover before changing public DNS.</li>
+    <li><strong>Malware use:</strong> persistence by redirecting security-vendor domains to <code>127.0.0.1</code>.</li>
+    <li><strong>Troubleshooting:</strong> one machine resolves a name differently from the rest? Check its hosts file first.</li>
   </ul>
 
   <h3>DNS Troubleshooting Commands</h3>
@@ -316,10 +316,10 @@
         <tr><th>Command</th><th>Platform</th><th>Use</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>nslookup hostname</code></td><td>Windows/Linux</td><td>Query DNS for a hostname or IP. Basic resolution test.</td></tr>
-        <tr><td><code>nslookup -type=MX domain.com</code></td><td>Windows/Linux</td><td>Query specific record type.</td></tr>
-        <tr><td><code>dig hostname</code></td><td>Linux/macOS</td><td>More detailed DNS query output including <abbr title="Time To Live">TTL</abbr>, authority.</td></tr>
-        <tr><td><code>dig @8.8.8.8 hostname</code></td><td>Linux</td><td>Query specific DNS server (bypass local resolver).</td></tr>
+        <tr><td><code>nslookup hostname</code></td><td>Windows/Linux</td><td>Basic lookup of a hostname or IP</td></tr>
+        <tr><td><code>nslookup -type=MX domain.com</code></td><td>Windows/Linux</td><td>Query a specific record type</td></tr>
+        <tr><td><code>dig hostname</code></td><td>Linux/macOS</td><td>Detailed output with <abbr title="Time To Live">TTL</abbr>, authority section</td></tr>
+        <tr><td><code>dig @8.8.8.8 hostname</code></td><td>Linux</td><td>Query a specific server, bypassing the local resolver</td></tr>
       </tbody>
     </table>
   </div>
@@ -378,34 +378,34 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
         <tr><th>Stratum</th><th>Source</th><th>Examples</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Stratum 0</strong></td><td>Reference clock (not on network)</td><td>Atomic clocks, GPS/GNSS receivers</td></tr>
-        <tr><td><strong>Stratum 1</strong></td><td>Directly connected to Stratum 0</td><td>time.nist.gov — authoritative NTP servers</td></tr>
-        <tr><td><strong>Stratum 2</strong></td><td>Synced from Stratum 1</td><td>pool.ntp.org servers, enterprise NTP servers</td></tr>
-        <tr><td><strong>Stratum 3+</strong></td><td>Cascaded from higher stratum</td><td>Local network NTP servers, endpoint clients</td></tr>
-        <tr><td><strong>Stratum 16</strong></td><td>Unsynchronized</td><td>Device has lost sync — clock is unreliable</td></tr>
+        <tr><td><strong>Stratum 0</strong></td><td>Reference clock (off-network)</td><td>Atomic clocks, GPS/GNSS receivers</td></tr>
+        <tr><td><strong>Stratum 1</strong></td><td>Directly attached to Stratum 0</td><td>time.nist.gov (authoritative NTP)</td></tr>
+        <tr><td><strong>Stratum 2</strong></td><td>Synced from Stratum 1</td><td>pool.ntp.org, enterprise NTP servers</td></tr>
+        <tr><td><strong>Stratum 3+</strong></td><td>Cascaded downstream</td><td>Local NTP servers, endpoint clients</td></tr>
+        <tr><td><strong>Stratum 16</strong></td><td>Unsynchronized</td><td>Lost sync; clock unreliable</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">NTP and Kerberos</div>
-    Kerberos (used in Active Directory) requires clocks within <strong>5 minutes</strong> of each other. If NTP fails and clocks drift further, Kerberos rejects tickets and users can't authenticate. NTP is security-critical.
+    Kerberos (Active Directory) needs clocks within <strong>5 minutes</strong>. If NTP fails and clocks drift further, tickets are rejected and users can't authenticate, so NTP is security-critical.
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>DHCP uses <strong>broadcasts</strong> — routers don't forward broadcasts. You need a DHCP relay (ip helper-address) for multi-subnet DHCP.</li>
-      <li>PTR record = reverse DNS. A record = forward (name → IP). These are commonly confused.</li>
-      <li>CNAME cannot point to an IP address directly — it points to another hostname (which then resolves via an A record).</li>
-      <li>MX records have <strong>priority</strong> values — lower number = higher priority. Multiple MX records for redundancy.</li>
-      <li>DNS uses UDP for queries ≤512 bytes and TCP for zone transfers or larger responses.</li>
-      <li>NTP stratum 0 = hardware clock (not on network). Stratum 1 = first server on the network.</li>
-      <li><strong>Reservation ≠ exclusion.</strong> A reservation <em>assigns</em> an address to a MAC from the server; an exclusion only <em>withholds</em> addresses so they can be assigned by hand. A host-side static address needs a matching exclusion or you risk an address conflict.</li>
-      <li><strong>A hosts file entry overrides DNS.</strong> The client checks cache, then hosts file, then DNS — so one machine resolving a name "wrong" while others are fine is a hosts file problem, not a DNS server problem.</li>
-      <li><strong>SLAAC is stateless</strong> — the router advertises a /64 prefix and the host builds its own address. Nothing tracks the assignment. Only <em>stateful</em> DHCPv6 keeps a record of who has which address.</li>
-      <li>DHCPv6 uses UDP 546/547, not the IPv4 DHCP ports 67/68.</li>
-      <li><strong>A secondary name server is still authoritative.</strong> "Non-authoritative" means the answer came from a resolver's cache — not that it came from a secondary rather than the primary.</li>
+      <li>DHCP <strong>broadcasts</strong> don't cross routers; multi-subnet DHCP needs a relay (ip helper-address).</li>
+      <li>PTR = reverse DNS (IP → name); A = forward (name → IP). Often confused.</li>
+      <li>CNAME points to another hostname, never directly to an IP.</li>
+      <li>MX <strong>priority</strong>: lower number = higher priority; multiple MX records give redundancy.</li>
+      <li>DNS uses UDP for queries ≤512 bytes, TCP for zone transfers and larger responses.</li>
+      <li>NTP stratum 0 = hardware clock (off-network); stratum 1 = first server on the network.</li>
+      <li><strong>Reservation ≠ exclusion.</strong> A reservation <em>assigns</em> an IP to a MAC; an exclusion only <em>withholds</em> addresses. Host-side static needs an exclusion or risks a conflict.</li>
+      <li><strong>A hosts file entry overrides DNS.</strong> One machine resolving a name "wrong" while others are fine = hosts file, not DNS server.</li>
+      <li><strong>SLAAC is stateless</strong>: nothing tracks the address. Only <em>stateful</em> DHCPv6 does.</li>
+      <li>DHCPv6 = UDP 546/547, not IPv4's 67/68.</li>
+      <li><strong>A secondary name server is still authoritative.</strong> "Non-authoritative" = from a resolver's cache.</li>
     </ul>
   </div>
 
@@ -416,8 +416,8 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
         <tr><th>Query Type</th><th>Who Does the Work</th><th>Response</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Recursive</strong></td><td>Resolver does all the work on behalf of the client</td><td>Returns the final answer (IP address) or an error — client gets a complete response</td></tr>
-        <tr><td><strong>Iterative</strong></td><td>Each server gives the best answer it can (a referral or the answer)</td><td>Resolver queries root → TLD → authoritative servers in sequence, following referrals</td></tr>
+        <tr><td><strong>Recursive</strong></td><td>Resolver does all the work for the client</td><td>Final answer (IP address) or an error</td></tr>
+        <tr><td><strong>Iterative</strong></td><td>Each server gives its best answer: a referral or the answer</td><td>Resolver follows referrals root → TLD → authoritative</td></tr>
       </tbody>
     </table>
   </div>
@@ -428,27 +428,27 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
   <div class="steps-list">
     <div class="step-item">
       <div class="step-num">1</div>
-      <div class="step-body"><strong>Client → Recursive Resolver:</strong> Client sends recursive query to its configured DNS resolver (e.g., ISP resolver or 8.8.8.8)</div>
+      <div class="step-body"><strong>Client → Recursive Resolver:</strong> recursive query to its configured resolver (e.g., ISP resolver or 8.8.8.8).</div>
     </div>
     <div class="step-item">
       <div class="step-num">2</div>
-      <div class="step-body"><strong>Resolver checks cache:</strong> If the answer is cached (TTL not expired), it returns immediately. Otherwise, resolution begins.</div>
+      <div class="step-body"><strong>Resolver checks cache:</strong> answer cached and TTL not expired? Return it immediately. Otherwise resolution begins.</div>
     </div>
     <div class="step-item">
       <div class="step-num">3</div>
-      <div class="step-body"><strong>Resolver → Root Server (iterative):</strong> "Who handles .com?" Root server refers resolver to the .com TLD name servers.</div>
+      <div class="step-body"><strong>Resolver → Root Server (iterative):</strong> "Who handles .com?" Root refers it to the .com TLD name servers.</div>
     </div>
     <div class="step-item">
       <div class="step-num">4</div>
-      <div class="step-body"><strong>Resolver → TLD Server (iterative):</strong> "Who handles example.com?" TLD server refers resolver to example.com's authoritative name servers.</div>
+      <div class="step-body"><strong>Resolver → TLD Server (iterative):</strong> "Who handles example.com?" TLD refers it to example.com's authoritative name servers.</div>
     </div>
     <div class="step-item">
       <div class="step-num">5</div>
-      <div class="step-body"><strong>Resolver → Authoritative Server (iterative):</strong> "What is the IP for www.example.com?" Authoritative server returns the A record.</div>
+      <div class="step-body"><strong>Resolver → Authoritative Server (iterative):</strong> "What is the IP for www.example.com?" Returns the A record.</div>
     </div>
     <div class="step-item">
       <div class="step-num">6</div>
-      <div class="step-body"><strong>Resolver → Client:</strong> Returns the answer and caches it for the record's TTL duration.</div>
+      <div class="step-body"><strong>Resolver → Client:</strong> returns the answer, cached for the record's TTL.</div>
     </div>
   </div>
     </div>
@@ -457,11 +457,11 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
   <div class="callout callout-blue">
     <div class="callout-title">Authoritative vs Non-Authoritative Responses</div>
     <ul>
-      <li><strong>Authoritative:</strong> comes directly from the zone's name server, the definitive source. In <code>dig</code> output, the <code>aa</code> flag marks it.</li>
-      <li><strong>Non-authoritative:</strong> comes from a resolver's cache.</li>
-      <li><code>dig +trace example.com</code> shows the full iterative resolution chain.</li>
+      <li><strong>Authoritative:</strong> straight from the zone's name server; the <code>aa</code> flag in <code>dig</code> output.</li>
+      <li><strong>Non-authoritative:</strong> from a resolver's cache.</li>
+      <li><code>dig +trace example.com</code> shows the full iterative chain.</li>
     </ul>
-    <p>Reverse DNS: PTR records map IP → hostname, stored in <code>in-addr.arpa</code> zones. Mail servers use reverse DNS to detect spam: a sending IP with no PTR record is suspicious.</p>
+    <p>Reverse DNS: PTR records (IP → hostname) live in <code>in-addr.arpa</code> zones. Mail servers flag a sending IP with no PTR record as likely spam.</p>
   </div>
 
   <h3>DNS Security and Privacy Extensions</h3>
@@ -471,9 +471,9 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
         <tr><th>Technology</th><th>Port</th><th>Protocol</th><th>Purpose</th><th>What It Protects Against</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong><abbr title="DNS Security Extensions">DNSSEC</abbr></strong></td><td>53 UDP/TCP</td><td>Digital signatures (RRSIG records)</td><td>Integrity — signs DNS records so resolvers can verify they haven't been tampered with</td><td>Cache poisoning / DNS spoofing (does NOT encrypt queries)</td></tr>
-        <tr><td><strong><abbr title="DNS over TLS">DoT</abbr></strong></td><td><strong>853</strong> TCP</td><td>DNS inside <abbr title="Transport Layer Security">TLS</abbr> tunnel</td><td>Privacy — encrypts DNS queries between client and resolver</td><td>Eavesdropping on DNS queries; easily distinguishable (port 853)</td></tr>
-        <tr><td><strong><abbr title="DNS over HTTPS">DoH</abbr></strong></td><td><strong>443</strong> TCP</td><td>DNS inside <abbr title="HTTP Secure">HTTPS</abbr></td><td>Privacy — encrypts DNS queries; blends with HTTPS traffic</td><td>Eavesdropping; harder for enterprises to block/inspect than DoT</td></tr>
+        <tr><td><strong><abbr title="DNS Security Extensions">DNSSEC</abbr></strong></td><td>53 UDP/TCP</td><td>Digital signatures (RRSIG records)</td><td>Integrity: signed records resolvers can verify</td><td>Cache poisoning / DNS spoofing (does NOT encrypt)</td></tr>
+        <tr><td><strong><abbr title="DNS over TLS">DoT</abbr></strong></td><td><strong>853</strong> TCP</td><td>DNS inside <abbr title="Transport Layer Security">TLS</abbr> tunnel</td><td>Privacy: encrypts client-to-resolver queries</td><td>Eavesdropping; easy to spot (port 853)</td></tr>
+        <tr><td><strong><abbr title="DNS over HTTPS">DoH</abbr></strong></td><td><strong>443</strong> TCP</td><td>DNS inside <abbr title="HTTP Secure">HTTPS</abbr></td><td>Privacy: encrypts queries, blends with HTTPS</td><td>Eavesdropping; harder for enterprises to block/inspect than DoT</td></tr>
       </tbody>
     </table>
   </div>
@@ -481,18 +481,17 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
   <div class="callout callout-blue">
     <div class="callout-title">DNSSEC vs DoT vs DoH — The Key Distinction</div>
     <ul>
-      <li><strong>DNSSEC</strong> = <em>integrity</em>. It signs DNS records so you know the answer hasn't been forged. It does <strong>NOT encrypt</strong> queries; anyone can still see what you're resolving.</li>
-      <li><strong>DoT / DoH</strong> = <em>privacy</em>. They encrypt the DNS query and response in transit. They do NOT validate record content (that's DNSSEC's job).</li>
+      <li><strong>DNSSEC</strong> = <em>integrity</em>: signs records against forgery. Does <strong>NOT encrypt</strong>.</li>
+      <li><strong>DoT / DoH</strong> = <em>privacy</em>: encrypt query and response in transit. Do NOT validate record content.</li>
     </ul>
-    <p>They are complementary, not alternatives: DNSSEC + DoT together give both integrity and privacy.</p>
+    <p>Complementary: DNSSEC + DoT gives integrity and privacy.</p>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">DNS Security Exam Traps</div>
     <ul>
-      <li><strong>DNSSEC does NOT encrypt</strong> — it signs records for integrity verification. Queries are still visible in cleartext.</li>
-      <li><strong>DoT = port 853</strong>; DoH = port 443. DoH uses the HTTPS port intentionally to blend with web traffic.</li>
-      <li>DoH is harder for enterprise security tools to block/inspect because it looks like HTTPS traffic.</li>
+      <li><strong>DNSSEC does NOT encrypt</strong>; queries stay in cleartext.</li>
+      <li><strong>DoT = port 853</strong>; DoH = port 443, blending with HTTPS, so harder for enterprises to block/inspect.</li>
     </ul>
   </div>
 
@@ -503,9 +502,9 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
         <tr><th>Protocol</th><th>Standard</th><th>Port</th><th>Accuracy</th><th>Use Case</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>NTP</strong></td><td><abbr title="Request for Comments">RFC</abbr> 5905</td><td>123 UDP</td><td>~1–50 ms</td><td>General enterprise time sync; all network devices, servers</td></tr>
-        <tr><td><strong>PTP</strong> (IEEE 1588)</td><td>IEEE 1588-2019</td><td>319/320 UDP</td><td>Sub-microsecond</td><td>Financial trading, 5G RAN synchronization, industrial automation, broadcast media</td></tr>
-        <tr><td><strong>NTS</strong></td><td>RFC 8915</td><td>4460 TCP</td><td>Same as NTP</td><td>Authenticated NTP — prevents time spoofing and MITM against NTP</td></tr>
+        <tr><td><strong>NTP</strong></td><td><abbr title="Request for Comments">RFC</abbr> 5905</td><td>123 UDP</td><td>~1–50 ms</td><td>Enterprise time sync; network devices, servers</td></tr>
+        <tr><td><strong>PTP</strong> (IEEE 1588)</td><td>IEEE 1588-2019</td><td>319/320 UDP</td><td>Sub-microsecond</td><td>Financial trading, 5G RAN sync, industrial automation, broadcast media</td></tr>
+        <tr><td><strong>NTS</strong></td><td>RFC 8915</td><td>4460 TCP</td><td>Same as NTP</td><td>Authenticated NTP; stops time spoofing and MITM</td></tr>
       </tbody>
     </table>
   </div>
@@ -513,22 +512,20 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
   <div class="callout callout-amber">
     <div class="callout-title">Time Protocol Exam Traps</div>
     <ul>
-      <li>Use <strong>PTP when NTP is not precise enough</strong> — financial trading, 5G, and industrial control require sub-microsecond accuracy.</li>
-      <li><strong>NTS = NTP + security</strong> — it's not a new time protocol; it adds authentication to NTP to prevent spoofing.</li>
-      <li>Know port numbers: NTP = 123 UDP | PTP = 319/320 UDP | NTS = 4460 TCP.</li>
+      <li><strong>PTP when NTP isn't precise enough</strong>: financial trading, 5G and industrial control need sub-microsecond.</li>
+      <li><strong>NTS = NTP + security</strong>: adds authentication against spoofing; not a new time protocol.</li>
+      <li>Ports: NTP = 123 UDP | PTP = 319/320 UDP | NTS = 4460 TCP.</li>
     </ul>
   </div>
 
   <div class="callout callout-green quick-recall">
     <div class="callout-title">Quick Recall — 3.4</div>
     <ul>
-      <li>DHCP DORA: Discover (broadcast) → Offer → Request (broadcast) → Acknowledge</li>
+      <li>DHCP DORA: Discover (broadcast) → Offer → Request (broadcast) → Acknowledge; ip helper-address relays it across subnets</li>
       <li>DHCP options: 3=gateway, 6=DNS, 15=domain, 51=lease time, 66=TFTP, 67=bootfile</li>
-      <li>ip helper-address = DHCP relay for cross-subnet DHCP</li>
       <li>Scope = address pool per subnet | Exclusion = withheld from the pool | Reservation = MAC-to-IP binding</li>
       <li>SLAAC = host builds its address from the RA /64 prefix (stateless) | Stateful DHCPv6 = server assigns and tracks</li>
-      <li>RA flags: M=1 → stateful DHCPv6 | O=1 → stateless DHCPv6 (DNS only) | both clear → pure SLAAC</li>
-      <li>DHCPv6 ports = UDP 546 (client) / 547 (server)</li>
+      <li>RA flags: M=1 → stateful DHCPv6 | O=1 → stateless DHCPv6 (DNS only) | both clear → pure SLAAC. DHCPv6 = UDP 546 (client) / 547 (server)</li>
       <li>Forward zone = name → IP | Reverse zone = IP → name via PTR in in-addr.arpa / ip6.arpa</li>
       <li>Primary = read-write master | Secondary = read-only replica, both authoritative | Zone transfer = AXFR/IXFR over TCP 53</li>
       <li>Resolution order: local cache → hosts file → DNS server (hosts file wins)</li>
@@ -542,7 +539,7 @@ example.com  MX    3600  Answer   mail2.example.com   <span class="th">20</span>
 
   <div class="pbq-prep">
     <div class="pbq-prep-title">PBQ Practice</div>
-    <p>PBQs 1 and 2 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a> in the PBQ Lab have you build a DHCP scope and fix a missing relay from a router console, then fill in a DNS zone record by record.</p>
+    <p>PBQs 1 and 2 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a>: build a DHCP scope, fix a missing relay from a router console, then fill in a DNS zone.</p>
   </div>
 
   <div class="ai-explain-area">

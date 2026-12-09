@@ -11,23 +11,23 @@
       <tbody>
         <tr>
           <td><strong>Site-to-Site VPN</strong></td>
-          <td>Permanent tunnel between two network sites (typically router-to-router). All traffic between sites traverses encrypted tunnel.</td>
-          <td>Branch office to HQ connectivity; replaces dedicated WAN circuits.</td>
+          <td>Permanent encrypted tunnel, usually router-to-router</td>
+          <td>Branch to HQ; replaces dedicated WAN circuits</td>
         </tr>
         <tr>
           <td><strong>Client-to-Site (Remote Access VPN)</strong></td>
-          <td>Individual user connects to the corporate network over the internet — with an installed client, or clientless through a browser. See the detail below for split vs full tunnel.</td>
-          <td>Remote workers, WFH employees.</td>
+          <td>One user to the corporate network over the internet; installed client or clientless browser (detail below)</td>
+          <td>Remote and WFH workers</td>
         </tr>
         <tr>
           <td><strong>SSL/<abbr title="Transport Layer Security">TLS</abbr> VPN</strong></td>
-          <td>Uses <abbr title="HTTP Secure">HTTPS</abbr> (port 443) — traverses firewalls easily. Browser-based or thin client. SSTP and OpenVPN are TLS-based VPN protocols in the same family.</td>
-          <td>Clientless access to web apps, easy deployment through <abbr title="Network Address Translation">NAT</abbr>/firewalls.</td>
+          <td><abbr title="HTTP Secure">HTTPS</abbr> (port 443), so passes firewalls easily. Browser or thin client. SSTP and OpenVPN are TLS-based too</td>
+          <td>Clientless web app access; deploys easily through <abbr title="Network Address Translation">NAT</abbr>/firewalls</td>
         </tr>
         <tr>
           <td><strong>IPsec VPN</strong></td>
-          <td><abbr title="Internet Protocol v4/v6">IP</abbr> Security — encrypts/authenticates at Layer 3. Uses <abbr title="Internet Key Exchange">IKE</abbr> for key exchange.</td>
-          <td>Site-to-site and client-to-site. Most common enterprise VPN protocol.</td>
+          <td><abbr title="Internet Protocol v4/v6">IP</abbr> Security: encrypts/authenticates at Layer 3; <abbr title="Internet Key Exchange">IKE</abbr> for key exchange</td>
+          <td>Site-to-site and client-to-site; most common enterprise VPN</td>
         </tr>
       </tbody>
     </table>
@@ -44,31 +44,31 @@
       <tbody>
         <tr>
           <td><strong>What the user runs</strong></td>
-          <td>A dedicated VPN client installed on the device (AnyConnect, GlobalProtect, native IPsec/IKEv2 client)</td>
-          <td>Nothing — just a browser. The <abbr title="Transport Layer Security">TLS</abbr> session to the VPN portal <em>is</em> the tunnel</td>
+          <td>Installed VPN client (AnyConnect, GlobalProtect, native IPsec/IKEv2)</td>
+          <td>Browser only; the <abbr title="Transport Layer Security">TLS</abbr> session to the portal <em>is</em> the tunnel</td>
         </tr>
         <tr>
           <td><strong>What the user reaches</strong></td>
-          <td>The network. The device gets an IP on the corporate network and can reach any permitted resource and protocol</td>
-          <td>Only what the portal publishes — typically web applications, plus file shares or <abbr title="Remote Desktop Protocol — Windows GUI remote access">RDP</abbr> proxied through the browser</td>
+          <td>The network: corporate IP, any permitted resource or protocol</td>
+          <td>Only what the portal publishes: web apps, plus file shares or <abbr title="Remote Desktop Protocol — Windows GUI remote access">RDP</abbr> proxied in the browser</td>
         </tr>
         <tr>
           <td><strong>Deployment</strong></td>
-          <td>Software must be installed, updated, and supported on every endpoint</td>
-          <td>Nothing to deploy — works from an unmanaged or third-party machine</td>
+          <td>Install and maintain on every endpoint</td>
+          <td>Nothing to deploy; works on unmanaged or third-party machines</td>
         </tr>
         <tr>
           <td><strong>Typical use</strong></td>
-          <td>Managed corporate laptops needing full access</td>
-          <td>Contractors, kiosks, or personal devices needing access to a handful of internal web apps</td>
+          <td>Managed corporate laptops, full access</td>
+          <td>Contractors, kiosks, personal devices; a few internal web apps</td>
         </tr>
       </tbody>
     </table>
   </div>
-  <p>Clientless VPNs run over <strong>HTTPS on port 443</strong>, which is why they traverse restrictive firewalls and hotel or captive-portal networks that block IPsec.</p>
+  <p>Clientless runs over <strong>HTTPS on port 443</strong>, so it passes restrictive firewalls and hotel or captive-portal networks that block IPsec.</p>
 
   <h4>Split Tunnel vs. Full Tunnel</h4>
-  <p>Applies to client-based VPNs. It decides which of the user's traffic is forced through the tunnel.</p>
+  <p>Client-based VPNs only: which traffic is forced through the tunnel.</p>
   <div class="table-wrap">
     <table class="table--comparison">
       <thead>
@@ -77,23 +77,23 @@
       <tbody>
         <tr>
           <td><strong>Traffic through the tunnel</strong></td>
-          <td><em>All</em> traffic, including internet browsing, which exits via the corporate network</td>
-          <td>Only traffic destined for corporate subnets. Internet traffic goes direct from the user's local connection</td>
+          <td><em>All</em> traffic; internet browsing exits via corporate</td>
+          <td>Corporate subnets only; internet goes direct from the local connection</td>
         </tr>
         <tr>
           <td><strong>Security</strong></td>
-          <td>Stronger — every packet passes corporate filtering, inspection, and logging, so policy applies off-site exactly as on-site</td>
-          <td>Weaker — internet traffic bypasses corporate inspection entirely. A compromised host can reach the internet and the corporate network at once, bridging the two</td>
+          <td>Stronger: every packet filtered, inspected, logged; same policy off-site</td>
+          <td>Weaker: internet uninspected; a compromised host can bridge internet and corporate</td>
         </tr>
         <tr>
           <td><strong>Performance and cost</strong></td>
-          <td>Concentrates all remote traffic on the VPN concentrator and corporate internet link — the bottleneck at scale. Adds latency to cloud services by backhauling them</td>
-          <td>Far less load on the concentrator; cloud and streaming traffic takes the direct path, so it feels faster to the user</td>
+          <td>VPN concentrator and corporate link become the bottleneck; backhauling adds cloud latency</td>
+          <td>Far less concentrator load; cloud and streaming go direct, so faster</td>
         </tr>
         <tr>
           <td><strong>Typical use</strong></td>
-          <td>Regulated environments and any case where full visibility of user traffic is required</td>
-          <td>Large remote workforces using SaaS heavily, where backhauling video calls would saturate the link</td>
+          <td>Regulated environments; full traffic visibility required</td>
+          <td>Large SaaS-heavy remote workforces; video backhaul would saturate the link</td>
         </tr>
       </tbody>
     </table>
@@ -101,10 +101,10 @@
 
   <div class="callout callout-purple">
     <div class="callout-title">The Trade-off in One Line</div>
-    <p><strong>Full tunnel buys inspection at the cost of bandwidth; split tunnel buys performance at the cost of visibility.</strong> Read the scenario's clues:</p>
+    <p><strong>Full tunnel trades bandwidth for inspection; split tunnel trades visibility for performance.</strong></p>
     <ul>
-      <li><strong>Full tunnel:</strong> <em>compliance, monitoring, content filtering,</em> or <em>inspecting all user traffic</em>.</li>
-      <li><strong>Split tunnel:</strong> <em>VPN concentrator saturation, slow video calls,</em> or <em>backhauling cloud traffic</em>.</li>
+      <li><strong>Full tunnel clues:</strong> <em>compliance, monitoring, content filtering, inspecting all user traffic</em>.</li>
+      <li><strong>Split tunnel clues:</strong> <em>VPN concentrator saturation, slow video calls, backhauling cloud traffic</em>.</li>
     </ul>
   </div>
 
@@ -115,18 +115,18 @@
         <tr><th>Component</th><th>Function</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong><abbr title="Authentication Header">AH</abbr></strong> (Authentication Header)</td><td>Provides authentication and integrity only. NO encryption. Protocol number 51. Not widely used alone.</td></tr>
-        <tr><td><strong><abbr title="Encapsulating Security Payload">ESP</abbr></strong> (Encapsulating Security Payload)</td><td>Provides authentication, integrity, AND encryption. Protocol number 50. Most common IPsec component.</td></tr>
-        <tr><td><strong>IKE</strong> (Internet Key Exchange)</td><td>Negotiates security associations (SAs) and establishes shared keys. IKEv1 (older) and IKEv2 (current, more efficient). Uses <abbr title="User Datagram Protocol">UDP</abbr> port 500 (phase 1) and UDP 4500 (NAT traversal).</td></tr>
-        <tr><td><strong>Tunnel Mode</strong></td><td>Entire IP packet is encrypted and encapsulated in new IP packet. Used for site-to-site VPNs.</td></tr>
-        <tr><td><strong>Transport Mode</strong></td><td>Only the payload is encrypted; original IP header preserved. Used for host-to-host encryption (e.g., <abbr title="Layer 2 Tunneling Protocol">L2TP</abbr> over IPsec).</td></tr>
+        <tr><td><strong><abbr title="Authentication Header">AH</abbr></strong> (Authentication Header)</td><td>Authentication and integrity only, NO encryption. Protocol 51. Rarely used alone</td></tr>
+        <tr><td><strong><abbr title="Encapsulating Security Payload">ESP</abbr></strong> (Encapsulating Security Payload)</td><td>Authentication, integrity AND encryption. Protocol 50. Most common</td></tr>
+        <tr><td><strong>IKE</strong> (Internet Key Exchange)</td><td>Negotiates security associations (SAs) and keys. IKEv1 (older), IKEv2 (current, more efficient). <abbr title="User Datagram Protocol">UDP</abbr> 500 (phase 1), UDP 4500 (NAT traversal)</td></tr>
+        <tr><td><strong>Tunnel Mode</strong></td><td>Whole IP packet encrypted inside a new IP packet. Site-to-site VPNs</td></tr>
+        <tr><td><strong>Transport Mode</strong></td><td>Payload only; original IP header kept. Host-to-host (e.g., <abbr title="Layer 2 Tunneling Protocol">L2TP</abbr> over IPsec)</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-reference — Objective 1.4</div>
-    <p>IPsec, AH, ESP, and IKE are enumerated under objective 1.4 (protocols and traffic types). They are taught here because site-to-site and client-to-site VPNs run on them.</p>
+    <p>IPsec, AH, ESP and IKE are enumerated under 1.4 (protocols and traffic types); taught here because site-to-site and client-to-site VPNs run on them.</p>
   </div>
 
   <h3><abbr title="Remote Authentication Dial-In User Service">RADIUS</abbr> vs TACACS+</h3>
@@ -138,11 +138,11 @@
       <tbody>
         <tr><td><strong>Transport</strong></td><td>UDP</td><td><abbr title="Transmission Control Protocol">TCP</abbr></td></tr>
         <tr><td><strong>Port</strong></td><td>1812 (auth), 1813 (accounting)</td><td>49</td></tr>
-        <tr><td><strong>Encryption</strong></td><td>Encrypts only the password field</td><td>Encrypts the entire packet payload</td></tr>
-        <tr><td><strong><abbr title="Authentication, Authorization, and Accounting">AAA</abbr> Separation</strong></td><td>Combines Authentication + Authorization</td><td>Separates Authentication, Authorization, Accounting independently</td></tr>
+        <tr><td><strong>Encryption</strong></td><td>Password field only</td><td>Entire packet payload</td></tr>
+        <tr><td><strong><abbr title="Authentication, Authorization, and Accounting">AAA</abbr> Separation</strong></td><td>Combines Authentication + Authorization</td><td>Separates Authentication, Authorization, Accounting</td></tr>
         <tr><td><strong>Origin</strong></td><td>Open standard (<abbr title="Request for Comments">RFC</abbr> 2865/2866)</td><td>Cisco-developed; published as RFC 8907 (2020)</td></tr>
-        <tr><td><strong>Best For</strong></td><td>Network access (Wi-Fi, VPN, 802.1X)</td><td>Network device administration (router/switch management)</td></tr>
-        <tr><td><strong>Accountability</strong></td><td>Limited — combined auth/authz</td><td>Granular per-command authorization and accounting</td></tr>
+        <tr><td><strong>Best For</strong></td><td>Network access (Wi-Fi, VPN, 802.1X)</td><td>Device administration (router/switch)</td></tr>
+        <tr><td><strong>Accountability</strong></td><td>Limited (combined auth/authz)</td><td>Granular per-command authorization and accounting</td></tr>
       </tbody>
     </table>
   </div>
@@ -154,9 +154,9 @@
         <tr><th>Role</th><th>Component</th><th>Examples</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>Supplicant</strong></td><td>The client device requesting access</td><td>Laptop, phone, workstation — runs 802.1X client software</td></tr>
-        <tr><td><strong>Authenticator</strong></td><td>The network device that enforces access control</td><td>Switch port or WAP — forwards <abbr title="Extensible Authentication Protocol">EAP</abbr> messages, enforces allow/deny</td></tr>
-        <tr><td><strong>Authentication Server</strong></td><td>Validates credentials and sends accept/reject</td><td>RADIUS server (FreeRADIUS, Cisco ISE, Microsoft NPS)</td></tr>
+        <tr><td><strong>Supplicant</strong></td><td>Client requesting access</td><td>Laptop, phone, workstation running 802.1X client</td></tr>
+        <tr><td><strong>Authenticator</strong></td><td>Network device enforcing access</td><td>Switch port or WAP; forwards <abbr title="Extensible Authentication Protocol">EAP</abbr>, enforces allow/deny</td></tr>
+        <tr><td><strong>Authentication Server</strong></td><td>Validates credentials, sends accept/reject</td><td>RADIUS server (FreeRADIUS, Cisco ISE, Microsoft NPS)</td></tr>
       </tbody>
     </table>
   </div>
@@ -164,19 +164,19 @@
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title">EAP and <abbr title="EAP over LAN">EAPoL</abbr>: what 802.1X actually carries</span><span class="deep-dive-gist">EAP is a framework, and the EAP type sets the strength. EAPoL carries it to the switch; RADIUS carries it on to the server.</span></summary>
     <div class="deep-dive-body">
-  <p><strong><abbr title="Extensible Authentication Protocol">EAP</abbr></strong> is not an authentication method. It is a <em>framework</em>: an envelope for whatever method the two ends agree on. That is why 802.1X can authenticate a certificate, a password, or a token without the switch understanding any of them. The methods are the EAP <em>types</em>:</p>
+  <p><strong><abbr title="Extensible Authentication Protocol">EAP</abbr></strong> is a <em>framework</em>, not an authentication method: an envelope for whatever method both ends agree on. So 802.1X carries a certificate, password or token the switch never needs to understand. The methods are EAP <em>types</em>:</p>
   <ul>
-    <li><strong>EAP-TLS:</strong> certificates on both sides. Strongest, and the reason it needs a <abbr title="Public Key Infrastructure">PKI</abbr>.</li>
-    <li><strong>PEAP:</strong> a TLS tunnel built from the server's certificate alone, with a password authenticated inside it.</li>
+    <li><strong>EAP-TLS:</strong> certificates on both sides. Strongest; needs a <abbr title="Public Key Infrastructure">PKI</abbr>.</li>
+    <li><strong>PEAP:</strong> TLS tunnel from the server certificate alone; password authenticated inside.</li>
     <li><strong>EAP-TTLS:</strong> similar tunnelling, broader legacy method support.</li>
   </ul>
-  <p>"We use EAP" says nothing about how strong the authentication is; the type does.</p>
-  <p><strong>EAPoL</strong> carries EAP messages across the wired or wireless LAN between supplicant and authenticator, before the supplicant has an IP address. The authenticator unwraps each EAP message and re-sends it to the RADIUS server inside a RADIUS packet:</p>
+  <p>"We use EAP" says nothing about strength; the type does.</p>
+  <p><strong>EAPoL</strong> carries EAP across the wired or wireless LAN from supplicant to authenticator, before the supplicant has an IP address. The authenticator re-wraps each message in RADIUS for the server:</p>
   <ul>
     <li><strong>EAPoL:</strong> supplicant → authenticator</li>
     <li><strong>RADIUS:</strong> authenticator → authentication server</li>
   </ul>
-  <p>The EAP conversation is end-to-end between supplicant and server; only its transport changes in the middle.</p>
+  <p>EAP itself runs end-to-end, supplicant to server; only the transport changes.</p>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 3.5 lists <em>VPN types, remote access protocols,</em> and <em>access management methods</em>. <strong>EAP</strong> and <strong>EAPoL</strong> are not enumerated in any bullet. EAPoL appears in the N10-009 acronym list; EAP does not. Both are kept because 802.1X, which is enumerated under 4.3, cannot be explained without them.</p>
     </div>
@@ -184,7 +184,7 @@
 
   <div class="callout callout-blue">
     <div class="callout-title">Cross-Reference — Objectives 4.1 and 4.3</div>
-    <p>RADIUS and TACACS+ are officially <abbr title="Authentication, Authorization, and Accounting">AAA</abbr> topics under objective 4.1, and 802.1X is enumerated under 4.3 (network access control). They are kept here with the remote-access material because the comparison table is heavily exam-weighted. See <strong>4.1 Security Concepts</strong> for the wider AAA context and <strong>4.3</strong> for 802.1X as a NAC control.</p>
+    <p>RADIUS and TACACS+ are <abbr title="Authentication, Authorization, and Accounting">AAA</abbr> topics under 4.1; 802.1X is under 4.3 (network access control). Kept here as heavily tested. See <strong>4.1 Security Concepts</strong> and <strong>4.3</strong> for 802.1X as a NAC control.</p>
   </div>
 
   <h3>Remote Access Protocols</h3>
@@ -194,10 +194,10 @@
         <tr><th>Protocol</th><th>Port</th><th>Use</th><th>Security</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong><abbr title="Secure Shell">SSH</abbr></strong></td><td>22 TCP</td><td>Encrypted CLI remote access to routers, switches, Linux</td><td>Encrypted, key-based or password auth</td></tr>
-        <tr><td><strong>Telnet</strong></td><td>23 TCP</td><td>Legacy CLI remote access</td><td>Cleartext — never use in production</td></tr>
-        <tr><td><strong>RDP</strong></td><td>3389 TCP</td><td>Windows remote desktop GUI</td><td>Encrypted, but often targeted by attackers (BlueKeep)</td></tr>
-        <tr><td><strong>VNC</strong></td><td>5900 TCP</td><td>Cross-platform remote desktop</td><td>Security varies — use with SSH tunnel</td></tr>
+        <tr><td><strong><abbr title="Secure Shell">SSH</abbr></strong></td><td>22 TCP</td><td>Encrypted CLI to routers, switches, Linux</td><td>Encrypted; key or password auth</td></tr>
+        <tr><td><strong>Telnet</strong></td><td>23 TCP</td><td>Legacy CLI</td><td>Cleartext; never in production</td></tr>
+        <tr><td><strong>RDP</strong></td><td>3389 TCP</td><td>Windows remote desktop GUI</td><td>Encrypted, but heavily targeted (BlueKeep)</td></tr>
+        <tr><td><strong>VNC</strong></td><td>5900 TCP</td><td>Cross-platform remote desktop</td><td>Varies; tunnel over SSH</td></tr>
       </tbody>
     </table>
   </div>
@@ -207,13 +207,13 @@
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>RADIUS = UDP | TACACS+ = TCP. The most-tested RADIUS/TACACS+ fact.</li>
-      <li>TACACS+ encrypts the <em>entire</em> packet. RADIUS encrypts only the <em>password</em>.</li>
-      <li>TACACS+ is for device (router/switch) management. RADIUS is for network access (Wi-Fi, VPN).</li>
-      <li>IPsec ESP provides encryption. IPsec AH does NOT encrypt — it only authenticates.</li>
-      <li>802.1X supplicant = client. Authenticator = switch/WAP. Authentication server = RADIUS.</li>
-      <li><strong>Split vs full tunnel is a trade-off, not a right answer.</strong> Full tunnel inspects everything but concentrates all remote traffic on the VPN concentrator; split tunnel is faster and lighter but leaves internet traffic uninspected.</li>
-      <li><strong>Clientless ≠ split tunnel.</strong> Clientless is about whether software is installed (browser/TLS portal); split vs full is about which traffic is routed through the tunnel.</li>
+      <li>RADIUS = UDP | TACACS+ = TCP. Most-tested fact.</li>
+      <li>TACACS+ encrypts the <em>entire</em> packet; RADIUS only the <em>password</em>.</li>
+      <li>TACACS+ = device (router/switch) admin; RADIUS = network access (Wi-Fi, VPN).</li>
+      <li>ESP encrypts; AH does NOT, it only authenticates.</li>
+      <li>802.1X: supplicant = client, authenticator = switch/WAP, authentication server = RADIUS.</li>
+      <li><strong>Split vs full tunnel is a trade-off, not a right answer</strong> (full = inspected but loads the VPN concentrator; split = faster, internet uninspected).</li>
+      <li><strong>Clientless ≠ split tunnel.</strong> Clientless = no installed software (browser/TLS portal); split vs full = which traffic is routed through the tunnel.</li>
     </ul>
   </div>
 
@@ -224,13 +224,13 @@
         <tr><th>Method</th><th>Protocol</th><th>Authentication</th><th>Use Case / Notes</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>GUI / Web-Based</strong></td><td>HTTPS (443)</td><td>Username/password; certificate</td><td>Browser-based management interface; use HTTPS only — <abbr title="HyperText Transfer Protocol">HTTP</abbr> exposes credentials</td></tr>
-        <tr><td><strong>SSH</strong></td><td>TCP 22</td><td>Username/password or public key</td><td>Encrypted CLI; key-based authentication preferred over passwords; replaces Telnet</td></tr>
-        <tr><td><strong><abbr title="Application Programming Interface">API</abbr></strong></td><td><abbr title="Representational State Transfer">REST</abbr> (HTTPS), <abbr title="Network Configuration Protocol">NETCONF</abbr> (830 TCP), <abbr title="RESTful Network Configuration Protocol">RESTCONF</abbr> (443)</td><td>Token, certificate, OAuth</td><td>Programmatic management; used by <abbr title="Infrastructure as Code">IaC</abbr> tools (Ansible, Terraform); NETCONF = XML, RESTCONF = REST</td></tr>
-        <tr><td><strong>Console Port</strong></td><td>Serial / USB (direct)</td><td>Username/password (if configured)</td><td>Physical connection; always accessible regardless of network state; initial config and recovery mode</td></tr>
-        <tr><td><strong>Jump Box / Bastion Host</strong></td><td>SSH to jump box; then SSH to device</td><td>MFA + SSH keys recommended</td><td>Admins SSH to jump box first; jump box SSH to target device; all sessions logged centrally</td></tr>
-        <tr><td><strong>In-Band Management</strong></td><td>Shares production interfaces/VLAN</td><td>As above</td><td>Normal operations; unavailable if production network fails</td></tr>
-        <tr><td><strong><abbr title="Out-of-Band">OOB</abbr> Management</strong></td><td>Dedicated console server, cellular modem, OOBM VLAN on separate NIC</td><td>As above</td><td>Emergency access path; survives production network failure; physically separate from data plane</td></tr>
+        <tr><td><strong>GUI / Web-Based</strong></td><td>HTTPS (443)</td><td>Username/password; certificate</td><td>Browser management; HTTPS only, <abbr title="HyperText Transfer Protocol">HTTP</abbr> exposes credentials</td></tr>
+        <tr><td><strong>SSH</strong></td><td>TCP 22</td><td>Username/password or public key</td><td>Encrypted CLI; keys preferred over passwords; replaces Telnet</td></tr>
+        <tr><td><strong><abbr title="Application Programming Interface">API</abbr></strong></td><td><abbr title="Representational State Transfer">REST</abbr> (HTTPS), <abbr title="Network Configuration Protocol">NETCONF</abbr> (830 TCP), <abbr title="RESTful Network Configuration Protocol">RESTCONF</abbr> (443)</td><td>Token, certificate, OAuth</td><td><abbr title="Infrastructure as Code">IaC</abbr> tools (Ansible, Terraform). NETCONF = XML, RESTCONF = REST</td></tr>
+        <tr><td><strong>Console Port</strong></td><td>Serial / USB (direct)</td><td>Username/password (if configured)</td><td>Physical; works regardless of network; initial config and recovery</td></tr>
+        <tr><td><strong>Jump Box / Bastion Host</strong></td><td>SSH to jump box; then SSH to device</td><td>MFA + SSH keys recommended</td><td>SSH to jump box, then target; sessions logged centrally</td></tr>
+        <tr><td><strong>In-Band Management</strong></td><td>Shares production interfaces/VLAN</td><td>As above</td><td>Normal operations; lost if production network fails</td></tr>
+        <tr><td><strong><abbr title="Out-of-Band">OOB</abbr> Management</strong></td><td>Dedicated console server, cellular modem, OOBM VLAN on separate NIC</td><td>As above</td><td>Emergency path; survives production failure; separate from data plane</td></tr>
       </tbody>
     </table>
   </div>
@@ -238,10 +238,10 @@
   <div class="callout callout-amber">
     <div class="callout-title">Access Methods Exam Traps</div>
     <ul>
-      <li><strong>Jump box = bastion host</strong> — same concept, different names. Admins never SSH directly to production devices.</li>
-      <li><strong>OOB = separate path that survives production failure</strong>. If the question mentions "can't reach the device over the network," the answer is OOB or console.</li>
-      <li><strong>Console port = ultimate OOB</strong> — it works even when the OS is partially broken or the NIC has failed.</li>
-      <li>Telnet (23) = unencrypted, never use. SSH (22) = encrypted, required for production.</li>
+      <li><strong>Jump box = bastion host.</strong> Admins never SSH directly to production devices.</li>
+      <li><strong>OOB = separate path that survives production failure.</strong> "Can't reach the device over the network" = OOB or console.</li>
+      <li><strong>Console port = ultimate OOB:</strong> works with a broken OS or failed NIC.</li>
+      <li>Telnet (23) = unencrypted, never use. SSH (22) = encrypted, required in production.</li>
       <li>NETCONF uses port 830 TCP; RESTCONF uses 443 (HTTPS).</li>
     </ul>
   </div>
@@ -254,17 +254,16 @@
       <li>IPsec: AH=auth only | ESP=auth+encryption | IKE=key exchange</li>
       <li>802.1X: Supplicant (client) → Authenticator (switch/WAP) → Authentication Server (RADIUS)</li>
       <li>Site-to-site VPN = router-to-router | Remote access VPN = client-to-site</li>
-      <li>Clientless VPN = browser/TLS portal on 443, no installed client, reaches published apps only</li>
-      <li>Full tunnel = all traffic via corporate (inspection, but a bottleneck) | Split tunnel = corporate traffic only (fast, but uninspected internet)</li>
-      <li>Jump box = bastion host; all admin access goes through it first</li>
-      <li>OOB = separate management path; survives production network failure</li>
-      <li>Console = ultimate OOB; direct serial/USB; always accessible</li>
+      <li>Clientless VPN = browser/TLS portal on 443, no client, published apps only</li>
+      <li>Full tunnel = all traffic via corporate (inspected, bottleneck) | Split = corporate only (fast, internet uninspected)</li>
+      <li>Jump box = bastion host; all admin access goes through it</li>
+      <li>OOB = separate path, survives production failure; console = ultimate OOB (serial/USB)</li>
     </ul>
   </div>
 
   <div class="pbq-prep">
     <div class="pbq-prep-title">PBQ Practice</div>
-    <p>PBQ 4 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a> in the PBQ Lab has you match VPN types, out-of-band management, and a jump box to admin tasks.</p>
+    <p>PBQ 4 in <a href="#" class="inline-nav" data-path="netplus/pbq/network-services">Network Services &amp; Operations</a> in the PBQ Lab matches VPN types, out-of-band management and a jump box to admin tasks.</p>
   </div>
 
   <div class="ai-explain-area">
