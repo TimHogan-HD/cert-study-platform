@@ -2,73 +2,85 @@
   <div class="section-eyebrow">Objective 5.5</div>
   <h2>5.5 Tools &amp; Protocols</h2>
 
-  <p>Official objective 5.5 is <em>"Given a scenario, use the appropriate tool or protocol to solve networking issues."</em> Most tools are covered in 5.2 and 5.3; this page indexes them and fully covers what only 5.5 adds: the protocol analyzer, the speed tester, the discovery protocols, and the device <code>show</code> commands.</p>
+  <p>Objective 5.5: <em>"Given a scenario, use the appropriate tool or protocol to solve networking issues."</em> Most tools live in 5.2 and 5.3; this page indexes them and covers what only 5.5 adds: protocol analyzer, speed tester, discovery protocols and device <code>show</code> commands.</p>
 
   <div class="callout callout-blue">
     <div class="callout-title">Where the Tool Coverage Lives</div>
     <ul>
-      <li><strong>5.2 Cable &amp; Physical Issues</strong> — physical tools: cable tester, <abbr title="Time-Domain Reflectometer">TDR</abbr>, <abbr title="Optical Time-Domain Reflectometer">OTDR</abbr>, toner probe (fox and hound), visual fault locator, multimeter, loopback plug.</li>
-      <li><strong>5.3 Network Issues</strong> — command-line tools: <code>ping</code>, <code>traceroute</code>, <code>nslookup</code>, <code>netstat</code>, <code>arp</code>, <code>route</code>, <code>nmap</code>, <code>pathping</code>, <code>iperf3</code>, <code>tcpdump</code>, Wireshark, and the Cisco <code>show</code> commands.</li>
+      <li><strong>5.2 Cable &amp; Physical Issues:</strong> cable tester, <abbr title="Time-Domain Reflectometer">TDR</abbr>, <abbr title="Optical Time-Domain Reflectometer">OTDR</abbr>, toner probe (fox and hound), visual fault locator, multimeter, loopback plug.</li>
+      <li><strong>5.3 Network Issues:</strong> <code>ping</code>, <code>traceroute</code>, <code>nslookup</code>, <code>netstat</code>, <code>arp</code>, <code>route</code>, <code>nmap</code>, <code>pathping</code>, <code>iperf3</code>, <code>tcpdump</code>, Wireshark, and the Cisco <code>show</code> commands.</li>
     </ul>
-    <p>Study both for 5.5. Entries marked <em>→ 5.2</em> or <em>→ 5.3</em> are compact here on purpose.</p>
+    <p>Study both. Entries marked <em>→ 5.2</em> or <em>→ 5.3</em> are compact on purpose.</p>
   </div>
 
   <h3>Software Tools</h3>
 
-  <p>Use this table to pick the right tool from a scenario. Annotated output for each is in 5.3.</p>
+  <p>Pick the tool from the scenario. Annotated output is in 5.3.</p>
 
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Tool</th><th>Picks it when the scenario says…</th><th>Depth</th></tr></thead>
       <tbody>
-        <tr><td><code>ping</code></td><td>"Is the host reachable?" — Layer 3 reachability, packet loss, round-trip time</td><td>→ 5.3</td></tr>
-        <tr><td><code>traceroute</code> / <code>tracert</code></td><td>"Where along the path does it break?" — hop-by-hop path discovery</td><td>→ 5.3</td></tr>
-        <tr><td><code>nslookup</code></td><td>"Does the name resolve?" — <abbr title="Domain Name System">DNS</abbr> query from any OS</td><td>→ 5.3</td></tr>
-        <tr><td><code>dig</code></td><td>"Show me the full DNS answer" — <abbr title="Time To Live">TTL</abbr>, authority section, Linux/Mac</td><td>→ 5.3</td></tr>
-        <tr><td><code>tcpdump</code></td><td>"Capture packets, no GUI available" — CLI capture on a Linux host or server</td><td>→ 5.3</td></tr>
-        <tr><td><code>netstat</code></td><td>"What is listening / connected on this host?" — sockets, ports, routing table</td><td>→ 5.3</td></tr>
-        <tr><td><code>ip</code> / <code>ifconfig</code> / <code>ipconfig</code></td><td>"What is this host's own configuration?" — address, mask, gateway, <abbr title="Domain Name System">DNS</abbr></td><td>→ 5.3</td></tr>
-        <tr><td><code>arp</code></td><td>"Which MAC is behind this <abbr title="Internet Protocol v4/v6">IP</abbr>?" — local <abbr title="Address Resolution Protocol">ARP</abbr> cache, duplicate-IP detection</td><td>→ 5.3</td></tr>
-        <tr><td>Nmap</td><td>"What hosts and ports exist on this subnet?" — discovery and port scanning</td><td>→ 5.3</td></tr>
-        <tr><td>Protocol analyzer</td><td>"Prove what is actually on the wire" — full packet decode</td><td>Below</td></tr>
-        <tr><td>Speed tester</td><td>"Are we getting the throughput we pay for?" — measured bandwidth</td><td>Below</td></tr>
+        <tr><td><code>ping</code></td><td>"Is the host reachable?" Layer 3 reachability, loss, round-trip time</td><td>→ 5.3</td></tr>
+        <tr><td><code>traceroute</code> / <code>tracert</code></td><td>"Where does the path break?" Hop-by-hop path</td><td>→ 5.3</td></tr>
+        <tr><td><code>nslookup</code></td><td>"Does the name resolve?" <abbr title="Domain Name System">DNS</abbr> query, any OS</td><td>→ 5.3</td></tr>
+        <tr><td><code>dig</code></td><td>"Full DNS answer": <abbr title="Time To Live">TTL</abbr>, authority section, Linux/Mac</td><td>→ 5.3</td></tr>
+        <tr><td><code>tcpdump</code></td><td>"Capture packets, no GUI": CLI capture on Linux</td><td>→ 5.3</td></tr>
+        <tr><td><code>netstat</code></td><td>"What is listening or connected?" Sockets, ports, routing table</td><td>→ 5.3</td></tr>
+        <tr><td><code>ip</code> / <code>ifconfig</code> / <code>ipconfig</code></td><td>"This host's own config?" Address, mask, gateway, <abbr title="Domain Name System">DNS</abbr></td><td>→ 5.3</td></tr>
+        <tr><td><code>arp</code></td><td>"Which MAC is behind this <abbr title="Internet Protocol v4/v6">IP</abbr>?" Local <abbr title="Address Resolution Protocol">ARP</abbr> cache, duplicate IPs</td><td>→ 5.3</td></tr>
+        <tr><td>Nmap</td><td>"Which hosts and ports are on this subnet?" Discovery, port scan</td><td>→ 5.3</td></tr>
+        <tr><td>Protocol analyzer</td><td>"Prove what is on the wire": full packet decode</td><td>Below</td></tr>
+        <tr><td>Speed tester</td><td>"Getting the throughput we pay for?" Measured bandwidth</td><td>Below</td></tr>
       </tbody>
     </table>
   </div>
 
   <h4>Protocol Analyzer</h4>
 
-  <p>A protocol analyzer captures frames and decodes them layer by layer. Wireshark is the reference; <code>tcpdump</code> is the command-line equivalent and writes the same <code>.pcap</code> format. Reach for it last, when the symptom and the configuration disagree and you need to see what is really on the wire.</p>
+  <p>Captures frames and decodes them layer by layer. Use it last, when symptom and config disagree.</p>
+  <ul>
+    <li><strong>Wireshark:</strong> the reference GUI analyzer.</li>
+    <li><strong><code>tcpdump</code>:</strong> CLI equivalent, same <code>.pcap</code> format.</li>
+  </ul>
 
   <div class="callout callout-purple">
     <div class="callout-title">Capture Filter vs. Display Filter — The Exam Distinction</div>
-    <p><strong>Capture filter:</strong> applied <em>before</em> packets are saved, in <abbr title="Berkeley Packet Filter">BPF</abbr> syntax (<code>host 10.1.1.5</code>, <code>tcp port 443</code>), the same syntax <code>tcpdump</code> takes. What it excludes is never recorded.</p>
-    <p><strong>Display filter:</strong> applied <em>after</em> capture, in Wireshark syntax (<code>ip.addr == 10.1.1.5</code>, <code>tcp.port == 443</code>, <code>http.response.code == 404</code>). Non-destructive: clear it and the full capture is back.</p>
-    <p><strong>Rule:</strong> capture filter on a busy link to keep the file small; otherwise capture wide and filter on display.</p>
+    <ul>
+      <li><strong>Capture filter:</strong> <em>before</em> saving, <abbr title="Berkeley Packet Filter">BPF</abbr> syntax as in <code>tcpdump</code> (<code>host 10.1.1.5</code>, <code>tcp port 443</code>). Excluded packets are never recorded.</li>
+      <li><strong>Display filter:</strong> <em>after</em> capture, Wireshark syntax (<code>ip.addr == 10.1.1.5</code>, <code>tcp.port == 443</code>, <code>http.response.code == 404</code>). Non-destructive; clear it to see everything.</li>
+      <li><strong>Rule:</strong> capture filter on a busy link to keep the file small; otherwise capture wide, filter on display.</li>
+    </ul>
   </div>
 
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title">Following a stream</span><span class="deep-dive-gist">Reassembles one conversation so you can read a plaintext exchange end to end.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title">Following a stream</span><span class="deep-dive-gist">Reassembles one conversation to read a plaintext exchange end to end.</span></summary>
     <div class="deep-dive-body">
-  <p>In Wireshark, right-click a packet → <em>Follow</em> → <em><abbr title="Transmission Control Protocol">TCP</abbr> Stream</em>. You get the whole session's payload in order, each side colour-coded, and a display filter set for that stream.</p>
-  <p>Use it to read a plaintext exchange, such as an <abbr title="HyperText Transfer Protocol">HTTP</abbr> request and response, an <abbr title="File Transfer Protocol">FTP</abbr> login or an <abbr title="Simple Mail Transfer Protocol">SMTP</abbr> conversation, without going packet by packet.</p>
+  <p>In Wireshark, right-click a packet → <em>Follow</em> → <em><abbr title="Transmission Control Protocol">TCP</abbr> Stream</em>. You get the session payload in order, each side colour-coded, with a display filter set for that stream.</p>
+  <p>Reads a plaintext <abbr title="HyperText Transfer Protocol">HTTP</abbr> exchange, <abbr title="File Transfer Protocol">FTP</abbr> login or <abbr title="Simple Mail Transfer Protocol">SMTP</abbr> conversation without going packet by packet.</p>
     </div>
   </details>
 
   <h4>Speed Tester</h4>
 
-  <p>A speed tester measures achieved throughput. Browser testers (what an <abbr title="Internet Service Provider">ISP</abbr> or user runs) open parallel connections to a nearby server and report download, upload and latency. CLI versions exist for headless or scheduled tests.</p>
+  <p>Measures achieved throughput.</p>
+  <ul>
+    <li><strong>Browser:</strong> what an <abbr title="Internet Service Provider">ISP</abbr> or user runs; parallel connections to a nearby server; reports download, upload, latency.</li>
+    <li><strong>CLI:</strong> for headless or scheduled tests.</li>
+  </ul>
 
   <div class="callout callout-amber">
     <div class="callout-title">Speed Tester vs. <code>iperf3</code> — What Each One Actually Measures</div>
-    <p><strong>Speed test to an internet server</strong> measures the <em>whole path</em>: NIC, LAN, firewall, WAN link, ISP and peering. A poor result proves something is slow, not which hop.</p>
-    <p><strong><code>iperf3</code></strong> measures <em>between two endpoints you control</em> (<code>iperf3 -s</code> on one, <code>iperf3 -c</code> on the other). Test the LAN, then the WAN: where the number drops is the bottleneck.</p>
-    <p><strong>Exam framing:</strong> "verify the circuit delivers the contracted bandwidth" → speed tester. "Isolate which segment is slow" → <code>iperf3</code>. Syntax is in 5.3.</p>
+    <ul>
+      <li><strong>Speed test:</strong> the <em>whole path</em> to an internet server (NIC, LAN, firewall, WAN link, ISP, peering). Shows something is slow, not which hop.</li>
+      <li><strong><code>iperf3</code>:</strong> <em>between two endpoints you control</em> (<code>iperf3 -s</code> on one, <code>iperf3 -c</code> on the other). Test LAN, then WAN; where it drops is the bottleneck.</li>
+      <li><strong>Exam:</strong> "verify contracted bandwidth" → speed tester. "Isolate the slow segment" → <code>iperf3</code>. Syntax in 5.3.</li>
+    </ul>
   </div>
 
   <h3>Basic Networking Device Commands</h3>
 
-  <p>CompTIA's command names don't always match Cisco <abbr title="Internetwork Operating System">IOS</abbr>. <strong>The exam uses CompTIA's spelling</strong>; know the Cisco form you'd type on a real device too.</p>
+  <p>CompTIA's names don't always match Cisco <abbr title="Internetwork Operating System">IOS</abbr>. <strong>The exam uses CompTIA's spelling</strong>; know the Cisco form too.</p>
 
   <div class="table-wrap">
     <table class="table--reference">
@@ -77,22 +89,22 @@
         <tr><td><code>show mac-address-table</code></td><td><code>show mac address-table</code></td><td>Which port is this MAC on?</td><td>→ 5.3 PBQ</td></tr>
         <tr><td><code>show arp</code></td><td><code>show ip arp</code></td><td>Which MAC belongs to this IP?</td><td>→ 5.3 PBQ</td></tr>
         <tr><td><code>show vlan</code></td><td><code>show vlan brief</code></td><td>Which VLAN is this port in?</td><td>→ 5.3 PBQ</td></tr>
-        <tr><td><code>show route</code></td><td><code>show ip route</code></td><td>How does this device reach that network?</td><td>Below</td></tr>
-        <tr><td><code>show interface</code></td><td><code>show interfaces</code> / <code>show ip interface brief</code></td><td>Is the port up, at what speed/duplex, with what errors?</td><td>Below</td></tr>
-        <tr><td><code>show config</code></td><td><code>show running-config</code> / <code>show startup-config</code></td><td>What is this device actually configured to do?</td><td>Below</td></tr>
-        <tr><td><code>show power</code></td><td><code>show power inline</code></td><td>How much PoE is allocated and how much is left?</td><td>Below</td></tr>
+        <tr><td><code>show route</code></td><td><code>show ip route</code></td><td>Route to that network?</td><td>Below</td></tr>
+        <tr><td><code>show interface</code></td><td><code>show interfaces</code> / <code>show ip interface brief</code></td><td>Port up? Speed/duplex, errors?</td><td>Below</td></tr>
+        <tr><td><code>show config</code></td><td><code>show running-config</code> / <code>show startup-config</code></td><td>What is it configured to do?</td><td>Below</td></tr>
+        <tr><td><code>show power</code></td><td><code>show power inline</code></td><td>PoE allocated vs left?</td><td>Below</td></tr>
       </tbody>
     </table>
   </div>
 
   <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective 5.5 lists <em>the seven command names in the left column</em>. The Cisco forms in the second column are not enumerated by CompTIA. They are shown because every terminal example on this platform — and every real device you will touch — uses the Cisco syntax, and a candidate who has only memorised one spelling will stall on the other.</p>
 
-  <p>Run the first five on simulated routers and switches in the <a href="#" class="inline-nav" data-path="netplus/pbq/cli-troubleshooting">CLI Troubleshooting Labs</a>. They accept abbreviations such as <code>sh ip int br</code>, as a real switch does.</p>
+  <p>Practise the first five in the <a href="#" class="inline-nav" data-path="netplus/pbq/cli-troubleshooting">CLI Troubleshooting Labs</a>; abbreviations like <code>sh ip int br</code> work.</p>
 
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title"><code>show route</code> — the routing table</span><span class="deep-dive-gist">Does this device have a path to that network? The first letter of each line says where the route came from.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title"><code>show route</code> — the routing table</span><span class="deep-dive-gist">Is there a path to that network? Each line's first letter is the route source.</span></summary>
     <div class="deep-dive-body">
-  <p>Read it when traffic to one network fails while everything else works. Route source codes: <code>C</code> connected, <code>S</code> static, <code>O</code> <abbr title="Open Shortest Path First">OSPF</abbr>, <code>D</code> EIGRP, <code>B</code> <abbr title="Border Gateway Protocol">BGP</abbr>. <code>S*</code> marks the candidate default route.</p>
+  <p>Use when one network is unreachable and the rest work. Source codes: <code>C</code> connected, <code>S</code> static, <code>O</code> <abbr title="Open Shortest Path First">OSPF</abbr>, <code>D</code> EIGRP, <code>B</code> <abbr title="Border Gateway Protocol">BGP</abbr>. <code>S*</code> marks the candidate default route.</p>
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — show ip route</span></div>
     <pre class="terminal-body"><span class="tpc">Router1#</span> show ip route
@@ -111,11 +123,11 @@ S    192.168.50.0/24 [1/0] via 10.1.1.9
   <details class="deep-dive">
     <summary class="deep-dive-summary"><span class="deep-dive-title"><code>show interface</code> — port state and counters</span><span class="deep-dive-gist">Is the port up, at what speed and duplex, and with what errors?</span></summary>
     <div class="deep-dive-body">
-  <p>Two lines carry most of the value: the status line and the error counters.</p>
+  <p>Read the status line and the error counters.</p>
   <ul>
-    <li><strong>"interface is up"</strong> = Layer 1, a signal is present.</li>
-    <li><strong>"line protocol is up"</strong> = Layer 2, keepalives are exchanged.</li>
-    <li><strong>Up / line protocol down</strong> points at an encapsulation or keepalive mismatch, not the cable.</li>
+    <li><strong>"interface is up"</strong> = Layer 1, signal present.</li>
+    <li><strong>"line protocol is up"</strong> = Layer 2, keepalives exchanged.</li>
+    <li><strong>Up / line protocol down</strong> = encapsulation or keepalive mismatch, not the cable.</li>
   </ul>
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — show interfaces</span></div>
@@ -135,9 +147,13 @@ S    192.168.50.0/24 [1/0] via 10.1.1.9
     </div>
   </details>
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title"><code>show config</code> — running vs. startup</span><span class="deep-dive-gist">What is the device configured to do, and will it survive a reboot?</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title"><code>show config</code> — running vs. startup</span><span class="deep-dive-gist">What is configured, and will it survive a reboot?</span></summary>
     <div class="deep-dive-body">
-  <p>IOS keeps two copies: the <strong>running configuration</strong> in RAM (live, lost on power cycle) and the <strong>startup configuration</strong> in NVRAM (loaded at boot). An unsaved fix works until the next restart, then the fault returns with no apparent cause.</p>
+  <ul>
+    <li><strong>Running configuration:</strong> RAM, live, lost on power cycle.</li>
+    <li><strong>Startup configuration:</strong> NVRAM, loaded at boot.</li>
+  </ul>
+  <p>An unsaved fix works until the next restart, then the fault returns.</p>
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — running vs startup config</span></div>
     <pre class="terminal-body"><span class="tpc">Switch1#</span> show running-config          <span class="tn">← live config in RAM</span>
@@ -156,9 +172,9 @@ interface GigabitEthernet0/3
     </div>
   </details>
   <details class="deep-dive">
-    <summary class="deep-dive-summary"><span class="deep-dive-title"><code>show power</code> — PoE allocation and budget</span><span class="deep-dive-gist">Why won't this powered device come up? Often the switch's PoE budget is spent.</span></summary>
+    <summary class="deep-dive-summary"><span class="deep-dive-title"><code>show power</code> — PoE allocation and budget</span><span class="deep-dive-gist">Powered device won't come up? Often the PoE budget is spent.</span></summary>
     <div class="deep-dive-body">
-  <p>The switch has one <abbr title="Power Sourcing Equipment">PSE</abbr> budget shared by all ports. Once it is used up, more devices don't power on even though the ports are fine. Compare <em>Available</em> with <em>Used</em>, then check per-port class. Budgets and 802.3af/at/bt levels are in 2.4.</p>
+  <p>One <abbr title="Power Sourcing Equipment">PSE</abbr> budget is shared by all ports; once spent, new devices stay off on healthy ports. Compare <em>Available</em> with <em>Used</em>, then per-port class. Budgets and 802.3af/at/bt levels: 2.4.</p>
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — show power inline</span></div>
     <pre class="terminal-body"><span class="tpc">Switch1#</span> show power inline
@@ -180,27 +196,30 @@ Gi0/9     auto   <span class="te">off</span>          0.0  <span class="te">n/a<
 
   <h3>Discovery Protocols</h3>
 
-  <p>Discovery protocols let a device tell you what is plugged into it: the fastest way to map an undocumented network or answer "what is on the other end of this cable?" without walking it.</p>
+  <p>A device tells you what is plugged into it: the fastest way to map an undocumented network or find what is on the other end of a cable.</p>
 
   <div class="table-wrap">
     <table class="table--comparison">
       <thead><tr><th>Attribute</th><th><abbr title="Cisco Discovery Protocol">CDP</abbr></th><th><abbr title="Link Layer Discovery Protocol">LLDP</abbr></th></tr></thead>
       <tbody>
         <tr><td><strong>Full name</strong></td><td><abbr title="Cisco Discovery Protocol">CDP</abbr> — Cisco Discovery Protocol</td><td><abbr title="Link Layer Discovery Protocol">LLDP</abbr> — Link Layer Discovery Protocol</td></tr>
-        <tr><td><strong>Standard</strong></td><td>Cisco proprietary</td><td>IEEE 802.1AB — vendor-neutral</td></tr>
+        <tr><td><strong>Standard</strong></td><td>Cisco proprietary</td><td>IEEE 802.1AB, vendor-neutral</td></tr>
         <tr><td><strong>Layer</strong></td><td>Layer 2</td><td>Layer 2</td></tr>
         <tr><td><strong>Advertisement interval</strong></td><td>60 seconds (default)</td><td>30 seconds (default)</td></tr>
         <tr><td><strong>Holdtime</strong></td><td>180 seconds (default)</td><td>120 seconds (default)</td></tr>
-        <tr><td><strong>Scope</strong></td><td>Directly connected neighbours only</td><td>Directly connected neighbours only</td></tr>
-        <tr><td><strong>Use when</strong></td><td>All-Cisco environment</td><td>Mixed-vendor environment</td></tr>
+        <tr><td><strong>Scope</strong></td><td>Directly connected only</td><td>Directly connected only</td></tr>
+        <tr><td><strong>Use when</strong></td><td>All-Cisco</td><td>Mixed-vendor</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="callout callout-red">
     <div class="callout-title">The Operational Point That Gets Missed</div>
-    <p><strong>Discovery protocols show only <em>directly connected</em> devices.</strong> The first device to receive a CDP or LLDP frame consumes it; switches don't forward them. A router sees the switch it plugs into and nothing beyond.</p>
-    <p>To map a multi-switch network, walk it hop by hop: run <code>show cdp neighbors</code>, connect to a neighbour it lists, run it again. Each run adds one tier. This is the most common misunderstanding and a likely exam item.</p>
+    <p><strong>Discovery protocols show only <em>directly connected</em> devices.</strong> The receiving device consumes CDP/LLDP frames; switches don't forward them.</p>
+    <ul>
+      <li><strong>Map a multi-switch network:</strong> run <code>show cdp neighbors</code>, connect to a listed neighbour, repeat. Each run adds one tier.</li>
+      <li>The most common misunderstanding; likely on the exam.</li>
+    </ul>
   </div>
 
   <details class="deep-dive">
@@ -223,7 +242,7 @@ AP-Floor2    Gig 0/5          165         H       AIR-AP2802  Gig 0
 <span class="tn"># Only these three appear — anything behind Switch2 is invisible from here</span></pre>
   </div>
 
-  <p><code>show cdp neighbors detail</code> adds the neighbour's <strong>IP address</strong> and <strong>IOS version</strong>. The IP is what makes it a discovery tool: it is the address you connect to for the next hop of the walk.</p>
+  <p><code>show cdp neighbors detail</code> adds the neighbour's <strong>IP address</strong> and <strong>IOS version</strong>. The IP is where you connect for the next hop of the walk.</p>
 
   <div class="terminal">
     <div class="terminal-bar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-title">Cisco IOS — show cdp neighbors detail</span></div>
@@ -248,77 +267,76 @@ Cisco IOS Software, C2960 Software, Version 15.0(2)SE11    <span class="tn">← 
 
   <div class="callout callout-purple">
     <div class="callout-title">LLDP-MED Is Not LLDP</div>
-    <p><strong>LLDP-MED</strong> (<abbr title="Media Endpoint Discovery">MED</abbr> — Media Endpoint Discovery) <em>extends</em> LLDP for voice and media endpoints. It adds automatic <strong>voice VLAN</strong> assignment, finer <strong>PoE power negotiation</strong>, and <strong>location information</strong> for E911.</p>
-    <p>Plain LLDP alone will not hand a phone its voice VLAN. "LLDP is enabled, so the phone will configure itself" is false.</p>
+    <p><strong>LLDP-MED</strong> (<abbr title="Media Endpoint Discovery">MED</abbr>, Media Endpoint Discovery) <em>extends</em> LLDP for voice and media endpoints: automatic <strong>voice VLAN</strong>, finer <strong>PoE power negotiation</strong>, <strong>location information</strong> for E911.</p>
+    <p>Plain LLDP does not give a phone its voice VLAN.</p>
   </div>
 
   <div class="callout callout-amber">
     <div class="callout-title">Security Trade-off</div>
-    <p>Discovery protocols advertise hostname, model, IOS version and port, which helps an attacker on a port as much as you. Disable them on untrusted or edge interfaces (<code>no cdp enable</code> per interface, <code>no cdp run</code> globally) and keep them between infrastructure devices.</p>
+    <p>They advertise hostname, model, IOS version and port, useful to an attacker too. Disable on untrusted or edge interfaces (<code>no cdp enable</code> per interface, <code>no cdp run</code> globally); keep between infrastructure devices.</p>
   </div>
 
   <h3>Hardware Tools</h3>
 
-  <p>Four of the five hardware tools in 5.5 are covered fully in 5.2. They are indexed here for scenario matching.</p>
+  <p>Four of the five are covered in 5.2; indexed here for scenario matching.</p>
 
   <div class="table-wrap">
     <table class="table--reference">
       <thead><tr><th>Tool</th><th>Reach for it when…</th><th>Depth</th></tr></thead>
       <tbody>
-        <tr><td>Toner probe</td><td>You need to find which of 300 unlabelled cables in the closet is the one at the desk</td><td>→ 5.2</td></tr>
-        <tr><td>Cable tester</td><td>You suspect an open, a short, or a miswired pair in a copper run</td><td>→ 5.2</td></tr>
-        <tr><td>Wi-Fi analyzer</td><td>You need channel usage, signal strength, or co-channel interference data</td><td>→ 5.2, 5.4</td></tr>
-        <tr><td>Visual fault locator</td><td>You need to find a break or sharp bend in a fiber strand visually</td><td>→ 5.2</td></tr>
-        <tr><td>Taps</td><td>You need a full, reliable copy of traffic for capture or an <abbr title="Intrusion Detection System">IDS</abbr></td><td>Below</td></tr>
+        <tr><td>Toner probe</td><td>Which of 300 unlabelled closet cables goes to this desk</td><td>→ 5.2</td></tr>
+        <tr><td>Cable tester</td><td>Open, short or miswired pair in copper</td><td>→ 5.2</td></tr>
+        <tr><td>Wi-Fi analyzer</td><td>Channel usage, signal strength, co-channel interference</td><td>→ 5.2, 5.4</td></tr>
+        <tr><td>Visual fault locator</td><td>See a break or sharp bend in fiber</td><td>→ 5.2</td></tr>
+        <tr><td>Taps</td><td>Full, reliable traffic copy for capture or an <abbr title="Intrusion Detection System">IDS</abbr></td><td>Below</td></tr>
       </tbody>
     </table>
   </div>
 
   <h4>Taps</h4>
 
-  <p>A <strong>network tap</strong> (Test Access Point) sits inline on a cable, passes traffic through unchanged and copies every frame to a monitor port. Because it copies in hardware, it sees everything on that link and the switch cannot turn it off or overload it.</p>
+  <p>A <strong>network tap</strong> (Test Access Point) sits inline, passes traffic unchanged and copies every frame to a monitor port. Being hardware, it sees everything on the link; the switch cannot disable or overload it.</p>
 
   <div class="callout callout-blue">
     <div class="callout-title">Tap vs. <abbr title="Switched Port Analyzer">SPAN</abbr> — Hardware vs. Software</div>
-    <p><strong>Tap (passive hardware):</strong> copies at line rate, including errored frames and Layer 1 problems, with no switch involvement. Installing it breaks the link (downtime), and it watches one link.</p>
-    <p><strong>SPAN / port mirroring (switch software):</strong> copies chosen ports or VLANs to a monitor port, instantly and with no recabling. But under load the switch <em>drops mirrored frames first</em>, it usually discards errored frames, and an attacker with switch access can disable it.</p>
-    <p><strong>Exam framing:</strong> "must not miss a single frame", "evidence-grade capture", or "cannot be disabled by an attacker" → tap. "Add monitoring without downtime" or "mirror several VLANs" → SPAN. Mirroring config is in 3.2.</p>
+    <ul>
+      <li><strong>Tap (passive hardware):</strong> line rate, includes errored frames and Layer 1 problems, no switch involvement. Install = downtime; one link only.</li>
+      <li><strong>SPAN / port mirroring (switch software):</strong> chosen ports or VLANs, instant, no recabling. Under load <em>drops mirrored frames first</em>; usually discards errored frames; an attacker with switch access can disable it.</li>
+      <li><strong>Exam:</strong> "must not miss a single frame", "evidence-grade capture", "cannot be disabled by an attacker" → tap. "Monitoring without downtime", "mirror several VLANs" → SPAN. Mirroring config: 3.2.</li>
+    </ul>
   </div>
-
 
   <div class="callout callout-amber">
     <div class="callout-title">Exam Traps</div>
     <ul>
-      <li>CDP and LLDP show <strong>directly connected devices only</strong> — a neighbour's neighbours are never listed. Walk the topology hop by hop.</li>
-      <li>LLDP-MED ≠ LLDP. Plain LLDP does not assign a voice VLAN; LLDP-MED does.</li>
-      <li>CDP is Cisco-proprietary; LLDP is IEEE 802.1AB. In a mixed-vendor scenario the answer is LLDP.</li>
-      <li>In <code>show cdp neighbors</code>, <em>Local Intrfce</em> is your port and <em>Port ID</em> is theirs — reading them backwards inverts the topology you draw.</li>
-      <li><code>show cdp neighbors</code> alone does not give you the neighbour's IP address — you need <code>detail</code>.</li>
-      <li>Capture filter discards permanently before writing; display filter only hides what is already saved.</li>
-      <li>Speed tester measures the whole path to the internet; <code>iperf3</code> measures between two endpoints you control. Only <code>iperf3</code> can bisect a path.</li>
-      <li>A tap is passive hardware and cannot drop frames under load; SPAN is a switch software feature and drops mirrored traffic first when the switch is busy.</li>
-      <li>"Interface is up, line protocol is down" is a Layer 2 problem — not a cable fault.</li>
-      <li>A fix that survives testing but disappears after a reboot was never written to the startup configuration.</li>
-      <li>A PoE port showing <em>off</em> with no fault may simply mean the switch budget is exhausted — check <code>show power inline</code> before replacing the port or the device.</li>
-      <li>CompTIA writes <code>show route</code> and <code>show power</code>; Cisco devices take <code>show ip route</code> and <code>show power inline</code>. Expect CompTIA's spelling in the question.</li>
+      <li>CDP/LLDP list <strong>directly connected devices only</strong>; walk the topology hop by hop</li>
+      <li>LLDP-MED ≠ LLDP: only LLDP-MED assigns a voice VLAN</li>
+      <li>CDP = Cisco-proprietary; LLDP = IEEE 802.1AB. Mixed-vendor → LLDP</li>
+      <li><code>show cdp neighbors</code>: <em>Local Intrfce</em> = your port, <em>Port ID</em> = theirs; no neighbour IP without <code>detail</code></li>
+      <li>Capture filter discards permanently before writing; display filter only hides saved packets</li>
+      <li>Speed tester = whole path to the internet; only <code>iperf3</code> (two endpoints you control) can bisect a path</li>
+      <li>Tap = passive hardware, cannot drop frames under load; SPAN = switch software, drops mirrored traffic first when busy</li>
+      <li>"Interface is up, line protocol is down" = Layer 2 problem, not a cable fault</li>
+      <li>Fix gone after reboot = never written to the startup configuration</li>
+      <li>PoE port <em>off</em> with no fault = budget may be exhausted; check <code>show power inline</code> before replacing hardware</li>
+      <li>Question uses CompTIA's <code>show route</code> / <code>show power</code>; Cisco takes <code>show ip route</code> / <code>show power inline</code></li>
     </ul>
   </div>
 
   <div class="callout callout-green">
     <div class="callout-title">Quick Recall — 5.5</div>
     <ul>
-      <li>CDP = Cisco proprietary, 60s advertisements, 180s holdtime. LLDP = IEEE 802.1AB, 30s / 120s.</li>
-      <li>Both show directly connected neighbours only.</li>
-      <li><code>show cdp neighbors detail</code> adds neighbour IP address + IOS version.</li>
-      <li>LLDP-MED = voice VLAN + PoE negotiation + E911 location for endpoints.</li>
-      <li>Capture filter = before capture (BPF syntax, destructive). Display filter = after capture (Wireshark syntax, reversible).</li>
-      <li>Follow TCP Stream = reassemble one full conversation.</li>
-      <li>Speed tester = whole path to the internet. <code>iperf3</code> = point-to-point between endpoints you control.</li>
-      <li>Tap = passive hardware, inline, sees everything. SPAN = switch software, flexible, drops first under load.</li>
-      <li><code>show route</code> → is there a path / a default route? <code>show interface</code> → up/up, speed, duplex, counters.</li>
-      <li><code>show config</code> → running (RAM, live) vs startup (NVRAM, boot). Unsaved = lost at reboot.</li>
-      <li><code>show power</code> → PoE available vs used; exhausted budget looks like a dead port.</li>
-      <li>Official vs Cisco: <code>show route</code>/<code>show ip route</code> · <code>show power</code>/<code>show power inline</code> · <code>show mac-address-table</code>/<code>show mac address-table</code>.</li>
+      <li>CDP: Cisco proprietary, 60s advertisements, 180s holdtime. LLDP: IEEE 802.1AB, 30s / 120s. Both directly connected only</li>
+      <li><code>show cdp neighbors detail</code> adds neighbour IP address + IOS version</li>
+      <li>LLDP-MED = voice VLAN + PoE negotiation + E911 location</li>
+      <li>Capture filter = before (BPF, destructive). Display filter = after (Wireshark syntax, reversible)</li>
+      <li>Follow TCP Stream = reassemble one conversation</li>
+      <li>Speed tester = whole path to the internet. <code>iperf3</code> = point-to-point, endpoints you control</li>
+      <li>Tap = passive hardware, inline, sees everything. SPAN = switch software, flexible, drops first under load</li>
+      <li><code>show route</code> → path / default route? <code>show interface</code> → up/up, speed, duplex, counters</li>
+      <li><code>show config</code> → running (RAM, live) vs startup (NVRAM, boot); unsaved = lost at reboot</li>
+      <li><code>show power</code> → PoE available vs used; exhausted budget looks like a dead port</li>
+      <li>Official vs Cisco: <code>show route</code>/<code>show ip route</code> · <code>show power</code>/<code>show power inline</code> · <code>show mac-address-table</code>/<code>show mac address-table</code></li>
     </ul>
   </div>
 
