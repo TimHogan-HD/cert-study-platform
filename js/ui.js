@@ -11,6 +11,9 @@ export function optOrder(q) {
   return idx;
 }
 
+// Optional exhibit under a question: command output or a small table, as plain text in q.x.
+export const exhibit = q => q.x ? `<pre class="exh" tabindex="0">${esc(q.x)}</pre>` : '';
+
 export function quiz(el, qs, key, opts = {}) {
   let order = qs.map((_, i) => i), i = 0, pick = new Set(), score = 0, missed = [], locked = false;
   const shuffle = () => { order = qs.map((_, k) => k).sort(() => Math.random() - .5); };
@@ -18,7 +21,7 @@ export function quiz(el, qs, key, opts = {}) {
   function show() {
     if (i >= order.length) return finish();
     const q = qs[order[i]]; const multi = Array.isArray(q.a); pick = new Set(); locked = false;
-    el.innerHTML = `<div class="q"><div class="qn">Question ${i + 1} of ${order.length}${multi ? ` · Choose ${q.a.length}` : ''}</div><div class="meter" style="margin-bottom:14px"><i style="width:${i / order.length * 100}%"></i></div><div class="qt">${esc(q.q)}</div>${optOrder(q).map((k, n) => `<button class="opt" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}<div class="qa" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${multi ? '<button class="btn pri" data-a="check" disabled>Check answer</button>' : ''}</div><div class="fbk"></div></div>`;
+    el.innerHTML = `<div class="q"><div class="qn">Question ${i + 1} of ${order.length}${multi ? ` · Choose ${q.a.length}` : ''}</div><div class="meter" style="margin-bottom:14px"><i style="width:${i / order.length * 100}%"></i></div><div class="qt">${esc(q.q)}</div>${exhibit(q)}${optOrder(q).map((k, n) => `<button class="opt" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}<div class="qa" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${multi ? '<button class="btn pri" data-a="check" disabled>Check answer</button>' : ''}</div><div class="fbk"></div></div>`;
     el.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.k));
     const c = el.querySelector('[data-a=check]'); if (c) c.onclick = grade;
   }
@@ -44,7 +47,7 @@ export function quiz(el, qs, key, opts = {}) {
     const pct = Math.round(score / order.length * 100);
     if (!opts.noSave) store.set(s => { const o = s.quiz[key] || { best: 0, runs: 0 }; s.quiz[key] = { best: Math.max(o.best, pct), last: pct, runs: o.runs + 1, t: Date.now() }; });
     el.innerHTML = `<div class="score"><b>${pct}%</b><div><div style="font-weight:550">${score} of ${order.length} correct</div><div style="color:var(--mut);font-size:14px">${pct >= 85 ? 'Exam ready on this objective.' : pct >= 70 ? 'Close. Review the misses below, then run it again.' : 'Reread the lesson sections tied to the misses, then retry.'}${opts.noSave ? '' : ` Best: ${store.get().quiz[key].best}%`}</div></div><span style="flex:1"></span><button class="btn pri" data-a="again">${opts.againLabel || 'Retake'}</button>${missed.length ? '<button class="btn" data-a="miss">Retry missed only</button>' : ''}</div>` +
-      (missed.length ? `<h3>Review</h3>` + missed.map(k => { const q = qs[k]; const a = Array.isArray(q.a) ? q.a : [q.a]; return `<div class="q"><div class="qt">${esc(q.q)}</div><div style="font-size:14.5px"><b>Answer:</b> ${a.map(x => esc(q.o[x])).join(', ')}</div><div class="why">${esc(q.why)}</div></div>`; }).join('') : '');
+      (missed.length ? `<h3>Review</h3>` + missed.map(k => { const q = qs[k]; const a = Array.isArray(q.a) ? q.a : [q.a]; return `<div class="q"><div class="qt">${esc(q.q)}</div>${exhibit(q)}<div style="font-size:14.5px"><b>Answer:</b> ${a.map(x => esc(q.o[x])).join(', ')}</div><div class="why">${esc(q.why)}</div></div>`; }).join('') : '');
     el.querySelector('[data-a=again]').onclick = opts.again || start;
     const m = el.querySelector('[data-a=miss]'); if (m) m.onclick = () => { order = missed.slice(); i = 0; score = 0; missed = []; show(); };
     opts.onDone && opts.onDone(pct);

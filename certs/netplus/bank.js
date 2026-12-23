@@ -1,5 +1,15 @@
 // Extra exam-only questions, keyed by objective. Lesson quizzes are also in the exam bank (js/exam.js bank()).
-export const BANK = {
+// Append only: saved progress refers to a question by its position in the combined list, so never reorder, insert, or
+// remove one. New questions go at the end of the objective's list in bank-<domain>.js, not in FIRST.
+// Fields: q question, o options, a index of the answer (an array for "choose two"), why explanation,
+// x optional exhibit, plain text shown in a fixed-width box (command output, tables).
+import d1 from './bank-1.js';
+import d2 from './bank-2.js';
+import d3 from './bank-3.js';
+import d4 from './bank-4.js';
+import d5 from './bank-5.js';
+
+const FIRST = {
   '2-1': [
     { q: 'Which routing protocol is a link-state interior gateway protocol that uses areas?', o: ['OSPF', 'RIP', 'BGP', 'EIGRP'], a: 0, why: 'OSPF is link state, uses cost as its metric, and organizes routers into areas around area 0.' },
     { q: 'Which protocol routes between autonomous systems on the internet?', o: ['BGP', 'OSPF', 'RIP', 'EIGRP'], a: 0, why: 'BGP is the path-vector exterior gateway protocol used between autonomous systems.' },
@@ -176,3 +186,5 @@ export const BANK = {
     { q: 'Which command shows the MAC address associated with an IP that the PC recently talked to?', o: ['arp -a', 'tracert', 'nslookup', 'hostname'], a: 0, why: 'arp -a shows the local ARP cache, which maps IP addresses to MAC addresses.' },
   ],
 };
+
+export const BANK = Object.fromEntries(Object.entries({ ...d1, ...d2, ...d3, ...d4, ...d5 }).map(([id, list]) => [id, [...(FIRST[id] || []), ...list]]));

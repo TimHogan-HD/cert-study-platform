@@ -31,7 +31,7 @@ The Network+ guide is a set of ES modules that started as a claude.ai artifact, 
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
 | `js/acro.js` | Spells out the first use of each acronym on lesson pages, from `certs/netplus/acronyms.js` |
 | `certs/index.js` | Certification registry |
-| `certs/netplus/` | `catalog.js` (domains, objectives, official bullets), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions), `pbq.js`, `sims.js`, `ports.js` |
+| `certs/netplus/` | `catalog.js` (domains, objectives, official bullets), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
 | `pages/` | Standalone pages kept from the previous site: the AZ-900 cram and Security+ facts, with their own `pages.css` and `pages.js` |
 
 ### Lessons

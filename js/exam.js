@@ -1,7 +1,7 @@
 // Practice exam: PBQs first, then multiple choice weighted by the official domain weights.
 // No feedback until submit; flag and review like the real test; scaled score estimate.
 import { store } from './store.js';
-import { optOrder } from './ui.js';
+import { optOrder, exhibit } from './ui.js';
 import { mountPbq } from './pbq.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -96,7 +96,7 @@ export async function examPage(el, cert) {
       body.appendChild(X.handles[i].host);
     } else {
       const q = it.q, multi = Array.isArray(q.a), a = X.ans[i] || [];
-      body.innerHTML = `<div class="q ex-q"><div class="ex-qk">Multiple choice${multi ? ` · Choose ${q.a.length}` : ''}</div><div class="qt">${esc(q.q)}</div>${it.ord.map((k, n) => `<button class="opt${a.includes(k) ? ' sel' : ''}" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>`;
+      body.innerHTML = `<div class="q ex-q"><div class="ex-qk">Multiple choice${multi ? ` · Choose ${q.a.length}` : ''}</div><div class="qt">${esc(q.q)}</div>${exhibit(q)}${it.ord.map((k, n) => `<button class="opt${a.includes(k) ? ' sel' : ''}" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>`;
       body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
         const k = +b.dataset.k; let cur = X.ans[i] || [];
         if (multi) { cur = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]; if (cur.length > q.a.length) cur.shift(); } else cur = [k];
@@ -140,7 +140,7 @@ export async function examPage(el, cert) {
       list.innerHTML = res.filter(r => f === 'all' || r.pts < r.max).map(r => {
         if (r.it.kind === 'pbq') return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · PBQ · ${esc(r.it.q.title)}</div><div>${r.g.earned} of ${r.g.total} parts correct (${(r.pts).toFixed(1)} of ${PBQ_PTS} points). <a href="#pbq">Redo it in the PBQ lab</a> to see the answers.</div></div>`;
         const q = r.it.q, a = [].concat(q.a), got = X.ans[r.i] || [];
-        return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · <a href="#obj-${q.obj}">Objective ${q.obj.replace('-', '.')}</a></div><div class="qt">${esc(q.q)}</div><div class="ex-ans"><div class="${r.ok ? 'ok' : 'bad'}"><span>Your answer</span>${got.length ? got.map(k => esc(q.o[k])).join(', ') : '<i>none</i>'}</div>${r.ok ? '' : `<div class="ok"><span>Correct</span>${a.map(k => esc(q.o[k])).join(', ')}</div>`}</div><div class="why">${esc(q.why)}</div></div>`;
+        return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · <a href="#obj-${q.obj}">Objective ${q.obj.replace('-', '.')}</a></div><div class="qt">${esc(q.q)}</div>${exhibit(q)}<div class="ex-ans"><div class="${r.ok ? 'ok' : 'bad'}"><span>Your answer</span>${got.length ? got.map(k => esc(q.o[k])).join(', ') : '<i>none</i>'}</div>${r.ok ? '' : `<div class="ok"><span>Correct</span>${a.map(k => esc(q.o[k])).join(', ')}</div>`}</div><div class="why">${esc(q.why)}</div></div>`;
       }).join('') || '<p>Nothing missed. Well done.</p>';
     };
     el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => draw(b.dataset.f));
