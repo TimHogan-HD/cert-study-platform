@@ -1,7 +1,8 @@
 // Practice exam: PBQs first, then multiple choice weighted by the official domain weights.
 // No feedback until submit; flag and review like the real test; scaled score estimate.
 import { store } from './store.js';
-import { optOrder, exhibit } from './ui.js';
+import { optOrder, exhibit, confHtml, bindConf } from './ui.js';
+import { grade, record } from './ready.js';
 import { mountPbq } from './pbq.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -61,7 +62,7 @@ export async function examPage(el, cert) {
     const draw = (type, n) => shuffle(PBQS.filter(q => q.type === type)).filter(q => { if (n < 1 || used.has(q.topic)) return false; if (q.topic) used.add(q.topic); n--; return true; });
     const sims = draw('sim', M.sims || 0), pb = [...sims, ...draw('grid', M.pbq - sims.length)];
     const mcq = shuffle(cert.domains.flatMap(d => pickDom(BANK.filter(q => q.dom === d.n), n[d.n])));
-    X = { mode, i: 0, flags: new Set(), ans: {}, end: Date.now() + M.mins * 60000, t0: Date.now(), items: [...pb.map(q => ({ kind: 'pbq', q, st: {} })), ...mcq.map(q => ({ kind: 'mcq', q, ord: optOrder(q) }))] };
+    X = { mode, i: 0, flags: new Set(), guess: new Set(), ans: {}, end: Date.now() + M.mins * 60000, t0: Date.now(), items: [...pb.map(q => ({ kind: 'pbq', q, st: {} })), ...mcq.map(q => ({ kind: 'mcq', q, ord: optOrder(q) }))] };
     X.handles = {};
     shell(); show(0);
     timer = setInterval(tick, 1000); tick();
@@ -96,7 +97,8 @@ export async function examPage(el, cert) {
       body.appendChild(X.handles[i].host);
     } else {
       const q = it.q, multi = Array.isArray(q.a), a = X.ans[i] || [];
-      body.innerHTML = `<div class="q ex-q"><div class="ex-qk">Multiple choice${multi ? ` · Choose ${q.a.length}` : ''}</div><div class="qt">${esc(q.q)}</div>${exhibit(q)}${it.ord.map((k, n) => `<button class="opt${a.includes(k) ? ' sel' : ''}" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>`;
+      body.innerHTML = `<div class="q ex-q"><div class="qhd"><div class="ex-qk">Multiple choice${multi ? ` · Choose ${q.a.length}` : ''}</div>${confHtml(X.guess.has(i))}</div><div class="qt">${esc(q.q)}</div>${exhibit(q)}${it.ord.map((k, n) => `<button class="opt${a.includes(k) ? ' sel' : ''}" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>`;
+      bindConf(body, g => { g ? X.guess.add(i) : X.guess.delete(i); });
       body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
         const k = +b.dataset.k; let cur = X.ans[i] || [];
         if (multi) { cur = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]; if (cur.length > q.a.length) cur.shift(); } else cur = [k];
@@ -119,8 +121,11 @@ export async function examPage(el, cert) {
     const res = X.items.map((it, i) => {
       if (it.kind === 'pbq') { const h = X.handles[i]; const g = h ? h.h.grade() : { earned: 0, total: 1 }; return { it, i, pts: PBQ_PTS * g.earned / g.total, max: PBQ_PTS, g }; }
       const a = [].concat(it.q.a), got = X.ans[i] || [], ok = a.length === got.length && a.every(x => got.includes(x));
-      return { it, i, pts: ok ? 1 : 0, max: 1, ok };
+      return { it, i, pts: ok ? 1 : 0, max: 1, ok, lucky: ok && X.guess.has(i) };
     });
+    // Unanswered questions are left out: running out of time says nothing about what you know.
+    const told = res.filter(r => r.it.kind === 'mcq' && (X.ans[r.i] || []).length), back = told.filter(r => !r.ok || r.lucky).length, nLucky = told.filter(r => r.lucky).length;
+    record(told.map(r => [r.it.q.key, grade(r.ok, r.lucky)]));
     const pts = res.reduce((s, r) => s + r.pts, 0), max = res.reduce((s, r) => s + r.max, 0), frac = pts / max;
     const scaled = Math.round(100 + 800 * frac), pct = Math.round(frac * 100);
     const dom = {}; for (const r of res) { const d = r.it.q.dom; dom[d] = dom[d] || [0, 0]; dom[d][0] += r.pts; dom[d][1] += r.max; }
@@ -132,15 +137,15 @@ export async function examPage(el, cert) {
     el.innerHTML = `<div class="wrap" style="max-width:920px"><div class="ex-res ${pass ? 'pass' : 'fail'}"><div class="ex-big">${scaled}</div><div><b>${pass ? 'Pass' : 'Below passing'}</b><span>${pct}% of points · ${mins} minutes${timeUp ? ' · time ran out' : ''} · passing is 720</span></div></div>
       <h3>By domain</h3><div class="ex-doms">${cert.domains.map(d => { const v = dom[d.n]; if (!v) return ''; const p = Math.round(v[0] / v[1] * 100); return `<div class="ex-dom"><span>${d.n}.0 ${esc(d.name)}</span><div class="ex-db"><i style="width:${p}%" class="${p >= 75 ? 'ok' : p >= 60 ? 'mid' : 'bad'}"></i></div><b>${p}%</b></div>`; }).join('')}</div>
       ${weak.length ? `<h3>Study next</h3><div class="ex-weak">${weak.map(([o, f, n]) => { const t = cert.objectives.find(x => x.id === o)?.title || ''; return `<a href="#obj-${o}"><b>${o.replace('-', '.')}</b> ${esc(t)}<span>${Math.round(f * 100)}% of ${n}</span></a>`; }).join('')}</div>` : ''}
-      <h3>Review answers</h3><div class="seg ex-filter"><button data-f="miss" class="on">Missed</button><button data-f="all">All</button></div><div class="ex-list"></div>
+      <h3>Review answers</h3>${back ? `<p class="ex-back">${back} multiple choice question${back === 1 ? '' : 's'} you missed or guessed ${back === 1 ? 'is' : 'are'} now waiting in <a href="#review">Mixed review</a>.</p>` : ''}<div class="seg ex-filter"><button data-f="miss" class="on">Missed</button>${nLucky ? `<button data-f="lucky">Guessed right</button>` : ''}<button data-f="all">All</button></div><div class="ex-list"></div>
       <div style="margin-top:24px;display:flex;gap:8px"><button class="btn pri" data-a="again">Take another exam</button></div></div>`;
     const list = el.querySelector('.ex-list');
     const draw = f => {
       el.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
-      list.innerHTML = res.filter(r => f === 'all' || r.pts < r.max).map(r => {
+      list.innerHTML = res.filter(r => f === 'all' || (f === 'lucky' ? r.lucky : r.pts < r.max)).map(r => {
         if (r.it.kind === 'pbq') return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · PBQ · ${esc(r.it.q.title)}</div><div>${r.g.earned} of ${r.g.total} parts correct (${(r.pts).toFixed(1)} of ${PBQ_PTS} points). <a href="#pbq">Redo it in the PBQ lab</a> to see the answers.</div></div>`;
         const q = r.it.q, a = [].concat(q.a), got = X.ans[r.i] || [];
-        return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · <a href="#obj-${q.obj}">Objective ${q.obj.replace('-', '.')}</a></div><div class="qt">${esc(q.q)}</div>${exhibit(q)}<div class="ex-ans"><div class="${r.ok ? 'ok' : 'bad'}"><span>Your answer</span>${got.length ? got.map(k => esc(q.o[k])).join(', ') : '<i>none</i>'}</div>${r.ok ? '' : `<div class="ok"><span>Correct</span>${a.map(k => esc(q.o[k])).join(', ')}</div>`}</div><div class="why">${esc(q.why)}</div></div>`;
+        return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · <a href="#obj-${q.obj}">Objective ${q.obj.replace('-', '.')}</a>${r.lucky ? ' · Guessed' : ''}</div><div class="qt">${esc(q.q)}</div>${exhibit(q)}<div class="ex-ans"><div class="${r.ok ? 'ok' : 'bad'}"><span>Your answer</span>${got.length ? got.map(k => esc(q.o[k])).join(', ') : '<i>none</i>'}</div>${r.ok ? '' : `<div class="ok"><span>Correct</span>${a.map(k => esc(q.o[k])).join(', ')}</div>`}</div><div class="why">${esc(q.why)}</div></div>`;
       }).join('') || '<p>Nothing missed. Well done.</p>';
     };
     el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => draw(b.dataset.f));

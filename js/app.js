@@ -3,13 +3,15 @@ import { CERTS, COMING } from '../certs/index.js';
 import { store } from './store.js';
 import { hydrate, portDrill, WIDGETS } from './widgets.js';
 import { quiz, flashcards } from './ui.js';
+import { readiness, readyPage, waiting, waitingText, READY } from './ready.js';
 import { mountConsole, getLab } from './terminal.js';
 import { SCENARIOS } from './net/model.js';
 import { PORTS } from '../certs/netplus/ports.js';
 import { initAcronyms } from './acro.js';
 initAcronyms();
 import { initTutor } from './tutor.js'; initTutor();
-import { SITE, certMenu, oldRoute, themeButton } from './site.js';
+import { SITE, SYNC_API, certMenu, oldRoute, themeButton } from './site.js';
+import { startSync, syncButton } from './sync.js';
 
 {
 const cert = CERTS[0];
@@ -23,6 +25,7 @@ const ICON = {
   home: '<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>', book: '<path d="M4 4h7a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-7a3 3 0 00-3 3v13a2 2 0 012-2h8z"/>',
   term: '<path d="M4 5h16v14H4z"/><path d="M7 9l3 3-3 3M12 15h5"/>', port: '<path d="M5 8h14v8H5z"/><path d="M8 11h2M14 11h2M9 16v3M15 16v3"/>',
   mix: '<path d="M4 7h3.5l8 10H20M4 17h3.5l2.2-2.8M13.8 9.8L15.5 7H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
+  ready: '<path d="M4 20V13M10 20V8M16 20v-5M4 20h16M20 20V4"/>',
   cards: '<path d="M4 7h12v12H4z"/><path d="M8 3h12v12"/>', grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   pbq: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5M8 17h3"/>', exam: '<path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/>', plan: '<path d="M4 6h16M4 12h16M4 18h10"/>', abc: '<path d="M4 18l4-12 4 12M5.5 14h5M15 6h3a2.5 2.5 0 010 5h-3zm0 5h3.5a2.5 2.5 0 010 5H15z"/>',
 };
@@ -31,7 +34,8 @@ const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke
 const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 const PRACTICE = [
-  { id: 'review', t: 'Mixed review', i: 'mix', d: 'Your missed questions first, then a mix from what you have studied' },
+  { id: 'review', t: 'Mixed review', i: 'mix', d: 'Your misses and lucky guesses first, then a mix from what you have studied' },
+  { id: 'ready', t: 'Readiness', i: 'ready', d: 'A score for every objective that fades until you practice it again' },
   { id: 'lab', t: 'Terminal lab', i: 'term', d: 'Four live consoles on one network, with fault scenarios' },
   { id: 'ports', t: 'Port trainer', i: 'port', d: 'Adaptive drill plus the full port reference' },
   { id: 'cards', t: 'Flashcards', i: 'cards', d: 'Spaced review of every card in finished lessons' },
@@ -42,7 +46,7 @@ const PRACTICE = [
   { id: 'plan', t: 'Study plan', i: 'plan', d: 'Week-by-week schedule to exam day' },
 ];
 
-const openMisses = () => Object.values(store.get().miss || {}).filter(m => !m.ok).length;
+const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
 const open = new Set([1]);
 function sidebar(route) {
@@ -62,9 +66,10 @@ function sidebar(route) {
 <a href="#overview" class="${route === 'overview' ? 'on' : ''}">${ic('book')}Exam overview</a>
 <div class="grp">Objectives</div>${doms}
 <div class="grp">Practice</div>
-${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.cp ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="Missed questions waiting">${openMisses()}</span>` : ''}</a>`).join('')}
+${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.cp ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="${waitingText(waiting(st))}">${openMisses()}</span>` : ''}</a>`).join('')}
 </nav>
-<div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${store.synced ? 'Progress saved to your account.' : 'Progress saved in this browser.'}</div>`;
+<div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
+  if (SYNC_API) $('.side').lastElementChild.append(syncButton());
   if (SITE) $('.side').lastElementChild.append(themeButton());
   $('.side').querySelectorAll('.dom>button').forEach(b => b.onclick = () => { const n = +b.parentElement.dataset.d; open.has(n) ? open.delete(n) : open.add(n); b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', b.parentElement.classList.contains('open')); });
   $('.side [data-a=search]').onclick = openSearch;
@@ -79,7 +84,7 @@ function home() {
   crumb(`<b>${esc(cert.short)} ${cert.code}</b>`);
   const st = store.get();
   const total = cert.objectives.length, done = cert.objectives.filter(o => st.done[o.id]).length;
-  const qz = Object.values(st.quiz); const avg = qz.length ? Math.round(qz.reduce((a, b) => a + b.best, 0) / qz.length) : null;
+  const R = readiness(cert, st), scored = R.objs.some(r => r.n);
   const last = st.last && cert.objectives.find(o => o.id === st.last.id);
   const next = last || cert.objectives.find(o => ready(o.id) && !st.done[o.id]) || cert.objectives[0];
   const lastEx = (st.exams || []).filter(e => e.mode === 'full' || e.mode === 'half').slice(-1)[0];
@@ -95,7 +100,7 @@ function home() {
     <a class="plan-strip" href="#plan">${planDays === null ? '<b>No exam date yet.</b> Make a week-by-week study plan →' : planDays > 0 ? `<b>Exam in ${planDays} day${planDays === 1 ? '' : 's'}.</b> Open your study plan →` : '<b>Your exam date has passed.</b> Update your study plan →'}</a>
     <div class="facts" style="margin-top:8px">
       <div><b>${done}/${total}</b><span>objectives complete</span></div>
-      <div><b>${avg === null ? 'None yet' : avg + '%'}</b><span>average best quiz score</span></div>
+      <div><b>${scored ? R.overall + '%' : 'None yet'}</b><span><a href="#ready">exam readiness</a></span></div>
       <div><b>${lastEx ? lastEx.scaled : 'None yet'}</b><span>${lastEx ? `last practice exam (720 passes)` : 'practice exam score'}</span></div>
     </div>
   </div>
@@ -105,47 +110,50 @@ function home() {
     <div style="font-size:13px;color:var(--mut)">Troubleshooting and concepts together are almost half the exam. Domain 5 leans on everything in domains 1 to 4.</div>
   </div>
 </div>
-${nextUp(st)}
+${nextUp(st, R)}
 <h2 style="margin-top:8px">Practice</h2>
-<div class="tiles">${PRACTICE.filter(p => p.id !== 'review').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
+<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
 <h2>All objectives</h2>
-${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${d.weight}% of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span>${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? (st.quiz[o.id] ? `<span class="tag">Quiz ${st.quiz[o.id].best}%</span>` : '') : '<span class="tag">Soon</span>'}<span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
+${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${d.weight}% of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
 </div>`;
 }
 
 // Three things worth doing right now, from the learner's own data: missed questions, due cards, weakest objective.
-function nextUp(st) {
-  const misses = openMisses(), now = Date.now();
+function nextUp(st, R) {
+  const wait = waiting(st), now = Date.now();
   const due = Object.values(st.cards || {}).filter(c => c.due <= now).length, started = Object.keys(st.cards || {}).length;
-  const weak = Object.entries(st.quiz || {}).map(([id, q]) => [cert.objectives.find(o => o.id === id), q.last ?? q.best]).filter(x => x[0] && x[1] < 85).sort((a, b) => a[1] - b[1])[0];
+  const weak = R.next.find(r => r.n);
   const card = (href, k, t, s) => `<a class="nx" href="${href}"><small>${k}</small><b>${t}</b><span>${s}</span><i>${chev}</i></a>`;
   return `<h2 style="margin-top:8px">Next up</h2><div class="nxrow">${
-    card('#review', 'Mixed review', misses ? `${misses} missed question${misses === 1 ? '' : 's'} waiting` : 'No missed questions waiting', misses ? 'They come back until you get them right.' : 'Run a mixed set from everything you have studied.')}${
+    card('#review', 'Mixed review', wait.total ? waitingText(wait) : 'No missed questions waiting', wait.total ? 'They come back until you get them right and feel sure.' : 'Run a mixed set from everything you have studied.')}${
     card('#cards', 'Flashcards', due ? `${due} card${due === 1 ? '' : 's'} due today` : started ? 'Nothing due today' : 'No cards started yet', due ? 'Short reviews spaced over days beat one long session.' : started ? 'Cards come back on a schedule. Check again tomorrow.' : 'Rate a card once and it returns on a schedule.')}${
-    weak ? card('#obj-' + weak[0].id, 'Weakest objective', `${weak[0].id.replace('-', '.')} ${esc(weak[0].title)}`, `Last quiz ${weak[1]}%. Aim for 85% or better.`)
+    weak ? card('#obj-' + weak.id, 'Study next', `${weak.id.replace('-', '.')} ${esc(weak.o.title)}`, weak.state === 'fading' ? `Faded from ${weak.peak}% to ${weak.score}%. A few right answers bring it back.` : `${weak.score}% ready. Aim for ${READY}% or better.`)
       : card('#exam', 'Find your weak spots', 'Take the Quick 20', 'A short diagnostic shows which objectives to study first.')}</div>`;
 }
 
 async function reviewPage() {
   crumb(`Practice <span>/</span> <b>Mixed review</b>`);
-  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Mixed review</h1><p class="lead">Up to fifteen questions. The ones you missed come back first, then a mix from the objectives you have studied, weakest first. Mixed topics feel harder than drilling one lesson, and that is how the exam asks them.</p></div><p id="rvinfo" class="rvinfo"></p><div id="rvw"></div></div>`;
+  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Mixed review</h1><p class="lead">Up to fifteen questions. The ones you missed or guessed come back first, then a mix from the objectives you have studied, weakest first. Mixed topics feel harder than drilling one lesson, and that is how the exam asks them.</p></div><p id="rvinfo" class="rvinfo"></p><div id="rvw"></div></div>`;
 }
 async function afterReview() {
   const ids = Object.keys(cert.lessons); for (const id of ids) await loadLesson(id);
+  const extra = cert.bank ? await cert.bank() : {};
   const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const title = id => { const o = cert.objectives.find(x => x.id === id); return `${id.replace('-', '.')} ${esc(o.title)}`; };
   const run = () => {
     if (!$('#rvw')) return;
     const st = store.get(), pool = ids.flatMap(id => lessonCache[id].quiz.map((q, k) => ({ id: id + '#' + k, obj: id, q }))), byId = new Map(pool.map(p => [p.id, p]));
+    // Exam-only questions return here after a miss, but never as filler, so the exam stays fresh.
+    for (const id of ids) (extra[id] || []).forEach((q, k) => byId.set(`${id}#b${k}`, { id: `${id}#b${k}`, obj: id, q }));
     const open = Object.entries(st.miss || {}).filter(([k, m]) => !m.ok && byId.has(k)).sort((a, b) => a[1].t - b[1].t).map(([k]) => byId.get(k));
     const first = open.slice(0, 10), used = new Set(first.map(p => p.id));
-    const studied = ids.filter(id => st.done[id] || st.quiz[id]), from = studied.length ? studied : ids;
+    const R = readiness(cert, st).byId, studied = ids.filter(id => st.done[id] || R[id].n), from = studied.length ? studied : ids;
     // Weakest objectives first, one question from each in turn, so topics are interleaved.
-    const order = from.slice().sort((a, b) => ((st.quiz[a] && (st.quiz[a].last ?? st.quiz[a].best)) ?? 50) - ((st.quiz[b] && (st.quiz[b].last ?? st.quiz[b].best)) ?? 50));
+    const order = from.slice().sort((a, b) => R[a].score - R[b].score);
     const stacks = order.map(id => mix(pool.filter(p => p.obj === id && !used.has(p.id)))), fill = [];
     for (let r = 0; fill.length < 15 - first.length && stacks.some(s => s.length); r++) { const s = stacks[r % stacks.length]; if (s.length) fill.push(s.pop()); }
     const set = [...first, ...fill];
-    $('#rvinfo').innerHTML = `${open.length ? `<b>${open.length} missed question${open.length === 1 ? '' : 's'} waiting.</b> ` : ''}${studied.length ? `Drawing from the ${studied.length} objective${studied.length === 1 ? '' : 's'} you have studied.` : 'You have not finished a lesson or quiz yet, so this set draws from all 25 objectives.'}`;
+    $('#rvinfo').innerHTML = `${open.length ? `<b>${waitingText(waiting(st))}.</b> ` : ''}${studied.length ? `Drawing from the ${studied.length} objective${studied.length === 1 ? '' : 's'} you have studied.` : 'You have not finished a lesson or quiz yet, so this set draws from all 25 objectives.'}`;
     quiz($('#rvw'), set.map(p => p.q), 'review', { noSave: true, ids: set.map(p => p.id), again: run, againLabel: 'New set', src: k => `<a class="qsrc" href="#obj-${set[k].obj}">From ${title(set[k].obj)}</a>`, onDone: () => sidebar('review') });
   };
   run();
@@ -224,6 +232,7 @@ function afterObjective(id) {
   };
   const paintDone = () => document.querySelectorAll('[data-a=done]').forEach(b => { const d = !!store.get().done[id]; b.innerHTML = d ? check + ' Completed' : 'Mark complete'; b.classList.toggle('ok', d); b.setAttribute('aria-pressed', d); });
   const toggleDone = () => { store.set(s => { if (s.done[id]) delete s.done[id]; else s.done[id] = Date.now(); }); paintDone(); sidebar('obj-' + id); };
+  window.__off = store.on(paintDone);
   const bindLearn = () => { pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go)); document.querySelectorAll('[data-a=done]').forEach(b => b.onclick = toggleDone); paintDone(); };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.t));
   bindLearn();
@@ -395,6 +404,7 @@ async function route() {
   else if (h === 'ports') html = ports();
   else if (h === 'cards') html = await cards();
   else if (h === 'review') html = await reviewPage();
+  else if (h === 'ready') { crumb('Practice <span>/</span> <b>Readiness</b>'); html = readyPage(cert); }
   else if (h === 'subnet') html = subnetPage();
   else if (h === 'acronyms') html = await acronymsPage();
   else if (h === 'pbq' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
@@ -424,7 +434,15 @@ addEventListener('keydown', e => {
 document.body.insertAdjacentHTML('beforeend', '<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics, ports" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>');
 $('.scrim').onclick = () => nav(false);
 route();
-store.connect().then(() => sidebar((location.hash || '#home').slice(1) || 'home'));
+const here = () => (location.hash || '#home').slice(1) || 'home';
+if (SITE) {
+  // Progress that arrives from another device repaints the summaries, never a quiz in progress.
+  if (SYNC_API) startSync(fresh => {
+    const top = $('.side').scrollTop; sidebar(here()); $('.side').scrollTop = top;
+    if (fresh && here() === 'home') $('.view').innerHTML = home();
+    if (fresh && (here() === 'plan' || here() === 'ready')) route();
+  });
+} else store.connect().then(() => sidebar(here()));
 }
 
 // Wide data tables (4+ columns) become one card per row on phones. Each cell gets its column

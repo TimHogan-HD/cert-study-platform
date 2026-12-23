@@ -125,7 +125,7 @@ export function portDrill(el, n = 20, pool = 'official') {
   const uniq = [...new Map(items.map(p => [p[1], p])).values()];
   let i = 0, right = 0, cur = null, done = false;
   const st = store.get();
-  const stats = st.drill || {};
+  const stats = structuredClone(st.drill || {});
   function pick() {
     const w = uniq.map(p => { const s = stats[p[1]] || { r: 0, w: 0 }; return 1 + s.w * 3 - Math.min(s.r, 3) * .2; });
     let r = Math.random() * w.reduce((a, b) => a + b, 0);
@@ -153,7 +153,7 @@ export function portDrill(el, n = 20, pool = 'official') {
     el.querySelectorAll('.ans button').forEach(x => { if (x.textContent === cur.ans) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); x.disabled = true; });
     el.querySelector('.fb').innerHTML = `${ok ? '<b style="color:var(--ok)">Correct.</b>' : '<b style="color:var(--bad)">Not quite.</b>'} ${esc(cur.p[1])} is ${esc(cur.p[0])}/${esc(cur.p[3])}. ${esc(cur.p[8])}`;
     cur = null; i++;
-    store.set(s => { s.drill = stats; });
+    store.set(s => { const d = s.drill[key] = s.drill[key] || { r: 0, w: 0 }; ok ? d.r++ : d.w++; });
     setTimeout(next, ok ? 900 : 2200);
   }
   function finish() {

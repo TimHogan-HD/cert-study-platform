@@ -8,6 +8,8 @@
 <!-- Tells js/site.js this is the public site. content is the tutor's endpoint; empty hides the tutor.
      Set it to /api/explain here and in pages/*.html once Vercel has ANTHROPIC_API_KEY. -->
 <meta name="tutor-api" content="">
+<!-- Progress sync between devices (js/sync.js). Empty hides it. Set it to /api/progress once Vercel has a Redis database. -->
+<meta name="sync-api" content="">
 <script>try { const t = localStorage.getItem('csp-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { }</script>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">

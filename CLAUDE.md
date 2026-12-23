@@ -24,8 +24,10 @@ The Network+ guide is a set of ES modules that started as a claude.ai artifact, 
 | `index.html`, `app.css` | App shell and all Network+ styles |
 | `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. `PRACTICE` lists the practice pages |
 | `js/site.js` | Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
-| `js/store.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account) |
+| `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
+| `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
 | `js/ui.js` | Quiz and flashcards |
+| `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them |
 | `js/widgets.js`, `components.js`, `components2.js`, `subnet.js` | Interactive figures, looked up by name from `data-w` |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
@@ -46,9 +48,15 @@ To add a widget, write the function, add it to the exported map in its file, and
 
 **The tutor is currently switched off** because Vercel has no `ANTHROPIC_API_KEY`. An empty `content` on the `tutor-api` tag hides every tutor and "Explain differently" button. To switch it on, add the key in Vercel, then set `content="/api/explain"` in `index.html` and `pages/*.html`.
 
+### Progress sync
+
+A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/progress.js` keeps one JSON object per code and refuses a save made against an old version, and the device then merges and retries. `js/merge.js` names no progress fields, so new ones sync without changes: give a record a numeric `t` (its time) and the newer copy wins, with `best`, `runs` and `n` never going down. The limit is 256 KB for the whole object. Change progress only through `store.set`, and read it fresh inside, because a sync can replace the object.
+
+**Sync is currently switched off** until Vercel has a Redis database. An empty `content` on the `sync-api` tag in `index.html` hides it. To switch it on, connect Upstash Redis to the Vercel project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`), redeploy, then set `content="/api/progress"`. A bare GET of `/api/progress` answers 503 without the database and 401 with it.
+
 ### Storage keys
 
-`certstudy.progress.v1` holds progress, `csp-theme` the theme, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
+`certstudy.progress.v1` holds progress, `certstudy.sync.v1` the sync code and last agreed copy, `csp-theme` the theme, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
 
 ## Design and content rules
 
