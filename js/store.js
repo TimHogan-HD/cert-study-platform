@@ -1,7 +1,7 @@
 // Per-person progress. Paints immediately from this browser's copy, then syncs with
 // the artifact's private per-user db document so progress follows the person.
 const KEY = 'certstudy.progress.v1';
-const blank = () => ({ done: {}, quiz: {}, cards: {}, drill: {}, labs: {}, pbq: {}, exams: [], plan: null, miss: {}, last: null, v: 1 });
+const blank = () => ({ done: {}, quiz: {}, cards: {}, drill: {}, labs: {}, pbq: {}, exams: [], plan: null, miss: {}, ans: {}, last: null, v: 1 });
 let state = blank(), db = null, docRef = null, timer = null, writing = false, pending = false;
 const subs = new Set();
 try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(blank(), JSON.parse(raw)); } catch (e) { }
@@ -17,6 +17,7 @@ function merge(a, b) {
   // Plan: settings from the newer copy, finished tasks from both.
   const pa = a.plan, pb = b.plan; m.plan = pa && pb ? { ...((pa.t || 0) >= (pb.t || 0) ? pa : pb), done: { ...(pa.done || {}), ...(pb.done || {}) } } : (pa || pb || null);
   const stamp = x => Math.max(x.t || 0, x.ok || 0); m.miss = { ...(a.miss || {}) }; for (const [k, v] of Object.entries(b.miss || {})) if (!m.miss[k] || stamp(v) > stamp(m.miss[k])) m.miss[k] = v;
+  m.ans = { ...(a.ans || {}) }; for (const [k, v] of Object.entries(b.ans || {})) if (!m.ans[k] || v.t > m.ans[k].t) m.ans[k] = v;
   m.last = (a.last && b.last) ? (a.last.t > b.last.t ? a.last : b.last) : (a.last || b.last);
   return m;
 }

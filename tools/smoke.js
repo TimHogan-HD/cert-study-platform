@@ -130,6 +130,33 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /1 missed question waiting/.test(document.querySelector('#rvinfo').textContent));
   }, TUTOR],
+  ['obj-1-1', 'a lucky guess returns in Mixed review until answered sure', async p => {
+    const open = async () => Object.values((await saved(p)).miss).filter(m => !m.ok).length;
+    await p.click('.tabs [data-t=quiz]');
+    await p.click('.conf [data-g="1"]');
+    await answer(p, true);
+    let s = await saved(p);
+    assert(Object.values(s.ans)[0].v === .5 && await open() === 1, 'a guess before answering is not stored as one');
+    await p.click('.conf [data-g=""]');
+    assert(Object.values((await saved(p)).ans)[0].v === 1 && await open() === 0, 'switching back to Sure did not clear it');
+    await p.click('.conf [data-g="1"]');
+    assert(await open() === 1, 'marking a guess after answering did not reopen it');
+    await go(p, '#review');
+    await p.waitForFunction(() => /1 lucky guess waiting/.test(document.querySelector('#rvinfo').textContent));
+    // The guess is somewhere in the shuffled set; answering the set right and sure clears it.
+    while (await p.locator('.q .qhd').count()) { await answer(p, true); await p.click('.fbk [data-a=next]'); }
+    assert(await open() === 0, 'a right, sure answer did not clear the guess');
+  }],
+  ['ready', 'readiness scores, fades, and reads old quiz results', async p => {
+    await p.evaluate(() => {
+      const D = 864e5, now = Date.now(), ans = {}, put = (id, n, v, days) => { for (let i = 0; i < n; i++) ans[`${id}#${i}`] = { t: now - days * D, v }; };
+      put('1-1', 8, 1, 0); put('1-2', 8, 1, 67); put('1-3', 8, .5, 0); put('1-5', 2, 1, 0);
+      localStorage.setItem('certstudy.progress.v1', JSON.stringify({ ans, quiz: { '1-4': { best: 90, last: 75, runs: 2, t: now } } }));
+    });
+    await p.reload(); await ready(p);
+    const row = async id => (await p.locator(`.rd[href="#obj-${id}"]`).innerText()).replace(/\s+/g, ' ');
+    for (const [id, want] of [['1-1', /100% Ready/], ['1-2', /Was 100%.* 50% Fading/], ['1-3', /50% Needs work/], ['1-4', /75% Close/], ['1-5', /2 of 8 answers.* 25% More answers/], ['5-5', /Not started/]]) assert(want.test(await row(id)), `${id} reads "${await row(id)}"`);
+  }],
   ['obj-5-3', 'STP is spelled out as spanning tree here, and as cable in 5.2', async p => {
     const shown = () => p.evaluate(() => { const a = document.querySelector('abbr[data-acr=STP]'); a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return document.querySelector('.acr-tip').textContent; });
     await p.waitForSelector('abbr[data-acr=STP]');
@@ -239,11 +266,16 @@ const SCENARIOS = [
     assert(/1 of 90/.test(await p.textContent('.ex-pos')), 'full exam is not 90 questions');
     for (let i = 0; i < 6; i++) await p.click('.ex-foot [data-a=next]');
     await p.locator('.ex-body .opt').first().click();
+    await p.click('.conf [data-g="1"]');
     await p.click('[data-a=flag]');
     await p.click('.ex-top [data-a=review]');
     assert(/89 unanswered/.test(await p.textContent('.ex-rev')), 'review does not count unanswered questions');
     await p.click('.ex-rev [data-a=submit]');
     await p.waitForFunction(() => (JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').exams || []).length === 1);
+    const s = await saved(p), [[id, a]] = Object.entries(s.ans);
+    assert(Object.keys(s.ans).length === 1 && a.v < 1 && s.miss[id] && !s.miss[id].ok, 'the guessed exam answer was not sent to Mixed review');
+    await go(p, '#review');
+    await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
   ['plan', 'an exam date builds a week-by-week plan that persists', async p => {
     const date = new Date(Date.now() + 56 * 864e5).toISOString().slice(0, 10);
