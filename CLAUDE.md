@@ -44,6 +44,8 @@ To add a widget, write the function, add it to the exported map in its file, and
 
 `api/explain.js` answers only what the site can ask: the four starters on each lesson, "why" for a known quiz question, and the `.ai-explain-btn` topics in `pages/`. It builds the prompt itself from `api/_topics.js` (underscore so Vercel does not deploy it as a second function), so the key can't be used as a general-purpose model. After changing a lesson or a topic, run `node tools/check.js --fix` to regenerate that file; CI fails until you do. In an artifact the tutor takes free-text questions instead, because there it runs on the reader's own Claude account.
 
+**The tutor is currently switched off** because Vercel has no `ANTHROPIC_API_KEY`. An empty `content` on the `tutor-api` tag hides every tutor and "Explain differently" button. To switch it on, add the key in Vercel, then set `content="/api/explain"` in `index.html` and `pages/*.html`.
+
 ### Storage keys
 
 `certstudy.progress.v1` holds progress, `csp-theme` the theme, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.

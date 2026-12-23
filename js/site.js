@@ -1,7 +1,9 @@
 // What the public site needs and a claude.ai artifact does not. index.html marks the site with
-// <meta name="tutor-api">; without that tag this module only answers "not the site".
-export const TUTOR_API = document.querySelector('meta[name="tutor-api"]')?.content || '';
-export const SITE = !!TUTOR_API;
+// <meta name="tutor-api">; without that tag this module only answers "not the site". The tag's
+// content is the tutor's endpoint, and an empty one hides the tutor.
+const tag = document.querySelector('meta[name="tutor-api"]');
+export const SITE = !!tag;
+export const TUTOR_API = tag?.content || '';
 
 // ---------- theme: follows the system until the reader picks one ----------
 const root = document.documentElement;

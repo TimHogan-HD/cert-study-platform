@@ -57,6 +57,13 @@ async function answer(p, right) {
   await p.waitForSelector('.fbk .why');
 }
 
+/* The tutor is switched off by an empty tutor-api tag. TUTOR scenarios run with it switched on. */
+const TUTOR = 'tutor on';
+const tutorOn = ctx => ctx.route(/\.html/, async r => {
+  const res = await r.fetch();
+  await r.fulfill({ response: res, body: (await res.text()).replace('name="tutor-api" content=""', 'name="tutor-api" content="/api/explain"') });
+});
+
 const SCENARIOS = [
   ['home', 'search finds a lesson and opens it', async p => {
     await p.keyboard.press('Control+k');
@@ -122,7 +129,7 @@ const SCENARIOS = [
     await p.waitForFunction(() => /Stubbed: The learner got this practice question wrong/.test(document.querySelector('.tu-log').textContent));
     await go(p, '#review');
     await p.waitForFunction(() => /1 missed question waiting/.test(document.querySelector('#rvinfo').textContent));
-  }],
+  }, TUTOR],
   ['obj-5-3', 'STP is spelled out as spanning tree here, and as cable in 5.2', async p => {
     const shown = () => p.evaluate(() => { const a = document.querySelector('abbr[data-acr=STP]'); a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return document.querySelector('.acr-tip').textContent; });
     await p.waitForSelector('abbr[data-acr=STP]');
@@ -139,9 +146,18 @@ const SCENARIOS = [
       await chips.nth(i).click();
       await p.waitForFunction(n => { const m = document.querySelectorAll('.tu-m.assistant'); return m.length === n && /Stubbed: .*Objective 3\.4/s.test(m[n - 1].textContent); }, i + 1);
     }
-  }],
+  }, TUTOR],
   ['exam', 'the tutor is hidden during an exam', async p => {
     assert(!(await p.locator('.tu-fab').isVisible()), 'tutor button shows on the exam page');
+  }, TUTOR],
+  ['obj-1-1', 'with no endpoint, the tutor is hidden everywhere', async p => {
+    assert(!(await p.locator('.tu-fab').isVisible()), 'tutor button shows');
+    await p.click('.tabs [data-t=quiz]');
+    await answer(p, false);
+    assert(!(await p.locator('.fbk [data-a=why]').isVisible()), '"Ask the tutor why" shows');
+    assert(await p.locator('.themebtn').count() === 1, 'site features went away with the tutor');
+    await p.goto(new URL('/pages/az900.html', p.url()).href);
+    await p.waitForFunction(() => !document.querySelector('.ai-explain-btn'));
   }],
   ['lab', 'all four consoles answer, and a switch change reaches the PC', async p => {
     assert(/Reply from 10\.10\.10\.10/.test(await run(p, '#console', 'ping 10.10.10.10')), 'PC1 cannot ping the server');
@@ -235,7 +251,7 @@ const SCENARIOS = [
   ['pages/az900.html', 'Explain differently gets an answer', async p => {
     await p.evaluate(() => document.querySelector('.ai-explain-btn').click());
     await p.waitForFunction(() => /^Stubbed: Explain this topic/.test(document.querySelector('.ai-explain-output').textContent));
-  }],
+  }, TUTOR],
 ];
 
 /* The real API handler, with only the outbound model call replaced. */
@@ -267,13 +283,14 @@ async function pool(items, work) {
   const api = await apiStub();
   const browser = await chromium.launch();
   let failed = 0, passed = 0;
-  const attempt = async (label, route, viewport, act) => {
+  const attempt = async (label, route, viewport, act, mode) => {
     if (!label.includes(filter)) return;
     const errors = [];
     const ctx = await browser.newContext({ viewport });
     ctx.setDefaultTimeout(15000);
     try {
       await ctx.route('**/api/explain', async r => { const { status, json } = await api(r.request().postDataJSON()); await r.fulfill({ status, json }); });
+      if (mode === TUTOR) await tutorOn(ctx);
       const page = await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m));
       await act(page);
       assert(!errors.length, `page error: ${errors.join('; ')}`);
@@ -301,7 +318,7 @@ async function pool(items, work) {
       assert(!bad.text, 'page shows an error');
       assert(bad.over <= 1, `scrolls sideways by ${bad.over}px`);
     }]));
-    const scen = SCENARIOS.map(([route, name, act]) => [`${route}  ${name}`, route, { width: 1280, height: 900 }, act]);
+    const scen = SCENARIOS.map(([route, name, act, mode]) => [`${route}  ${name}`, route, { width: 1280, height: 900 }, act, mode]);
     await pool([...scen, ...sweep], a => attempt(...a));
   } finally {
     await browser.close();
