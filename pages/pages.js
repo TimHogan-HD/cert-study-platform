@@ -1,6 +1,6 @@
 // Behaviour for the standalone pages: theme button, day tabs, accordions, toggle groups,
 // checklists, and "Explain differently".
-import { askSite } from '../js/site.js';
+import { TUTOR_API, askSite } from '../js/site.js';
 
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement;
@@ -53,6 +53,7 @@ for (const list of $$('.checklist[data-store]')) {
 }
 
 for (const btn of $$('.ai-explain-btn')) {
+  if (!TUTOR_API) { btn.remove(); continue; }
   const out = document.createElement('div');
   out.className = 'ai-explain-output callout callout-blue';
   out.setAttribute('role', 'status');
