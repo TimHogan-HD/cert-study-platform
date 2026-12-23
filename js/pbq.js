@@ -17,6 +17,8 @@ export function mountPbq(el, q, opts = {}) {
   const ans = opts.state || {}; // key "r-c" -> value
   const pool = q.dnd ? q.rows.flatMap(r => r.cells).find(c => c.opts).opts : [];
   let shown = false;
+  // A row { head: [...] } starts a new part of the grid with its own column names.
+  const colsOf = r => { while (r >= 0 && !q.rows[r].head) r--; return r < 0 ? q.cols : q.rows[r].head; };
   const cellHtml = (c, r, k) => {
     const key = `${r}-${k}`;
     if (c.fixed != null) return `<span class="pbq-fx">${esc(c.fixed)}</span>`;
@@ -27,13 +29,13 @@ export function mountPbq(el, q, opts = {}) {
   el.innerHTML = `<div class="pbq">
     <div class="pbq-brief"><p>${q.brief}</p>${q.exhibit ? `<div class="pbq-exhibit"><div class="pbq-exl">Exhibit</div>${q.exhibit}</div>` : ''}</div>
     ${q.dnd ? `<div class="dnd-pool" aria-label="Items to place">${shuffle(pool.map((o, i) => i)).map(i => `<button type="button" class="dnd-chip" draggable="true" data-i="${i}">${esc(pool[i])}</button>`).join('')}</div><p class="pbq-note">Drag each item onto its target, or tap an item and then tap the target. Tap a placed item to remove it.</p>` : ''}
-    <div class="pbq-grid" style="--n:${q.cols.length}"><div class="pbq-hd">${q.cols.map(c => `<span>${esc(c)}</span>`).join('')}</div>
-    ${q.rows.map((row, r) => `<div class="pbq-row" data-r="${r}"><span class="pbq-lb">${esc(row.label)}</span>${row.cells.map((c, k) => `<span class="pbq-c" data-l="${esc(q.cols[k + 1] || '')}">${cellHtml(c, r, k)}</span>`).join('')}</div>`).join('')}</div>
+    <div class="pbq-grid" style="--n:${q.cols.length}${q.widths ? `;--w:${q.widths}` : ''}"><div class="pbq-hd">${q.cols.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+    ${q.rows.map((row, r) => row.head ? `<div class="pbq-hd pbq-part">${row.head.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : `<div class="pbq-row${row.cells.length === 1 && q.cols.length > 2 ? ' one' : ''}" data-r="${r}"><span class="pbq-lb">${esc(row.label)}</span>${row.cells.map((c, k) => `<span class="pbq-c" data-l="${esc(colsOf(r)[k + 1] || '')}">${cellHtml(c, r, k)}</span>`).join('')}</div>`).join('')}</div>
     <div class="pbq-bar">${exam ? '' : '<button class="btn pri" data-a="check">Check answers</button>'}<button class="btn" data-a="reset">Reset All Answers</button><span class="pbq-score" aria-live="polite"></span></div>
     <div class="pbq-fb"></div></div>`;
   el.querySelectorAll('input[data-key],select[data-key]').forEach(i => i.oninput = i.onchange = () => { ans[i.dataset.key] = i.value; opts.onChange && opts.onChange(ans); if (shown) clearMarks(); });
   if (q.dnd) dnd();
-  const cells = () => q.rows.flatMap((row, r) => row.cells.map((c, k) => ({ c, key: `${r}-${k}`, r })).filter(x => x.c.fixed == null));
+  const cells = () => q.rows.flatMap((row, r) => (row.cells || []).map((c, k) => ({ c, key: `${r}-${k}`, r })).filter(x => x.c.fixed == null));
   const ok = ({ c, key }) => c.input ? c.a.some(a => norm(a) === norm(ans[key])) : String(ans[key]) === String(c.a);
   function grade() { const all = cells(); const earned = all.filter(ok).length; return { earned, total: all.length }; }
   function clearMarks() { shown = false; el.querySelectorAll('.pbq-c').forEach(x => x.classList.remove('right', 'wrong')); el.querySelector('.pbq-fb').innerHTML = ''; const s = el.querySelector('.pbq-score'); if (s) s.textContent = ''; }
@@ -43,7 +45,7 @@ export function mountPbq(el, q, opts = {}) {
     for (const x of cells()) {
       const good = ok(x), span = el.querySelector(`[data-key="${x.key}"]`).closest('.pbq-c');
       span.classList.toggle('right', good); span.classList.toggle('wrong', !good);
-      if (!good) notes.push(`<li><b>${esc(q.rows[x.r].label)}</b>${q.cols.length > 2 ? ` · ${esc(q.cols[+x.key.split('-')[1] + 1])}` : ''}: ${esc(x.c.input ? x.c.a[0] : x.c.opts[x.c.a])}${x.c.why ? ` <span>${esc(x.c.why)}</span>` : ''}</li>`);
+      if (!good) notes.push(`<li><b>${esc(q.rows[x.r].label)}</b>${q.cols.length > 2 ? ` · ${esc(colsOf(x.r)[+x.key.split('-')[1] + 1])}` : ''}: ${esc(x.c.input ? x.c.a[0] : x.c.opts[x.c.a])}${x.c.why ? ` <span>${esc(x.c.why)}</span>` : ''}</li>`);
     }
     const g = grade();
     el.querySelector('.pbq-fb').innerHTML = notes.length ? `<div class="pbq-fix"><b>Correct answers for the cells you missed</b><ul>${notes.join('')}</ul></div>` : `<div class="pbq-fix ok"><b>All correct.</b></div>`;
