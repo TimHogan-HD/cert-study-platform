@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AZ-900 cram · Cert Study</title>
+<meta name="description" content="Six-day cram for Microsoft Azure Fundamentals (AZ-900): comparison tables, exam traps, and daily checklists.">
+<meta name="tutor-api" content="/api/explain">
+<link rel="icon" href="data:,">
+<script>try { const t = localStorage.getItem('csp-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { }</script>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<header class="page-bar"><a href="../index.html">← Network+ study guide</a><button id="theme-toggle" type="button"></button></header>
+<main class="page-main">
+<!-- ═══════════════════════════════════════════════════════════
+     AZ-900 PREREQUISITE CRAM — 6-Day study guide
+     ═══════════════════════════════════════════════════════════ -->
+<div class="obj-section" id="az900-cram">
+  <div class="section-eyebrow">Prerequisite Study</div>
+  <h2>AZ-900: Azure Fundamentals — 6-Day Cram</h2>
+  <p>AZ-900 is strongly recommended before AZ-104. Work through each day, then move to the AZ-104 exam overview below.</p>
+
+  <div class="cram-day-group">
+    <div class="cram-day-tabs">
+      <button class="cram-day-btn active">☁️ Day 1 — Cloud Concepts</button>
+      <button class="cram-day-btn">🏗️ Day 2 — Azure Architecture</button>
+      <button class="cram-day-btn">🌐 Day 3 — Networking &amp; Storage</button>
+      <button class="cram-day-btn">🔐 Day 4 — Identity &amp; Governance</button>
+      <button class="cram-day-btn">📋 Day 5 — Crash Course</button>
+      <button class="cram-day-btn">📝 Day 6 — Last-Minute Cram</button>
+    </div>
+
+    <!-- ── Day 1: Cloud Concepts ── -->
+    <div class="cram-day-panel active">
+      <p class="day-intro">Domain 1 — foundation for all other domains. 25–30% of exam.</p>
+
+      <h3>Cloud Computing Fundamentals</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Model</th><th>Payment</th><th>Flexibility</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label"><abbr title="Capital Expenditure">CapEx</abbr></td><td>Upfront investment</td><td>Fixed — hard to scale</td><td>Physical servers on-prem</td></tr>
+          <tr><td class="row-label"><abbr title="Operational Expenditure">OpEx</abbr></td><td>Pay-as-you-go</td><td>Variable / elastic</td><td>Azure subscriptions</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Cloud Model</th><th>Who uses it</th><th>Best for</th><th>Azure example</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Public</td><td>Anyone</td><td>Dev/test, variable workloads, no CapEx</td><td>Azure, general tenants</td></tr>
+          <tr><td class="row-label">Private</td><td>One org</td><td>Regulated industries (gov, healthcare, finance)</td><td>Azure Stack, on-prem</td></tr>
+          <tr><td class="row-label">Hybrid</td><td>Org with both</td><td>Burst to public; sensitive + non-sensitive split</td><td>ExpressRoute + Azure</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Hybrid ≠ multi-cloud</div><div class="trap-body">Hybrid = public + private. Multi-cloud = multiple public providers (Azure + AWS). The exam distinguishes these.</div></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">On-prem Hyper-V = Private Cloud, not Hybrid</div><div class="trap-body">If an org runs its own virtualized infrastructure (even with Hyper-V), that is Private Cloud. Hybrid requires a live connection between on-premises infrastructure AND a public cloud. "On-prem only" = Private, no matter how modern the virtualization.</div></div>
+
+      <h3>Shared Responsibility Model</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Layer</th><th><abbr title="Infrastructure as a Service">IaaS</abbr></th><th><abbr title="Platform as a Service">PaaS</abbr></th><th><abbr title="Software as a Service">SaaS</abbr></th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Physical infra</td><td>Microsoft</td><td>Microsoft</td><td>Microsoft</td></tr>
+          <tr><td class="row-label">OS &amp; runtime</td><td>Customer</td><td>Microsoft</td><td>Microsoft</td></tr>
+          <tr><td class="row-label">Applications</td><td>Customer</td><td>Customer</td><td>Microsoft</td></tr>
+          <tr><td class="row-label">Data</td><td>Customer</td><td>Customer</td><td>Customer</td></tr>
+          <tr><td class="row-label">Accounts &amp; identity</td><td>Customer</td><td>Customer</td><td>Customer</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Customer always owns data, accounts, and identity</div><div class="trap-body">Regardless of IaaS/PaaS/SaaS — Microsoft never takes over responsibility for your data or identities.</div></div>
+
+      <h3>Cloud Benefits — the distinctions that get tested</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Benefit</th><th>What it means</th><th>Exam trigger phrase</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Scalability</td><td>Ability to increase/decrease resources (vertical = resize; horizontal = add instances) — does not imply automatic adjustment</td><td>"Can scale up/out" / "has capacity to scale"</td></tr>
+          <tr><td class="row-label">Elasticity</td><td>Automatic scaling in response to real-time demand; pay only for what you use</td><td>"Automatically adjusts" / "pay only when needed" / "demand spikes"</td></tr>
+          <tr><td class="row-label">Agility</td><td>Speed to provision/deprovision — minutes vs weeks on-prem</td><td>Quickly deploy / fast response</td></tr>
+          <tr><td class="row-label">High Availability</td><td>Continuous uptime backed by <abbr title="Service Level Agreement">SLA</abbr> guarantees</td><td>Always available / uptime SLA</td></tr>
+          <tr><td class="row-label">Reliability</td><td>Geographic distribution + auto-failover</td><td>Survives regional failure</td></tr>
+          <tr><td class="row-label">Predictability</td><td>Performance and cost consistency</td><td>Consistent performance / cost</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Service Types — IaaS, PaaS, SaaS</h3>
+      <div class="toggle-group">
+        <button class="toggle-btn active" data-target="d1-iaas">IaaS</button>
+        <button class="toggle-btn" data-target="d1-paas">PaaS</button>
+        <button class="toggle-btn" data-target="d1-saas">SaaS</button>
+      </div>
+      <div id="d1-iaas" class="toggle-panel active">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Attribute</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">You manage</td><td>OS, runtime, apps, data, network config</td></tr>
+            <tr><td class="row-label">Microsoft manages</td><td>Physical infra, hardware</td></tr>
+            <tr><td class="row-label">Azure examples</td><td><abbr title="Virtual Machines">VMs</abbr>, <abbr title="Virtual Networks">VNets</abbr>, Storage Accounts</td></tr>
+            <tr><td class="row-label">Decision trigger</td><td>Need full OS control; lift-and-shift</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div id="d1-paas" class="toggle-panel">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Attribute</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">You manage</td><td>Applications and data</td></tr>
+            <tr><td class="row-label">Microsoft manages</td><td>OS, runtime, middleware, infra</td></tr>
+            <tr><td class="row-label">Azure examples</td><td>App Service, Azure SQL, Azure Functions, Cosmos DB, Azure MySQL</td></tr>
+            <tr><td class="row-label">Decision trigger</td><td>Deploy code without managing servers; managed database; developer-focused platform</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div id="d1-saas" class="toggle-panel">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Attribute</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">You manage</td><td>Data and user accounts only</td></tr>
+            <tr><td class="row-label">Microsoft manages</td><td>Everything else</td></tr>
+            <tr><td class="row-label">Azure examples</td><td>Microsoft 365, Dynamics 365</td></tr>
+            <tr><td class="row-label">Decision trigger</td><td>Just use the application as-is</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">PaaS ≠ SaaS — know the examples</div><div class="trap-body">SaaS = complete end-user application (Office 365, Dynamics 365 — you just use it). PaaS = managed platform where you deploy your own code or data (App Service, Azure SQL, Cosmos DB, Azure MySQL, Event Grid). If the scenario involves a developer building on top of it, it's PaaS.</div></div>
+
+      <h3>Complete Azure Service Taxonomy</h3>
+      <p>When a question gives you a service name and asks "what type is this?", you need to know the full list. Bookmark this table.</p>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Service</th><th>Type</th><th>Category</th><th>Why — who manages the OS/runtime</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Virtual Machines</td><td>IaaS</td><td>Compute</td><td>You manage OS, patching, runtime — Microsoft provides the hardware</td></tr>
+          <tr><td class="row-label">VM Scale Sets</td><td>IaaS</td><td>Compute</td><td>Auto-scaling group of identical VMs; you still manage the OS image</td></tr>
+          <tr><td class="row-label">Azure Virtual Desktop</td><td>PaaS</td><td>Compute</td><td>Microsoft manages the session host infrastructure; you manage the desktop image and apps</td></tr>
+          <tr><td class="row-label">App Service</td><td>PaaS</td><td>Compute</td><td>Microsoft manages OS and runtime; you deploy web/API/mobile app code</td></tr>
+          <tr><td class="row-label">Azure Functions</td><td>PaaS / Serverless</td><td>Compute</td><td>Microsoft manages everything; you write function code; billed per execution</td></tr>
+          <tr><td class="row-label">Azure Container Instances (<abbr title="Azure Container Instances">ACI</abbr>)</td><td>PaaS</td><td>Containers</td><td>Single containers on demand; Microsoft manages host OS; fastest startup</td></tr>
+          <tr><td class="row-label">Azure Kubernetes Service (<abbr title="Azure Kubernetes Service">AKS</abbr>)</td><td>PaaS</td><td>Containers</td><td>Microsoft manages control plane; you manage node pools and workloads</td></tr>
+          <tr><td class="row-label">Azure SQL Database</td><td>PaaS</td><td>Data</td><td>Managed SQL engine; you manage schemas, queries, and data</td></tr>
+          <tr><td class="row-label">Azure Database for MySQL</td><td>PaaS</td><td>Data</td><td>Managed MySQL; you manage databases and data only</td></tr>
+          <tr><td class="row-label">Azure Database for PostgreSQL</td><td>PaaS</td><td>Data</td><td>Managed PostgreSQL; same model as MySQL</td></tr>
+          <tr><td class="row-label">Azure Cosmos DB</td><td>PaaS</td><td>Data</td><td>Fully managed globally distributed NoSQL; you define containers and queries</td></tr>
+          <tr><td class="row-label">Azure Synapse Analytics</td><td>PaaS</td><td>Analytics</td><td>Managed data warehouse + Spark + Pipelines; you write queries and pipelines</td></tr>
+          <tr><td class="row-label">Azure Data Lake Storage Gen2</td><td>PaaS</td><td>Storage</td><td>Managed hierarchical storage; you manage files and permissions; built on Blob</td></tr>
+          <tr><td class="row-label">Azure Blob Storage</td><td>PaaS</td><td>Storage</td><td>Object storage; you manage containers and blobs; Microsoft manages servers</td></tr>
+          <tr><td class="row-label">Azure Files</td><td>PaaS</td><td>Storage</td><td>Managed file share; you manage share contents</td></tr>
+          <tr><td class="row-label">Azure Virtual Network (<abbr title="Virtual Network">VNet</abbr>)</td><td>IaaS</td><td>Networking</td><td>Software-defined network you configure; Microsoft runs the physical fabric</td></tr>
+          <tr><td class="row-label">Azure Load Balancer</td><td>PaaS</td><td>Networking</td><td>Layer 4 load balancer; you configure rules; Microsoft manages the service</td></tr>
+          <tr><td class="row-label">Application Gateway</td><td>PaaS</td><td>Networking</td><td>Layer 7 load balancer + <abbr title="Web Application Firewall">WAF</abbr>; you configure routing rules</td></tr>
+          <tr><td class="row-label">Azure Firewall</td><td>PaaS</td><td>Networking</td><td>Managed firewall service; you configure policies; Microsoft runs the engine</td></tr>
+          <tr><td class="row-label">Azure DNS</td><td>PaaS</td><td>Networking</td><td>100% SLA managed DNS; you manage zones and records</td></tr>
+          <tr><td class="row-label">Azure Event Grid</td><td>PaaS</td><td>Messaging</td><td>Managed pub/sub event routing; you define topics and subscriptions</td></tr>
+          <tr><td class="row-label">Azure Service Bus</td><td>PaaS</td><td>Messaging</td><td>Managed enterprise message broker; you manage queues and topics</td></tr>
+          <tr><td class="row-label">Azure Event Hubs</td><td>PaaS</td><td>Messaging</td><td>Managed big data streaming; you configure partitions and consumer groups</td></tr>
+          <tr><td class="row-label">Azure Logic Apps</td><td>PaaS / Serverless</td><td>Integration</td><td>Managed workflow engine; you design flows visually</td></tr>
+          <tr><td class="row-label">Azure Monitor</td><td>PaaS</td><td>Monitoring</td><td>Managed observability platform; you configure alerts and dashboards</td></tr>
+          <tr><td class="row-label">Entra ID (Azure <abbr title="Active Directory">AD</abbr>)</td><td>SaaS</td><td>Identity</td><td>Microsoft manages the identity directory; you manage users, groups, and policies</td></tr>
+          <tr><td class="row-label">Microsoft 365 (Office 365)</td><td>SaaS</td><td>Productivity</td><td>Microsoft manages the entire application stack; you configure users and policies</td></tr>
+          <tr><td class="row-label">Dynamics 365</td><td>SaaS</td><td>Business apps</td><td>Microsoft manages CRM/ERP application; you configure and use it</td></tr>
+          <tr><td class="row-label">Microsoft Intune</td><td>SaaS</td><td>Device management</td><td>Cloud MDM/MAM; you configure policies; Microsoft manages the service</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Serverless and Automation Tools</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Tool</th><th>Audience</th><th>Trigger phrase</th><th>Key trait</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Azure Functions</td><td>Developers</td><td>"Custom code" + "event-driven"</td><td>Code-first, no infra management</td></tr>
+          <tr><td class="row-label">Logic Apps</td><td>IT pros / devs</td><td>"Enterprise integration" + "workflow"</td><td>Designer-first, visual connectors</td></tr>
+          <tr><td class="row-label">Power Automate</td><td>Non-technical</td><td>"Low-code / no-code" + "citizen developers" + "Salesforce/SAP connectors"</td><td>400+ pre-built connectors, GUI-only</td></tr>
+          <tr><td class="row-label">Azure Automation</td><td>IT Ops</td><td>"Runbooks" + "patching" + "repetitive infra tasks" + "respond to Monitor alerts"</td><td>Not a workflow builder — use for IT scripts and alert-driven automation</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Automate Monitor alert responses → Azure Automation, not Power Automate</div><div class="trap-body">Power Automate is for business workflows and Office 365 integrations. Azure Automation handles IT operations: PowerShell/Python runbooks, scheduled tasks, and automated responses to Azure Monitor alerts. "Monitor alert → trigger remediation script" = Azure Automation.</div></div>
+    </div><!-- /Day 1 -->
+
+    <!-- ── Day 2: Azure Architecture ── -->
+    <div class="cram-day-panel">
+      <p class="day-intro">Domain 2 part 1 — resource hierarchy, global infra, compute. 35–40% of exam.</p>
+
+      <h3>Resource Organization Hierarchy</h3>
+      <div class="hierarchy">
+        <div class="hier-level"><div class="hier-box hier-l0"><span class="hb-name">Management Groups</span><span class="hb-desc">Apply policies/<abbr title="Role-Based Access Control">RBAC</abbr> at scale — max 6 levels deep, 10,000/directory</span></div></div>
+        <div class="hier-level"><div class="hier-indent"></div><div class="hier-box hier-l1"><span class="hb-name">Subscriptions</span><span class="hb-desc">Billing boundary + access boundary</span></div></div>
+        <div class="hier-level"><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-box hier-l2"><span class="hb-name">Resource Groups</span><span class="hb-desc">Logical container — deleting it deletes all resources inside</span></div></div>
+        <div class="hier-level"><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-box hier-l3"><span class="hb-name">Resources</span><span class="hb-desc">Individual VMs, storage accounts, databases, etc.</span></div></div>
+      </div>
+      <br>
+      <div class="trap"><span class="trap-badge">Key rule</span><div class="trap-title">Policies and RBAC flow downward</div><div class="trap-body">Set at Management Group level → inherited by all subscriptions, resource groups, and resources below it.</div></div>
+
+      <h3>Regions, Availability Zones, and SLAs</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Option</th><th>Protects against</th><th>Min count</th><th>SLA</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Single VM + Premium SSD</td><td>Nothing (no redundancy)</td><td>1</td><td>99.9%</td></tr>
+          <tr><td class="row-label">Availability Set</td><td>Rack/hardware failure within one datacenter</td><td>2 VMs</td><td>99.95%</td></tr>
+          <tr><td class="row-label">Availability Zones</td><td>Entire datacenter failure (physically separate DCs)</td><td>2 VMs across 2 <abbr title="Availability Zones">AZs</abbr></td><td>99.99%</td></tr>
+          <tr><td class="row-label">Free tier</td><td>—</td><td>—</td><td>No SLA</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">99.99% = Availability Zones, not Availability Sets</div><div class="trap-body">Sets top out at 99.95% and only protect against rack failure inside one DC. If a scenario requires 99.99%, the answer is AZs.</div></div>
+
+      <h3>Compute Services — pick the right one</h3>
+      <div class="toggle-group">
+        <button class="toggle-btn active" data-target="d2-vms">VMs</button>
+        <button class="toggle-btn" data-target="d2-containers">Containers</button>
+        <button class="toggle-btn" data-target="d2-paas">PaaS / Serverless</button>
+      </div>
+      <div id="d2-vms" class="toggle-panel active">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Service</th><th>Type</th><th>Use case</th><th>Key detail</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">Virtual Machines</td><td>IaaS</td><td>Lift-and-shift, full OS control</td><td>Pay even when stopped (must deallocate)</td></tr>
+            <tr><td class="row-label">VM Scale Sets</td><td>IaaS</td><td>Auto-scaling identical VMs</td><td>Up to 1,000 instances</td></tr>
+            <tr><td class="row-label">Azure Virtual Desktop</td><td>PaaS</td><td>Remote desktop, multi-session Windows</td><td>Replaces physical <abbr title="Virtual Desktop Infrastructure">VDI</abbr></td></tr>
+          </tbody>
+        </table></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Stopped ≠ Deallocated</div><div class="trap-body">VM must be stopped (deallocated) to avoid compute charges. "Stopped" still runs the meter. Storage is always charged.</div></div>
+      </div>
+      <div id="d2-containers" class="toggle-panel">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Service</th><th>Use case</th><th>Speed</th><th>Orchestration</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label"><abbr title="Azure Container Instances">ACI</abbr></td><td>Dev/test, simple burst, fastest startup</td><td>Fastest to start</td><td>None — single containers</td></tr>
+            <tr><td class="row-label"><abbr title="Azure Kubernetes Service">AKS</abbr></td><td>Production microservices, complex apps</td><td>Slower setup</td><td>Full Kubernetes orchestration</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div id="d2-paas" class="toggle-panel">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Service</th><th>Type</th><th>Timeout</th><th>Trigger phrase</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">App Service</td><td>PaaS</td><td>No timeout — always on</td><td>Web app / API / no infra management</td></tr>
+            <tr><td class="row-label">Azure Functions</td><td>Serverless</td><td>5 min (Consumption); 60 min (Premium)</td><td>Event-driven / serverless code</td></tr>
+            <tr><td class="row-label">Logic Apps</td><td>Serverless</td><td>Long-running workflows OK</td><td>Visual designer / enterprise integration</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <h3>Azure Resource Manager (<abbr title="Azure Resource Manager">ARM</abbr>)</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Tool</th><th>Type</th><th>Sends requests to</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Azure Portal</td><td>Web GUI</td><td>ARM</td></tr>
+          <tr><td class="row-label">Azure CLI</td><td>Cross-platform CLI</td><td>ARM</td></tr>
+          <tr><td class="row-label">Azure PowerShell</td><td>PowerShell module</td><td>ARM</td></tr>
+          <tr><td class="row-label">REST API</td><td><abbr title="Hypertext Transfer Protocol">HTTP</abbr></td><td>ARM</td></tr>
+          <tr><td class="row-label">Terraform</td><td>Multi-cloud IaC</td><td>ARM (via provider)</td></tr>
+          <tr><td class="row-label">ARM Templates</td><td>Declarative JSON IaC</td><td>ARM directly</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">ARM is the control plane, not a tool</div><div class="trap-body">"Which layer accepts requests from any Azure tool or API?" = Azure Resource Manager. Portal/CLI/PowerShell are clients that talk TO ARM.</div></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Region pairs are Microsoft-defined</div><div class="trap-body">You cannot choose or customize region pairs. Microsoft defines them, minimum 300 miles apart. They are used for planned maintenance ordering and geo-redundant storage replication.</div></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">ACI vs AKS scenario signals</div><div class="trap-body">Simple / burst / fastest startup / dev-test = ACI. Production / microservices / orchestration = AKS.</div></div>
+    </div><!-- /Day 2 -->
+
+    <!-- ── Day 3: Networking & Storage ── -->
+    <div class="cram-day-panel">
+      <p class="day-intro">Domain 2 part 2 — VNet peering, redundancy decision tree, endpoints. 35–40% of exam.</p>
+
+      <h3><abbr title="Virtual Private Network">VPN</abbr> Gateway vs ExpressRoute</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Attribute</th><th>VPN Gateway</th><th>ExpressRoute</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Connection type</td><td>Encrypted tunnel over public internet</td><td>Private dedicated connection — no public internet</td></tr>
+          <tr><td class="row-label">SLA</td><td>99.9% (Basic) / 99.95% (Standard+)</td><td>99.95%</td></tr>
+          <tr><td class="row-label">Performance</td><td>Variable (shared internet)</td><td>Predictable, consistent</td></tr>
+          <tr><td class="row-label">Cost</td><td>Lower</td><td>Higher</td></tr>
+          <tr><td class="row-label">Compliance</td><td>Not suitable for strict requirements</td><td>Meets regulatory compliance</td></tr>
+          <tr><td class="row-label">Best for</td><td>Cost-effective site-to-site or point-to-site</td><td>Compliance, large data transfer, predictable perf</td></tr>
+          <tr><td class="row-label">Maximum reliability</td><td colspan="2" class="cmp-merged">Use both together</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Application Gateway ≠ hybrid connectivity</div><div class="trap-body">Application Gateway is a web traffic load balancer with WAF for HTTP/<abbr title="Hypertext Transfer Protocol Secure">HTTPS</abbr> apps. It does NOT connect on-premises networks to Azure. For private, low-latency hybrid connectivity → ExpressRoute. For encrypted internet-based connectivity → VPN Gateway.</div></div>
+
+      <h3><abbr title="Network Security Group">NSG</abbr> vs. Azure Firewall</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Attribute</th><th><abbr title="Network Security Group">NSG</abbr></th><th>Azure Firewall</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Scope</td><td>Single subnet or NIC</td><td>Centralized — spans multiple VNets</td></tr>
+          <tr><td class="row-label">Rules</td><td>Inbound/outbound allow/deny by port, IP, protocol</td><td>Application &amp; network rules + FQDN filtering + threat intelligence</td></tr>
+          <tr><td class="row-label">Management</td><td>Per-resource</td><td>Central hub (Azure Firewall Manager)</td></tr>
+          <tr><td class="row-label">Use case</td><td>Expose one VM on HTTP/S; isolate a subnet</td><td>Inspect/control traffic across 15+ VNets centrally</td></tr>
+          <tr><td class="row-label">Cost</td><td>Free</td><td>Paid per deployment hour + data processed</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">NSG is sufficient for a single VM — Firewall is for multi-VNet scope</div><div class="trap-body">Adding an NSG inbound rule for ports 80/443 is the correct and complete solution for exposing a single Azure VM web app. Azure Firewall is overkill for one VM — its value is centralized policy enforcement across many VNets simultaneously.</div></div>
+
+      <h3>VNet Peering and Endpoints</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Concept</th><th>What it connects</th><th>Key detail</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label"><abbr title="Virtual Network">VNet</abbr></td><td>Azure network boundary</td><td>Doesn't span regions; free service</td></tr>
+          <tr><td class="row-label">Subnet</td><td>Divides a VNet</td><td>Different <abbr title="Network Security Group">NSG</abbr> rules per tier/subnet</td></tr>
+          <tr><td class="row-label">VNet Peering</td><td>VNet ↔ VNet</td><td>Non-transitive — A↔B + B↔C ≠ A↔C; data transfer charges apply</td></tr>
+          <tr><td class="row-label">Service Endpoint</td><td>VNet resources → Azure PaaS</td><td>Traffic over backbone; PaaS public endpoint still exists</td></tr>
+          <tr><td class="row-label">Private Endpoint</td><td>PaaS service → private IP in VNet</td><td>Public endpoint can be fully disabled; strictest compliance</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout callout-blue">
+        <div class="callout-title">How VNet Peering Works — and Why It Is Non-Transitive</div>
+        VNet Peering creates a direct, low-latency link between two VNets using Microsoft's backbone network (not the public internet). Traffic between peered VNets is encrypted and does not traverse the internet. Peering is non-transitive because each peering is an independent configuration object — Azure does not automatically chain them. If VNet-A peers with VNet-B, and VNet-B peers with VNet-C, the routing table in VNet-A only knows about VNet-B's address space. VNet-C is unknown to VNet-A. To enable A↔C communication, you must create a third peering explicitly between A and C. The alternative is to deploy a hub-spoke topology with Azure Firewall or a Network Virtual Appliance in the hub, which can route between spokes.
+      </div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">VNet Peering ≠ connecting to PaaS</div><div class="trap-body">"Connect Azure SQL to a VNet" = Service Endpoint or Private Endpoint. VNet Peering only connects VNet to VNet.</div></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">VNet Peering is non-transitive</div><div class="trap-body">A↔B and B↔C does NOT give A↔C. Each pair needs an explicit peering created.</div></div>
+
+      <h3>Service Endpoint vs. Private Endpoint — When to Use Each</h3>
+      <p>Both give your VNet resources private access to Azure PaaS services (SQL, Storage, etc.), but they differ in how the endpoint is exposed and what remains publicly accessible.</p>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Dimension</th><th>Service Endpoint</th><th>Private Endpoint</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">What it does</td><td>Routes traffic from your subnet to the PaaS service over the Azure backbone, bypassing the public internet</td><td>Creates a private IP address in your VNet that maps to the PaaS service — the service gets a NIC inside your VNet</td></tr>
+          <tr><td class="row-label">Public endpoint</td><td>Still exists — the PaaS service still has a public IP that anyone can potentially reach</td><td>Can be fully disabled — PaaS service becomes reachable only from inside the VNet</td></tr>
+          <tr><td class="row-label">Data exfiltration risk</td><td>Higher — the endpoint changes routing only; each target resource still requires its own VNet firewall rule. However, a VM in the subnet can reach any publicly accessible resource of that service type (e.g., a competitor's storage account), not just your own — there's no automatic restriction to your organization's resources</td><td>Lower — maps to one specific resource instance by private IP; other instances of the same service are not reachable through this endpoint</td></tr>
+          <tr><td class="row-label">On-prem access</td><td>Does not extend to on-prem clients via VPN/ExpressRoute by default</td><td>Yes — on-prem clients reaching the VNet via VPN or ExpressRoute can access the PaaS service through the private IP</td></tr>
+          <tr><td class="row-label">Cost</td><td>Free</td><td>Per-hour cost for the private endpoint resource + data processing fee</td></tr>
+          <tr><td class="row-label">Use case</td><td>Simple, low-cost isolation when the public endpoint being theoretically accessible is acceptable</td><td>Maximum security — regulatory compliance requiring no public exposure; on-prem access to PaaS; zero-trust architectures</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Storage Types</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Type</th><th>Data format</th><th>Use case</th><th>Key trigger phrase</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Blob</td><td>Unstructured objects</td><td>Images, video, backups, logs</td><td>"Unstructured" / "objects" / "media"</td></tr>
+          <tr><td class="row-label">Azure Files</td><td>File shares (<abbr title="Server Message Block">SMB</abbr> / <abbr title="Network File System">NFS</abbr>)</td><td>Lift-and-shift file servers</td><td>"File share" / "SMB" / "replace file server"</td></tr>
+          <tr><td class="row-label">Queue</td><td>Messages (async)</td><td>Decouple application components</td><td>"Async processing" / "decouple"</td></tr>
+          <tr><td class="row-label">Table</td><td>NoSQL key-value</td><td>Semi-structured, flexible schema</td><td>"NoSQL" / "key-value" / "no fixed schema"</td></tr>
+          <tr><td class="row-label">Disk</td><td>Block storage</td><td>Persistent storage for VMs</td><td>"VM disk" / "persistent" / "block storage"</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Azure Data Lake Storage — What It Is and How It Relates to Blob</h3>
+      <p><strong>Azure Data Lake Storage Gen2</strong> is not a separate, standalone service — it is <strong>Azure Blob Storage with the hierarchical namespace (HNS) feature enabled</strong>. When you create a storage account and turn on hierarchical namespace, you get all Blob Storage capabilities plus true directory semantics, POSIX permissions, and compatibility with big data frameworks like Apache Spark and Hadoop.</p>
+
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Capability</th><th>Standard Blob Storage</th><th>Data Lake Gen2 (Blob + HNS)</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Underlying service</td><td>Azure Blob</td><td>Azure Blob (same infrastructure, same storage account)</td></tr>
+          <tr><td class="row-label">Directory structure</td><td>Flat — "folders" are just naming prefixes in object keys</td><td>True hierarchical filesystem — directories are real objects with atomic operations</td></tr>
+          <tr><td class="row-label">Rename a directory</td><td>Must copy every object with a new prefix and delete originals — O(n), slow and expensive at scale</td><td>Atomic metadata update — O(1), milliseconds regardless of how many files are inside</td></tr>
+          <tr><td class="row-label">File-level permissions</td><td>RBAC at container or account level only</td><td>POSIX ACLs — set different permissions per file and per directory for different users and service principals</td></tr>
+          <tr><td class="row-label">Big data framework support</td><td>Requires workarounds; not natively HDFS-compatible</td><td>Native HDFS compatibility via ABFS (Azure Blob File System) driver — Spark, Hive, Databricks, HDInsight work natively</td></tr>
+          <tr><td class="row-label">Integration with analytics</td><td>Functional but not optimized</td><td>Recommended and fully optimized for Synapse Analytics, Azure Databricks, HDInsight</td></tr>
+          <tr><td class="row-label">Access tiers (Hot/Cool/Archive)</td><td>Yes — all four tiers available</td><td>Yes — same tier mechanism, since it is built on Blob infrastructure</td></tr>
+          <tr><td class="row-label">When to choose standard Blob</td><td colspan="2">Use standard Blob when you need simple object storage without big data analytics — static website hosting, CDN origin files, backup archives, media files, application logs at small/medium scale. No need to pay for HNS namespace operation costs.</td></tr>
+          <tr><td class="row-label">When to choose Data Lake Gen2</td><td colspan="2">Use Data Lake Gen2 when you have petabyte-scale datasets, need Spark/Databricks/Synapse integration, have data engineering pipelines that rename/move directories frequently, or need POSIX-level permissions for data governance.</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="callout callout-blue">
+        <div class="callout-title">The Analytics Pipeline: Where Data Lake Fits</div>
+        A typical Azure analytics architecture: (1) <strong>Ingest</strong> — raw data lands in Data Lake Gen2 from databases, <abbr title="Internet of Things">IoT</abbr> devices, event streams, and file exports. This is the "bronze" raw layer. (2) <strong>Transform</strong> — Azure Databricks or Synapse Spark pools read raw data, clean and join it, and write curated "silver" and "gold" layers back to Data Lake. (3) <strong>Serve</strong> — clean aggregated data is loaded into Azure Synapse dedicated SQL pools or Azure SQL Database for reporting, or served directly from Data Lake via Synapse Serverless SQL. This is why Data Lake appears in "big data" and "analytics pipeline" questions — it is the central raw data repository, not a monitoring or logging tool.
+      </div>
+
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Azure Data Lake = big data storage, not monitoring</div><div class="trap-body">Data Lake is frequently offered as a wrong answer for monitoring and logging questions because it stores large volumes of data. But it has no real-time alerting, no dashboards, and no <abbr title="Kusto Query Language">KQL</abbr>. To correlate events from multiple Azure resources → Log Analytics. To aggregate resource metrics and trigger alerts → Azure Monitor. Data Lake is for data scientists and analytics engineers, not operations teams.</div></div>
+
+      <h3>Blob Access Tiers</h3>
+      <div class="tier-chart">
+        <div class="tier-row"><span class="tier-label tier-label-hot">Hot</span><div class="tier-bar-wrap"><div class="tier-bar tier-bar-hot" style="width:90%">Highest storage cost</div></div><span class="tier-note">No min · Frequent access</span></div>
+        <div class="tier-row"><span class="tier-label tier-label-cool">Cool</span><div class="tier-bar-wrap"><div class="tier-bar tier-bar-cool" style="width:60%">Medium storage cost</div></div><span class="tier-note">30-day min · Infrequent</span></div>
+        <div class="tier-row"><span class="tier-label tier-label-cold">Cold</span><div class="tier-bar-wrap"><div class="tier-bar tier-bar-cold" style="width:35%">Lower storage cost</div></div><span class="tier-note">90-day min · Rarely accessed</span></div>
+        <div class="tier-row"><span class="tier-label tier-label-arch">Archive</span><div class="tier-bar-wrap"><div class="tier-bar tier-bar-arch" style="width:15%">Lowest storage cost</div></div><span class="tier-note">180-day min · Rehydration req.</span></div>
+      </div>
+      <p class="day-tip">Bar length ≈ relative storage cost. Access cost is inverse — Archive is cheapest to store but most expensive to read.</p>
+      <br>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Archive requires rehydration</div><div class="trap-body">Archive blobs cannot be read directly. They must be rehydrated first — this takes hours. Do not use Archive for anything that might need to be accessed quickly.</div></div>
+
+      <h3>Storage Redundancy</h3>
+      <div class="toggle-group">
+        <button class="toggle-btn active" data-target="d3-redun-guide">Decision guide</button>
+        <button class="toggle-btn" data-target="d3-redun-full">Full comparison</button>
+      </div>
+      <div id="d3-redun-guide" class="toggle-panel active">
+        <div class="decision-grid">
+          <div class="d-card"><div class="d-card-trigger">Cost-sensitive, non-critical data</div><div class="d-card-answer"><abbr title="Locally Redundant Storage">LRS</abbr></div><div class="d-card-note">3 copies, 1 datacenter</div></div>
+          <div class="d-card"><div class="d-card-trigger"><abbr title="High Availability">HA</abbr> within region, zone-failure protection</div><div class="d-card-answer"><abbr title="Zone-Redundant Storage">ZRS</abbr></div><div class="d-card-note">3 copies across 3 AZs</div></div>
+          <div class="d-card"><div class="d-card-trigger">Regional <abbr title="Disaster Recovery">DR</abbr>, don't need to read secondary</div><div class="d-card-answer"><abbr title="Geo-Redundant Storage">GRS</abbr> or <abbr title="Geo-Zone-Redundant Storage">GZRS</abbr></div><div class="d-card-note">6 copies, requires failover to read secondary</div></div>
+          <div class="d-card"><div class="d-card-trigger">Regional DR + read from secondary without failover</div><div class="d-card-answer"><abbr title="Read-Access Geo-Redundant Storage">RA-GRS</abbr> or <abbr title="Read-Access Geo-Zone-Redundant Storage">RA-GZRS</abbr></div><div class="d-card-note">Same as GRS/GZRS but read access to secondary anytime</div></div>
+          <div class="d-card"><div class="d-card-trigger">Maximum HA + DR + secondary reads</div><div class="d-card-answer">RA-GZRS</div><div class="d-card-note">Best of everything — 3 AZs + remote region + read access</div></div>
+        </div>
+      </div>
+      <div id="d3-redun-full" class="toggle-panel">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Option</th><th>Copies</th><th>Scope</th><th>Read secondary without failover?</th><th>SLA</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">LRS</td><td>3</td><td>1 datacenter</td><td class="no">✗</td><td>99.9% r/w</td></tr>
+            <tr><td class="row-label">ZRS</td><td>3</td><td>3 AZs in region</td><td class="no">✗</td><td>99.9% r/w</td></tr>
+            <tr><td class="row-label">GRS</td><td>6</td><td>Local DC + remote region</td><td class="no">✗</td><td>99.9% r/w</td></tr>
+            <tr><td class="row-label">RA-GRS</td><td>6</td><td>Local DC + remote region</td><td class="yes">✓</td><td>99.99% read / 99.9% write</td></tr>
+            <tr><td class="row-label">GZRS</td><td>6</td><td>3 AZs + remote region</td><td class="no">✗</td><td>99.9% r/w</td></tr>
+            <tr><td class="row-label">RA-GZRS</td><td>6</td><td>3 AZs + remote region</td><td class="yes">✓</td><td>99.99% read / 99.9% write</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">GRS ≠ read access to secondary</div><div class="trap-body">GRS and GZRS require a failover event before you can write/read the secondary. Only RA-GRS and RA-GZRS allow reading secondary without failover.</div></div>
+
+      <h3>Messaging and Eventing</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Service</th><th>Type</th><th>Trigger phrase</th><th>Key trait</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Event Grid</td><td>Pub/sub event routing</td><td>"React to Azure service events" / "blob created"</td><td>Near real-time, lightweight</td></tr>
+          <tr><td class="row-label">Service Bus</td><td>Enterprise message queue</td><td>"Guaranteed delivery" / "ordering" / "dead-letter"</td><td>Durable, <abbr title="First In, First Out">FIFO</abbr>, transactions</td></tr>
+          <tr><td class="row-label">Queue Storage</td><td>Simple message queue</td><td>"Simple HTTP-accessible queue" / "cheap"</td><td>FIFO, no advanced features, very low cost</td></tr>
+          <tr><td class="row-label">Event Hubs</td><td>Big data streaming</td><td>"<abbr title="Internet of Things">IoT</abbr>" / "telemetry" / "high volume" / "Kafka"</td><td>Millions of events/sec, Kafka-compatible</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Same VNet = communicate by default; different VNets = need peering</div><div class="trap-body">VMs in different subnets of the SAME VNet can communicate with each other by default — no extra configuration needed. VMs in DIFFERENT VNets cannot communicate by default; they require VNet Peering (or a VPN/ExpressRoute). NSGs can be used to restrict same-VNet traffic, but absence of an NSG does not block it.</div></div>
+    </div><!-- /Day 3 -->
+
+    <!-- ── Day 4: Identity, Security & Governance ── -->
+    <div class="cram-day-panel">
+      <p class="day-intro">Domain 2 part 3 + Domain 3 — RBAC, Policy, Locks, Cost, Monitoring. 30–35% of exam.</p>
+
+      <h3>Entra ID vs <abbr title="Active Directory Domain Services">AD DS</abbr></h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Attribute</th><th>Entra ID (Cloud)</th><th>AD DS (On-Premises)</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Protocol</td><td><abbr title="Hypertext Transfer Protocol">HTTP</abbr>/<abbr title="Hypertext Transfer Protocol Secure">HTTPS</abbr>, <abbr title="Open Authorization">OAuth</abbr>, <abbr title="OpenID Connect">OIDC</abbr></td><td><abbr title="Kerberos Network Authentication Protocol">Kerberos</abbr>, <abbr title="Lightweight Directory Access Protocol">LDAP</abbr></td></tr>
+          <tr><td class="row-label">Structure</td><td>Flat (no OUs or domains)</td><td>Hierarchical (OUs, domains, forests)</td></tr>
+          <tr><td class="row-label">Management</td><td>Microsoft-managed</td><td>Self-managed (you run DCs)</td></tr>
+          <tr><td class="row-label">Use case</td><td>Cloud and SaaS apps</td><td>On-prem Windows environments</td></tr>
+          <tr><td class="row-label">Domain join</td><td>Azure AD Join / Entra Join</td><td>Traditional domain join</td></tr>
+        </tbody>
+      </table></div>
+      <p class="day-note"><strong>Entra Domain Services</strong> — managed Kerberos/LDAP in Azure without running your own domain controllers. Bridge for legacy apps that need AD but without managing DCs.</p>
+
+      <h3>Authentication Methods</h3>
+      <div class="toggle-group">
+        <button class="toggle-btn active" data-target="d4-authn-all">All methods</button>
+        <button class="toggle-btn" data-target="d4-authn-b2">B2B vs B2C</button>
+      </div>
+      <div id="d4-authn-all" class="toggle-panel active">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Method</th><th>What it does</th><th>When to use</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label"><abbr title="Single Sign-On">SSO</abbr></td><td>Authenticate once → access multiple apps</td><td>Users needing access to multiple services</td></tr>
+            <tr><td class="row-label"><abbr title="Multi-Factor Authentication">MFA</abbr></td><td>Something you know + have + are</td><td>High-security scenarios, admin accounts</td></tr>
+            <tr><td class="row-label">Passwordless</td><td>Windows Hello, Authenticator app, <abbr title="Fast Identity Online 2">FIDO2</abbr> keys</td><td>Strongest auth — eliminates password risk</td></tr>
+            <tr><td class="row-label">Conditional Access</td><td>Policy-based access using signals (location, device, risk)</td><td>Require MFA for admins; block untrusted locations</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div id="d4-authn-b2" class="toggle-panel">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Type</th><th>User type</th><th>Identity source</th><th>Example scenario</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label"><abbr title="Business-to-Business">B2B</abbr></td><td>External business partners</td><td>Partner's own identity provider</td><td>Contractor accessing your Azure resources as a guest</td></tr>
+            <tr><td class="row-label"><abbr title="Business-to-Consumer">B2C</abbr></td><td>End consumers</td><td>Social providers (Google, Facebook) or local accounts</td><td>Customer-facing app with social login</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="callout callout-blue">
+        <div class="callout-title">Conditional Access — How It Actually Works</div>
+        Conditional Access is a policy engine that runs at sign-in time. It evaluates signals — <strong>who</strong> is signing in (user identity, group membership), <strong>what</strong> they are signing into (which app), <strong>where</strong> they are (IP address, named location, country), <strong>how risky</strong> the sign-in is (Identity Protection risk score), and <strong>what device</strong> they are using (compliant, managed, or unmanaged). Based on these signals, it applies access controls: allow, block, require MFA, require compliant device, or require agreed terms of use. Conditional Access does NOT protect documents after access is granted — it only enforces access at the moment of authentication.
+      </div>
+
+      <h3>RBAC — Built-in Roles and Scope</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Role</th><th>Create/manage resources</th><th>Delete resources</th><th>Delegate access</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Owner</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td class="row-label">Contributor</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+          <tr><td class="row-label">Reader</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+          <tr><td class="row-label">User Access Administrator</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓ (access only)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="day-note">Scope flows downward: Management Group → Subscription → Resource Group → Resource. Deny assignments override Allow at any level.</p>
+
+      <h3>Governance — RBAC vs Policy vs Locks</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Tool</th><th>Controls</th><th>Scope of enforcement</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">RBAC</td><td>WHO can do WHAT</td><td>Applied to users/groups/service principals</td><td>Only admins can start/stop VMs</td></tr>
+          <tr><td class="row-label">Azure Policy</td><td>WHAT can be deployed and HOW</td><td>Applied to resources at deployment/config time</td><td>Only allow VMs in West US region</td></tr>
+          <tr><td class="row-label">Resource Locks</td><td>Prevent deletion or modification</td><td>Applied to any resource, RG, or subscription</td><td>Production DB cannot be deleted by anyone — overrides Owner role</td></tr>
+          <tr><td class="row-label">Azure Blueprints</td><td>WHAT environment template to deploy</td><td>Applied at subscription setup time; bundles ARM + Policy + RBAC</td><td>Deploy a compliant subscription with approved VNets, policies, and roles pre-configured</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Policy vs. Locks vs. Blueprints — three-way decision rule</div><div class="trap-body">"Enforce standards on new AND existing resources" → Azure Policy. "Prevent anyone (even admins) from deleting/modifying" → Resource Lock. "Repeatable compliant environment deployment for new subscriptions" → Azure Blueprints. Blueprints are for initial setup, not ongoing enforcement.</div></div>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Lock type</th><th>Read</th><th>Modify</th><th>Delete</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">CanNotDelete</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+          <tr><td class="row-label">ReadOnly</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Owner role does NOT bypass locks</div><div class="trap-body">Resource locks override ALL RBAC roles including Owner. Owner must explicitly remove the lock before making changes.</div></div>
+      <p class="day-note"><strong>Azure Policy effects:</strong> <span class="pill pill-amber">Audit</span> log only &nbsp; <span class="pill pill-red">Deny</span> block action &nbsp; <span class="pill pill-blue">DeployIfNotExists</span> auto-deploy &nbsp; <span class="pill pill-teal">Modify</span> update properties</p>
+
+      <h3>Security Models</h3>
+      <div class="toggle-group">
+        <button class="toggle-btn active" data-target="d4-sec-did">Defense-in-Depth</button>
+        <button class="toggle-btn" data-target="d4-sec-zt">Zero Trust</button>
+      </div>
+      <div id="d4-sec-did" class="toggle-panel active">
+        <div class="did-layers">
+          <div class="did-layer did-phys"><span class="dl-name">Physical</span><span class="dl-note">Datacenters, hardware — Microsoft's responsibility</span></div>
+          <div class="did-layer did-id"><span class="dl-name">Identity &amp; Access</span><span class="dl-note">Entra ID, MFA, Conditional Access, RBAC</span></div>
+          <div class="did-layer did-perim"><span class="dl-name">Perimeter</span><span class="dl-note"><abbr title="Distributed Denial of Service">DDoS</abbr> protection, Azure Firewall</span></div>
+          <div class="did-layer did-net"><span class="dl-name">Network</span><span class="dl-note">NSGs, VNet segmentation, VPN</span></div>
+          <div class="did-layer did-comp"><span class="dl-name">Compute</span><span class="dl-note">Endpoint protection, OS patching, VM access control</span></div>
+          <div class="did-layer did-app"><span class="dl-name">Application</span><span class="dl-note">Secure coding, no secrets in code, <abbr title="Web Application Firewall">WAF</abbr></span></div>
+          <div class="did-layer did-data"><span class="dl-name">Data</span><span class="dl-note">Encryption at rest/in transit, classification — innermost, most valuable</span></div>
+        </div>
+        <p class="day-tip">Outside → in. Each layer slows down an attacker. Compromise of one layer doesn't mean full breach.</p>
+      </div>
+      <div id="d4-sec-zt" class="toggle-panel">
+        <div class="cmp-wrap"><table class="cmp-table">
+          <thead><tr><th>Principle</th><th>What it means</th><th>How Azure implements it</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">Verify explicitly</td><td>Always authenticate and authorize using all available signals</td><td>Conditional Access, MFA, Entra ID</td></tr>
+            <tr><td class="row-label">Use least privilege</td><td>Limit user rights; use Just-In-Time access</td><td>RBAC, Privileged Identity Management</td></tr>
+            <tr><td class="row-label">Assume breach</td><td>Minimize blast radius; segment access; assume attackers are inside</td><td>Network segmentation, monitoring, encryption</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <h3>Cost Management Tools</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Tool</th><th>Purpose</th><th>When to use</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Pricing Calculator</td><td>Estimate cost of NEW deployments before building</td><td>Planning a new Azure deployment</td></tr>
+          <tr><td class="row-label"><abbr title="Total Cost of Ownership">TCO</abbr> Calculator</td><td>Compare on-prem vs Azure total cost over time</td><td>Justifying cloud migration to management</td></tr>
+          <tr><td class="row-label">Cost Management + Billing</td><td>Analyze and optimize EXISTING Azure spend</td><td>Day-to-day cost monitoring and budgeting</td></tr>
+          <tr><td class="row-label">Azure Advisor</td><td>Best-practice recommendations across 5 categories</td><td>Finding cost-saving and optimization opportunities</td></tr>
+        </tbody>
+      </table></div>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Cost reduction strategy</th><th>Max savings</th><th>Trade-off</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Reserved Instances (1 or 3yr)</td><td>Up to 72% vs <abbr title="Pay-As-You-Go">PAYG</abbr></td><td>Commitment — can't change instance type freely</td></tr>
+          <tr><td class="row-label">Azure Hybrid Benefit (Windows)</td><td>Up to 40%</td><td>Must have existing Windows Server licenses</td></tr>
+          <tr><td class="row-label">Azure Hybrid Benefit (SQL)</td><td>Up to 55%</td><td>Must have existing SQL Server licenses</td></tr>
+          <tr><td class="row-label">Spot VMs</td><td>Steep discount</td><td>Evicted with 30-sec notice — only batch/dev/test workloads</td></tr>
+          <tr><td class="row-label">Deallocate idle VMs</td><td>Compute cost</td><td>Storage still charged; must remember to deallocate</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Monitoring Tools</h3>
+      <p>Azure's monitoring stack is layered. Azure Monitor is the foundation that everything else sits on top of or feeds into. Understanding the relationships between services prevents confusing them on scenario questions.</p>
+
+      <div class="callout callout-blue">
+        <div class="callout-title">How the Monitoring Services Relate to Each Other</div>
+        <strong>Azure Monitor</strong> is the collection platform — it ingests metrics (numerical time-series data) and logs (structured event data) from all Azure resources automatically. <strong>Log Analytics workspaces</strong> are where those logs are stored and queried with KQL. <strong>Application Insights</strong> is a sub-resource that adds application-level instrumentation on top of Log Analytics — its data flows into a Log Analytics workspace. <strong>Azure Alerts</strong> are configured rules inside Monitor that watch metrics or log query results and fire when thresholds are crossed, triggering Action Groups. <strong>Azure Advisor</strong> is separate from Monitor — it analyzes resource configuration and billing data to make recommendations, but does not ingest real-time metrics. <strong>Defender for Cloud</strong> is also separate — it reads resource configurations against security policy benchmarks, not real-time operational data. <strong>Microsoft Sentinel</strong> ingests from Monitor, Defender for Cloud, and external sources to provide security analytics.
+      </div>
+
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Tool</th><th>Scope</th><th>Purpose</th><th>Key detail</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Azure Status</td><td>All Azure globally</td><td>Global Azure service health</td><td>Public page, no login required</td></tr>
+          <tr><td class="row-label">Service Health</td><td>Your subscriptions/regions</td><td>Personalized incidents + planned maintenance</td><td><abbr title="Root Cause Analysis">RCA</abbr> reports after outages live here</td></tr>
+          <tr><td class="row-label">Resource Health</td><td>One specific resource</td><td>Health of your VM, DB, etc.</td><td>Tells you if YOUR resource is affected</td></tr>
+          <tr><td class="row-label">Azure Advisor</td><td>Your subscription</td><td>Best-practice recommendations</td><td>5 categories: Reliability, Security, Performance, Cost, Operational Excellence</td></tr>
+          <tr><td class="row-label">Azure Monitor</td><td>Your resources</td><td>Collect, analyze, alert on metrics + logs</td><td>Parent service for Log Analytics, App Insights, Alerts</td></tr>
+          <tr><td class="row-label">Log Analytics</td><td>Your logs</td><td>Query logs with <abbr title="Kusto Query Language">KQL</abbr></td><td>Correlate data across multiple sources</td></tr>
+          <tr><td class="row-label">Application Insights</td><td>Your app</td><td><abbr title="Application Performance Management">APM</abbr> — request rates, response times, failures</td><td>Extension of Azure Monitor for app code</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">RCA reports → Service Health, not Azure Monitor</div><div class="trap-body">Post-outage root cause analysis reports are found in Azure Service Health. Not Azure Monitor. Not Log Analytics.</div></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Azure Data Lake ≠ monitoring tool</div><div class="trap-body">Azure Data Lake is big data storage for analytics pipelines and data science workloads — not a monitoring or logging service. To correlate events from multiple Azure resources → Log Analytics. To aggregate resource metrics and trigger alerts → Azure Monitor.</div></div>
+
+      <h3>Security Services — Know the Distinctions</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Service</th><th>Purpose</th><th>Trigger phrase</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Azure Identity Protection</td><td>Detects risky sign-ins and compromised <abbr title="Entra ID">cloud identities</abbr></td><td>"risky sign-ins," "compromised cloud (Entra ID) identities"</td></tr>
+          <tr><td class="row-label">Microsoft Defender for Endpoint</td><td>Protects devices/endpoints; covers on-prem <abbr title="Active Directory">AD</abbr> threat detection</td><td>"on-prem AD identities," "endpoint protection," "device threats"</td></tr>
+          <tr><td class="row-label">Entra ID Conditional Access</td><td>Controls access based on conditions (location, device health, MFA) — not document protection</td><td>"require MFA based on location," "block untrusted devices"</td></tr>
+          <tr><td class="row-label">Microsoft Purview</td><td>Data governance and protection — safeguards documents wherever they travel</td><td>"protect sensitive documents," "data governance," "information protection"</td></tr>
+          <tr><td class="row-label">Microsoft Sentinel</td><td><abbr title="Security Information and Event Management">SIEM</abbr>/<abbr title="Security Orchestration Automated Response">SOAR</abbr> — collects security events, detects threats, automates responses</td><td>"SIEM," "detect threats across org," "security event correlation"</td></tr>
+          <tr><td class="row-label">Microsoft Defender for Cloud</td><td>Security posture management + regulatory compliance baselines (HIPAA, PCI DSS) + recommendations</td><td>"compliance baselines," "security posture," "AKS recommendations," "verify regulatory compliance"</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</div><div class="trap-body">Azure Identity Protection protects Entra ID (cloud) identities from risky sign-ins and external threats. Microsoft Defender for Endpoint protects devices AND detects threats to on-premises Active Directory identities. These two are mirror opposites — know which environment each covers.</div></div>
+      <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Defender for Cloud ≠ Azure Advisor</div><div class="trap-body">Defender for Cloud = security posture + compliance baselines (HIPAA, PCI DSS) + security recommendations. Azure Advisor = cost, performance, reliability, and operational recommendations (not compliance). "Regulatory compliance monitoring" → Defender for Cloud. "Optimization recommendations" → Azure Advisor.</div></div>
+
+      <h3>Azure DDoS Protection Tiers</h3>
+      <div class="cmp-wrap"><table class="cmp-table">
+        <thead><tr><th>Tier</th><th>Cost</th><th>Features</th><th>Key detail</th></tr></thead>
+        <tbody>
+          <tr><td class="row-label">Basic</td><td>Free</td><td>Always-on monitoring, automatic mitigation</td><td>Automatically enabled for all Azure resources — no action needed</td></tr>
+          <tr><td class="row-label">Standard</td><td>Paid (per protected public IP)</td><td>Advanced adaptive mitigation, detailed metrics, SLA guarantee, attack analytics, rapid response team</td><td>Required for HIPAA/PCI compliance scenarios needing DDoS SLA</td></tr>
+        </tbody>
+      </table></div>
+      <div class="trap"><span class="trap-badge">Key fact</span><div class="trap-title">Azure DDoS has TWO tiers — both exist</div><div class="trap-body">The exam tests whether you know both tiers exist. Basic is free and automatic. Standard adds paid advanced features. Answer is YES when asked "Does Azure DDoS Protection have Basic and Standard tiers?"</div></div>
+    </div><!-- /Day 4 -->
+
+    <!-- ── Day 5: Crash Course ── -->
+    <div class="cram-day-panel">
+      <p class="day-intro">All domains — SLA tiers, key numbers, composite SLA diagram, decision rules, grouped traps, and pre-exam checklist.</p>
+
+      <!-- ── SLA Tier Ladder ── -->
+      <h3>SLA Values — Grouped by Tier</h3>
+      <p class="day-tip">Services are clustered at four distinct SLA tiers. Know which tier each service sits in.</p>
+      <div class="sla-ladder">
+        <div class="sla-tier sla-tier-100">
+          <span class="sla-tier-pct">100%</span>
+          <div class="sla-tier-body">
+            <div class="sla-tier-svcs"><span class="sla-svc">Azure DNS</span></div>
+            <div class="sla-tier-down">≈ 0 min downtime/year · globally distributed</div>
+          </div>
+        </div>
+        <div class="sla-tier sla-tier-9999">
+          <span class="sla-tier-pct">99.99%</span>
+          <div class="sla-tier-body">
+            <div class="sla-tier-svcs">
+              <span class="sla-svc">Availability Zones (2+ VMs)</span>
+              <span class="sla-svc">Storage RA-GRS / RA-GZRS (read)</span>
+            </div>
+            <div class="sla-tier-down">≈ 52 min downtime/year · requires cross-DC redundancy</div>
+          </div>
+        </div>
+        <div class="sla-tier sla-tier-9995">
+          <span class="sla-tier-pct">99.95%</span>
+          <div class="sla-tier-body">
+            <div class="sla-tier-svcs">
+              <span class="sla-svc">Availability Set (2+ VMs)</span>
+              <span class="sla-svc">VPN Gateway Standard+</span>
+              <span class="sla-svc">ExpressRoute</span>
+              <span class="sla-svc">App Service</span>
+            </div>
+            <div class="sla-tier-down">≈ 4.4 hr downtime/year</div>
+          </div>
+        </div>
+        <div class="sla-tier sla-tier-999">
+          <span class="sla-tier-pct">99.9%</span>
+          <div class="sla-tier-body">
+            <div class="sla-tier-svcs">
+              <span class="sla-svc">Single VM + Premium SSD</span>
+              <span class="sla-svc">Storage LRS / ZRS / GRS</span>
+              <span class="sla-svc">VPN Gateway Basic</span>
+            </div>
+            <div class="sla-tier-down">≈ 8.7 hr downtime/year · baseline tier</div>
+          </div>
+        </div>
+        <div class="sla-tier sla-tier-none">
+          <span class="sla-tier-pct">No SLA</span>
+          <div class="sla-tier-body">
+            <div class="sla-tier-svcs"><span class="sla-svc">Free tier services</span></div>
+            <div class="sla-tier-down">No financial backing — not suitable for production</div>
+          </div>
+        </div>
+      </div>
+      <div class="trap"><span class="trap-badge">Key distinction</span><div class="trap-title">99.99% = Availability Zones · 99.95% = Availability Sets</div><div class="trap-body">One step higher means physically separate datacenters, not just separate racks. If an exam scenario mentions 99.99%, the answer always involves AZs.</div></div>
+
+      <!-- ── Architecture Numbers ── -->
+      <h3>Must-Know Numbers</h3>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-val">3</div>
+          <div class="stat-label">AZs per enabled region (min)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">300<span class="stat-unit">mi</span></div>
+          <div class="stat-label">Region pair min distance</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">60<span class="stat-unit">+</span></div>
+          <div class="stat-label">Azure regions worldwide</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">6</div>
+          <div class="stat-label">Management group levels (max)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">10K</div>
+          <div class="stat-label">Management groups per directory</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">50</div>
+          <div class="stat-label">Max tags per resource</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">1K</div>
+          <div class="stat-label">VM Scale Sets max instances</div>
+        </div>
+        <div class="stat-card stat-card-green">
+          <div class="stat-val">72<span class="stat-unit">%</span></div>
+          <div class="stat-label">Max savings — Reserved Instances</div>
+        </div>
+        <div class="stat-card stat-card-green">
+          <div class="stat-val">55<span class="stat-unit">%</span></div>
+          <div class="stat-label">Hybrid Benefit — SQL Server</div>
+        </div>
+        <div class="stat-card stat-card-green">
+          <div class="stat-val">40<span class="stat-unit">%</span></div>
+          <div class="stat-label">Hybrid Benefit — Windows VMs</div>
+        </div>
+      </div>
+
+      <!-- ── Composite SLA Diagram ── -->
+      <h3>Composite SLA — Series vs Parallel</h3>
+      <div class="composite-diagram">
+        <div class="comp-scenario">
+          <div class="comp-scenario-label comp-label-bad">⚠ Series — each hop makes it worse</div>
+          <div class="comp-chain">
+            <div class="comp-svc"><div class="comp-svc-name">Web App</div><div class="comp-svc-sla">99.95%</div></div>
+            <span class="comp-op comp-op-arrow">→</span>
+            <div class="comp-svc"><div class="comp-svc-name">SQL Database</div><div class="comp-svc-sla">99.99%</div></div>
+            <span class="comp-op comp-op-arrow">→</span>
+            <div class="comp-svc"><div class="comp-svc-name">Storage</div><div class="comp-svc-sla">99.9%</div></div>
+            <span class="comp-op comp-op-eq">=</span>
+            <div class="comp-result comp-result-bad">
+              <div class="comp-result-val">99.84%</div>
+              <div class="comp-result-form">0.9995 × 0.9999 × 0.999</div>
+            </div>
+          </div>
+          <p class="comp-note">Every dependency in the chain is multiplied. More services in series = lower composite SLA — always below the weakest link.</p>
+        </div>
+        <div class="comp-scenario">
+          <div class="comp-scenario-label comp-label-good">✓ Parallel / Redundant — redundancy raises the floor</div>
+          <div class="comp-chain">
+            <div class="comp-svc"><div class="comp-svc-name">VM — Zone 1</div><div class="comp-svc-sla">99.99%</div></div>
+            <span class="comp-op comp-op-plus">+</span>
+            <div class="comp-svc"><div class="comp-svc-name">VM — Zone 2</div><div class="comp-svc-sla">99.99%</div></div>
+            <span class="comp-op comp-op-eq">=</span>
+            <div class="comp-result comp-result-good">
+              <div class="comp-result-val">&gt; 99.99%</div>
+              <div class="comp-result-form">fails only if both zones fail</div>
+            </div>
+          </div>
+          <p class="comp-note">Redundancy: the whole system fails only when ALL parallel paths fail simultaneously — dramatically improves the composite SLA.</p>
+        </div>
+      </div>
+
+      <!-- ── Decision Rules ── -->
+      <h3>High-Frequency Decision Rules</h3>
+      <div class="toggle-group">
+        <button class="toggle-btn active" data-target="d5-dec-svc">Service type</button>
+        <button class="toggle-btn" data-target="d5-dec-net">Connectivity</button>
+        <button class="toggle-btn" data-target="d5-dec-stor">Storage</button>
+        <button class="toggle-btn" data-target="d5-dec-cost">Cost tools</button>
+        <button class="toggle-btn" data-target="d5-dec-gov">Governance</button>
+        <button class="toggle-btn" data-target="d5-dec-msg">Messaging</button>
+      </div>
+      <div id="d5-dec-svc" class="toggle-panel active">
+        <div class="decision-grid">
+          <div class="d-card"><div class="d-card-trigger">"Need full OS control" / "lift-and-shift"</div><div class="d-card-answer">IaaS — Virtual Machines</div></div>
+          <div class="d-card"><div class="d-card-trigger">"Deploy code without managing servers"</div><div class="d-card-answer">PaaS — App Service</div></div>
+          <div class="d-card"><div class="d-card-trigger">"Serverless" / "event-driven"</div><div class="d-card-answer">Azure Functions <em>(not App Service)</em></div></div>
+          <div class="d-card"><div class="d-card-trigger">"Visual workflow" / "citizen developers" / "Salesforce connectors"</div><div class="d-card-answer">Power Automate</div></div>
+          <div class="d-card"><div class="d-card-trigger">"Just use the app"</div><div class="d-card-answer">SaaS — M365 / Dynamics</div></div>
+          <div class="d-card"><div class="d-card-trigger">"Simple containers" / "fastest startup" / "dev-test"</div><div class="d-card-answer">ACI</div></div>
+          <div class="d-card"><div class="d-card-trigger">"Microservices" / "production containers" / "orchestration"</div><div class="d-card-answer">AKS</div></div>
+        </div>
+      </div>
+      <div id="d5-dec-net" class="toggle-panel">
+        <div class="decision-grid">
+          <div class="d-card"><div class="d-card-trigger">Cost-effective encrypted connection to Azure</div><div class="d-card-answer">VPN Gateway</div><div class="d-card-note">Over public internet; lower cost</div></div>
+          <div class="d-card"><div class="d-card-trigger">Private / compliance / predictable performance</div><div class="d-card-answer">ExpressRoute</div><div class="d-card-note">Dedicated circuit; no public internet</div></div>
+          <div class="d-card"><div class="d-card-trigger">Maximum reliability / highest uptime</div><div class="d-card-answer">Both together</div><div class="d-card-note">ExpressRoute primary + VPN as failover</div></div>
+          <div class="d-card"><div class="d-card-trigger">Connect two Azure VNets</div><div class="d-card-answer">VNet Peering</div><div class="d-card-note">Non-transitive — each pair needs explicit peering</div></div>
+          <div class="d-card"><div class="d-card-trigger">VNet → Azure PaaS; keep traffic on backbone</div><div class="d-card-answer">Service Endpoint</div><div class="d-card-note">Public endpoint still exists</div></div>
+          <div class="d-card"><div class="d-card-trigger">PaaS with private IP; disable public endpoint</div><div class="d-card-answer">Private Endpoint</div><div class="d-card-note">Strictest compliance option</div></div>
+          <div class="d-card"><div class="d-card-trigger">Inbound web traffic load balancer with WAF</div><div class="d-card-answer">Application Gateway</div><div class="d-card-note">HTTP/HTTPS only — not for hybrid connectivity</div></div>
+          <div class="d-card"><div class="d-card-trigger">Multi-VNet centralized traffic inspection</div><div class="d-card-answer">Azure Firewall</div><div class="d-card-note">Use when scope spans many VNets; NSG covers only one VM/subnet</div></div>
+        </div>
+      </div>
+      <div id="d5-dec-stor" class="toggle-panel">
+        <div class="decision-grid">
+          <div class="d-card"><div class="d-card-trigger">Cost-sensitive, non-critical data</div><div class="d-card-answer">LRS</div><div class="d-card-note">3 copies · 1 datacenter</div></div>
+          <div class="d-card"><div class="d-card-trigger">HA within region, zone-failure protection</div><div class="d-card-answer">ZRS</div><div class="d-card-note">3 copies across 3 AZs</div></div>
+          <div class="d-card"><div class="d-card-trigger">Regional DR, no secondary reads needed</div><div class="d-card-answer">GRS or GZRS</div><div class="d-card-note">6 copies · failover required to read</div></div>
+          <div class="d-card"><div class="d-card-trigger">Read from secondary without failover</div><div class="d-card-answer">RA-GRS or RA-GZRS</div><div class="d-card-note">Same as GRS/GZRS + read access anytime</div></div>
+          <div class="d-card"><div class="d-card-trigger">Maximum HA + DR + secondary reads</div><div class="d-card-answer">RA-GZRS</div><div class="d-card-note">Best of everything</div></div>
+        </div>
+      </div>
+      <div id="d5-dec-cost" class="toggle-panel">
+        <div class="decision-grid">
+          <div class="d-card"><div class="d-card-trigger">Estimate cost of new deployment before building</div><div class="d-card-answer">Pricing Calculator</div><div class="d-card-note">Pre-deployment planning</div></div>
+          <div class="d-card"><div class="d-card-trigger">Justify migrating from on-premises</div><div class="d-card-answer">TCO Calculator</div><div class="d-card-note">On-prem vs Azure total cost over time</div></div>
+          <div class="d-card"><div class="d-card-trigger">Monitor and optimize existing Azure spend</div><div class="d-card-answer">Cost Management + Billing</div><div class="d-card-note">Day-to-day cost monitoring</div></div>
+          <div class="d-card"><div class="d-card-trigger">Get best-practice recommendations</div><div class="d-card-answer">Azure Advisor</div><div class="d-card-note">Cost, Security, Reliability, Performance, Ops</div></div>
+        </div>
+      </div>
+      <div id="d5-dec-gov" class="toggle-panel">
+        <div class="decision-grid">
+          <div class="d-card"><div class="d-card-trigger">WHO can do WHAT on which resources</div><div class="d-card-answer">RBAC</div><div class="d-card-note">Owner · Contributor · Reader · UAA</div></div>
+          <div class="d-card"><div class="d-card-trigger">WHAT can be deployed and HOW it must be configured</div><div class="d-card-answer">Azure Policy</div><div class="d-card-note">Audit · Deny · DeployIfNotExists · Modify</div></div>
+          <div class="d-card"><div class="d-card-trigger">Prevent accidental deletion or modification</div><div class="d-card-answer">Resource Locks</div><div class="d-card-note">Overrides Owner role — must remove lock first</div></div>
+          <div class="d-card"><div class="d-card-trigger">Apply policies and RBAC across subscriptions</div><div class="d-card-answer">Management Groups</div><div class="d-card-note">Inherits down to all child resources</div></div>
+          <div class="d-card"><div class="d-card-trigger">Repeatable compliant environment for new subscriptions</div><div class="d-card-answer">Azure Blueprints</div><div class="d-card-note">Bundles ARM templates + Policy + RBAC; best for initial setup</div></div>
+        </div>
+      </div>
+      <div id="d5-dec-msg" class="toggle-panel">
+        <div class="decision-grid">
+          <div class="d-card"><div class="d-card-trigger">"React to Azure service events" / "blob created" / "VM started"</div><div class="d-card-answer">Event Grid</div><div class="d-card-note">Pub/sub · near real-time · lightweight</div></div>
+          <div class="d-card"><div class="d-card-trigger">"Guaranteed delivery" / "ordering" / "dead-letter queue"</div><div class="d-card-answer">Service Bus</div><div class="d-card-note">FIFO · transactions · enterprise-grade</div></div>
+          <div class="d-card"><div class="d-card-trigger">"Simple HTTP queue" / "cheap" / "decoupled components"</div><div class="d-card-answer">Queue Storage</div><div class="d-card-note">No advanced features · very low cost</div></div>
+          <div class="d-card"><div class="d-card-trigger">"IoT" / "high-volume telemetry" / "Kafka-compatible"</div><div class="d-card-answer">Event Hubs</div><div class="d-card-note">Millions of events/sec · big data streaming</div></div>
+        </div>
+      </div>
+
+      <!-- ── Grouped Exam Traps ── -->
+      <h3>All Exam Traps — Grouped by Topic</h3>
+
+      <div class="trap-group">
+        <div class="trap-group-header">⚡ Compute &amp; VMs</div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Stopped VM ≠ no compute charges</div><div class="trap-body">Must be stopped (deallocated). "Stopped" from inside the OS still bills compute. Only deallocating from Azure portal/CLI stops the meter. Storage is always charged regardless.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">ARM is the control plane, not a tool</div><div class="trap-body">Portal, CLI, and PowerShell are clients that send requests TO Azure Resource Manager. ARM is the layer behind all of them — not one of the tools.</div></div>
+      </div>
+
+      <div class="trap-group">
+        <div class="trap-group-header">🌐 Networking &amp; Storage</div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">VNet Peering is non-transitive</div><div class="trap-body">A↔B + B↔C ≠ A↔C. Each pair requires its own explicit peering. No peering automatically enables transitivity.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">GRS ≠ read access to secondary</div><div class="trap-body">GRS and GZRS require a failover event before the secondary becomes readable/writable. Only RA-GRS and RA-GZRS allow reads from the secondary region without a failover.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Ingress is free, egress is charged</div><div class="trap-body">Inbound data to Azure = free. Outbound data (egress) is billed. Bandwidth cost is one-directional.</div></div>
+      </div>
+
+      <div class="trap-group">
+        <div class="trap-group-header">🔐 Identity &amp; Governance</div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Owner role does NOT bypass locks</div><div class="trap-body">Resource locks override ALL RBAC roles including Owner. The lock must be explicitly removed before any changes can be made — even by an Owner.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Tags don't auto-inherit</div><div class="trap-body">Tags on a resource group do NOT propagate to resources inside it. To enforce inherited tagging, use Azure Policy with a Modify or DeployIfNotExists effect.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">RBAC vs Azure Policy — different controls</div><div class="trap-body">RBAC = WHO can do WHAT (user/group permissions). Policy = WHAT can be deployed and HOW (resource compliance). These are frequently swapped on exam questions.</div></div>
+      </div>
+
+      <div class="trap-group">
+        <div class="trap-group-header">🏗️ Architecture &amp; SLAs</div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Availability Sets vs Availability Zones</div><div class="trap-body">Sets = rack-level protection within one DC → 99.95%. Zones = full datacenter failure protection across physically separate DCs → 99.99%. "99.99% uptime" always = AZs, never Sets.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Region pairs are Microsoft-defined</div><div class="trap-body">You cannot choose or customize region pairs. Microsoft defines them, minimum 300 miles apart. Used for planned maintenance ordering and geo-redundant storage replication.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Free tier = no financially backed SLA</div><div class="trap-body">Any SLA guarantee requires a paid service tier. Free tier = no SLA. Cannot use free tier for anything requiring uptime guarantees.</div></div>
+      </div>
+
+      <div class="trap-group">
+        <div class="trap-group-header">☁️ Cloud Models &amp; Monitoring</div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Hybrid ≠ multi-cloud</div><div class="trap-body">Hybrid = public cloud + private cloud (or on-prem). Multi-cloud = multiple public cloud providers (Azure + AWS + GCP). These are distinct architectures with different exam answers.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">On-prem Hyper-V = Private Cloud, not Hybrid</div><div class="trap-body">Virtualized on-prem infrastructure that the org owns and operates = Private Cloud. Hybrid requires a live connection between on-prem and a public cloud. Shared Hyper-V in your own datacenter = Private.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Cosmos DB / Azure MySQL / App Service = PaaS, not SaaS</div><div class="trap-body">SaaS = end-user apps (Office 365, Dynamics 365). PaaS = developer platforms (App Service, Azure SQL, Cosmos DB, Azure MySQL, Event Grid). If a developer deploys code or data to it, it's PaaS.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Functions vs Logic Apps — both serverless, different style</div><div class="trap-body">Functions = code-first (write code). Logic Apps = designer/workflow-first (visual, no-code). Both are serverless. "Serverless" alone does not imply App Service — App Service is always-on PaaS.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">RCA reports → Service Health, not Azure Monitor</div><div class="trap-body">Post-outage root cause analysis reports live in Azure Service Health. Not Azure Monitor. Not Log Analytics. Service Health is also where planned maintenance notifications appear.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Azure Data Lake ≠ monitoring</div><div class="trap-body">Azure Data Lake is big data storage for analytics pipelines. To correlate events from multiple Azure resources → Log Analytics. To alert on resource metrics → Azure Monitor. Never choose Data Lake for a monitoring or alerting question.</div></div>
+      </div>
+
+      <div class="trap-group">
+        <div class="trap-group-header">🔒 Identity &amp; Security Services</div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</div><div class="trap-body">Azure Identity Protection = detects risky sign-ins and compromised Entra ID (cloud) identities. Microsoft Defender for Endpoint = protects devices AND on-premises Active Directory identities. They are mirror opposites — match to the environment in the question.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Defender for Cloud = compliance; Advisor = optimization</div><div class="trap-body">Microsoft Defender for Cloud handles security posture and regulatory compliance baselines (HIPAA, PCI DSS). Azure Advisor gives cost, performance, reliability, and operational recommendations. "Verify regulatory compliance" → Defender for Cloud. "Reduce costs / improve performance" → Advisor.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Purview vs. Conditional Access for document protection</div><div class="trap-body">Microsoft Purview protects sensitive documents wherever they travel — outside the org, on personal devices, downloaded. Conditional Access controls access based on conditions (location, device) but doesn't travel with the document itself.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">NSG is sufficient for a single VM; Firewall for multi-VNet</div><div class="trap-body">Adding an NSG inbound rule for ports 80/443 fully satisfies "expose a VM web app to the internet." Azure Firewall is the answer only when centralized inspection across multiple VNets is needed. Don't over-engineer single-VM questions.</div></div>
+        <div class="trap"><span class="trap-badge">Exam trap</span><div class="trap-title">Same-VNet subnets communicate by default</div><div class="trap-body">VMs in different subnets of the SAME VNet can talk by default. VMs in DIFFERENT VNets cannot — they need VNet Peering. NSGs can restrict intra-VNet traffic, but without an explicit deny rule, it flows freely.</div></div>
+      </div>
+
+      <!-- ── Pre-Exam Checklist ── -->
+      <h3>Pre-Exam Checklist</h3>
+      <p class="day-list-intro">Click each item to mark it complete. Progress is saved per section in your browser.</p>
+
+      <div class="check-section">
+        <div class="check-section-header">☁️ Cloud Concepts</div>
+        <ul class="checklist" data-store="az900v2-cloud">
+          <li class="check-item"><div class="check-box"></div><span>CapEx vs OpEx — definition and real Azure examples of each</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Elasticity vs Scalability vs Agility — all three are distinct</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Public vs Private vs Hybrid cloud — use cases and differences</span></li>
+          <li class="check-item"><div class="check-box"></div><span>IaaS vs PaaS vs SaaS — what you manage vs Microsoft manages in each</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Shared responsibility model — how responsibility shifts across IaaS/PaaS/SaaS</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Private Cloud = org-owned infra (even on-prem Hyper-V) — Hybrid requires connecting to a public cloud</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Elasticity = auto-scale on demand, pay only for usage; Scalability = general capacity to scale (not automatic)</span></li>
+          <li class="check-item"><div class="check-box"></div><span>PaaS examples: App Service, Azure SQL, Cosmos DB, Azure MySQL, Event Grid — NOT SaaS</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Azure Automation = IT runbooks + respond to Monitor alerts; Power Automate = business workflows</span></li>
+        </ul>
+      </div>
+
+      <div class="check-section">
+        <div class="check-section-header">🏗️ Azure Architecture</div>
+        <ul class="checklist" data-store="az900v2-arch">
+          <li class="check-item"><div class="check-box"></div><span>Resource hierarchy: Resource → Resource Group → Subscription → Management Group</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Region vs Availability Zone vs Availability Set — what each protects against</span></li>
+          <li class="check-item"><div class="check-box"></div><span>SLA values: 99.9% / 99.95% / 99.99% — which service/config earns each</span></li>
+          <li class="check-item"><div class="check-box"></div><span>VM vs App Service vs Azure Functions — use cases and trigger phrases</span></li>
+          <li class="check-item"><div class="check-box"></div><span>ACI vs AKS — when to use each (simple/burst/dev-test vs production/orchestration)</span></li>
+          <li class="check-item"><div class="check-box"></div><span>VM Scale Sets — auto-scaling identical VMs, up to 1,000 instances</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Availability Set = rack-level (99.95%); Availability Zone = full datacenter (99.99%)</span></li>
+        </ul>
+      </div>
+
+      <div class="check-section">
+        <div class="check-section-header">🌐 Networking &amp; Storage</div>
+        <ul class="checklist" data-store="az900v2-net">
+          <li class="check-item"><div class="check-box"></div><span>VPN Gateway vs ExpressRoute — cost/privacy/performance trade-offs</span></li>
+          <li class="check-item"><div class="check-box"></div><span>VNet Peering is non-transitive — A↔B + B↔C ≠ A↔C</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Service Endpoint vs Private Endpoint — difference in security posture</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Blob vs Files vs Queue vs Table vs Disk — use case for each</span></li>
+          <li class="check-item"><div class="check-box"></div><span>LRS → ZRS → GRS → RA-GRS → GZRS → RA-GZRS — what changes at each step</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Hot vs Cool vs Cold vs Archive — selection criteria and minimum retention</span></li>
+          <li class="check-item"><div class="check-box"></div><span>NSG = single VM/subnet; Azure Firewall = multi-VNet centralized policy enforcement</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Application Gateway = web load balancer with WAF — not a hybrid connectivity tool</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Same-VNet subnets communicate by default; different VNets need peering</span></li>
+        </ul>
+      </div>
+
+      <div class="check-section">
+        <div class="check-section-header">🔐 Identity &amp; Governance</div>
+        <ul class="checklist" data-store="az900v2-gov">
+          <li class="check-item"><div class="check-box"></div><span>Entra ID vs AD DS — protocols (OAuth/OIDC vs Kerberos/LDAP), structure, management</span></li>
+          <li class="check-item"><div class="check-box"></div><span>MFA vs Passwordless — options for each (FIDO2, Windows Hello, Authenticator)</span></li>
+          <li class="check-item"><div class="check-box"></div><span>B2B vs B2C — different identity providers and user types</span></li>
+          <li class="check-item"><div class="check-box"></div><span>RBAC 4 built-in roles — Owner / Contributor / Reader / User Access Administrator</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Zero Trust 3 principles — Verify explicitly, Use least privilege, Assume breach</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Defense-in-Depth 7 layers — Physical → Identity → Perimeter → Network → Compute → App → Data</span></li>
+          <li class="check-item"><div class="check-box"></div><span>RBAC vs Azure Policy vs Resource Locks — clear distinction between the three</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Lock types: CanNotDelete (read + modify OK) vs ReadOnly (read only)</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Azure Policy effects: Audit · Deny · DeployIfNotExists · Modify</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Blueprints vs Policy vs Locks — enforce on existing → Policy; prevent delete → Lock; repeatable env → Blueprints</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Identity Protection (cloud/Entra ID) vs Defender for Endpoint (on-prem AD) — match to environment</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Microsoft Purview = document protection; Sentinel = SIEM/SOAR; Defender for Cloud = compliance baselines</span></li>
+        </ul>
+      </div>
+
+      <div class="check-section">
+        <div class="check-section-header">💰 Cost &amp; Monitoring</div>
+        <ul class="checklist" data-store="az900v2-cost">
+          <li class="check-item"><div class="check-box"></div><span>Pricing Calculator vs TCO Calculator — pre-deployment estimate vs on-prem comparison</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Azure Status vs Service Health vs Resource Health — scope of each</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Azure Advisor 5 categories — Reliability, Security, Performance, Cost, Operational Excellence</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Composite SLA: series = multiply SLAs (gets worse); parallel = redundancy improves it</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Log Analytics = central log store, query with KQL; Azure Data Lake = big data storage, not a monitoring tool</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Azure DDoS: Basic (free, always-on, automatic) vs Standard (paid, advanced mitigation, SLA-backed)</span></li>
+          <li class="check-item"><div class="check-box"></div><span>Defender for Cloud = security posture + compliance baselines; Advisor = optimization recommendations</span></li>
+        </ul>
+      </div>
+
+    </div><!-- /Day 5 -->
+
+    <!-- ── Day 6: Last-Minute Cram ── -->
+    <div class="cram-day-panel">
+      <p class="day-intro">Nine topic clusters that most often trip people up — each opens as a toggle. Work through the ones where you feel shakiest, then finish with the categorised keyword cheat sheet for a final pass before exam day.</p>
+
+      <div>
+
+        <!-- ─ TOPIC 1 ─ -->
+        <div class="accordion-header">☁️ Cloud Models &amp; Service Types</div>
+        <div class="accordion-body">
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Model</th><th>Who owns infra?</th><th>Connection</th><th>Exam examples</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Public</td><td>Microsoft</td><td>Internet</td><td>Standard Azure subscriptions, multi-tenant services</td></tr>
+              <tr><td class="row-label">Private</td><td>Your org</td><td>Internal network only</td><td>On-prem datacenter, Hyper-V cluster, Azure Stack Hub in your building</td></tr>
+              <tr><td class="row-label">Hybrid</td><td>Both</td><td>ExpressRoute or Site-to-Site VPN bridges them</td><td>On-prem payroll + Azure burst compute + cloud DR</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="trap-group">
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Hyper-V = Private, not Hybrid</span>
+              <div class="trap-body">Hyper-V is a hypervisor that runs VMs on hardware <em>your org owns</em> — that is Private Cloud. It only becomes Hybrid when you add a live network link (S2S VPN or ExpressRoute) to an Azure subscription and actively use both together.</div>
+            </div>
+          </div>
+
+          <h4>IaaS / PaaS / SaaS — How Much Does Microsoft Manage?</h4>
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Layer</th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Physical infra</td><td>Microsoft</td><td>Microsoft</td><td>Microsoft</td></tr>
+              <tr><td class="row-label">Operating system</td><td><strong>You</strong></td><td>Microsoft</td><td>Microsoft</td></tr>
+              <tr><td class="row-label">Runtime / middleware</td><td><strong>You</strong></td><td>Microsoft</td><td>Microsoft</td></tr>
+              <tr><td class="row-label">Application code</td><td><strong>You</strong></td><td><strong>You</strong></td><td>Microsoft</td></tr>
+              <tr><td class="row-label">Data</td><td><strong>You</strong></td><td><strong>You</strong></td><td><strong>You</strong></td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Azure Service</th><th>Type</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Azure Virtual Machines</td><td><span class="pill pill-red">IaaS</span></td><td>You manage OS, patching, runtime, app</td></tr>
+              <tr><td class="row-label">Azure App Service</td><td><span class="pill pill-blue">PaaS</span></td><td>Microsoft manages OS and runtime; you deploy web app code</td></tr>
+              <tr><td class="row-label">Azure SQL Database</td><td><span class="pill pill-blue">PaaS</span></td><td>Microsoft manages SQL engine and patches; you manage schemas and data</td></tr>
+              <tr><td class="row-label">Azure Cosmos DB</td><td><span class="pill pill-blue">PaaS</span></td><td>Fully managed NoSQL — you define containers and queries</td></tr>
+              <tr><td class="row-label">Azure Database for MySQL</td><td><span class="pill pill-blue">PaaS</span></td><td>Managed MySQL engine; you manage databases and data only</td></tr>
+              <tr><td class="row-label">Azure Functions</td><td><span class="pill pill-blue">PaaS</span></td><td>You write functions; Microsoft manages everything below the runtime</td></tr>
+              <tr><td class="row-label">Azure Kubernetes Service</td><td><span class="pill pill-blue">PaaS</span></td><td>Microsoft manages the control plane; you manage node pools and workloads</td></tr>
+              <tr><td class="row-label">Microsoft 365 / Office 365</td><td><span class="pill pill-teal">SaaS</span></td><td>Microsoft built and runs the entire app — you configure users and policies</td></tr>
+              <tr><td class="row-label">Dynamics 365</td><td><span class="pill pill-teal">SaaS</span></td><td>Microsoft CRM/ERP — you configure business processes, not infrastructure</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">The PaaS vs. SaaS Test</div>
+            <strong>PaaS:</strong> a developer writes code or stores data on a managed platform (Cosmos DB, App Service, Azure SQL, Functions). <strong>SaaS:</strong> someone else built the entire application and you just open and use it (Office 365, Dynamics 365). Ask: "Did your team write the application logic?" Yes → PaaS. No → SaaS.
+          </div>
+
+          <div class="trap-group">
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Cosmos DB and Azure MySQL = PaaS, not SaaS</span>
+              <div class="trap-body">A managed database is PaaS — you store your own data in it. SaaS means Microsoft built the entire end-user application. Cosmos DB is not an end-user app; it is a platform your developers build on.</div>
+            </div>
+          </div>
+        </div><!-- /Cloud Models -->
+
+        <!-- ─ TOPIC 2 ─ -->
+        <div class="accordion-header">📈 Elasticity vs. Scalability</div>
+        <div class="accordion-body">
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Term</th><th>Definition</th><th>Automatic?</th><th>Exam trigger phrase</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Scalability</td><td>The <em>capability</em> to handle more load by adding resources — does not imply it happens automatically</td><td>No — a property of system design, not a runtime behavior</td><td>"can handle more load," "designed to scale," "supports growth"</td></tr>
+              <tr><td class="row-label">Elasticity</td><td>Resources <em>automatically</em> adjust up and down in real time as demand changes; unused capacity is released and billing stops</td><td>Yes — responds dynamically without manual action</td><td>"automatically scales," "pay only when needed," "adjusts to demand spikes," "no idle capacity"</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="decision-grid">
+            <div class="d-card">
+              <div>System <em>can</em> be resized when needed — no automatic trigger</div>
+              <span class="d-arrow">→</span>
+              <strong>Scalability</strong>
+            </div>
+            <div class="d-card">
+              <div>Automatically adds instances during spikes, removes and stops billing when idle</div>
+              <span class="d-arrow">→</span>
+              <strong>Elasticity</strong>
+            </div>
+          </div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">How Azure Implements Elasticity</div>
+            <ul>
+              <li><strong>VM Scale Sets:</strong> Auto-scale rules add/remove VMs based on CPU or custom metrics.</li>
+              <li><strong>Azure Functions (Consumption plan):</strong> Scales from 0 to hundreds of instances per event — pay per execution only.</li>
+              <li><strong>App Service Auto-scale:</strong> Adds or removes web app instances based on HTTP queue length or CPU.</li>
+              <li><strong>AKS Cluster Autoscaler:</strong> Adds and removes nodes; Horizontal Pod Autoscaler adjusts pod count per deployment.</li>
+            </ul>
+          </div>
+        </div><!-- /Elasticity -->
+
+        <!-- ─ TOPIC 3 ─ -->
+        <div class="accordion-header">📊 Azure Monitor Ecosystem</div>
+        <div class="accordion-body">
+          <p class="day-list-intro">Azure Monitor is the umbrella — everything else is either a sub-component or an adjacent service. Knowing the hierarchy is what separates correct from close-but-wrong answers.</p>
+
+          <pre class="tree-diagram">Azure Monitor  ← umbrella; collects ALL metrics and logs from Azure resources
+├── Metrics store     time-series numbers (CPU %, latency ms, request count)
+│    └── Visualized in dashboards, Metrics Explorer
+├── Alerts            fire when a metric or log query crosses a threshold
+│    └── Action Groups → email, SMS, webhook, Logic App, Automation runbook
+├── Log Analytics     centralized log repository — query with KQL
+│    ├── Azure resource diagnostic logs flow here
+│    ├── Application Insights data flows here (sub-resource)
+│    └── On-prem logs via monitoring agents
+└── Application Insights  SDK-based APM for your application code
+     ├── Request rates, response times, failure rates, exceptions
+     └── Dependency tracking (calls to databases, external APIs)
+
+─── Adjacent services (not sub-components of Monitor) ─────────────────
+Azure Advisor        RECOMMENDATIONS: cost, reliability, security, performance
+Microsoft Sentinel   SIEM: ingests logs + external sources; threat detection
+Defender for Cloud   SECURITY POSTURE + COMPLIANCE: config assessment, not metrics
+Azure Data Lake      BIG DATA STORAGE: not a monitoring tool at all</pre>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Service</th><th>What it does</th><th>What it does NOT do</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Azure Monitor</td><td>Collects metrics and logs from all Azure resources; powers alerts and dashboards</td><td>Does not give compliance reports or optimization recommendations</td></tr>
+              <tr><td class="row-label">Log Analytics</td><td>Stores and queries logs with KQL; correlates events across resources and time</td><td>Does not monitor application code performance — that is App Insights</td></tr>
+              <tr><td class="row-label">Application Insights</td><td>Instruments app code: response times, exceptions, user flows, dependency calls</td><td>Does not monitor infrastructure metrics like VM CPU or disk I/O</td></tr>
+              <tr><td class="row-label">Azure Advisor</td><td>Analyzes usage and gives recommendations: Cost, Security, Reliability, Performance, Operational Excellence</td><td>Does not alert on real-time metrics; does not enforce anything</td></tr>
+              <tr><td class="row-label">Defender for Cloud</td><td>Evaluates resource configs against security baselines and compliance frameworks (HIPAA, PCI DSS, CIS); gives Secure Score</td><td>Does not collect real-time performance metrics; does not replace Monitor</td></tr>
+              <tr><td class="row-label">Microsoft Sentinel</td><td>Ingests security events from Monitor, firewalls, identity providers, Office 365, third-party systems; detects attack patterns; automates incident response</td><td>Not a performance monitor; no resource config recommendations</td></tr>
+              <tr><td class="row-label">Azure Data Lake</td><td>Stores massive raw data volumes in a hierarchical filesystem for batch analytics and data science</td><td>No real-time monitoring, no alerts, no dashboards, no KQL</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">Log Analytics vs. Azure Data Lake — Why They Get Confused</div>
+            Both store large volumes of data. <strong>Log Analytics</strong> is an operational monitoring store — structured Azure telemetry, 30-day default retention, KQL queries, used by operations teams asking "what is happening right now?" <strong>Azure Data Lake</strong> is a data engineering platform — raw data in any format (CSV, Parquet, images), petabyte scale, used by data scientists running batch jobs and ML training pipelines. Different audiences, different latency, completely different tooling.
+          </div>
+
+          <div class="trap-group">
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Azure Data Lake ≠ monitoring</span>
+              <div class="trap-body">Data Lake has no alerting, no dashboards, no real-time ingestion from Azure resources, and no KQL. If a question mentions monitoring, alerting, or log correlation — Data Lake is never the answer.</div>
+            </div>
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Defender for Cloud ≠ Azure Advisor</span>
+              <div class="trap-body">Advisor gives optimization recommendations (cost, reliability, performance). Defender for Cloud gives security posture scores and regulatory compliance baselines. "Reduce costs" → Advisor. "HIPAA compliance baseline" → Defender for Cloud.</div>
+            </div>
+          </div>
+        </div><!-- /Monitor -->
+
+        <!-- ─ TOPIC 4 ─ -->
+        <div class="accordion-header">💾 Storage Services Spectrum</div>
+        <div class="accordion-body">
+          <p class="day-list-intro">Six storage services — they overlap in what they can hold but differ in data model, access pattern, and downstream use. Match the service to the workload.</p>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Service</th><th>Data model</th><th>Best for</th><th>Key distinguishing trait</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Blob Storage</td><td>Flat namespace — objects in containers</td><td>Images, videos, backups, logs, web assets, files up to 4.75 TB</td><td>Cheapest object storage; Hot / Cool / Cold / Archive access tiers</td></tr>
+              <tr><td class="row-label">Data Lake Gen2</td><td>Hierarchical namespace — true directories</td><td>Big data analytics, data science pipelines, ML training data, Spark/Synapse workloads</td><td>Built ON TOP of Blob with HNS enabled; atomic directory rename; POSIX ACLs; HDFS-compatible via ABFS driver</td></tr>
+              <tr><td class="row-label">Azure Files</td><td>SMB / NFS file shares</td><td>Lift-and-shift file servers, AVD profile shares, shared config files</td><td>Only Azure storage mountable as a network drive on Windows, Linux, and macOS</td></tr>
+              <tr><td class="row-label">Azure Queue Storage</td><td>Message queue (best-effort ordering)</td><td>Decoupling app components, deferred async processing</td><td>Max message 64 KB; simple and cheap; not guaranteed FIFO</td></tr>
+              <tr><td class="row-label">Azure Table Storage</td><td>NoSQL key-value store</td><td>Device telemetry, user preferences, semi-structured lookups at low cost</td><td>Schema-free; very low cost; Cosmos DB Table API is the premium upgrade</td></tr>
+              <tr><td class="row-label">Azure Disk Storage</td><td>Block storage (virtual hard disk)</td><td>OS and data disks for Azure VMs</td><td>Not accessible via REST — attached as block device to VM; Premium SSD needed for 99.9% single-VM SLA</td></tr>
+            </tbody>
+          </table></div>
+
+          <h4>Blob vs. Data Lake Gen2 — The Relationship</h4>
+          <p>Data Lake Storage Gen2 is <strong>not a separate service</strong> — it is Blob Storage with the <strong>hierarchical namespace (HNS) feature enabled</strong> on the storage account.</p>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Capability</th><th>Standard Blob</th><th>Data Lake Gen2 (Blob + HNS)</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Directory model</td><td>Flat — "folders" are just naming prefixes</td><td>True hierarchical filesystem — directories are first-class objects</td></tr>
+              <tr><td class="row-label">Rename a directory</td><td>O(n): must copy every object and delete originals — slow and costly</td><td>O(1): atomic metadata operation, milliseconds regardless of file count</td></tr>
+              <tr><td class="row-label">File-level permissions</td><td>RBAC at container or account level only</td><td>POSIX ACLs per individual file and directory</td></tr>
+              <tr><td class="row-label">Big data frameworks</td><td>Requires adapter; limited native support</td><td>Native HDFS via ABFS driver; Spark, Hive, Presto read/write natively</td></tr>
+              <tr><td class="row-label">Analytics integration</td><td>Functional</td><td>Optimized for Synapse Analytics, Databricks, HDInsight</td></tr>
+              <tr><td class="row-label">Access tiers</td><td>Hot / Cool / Cold / Archive</td><td>Identical — same infrastructure</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">The Typical Analytics Pipeline</div>
+            Raw data lands in <strong>Data Lake Gen2</strong> (bronze layer). <strong>Synapse Analytics</strong> or <strong>Databricks</strong> cleans and transforms it (silver → gold layers). Results go to <strong>Azure SQL</strong> or <strong>Cosmos DB</strong> for application consumption. Data Lake appears in "big data" and "analytics" questions because it is the raw data landing zone — not a monitoring or operational tool.
+          </div>
+        </div><!-- /Storage -->
+
+        <!-- ─ TOPIC 5 ─ -->
+        <div class="accordion-header">⚖️ Governance — Policy, Locks &amp; Blueprints</div>
+        <div class="accordion-body">
+          <p class="day-list-intro">Three tools that all "control" resources — but on completely different dimensions. Policy controls <em>what</em> can exist. Locks control <em>whether</em> it can change. Blueprints control <em>how an environment is assembled</em>.</p>
+
+          <div class="decision-grid">
+            <div class="d-card">
+              <div>"Enforce rules on existing or new resources — SKU, region, tags, settings"</div>
+              <span class="d-arrow">→</span>
+              <strong>Azure Policy</strong>
+            </div>
+            <div class="d-card">
+              <div>"Nobody can delete or modify this resource — not even Owners"</div>
+              <span class="d-arrow">→</span>
+              <strong>Resource Lock</strong>
+            </div>
+            <div class="d-card">
+              <div>"Deploy a complete new environment (resources + policies + RBAC) consistently"</div>
+              <span class="d-arrow">→</span>
+              <strong>Azure Blueprints</strong>
+            </div>
+          </div>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Tool</th><th>Controls</th><th>Operates when</th><th>Owner can override?</th><th>Applies to existing resources?</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Azure Policy</td><td>What kinds of resources can exist and what their configuration must be</td><td>At deployment (Deny) and continuously (Audit / remediate)</td><td>No — enforced by the platform regardless of RBAC role</td><td>Yes — Audit, Modify, and DeployIfNotExists remediate existing resources</td></tr>
+              <tr><td class="row-label">Resource Locks</td><td>Whether a resource can be modified or deleted at all</td><td>At any modification or deletion attempt</td><td>No — Owner cannot override; must remove the lock first</td><td>Yes — applied to any resource at any time</td></tr>
+              <tr><td class="row-label">Azure Blueprints</td><td>Initial environment composition — resources, policies, RBAC in one versioned package</td><td>At initial deployment / subscription setup</td><td>N/A — sets up initial state only</td><td>No — designed for new environments</td></tr>
+            </tbody>
+          </table></div>
+
+          <h4>Azure Policy Effects</h4>
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Effect</th><th>What happens</th><th>Use case</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Audit</td><td>Non-compliant resources flagged in the dashboard — NOT blocked</td><td>Initial rollout — understand scope before enforcing</td></tr>
+              <tr><td class="row-label">Deny</td><td>Deployment rejected at API time with an error</td><td>"VMs must use Premium SSD," "resources only in West US"</td></tr>
+              <tr><td class="row-label">DeployIfNotExists</td><td>Auto-deploy a missing sub-resource via remediation task</td><td>Auto-attach monitoring agent to every new VM</td></tr>
+              <tr><td class="row-label">Modify</td><td>Add, update, or remove resource properties during creation or remediation</td><td>Auto-tag with cost center; force TLS version on storage accounts</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">Blueprint Lock vs. Resource Lock</div>
+            Blueprints can apply locking that is <em>stronger</em> than a standard Resource Lock. Blueprint-locked resources cannot be modified by Owner — only by removing the Blueprint assignment itself (requires Blueprint Operator or Contributor at the management group). Ideal for regulated environments where infrastructure must remain exactly as provisioned.
+          </div>
+
+          <div class="trap-group">
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Resource Locks override RBAC — even Owners</span>
+              <div class="trap-body">An Owner with full RBAC permissions still cannot delete or modify a locked resource. The lock must be explicitly removed first — which itself is audited.</div>
+            </div>
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Blueprints do not enforce ongoing compliance</span>
+              <div class="trap-body">Blueprints set up an environment once. If resources drift from spec after deployment, Blueprints do not detect or remediate that. Ongoing compliance enforcement is Azure Policy's job.</div>
+            </div>
+          </div>
+        </div><!-- /Governance -->
+
+        <!-- ─ TOPIC 6 ─ -->
+        <div class="accordion-header">🔐 Identity &amp; Security Services</div>
+        <div class="accordion-body">
+          <p class="day-list-intro">Six services — each defends a different asset. The organizing question is: <strong>what is being protected?</strong></p>
+
+          <div class="decision-grid">
+            <div class="d-card">
+              <div>Cloud (Entra ID) identities — risky sign-ins, compromised accounts</div>
+              <span class="d-arrow">→</span>
+              <strong>Azure Identity Protection</strong>
+            </div>
+            <div class="d-card">
+              <div>Devices &amp; on-prem Active Directory — endpoint threats, lateral movement</div>
+              <span class="d-arrow">→</span>
+              <strong>Defender for Endpoint</strong>
+            </div>
+            <div class="d-card">
+              <div>Documents &amp; data — wherever they travel (email, USB, personal devices)</div>
+              <span class="d-arrow">→</span>
+              <strong>Microsoft Purview</strong>
+            </div>
+            <div class="d-card">
+              <div>Access at sign-in time — conditional grant based on identity, device, location</div>
+              <span class="d-arrow">→</span>
+              <strong>Conditional Access</strong>
+            </div>
+            <div class="d-card">
+              <div>Entire security environment — SIEM, cross-source threat detection, incident response</div>
+              <span class="d-arrow">→</span>
+              <strong>Microsoft Sentinel</strong>
+            </div>
+            <div class="d-card">
+              <div>Azure resource configs — security posture, compliance baselines (HIPAA, PCI DSS)</div>
+              <span class="d-arrow">→</span>
+              <strong>Defender for Cloud</strong>
+            </div>
+          </div>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Service</th><th>Protected asset</th><th>Primary capability</th><th>Does NOT cover</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Azure Identity Protection</td><td>Entra ID cloud accounts and sign-ins</td><td>Detects anomalous sign-ins: impossible travel, unfamiliar location, leaked credentials. Assigns risk scores; integrates with Conditional Access to auto-block high-risk logins.</td><td>On-prem AD; device security; document protection</td></tr>
+              <tr><td class="row-label">Defender for Endpoint</td><td>Devices (Windows, macOS, Linux) and on-prem Active Directory</td><td>EDR: behavioral analysis, process monitoring, vulnerability management, lateral movement detection. Detects pass-the-hash, credential dumping, Kerberoasting against on-prem AD.</td><td>Cloud-only Entra ID identities; document protection</td></tr>
+              <tr><td class="row-label">Conditional Access</td><td>Access to apps and resources at sign-in time</td><td>Policy engine: grant / block / limit access based on user identity, device compliance, network location, user risk. Require MFA when signing in outside the corporate network.</td><td>Does not travel with documents after access is granted</td></tr>
+              <tr><td class="row-label">Microsoft Purview</td><td>Data and documents — wherever they are</td><td>Classify sensitive content (PII, financial, health records), apply sensitivity labels that travel with the document to email, USB, personal devices, third-party storage.</td><td>Identity sign-in protection; device security</td></tr>
+              <tr><td class="row-label">Microsoft Sentinel</td><td>The entire security environment (SIEM/SOAR)</td><td>Ingests logs from Monitor, firewalls, identity providers, Office 365, third-party systems. Applies analytics rules and AI/ML to detect attack patterns; automates response via Logic App playbooks.</td><td>Not a posture or compliance tool; no config recommendations</td></tr>
+              <tr><td class="row-label">Defender for Cloud</td><td>Azure resource configurations and compliance posture</td><td>Continuously assesses resource configs against security best practices and regulatory frameworks (HIPAA, PCI DSS, CIS, NIST). Gives Secure Score and prioritized remediation list.</td><td>Does not monitor identity sign-ins or protect endpoints directly</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="trap-group">
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</span>
+              <div class="trap-body">"Cloud identity threats" and "Entra ID risky sign-ins" → Identity Protection. "On-prem AD," "device threats," "domain account compromise" → Defender for Endpoint. They protect different identity systems.</div>
+            </div>
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Purview ≠ Conditional Access</span>
+              <div class="trap-body">Conditional Access enforces access <em>at sign-in time</em> — once you are in, it is done. Purview protects the <em>document itself</em> after access — sensitivity labels travel with the file wherever it goes. "Protect documents wherever they travel" → Purview.</div>
+            </div>
+          </div>
+        </div><!-- /Identity -->
+
+        <!-- ─ TOPIC 7 ─ -->
+        <div class="accordion-header">🌐 Network Security Layers</div>
+        <div class="accordion-body">
+          <p class="day-list-intro">Three services filter traffic at different scopes and OSI layers. The wrong choice is almost always a scope mismatch.</p>
+
+          <div class="decision-grid">
+            <div class="d-card">
+              <div>Allow / deny inbound HTTP on a single VM or subnet</div>
+              <span class="d-arrow">→</span>
+              <strong>NSG</strong>
+            </div>
+            <div class="d-card">
+              <div>Web traffic load balancing, URL routing, WAF for SQLi / XSS</div>
+              <span class="d-arrow">→</span>
+              <strong>Application Gateway</strong>
+            </div>
+            <div class="d-card">
+              <div>Centralized traffic inspection across many VNets — FQDN filtering, threat intel</div>
+              <span class="d-arrow">→</span>
+              <strong>Azure Firewall</strong>
+            </div>
+          </div>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Service</th><th>OSI Layer</th><th>Scope</th><th>Traffic type</th><th>Key capabilities</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label"><abbr title="Network Security Group">NSG</abbr></td><td>Layer 3–4 (IP + port)</td><td>Single subnet or individual NIC</td><td>Any TCP/UDP</td><td>Allow/deny by source IP, destination IP, port, protocol. Free. Stateful.</td></tr>
+              <tr><td class="row-label">Application Gateway</td><td>Layer 7 (HTTP/HTTPS only)</td><td>Backend pool of web servers</td><td>HTTP and HTTPS</td><td>URL-based routing, SSL offload, WAF (blocks SQLi/XSS), cookie-based session affinity. Not a hybrid connectivity tool.</td></tr>
+              <tr><td class="row-label">Azure Firewall</td><td>Layer 3–7</td><td>Hub — protects many VNets via hub-spoke topology</td><td>Any TCP/UDP/ICMP; HTTPS with TLS inspection</td><td>FQDN filtering, threat intelligence feeds, network and application rules, central logging, Azure Firewall Manager.</td></tr>
+            </tbody>
+          </table></div>
+
+          <h4>NSG Default Rules — Why Same-VNet Subnets Communicate by Default</h4>
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Priority</th><th>Rule name</th><th>Direction</th><th>Effect</th></tr></thead>
+            <tbody>
+              <tr><td>65000</td><td>AllowVnetInBound</td><td>Inbound</td><td><span class="pill pill-green">Allow</span> — all traffic from the VNet address space (any subnet in the same VNet)</td></tr>
+              <tr><td>65001</td><td>AllowAzureLoadBalancerInBound</td><td>Inbound</td><td><span class="pill pill-green">Allow</span> — Azure load balancer health probe traffic</td></tr>
+              <tr><td>65500</td><td>DenyAllInBound</td><td>Inbound</td><td><span class="pill pill-red">Deny</span> — everything else blocked unless a custom rule allows it</td></tr>
+              <tr><td>65000</td><td>AllowVnetOutBound</td><td>Outbound</td><td><span class="pill pill-green">Allow</span> — VMs can reach other resources in the same VNet</td></tr>
+              <tr><td>65001</td><td>AllowInternetOutBound</td><td>Outbound</td><td><span class="pill pill-green">Allow</span> — VMs can reach the internet outbound by default</td></tr>
+              <tr><td>65500</td><td>DenyAllOutBound</td><td>Outbound</td><td><span class="pill pill-red">Deny</span> — everything else blocked unless a custom rule permits it</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">Why VMs in Different Subnets of the Same VNet Communicate</div>
+            The <strong>AllowVnetInBound</strong> default rule (priority 65000) matches the <em>VirtualNetwork</em> service tag — representing the entire address space of the VNet, including all of its subnets. VM in Subnet-A can reach VM in Subnet-B because Subnet-B falls within that VNet address space. VMs in a <em>different VNet</em> are NOT covered — hence they require explicit VNet Peering.
+          </div>
+
+          <div class="trap-group">
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Application Gateway ≠ hybrid connectivity</span>
+              <div class="trap-body">Application Gateway is a web traffic load balancer and WAF. It routes HTTP/HTTPS to backend web servers — it does not connect on-premises networks to Azure. Hybrid connectivity = VPN Gateway or ExpressRoute.</div>
+            </div>
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">NSG is sufficient for single-VM HTTP/S</span>
+              <div class="trap-body">A question asking how to allow inbound HTTP/HTTPS to a single VM has a correct answer of "add an NSG inbound rule on port 80/443." Azure Firewall for this scenario is over-engineered and wrong. Firewall is for centralized, multi-VNet policy.</div>
+            </div>
+          </div>
+        </div><!-- /Networking -->
+
+        <!-- ─ TOPIC 8 ─ -->
+        <div class="accordion-header">⚙️ Automation Services</div>
+        <div class="accordion-body">
+          <p class="day-list-intro">Five services automate things. The discriminators are: <strong>who is the user</strong>, <strong>what gets automated</strong>, and <strong>what triggers it</strong>.</p>
+
+          <div class="decision-grid">
+            <div class="d-card">
+              <div>Developer writes custom code; triggered by events (HTTP, timer, blob, queue)</div>
+              <span class="d-arrow">→</span>
+              <strong>Azure Functions</strong>
+            </div>
+            <div class="d-card">
+              <div>Multi-step workflow connecting external systems via 400+ connectors</div>
+              <span class="d-arrow">→</span>
+              <strong>Logic Apps</strong>
+            </div>
+            <div class="d-card">
+              <div>Business user automates Office 365 / SharePoint / Teams — no code</div>
+              <span class="d-arrow">→</span>
+              <strong>Power Automate</strong>
+            </div>
+            <div class="d-card">
+              <div>IT ops runbook: VM start/stop, OS patching, respond to Monitor alert</div>
+              <span class="d-arrow">→</span>
+              <strong>Azure Automation</strong>
+            </div>
+            <div class="d-card">
+              <div>Background task on the same server as an existing App Service web app</div>
+              <span class="d-arrow">→</span>
+              <strong>WebJobs</strong>
+            </div>
+          </div>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Service</th><th>Who uses it</th><th>What gets automated</th><th>Billing model</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Azure Functions</td><td>Developers</td><td>Custom application code in any language; event-driven (HTTP, timer, queue, blob, Event Grid)</td><td>Consumption: per execution + per GB-second</td></tr>
+              <tr><td class="row-label">Logic Apps</td><td>Developers and IT pros</td><td>Multi-step workflows via visual designer + 400+ connectors (SAP, Salesforce, SharePoint, SQL)</td><td>Per action execution and per connector call</td></tr>
+              <tr><td class="row-label">Power Automate</td><td>Business users, citizen devs</td><td>Business process automation between Office 365 apps, Dynamics, SharePoint — no code needed</td><td>Microsoft 365 license or standalone per-user license</td></tr>
+              <tr><td class="row-label">Azure Automation</td><td>IT operations</td><td>Infrastructure management: VM start/stop, OS patching, config management, responding to Monitor alerts via runbook</td><td>Per runbook job runtime minute; free tier available</td></tr>
+              <tr><td class="row-label">WebJobs</td><td>Developers using App Service</td><td>Background tasks alongside a web app — file processing, queue polling, cleanup. Shares App Service plan.</td><td>No extra cost — uses existing App Service plan</td></tr>
+            </tbody>
+          </table></div>
+
+          <div class="callout callout-blue">
+            <div class="callout-title">Monitor Alert → Azure Automation</div>
+            Azure Monitor Alerts trigger Action Groups, which can invoke an <strong>Azure Automation runbook</strong>. When a question says "when CPU breaches a threshold, automatically scale down idle VMs" or "when a security alert fires, isolate the affected resource" — the answer is Azure Automation. Power Automate has no native Azure Monitor integration and is not designed for infrastructure remediation.
+          </div>
+
+          <div class="trap-group">
+            <div class="trap">
+              <span class="trap-badge">Exam trap</span>
+              <span class="trap-title">Respond to Monitor alert → Azure Automation, not Power Automate</span>
+              <div class="trap-body">Power Automate is for business-process automation between SaaS applications. Azure Monitor alerts → Action Group → Automation runbook is the correct chain for infrastructure auto-remediation.</div>
+            </div>
+          </div>
+        </div><!-- /Automation -->
+
+        <!-- ─ TOPIC 9 ─ -->
+        <div class="accordion-header">🛡️ Azure DDoS Protection</div>
+        <div class="accordion-body">
+          <p class="day-list-intro">A <abbr title="Distributed Denial of Service">DDoS</abbr> attack overwhelms a service with traffic from thousands of compromised systems, making it unavailable to legitimate users. Azure defends at two levels.</p>
+
+          <div class="decision-grid">
+            <div class="d-card">
+              <div>Always-on, free, no configuration — automatic protection for all Azure customers</div>
+              <span class="d-arrow">→</span>
+              <strong>DDoS Basic (Infrastructure Protection)</strong>
+            </div>
+            <div class="d-card">
+              <div>Regulatory compliance, SLA-backed mitigation, attack analytics, DRR team access</div>
+              <span class="d-arrow">→</span>
+              <strong>DDoS Standard (Network Protection)</strong>
+            </div>
+          </div>
+
+          <div class="cmp-wrap"><table class="cmp-table">
+            <thead><tr><th>Dimension</th><th>DDoS Basic</th><th>DDoS Standard</th></tr></thead>
+            <tbody>
+              <tr><td class="row-label">Cost</td><td>Free — included automatically</td><td>Paid — monthly fee per protected public IP + data overage</td></tr>
+              <tr><td class="row-label">Enablement</td><td>Automatic — always on, no configuration</td><td>Must be explicitly created and associated with a VNet</td></tr>
+              <tr><td class="row-label">Mitigation approach</td><td>Generic volumetric mitigation at the Azure network edge; protects the platform overall, not per-customer</td><td>Adaptive tuning via ML — learns your traffic pattern, reacts precisely to deviations on your public IPs</td></tr>
+              <tr><td class="row-label">Attack telemetry</td><td>None per customer — you cannot see if an attack was mitigated</td><td>Real-time attack metrics in Monitor, per-IP mitigation logs, post-attack summaries</td></tr>
+              <tr><td class="row-label">Financial SLA</td><td>None — best-effort only</td><td>Financially backed SLA; Azure credits for scale-out costs during an attack</td></tr>
+              <tr><td class="row-label">DDoS Rapid Response</td><td>No dedicated support team</td><td>Access to Microsoft DRR team during active attacks</td></tr>
+              <tr><td class="row-label">Compliance suitability</td><td>Insufficient for requirements mandating documented DDoS SLA</td><td>Meets HIPAA, PCI DSS requirements for DDoS protection documentation</td></tr>
+            </tbody>
+          </table></div>
+        </div><!-- /DDoS -->
+
+      </div><!-- /topic accordions -->
+
+      <!-- ══ SCENARIO KEYWORD CHEAT SHEET ══ -->
+      <h3>Scenario Keyword Cheat Sheet</h3>
+      <p class="day-tip">Each category is collapsible. If you see these keywords in a question stem, they strongly signal the answer shown.</p>
+
+      <div>
+
+        <div class="accordion-header">☁️ Cloud Models &amp; Service Types</div>
+        <div class="accordion-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+            <tbody>
+              <tr><td>"On-prem Hyper-V, org-owned datacenter"</td><td>Private Cloud</td></tr>
+              <tr><td>"Mix of on-prem and public cloud, ExpressRoute + Azure"</td><td>Hybrid Cloud</td></tr>
+              <tr><td>"Standard Azure subscription, multi-tenant"</td><td>Public Cloud</td></tr>
+              <tr><td>"Office 365, complete end-user app, just use the application"</td><td>SaaS</td></tr>
+              <tr><td>"Managed platform, developer deploys code or data to it"</td><td>PaaS</td></tr>
+              <tr><td>"Cosmos DB, Azure MySQL, App Service, Azure SQL" — what type?</td><td>PaaS (not SaaS)</td></tr>
+              <tr><td>"Automatically scales, pay only when needed, demand spikes"</td><td>Elasticity</td></tr>
+              <tr><td>"Can scale up/out, designed to handle growth" (no auto implied)</td><td>Scalability</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="accordion-header">💾 Storage Services</div>
+        <div class="accordion-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+            <tbody>
+              <tr><td>"Big data, analytics pipelines, Spark, Synapse, data science storage"</td><td>Azure Data Lake Gen2</td></tr>
+              <tr><td>"Hierarchical namespace, rename petabytes instantly, HDFS-compatible"</td><td>Azure Data Lake Storage Gen2</td></tr>
+              <tr><td>"File share, SMB, replace file server, mountable network drive"</td><td>Azure Files</td></tr>
+              <tr><td>"Images, videos, backups, static website, CDN origin"</td><td>Blob Storage</td></tr>
+              <tr><td>"Decouple app components, async queue processing"</td><td>Azure Queue Storage</td></tr>
+              <tr><td>"VM OS disk, data disk, block storage"</td><td>Azure Disk Storage</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="accordion-header">📊 Monitoring &amp; Observability</div>
+        <div class="accordion-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+            <tbody>
+              <tr><td>"App performance, response times, exceptions, microservices perf"</td><td>Application Insights</td></tr>
+              <tr><td>"Infrastructure health, VM alerts, service availability, metric thresholds"</td><td>Azure Monitor</td></tr>
+              <tr><td>"Query logs, central log store, KQL, correlate events across resources"</td><td>Log Analytics</td></tr>
+              <tr><td>"Cost / optimization / reliability / performance recommendations"</td><td>Azure Advisor</td></tr>
+              <tr><td>"Compliance baselines, HIPAA/PCI posture, Secure Score, AKS recommendations"</td><td>Defender for Cloud</td></tr>
+              <tr><td>"Detect threats, SIEM, security events, attack patterns across org"</td><td>Microsoft Sentinel</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="accordion-header">⚖️ Governance</div>
+        <div class="accordion-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+            <tbody>
+              <tr><td>"Enforce rules on existing or new resources, ongoing compliance"</td><td>Azure Policy</td></tr>
+              <tr><td>"Nobody can delete or modify this, prevent even admins from deleting"</td><td>Resource Lock</td></tr>
+              <tr><td>"Repeatable full environment deployment, new subscription setup"</td><td>Azure Blueprints</td></tr>
+              <tr><td>"Protect against datacenter failure, 99.99%"</td><td>Availability Zone</td></tr>
+              <tr><td>"Protect against rack / update-domain failure, 99.95%"</td><td>Availability Set</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="accordion-header">🔐 Identity &amp; Security</div>
+        <div class="accordion-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+            <tbody>
+              <tr><td>"Risky sign-ins, compromised cloud identities, Entra ID threats"</td><td>Azure Identity Protection</td></tr>
+              <tr><td>"On-prem AD identities, endpoint threats, device security, domain compromise"</td><td>Defender for Endpoint</td></tr>
+              <tr><td>"Protect documents wherever they travel, sensitivity labels, data classification"</td><td>Microsoft Purview</td></tr>
+              <tr><td>"Verify regulatory compliance, HIPAA/PCI posture, Secure Score"</td><td>Microsoft Defender for Cloud</td></tr>
+              <tr><td>"Conditional grant/block at sign-in, MFA on unfamiliar network"</td><td>Conditional Access</td></tr>
+              <tr><td>"DDoS Basic" — cost and setup?</td><td>Free, always-on, automatic, no config required</td></tr>
+              <tr><td>"DDoS Standard" — what does it add?</td><td>Paid, adaptive ML tuning, SLA-backed, attack analytics, DRR team</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="accordion-header">🌐 Networking</div>
+        <div class="accordion-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+            <tbody>
+              <tr><td>"Inbound web traffic load balancer with WAF, URL routing, SSL offload"</td><td>Application Gateway</td></tr>
+              <tr><td>"Multi-VNet centralized traffic inspection, FQDN filtering, 15 VNets"</td><td>Azure Firewall</td></tr>
+              <tr><td>"Allow/deny HTTP/S on a single VM or subnet"</td><td>NSG inbound rule (sufficient — correct answer)</td></tr>
+              <tr><td>"Private dedicated connection to Azure, low latency, compliance"</td><td>ExpressRoute</td></tr>
+              <tr><td>"Cheap hybrid connection over internet"</td><td>Site-to-Site VPN</td></tr>
+              <tr><td>"VMs in same VNet, different subnets — can they talk?"</td><td>YES — AllowVnetInBound default rule permits it</td></tr>
+              <tr><td>"VMs in different VNets — can they talk?"</td><td>NO — require VNet Peering</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="accordion-header">⚙️ Automation</div>
+        <div class="accordion-body">
+          <div class="table-wrap"><table>
+            <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+            <tbody>
+              <tr><td>"Serverless, per execution, on-demand code, event-driven function"</td><td>Azure Functions</td></tr>
+              <tr><td>"Low-code, citizen developer, Salesforce/SAP connectors, business workflow"</td><td>Power Automate</td></tr>
+              <tr><td>"Visual workflow, developer automation with 400+ connectors"</td><td>Logic Apps</td></tr>
+              <tr><td>"IT runbook, scheduled script, respond to Monitor alert, VM patching"</td><td>Azure Automation</td></tr>
+              <tr><td>"Background task tied to App Service"</td><td>WebJobs</td></tr>
+              <tr><td>"Host web/mobile/API app, managed platform"</td><td>App Service (PaaS)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+      </div><!-- /cheat sheet accordions -->
+
+    </div><!-- /Day 6 -->
+
+  </div><!-- /cram-day-group -->
+
+  <button class="ai-explain-btn" data-topic="AZ-900 Azure Fundamentals: cloud concepts (CapEx/OpEx, service models, shared responsibility), Azure architecture (resource hierarchy, availability zones, compute services), networking and storage (VPN Gateway, VNet peering, blob tiers, redundancy options), identity and governance (Entra ID, RBAC, Azure Policy, locks), and cost and monitoring tools">Explain differently</button>
+</div><!-- /az900-cram -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     AZ-104 EXAM OVERVIEW
+     ═══════════════════════════════════════════════════════════ -->
+<div class="coming-soon-page">
+  <div class="coming-soon-header">
+    <div class="section-eyebrow">Microsoft Azure</div>
+    <h1 class="section-title">AZ-104: Azure Administrator</h1>
+    <p class="section-sub">AZ-104 validates skills for implementing, managing, and monitoring an organization's Azure environment. It's the core Azure administrator certification and a prerequisite for many Azure specialty certs.</p>
+  </div>
+
+  <div class="coming-soon-banner">
+    <h2>Content Coming Soon</h2>
+    <p>Full study content for AZ-104 is in development. Domain structure and weights are shown below for planning purposes.</p>
+  </div>
+
+  <h2>Exam at a Glance</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Exam code</td><td>AZ-104</td></tr>
+        <tr><td>Questions</td><td>40–60 (case studies, MCQ, drag-and-drop)</td></tr>
+        <tr><td>Time</td><td>150 minutes</td></tr>
+        <tr><td>Passing score</td><td>700 / 1000</td></tr>
+        <tr><td>Cost</td><td>$165 (USD)</td></tr>
+        <tr><td>Experience rec</td><td>6+ months Azure administration; AZ-900 recommended</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Domain Weights</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Domain</th><th>Name</th><th>Weight</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Manage Azure identities and governance</td>
+          <td><span class="badge badge-blue">15–20%</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Implement and manage storage</td>
+          <td><span class="badge badge-blue">15–20%</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Deploy and manage Azure compute resources</td>
+          <td><span class="badge badge-amber">20–25%</span></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Implement and manage virtual networking</td>
+          <td><span class="badge badge-blue">15–20%</span></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Monitor and maintain Azure resources</td>
+          <td><span class="badge badge-blue">10–15%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="domain-bars">
+    <div class="domain-bar-row">
+      <span class="domain-bar-label">1. Identity &amp; Governance</span>
+      <div class="domain-bar-track"><div class="domain-bar-fill" style="width:17%">15–20%</div></div>
+    </div>
+    <div class="domain-bar-row">
+      <span class="domain-bar-label">2. Storage</span>
+      <div class="domain-bar-track"><div class="domain-bar-fill" style="width:17%">15–20%</div></div>
+    </div>
+    <div class="domain-bar-row">
+      <span class="domain-bar-label">3. Compute Resources</span>
+      <div class="domain-bar-track"><div class="domain-bar-fill domain-bar-high" style="width:22%">20–25%</div></div>
+    </div>
+    <div class="domain-bar-row">
+      <span class="domain-bar-label">4. Virtual Networking</span>
+      <div class="domain-bar-track"><div class="domain-bar-fill" style="width:17%">15–20%</div></div>
+    </div>
+    <div class="domain-bar-row">
+      <span class="domain-bar-label">5. Monitor &amp; Maintain</span>
+      <div class="domain-bar-track"><div class="domain-bar-fill" style="width:12%">10–15%</div></div>
+    </div>
+  </div>
+</div>
+</main>
+<script type="module" src="pages.js"></script>
+</body>
+</html>

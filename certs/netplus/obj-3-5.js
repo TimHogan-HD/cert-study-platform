@@ -1,0 +1,162 @@
+// Objective 3.5: network access and management methods.
+const C = { user: '#5b6475', hq: '#3451d1', net: '#5b6475', saas: '#0e9f8e', fw: '#c8333b', jump: '#d4890b', dev: '#0e9f8e', oob: '#8e4ec6' };
+
+const tun = (split) => ({
+  name: split ? 'Split tunnel' : 'Full tunnel', vb: [720, 270],
+  nodes: [
+    { id: 'u', x: 90, y: 135, label: 'Remote laptop', sub: 'home Wi-Fi', color: C.user },
+    { id: 'inet', x: 300, y: 135, label: 'Internet', color: C.net },
+    { id: 'hq', x: 520, y: 60, label: 'HQ VPN gateway', sub: 'firewall, web filter', color: C.hq, info: split ? 'Only corporate subnets are routed into the tunnel.' : 'Every packet from the laptop arrives here first, gets inspected, then goes to its destination.' },
+    { id: 'app', x: 650, y: 150, label: 'Intranet app', sub: '10.10.10.20', color: C.dev },
+    { id: 'saas', x: 520, y: 230, label: 'YouTube / SaaS', color: C.saas },
+  ],
+  edges: [['u', 'inet'], ['inet', 'hq', 'VPN tunnel'], ['hq', 'app'], split ? ['inet', 'saas', 'direct'] : ['hq', 'saas']],
+  flows: [
+    { name: 'Open the intranet', path: ['u', 'inet', 'hq', 'app'], steps: ['The laptop sends to 10.10.10.20.', 'It is encrypted into the tunnel across the Internet.', 'The VPN gateway decrypts it.', 'The intranet app receives it.'] },
+    split
+      ? { name: 'Watch a video', color: '#0e9f8e', path: ['u', 'inet', 'saas'], steps: ['The laptop requests a video.', 'Not a corporate destination, so it goes straight out the home connection.', 'Fast, and HQ bandwidth is spared, but HQ cannot inspect it.'] }
+      : { name: 'Watch a video', color: '#d4890b', path: ['u', 'inet', 'hq', 'saas'], steps: ['The laptop requests a video.', 'It goes into the tunnel like everything else.', 'HQ inspects and filters it, then sends it out its own Internet link.', 'Secure and visible, but slower and it consumes HQ bandwidth.'] },
+  ],
+  caption: split ? '<b>Split tunnel:</b> only corporate traffic uses the VPN. Better performance, less load on HQ, but Internet traffic bypasses corporate security.' : '<b>Full tunnel:</b> all traffic goes through HQ. Every packet gets corporate inspection and policy, at the cost of speed and HQ bandwidth.',
+});
+
+const data = {
+  vpns: {
+    title: 'VPN types', layout: 'chips',
+    cmp: { cols: ['Connects', 'Client', 'Typical protocol', 'Use'], rows: [
+      ['Network to network', 'None; gateways do it', 'IPSec', 'Branch to HQ or cloud, always on'],
+      ['One device to a network', 'VPN client installed', 'TLS/SSL or IPSec (IKEv2)', 'Remote staff on managed laptops'],
+      ['Browser to selected apps', 'None; a web browser', 'HTTPS', 'Contractors, unmanaged devices'],
+    ] },
+    items: [
+      { k: 'Site-to-site', color: '#3451d1', text: 'Two gateways build a permanent tunnel. Users at the branch do nothing.' },
+      { k: 'Client-to-site', color: '#0e9f8e', text: 'Remote access VPN for one user. Choose full or split tunnel.' },
+      { k: 'Clientless', color: '#d4890b', text: 'A web portal (HTTPS) that publishes specific internal web apps or RDP sessions. Nothing to install, limited to what the portal offers.' },
+    ],
+  },
+  tunnel: { title: 'Full tunnel vs split tunnel', views: [tun(false), tun(true)] },
+  tunnelcmp: {
+    title: 'Pick a tunnel mode', tabs: [
+      { name: 'Full tunnel', html: '<p style="margin:0">All traffic → HQ.</p>', caption: 'Choose when policy requires inspecting all traffic, on public Wi-Fi, or for compliance.' },
+      { name: 'Split tunnel', html: '<p style="margin:0">Corporate subnets → HQ; everything else → local Internet.</p>', caption: 'Choose when HQ bandwidth is limited and heavy SaaS or video traffic should go direct.' },
+    ],
+    table: [['Internet traffic', 'Through HQ', 'Direct from the user'], ['Security visibility', 'Full', 'Corporate traffic only'], ['HQ bandwidth', 'High use', 'Low use'], ['User performance', 'Slower', 'Faster'], ['Risk', 'Lower', 'Laptop bridges home network and corporate']],
+  },
+  methods: {
+    title: 'Connection methods', layout: 'chips',
+    cmp: { cols: ['Path', 'Port / medium', 'Encrypted', 'Best for'], rows: [
+      ['In-band (network)', 'TCP 22', 'Yes', 'Day-to-day CLI administration'],
+      ['In-band (network)', 'HTTPS 443 (never plain HTTP 80)', 'Yes, with HTTPS', 'Dashboards, occasional tasks, less CLI-savvy staff'],
+      ['In-band (network)', 'HTTPS REST, NETCONF (830), RESTCONF', 'Yes', 'Automation, scripts, integrations at scale'],
+      ['Out-of-band (direct cable)', 'RJ45 or USB console, 9600 8N1', 'Not needed: physical access', 'First setup, recovery when the network is down'],
+    ] },
+    items: [
+      { k: 'SSH', color: '#1a7f4b', text: 'Encrypted command line. Replace Telnet everywhere. Use keys and limit source addresses with ACLs.' },
+      { k: 'GUI', color: '#3451d1', text: 'A web interface on the device or a controller. Make sure it is HTTPS only.' },
+      { k: 'API', color: '#8e4ec6', text: 'Programs talk to the device or controller, usually REST with JSON over HTTPS. The basis of automation and infrastructure as code.' },
+      { k: 'Console', color: '#d4890b', text: 'A rollover or USB cable into the console port. Works with no IP configured at all, and when the network is broken.', trap: 'Console default settings: 9600 baud, 8 data bits, no parity, 1 stop bit.' },
+    ],
+  },
+  jump: {
+    title: 'Jump box', views: [{ name: 'Through a jump host', vb: [720, 280], mobile: {"groups": [{"x": 8, "y": 172, "w": 344, "h": 160, "label": "Management VLAN", "color": "#8e4ec6"}], "pos": {"adm": [180, 35], "jb": [180, 125], "sw": [180, 220], "fw": [90, 295], "srv": [270, 295]}}, groups: [{ x: 420, y: 20, w: 290, h: 245, label: 'Management VLAN', color: C.oob }], nodes: [
+      { id: 'adm', x: 90, y: 140, label: 'Admin laptop', sub: 'user VLAN', color: C.user, info: 'Admin workstations cannot reach device management addresses directly. Firewall rules allow only the jump box.' },
+      { id: 'jb', x: 290, y: 140, label: 'Jump box', sub: 'MFA · logging · hardened', color: C.jump, info: '<b>Jump box / jump host / bastion.</b> A hardened, closely monitored server that admins log into first (with MFA), and from which they reach managed devices. One controlled, audited path in.' },
+      { id: 'sw', x: 560, y: 70, label: 'Switches', sub: 'SSH only from jump box', color: C.dev },
+      { id: 'fw', x: 560, y: 150, label: 'Firewalls', color: C.fw },
+      { id: 'srv', x: 560, y: 230, label: 'Servers', color: C.hq },
+    ], edges: [['adm', 'jb', 'RDP / SSH + MFA'], ['jb', 'sw'], ['jb', 'fw'], ['jb', 'srv']],
+      flows: [{ name: 'Admin changes a switch', path: ['adm', 'jb', 'sw'], steps: ['The admin logs into the jump box with MFA. The session is recorded.', 'From the jump box, they SSH to the switch. The switch only accepts SSH from the jump box address.', 'The change is made, with a full audit trail.'] }],
+      caption: 'Reduces the attack surface to one hardened host instead of every admin PC.' }],
+  },
+  band: {
+    title: 'In-band vs out-of-band management',
+    views: [
+      { name: 'In-band', vb: [720, 250], mobile: {"pos": {"adm": [180, 35], "core": [180, 125], "r1": [80, 225], "sw": [280, 225]}}, nodes: [
+        { id: 'adm', x: 90, y: 125, label: 'Admin', color: C.user },
+        { id: 'core', x: 300, y: 125, label: 'Core switch', color: C.dev },
+        { id: 'r1', x: 520, y: 60, label: 'Router', color: C.hq },
+        { id: 'sw', x: 520, y: 190, label: 'Access switch', color: C.dev },
+      ], edges: [['adm', 'core', 'production'], ['core', 'r1', 'production'], ['core', 'sw', 'production']],
+        flows: [{ name: 'SSH to the router', path: ['adm', 'core', 'r1'], steps: ['The admin connects.', 'Management traffic shares the production network.', 'Works, until the core switch is the thing that is broken.'] }],
+        caption: '<b>In-band:</b> management rides the same network as user traffic (often in its own VLAN). Cheap, but if the network fails you lose management with it.' },
+      { name: 'Out-of-band', vb: [720, 290], mobile: {"groups": [{"x": 8, "y": 178, "w": 344, "h": 150, "label": "Separate OOB network", "color": "#8e4ec6", "lb": true}], "pos": {"adm": [180, 35], "core": [70, 135], "cs": [290, 135], "con": [270, 225], "r1": [90, 225]}}, groups: [{ x: 380, y: 210, w: 330, h: 72, label: 'Separate OOB network', color: C.oob, lb: true }], nodes: [
+        { id: 'adm', x: 90, y: 110, label: 'Admin', color: C.user },
+        { id: 'core', x: 300, y: 60, label: 'Core switch', sub: 'down', color: '#9aa0aa' },
+        { id: 'r1', x: 560, y: 60, label: 'Router', color: C.hq },
+        { id: 'cs', x: 300, y: 200, label: 'Console server', sub: 'own Internet / LTE', color: C.oob, info: 'A console server (terminal server) wired to every device\'s console port, reachable through its own path such as a separate ISP link or a cellular modem.' },
+        { id: 'con', x: 560, y: 245, label: 'Console ports', sub: 'every device', color: C.oob },
+      ], edges: [['adm', 'core', 'failed'], ['adm', 'cs', 'LTE link'], ['cs', 'con', 'console cables'], ['con', 'r1']],
+        flows: [{ name: 'Fix the router anyway', color: '#8e4ec6', path: ['adm', 'cs', 'con', 'r1'], steps: ['Production is down, so the admin connects to the console server over its own LTE link.', 'The console server reaches the router\'s console port directly.', 'Out-of-band session established.', 'The admin fixes the router with no dependency on the broken network.'] }],
+        caption: '<b>Out-of-band:</b> a separate path (console server, dedicated management network, cellular) that still works when production does not.' },
+    ],
+  },
+  which: {
+    title: 'Quick check', items: [
+      { q: 'Remote users saturate the HQ Internet link streaming video over the VPN.', o: ['Split tunnel', 'Full tunnel', 'Clientless VPN'], a: 0, why: 'Send non-corporate traffic direct.' },
+      { q: 'Contractors on personal laptops need one internal web app, with nothing installed.', o: ['Clientless VPN portal', 'Site-to-site VPN', 'Console access'], a: 0, why: 'Browser only.' },
+      { q: 'A new switch has no IP address yet. How do you configure it?', o: ['Console cable', 'SSH', 'API'], a: 0, why: 'Console needs no network.' },
+      { q: 'Push the same VLAN change to 300 switches.', o: ['API / automation', 'GUI one by one', 'Console'], a: 0, why: 'Scale with APIs.' },
+      { q: 'Device management must work even during a core outage.', o: ['Out-of-band management', 'In-band management VLAN', 'Split tunnel'], a: 0, why: 'Separate path.' },
+      { q: 'Admins must reach devices through one hardened, audited host.', o: ['Jump box', 'Clientless VPN', 'Proxy server'], a: 0, why: 'Bastion host.' },
+    ],
+  },
+};
+
+export default {
+  id: '3-5',
+  minutes: 25,
+  summary: 'Reach the network remotely with the right VPN, manage devices with the right method, and keep a way in when things break.',
+  data,
+  sections: [
+    { id: 'vpn', title: 'Site-to-site and client-to-site VPNs', covers: [0, 1], html: `
+<p class="lede">Gateways join networks; clients join one device; portals publish apps. Then decide where Internet traffic goes.</p>
+<div data-w="explorer" data-d="vpns"></div>
+<div data-w="diagram" data-d="tunnel"></div>
+<div data-w="compare" data-d="tunnelcmp"></div>` },
+    { id: 'methods', title: 'Connection methods', covers: [2], html: `
+<p class="lede">SSH for the CLI, a GUI for dashboards, APIs for scale, and the console for when all else fails.</p>
+<div data-w="explorer" data-d="methods"></div>` },
+    { id: 'jump', title: 'Jump boxes', covers: [3], html: `
+<p class="lede">One hardened door in, instead of every admin PC.</p>
+<div data-w="diagram" data-d="jump"></div>` },
+    { id: 'oob', title: 'In-band vs out-of-band', covers: [4], html: `
+<p class="lede">Trace a fix in both views. Only one works when the core is down.</p>
+<div data-w="diagram" data-d="band"></div>
+<div data-w="pick" data-d="which"></div>` },
+  ],
+  traps: [
+    'Full tunnel = everything through HQ (secure, slower). Split tunnel = only corporate traffic through the VPN.',
+    'Clientless VPN = browser and HTTPS portal; nothing to install.',
+    'SSH (22) replaces Telnet (23). Web GUIs should be HTTPS only.',
+    'Console access works with no IP address and during outages: 9600 8N1.',
+    'A jump box is a hardened, monitored host used as the only path to manage devices.',
+    'Out-of-band management uses a separate path (console server, cellular, separate network).',
+  ],
+  cards: [
+    ['Site-to-site VPN', 'Permanent tunnel between two network gateways.'],
+    ['Client-to-site VPN', 'Remote access VPN from one device into a network.'],
+    ['Clientless VPN', 'Browser-based HTTPS portal to selected apps.'],
+    ['Full tunnel', 'All client traffic goes through the VPN.'],
+    ['Split tunnel', 'Only traffic for corporate networks goes through the VPN.'],
+    ['SSH', 'Secure Shell, TCP 22: encrypted CLI management.'],
+    ['GUI management', 'Web interface for a device or controller; use HTTPS.'],
+    ['API management', 'Programmatic access (REST, NETCONF) for automation.'],
+    ['Console port', 'Direct serial management connection; works without network config.'],
+    ['Jump box', 'Hardened intermediary host for administrative access.'],
+    ['In-band management', 'Managing devices over the production network.'],
+    ['Out-of-band management', 'Managing devices over a separate, dedicated path.'],
+    ['Console server', 'Device that provides remote access to many console ports.'],
+  ],
+  quiz: [
+    { q: 'Which VPN type permanently connects a branch office network to headquarters?', o: ['Site-to-site', 'Client-to-site', 'Clientless', 'Split tunnel'], a: 0, why: 'Gateways at both ends.' },
+    { q: 'Remote users\' web browsing must be filtered by the corporate proxy. Which VPN setting?', o: ['Full tunnel', 'Split tunnel', 'Clientless', 'Site-to-site'], a: 0, why: 'All traffic through HQ.' },
+    { q: 'What is a drawback of split tunneling?', o: ['Internet traffic bypasses corporate security controls', 'It uses more HQ bandwidth', 'Users cannot reach internal apps', 'It requires a console cable'], a: 0, why: 'Less visibility.' },
+    { q: 'Which access method requires only a web browser?', o: ['Clientless VPN', 'IPSec client VPN', 'Site-to-site VPN', 'Console'], a: 0, why: 'HTTPS portal.' },
+    { q: 'Which management method is best for configuring 500 devices consistently?', o: ['API', 'GUI', 'Console', 'Telnet'], a: 0, why: 'Automation.' },
+    { q: 'Which connection method works on a brand-new router with no configuration?', o: ['Console', 'SSH', 'HTTPS GUI', 'SNMP'], a: 0, why: 'No IP needed.' },
+    { q: 'What is the main purpose of a jump box?', o: ['Provide a single hardened, audited path for administrative access', 'Load balance web traffic', 'Cache DNS queries', 'Terminate site-to-site VPNs'], a: 0, why: 'Bastion host.' },
+    { q: 'Network devices are managed through a cellular-connected console server. What is this?', o: ['Out-of-band management', 'In-band management', 'Split tunnel', 'Clientless VPN'], a: 0, why: 'Separate path.' },
+    { q: 'Which protocol should replace Telnet for CLI management?', o: ['SSH', 'HTTP', 'FTP', 'SNMPv2c'], a: 0, why: 'Encrypted.' },
+    { q: 'Management traffic shares a VLAN-separated path on the production switches. What is this?', o: ['In-band management', 'Out-of-band management', 'Console access', 'Jump box'], a: 0, why: 'Same network, even if a separate VLAN.' },
+  ],
+};

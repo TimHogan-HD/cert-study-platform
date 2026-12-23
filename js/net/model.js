@@ -1,0 +1,160 @@
+// The lab network. Every terminal reads and changes this one state object,
+// so a fix made on the switch shows up in the PC's ping output.
+//
+//   PC1 (Win 11) ─┐                       ┌─ SRV1 (DC, DNS, DHCP)
+//   LNX1 (Ubuntu)─┤ SW1 VLAN 20      VLAN 10├─ WEB1 (intranet web)
+//                 └──── Gi1/0/24 trunk ─────┘
+//                            │
+//                    R1 Gi0/0.10 / Gi0/0.20 (router on a stick)
+//                            │ Gi0/1 203.0.113.2/30
+//                         ISP 203.0.113.1 ── Internet
+export function freshNet() {
+  return {
+    domain: 'corp.example.com',
+    devices: {
+      PC1: {
+        kind: 'win', label: 'PC1', hostname: 'PC-ACCT-07', os: 'Windows 11 Pro 24H2', user: 'corp\\jlee',
+        nics: [{ id: 'eth0', name: 'Ethernet', desc: 'Intel(R) Ethernet Connection (17) I219-LM', mac: '3C-52-82-A1-4F-07',
+          dhcp: true, ip: '10.10.20.115', prefix: 24, gw: '10.10.20.1', dns: ['10.10.10.10'], suffix: 'corp.example.com',
+          up: true, sw: 'SW1', port: 'Gi1/0/7', speed: '1 Gbps', duplex: 'Full', ifIndex: 12,
+          lease: { server: '10.10.10.10', got: 'Tuesday, December 8, 2026 8:02:11 AM', exp: 'Wednesday, December 16, 2026 8:02:11 AM' } },
+        { id: 'wifi', name: 'Wi-Fi', desc: 'Intel(R) Wi-Fi 6E AX211 160MHz', mac: 'A4-C3-F0-22-91-5B', dhcp: true, ip: null, prefix: 0, gw: null, dns: [],
+          up: false, disconnected: true, speed: '0 bps', ifIndex: 18 }],
+        hosts: {}, dnsCache: {}, arp: {},
+        fw: { icmp: true, allow: [135, 139, 445, 5040, 49664] },
+        listen: [[135, 'svchost', 1168], [139, 'System', 4], [445, 'System', 4], [5040, 'svchost', 7212], [49664, 'lsass', 1012], [49665, 'wininit', 916]],
+        udpListen: [[123, 'svchost', 2240], [137, 'System', 4], [138, 'System', 4], [5353, 'msedge', 9120], [68, 'svchost', 1520]],
+        conns: [['10.10.10.10', 445, 'System', 4], ['10.10.10.10', 389, 'lsass', 1012], ['93.184.215.14', 443, 'msedge', 9120], ['10.10.10.20', 443, 'msedge', 9120]],
+        services: [['Dhcp', 'DHCP Client', 'Running'], ['Dnscache', 'DNS Client', 'Running'], ['LanmanWorkstation', 'Workstation', 'Running'], ['WinRM', 'Windows Remote Management (WS-Management)', 'Stopped'], ['mpssvc', 'Windows Defender Firewall', 'Running'], ['W32Time', 'Windows Time', 'Running'], ['Spooler', 'Print Spooler', 'Running']],
+      },
+      LNX1: {
+        kind: 'linux', label: 'LNX1', hostname: 'lnx-admin', os: 'Ubuntu 24.04.1 LTS', user: 'netadmin',
+        nics: [{ id: 'eth0', name: 'ens18', mac: 'bc:24:11:5e:0a:32', dhcp: false, ip: '10.10.20.50', prefix: 24, gw: '10.10.20.1',
+          dns: ['10.10.10.10'], suffix: 'corp.example.com', up: true, sw: 'SW1', port: 'Gi1/0/8', speed: '1000Mb/s', duplex: 'Full', ifIndex: 2, mtu: 1500 }],
+        hosts: { 'localhost': '127.0.0.1', 'lnx-admin': '127.0.1.1' }, dnsCache: {}, arp: {},
+        fw: { icmp: true, allow: [22] },
+        listen: [[22, 'sshd', 812], [53, 'systemd-resolve', 588, '127.0.0.53']], udpListen: [[53, 'systemd-resolve', 588, '127.0.0.53']],
+        conns: [['10.10.20.115', 52144, 'sshd', 2201, 22]],
+      },
+      SRV1: {
+        kind: 'server', label: 'SRV1', hostname: 'SRV1', os: 'Windows Server 2025', nics: [{ id: 'eth0', name: 'Ethernet0', mac: '00-15-5D-0A-01-0A',
+          ip: '10.10.10.10', prefix: 24, gw: '10.10.10.1', dns: ['127.0.0.1'], up: true, sw: 'SW1', port: 'Gi1/0/1' }],
+        fw: { icmp: true, allow: [53, 88, 135, 389, 445, 464, 636, 3268, 3389, 9389] },
+        listen: [[53, 'dns'], [88, 'lsass'], [135, 'svchost'], [389, 'lsass'], [445, 'System'], [636, 'lsass'], [3389, 'svchost']],
+        udpListen: [[53, 'dns'], [67, 'dhcpserver'], [88, 'lsass'], [123, 'w32time'], [389, 'lsass']],
+        dnsServer: true, dhcpServer: true,
+      },
+      WEB1: {
+        kind: 'server', label: 'WEB1', hostname: 'web1', os: 'Ubuntu 24.04 LTS (nginx)', nics: [{ id: 'eth0', name: 'eth0', mac: 'bc:24:11:7c:19:e4',
+          ip: '10.10.10.20', prefix: 24, gw: '10.10.10.1', dns: ['10.10.10.10'], up: true, sw: 'SW1', port: 'Gi1/0/2' }],
+        fw: { icmp: true, allow: [22, 80, 443] }, listen: [[22, 'sshd'], [80, 'nginx'], [443, 'nginx']], udpListen: [],
+        http: { server: 'nginx/1.24.0 (Ubuntu)', title: 'Corp Intranet' },
+      },
+      SW1: {
+        kind: 'ios-sw', label: 'SW1', hostname: 'SW1', model: 'C9200L-24P-4G', ios: '17.9.5',
+        vlans: { 1: 'default', 10: 'SERVERS', 20: 'USERS', 99: 'MGMT' },
+        ports: {
+          'Gi1/0/1': { mode: 'access', vlan: 10, dev: 'SRV1', desc: 'SRV1 DC01' },
+          'Gi1/0/2': { mode: 'access', vlan: 10, dev: 'WEB1', desc: 'WEB1 intranet' },
+          'Gi1/0/3': { mode: 'access', vlan: 10 }, 'Gi1/0/4': { mode: 'access', vlan: 1 }, 'Gi1/0/5': { mode: 'access', vlan: 1 },
+          'Gi1/0/6': { mode: 'access', vlan: 20 },
+          'Gi1/0/7': { mode: 'access', vlan: 20, dev: 'PC1', desc: 'ACCT-07 desk', voice: 0, portfast: true },
+          'Gi1/0/8': { mode: 'access', vlan: 20, dev: 'LNX1', desc: 'NetAdmin bench', portfast: true },
+          'Gi1/0/9': { mode: 'access', vlan: 20 }, 'Gi1/0/10': { mode: 'access', vlan: 20 },
+          'Gi1/0/11': { mode: 'access', vlan: 1, shut: true }, 'Gi1/0/12': { mode: 'access', vlan: 1, shut: true },
+          'Gi1/0/24': { mode: 'trunk', allowed: [1, 10, 20, 99], native: 1, dev: 'R1', peerIf: 'Gi0/0', desc: 'Uplink R1' },
+        },
+        svi: { 99: { ip: '10.10.99.2', prefix: 24, shut: false } }, defaultGw: '10.10.99.1',
+        macs: { 'SRV1': '0015.5d0a.010a', 'WEB1': 'bc24.117c.19e4', 'PC1': '3c52.82a1.4f07', 'LNX1': 'bc24.115e.0a32', 'R1': '7c21.0e4b.9a00' },
+      },
+      R1: {
+        kind: 'ios-rtr', label: 'R1', hostname: 'R1', model: 'ISR4331', ios: '17.9.4a',
+        ifs: {
+          'Gi0/0': { phys: true, ip: null, sw: 'SW1', port: 'Gi1/0/24', desc: 'Trunk to SW1', mac: '7c21.0e4b.9a00' },
+          'Gi0/0.10': { parent: 'Gi0/0', dot1q: 10, ip: '10.10.10.1', prefix: 24, desc: 'SERVERS' },
+          'Gi0/0.20': { parent: 'Gi0/0', dot1q: 20, ip: '10.10.20.1', prefix: 24, helper: '10.10.10.10', desc: 'USERS' },
+          'Gi0/0.99': { parent: 'Gi0/0', dot1q: 99, ip: '10.10.99.1', prefix: 24, desc: 'MGMT' },
+          'Gi0/1': { phys: true, ip: '203.0.113.2', prefix: 30, desc: 'ISP circuit 44-ABCD-0921', mac: '7c21.0e4b.9a01', wan: true },
+          'Gi0/2': { phys: true, ip: null, shut: true, mac: '7c21.0e4b.9a02' },
+        },
+        routes: [{ net: '0.0.0.0', prefix: 0, via: '203.0.113.1', ad: 1 }],
+        nat: true, nameServer: '10.10.10.10',
+      },
+    },
+    dhcpScopes: [{ net: '10.10.20.0', prefix: 24, from: 100, to: 199, gw: '10.10.20.1', dns: ['10.10.10.10'], suffix: 'corp.example.com', server: 'SRV1', next: 116 }],
+    zones: {
+      'corp.example.com': {
+        auth: 'SRV1', soa: 'srv1.corp.example.com',
+        rr: [['corp.example.com', 'A', '10.10.10.10'], ['srv1', 'A', '10.10.10.10'], ['web1', 'A', '10.10.10.20'], ['intranet', 'CNAME', 'web1.corp.example.com'],
+          ['pc-acct-07', 'A', '10.10.20.115'], ['lnx-admin', 'A', '10.10.20.50'], ['r1', 'A', '10.10.20.1'], ['sw1', 'A', '10.10.99.2'],
+          ['corp.example.com', 'MX', '10 mail.corp.example.com'], ['mail', 'CNAME', 'corp-example-com.mail.protection.outlook.example'],
+          ['corp.example.com', 'NS', 'srv1.corp.example.com'], ['_ldap._tcp', 'SRV', '0 100 389 srv1.corp.example.com'], ['_kerberos._tcp', 'SRV', '0 100 88 srv1.corp.example.com'],
+          ['corp.example.com', 'TXT', 'v=spf1 include:spf.protection.outlook.example -all']],
+        ptr: { '10.10.10.10': 'srv1.corp.example.com', '10.10.10.20': 'web1.corp.example.com', '10.10.20.115': 'pc-acct-07.corp.example.com', '10.10.20.50': 'lnx-admin.corp.example.com', '10.10.20.1': 'r1.corp.example.com' },
+      },
+    },
+    // Public side, answered by the "internet" DNS servers.
+    inet: {
+      hosts: {
+        '203.0.113.1': { name: 'gw.isp.example.net', icmp: true },
+        '8.8.8.8': { name: 'dns.google', icmp: true, dns: true, tcp: [53, 443], ms: 14 },
+        '1.1.1.1': { name: 'one.one.one.one', icmp: true, dns: true, tcp: [53, 80, 443], ms: 11 },
+        '93.184.215.14': { name: 'www.example.com', icmp: true, tcp: [80, 443], ms: 23, http: { server: 'ECAcc (sec/96EE)', title: 'Example Domain' } },
+        '198.51.100.77': { name: 'files.partner.example', icmp: false, tcp: [22, 443, 990], ms: 31 },
+        '192.0.2.44': { name: 'vpn.corp.example.com', icmp: true, tcp: [443], ms: 18 },
+      },
+      path: ['203.0.113.1', '198.51.100.1', '198.51.100.65'],
+      names: { 'www.example.com': '93.184.215.14', 'example.com': '93.184.215.14', 'dns.google': '8.8.8.8', 'one.one.one.one': '1.1.1.1',
+        'files.partner.example': '198.51.100.77', 'vpn.corp.example.com': '192.0.2.44', 'corp-example-com.mail.protection.outlook.example': '192.0.2.120' },
+      mx: { 'example.com': ['0 .'] },
+    },
+    log: [],
+  };
+}
+
+// Scenarios set up a fault and say how to tell it is fixed.
+export const SCENARIOS = [
+  { id: 'free', title: 'Free play', level: 'Explore', start: 'PC1',
+    brief: 'Healthy network. Run anything, break things on SW1 or R1, and watch the PCs react. Type help on any console.',
+    apply: () => {}, check: null },
+  { id: 'dns', title: 'Intranet works by IP, not by name', level: 'Easy', start: 'PC1',
+    brief: 'Jordan in Accounting reports that https://intranet does not load, but IT says the web server is fine. Find the cause on PC1 and fix it from the command line.',
+    apply: n => { n.devices.PC1.nics[0].dnsStatic = true; n.devices.PC1.nics[0].dns = ['10.10.10.11']; },
+    check: (n, E) => E.resolve('PC1', 'intranet').ok,
+    hint: ['Can PC1 ping 10.10.10.20? Can it resolve intranet?', 'Compare the DNS server PC1 uses with the one the DHCP scope hands out (SRV1, 10.10.10.10).', 'PowerShell: Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.10.10.10   cmd: netsh interface ip set dns "Ethernet" static 10.10.10.10'] },
+  { id: 'apipa', title: 'New desk, no network', level: 'Medium', start: 'PC1',
+    brief: 'A tech moved PC1 to a new desk and patched it in. The PC now shows "No Internet" and a 169.254.x.x address. Work out why from PC1, then fix it on SW1.',
+    apply: n => { n.devices.SW1.ports['Gi1/0/7'].vlan = 30; n.devices.SW1.vlans[30] = 'PRINTERS'; const c = n.devices.PC1.nics[0]; Object.assign(c, { ip: '169.254.37.201', prefix: 16, gw: null, lease: null }); },
+    check: (n, E) => { const c = n.devices.PC1.nics[0]; return c.ip && !c.ip.startsWith('169.254') && E.ping('PC1', '10.10.10.10').ok; },
+    hint: ['169.254.x.x means DHCP got no answer. Is the switch port in the right VLAN?', 'On SW1: show interfaces status, or show vlan brief. PC1 is on Gi1/0/7 and should be in VLAN 20 (USERS).', 'SW1: conf t / interface gi1/0/7 / switchport access vlan 20 / end. Then on PC1: ipconfig /renew'] },
+  { id: 'helper', title: 'DHCP broke after the router swap', level: 'Medium', start: 'PC1',
+    brief: 'R1 was replaced last night from an old config backup. This morning, every PC that rebooted in VLAN 20 has an APIPA address. Hosts with static IPs are fine. Fix it.',
+    apply: n => { delete n.devices.R1.ifs['Gi0/0.20'].helper; const c = n.devices.PC1.nics[0]; Object.assign(c, { ip: '169.254.11.92', prefix: 16, gw: null, lease: null }); },
+    check: (n, E) => { const c = n.devices.PC1.nics[0]; return c.ip && c.ip.startsWith('10.10.20.') && !!n.devices.R1.ifs['Gi0/0.20'].helper; },
+    hint: ['DHCP Discover is a broadcast. Routers do not forward broadcasts. How does a client in VLAN 20 reach SRV1 in VLAN 10?', 'On R1: show running-config interface gi0/0.20 and compare with gi0/0.10.', 'R1: conf t / interface gi0/0.20 / ip helper-address 10.10.10.10 / end. Then on PC1: ipconfig /renew'] },
+  { id: 'trunk', title: 'Servers vanished', level: 'Hard', start: 'LNX1',
+    brief: 'After a change window, users in VLAN 20 cannot reach anything in VLAN 10 (SRV1, WEB1), and name resolution is down. The internet works by IP. Find the fault from LNX1, then fix it.',
+    apply: n => { n.devices.SW1.ports['Gi1/0/24'].allowed = [1, 20, 99]; },
+    check: (n, E) => E.ping('LNX1', '10.10.10.20').ok && E.ping('PC1', '10.10.10.10').ok,
+    hint: ['Traceroute from LNX1 to 10.10.10.20. Does R1 even answer? Can R1 ping 10.10.10.10?', 'R1 reaches VLAN 10 through the trunk on SW1 Gi1/0/24. Check show interfaces trunk on SW1.', 'SW1: conf t / interface gi1/0/24 / switchport trunk allowed vlan add 10 / end'] },
+  { id: 'gw', title: 'Only the local subnet works', level: 'Easy', start: 'LNX1',
+    brief: 'The admin box LNX1 can reach PC1 but nothing else: not the servers, not the internet. Find out why and fix it without rebooting.',
+    apply: n => { n.devices.LNX1.nics[0].gw = '10.10.20.254'; },
+    check: (n, E) => E.ping('LNX1', '8.8.8.8').ok && E.ping('LNX1', '10.10.10.10').ok,
+    hint: ['ip route shows the default route. Is the gateway real? Try ip neigh after pinging it.', 'R1 VLAN 20 interface is 10.10.20.1.', 'sudo ip route replace default via 10.10.20.1'] },
+  { id: 'shut', title: 'WAN down after maintenance', level: 'Medium', start: 'R1',
+    brief: 'Nobody can reach the internet. Internal sites work. The ISP says the circuit is clean on their side. You are consoled into R1.',
+    apply: n => { n.devices.R1.ifs['Gi0/1'].shut = true; },
+    check: (n, E) => E.ping('PC1', '8.8.8.8').ok,
+    hint: ['show ip interface brief: look at Status and Protocol for Gi0/1.', 'administratively down means someone typed shutdown.', 'conf t / interface gi0/1 / no shutdown / end'] },
+  { id: 'mask', title: 'Internet works, servers do not', level: 'Medium', start: 'LNX1',
+    brief: 'A contractor re-addressed the admin box LNX1 by hand. It can browse the internet, but it cannot reach SRV1 or WEB1 in VLAN 10 (10.10.10.0/24), and every other PC can. Find the mistake and fix it.',
+    apply: n => { n.devices.LNX1.nics[0].prefix = 16; },
+    check: (n, E) => n.devices.LNX1.nics[0].prefix === 24 && E.ping('LNX1', '10.10.10.10').ok && E.ping('LNX1', '8.8.8.8').ok,
+    hint: ['ping 10.10.10.10 says Destination Host Unreachable from LNX1 itself. That means LNX1 is trying to ARP for it directly instead of sending it to the gateway. Why would it think 10.10.10.10 is local?', 'ip addr: compare the prefix length with the /24 the other hosts in VLAN 20 use. 10.10.20.50/16 covers 10.10.0.0 to 10.10.255.255.', 'sudo ip addr del 10.10.20.50/16 dev ens18 ; sudo ip addr add 10.10.20.50/24 dev ens18 ; sudo ip route add default via 10.10.20.1 (deleting the address removes its default route too)'] },
+  { id: 'errdis', title: 'Someone plugged in a mini switch', level: 'Medium', start: 'PC1',
+    brief: 'A user plugged a small desk switch in under PC1 to add a printer, then unplugged it when it did not work. PC1 has had no network since. The port has port security limiting it to one MAC address. Find it and bring the port back.',
+    apply: n => { n.devices.SW1.ports['Gi1/0/7'].err = true; },
+    check: (n, E) => E.portState('Gi1/0/7') === 'connected' && E.ping('PC1', '10.10.10.10').ok,
+    hint: ['PC1 shows the cable as disconnected. Look at the switch port it plugs into, Gi1/0/7.', 'SW1: show interfaces status. err-disabled means the switch shut the port itself, here for a port security violation.', 'Remove the cause first (done: the desk switch is gone). Then SW1: conf t / interface gi1/0/7 / shutdown / no shutdown / end'] },
+];

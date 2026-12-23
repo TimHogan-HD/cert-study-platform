@@ -1,5 +1,5 @@
-/* api/explain.js — Vercel serverless function for "Explain Differently" */
-import { TOPICS } from './_topics.js';
+/* api/explain.js — Vercel serverless function behind the tutor and "Explain differently" */
+import { LESSONS, QUESTIONS, TOPICS } from './_topics.js';
 
 const MODEL = 'claude-opus-5-5';
 
@@ -17,7 +17,24 @@ const originAllowed = origin =>
 
 /* Only the site's own topics are answerable, so the API key cannot be used as a
    general-purpose model. tools/check.js keeps _topics.js in sync with the content. */
-const KNOWN_TOPICS = new Set(TOPICS);
+const ASKS = {
+  simpler: 'Explain this objective more simply, for someone new to networking.',
+  example: 'Give one real-world example that makes this objective click.',
+  quiz: 'Ask one multiple-choice question about this objective with four options, then give the answer and a one-sentence reason on the last line. The learner cannot reply.',
+  exam: 'Explain how this objective shows up on the exam and what to watch for.',
+};
+const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+/* The prompt for a topic, or null when the site does not ask it. Topics are
+   "<page>|<ask>" for a tutor starter, "why|<objective>#<n>" for a missed quiz question,
+   and a plain name for an .ai-explain-btn. */
+function promptFor(topic) {
+  if (TOPICS.includes(topic)) return `Explain this topic differently from the textbook definition, with a memorable analogy or scenario, in 3 to 5 sentences: ${topic}`;
+  const [page, ask] = topic.split('|');
+  if (page === 'why' && has(QUESTIONS, ask)) return `The learner got this practice question wrong. Explain why the correct answer is right and why each other option is wrong.\n\n${QUESTIONS[ask]}`;
+  if (has(LESSONS, page) && has(ASKS, ask)) return `${ASKS[ask]}\n\nContext from the study app:\n${LESSONS[page]}`;
+  return null;
+}
 
 /* Best-effort per-instance limit; instances are short-lived, so this blunts bursts
    rather than enforcing a quota. */
@@ -32,10 +49,11 @@ function rateLimited(ip) {
   return recent.length > MAX_PER_WINDOW;
 }
 
-const SYSTEM = `You are a CompTIA Network+ exam tutor. The user message is the name of one exam topic. \
-Explain it differently from the standard textbook definition, using a memorable analogy or real-world \
-scenario. Keep it to 3-5 sentences, concise, vivid, and focused on what the exam tests. Reply with the \
-explanation only.`;
+const SYSTEM = `You are a friendly tutor inside an IT certification study app, mostly CompTIA Network+ (N10-009). \
+The learner may be new to networking and cannot reply, so do not ask follow-up questions. Use plain language, and \
+spell out every acronym the first time. Keep answers short: 2 to 6 sentences or a short list. Be accurate to the \
+exam objectives, and say so if you are not sure. Use simple Markdown only: **bold**, \`code\`, and "-" bullets. \
+No tables and no headings. Reply with the answer only.`;
 
 export default async function handler(req, res) {
   const origin = req.headers.origin || '';
@@ -44,7 +62,8 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const { topic } = req.body || {};
-  if (typeof topic !== 'string' || !KNOWN_TOPICS.has(topic)) {
+  const prompt = typeof topic === 'string' ? promptFor(topic) : null;
+  if (!prompt) {
     return res.status(400).json({ error: 'Unknown topic' });
   }
 
@@ -71,7 +90,7 @@ export default async function handler(req, res) {
         output_config: { effort: 'low' },
         fallbacks: 'default',
         system: SYSTEM,
-        messages: [{ role: 'user', content: topic }],
+        messages: [{ role: 'user', content: prompt }],
       }),
     });
 

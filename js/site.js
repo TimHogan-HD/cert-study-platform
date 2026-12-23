@@ -1,0 +1,77 @@
+// What the public site needs and a claude.ai artifact does not. index.html marks the site with
+// <meta name="tutor-api">; without that tag this module only answers "not the site".
+export const TUTOR_API = document.querySelector('meta[name="tutor-api"]')?.content || '';
+export const SITE = !!TUTOR_API;
+
+// ---------- theme: follows the system until the reader picks one ----------
+const root = document.documentElement;
+const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+export function themeButton() {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'themebtn';
+  const label = () => { b.textContent = isDark() ? 'Switch to light' : 'Switch to dark'; };
+  b.onclick = () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('csp-theme', root.dataset.theme); } catch (e) { }
+    label();
+  };
+  label();
+  return b;
+}
+
+// ---------- certification menu ----------
+const PAGES = [
+  { href: 'pages/az900.html', name: 'Azure Fundamentals', note: 'AZ-900, six-day cram' },
+  { href: 'pages/secplus.html', name: 'Security+', note: 'SY0-701, exam facts only for now' },
+];
+export function certMenu(button, cert) {
+  const old = document.querySelector('.certmenu');
+  if (old) return old.remove();
+  const m = document.createElement('nav');
+  m.className = 'certmenu'; m.setAttribute('aria-label', 'Certifications');
+  m.innerHTML = `<a href="#home" aria-current="page">${cert.short}<small>${cert.code}, full study guide</small></a>`
+    + PAGES.map(p => `<a href="${p.href}">${p.name}<small>${p.note}</small></a>`).join('');
+  m.style.top = `${button.offsetTop + button.offsetHeight + 4}px`;
+  m.style.left = `${button.offsetLeft}px`;
+  m.style.width = `${button.offsetWidth}px`;
+  button.after(m);
+  const close = e => {
+    if (e.type === 'keydown' ? e.key !== 'Escape' : button.contains(e.target)) return;
+    m.remove(); removeEventListener('click', close); removeEventListener('keydown', close);
+  };
+  addEventListener('click', close); addEventListener('keydown', close);
+}
+
+// ---------- links and bookmarks from the previous site (#/netplus/domain1/obj-1-1) ----------
+const PBQ_PAGES = { 'subnet-calculator': '#subnet', exam: '#exam' };
+export function oldRoute(hash) {
+  if (!hash.startsWith('#/')) return null;
+  const [path] = hash.slice(2).split('#');
+  const obj = path.match(/^netplus\/domain\d\/(obj-\d-\d)$/);
+  if (obj) return '#' + obj[1];
+  const pbq = path.match(/^netplus\/pbq\/(.+)$/);
+  if (pbq) return PBQ_PAGES[pbq[1]] || '#pbq';
+  if (path === 'netplus/study-plans') return '#plan';
+  if (path === 'netplus/overview') return '#overview';
+  if (path.startsWith('az104/')) return 'pages/az900.html';
+  if (path.startsWith('secplus/')) return 'pages/secplus.html';
+  return '#home';
+}
+
+// ---------- tutor over the site's API ----------
+const CALL_KEY = 'csp-ai-calls', DAILY = 20;
+function callsToday() {
+  const day = new Date().toISOString().slice(0, 10);
+  try { const s = JSON.parse(localStorage.getItem(CALL_KEY)); if (s && s.day === day) return s; } catch (e) { }
+  return { day, n: 0 };
+}
+export async function askSite(topic, signal) {
+  const calls = callsToday();
+  if (calls.n >= DAILY) throw new Error(`You have used today's ${DAILY} tutor answers. The limit resets tomorrow.`);
+  const res = await fetch(TUTOR_API, { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic }) });
+  if (res.status === 429) throw new Error('The tutor is busy right now. Try again in a few minutes.');
+  if (!res.ok) throw new Error('Something went wrong reaching the tutor. Try again.');
+  const { explanation } = await res.json();
+  try { localStorage.setItem(CALL_KEY, JSON.stringify({ day: calls.day, n: calls.n + 1 })); } catch (e) { }
+  return explanation;
+}

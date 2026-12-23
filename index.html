@@ -1,56 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="CompTIA Network+ N10-009 study guide: all 25 objectives, subnetting drills, flashcards, and graded PBQ labs." />
-  <title>CSP · Cert Study Platform</title>
-  <!-- Flash prevention: apply stored theme before CSS loads -->
-  <script>(function(){var t=localStorage.getItem('csp-theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/components.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network+ study guide</title>
+<meta name="description" content="A complete study guide for the CompTIA Network+ N10-009 exam: all 25 objectives with animated diagrams, live Windows, PowerShell, Linux and Cisco IOS consoles, performance-based questions, subnetting practice, flashcards, and a timed practice exam.">
+<!-- Tells js/site.js this is the public site, where the tutor answers through this endpoint. -->
+<meta name="tutor-api" content="/api/explain">
+<script>try { const t = localStorage.getItem('csp-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { }</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-
-<!-- ══════════ APP HEADER ══════════ -->
-<header class="app-header">
-  <button id="hamburger" class="hamburger" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-  <button id="sidebar-desktop-toggle" class="sidebar-desktop-toggle" aria-label="Collapse sidebar" title="Toggle sidebar">‹</button>
-  <button id="home-logo" class="header-logo" aria-label="Go to home screen">
-    Cert Study
-  </button>
-  <div class="header-actions">
-    <button id="theme-toggle" class="theme-toggle" aria-label="Switch to light mode"></button>
+<div class="app">
+  <aside class="side" aria-label="Navigation"></aside>
+  <div class="main">
+    <header class="top"><div class="crumb"><b>Network+ N10-009</b></div></header>
+    <main class="view" id="view"><div class="wrap"><h1>Network+ study guide</h1><p class="lead">Loading the course…</p></div></main>
   </div>
-</header>
-<div id="reading-progress" aria-hidden="true"></div>
-<div id="sidebar-backdrop" aria-hidden="true"></div>
-
-<!-- ══════════ LAYOUT ══════════ -->
-<div class="layout">
-
-  <!-- ══ SIDEBAR ══ -->
-  <aside class="sidebar" aria-label="Navigation"></aside>
-
-  <!-- ══ MAIN CONTENT ══ -->
-  <main class="main" id="main-content">
-    <div id="content-area" tabindex="-1">
-      <div class="skeleton-loading">
-        <div class="skeleton-line lg skeleton-pulse"></div>
-        <div class="skeleton-line skeleton-pulse"></div>
-        <div class="skeleton-line sm skeleton-pulse"></div>
-        <div class="skeleton-block skeleton-pulse"></div>
-        <div class="skeleton-line skeleton-pulse"></div>
-        <div class="skeleton-line sm skeleton-pulse"></div>
-      </div>
-    </div>
-  </main>
-
-</div><!-- /.layout -->
-
-<button id="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
-
-<script type="module" src="js/theme.js"></script>
-<script type="module" src="js/nav.js"></script>
+</div>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
