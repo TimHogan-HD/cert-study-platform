@@ -1,558 +1,308 @@
 #!/usr/bin/env node
 /*
- * tools/smoke.js — click through every interactive component and the router.
+ * tools/smoke.js — open every page and click through every interactive feature.
  *
- *   node tools/smoke.js [--root <checkout>]
+ *   node tools/smoke.js [filter]      only scenarios whose "route  name" contains filter
  *
- * Each scenario opens a route, acts the way a student would, and asserts the
- * observable result (a class, a counter, the URL). /api/explain is stubbed, so
- * nothing leaves the machine. Exits non-zero on the first failing scenario in
- * each route, or on any page error. Dev-only, like shot.js and snap.js.
+ * First, every route is opened at desktop and phone width: it must render, log no
+ * errors, and not scroll sideways. Then each scenario acts the way a student would
+ * and asserts the observable result. /api/explain runs the real handler with the
+ * call to Anthropic stubbed, so nothing leaves the machine. Exits non-zero on any
+ * failure. Dev-only, like shot.js and snap.js.
  */
 
 'use strict';
 
 const path = require('path');
-const { loadPlaywright, serve, open } = require('./pw');
+const { pathToFileURL } = require('url');
+const { loadPlaywright, serve, open, ready, routes } = require('./pw');
 
+const ROOT = path.resolve(__dirname, '..');
+const WORKERS = 4;
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
-const hash = page => page.evaluate(() => location.hash);
-const loaded = page => page.waitForFunction(() => {
-  const el = document.querySelector('#content-area');
-  return el && el.children.length && !el.querySelector('.skeleton-loading');
-});
-const routeIs = async (page, route) => {
-  await page.waitForFunction(r => location.hash === `#/${r}`, route);
-  await loaded(page);
-};
+const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}'));
+const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(100); await ready(p); };
 
-/* Open whatever hides an element (a closed accordion, an inactive day tab) the way a student would. */
-async function reveal(page, selector) {
-  await page.evaluate(sel => {
-    const el = document.querySelector(sel);
-    for (let n = el; n; n = n.parentElement) {
-      if (n.classList.contains('accordion-body') && !n.classList.contains('open')) n.previousElementSibling.click();
-      if (n.classList.contains('cram-day-panel') && !n.classList.contains('active')) {
-        const group = n.closest('.cram-day-group');
-        const i = [...group.querySelectorAll(':scope > .cram-day-panel')].indexOf(n);
-        group.querySelectorAll('.cram-day-btn')[i].click();
-      }
+/* Type a command into the visible console and wait until it stops running. */
+async function run(p, scope, cmd) {
+  const input = p.locator(`${scope} .term .inl input`);
+  await input.fill(cmd);
+  await input.press('Enter');
+  await p.waitForFunction(s => { const i = document.querySelector(`${s} .term .inl input`); return i && !i.disabled && !i.value; }, scope, { timeout: 20000 });
+  return p.locator(`${scope} .term`).textContent();
+}
+
+/* Answer the quiz question on screen, right or wrong, using the lesson's own data. */
+async function answer(p, right) {
+  const picks = await p.evaluate(async good => {
+    const { CERTS } = await import('/certs/index.js');
+    // Lesson pages spell out acronyms in place (js/acro.js); drop those additions to get the authored text.
+    const qt = document.querySelector('.qt').cloneNode(true);
+    qt.querySelectorAll('.acx').forEach(x => x.remove());
+    const text = qt.textContent;
+    for (const f of Object.values(CERTS[0].lessons)) {
+      const q = (await f()).default.quiz.find(x => x.q === text);
+      if (!q) continue;
+      const a = [].concat(q.a);
+      if (good) return a;
+      const wrong = q.o.map((_, k) => k).filter(k => !a.includes(k));
+      return [...wrong, ...a].slice(0, a.length);
     }
-  }, selector);
+    return null;
+  }, right);
+  assert(picks, 'question on screen is not in any lesson');
+  for (const k of picks) await p.click(`.opt[data-k="${k}"]`);
+  const check = p.locator('.q [data-a=check]');
+  if (await check.count()) await check.click();
+  await p.waitForSelector('.fbk .why');
 }
 
-/* Click the first unmatched item, then the target it belongs to. */
-async function matchOnePair(page, game) {
-  const g = page.locator(game);
-  const item = g.locator('.match-item').first();
-  const id = await item.getAttribute('data-match');
-  await item.click();
-  await g.locator(`.match-target[data-id="${id}"]`).click();
-  assert(await item.evaluate(e => e.classList.contains('matched')), `${game}: correct pair did not match`);
-  assert(/^1 \//.test(await g.locator('.match-score').textContent()), `${game}: score did not reach 1`);
+const SCENARIOS = [
+  ['home', 'search finds a lesson and opens it', async p => {
+    await p.keyboard.press('Control+k');
+    await p.fill('.pal input', 'spanning tree');
+    await p.waitForSelector('.pal .res a');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => location.hash.startsWith('#obj-'));
+  }],
+  ['home', 'theme button switches and persists', async p => {
+    await p.click('.themebtn');
+    assert(await p.evaluate(() => document.documentElement.dataset.theme) === 'light', 'theme did not switch');
+    await p.reload(); await ready(p);
+    assert(await p.evaluate(() => document.documentElement.dataset.theme) === 'light', 'theme did not persist');
+  }],
+  ['home', 'certification menu leads to the AZ-900 page and back', async p => {
+    await p.click('.certsel');
+    await p.click('.certmenu a[href="pages/az900.html"]');
+    await p.waitForSelector('.cram-day-tabs');
+    await p.click('.page-bar a');
+    await ready(p);
+    assert(await p.locator('.side .nav').count() === 1, 'did not return to the guide');
+  }],
+  ['home', 'certification menu closes on Escape', async p => {
+    await p.click('.certsel');
+    await p.keyboard.press('Escape');
+    assert(await p.locator('.certmenu').count() === 0, 'menu still open');
+  }],
+  ['home', 'links from the previous site still land', async p => {
+    for (const [from, to] of [
+      ['#/netplus/domain1/obj-1-7#cidr', '#obj-1-7'], ['#/netplus/pbq/subnet-calculator', '#subnet'], ['#/netplus/pbq/exam', '#exam'],
+      ['#/netplus/pbq/wireless', '#pbq'], ['#/netplus/study-plans', '#plan'], ['#/netplus/overview', '#overview'], ['#/home', '#home'],
+    ]) {
+      await p.evaluate(h => { location.hash = h; }, from);
+      await p.waitForFunction(h => location.hash === h, to, { timeout: 5000 }).catch(() => { throw new Error(`${from} did not reach ${to}`); });
+      await ready(p);
+    }
+    await p.evaluate(() => { location.hash = '#/az104/az900-cram'; });
+    await p.waitForSelector('.cram-day-tabs');
+  }],
+  ['obj-1-1', 'mark complete persists across a reload', async p => {
+    await p.locator('.lend [data-a=done]').click();
+    assert((await saved(p)).done['1-1'], 'completion not stored');
+    await p.reload(); await ready(p);
+    assert(/Completed/.test(await p.locator('.lend [data-a=done]').textContent()), 'completion lost on reload');
+  }],
+  ['obj-1-1', 'flashcard flips and a rating is stored', async p => {
+    await p.click('.tabs [data-t=cards]');
+    await p.click('.fcbar [data-a=flip]');
+    await p.click('.fcbar [data-r="2"]');
+    assert(Object.keys((await saved(p)).cards).length === 1, 'rating not stored');
+  }],
+  ['obj-1-1', 'a full quiz scores, and 85% completes the objective', async p => {
+    await p.click('.tabs [data-t=quiz]');
+    while (await p.locator('.q .qn').count()) { await answer(p, true); await p.click('.fbk [data-a=next]'); }
+    assert(await p.locator('.score b').first().textContent() === '100%', 'all right answers did not score 100%');
+    const s = await saved(p);
+    assert(s.quiz['1-1'].best === 100 && s.done['1-1'], 'score or completion not stored');
+  }],
+  ['obj-1-1', 'a missed question asks the tutor why, then returns in Mixed review', async p => {
+    await p.click('.tabs [data-t=quiz]');
+    await answer(p, false);
+    await p.click('.fbk [data-a=why]');
+    await p.waitForFunction(() => /Stubbed: The learner got this practice question wrong/.test(document.querySelector('.tu-log').textContent));
+    await go(p, '#review');
+    await p.waitForFunction(() => /1 missed question waiting/.test(document.querySelector('#rvinfo').textContent));
+  }],
+  ['obj-5-3', 'STP is spelled out as spanning tree here, and as cable in 5.2', async p => {
+    const shown = () => p.evaluate(() => { const a = document.querySelector('abbr[data-acr=STP]'); a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return document.querySelector('.acr-tip').textContent; });
+    await p.waitForSelector('abbr[data-acr=STP]');
+    assert(/Spanning Tree/.test(await shown()), '5.3 does not say Spanning Tree Protocol');
+    await go(p, '#obj-5-2');
+    await p.waitForSelector('abbr[data-acr=STP]');
+    assert(/Shielded Twisted Pair/.test(await shown()), '5.2 does not say Shielded Twisted Pair');
+  }],
+  ['obj-3-4', 'every tutor starter gets an answer, and free text is off', async p => {
+    await p.click('.tu-fab');
+    assert(!(await p.locator('.tu-f').isVisible()), 'free-text box is visible on the site');
+    const chips = p.locator('.tu-chips .chip');
+    for (let i = 0; i < await chips.count(); i++) {
+      await chips.nth(i).click();
+      await p.waitForFunction(n => { const m = document.querySelectorAll('.tu-m.assistant'); return m.length === n && /Stubbed: .*Objective 3\.4/s.test(m[n - 1].textContent); }, i + 1);
+    }
+  }],
+  ['exam', 'the tutor is hidden during an exam', async p => {
+    assert(!(await p.locator('.tu-fab').isVisible()), 'tutor button shows on the exam page');
+  }],
+  ['lab', 'all four consoles answer, and a switch change reaches the PC', async p => {
+    assert(/Reply from 10\.10\.10\.10/.test(await run(p, '#console', 'ping 10.10.10.10')), 'PC1 cannot ping the server');
+    await p.click('#console [data-d=LNX1]');
+    assert(/10\.10\.20\./.test(await run(p, '#console', 'ip -br a')), 'Linux console did not answer');
+    await p.click('#console [data-d=R1]');
+    assert(/ospf|connected|10\.10\./i.test(await run(p, '#console', 'show ip route')), 'router did not answer');
+    await p.click('#console [data-d=SW1]');
+    for (const c of ['enable', 'configure terminal', 'interface gi1/0/7', 'shutdown', 'end']) await run(p, '#console', c);
+    assert(/disabled/.test(await run(p, '#console', 'show interfaces status')), 'port did not shut down');
+    await p.click('#console [data-d=PC1]');
+    await run(p, '#console', 'cls');
+    assert(!/Reply from 10\.10\.10\.10/.test(await run(p, '#console', 'ping 10.10.10.10')), 'PC1 still reaches the server through a shut port');
+  }],
+  ['lab', 'a fault scenario loads with a brief and a hint', async p => {
+    await p.locator('#scn').selectOption({ index: 1 });
+    assert(/Fault still present/.test(await p.textContent('#brief')), 'fault not present');
+    await p.click('#brief [data-a=hint]');
+    assert(await p.locator('#brief .hints > div').count() === 1, 'hint not shown');
+  }],
+  ['ports', 'the drill accepts an answer and records accuracy', async p => {
+    const opt = p.locator('#drill button').first();
+    if (await p.locator('#drill input').count()) { await p.fill('#drill input', '443'); await p.keyboard.press('Enter'); } else await opt.click();
+    await p.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').drill || {}).length > 0);
+  }],
+  ['cards', 'choosing a deck deals its cards', async p => {
+    await p.locator('#deck').selectOption('5-1');
+    assert(/Card 1 of/.test(await p.textContent('#fcw')), 'deck did not deal');
+  }],
+  ['subnet', 'the calculator recomputes', async p => {
+    const calc = p.locator('[data-w=calc]');
+    await calc.locator('input').first().fill('172.16.5.200');
+    await p.waitForTimeout(150);
+    assert(/172\.16\./.test(await calc.textContent()), 'calculator did not use the new address');
+  }],
+  ['pbq', 'every PBQ opens and grades without errors', async p => {
+    const n = await p.locator('.pbq-card').count();
+    assert(n >= 18, `only ${n} PBQs listed`);
+    for (let i = 0; i < n; i++) {
+      await p.locator('.pbq-card').nth(i).click();
+      const check = p.locator('.pbq-host [data-a=check]').first();
+      await check.waitFor();
+      await check.click();
+      await p.click('[data-a=back]');
+      await p.waitForSelector('.pbq-card');
+    }
+  }],
+  ['exam', 'a full exam runs, submits, and is saved', async p => {
+    p.on('dialog', d => d.accept());
+    await p.click('[data-m=full]');
+    assert(/1 of 90/.test(await p.textContent('.ex-pos')), 'full exam is not 90 questions');
+    for (let i = 0; i < 6; i++) await p.click('.ex-foot [data-a=next]');
+    await p.locator('.ex-body .opt').first().click();
+    await p.click('[data-a=flag]');
+    await p.click('.ex-top [data-a=review]');
+    assert(/89 unanswered/.test(await p.textContent('.ex-rev')), 'review does not count unanswered questions');
+    await p.click('.ex-rev [data-a=submit]');
+    await p.waitForFunction(() => (JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').exams || []).length === 1);
+  }],
+  ['plan', 'an exam date builds a week-by-week plan that persists', async p => {
+    const date = new Date(Date.now() + 56 * 864e5).toISOString().slice(0, 10);
+    await p.fill('[data-k=date]', date);
+    await p.waitForSelector('.pl-week li');
+    await p.reload(); await ready(p);
+    await p.waitForSelector('.pl-week li');
+    assert(await p.locator('.pl-week').count() >= 8, 'plan is missing weeks');
+  }],
+  ['acronyms', 'search filters the list and quiz mode starts', async p => {
+    await p.fill('.acr-q', 'OSPF');
+    assert(await p.locator('.acr .ac').count() < 5, 'search did not filter');
+    await p.click('.acr-bar [data-m=quiz]');
+    assert(await p.locator('#acr button').count() > 1, 'quiz mode did not start');
+  }],
+  ['pages/az900.html', 'day tabs, accordions and toggles switch', async p => {
+    await p.locator('.cram-day-btn').nth(4).click();
+    assert(await p.locator('.cram-day-panel.active').count() === 1, 'more than one day shows');
+    const states = await p.evaluate(() => {
+      const h = document.querySelector('.accordion-header'), b = [...document.querySelectorAll('.toggle-btn')].find(x => !x.classList.contains('active'));
+      h.click(); b.click();
+      return [h.nextElementSibling.classList.contains('open'), document.getElementById(b.dataset.target).classList.contains('active')];
+    });
+    assert(states[0], 'accordion did not open');
+    assert(states[1], 'toggle did not switch its panel');
+  }],
+  ['pages/az900.html', 'checklist ticks persist under the existing keys', async p => {
+    const key = await p.evaluate(() => { const l = document.querySelector('.checklist'); l.querySelector('.check-item').click(); return l.dataset.store; });
+    assert(key.startsWith('az900v2-'), 'checklist key changed, which would lose saved ticks');
+    await p.reload();
+    await p.waitForFunction(() => document.querySelector('.checklist .check-item').classList.contains('checked'));
+  }],
+  ['pages/az900.html', 'Explain differently gets an answer', async p => {
+    await p.evaluate(() => document.querySelector('.ai-explain-btn').click());
+    await p.waitForFunction(() => /^Stubbed: Explain this topic/.test(document.querySelector('.ai-explain-output').textContent));
+  }],
+];
+
+/* The real API handler, with only the outbound model call replaced. */
+async function apiStub() {
+  process.env.VERCEL_ENV = 'development';
+  process.env.ANTHROPIC_API_KEY = 'stub';
+  const { default: handler } = await import(pathToFileURL(path.join(ROOT, 'api/explain.js')).href);
+  globalThis.fetch = async (url, init) => ({
+    ok: true, json: async () => ({ content: [{ type: 'text', text: `Stubbed: ${JSON.parse(init.body).messages[0].content}` }] }),
+  });
+  let caller = 0;
+  const call = body => new Promise(resolve => {
+    const res = { status(c) { this.code = c; return this; }, json(j) { resolve({ status: this.code, json: j }); } };
+    handler({ method: 'POST', headers: { origin: 'http://localhost:3000', 'x-forwarded-for': `10.0.0.${++caller % 250}` }, body }, res);
+  });
+  return call;
 }
 
-/* Generate several scenarios; the revealed answers must always grade as all correct. */
-async function generatedScenariosGrade(page, id) {
-  const q = page.locator(`.pbq[data-pbq="${id}"]`);
-  for (let i = 0; i < 5; i++) {
-    const before = await q.locator('[data-gen="explain"]').innerHTML();
-    await q.locator('.pbq-new').click();
-    assert(await q.locator('[data-gen="explain"]').innerHTML() !== before, `${id}: explanation not regenerated`);
-    await q.locator('.pbq-reveal').click();
-    await q.locator('.pbq-check').click();
-    const result = await q.locator('.pbq-result').textContent();
-    assert(/^All /.test(result), `${id} scenario ${i + 1}: ${result}`);
-  }
+async function pool(items, work) {
+  const queue = items.slice();
+  await Promise.all(Array.from({ length: WORKERS }, async () => { while (queue.length) await work(queue.shift()); }));
 }
-
-const SCENARIOS = {
-  'netplus/domain5/obj-5-5': [
-    ['a jump into a collapsed deep dive opens it first', async p => {
-      const deep = p.locator('details.deep-dive').first();
-      assert(!(await deep.evaluate(d => d.open)), 'deep dive starts open');
-      await deep.evaluate(d => { d.lastElementChild.id = 'smoke-deep-target'; });
-      await p.evaluate(() => { location.hash = '#/netplus/domain5/obj-5-5#smoke-deep-target'; });
-      await p.waitForFunction(() => document.querySelector('details.deep-dive').open, null, { timeout: 2000 })
-        .catch(() => { throw new Error('deep dive stayed closed'); });
-      await p.waitForTimeout(900);
-      const top = await p.evaluate(() => document.getElementById('smoke-deep-target').getBoundingClientRect().top);
-      assert(top >= 52 && top < 400, `target not scrolled into view (top ${top})`);
-    }],
-  ],
-  home: [
-    ['cert card opens the Net+ overview', async p => {
-      await p.click('.cert-home-card[data-cert="netplus"]');
-      await routeIs(p, 'netplus/overview');
-    }],
-  ],
-  'netplus/overview': [
-    ['domain rail picks a domain and its objectives', async p => {
-      const seg = p.locator('.domain-rail-seg[data-domain="2"]');
-      await seg.click();
-      assert(await seg.getAttribute('aria-selected') === 'true', 'segment not selected');
-      assert(await p.locator('#domain-rail-2').isVisible(), 'domain 2 panel not shown');
-      assert(await p.locator('#domain-rail-5').isHidden(), 'previous panel still shown');
-      await seg.press('ArrowRight');
-      assert(await p.locator('.domain-rail').getAttribute('data-active') === '3', 'arrow key did not move the pick');
-      const link = p.locator('#domain-rail-3 .inline-nav').first();
-      const target = await link.getAttribute('data-path');
-      await link.click();
-      await routeIs(p, target);
-    }],
-    ['quicknav card navigates', async p => {
-      const card = p.locator('.quicknav-card[data-path]').first();
-      const target = await card.getAttribute('data-path');
-      await card.click();
-      await routeIs(p, target);
-    }],
-  ],
-  'netplus/study-plans': [
-    ['toggle group switches panel', async p => {
-      const btn = p.locator('.toggle-group .toggle-btn:not(.active)').first();
-      const target = await btn.getAttribute('data-target');
-      await btn.click();
-      assert(await p.locator(`#${target}`).evaluate(e => e.classList.contains('active')), 'toggle panel did not activate');
-      await p.locator(`.toggle-btn[data-target="${target}"]`).press('ArrowRight');
-      const next = p.locator('.toggle-group .toggle-btn.active');
-      assert(await next.getAttribute('data-target') !== target, 'arrow key did not move the pick');
-      const box = await next.boundingBox();
-      await p.waitForTimeout(500);
-      const settled = await p.locator('.toggle-pill').boundingBox();
-      assert(Math.abs(settled.x - box.x) < 2 && Math.abs(settled.width - box.width) < 2, 'pill did not settle on the active tab');
-    }],
-    ['inline nav link navigates', async p => {
-      const link = p.locator('.inline-nav[data-path]:visible').first();
-      const target = await link.getAttribute('data-path');
-      await link.click();
-      await routeIs(p, target);
-    }],
-  ],
-  'netplus/domain1/obj-1-1': [
-    ['back and forward return to where the reader left each page', async p => {
-      await p.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
-      await p.waitForTimeout(300);
-      /* Click without scrolling to the button, so the saved position is the one set above. */
-      await p.evaluate(() => document.querySelector('.obj-nav-next').click());
-      await routeIs(p, 'netplus/domain1/obj-1-2');
-      assert(await p.evaluate(() => scrollY) === 0, 'new page did not open at its top');
-      await p.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' }));
-      await p.waitForTimeout(300);
-      await p.goBack();
-      await routeIs(p, 'netplus/domain1/obj-1-1');
-      assert(Math.abs(await p.evaluate(() => scrollY) - 1200) < 2, 'back did not restore the scroll position');
-      await p.goForward();
-      await routeIs(p, 'netplus/domain1/obj-1-2');
-      assert(Math.abs(await p.evaluate(() => scrollY) - 700) < 2, 'forward did not restore the scroll position');
-    }],
-    ['mobile drawer scrolls itself, locks the page, and closes on Escape', async p => {
-      await p.setViewportSize({ width: 390, height: 700 });
-      await p.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
-      const sidebar = p.locator('.sidebar');
-      /* The layout switch reaches the page through a media-query change event, so wait for it. */
-      await p.waitForFunction(() => document.querySelector('.sidebar').inert, null, { timeout: 2000 })
-        .catch(() => { throw new Error('closed drawer links are still tabbable'); });
-      await p.click('#hamburger');
-      assert(await p.getAttribute('#hamburger', 'aria-expanded') === 'true', 'hamburger does not report the drawer open');
-      await p.waitForTimeout(350);
-      await p.mouse.move(100, 400);
-      for (let i = 0; i < 10; i++) await p.mouse.wheel(0, 300);
-      await p.waitForTimeout(400);
-      assert(await sidebar.evaluate(e => e.scrollTop) > 0, 'drawer did not scroll');
-      assert(await p.evaluate(() => scrollY) === 600, 'page scrolled behind the open drawer');
-      await p.keyboard.press('Escape');
-      assert(!(await sidebar.evaluate(e => e.classList.contains('open'))), 'Escape did not close the drawer');
-      assert(await p.evaluate(() => document.activeElement.id) === 'hamburger', 'focus did not return to the menu button');
-    }],
-    ['OSI card expands', async p => {
-      const card = p.locator('.osi-flip-card').first();
-      await card.click();
-      assert(await card.getAttribute('aria-expanded') === 'true', 'osi card did not expand');
-    }],
-    ['matching game pairs', p => matchOnePair(p, '.matching-game')],
-  ],
-  'netplus/domain1/obj-1-2': [
-    ['IDS/IPS card flips', async p => {
-      const card = p.locator('.ids-ips-flip-card').first();
-      await card.click();
-      assert(await card.evaluate(e => e.classList.contains('is-flipped')), 'ids-ips card did not flip');
-    }],
-  ],
-  'netplus/domain1/obj-1-4': [
-    ['flashcard deck advances and flips', async p => {
-      const deck = p.locator('.flashcard-deck').first();
-      await deck.locator('.next-btn').click();
-      assert(/^2 \//.test(await deck.locator('.card-counter').textContent()), 'deck counter did not advance');
-      const card = deck.locator('.flashcard:not(.is-under):visible');
-      await card.click();
-      assert(await card.evaluate(e => e.classList.contains('flipped')), 'flashcard did not flip');
-    }],
-    ['flashcard drag right sorts it as known, left sends it back', async p => {
-      const deck = p.locator('.flashcard-deck').first();
-      const total = Number((await deck.locator('.card-counter').textContent()).split('/')[1]);
-      await deck.scrollIntoViewIfNeeded();
-      const drag = async dx => {
-        const box = await deck.locator('.flashcard:not(.is-under):visible').boundingBox();
-        const y = box.y + box.height / 2, x = box.x + box.width / 2;
-        await p.mouse.move(x, y);
-        await p.mouse.down();
-        for (let i = 1; i <= 8; i++) await p.mouse.move(x + (dx * i) / 8, y);
-        await p.mouse.up();
-        await p.waitForTimeout(500);
-      };
-      await drag(200);
-      assert(new RegExp(`Known 1 of ${total}`).test(await deck.locator('.deck-tally').textContent()), 'right drag did not mark known');
-      assert(new RegExp(`/ ${total - 1}$`).test(await deck.locator('.card-counter').textContent()), 'known card stayed in the queue');
-      const first = await deck.locator('.flashcard:not(.is-under):visible .flashcard-front').textContent();
-      await drag(-200);
-      assert(new RegExp(`/ ${total - 1}$`).test(await deck.locator('.card-counter').textContent()), 'again card left the queue');
-      assert(await deck.locator('.flashcard:not(.is-under):visible .flashcard-front').textContent() !== first, 'again card did not move to the back');
-      await drag(40);
-      assert(/Known 1 /.test(await deck.locator('.deck-tally').textContent()), 'short drag sorted the card');
-    }],
-    ['protocol reference row flips', async p => {
-      const row = p.locator('.protocol-ref-row').first();
-      await row.click();
-      assert(await row.getAttribute('aria-expanded') === 'true', 'protocol row did not flip');
-    }],
-  ],
-  'netplus/domain1/obj-1-6': [
-    ['architecture card flips', async p => {
-      const card = p.locator('.arch-flip-card').first();
-      await card.click();
-      assert(await card.getAttribute('aria-pressed') === 'true', 'arch card did not flip');
-    }],
-  ],
-  'netplus/domain1/obj-1-7': [
-    ['binary bit toggles the total', async p => {
-      await reveal(p, '#bit-grid');
-      const before = await p.locator('#bit-total').textContent();
-      await p.locator('#bit-grid .binary-bit-cell').first().click();
-      assert(await p.locator('#bit-total').textContent() !== before, 'bit total did not change');
-    }],
-    ['guided subnetting checks and reveals', async p => {
-      await p.locator('#subnet-guide .sg-method-btn').first().click();
-      assert(await p.locator('#sg-body').isVisible(), 'guide body did not open');
-      await p.click('#sg-check-btn');
-      assert(/correct/.test(await p.locator('#sg-summary').textContent()), 'check produced no summary');
-      await p.click('#sg-reveal-btn');
-      assert(await p.locator('.sg-input-revealed').count() > 0, 'reveal filled no answers');
-    }],
-    ['accordion opens and survives a reload', async p => {
-      const header = p.locator('.accordion-header').first();
-      await header.click();
-      assert(await header.evaluate(e => e.classList.contains('open')), 'accordion did not open');
-      await p.reload();
-      await loaded(p);
-      assert(await p.locator('.accordion-header').first().evaluate(e => e.classList.contains('open')), 'accordion state did not persist');
-    }],
-    ['footer next goes to the next objective', async p => {
-      await p.click('.obj-nav-next');
-      await routeIs(p, 'netplus/domain1/obj-1-8');
-      await p.goBack();
-      await routeIs(p, 'netplus/domain1/obj-1-7');
-    }],
-    ['sidebar highlight sits on the active link and follows it', async p => {
-      const onActive = () => p.evaluate(() => new Promise(res => setTimeout(() => {
-        const hl = document.querySelector('.sidebar-hl.is-on');
-        const a = document.querySelector('.sidebar .obj-link.active');
-        if (!hl || !a) return res(false);
-        const h = hl.getBoundingClientRect(), r = a.getBoundingClientRect();
-        res(Math.abs(h.top - r.top) < 2 && Math.abs(h.height - r.height) < 2);
-      }, 700)));
-      assert(await onActive(), 'highlight not on the active link');
-      await p.click('.sidebar .obj-link[data-path="netplus/domain1/obj-1-3"]');
-      await routeIs(p, 'netplus/domain1/obj-1-3');
-      assert(await onActive(), 'highlight did not follow to the new link');
-      await p.goBack();
-      await routeIs(p, 'netplus/domain1/obj-1-7');
-    }],
-    ['breadcrumb and domain sub-nav are injected', async p => {
-      assert(await p.locator('#breadcrumb').count() === 1, 'no breadcrumb');
-      assert(/Domain 1: Networking Concepts/.test(await p.locator('#breadcrumb').textContent()), 'breadcrumb lost the domain title');
-      assert(await p.locator('#domain-subnav-bar .domain-subnav-link').count() === 8, 'domain sub-nav should list 8 objectives');
-    }],
-    ['AI explain shows the thinking line, then a (stubbed) answer', async p => {
-      await p.route('**/api/explain', async r => {
-        await new Promise(res => setTimeout(res, 600));
-        await r.fulfill({ json: { explanation: 'A stubbed explanation.' } });
-      });
-      await p.locator('.ai-explain-btn').first().click();
-      const thinking = p.locator('.ai-thinking').first();
-      await thinking.waitFor();
-      assert(/Asking Claude/.test(await thinking.textContent()), 'thinking line shows no step');
-      const out = p.locator('.ai-explain-output').first();
-      await out.waitFor();
-      assert(/stubbed explanation/.test(await out.textContent()), 'explanation not rendered');
-    }],
-  ],
-  'netplus/domain2/obj-2-2': [
-    ['STP security card flips', async p => {
-      const card = p.locator('.flip-card').first();
-      await card.click();
-      assert(await card.evaluate(e => e.classList.contains('is-flipped')), 'flip card did not flip');
-    }],
-    ['deep dive opens and closes', async p => {
-      const dive = p.locator('.deep-dive').first();
-      const body = dive.locator('.deep-dive-body');
-      assert(await body.isHidden(), 'deep dive starts open');
-      await dive.locator('summary').click();
-      await body.waitFor({ state: 'visible' });
-      await dive.locator('summary').press('Enter');
-      await body.waitFor({ state: 'hidden' });
-    }],
-  ],
-  'netplus/domain3/obj-3-4': [['DNS matching game pairs', p => matchOnePair(p, '.matching-game')]],
-  'netplus/domain4/obj-4-2': [['attack matching game pairs', p => matchOnePair(p, '.matching-game')]],
-  'netplus/pbq/subnet-calculator': [
-    ['jump links move within the page without resetting it', async p => {
-      await p.fill('.sc-ip', '10.1.2.3');
-      await p.click('.pbq-jump .inline-nav[data-anchor="sc-vlsm"]');
-      await p.waitForFunction(() => location.hash === '#/netplus/pbq/subnet-calculator#sc-vlsm');
-      await p.waitForTimeout(900);
-      assert(await p.inputValue('.sc-ip') === '10.1.2.3', 'jump link re-rendered the page and lost the calculator input');
-      const top = await p.evaluate(() => document.getElementById('sc-vlsm').getBoundingClientRect().top);
-      const covered = await p.evaluate(() => document.getElementById('domain-subnav-bar')?.getBoundingClientRect().bottom || 52);
-      assert(top >= covered, `anchored heading hidden under the sticky bars (${top} < ${covered})`);
-    }],
-    ['calculator recomputes as you type', async p => {
-      await p.fill('.sc-ip', '10.0.0.200');
-      await p.fill('.sc-prefix', '255.255.255.224');
-      const text = await p.locator('.sc-out').textContent();
-      assert(text.includes('10.0.0.192/27') && text.includes('10.0.0.223'), `wrong subnet: ${text}`);
-      assert(text.includes('256 − 224 = 32'), 'magic number working not shown');
-      assert(await p.locator('.sc-out .ip-v2-cell-split').count() === 3, 'split octet not marked in the binary view');
-    }],
-    ['VLSM planner allocates largest first', async p => {
-      const text = await p.locator('.vlsm-out').textContent();
-      assert(text.includes('192.168.50.0/26') && text.includes('192.168.50.112/30'), `unexpected plan: ${text}`);
-      await p.click('.vlsm-add');
-      await p.locator('.vlsm-row').last().locator('.vlsm-hosts').fill('500');
-      assert(/Does not fit/.test(await p.locator('.vlsm-out').textContent()), 'oversized segment not flagged');
-    }],
-    ['drill grades a correct answer', async p => {
-      const want = await p.evaluate(async () => {
-        const m = await import('/js/ipv4.js');
-        const [ip, prefix] = document.querySelector('.drill-q').textContent.split('/');
-        const s = m.subnet(m.parseIp(ip), +prefix);
-        return { network: m.fmtIp(s.network), broadcast: m.fmtIp(s.broadcast), first: m.fmtIp(s.first), last: m.fmtIp(s.last), hosts: String(s.usable) };
-      });
-      for (const [key, value] of Object.entries(want)) await p.fill(`.drill-field[data-key="${key}"]`, value);
-      await p.click('.subnet-drill .pbq-check');
-      assert(/^Correct/.test(await p.locator('.drill-status').textContent()), 'correct answer not accepted');
-    }],
-  ],
-  'netplus/pbq/cli-troubleshooting': [
-    ['console answers abbreviated IOS commands per host', async p => {
-      const term = p.locator('.pbq-term').first();
-      await term.locator('.pbq-term-tab', { hasText: 'SW2' }).click();
-      await term.locator('.pbq-term-line input').fill('sh mac add');
-      await term.locator('.pbq-term-line input').press('Enter');
-      const out = await term.locator('.pbq-term-out:visible').textContent();
-      assert(out.includes('00a0.c914.7e21') && out.includes('Fa0/14'), 'show mac address-table output missing');
-      await term.locator('.pbq-term-line input').fill('show bogus');
-      await term.locator('.pbq-term-line input').press('Enter');
-      assert((await term.locator('.pbq-term-out:visible').textContent()).includes('% Invalid input'), 'unknown command not rejected');
-      await term.locator('.pbq-term-line input').fill('sh i i b');
-      await term.locator('.pbq-term-line input').press('Enter');
-      assert((await term.locator('.pbq-term-out:visible').textContent()).includes('% Ambiguous command'), 'ambiguous abbreviation not rejected');
-    }],
-    ['PBQ grades, reveals and resets', async p => {
-      const q = p.locator('.pbq').first();
-      await q.locator('select').first().selectOption('00a0.c914.7e12');
-      await q.locator('.pbq-check').click();
-      assert(await q.locator('select').first().getAttribute('data-state') === 'wrong', 'wrong answer not marked');
-      assert(await q.locator('.pbq-explain').isVisible(), 'explanation not shown after check');
-      await q.locator('.pbq-reveal').click();
-      await q.locator('.pbq-check').click();
-      assert(/^All 4 correct/.test(await q.locator('.pbq-result').textContent()), 'revealed answers do not pass');
-      await q.locator('.pbq-reset').click();
-      assert(await q.locator('select').first().inputValue() === '' && await q.locator('.pbq-result').isHidden(), 'reset did not clear');
-    }],
-  ],
-  'netplus/pbq/routing': [
-    ['generated route lookups grade consistently', p => generatedScenariosGrade(p, 'routing-2')],
-    ['console handles piped show commands', async p => {
-      const term = p.locator('.pbq-term').first();
-      await term.locator('.pbq-term-tab', { hasText: 'R1' }).click();
-      await term.locator('.pbq-term-line input').fill('sh run | inc ip route');
-      await term.locator('.pbq-term-line input').press('Enter');
-      assert((await term.locator('.pbq-term-out:visible').textContent()).includes('ip route 172.20.4.0'), 'piped command not answered');
-    }],
-  ],
-  'netplus/pbq/firewall-rules': [
-    ['generated packet traces grade consistently', p => generatedScenariosGrade(p, 'firewall-rules-3')],
-  ],
-  'netplus/pbq/network-services': [
-    ['generated DHCP scopes grade consistently', p => generatedScenariosGrade(p, 'network-services-1')],
-    ['DHCP console follows the generated subnet', async p => {
-      const q = p.locator('.pbq[data-pbq="network-services-1"]');
-      await q.locator('.pbq-new').click();
-      const gw = await q.locator('[data-gen="gw"]').getAttribute('data-answer');
-      const term = q.locator('.pbq-term');
-      assert(await term.locator('.pbq-term-tab').count() === 2, 'console tabs duplicated after a new scenario');
-      await term.locator('.pbq-term-tab', { hasText: 'R1' }).click();
-      await term.locator('.pbq-term-line input').fill('sh run int gi0/1.40');
-      await term.locator('.pbq-term-line input').press('Enter');
-      const out = await term.locator('.pbq-term-out:visible').textContent();
-      assert(out.includes(`ip address ${gw} `) && !out.includes('ip helper-address'), `console does not show ${gw} without a helper`);
-    }],
-    ['DNS record chips grade', async p => {
-      const q = p.locator('.pbq[data-pbq="network-services-2"]');
-      await q.locator('.pbq-chip[data-value="a"]').click();
-      await q.locator('.pbq-slot').first().click();
-      await q.locator('.pbq-check').click();
-      assert(await q.locator('.pbq-slot').first().getAttribute('data-state') === 'right', 'A record not accepted');
-      assert(/^1 \/ 11/.test(await q.locator('.pbq-result').textContent()), 'DNS PBQ total is not 11');
-    }],
-  ],
-  'netplus/pbq/exam': [
-    ['sub-nav bar scrolls its active link into view', async p => {
-      const inView = await p.evaluate(() => {
-        const bar = document.getElementById('domain-subnav-bar'), b = bar.querySelector('.active').getBoundingClientRect(), r = bar.getBoundingClientRect();
-        return b.left >= r.left && b.right <= r.right;
-      });
-      assert(inView, 'active sub-nav link is scrolled out of view');
-    }],
-    ['exam draws PBQs, hides checking, and grades on submit', async p => {
-      await p.selectOption('.exam-count', '3');
-      await p.click('.exam-begin');
-      await p.locator('.exam-stage .pbq').nth(2).waitFor({ state: 'attached' });
-      assert(await p.locator('.exam-stage .pbq:visible').count() === 1, 'more than one PBQ shown at once');
-      assert(!(await p.locator('.exam-stage .pbq-check').first().isVisible()), 'Check button visible during the exam');
-      const pages = await p.locator('.exam-stage .pbq').evaluateAll(els => els.map(e => e.dataset.pbq.replace(/-\d+$/, '')));
-      assert(new Set(pages).size === 3, `PBQs not from three different labs: ${pages}`);
-      await p.click('.exam-next');
-      assert(await p.locator('.exam-nav button.current').textContent() === '2', 'Next did not move to question 2');
-      await p.click('.exam-submit');
-      const score = await p.locator('.exam-score').textContent();
-      assert(/^\d+%$/.test(score), `no score shown: "${score}"`);
-      assert(await p.locator('.exam-stage .pbq-explain:visible').count() === 3, 'explanations not shown for review');
-      assert(!(await p.locator('.exam-bar').isVisible()), 'exam bar still shown after submit');
-    }],
-  ],
-  'netplus/pbq/ip-addressing': [
-    ['generated VLSM scenarios grade consistently and return placed chips', async p => {
-      const q = p.locator('.pbq[data-pbq="ip-addressing-1"]');
-      await q.locator('.pbq-chip').first().click();
-      await q.locator('.pbq-slot').first().click();
-      await generatedScenariosGrade(p, 'ip-addressing-1');
-      await q.locator('.pbq-new').click();
-      assert(await q.locator('.pbq-chip:visible').count() === 8, 'a chip stayed hidden after New scenario');
-    }],
-    ['generated misconfiguration scenarios grade consistently', p => generatedScenariosGrade(p, 'ip-addressing-2')],
-    ['chips place by click and return when cleared', async p => {
-      const q = p.locator('.pbq').first();
-      const chip = q.locator('.pbq-chip[data-value="0-26"]');
-      const slot = q.locator('.pbq-slot').first();
-      await chip.click();
-      await slot.click();
-      assert(await slot.getAttribute('data-value') === '0-26' && await chip.isHidden(), 'chip not placed');
-      await slot.click();
-      assert(!(await slot.getAttribute('data-value')) && await chip.isVisible(), 'chip not returned');
-    }],
-    ['a real pass is recorded, a revealed one is not', async p => {
-      const q = p.locator('.pbq[data-pbq="ip-addressing-1"]');
-      await q.locator('.pbq-reveal').click();
-      await q.locator('.pbq-check').click();
-      assert(await q.locator('.pbq-status').count() === 0, 'revealed answers counted as a pass');
-      const solo = p.locator('.pbq[data-pbq="ip-addressing-2"]');
-      for (const s of await solo.locator('select.pbq-field').all()) await s.selectOption(await s.getAttribute('data-answer'));
-      await solo.locator('.pbq-check').click();
-      assert(/Passed/.test(await solo.locator('.pbq-status').textContent()), 'pass badge not shown');
-      await p.evaluate(() => { location.hash = '#/netplus/pbq/overview'; });
-      await routeIs(p, 'netplus/pbq/overview');
-      const card = p.locator('.quicknav-card[data-path="netplus/pbq/ip-addressing"] .pbq-progress');
-      assert(await card.textContent() === '1 / 2 passed', `overview shows "${await card.textContent()}"`);
-      await p.waitForTimeout(900);
-      assert(/^1 \/ \d+$/.test(await p.locator('.pbq-total-figure').textContent()), 'progress figure did not count the pass');
-      const seg = p.locator('.pbq-rail-seg[aria-label^="IP Addressing"]');
-      assert(await seg.evaluate(e => e.style.getPropertyValue('--fill')) === '50%', 'lab segment not half filled');
-    }],
-    ['host field accepts any usable address but not the gateway', async p => {
-      const q = p.locator('.pbq').first();
-      const host = q.locator('.pbq-field[data-check="host"]');
-      await host.fill('192.168.50.90');
-      await q.locator('.pbq-check').click();
-      assert(await host.getAttribute('data-state') === 'right', 'valid host rejected');
-      await host.fill('192.168.50.65');
-      await q.locator('.pbq-check').click();
-      assert(await host.getAttribute('data-state') === 'wrong', 'gateway accepted as a host');
-    }],
-  ],
-  'netplus/pbq/wireless': [
-    ['channels must be distinct non-overlapping', async p => {
-      const q = p.locator('.pbq').first();
-      const ch = q.locator('.pbq-field[data-group="ch24"]');
-      for (const i of [0, 1, 2]) await ch.nth(i).selectOption('6');
-      await q.locator('.pbq-check').click();
-      assert(await ch.nth(0).getAttribute('data-state') === 'wrong', 'duplicate channel accepted');
-      for (const [i, c] of [[0, '11'], [1, '1'], [2, '6']]) await ch.nth(i).selectOption(c);
-      await q.locator('.pbq-check').click();
-      assert(await ch.nth(2).getAttribute('data-state') === 'right', 'valid channel plan rejected');
-    }],
-  ],
-  'netplus/pbq/ports-methodology': [
-    ['chips place by drag and drop', async p => {
-      const q = p.locator('.pbq').first();
-      const slot = q.locator('.pbq-slot').first();
-      await q.locator('.pbq-chip[data-value="22"]').dragTo(slot);
-      assert(await slot.getAttribute('data-value') === '22', 'drag did not place the chip');
-    }],
-  ],
-  'az104/stub': [
-    ['old route resolves and shows its own sidebar', async p => {
-      await routeIs(p, 'az104/az900-cram');
-      assert(await p.locator('#sidebar-az104').isVisible(), 'AZ sidebar not shown');
-      assert(!(await p.locator('#sidebar-netplus').isVisible()), 'Net+ sidebar still shown');
-      assert(await p.locator('#sidebar-az104 .obj-link.active').count() === 1, 'AZ page not highlighted');
-    }],
-  ],
-  'az104/az900-cram': [
-    ['day tab switches panel', async p => {
-      const group = p.locator('.cram-day-group').first();
-      await group.locator('.cram-day-btn').nth(1).click();
-      assert(await group.locator(':scope > .cram-day-panel').nth(1).evaluate(e => e.classList.contains('active')), 'day panel did not switch');
-    }],
-    ['checklist ticks and persists', async p => {
-      await reveal(p, '.checklist[data-store]');
-      const list = p.locator('.checklist[data-store]').first();
-      const key = await list.getAttribute('data-store');
-      await list.locator('.check-item').first().click();
-      const stored = await p.evaluate(k => localStorage.getItem(k), key);
-      assert(stored && JSON.parse(stored).c0 === true, 'checklist state not stored');
-    }],
-  ],
-};
 
 (async () => {
-  const ri = process.argv.indexOf('--root');
-  const root = path.resolve(ri >= 0 ? process.argv[ri + 1] : path.join(__dirname, '..'));
+  const filter = process.argv[2] || '';
   const { chromium } = loadPlaywright();
-  const server = await serve(root);
+  const server = await serve(ROOT);
   const base = `http://127.0.0.1:${server.address().port}`;
+  const api = await apiStub();
   const browser = await chromium.launch();
   let failed = 0, passed = 0;
-  try {
-    for (const [route, scenarios] of Object.entries(SCENARIOS)) {
-      for (const [name, run] of scenarios) {
-        const errors = [];
-        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-        await ctx.route('**/api/explain', r => r.fulfill({ json: { explanation: 'A stubbed explanation.' } }));
-        const page = await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m));
-        try {
-          await run(page);
-          assert(!errors.length, `page error: ${errors.join('; ')}`);
-          passed++;
-          console.log(`  ok    ${route}  ${name}`);
-        } catch (e) {
-          failed++;
-          console.log(`  FAIL  ${route}  ${name}\n        ${e.message.split('\n')[0]}`);
-        } finally {
-          await ctx.close();
-        }
-      }
+  const attempt = async (label, route, viewport, act) => {
+    if (!label.includes(filter)) return;
+    const errors = [];
+    const ctx = await browser.newContext({ viewport });
+    ctx.setDefaultTimeout(15000);
+    try {
+      await ctx.route('**/api/explain', async r => { const { status, json } = await api(r.request().postDataJSON()); await r.fulfill({ status, json }); });
+      const page = await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m));
+      await act(page);
+      assert(!errors.length, `page error: ${errors.join('; ')}`);
+      passed++;
+      console.log(`  ok    ${label}`);
+    } catch (e) {
+      failed++;
+      console.log(`  FAIL  ${label}\n        ${[e.message.split('\n')[0], ...errors].join('\n        ')}`);
+    } finally {
+      await ctx.close();
     }
+  };
+
+  try {
+    for (const topic of ['write me a poem', 'obj-1-1|anything', 'why|9-9#0', '__proto__|simpler', 'why|constructor', 42]) {
+      const { status } = await api({ topic });
+      if (status === 400) passed++;
+      else { failed++; console.log(`  FAIL  the API answered an unknown topic: ${topic}`); }
+    }
+    const sizes = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
+    const sweep = (await routes(ROOT)).flatMap(route => sizes.map(([name, vp]) => [`${route}  opens on ${name}`, route, vp, async p => {
+      await p.waitForTimeout(250);
+      const bad = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: /Widget error|Page not found/.test(document.body.textContent), h: !!document.querySelector('h1, h2') }));
+      assert(bad.h, 'nothing rendered');
+      assert(!bad.text, 'page shows an error');
+      assert(bad.over <= 1, `scrolls sideways by ${bad.over}px`);
+    }]));
+    const scen = SCENARIOS.map(([route, name, act]) => [`${route}  ${name}`, route, { width: 1280, height: 900 }, act]);
+    await pool([...scen, ...sweep], a => attempt(...a));
   } finally {
     await browser.close();
     server.close();

@@ -1,0 +1,166 @@
+// Objective 2.4: physical installations.
+const C = { isp: '#5b6475', mdf: '#c8333b', idf: '#d4890b', desk: '#3451d1', cold: '#2b8ac6', hot: '#c8333b', rack: '#5b6475' };
+
+const data = {
+  bldg: {
+    title: 'MDF and IDFs in a building',
+    views: [{ name: 'Three floors', vb: [720, 330], mobile: {"groups": [{"x": 8, "y": 14, "w": 344, "h": 92, "label": "Floor 3"}, {"x": 8, "y": 118, "w": 344, "h": 92, "label": "Floor 2"}, {"x": 8, "y": 222, "w": 344, "h": 142, "label": "Floor 1 / basement", "lb": true}], "pos": {"idf3": [110, 62], "d3": [270, 62], "idf2": [110, 166], "d2": [270, 166], "isp": [80, 258], "d1": [275, 258], "mdf": [180, 320]}}, groups: [
+      { x: 20, y: 14, w: 680, h: 92, label: 'Floor 3' }, { x: 20, y: 118, w: 680, h: 92, label: 'Floor 2' }, { x: 20, y: 222, w: 680, h: 100, label: 'Floor 1 / basement' }],
+      nodes: [
+        { id: 'isp', x: 110, y: 275, label: 'ISP demarc', sub: 'carrier hand-off', color: C.isp, info: 'The demarcation point: where the carrier\'s responsibility ends and yours begins. Usually in or next to the MDF.' },
+        { id: 'mdf', x: 330, y: 275, label: 'MDF', sub: 'core, routers, servers', color: C.mdf, info: '<b>Main distribution frame.</b> The central wiring room: carrier circuits, the edge routers and firewall, the core switches, often the server room. One per building or campus.' },
+        { id: 'idf2', x: 330, y: 165, label: 'IDF 2', sub: 'access switches', color: C.idf, info: '<b>Intermediate distribution frame.</b> A wiring closet on each floor or wing. Access switches and patch panels for the nearby desks. Uplinks to the MDF over fiber backbone.' },
+        { id: 'idf3', x: 330, y: 60, label: 'IDF 3', sub: 'access switches', color: C.idf },
+        { id: 'd2', x: 590, y: 165, label: 'Desks floor 2', sub: '≤ 100 m copper', color: C.desk, info: 'Horizontal cabling: up to 90 m of permanent run plus up to 10 m of patch cords. Too far from the IDF? Add another IDF.' },
+        { id: 'd3', x: 590, y: 60, label: 'Desks floor 3', sub: '≤ 100 m copper', color: C.desk },
+        { id: 'd1', x: 590, y: 275, label: 'Desks floor 1', color: C.desk },
+      ],
+      edges: [['isp', 'mdf'], ['mdf', 'idf2', 'fiber backbone'], ['idf2', 'idf3', 'fiber backbone'], ['idf2', 'd2', 'Cat 6'], ['idf3', 'd3', 'Cat 6'], ['mdf', 'd1']],
+      flows: [{ name: 'Desk on floor 3 to Internet', path: ['d3', 'idf3', 'idf2', 'mdf', 'isp'], steps: ['A PC on floor 3 sends.', 'Its IDF access switch forwards it up the backbone.', 'Through the riser.', 'The MDF core and firewall route it out.', 'To the carrier at the demarc.'] }],
+      caption: 'The MDF is the hub. IDFs keep every desk within copper distance. Backbone between them is usually fiber.' }],
+  },
+  rk: {
+    title: 'A network rack, top to bottom', u: 24,
+    items: [
+      { u: 23, h: 1, label: 'Patch panel (copper)', color: '#3451d1', facts: [['Ports', '48 x RJ45'], ['Feeds', 'horizontal cabling to desks']], info: 'Permanent cable runs from the desks terminate (punch down) on the back. Short patch cords connect the front to switch ports, so moves are a cable swap, not a re-run.' },
+      { u: 22, h: 1, label: 'Cable manager', color: '#9aa0aa', info: 'Horizontal cable management keeps patch cords tidy and stops them blocking airflow.' },
+      { u: 21, h: 1, label: 'Access switch 1', color: '#0e9f8e', facts: [['Airflow', 'port-side exhaust or intake']], info: 'Check the airflow direction matches the rack: <b>port-side intake</b> pulls cool air in through the port side; <b>port-side exhaust</b> blows hot air out of it. Mount it backwards and it breathes hot air.' },
+      { u: 20, h: 1, label: 'Access switch 2', color: '#0e9f8e', info: 'Stacked with switch 1. Leave room for cable management between devices.' },
+      { u: 19, h: 1, label: 'Fiber distribution panel', color: '#d4890b', facts: [['Connectors', 'LC duplex'], ['Feeds', 'backbone to MDF']], info: 'Terminates and protects fiber strands (the backbone to the MDF or between buildings). Fiber is fragile: the panel keeps bend radius and splices safe.' },
+      { u: 17, h: 1, label: 'Firewall', color: '#c8333b', info: 'Edge security appliance. Typically in the MDF rack.' },
+      { u: 12, h: 2, label: 'Server', color: '#8e4ec6', facts: [['Height', '2U = 3.5 in']], info: 'One rack unit (1U) is 1.75 inches (44.45 mm). A standard full-height rack is 42U and 19 inches wide between rails.' },
+      { u: 1, h: 3, label: 'UPS', color: '#1a7f4b', facts: [['Why at the bottom', 'heavy: batteries']], info: 'Heavy equipment goes low to keep the rack stable. The UPS rides through outages and conditions power; the PDU (vertical, at the rear) distributes it to each device.' },
+    ],
+  },
+  racksize: { items: [['1U', '1.75 in (44.45 mm)'], ['Full rack', '42U, about 6 ft'], ['Width', '19 in between rails'], ['Heavy gear', 'at the bottom'], ['Lockable', 'rack doors, cabinets, locking cables']] },
+  aisle: {
+    title: 'Hot aisle / cold aisle',
+    views: [{ name: 'Airflow', vb: [720, 260], mobile: {"groups": [{"x": 8, "y": 55, "w": 344, "h": 75, "label": "Rack row A", "color": "#5b6475"}, {"x": 8, "y": 225, "w": 344, "h": 75, "label": "Rack row B", "color": "#5b6475"}], "pos": {"ra": [180, 95], "ca": [115, 165], "crac": [295, 165], "rb": [180, 265], "ha": [290, 335]}}, groups: [{ x: 210, y: 20, w: 120, h: 180, label: 'Rack row A', color: C.rack }, { x: 470, y: 20, w: 120, h: 180, label: 'Rack row B', color: C.rack }], nodes: [
+      { id: 'crac', x: 400, y: 225, label: 'Cooling unit', sub: 'CRAC / CRAH', color: C.cold, info: 'Computer room air conditioner or air handler. Pushes cold air under the floor or overhead.' },
+      { id: 'ca', x: 400, y: 110, label: 'Cold aisle', sub: 'fronts face here', color: C.cold, info: 'Rack fronts face each other across the cold aisle. Equipment pulls cold air in through the front.' },
+      { id: 'ra', x: 270, y: 110, label: 'Servers', sub: 'front ← · → back', color: C.rack },
+      { id: 'rb', x: 530, y: 110, label: 'Servers', sub: 'back ← · → front', color: C.rack },
+      { id: 'ha', x: 660, y: 110, label: 'Hot aisle', sub: 'backs face here', color: C.hot, info: 'Rack backs face each other. Hot exhaust is collected here and returned to the cooling unit. Containment (doors or a roof) stops hot and cold air mixing.' },
+    ], edges: [['crac', 'ca', 'cold air'], ['ca', 'ra'], ['ca', 'rb'], ['rb', 'ha', 'exhaust'], ['ha', 'crac']],
+      flows: [{ ret: false, retNote: 'No return leg: the air already loops back to the cooling unit.', name: 'Follow the air', color: '#2b8ac6', path: ['crac', 'ca', 'rb', 'ha', 'crac'], steps: ['Cooling unit supplies cold air.', 'It rises into the cold aisle.', 'Equipment draws it in the front, front to back.', 'Hot exhaust leaves the back into the hot aisle.', 'It returns to the cooling unit.'] }],
+      caption: 'Keep intakes in the cold aisle and exhaust in the hot aisle. Network switches must be ordered with the right airflow direction for where their ports face.' }],
+  },
+  ups: {
+    title: 'Power', layout: 'chips',
+    cmp: { cols: ['What it does', 'Protects against', 'Notes'], rows: [
+      ['Battery backup between the wall and gear', 'Outages, sags, surges', 'Runtime of minutes: enough to ride out blips or shut down cleanly'],
+      ['Runs on utility power, switches to battery on failure', 'Outages', 'Cheapest; brief transfer time'],
+      ['Adjusts voltage without using the battery', 'Sags and swells too', 'Common in network closets'],
+      ['Always runs the load from the inverter', 'Everything, zero transfer time', 'Data centers; least efficient'],
+      ['Distributes power to devices in the rack', 'Nothing by itself', 'Basic, metered, or switched (remote outlet control)'],
+      ['Long-term power during outages', 'Extended outages', 'Starts in seconds; the UPS bridges the gap'],
+    ] },
+    items: [
+      { k: 'UPS', name: 'Uninterruptible power supply', color: '#1a7f4b', text: 'Batteries and an inverter. Size it in watts and VA for your load, plus headroom.' },
+      { k: 'Standby UPS', color: '#5b6475', text: 'Offline. Switches to battery when power fails.' },
+      { k: 'Line-interactive', color: '#3451d1', text: 'Adds automatic voltage regulation.' },
+      { k: 'Online (double conversion)', color: '#8e4ec6', text: 'Converts AC to DC and back all the time, so the load never sees the utility.' },
+      { k: 'PDU', name: 'Power distribution unit', color: '#d4890b', text: 'A rack power strip. Metered PDUs show the load; switched PDUs let you power-cycle an outlet remotely.' },
+      { k: 'Generator', color: '#c8333b', text: 'For outages measured in hours. Needs fuel, testing, and a transfer switch.' },
+    ],
+  },
+  load: { items: [['Watts', 'volts x amps'], ['Rule of thumb', 'keep circuits under 80% of rating'], ['VA vs W', 'UPS is rated in both; watts is the real load'], ['Voltage', '120 V or 208 V (US), 230 V (EU); 208 V draws fewer amps'], ['Redundancy', 'dual PSUs on A and B feeds']] },
+  env: {
+    title: 'Is this reading OK?', buckets: ['In range', 'Too high', 'Too low'], items: [
+      ['Inlet air 22 °C (72 °F)', 'In range', 'Recommended inlet is about 18 to 27 °C.'], ['Inlet air 35 °C (95 °F)', 'Too high', 'Overheating shortens equipment life and triggers shutdowns.'], ['Humidity 45% RH', 'In range', 'Roughly 40 to 60% is the common target.'], ['Humidity 15% RH', 'Too low', 'Dry air builds static: ESD risk.'], ['Humidity 85% RH', 'Too high', 'Condensation and corrosion.'], ['Inlet air 10 °C (50 °F)', 'Too low', 'Wasted energy and condensation risk.'], ['Inlet air 26 °C (79 °F)', 'In range', 'Inside the recommended band; many data centers run warm to save energy.'],
+    ],
+  },
+  fire: {
+    title: 'Fire suppression', layout: 'chips',
+    cmp: { cols: ['Agent', 'Pipes hold water?', 'Damage to gear', 'Typical use'], rows: [
+      ['Water', 'Yes, always', 'High', 'General offices'],
+      ['Water', 'No, air until triggered', 'High', 'Unheated spaces that could freeze'],
+      ['Water', 'No; needs detection and a sprinkler head to open', 'High, but accidental discharge unlikely', 'Data centers that must use water'],
+      ['Gas (FM-200, Novec 1230, inert gas)', 'No water', 'None', 'Server rooms, MDFs'],
+    ] },
+    items: [
+      { k: 'Wet pipe', color: '#3451d1', text: 'Sprinkler pipes full of water. Simple and fast, but a leak or accident soaks equipment.' },
+      { k: 'Dry pipe', color: '#2b8ac6', text: 'Pressurized air in the pipes; water flows when a head opens. Slower.' },
+      { k: 'Pre-action', color: '#0e9f8e', text: 'Two triggers: detection fills the pipes, then a head must open. Best water option for IT rooms.' },
+      { k: 'Clean agent', color: '#1a7f4b', text: 'Gas that suppresses fire without residue or water damage. The usual choice for server rooms.' },
+    ],
+  },
+  which: {
+    title: 'Quick check', items: [
+      { q: 'Desks on the far end of floor 4 are 140 m from the nearest closet. What fixes this?', o: ['Add an IDF closer to them', 'Use longer patch cords', 'Move the MDF'], a: 0, why: 'Copper Ethernet is limited to 100 m.' },
+      { q: 'Where do carrier circuits usually enter the building?', o: ['MDF, at the demarc', 'Every IDF', 'The hot aisle'], a: 0, why: 'The MDF is the central room.' },
+      { q: 'A new switch\'s fans blow hot air into the cold aisle. What was wrong?', o: ['Wrong airflow direction (port-side intake vs exhaust)', 'Wrong PDU type', 'Wrong VLAN'], a: 0, why: 'Airflow must match rack orientation.' },
+      { q: 'You need to power-cycle a hung device remotely.', o: ['Switched PDU', 'Standby UPS', 'Patch panel'], a: 0, why: 'Switched PDUs control individual outlets.' },
+      { q: 'A server room must not be damaged by fire suppression itself.', o: ['Clean agent gas', 'Wet pipe', 'Dry pipe'], a: 0, why: 'No water.' },
+      { q: 'Humidity reads 12%. What is the risk?', o: ['Electrostatic discharge', 'Condensation', 'Corrosion'], a: 0, why: 'Dry air builds static.' },
+    ],
+  },
+};
+
+export default {
+  id: '2-4',
+  minutes: 30,
+  summary: 'Where network gear lives, how it is racked, cooled, powered, and protected.',
+  data,
+  sections: [
+    { id: 'loc', title: 'MDF and IDF', covers: [0], html: `
+<p class="lede">One main room, a closet per floor, and copper never longer than 100 m. Click a room, then trace a packet out.</p>
+<div data-w="diagram" data-d="bldg"></div>` },
+    { id: 'rack', title: 'Racks and cabling', covers: [1, 2], html: `
+<p class="lede">Patch panels make moves easy, fiber panels protect the backbone, heavy gear goes low.</p>
+<div data-w="rack" data-d="rk"></div>
+<div data-w="keyfacts" data-d="racksize"></div>
+<div data-w="diagram" data-d="aisle"></div>` },
+    { id: 'power', title: 'Power', covers: [3], html: `
+<p class="lede">A UPS bridges outages and cleans power, a PDU spreads it across the rack, and the math is watts = volts x amps.</p>
+<div data-w="explorer" data-d="ups"></div>
+<div data-w="keyfacts" data-d="load"></div>` },
+    { id: 'env', title: 'Environment', covers: [4], html: `
+<p class="lede">Too hot, too dry, too wet, or on fire. Sort the readings, then compare suppression systems.</p>
+<div data-w="sorter" data-d="env"></div>
+<div data-w="explorer" data-d="fire"></div>
+<div data-w="pick" data-d="which"></div>` },
+  ],
+  traps: [
+    'MDF = main wiring room with carrier circuits and core. IDF = per-floor closet with access switches.',
+    'Copper Ethernet: 100 m total (90 m permanent link + 10 m patch).',
+    '1U = 1.75 inches. A full rack is 42U.',
+    'Port-side intake vs port-side exhaust must match which aisle the ports face.',
+    'Online (double-conversion) UPS has zero transfer time. Standby is cheapest.',
+    'Switched PDU = remote outlet control. Metered PDU = load readings.',
+    'Low humidity = static (ESD). High humidity = condensation.',
+    'Clean agent suppression for server rooms; pre-action if water is required.',
+  ],
+  cards: [
+    ['MDF', 'Main distribution frame: central wiring room, carrier hand-off, core equipment.'],
+    ['IDF', 'Intermediate distribution frame: wiring closet serving a floor or area.'],
+    ['Demarc', 'Demarcation point where the carrier\'s responsibility ends.'],
+    ['Rack unit (U)', '1.75 inches of vertical rack space.'],
+    ['Patch panel', 'Terminates permanent cable runs; patch cords connect to switches.'],
+    ['Fiber distribution panel', 'Terminates and protects fiber strands and splices.'],
+    ['Port-side exhaust', 'Air enters at the power-supply side and exits through the port side.'],
+    ['Port-side intake', 'Air enters through the port side and exits at the power-supply side.'],
+    ['Hot aisle / cold aisle', 'Racks face front to front and back to back to separate intake and exhaust air.'],
+    ['UPS', 'Uninterruptible power supply: batteries that bridge outages and condition power.'],
+    ['Online UPS', 'Double conversion: load always on the inverter, zero transfer time.'],
+    ['Line-interactive UPS', 'Regulates voltage without the battery; battery on outage.'],
+    ['PDU', 'Power distribution unit: rack power strip. Basic, metered, or switched.'],
+    ['Power load', 'Watts = volts x amps. Keep circuits below about 80% of rated capacity.'],
+    ['Humidity target', 'Roughly 40 to 60% relative humidity.'],
+    ['Pre-action sprinkler', 'Pipes fill only after detection; a head must also open.'],
+    ['Clean agent', 'Gas suppression (FM-200, Novec 1230, inert gas) with no water damage.'],
+  ],
+  quiz: [
+    { q: 'Which room usually contains the demarcation point and core switches?', o: ['MDF', 'IDF', 'Hot aisle', 'DMZ'], a: 0, why: 'Main distribution frame.' },
+    { q: 'What is the maximum length of a horizontal copper Ethernet channel?', o: ['100 m', '55 m', '185 m', '500 m'], a: 0, why: '90 m permanent + 10 m patch.' },
+    { q: 'How tall is a 2U device?', o: ['3.5 inches', '1.75 inches', '2 inches', '4 inches'], a: 0, why: '2 x 1.75.' },
+    { q: 'Which device lets an administrator see the current draw of a rack?', o: ['Metered PDU', 'Basic PDU', 'Patch panel', 'Standby UPS'], a: 0, why: 'Metered PDUs report load.' },
+    { q: 'Which UPS type has no transfer time because the load always runs from the inverter?', o: ['Online / double conversion', 'Standby', 'Line-interactive', 'Ferroresonant'], a: 0, why: 'Double conversion.' },
+    { q: 'A rack has 20 A at 120 V circuits. What is the maximum continuous load you should plan for?', o: ['About 1,920 W', '2,400 W', '1,200 W', '3,000 W'], a: 0, why: '120 x 20 = 2,400 W; 80% is 1,920 W.' },
+    { q: 'Equipment fronts face each other across which aisle?', o: ['Cold aisle', 'Hot aisle', 'Return aisle', 'Plenum'], a: 0, why: 'Intakes in the cold aisle.' },
+    { q: 'Which fire suppression method avoids water damage to equipment?', o: ['Clean agent', 'Wet pipe', 'Dry pipe', 'Deluge'], a: 0, why: 'Gas.' },
+    { q: 'Very low humidity in a data center increases the risk of what?', o: ['Electrostatic discharge', 'Condensation', 'Corrosion', 'Mold'], a: 0, why: 'Static.' },
+    { q: 'Where should the heaviest equipment, such as a UPS, be mounted?', o: ['At the bottom of the rack', 'At the top', 'In the middle', 'Outside the rack only'], a: 0, why: 'Stability.' },
+    { q: 'Which panel terminates backbone fiber in an IDF?', o: ['Fiber distribution panel', '110 block', 'Copper patch panel', 'PDU'], a: 0, why: 'FDP.' },
+  ],
+};

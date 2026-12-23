@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * tools/shot.js — render check for a content route.
+ * tools/shot.js — render check for one page.
  *
  * The site has no build, lint, or test step, so layout bugs are invisible in a
  * text diff. This serves the repo, loads a route, and screenshots it in dark,
@@ -8,11 +8,11 @@
  *
  *   node tools/shot.js <route> [selector]
  *
- *   node tools/shot.js netplus/domain1/obj-1-7
- *   node tools/shot.js netplus/domain1/obj-1-7 .addr-class-wrap
+ *   node tools/shot.js obj-1-7
+ *   node tools/shot.js obj-1-7 .rangebar
  *
  * With a selector, shoots just that element and prints its computed colours so
- * the "readable text uses --text, never --muted/--hint" rule can be checked.
+ * that readable text uses --ink or --ink2, not --mut, can be checked.
  * Without one, shoots the full page.
  *
  * Dev-only utility. It is not a build step and adds no runtime dependency —
@@ -47,7 +47,7 @@ async function probe(page, selector) {
 (async () => {
   const [route, selector] = process.argv.slice(2);
   if (!route) {
-    console.error('usage: node tools/shot.js <route> [selector]\n' + '   eg: node tools/shot.js netplus/domain1/obj-1-7 .addr-class-wrap');
+    console.error('usage: node tools/shot.js <route> [selector]\n' + '   eg: node tools/shot.js obj-1-7 .rangebar');
     process.exit(1);
   }
 

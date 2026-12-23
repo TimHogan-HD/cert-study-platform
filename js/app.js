@@ -1,0 +1,448 @@
+// App shell: hash router, sidebar, search, and the page views.
+import { CERTS, COMING } from '../certs/index.js';
+import { store } from './store.js';
+import { hydrate, portDrill, WIDGETS } from './widgets.js';
+import { quiz, flashcards } from './ui.js';
+import { mountConsole, getLab } from './terminal.js';
+import { SCENARIOS } from './net/model.js';
+import { PORTS } from '../certs/netplus/ports.js';
+import { initAcronyms } from './acro.js';
+initAcronyms();
+import { initTutor } from './tutor.js'; initTutor();
+import { SITE, certMenu, oldRoute, themeButton } from './site.js';
+
+{
+const cert = CERTS[0];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const domOf = o => cert.domains.find(d => d.n === o.d);
+const ready = id => !!cert.lessons[id];
+const lessonCache = {};
+const loadLesson = async id => lessonCache[id] || (lessonCache[id] = (await cert.lessons[id]()).default);
+const ICON = {
+  home: '<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>', book: '<path d="M4 4h7a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-7a3 3 0 00-3 3v13a2 2 0 012-2h8z"/>',
+  term: '<path d="M4 5h16v14H4z"/><path d="M7 9l3 3-3 3M12 15h5"/>', port: '<path d="M5 8h14v8H5z"/><path d="M8 11h2M14 11h2M9 16v3M15 16v3"/>',
+  mix: '<path d="M4 7h3.5l8 10H20M4 17h3.5l2.2-2.8M13.8 9.8L15.5 7H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
+  cards: '<path d="M4 7h12v12H4z"/><path d="M8 3h12v12"/>', grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  pbq: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5M8 17h3"/>', exam: '<path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/>', plan: '<path d="M4 6h16M4 12h16M4 18h10"/>', abc: '<path d="M4 18l4-12 4 12M5.5 14h5M15 6h3a2.5 2.5 0 010 5h-3zm0 5h3.5a2.5 2.5 0 010 5H15z"/>',
+};
+const ic = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
+const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+const PRACTICE = [
+  { id: 'review', t: 'Mixed review', i: 'mix', d: 'Your missed questions first, then a mix from what you have studied' },
+  { id: 'lab', t: 'Terminal lab', i: 'term', d: 'Four live consoles on one network, with fault scenarios' },
+  { id: 'ports', t: 'Port trainer', i: 'port', d: 'Adaptive drill plus the full port reference' },
+  { id: 'cards', t: 'Flashcards', i: 'cards', d: 'Spaced review of every card in finished lessons' },
+  { id: 'subnet', t: 'Subnetting', i: 'grid', d: 'Every question type with practice, plus a drill, calculator, and VLSM planner' },
+  { id: 'pbq', t: 'PBQ lab', i: 'pbq', d: 'Network simulations, drag and drop, and exhibits, built like the real exam' },
+  { id: 'exam', t: 'Practice exam', i: 'exam', d: '90 minutes, 6 PBQs first, scaled score estimate' },
+  { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz mode' },
+  { id: 'plan', t: 'Study plan', i: 'plan', d: 'Week-by-week schedule to exam day' },
+];
+
+const openMisses = () => Object.values(store.get().miss || {}).filter(m => !m.ok).length;
+// ---------- sidebar ----------
+const open = new Set([1]);
+function sidebar(route) {
+  const st = store.get();
+  const doms = cert.domains.map(d => {
+    const objs = cert.objectives.filter(o => o.d === d.n);
+    const done = objs.filter(o => st.done[o.id]).length;
+    const isOpen = open.has(d.n) || objs.some(o => route === 'obj-' + o.id);
+    return `<div class="dom${isOpen ? ' open' : ''}" data-d="${d.n}"><button aria-expanded="${isOpen}">${chev}<span class="dot" style="background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)}<span class="pct">${done}/${objs.length}</span></button><div class="items">${objs.map(o => `<a href="#obj-${o.id}" class="${route === 'obj-' + o.id ? 'on' : ''}"><span class="num">${o.id.replace('-', '.')}</span><span>${esc(o.title)}</span>${st.done[o.id] ? '<span class="chk done"></span>' : ready(o.id) ? '<span class="chk"></span>' : ''}</a>`).join('')}</div></div>`;
+  }).join('');
+  $('.side').innerHTML = `
+<div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b></div>
+<button class="certsel" data-a="cert" aria-haspopup="true"><b>${esc(cert.short)} <span>${cert.code}</span></b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
+<button class="search" data-a="search">${'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'}Search<kbd>${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd></button>
+<nav class="nav">
+<a href="#home" class="${route === 'home' ? 'on' : ''}">${ic('home')}Home</a>
+<a href="#overview" class="${route === 'overview' ? 'on' : ''}">${ic('book')}Exam overview</a>
+<div class="grp">Objectives</div>${doms}
+<div class="grp">Practice</div>
+${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.cp ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="Missed questions waiting">${openMisses()}</span>` : ''}</a>`).join('')}
+</nav>
+<div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${store.synced ? 'Progress saved to your account.' : 'Progress saved in this browser.'}</div>`;
+  if (SITE) $('.side').lastElementChild.append(themeButton());
+  $('.side').querySelectorAll('.dom>button').forEach(b => b.onclick = () => { const n = +b.parentElement.dataset.d; open.has(n) ? open.delete(n) : open.add(n); b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', b.parentElement.classList.contains('open')); });
+  $('.side [data-a=search]').onclick = openSearch;
+  $('.side [data-a=cert]').onclick = e => SITE ? certMenu(e.currentTarget, cert) : toast(`More certifications plug in here later: ${COMING.map(c => c.name).join(', ')}.`);
+}
+
+// ---------- views ----------
+function crumb(html, actions = '') { $('.top').innerHTML = `<button class="menu" aria-label="Open navigation" data-a="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="crumb">${html}</div><span class="sp"></span>${actions}`; $('.top [data-a=menu]').onclick = () => nav(!$('.side').classList.contains('open')); }
+function nav(on) { $('.side').classList.toggle('open', on); document.body.classList.toggle('nav-open', on); }
+
+function home() {
+  crumb(`<b>${esc(cert.short)} ${cert.code}</b>`);
+  const st = store.get();
+  const total = cert.objectives.length, done = cert.objectives.filter(o => st.done[o.id]).length;
+  const qz = Object.values(st.quiz); const avg = qz.length ? Math.round(qz.reduce((a, b) => a + b.best, 0) / qz.length) : null;
+  const last = st.last && cert.objectives.find(o => o.id === st.last.id);
+  const next = last || cert.objectives.find(o => ready(o.id) && !st.done[o.id]) || cert.objectives[0];
+  const lastEx = (st.exams || []).filter(e => e.mode === 'full' || e.mode === 'half').slice(-1)[0];
+  const planDays = st.plan && st.plan.date ? Math.round((new Date(st.plan.date + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5) : null;
+  const drill = Object.values(st.drill || {}); const dAcc = drill.length ? Math.round(drill.reduce((a, b) => a + b.r, 0) / Math.max(1, drill.reduce((a, b) => a + b.r + b.w, 0)) * 100) : null;
+  return `<div class="wrap">
+<div class="hero">
+  <div class="head" style="align-content:start">
+    <div class="eyebrow"><span class="pill"><i style="background:var(--ok)"></i>Current exam</span><span>Launched ${cert.exam.launched}</span></div>
+    <h1>${esc(cert.name)} ${cert.code}</h1>
+    <p class="lead">Every objective, explained to the depth the exam expects, with live consoles, interactive diagrams, flashcards and quizzes. Work through the domains in order or jump to the one you need.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#obj-${next.id}">${last ? 'Continue' : 'Start'} with ${next.id.replace('-', '.')} ${esc(next.title)}</a><a class="btn" href="#lab">Open the terminal lab</a></div>
+    <a class="plan-strip" href="#plan">${planDays === null ? '<b>No exam date yet.</b> Make a week-by-week study plan →' : planDays > 0 ? `<b>Exam in ${planDays} day${planDays === 1 ? '' : 's'}.</b> Open your study plan →` : '<b>Your exam date has passed.</b> Update your study plan →'}</a>
+    <div class="facts" style="margin-top:8px">
+      <div><b>${done}/${total}</b><span>objectives complete</span></div>
+      <div><b>${avg === null ? 'None yet' : avg + '%'}</b><span>average best quiz score</span></div>
+      <div><b>${lastEx ? lastEx.scaled : 'None yet'}</b><span>${lastEx ? `last practice exam (720 passes)` : 'practice exam score'}</span></div>
+    </div>
+  </div>
+  <div class="weights" aria-label="Exam weight by domain">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b style="font-size:15px">Where the points are</b><span style="font-size:13px;color:var(--mut)">Exam weight, with your progress shaded</span></div>
+    ${cert.domains.map(d => { const objs = cert.objectives.filter(o => o.d === d.n); const pr = objs.filter(o => st.done[o.id]).length / objs.length; return `<a class="wrow" href="#obj-${objs[0].id}" style="color:inherit;text-decoration:none"><span><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</span><span class="w">${d.weight}%</span><span class="bar"><i style="width:${d.weight / 24 * 100}%;background:color-mix(in srgb,var(--${d.color}) 28%,transparent)"></i><u style="width:${d.weight / 24 * 100 * pr}%;background-color:var(--${d.color})"></u></span></a>`; }).join('')}
+    <div style="font-size:13px;color:var(--mut)">Troubleshooting and concepts together are almost half the exam. Domain 5 leans on everything in domains 1 to 4.</div>
+  </div>
+</div>
+${nextUp(st)}
+<h2 style="margin-top:8px">Practice</h2>
+<div class="tiles">${PRACTICE.filter(p => p.id !== 'review').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
+<h2>All objectives</h2>
+${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${d.weight}% of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span>${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? (st.quiz[o.id] ? `<span class="tag">Quiz ${st.quiz[o.id].best}%</span>` : '') : '<span class="tag">Soon</span>'}<span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
+</div>`;
+}
+
+// Three things worth doing right now, from the learner's own data: missed questions, due cards, weakest objective.
+function nextUp(st) {
+  const misses = openMisses(), now = Date.now();
+  const due = Object.values(st.cards || {}).filter(c => c.due <= now).length, started = Object.keys(st.cards || {}).length;
+  const weak = Object.entries(st.quiz || {}).map(([id, q]) => [cert.objectives.find(o => o.id === id), q.last ?? q.best]).filter(x => x[0] && x[1] < 85).sort((a, b) => a[1] - b[1])[0];
+  const card = (href, k, t, s) => `<a class="nx" href="${href}"><small>${k}</small><b>${t}</b><span>${s}</span><i>${chev}</i></a>`;
+  return `<h2 style="margin-top:8px">Next up</h2><div class="nxrow">${
+    card('#review', 'Mixed review', misses ? `${misses} missed question${misses === 1 ? '' : 's'} waiting` : 'No missed questions waiting', misses ? 'They come back until you get them right.' : 'Run a mixed set from everything you have studied.')}${
+    card('#cards', 'Flashcards', due ? `${due} card${due === 1 ? '' : 's'} due today` : started ? 'Nothing due today' : 'No cards started yet', due ? 'Short reviews spaced over days beat one long session.' : started ? 'Cards come back on a schedule. Check again tomorrow.' : 'Rate a card once and it returns on a schedule.')}${
+    weak ? card('#obj-' + weak[0].id, 'Weakest objective', `${weak[0].id.replace('-', '.')} ${esc(weak[0].title)}`, `Last quiz ${weak[1]}%. Aim for 85% or better.`)
+      : card('#exam', 'Find your weak spots', 'Take the Quick 20', 'A short diagnostic shows which objectives to study first.')}</div>`;
+}
+
+async function reviewPage() {
+  crumb(`Practice <span>/</span> <b>Mixed review</b>`);
+  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Mixed review</h1><p class="lead">Up to fifteen questions. The ones you missed come back first, then a mix from the objectives you have studied, weakest first. Mixed topics feel harder than drilling one lesson, and that is how the exam asks them.</p></div><p id="rvinfo" class="rvinfo"></p><div id="rvw"></div></div>`;
+}
+async function afterReview() {
+  const ids = Object.keys(cert.lessons); for (const id of ids) await loadLesson(id);
+  const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const title = id => { const o = cert.objectives.find(x => x.id === id); return `${id.replace('-', '.')} ${esc(o.title)}`; };
+  const run = () => {
+    if (!$('#rvw')) return;
+    const st = store.get(), pool = ids.flatMap(id => lessonCache[id].quiz.map((q, k) => ({ id: id + '#' + k, obj: id, q }))), byId = new Map(pool.map(p => [p.id, p]));
+    const open = Object.entries(st.miss || {}).filter(([k, m]) => !m.ok && byId.has(k)).sort((a, b) => a[1].t - b[1].t).map(([k]) => byId.get(k));
+    const first = open.slice(0, 10), used = new Set(first.map(p => p.id));
+    const studied = ids.filter(id => st.done[id] || st.quiz[id]), from = studied.length ? studied : ids;
+    // Weakest objectives first, one question from each in turn, so topics are interleaved.
+    const order = from.slice().sort((a, b) => ((st.quiz[a] && (st.quiz[a].last ?? st.quiz[a].best)) ?? 50) - ((st.quiz[b] && (st.quiz[b].last ?? st.quiz[b].best)) ?? 50));
+    const stacks = order.map(id => mix(pool.filter(p => p.obj === id && !used.has(p.id)))), fill = [];
+    for (let r = 0; fill.length < 15 - first.length && stacks.some(s => s.length); r++) { const s = stacks[r % stacks.length]; if (s.length) fill.push(s.pop()); }
+    const set = [...first, ...fill];
+    $('#rvinfo').innerHTML = `${open.length ? `<b>${open.length} missed question${open.length === 1 ? '' : 's'} waiting.</b> ` : ''}${studied.length ? `Drawing from the ${studied.length} objective${studied.length === 1 ? '' : 's'} you have studied.` : 'You have not finished a lesson or quiz yet, so this set draws from all 25 objectives.'}`;
+    quiz($('#rvw'), set.map(p => p.q), 'review', { noSave: true, ids: set.map(p => p.id), again: run, againLabel: 'New set', src: k => `<a class="qsrc" href="#obj-${set[k].obj}">From ${title(set[k].obj)}</a>`, onDone: () => sidebar('review') });
+  };
+  run();
+}
+
+function overview() {
+  crumb(`${esc(cert.short)} <span>/</span> <b>Exam overview</b>`);
+  const x = cert.exam;
+  return `<div class="wrap" style="max-width:880px">
+<div class="head"><h1>Exam overview</h1><p class="lead">What the ${cert.code} exam looks like, how it is scored, and how to use this guide.</p></div>
+<div class="facts"><div><b>${x.questions}</b><span>questions</span></div><div><b>${x.minutes} min</b><span>time limit</span></div><div><b>720</b><span>passing score on a 100 to 900 scale</span></div><div><b>5</b><span>domains, 25 objectives</span></div></div>
+<h2>Domains and weights</h2>
+<div class="scroll"><table class="t"><thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">Objectives</th><th class="num">About this many questions of 90</th></tr></thead><tbody>${cert.domains.map(d => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</td><td class="num">${d.weight}%</td><td class="num">${cert.objectives.filter(o => o.d === d.n).length}</td><td class="num">${Math.round(d.weight * .9)}</td></tr>`).join('')}</tbody></table></div>
+<p style="font-size:14px;color:var(--mut)">Question counts are an estimate from the weights. CompTIA does not publish per-domain counts, and some items are unscored.</p>
+<h2>Question types</h2>
+<div class="grid2"><div class="kv"><b>Multiple choice</b><span>Single answer and multiple answer ("choose two"). Most of the exam.</span></div><div class="kv"><b>Performance-based (PBQ)</b><span>Simulations near the start: configure a device, place cables, read output, fix a network. They take longer and are worth more. Skip and return is allowed.</span></div></div>
+<h2>Exam facts</h2>
+<div class="scroll"><table class="t"><tbody>
+<tr><td style="width:34%;color:var(--mut)">Exam code</td><td>${cert.code}</td></tr>
+<tr><td style="color:var(--mut)">Format</td><td>${x.format}</td></tr>
+<tr><td style="color:var(--mut)">Launched</td><td>${x.launched}</td></tr>
+<tr><td style="color:var(--mut)">Retirement</td><td>${x.retires}. No successor exam has been announced.</td></tr>
+<tr><td style="color:var(--mut)">Recommended experience</td><td>${x.experience}</td></tr>
+<tr><td style="color:var(--mut)">Source</td><td><a href="${x.source}">comptia.org Network+ page</a>, checked December 2026</td></tr>
+</tbody></table></div>
+<h2>How to use this guide</h2>
+<ul class="dense">
+<li>Each objective page maps its sections to CompTIA's official sub-bullets. The coverage list on the right shows what each section satisfies.</li>
+<li>Read the Learn tab, run the console exercises, then take the quiz. Mark the objective complete when you score 85% or more.</li>
+<li>Material tagged <span class="tag">beyond</span> is outside the official list. It is there because practice tests and real networks use it, and it helps you reason through unfamiliar questions.</li>
+<li>Use the terminal lab often. Domain 5 questions show you command output and ask what it means.</li>
+</ul>
+</div>`;
+}
+
+async function objective(id) {
+  const o = cert.objectives.find(x => x.id === id);
+  if (!o) return notFound();
+  const d = domOf(o);
+  crumb(`${esc(cert.short)} <span>/</span> ${d.n}.0 ${esc(d.name)} <span>/</span> <b>${o.id.replace('-', '.')} ${esc(o.title)}</b>`, ready(id) ? `<button class="btn sm hide-s" data-a="done">${store.get().done[id] ? check + ' Completed' : 'Mark complete'}</button>` : '');
+  const headHtml = (extra = '') => `<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--${d.color})"></i>Domain ${d.n}: ${esc(d.name)}</span><span>Objective ${o.id.replace('-', '.')}</span>${extra}</div><h1>${esc(o.title)}</h1><div class="verb">${esc(o.verb)}</div>`;
+  if (!ready(id)) {
+    return `<div class="wrap" style="max-width:880px">${headHtml(`<span class="tag">Lesson arrives in checkpoint ${o.cp}</span>`)}</div>
+<div class="soonbox"><b>What this objective covers</b><p style="margin:0;color:var(--ink2)">The full lesson, diagrams, console exercises, flashcards and quiz for this objective are being built in checkpoint ${o.cp}. Here is the official outline so you can see the scope now.</p>
+<ul class="dense" style="margin:0">${o.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div></div>`;
+  }
+  const L = await loadLesson(id);
+  store.set(s => { s.last = { id, t: Date.now() }; });
+  const covered = new Set(L.sections.flatMap(s => s.covers));
+  return `<div class="wrap">${headHtml(`<span>${L.minutes} min read</span>`)}<p class="lead">${esc(L.summary)}</p></div>
+<div class="tabs" role="tablist"><button data-t="learn" class="on">Learn</button><button data-t="cards">Flashcards <span>${L.cards.length}</span></button><button data-t="quiz">Quiz <span>${L.quiz.length}</span></button></div>
+<div class="lesson"><div class="prose" id="pane">
+${L.sections.map(s => `<section id="s-${s.id}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join('')}
+<h2 id="s-traps">Exam traps for ${o.id.replace('-', '.')}</h2><ul class="dense">${L.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+<div class="lend"><button class="btn pri" data-go="quiz">Take the ${L.quiz.length}-question quiz</button><button class="btn" data-go="cards">Review ${L.cards.length} flashcards</button><span class="sp"></span><button class="btn" data-a="done">Mark complete</button></div>
+${pager(id)}
+</div>
+<aside class="rail"><div><h4>On this page</h4>${L.sections.map(s => `<a href="#obj-${id}" data-s="s-${s.id}">${esc(s.title)}</a>`).join('')}<a href="#obj-${id}" data-s="s-traps">Exam traps</a></div>
+<div><h4>Official coverage</h4><div class="cov">${o.bullets.map((b, i) => `<div>${covered.has(i) ? check : '<span style="width:14px"></span>'}<span>${esc(b)}</span></div>`).join('')}</div></div></aside></div>`;
+}
+function pager(id) {
+  const all = cert.objectives, i = all.findIndex(o => o.id === id);
+  const link = (o, dir) => o ? `<a class="${dir}" href="#obj-${o.id}"><small>${dir === 'prev' ? 'Previous' : 'Next'}</small><b>${o.id.replace('-', '.')} ${esc(o.title)}</b></a>` : '<span></span>';
+  return `<nav class="pager" aria-label="Objectives">${link(all[i - 1], 'prev')}${link(all[i + 1], 'next')}</nav>`;
+}
+function afterObjective(id) {
+  if (!ready(id)) return;
+  const L = lessonCache[id]; const pane = $('#pane'); const learnHtml = pane.innerHTML;
+  hydrate(pane, L.data);
+  const setTab = t => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    $('.rail').style.visibility = t === 'learn' ? 'visible' : 'hidden';
+    if (t === 'learn') { pane.innerHTML = learnHtml; hydrate(pane, L.data); bindLearn(); }
+    else { pane.innerHTML = '<div id="w"></div>'; t === 'quiz' ? quiz($('#w'), L.quiz, id, { onDone: pct => { if (pct >= 85 && !store.get().done[id]) { store.set(s => { s.done[id] = Date.now(); }); toast('85% or better. Objective marked complete.'); sidebar('obj-' + id); paintDone(); } } }) : flashcards($('#w'), L.cards, id); $('#w').focus?.(); }
+    window.scrollTo({ top: 0 });
+  };
+  const paintDone = () => document.querySelectorAll('[data-a=done]').forEach(b => { const d = !!store.get().done[id]; b.innerHTML = d ? check + ' Completed' : 'Mark complete'; b.classList.toggle('ok', d); b.setAttribute('aria-pressed', d); });
+  const toggleDone = () => { store.set(s => { if (s.done[id]) delete s.done[id]; else s.done[id] = Date.now(); }); paintDone(); sidebar('obj-' + id); };
+  const bindLearn = () => { pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go)); document.querySelectorAll('[data-a=done]').forEach(b => b.onclick = toggleDone); paintDone(); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.t));
+  bindLearn();
+  document.querySelectorAll('.rail a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); if (!$('#' + a.dataset.s)) setTab('learn'); $('#' + a.dataset.s)?.scrollIntoView({ behavior: 'smooth' }); });
+  const links = [...document.querySelectorAll('.rail a[data-s]')];
+  const spy = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.dataset.s === e.target.id)); }); }, { rootMargin: '-80px 0px -70% 0px' });
+  pane.querySelectorAll('section[id],h2[id]').forEach(s => spy.observe(s));
+}
+
+// ---------- terminal lab ----------
+function lab() {
+  crumb(`${esc(cert.short)} <span>/</span> <b>Terminal lab</b>`);
+  return `<div class="wrap"><div class="head"><h1>Terminal lab</h1><p class="lead">One small office network with four real consoles: a Windows 11 PC (cmd and PowerShell), an Ubuntu admin box, a Catalyst switch, and an ISR router. Every command is answered from the network's live state, so a change on the switch shows up in the PC's ping.</p></div>
+<div class="labgrid"><div class="scen">
+<label for="scn" style="font-size:13.5px;color:var(--mut)">Scenario</label><select id="scn">${SCENARIOS.map(s => `<option value="${s.id}">${esc(s.title)} (${s.level})</option>`).join('')}</select>
+<div class="brief" id="brief"></div></div>
+<div class="topo"><svg id="topo" role="img" aria-label="Lab topology with live link status"></svg></div></div>
+<div id="console"></div>
+<details class="deep"><summary>What the lab models, and what it does not</summary><div><p>Modeled: interface and port state, VLAN membership, 802.1Q trunks and allowed VLANs, router-on-a-stick subinterfaces, connected and static routes, ARP, ICMP replies and TTL, TCP port state (open, closed, filtered by host firewall), NAT overload to the internet, DNS with suffix search, CNAMEs, SRV and MX records, forwarding, and DHCP DORA through an IP helper with APIPA fallback.</p><p style="margin:0">Not modeled yet: spanning tree changes, ACLs, wireless, IPv6 routing, OSPF. Those arrive with their objectives in later checkpoints.</p></div></details></div>`;
+}
+function afterLab() {
+  let consoleApi = null, scen = SCENARIOS[0], hintN = 0;
+  const box = $('#console');
+  function topo() {
+    const lb = getLab('lab'); const E = lb.E, N = lb.net.devices; const s = $('#topo'); if (!s) return;
+    const W = s.clientWidth, H = 360;
+    const P = { INET: [W * .82, 40], ISP: [W * .82, 112], R1: [W * .5, 112], SW1: [W * .5, 210], PC1: [W * .14, 286], LNX1: [W * .36, 286], SRV1: [W * .64, 286], WEB1: [W * .86, 286] };
+    const linkOk = { PC1: E.hostSeg(N.PC1.nics[0]) === 'vlan:20', LNX1: E.hostSeg(N.LNX1.nics[0]) === 'vlan:20', SRV1: E.hostSeg(N.SRV1.nics[0]) === 'vlan:10', WEB1: E.hostSeg(N.WEB1.nics[0]) === 'vlan:10' };
+    const trunk = N.SW1.ports['Gi1/0/24']; const tOk = E.portState('Gi1/0/24') === 'connected';
+    const wan = !!E.rIfSeg('Gi0/1');
+    const col = ok => ok ? 'var(--ok)' : 'var(--bad)';
+    const ln = (a, b, ok, lbl, dash) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${col(ok)}" stroke-width="2.2" ${dash ? 'stroke-dasharray="5 4"' : ''}/>` + (lbl && W > 420 ? `<text x="${(P[a][0] + P[b][0]) / 2 + 6}" y="${(P[a][1] + P[b][1]) / 2 - 4}" font-size="11" fill="var(--mut)" font-family="Geist Mono,monospace" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${lbl}</text>` : '');
+    let g = `<rect x="${W * .02}" y="250" width="${W * .46}" height="100" rx="10" fill="color-mix(in srgb,var(--d1) 7%,transparent)" stroke="color-mix(in srgb,var(--d1) 30%,transparent)" stroke-dasharray="4 4"/><text x="${W * .25}" y="340" text-anchor="middle" font-size="11.5" fill="var(--d1)">VLAN 20 USERS${W > 440 ? ' 10.10.20.0/24' : ''}</text>`;
+    g += `<rect x="${W * .52}" y="250" width="${W * .46}" height="100" rx="10" fill="color-mix(in srgb,var(--d2) 7%,transparent)" stroke="color-mix(in srgb,var(--d2) 30%,transparent)" stroke-dasharray="4 4"/><text x="${W * .75}" y="340" text-anchor="middle" font-size="11.5" fill="var(--d2)">VLAN 10 SERVERS${W > 440 ? ' 10.10.10.0/24' : ''}</text>`;
+    g += ln('PC1', 'SW1', linkOk.PC1, 'Gi1/0/7') + ln('LNX1', 'SW1', linkOk.LNX1, 'Gi1/0/8') + ln('SRV1', 'SW1', linkOk.SRV1, 'Gi1/0/1') + ln('WEB1', 'SW1', linkOk.WEB1, 'Gi1/0/2');
+    g += ln('SW1', 'R1', tOk && [10, 20].every(v => trunk.allowed.includes(v)), W > 420 ? 'trunk ' + (trunk.allowed.length > 100 ? 'all' : trunk.allowed.join(',')) : '');
+    g += ln('R1', 'ISP', wan, 'Gi0/1') + ln('ISP', 'INET', true, '', true);
+    const dev = (k, label, sub, shape) => { const [x, y] = P[k]; const sel = consoleApi && consoleApi.cur === k; const w = W < 440 ? 58 : 92; return `<g data-dev="${k}" style="cursor:${['PC1', 'LNX1', 'SW1', 'R1'].includes(k) ? 'pointer' : 'default'}">${shape === 'c' ? `<circle cx="${x}" cy="${y}" r="22" fill="var(--bg)" stroke="${sel ? 'var(--ac)' : 'var(--line2)'}" stroke-width="${sel ? 2.5 : 1.5}"/>` : shape === 'cloud' ? `<ellipse cx="${x}" cy="${y}" rx="${w / 2 + 6}" ry="20" fill="var(--panel2)" stroke="var(--line2)"/>` : `<rect x="${x - w / 2}" y="${y - 17}" width="${w}" height="34" rx="8" fill="var(--bg)" stroke="${sel ? 'var(--ac)' : 'var(--line2)'}" stroke-width="${sel ? 2.5 : 1.5}"/>`}<text x="${x}" y="${y + (sub && W >= 440 ? -2 : 4)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${label}</text>${sub && W >= 440 ? `<text x="${x}" y="${y + 12}" text-anchor="middle" font-size="10.5" fill="var(--mut)" font-family="Geist Mono,monospace">${esc(sub)}</text>` : ''}</g>`; };
+    g += dev('INET', 'Internet', '', 'cloud') + dev('ISP', 'ISP', '203.0.113.1') + dev('R1', 'R1', '', 'c') + dev('SW1', 'SW1', 'C9200L') + dev('PC1', 'PC1', N.PC1.nics[0].ip || 'no IP') + dev('LNX1', 'LNX1', N.LNX1.nics[0].ip || 'no IP') + dev('SRV1', 'SRV1', '10.10.10.10') + dev('WEB1', 'WEB1', '10.10.10.20');
+    s.innerHTML = g;
+    s.querySelectorAll('[data-dev]').forEach(n => n.onclick = () => { if (consoleApi) consoleApi.switchTo(n.dataset.dev); });
+  }
+  function brief() {
+    const solved = store.get().labs[scen.id];
+    const lb = getLab('lab'); const ok = scen.check ? scen.check(lb.net, lb.E) : null;
+    if (ok && !solved && scen.check) { store.set(s => { s.labs[scen.id] = Date.now(); }); toast('Fault fixed. Scenario solved.'); }
+    $('#brief').innerHTML = `<div style="font-weight:600;margin-bottom:4px">${esc(scen.title)}</div><div style="color:var(--ink2)">${esc(scen.brief)}</div>` +
+      (scen.check ? `<div class="st ${ok ? 'ok' : ''}"><i></i>${ok ? 'Fixed. The check passes.' : 'Fault still present'}${solved && !ok ? ' (solved before)' : ''}</div>` : '') +
+      `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${scen.hint ? `<button class="btn sm" data-a="hint" ${hintN >= scen.hint.length ? 'disabled' : ''}>${hintN ? 'Next hint' : 'Hint'}</button>` : ''}<button class="btn sm" data-a="reset">Reset network</button></div><div class="hints">${(scen.hint || []).slice(0, hintN).map((h, i) => `<div><b>Hint ${i + 1}.</b> ${esc(h)}</div>`).join('')}</div>`;
+    const h = $('#brief [data-a=hint]'); if (h) h.onclick = () => { hintN++; brief(); };
+    $('#brief [data-a=reset]').onclick = () => load(scen.id);
+  }
+  function load(id) {
+    scen = SCENARIOS.find(s => s.id === id); hintN = 0;
+    const lb = getLab('lab', true); scen.apply(lb.net);
+    const api = mountConsole(box, { lab: lb, start: scen.start, tall: true, onRun: () => { topo(); brief(); }, onSwitch: d => { api.cur = d; topo(); } });
+    api.cur = scen.start; consoleApi = api; topo(); brief();
+  }
+  $('#scn').onchange = e => load(e.target.value);
+  new ResizeObserver(topo).observe($('#topo'));
+  load('free');
+}
+
+function ports() {
+  crumb(`${esc(cert.short)} <span>/</span> <b>Port trainer</b>`);
+  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Port trainer</h1><p class="lead">Twenty prompts, weighted toward the ports you miss. Accuracy per protocol is saved, so each run gets harder in the right places.</p></div>
+<div class="seg" style="margin-bottom:10px"><button class="on" data-p="official">Official list (20)</button><button data-p="all">Official plus extras (${PORTS.length})</button></div>
+<div id="drill"></div><h2>Your accuracy by protocol</h2><div id="acc"></div><h2>Reference</h2><div data-w="ports"></div></div>`;
+}
+function afterPorts() {
+  const run = p => { portDrill($('#drill'), 20, p); };
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); run(b.dataset.p); });
+  run('official'); hydrate($('.view'));
+  const acc = () => { const d = store.get().drill || {}; const rows = Object.entries(d).map(([k, v]) => [k, v.r, v.w, Math.round(v.r / Math.max(1, v.r + v.w) * 100)]).sort((a, b) => a[3] - b[3]); $('#acc').innerHTML = rows.length ? `<div style="display:grid;gap:6px">${rows.map(r => `<div style="display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px"><b>${esc(r[0])}</b><div class="meter" style="height:8px"><i style="width:${r[3]}%;background:${r[3] >= 80 ? 'var(--ok)' : r[3] >= 50 ? 'var(--warn)' : 'var(--bad)'}"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)">${r[3]}%</span></div>`).join('')}</div>` : '<p style="color:var(--mut)">Answer a few prompts and your weakest protocols will rise to the top here.</p>'; };
+  acc(); const off = store.on(acc); window.__off = off;
+}
+
+async function cards() {
+  crumb(`${esc(cert.short)} <span>/</span> <b>Flashcards</b>`);
+  const ids = Object.keys(cert.lessons);
+  for (const id of ids) await loadLesson(id);
+  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Flashcards</h1><p class="lead">Spaced review across every finished lesson. Cards you rate Good come back in days, cards you miss come back today.</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><select id="deck"><option value="all">All finished lessons</option>${ids.map(id => `<option value="${id}">${id.replace('-', '.')} ${esc(cert.objectives.find(o => o.id === id).title)}</option>`).join('')}</select></div><div id="fcw"></div></div>`;
+}
+function afterCards() {
+  const draw = v => { const ids = v === 'all' ? Object.keys(cert.lessons) : [v]; const cs = ids.flatMap(id => lessonCache[id].cards); flashcards($('#fcw'), cs, ids.length > 1 ? ids[0] : v); };
+  $('#deck').onchange = e => draw(e.target.value); draw('all');
+}
+
+function subnetPage() {
+  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Subnetting</h1><p class="lead">Every way the exam asks about subnets, with a method and practice for each, plus a drill, a calculator, and a VLSM planner.</p></div>
+<h2 class="st-h">Every type of subnetting question</h2><p class="st-hp">The exam asks about subnets in about a dozen ways. Each type below has the method, a worked example, and fresh practice questions. Jump to a type:</p>
+<div data-w="subtypes"></div>
+<h2 class="st-h">Tools</h2><div data-w="drill"></div><div data-w="calc"></div><div data-w="vlsm"></div>
+<p style="color:var(--ink2)">The concepts behind these tools are in <a href="#obj-1-7">1.7 IPv4 addressing and subnetting</a>.</p></div>`;
+}
+let ACR = null;
+async function acronymsPage() {
+  ACR = ACR || (await import('../certs/netplus/acronyms.js')).ACRONYMS;
+  const letters = [...new Set(ACR.map(a => a[0][0].toUpperCase()))];
+  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Acronym list</h1><p class="lead">All ${ACR.length} acronyms from CompTIA's official N10-009 list, spelled out the way CompTIA prints them, with what each one means in practice.</p></div>
+<div class="acr-bar"><div class="seg"><button data-m="browse" class="on">Browse</button><button data-m="quiz">Quiz me</button></div><input type="search" class="acr-q" placeholder="Search acronyms or meanings" aria-label="Search acronyms"><div class="acr-l"><button data-l="" class="on">All</button>${letters.map(l => `<button data-l="${l}">${l}</button>`).join('')}</div></div><div id="acr"></div></div>`;
+}
+function afterAcronyms() {
+  let q = '', L = '', mode = 'browse';
+  const box = $('#acr');
+  const draw = () => {
+    if (mode === 'quiz') {
+      const pool = ACR.slice().sort(() => Math.random() - .5).slice(0, 15);
+      const items = pool.map(a => { const wrong = ACR.filter(x => x !== a).sort(() => Math.random() - .5).slice(0, 3).map(x => x[1]); return { q: a[0], o: [a[1], ...wrong], a: 0, why: a[2] }; });
+      box.innerHTML = '<div data-w="pick" data-d="x"></div>'; hydrate(box, { x: { title: 'What does it stand for?', items } }); return;
+    }
+    const t = q.toLowerCase();
+    const rows = ACR.filter(a => (!L || a[0][0].toUpperCase() === L) && (!t || (a[0] + ' ' + a[1] + ' ' + a[2]).toLowerCase().includes(t)));
+    box.innerHTML = rows.length ? `<div class="acr">${rows.map(a => `<div class="ac"><b>${esc(a[0])}</b><span class="as">${esc(a[1])}</span><span class="am">${esc(a[2])}</span>${a[3] ? `<a class="ao" href="#obj-${a[3].replace('.', '-')}">Objective ${a[3]}</a>` : ''}</div>`).join('')}</div>` : '<p style="color:var(--mut)">No matches.</p>';
+  };
+  $('.acr-q').oninput = e => { q = e.target.value; draw(); };
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  document.querySelectorAll('.acr-bar [data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('.acr-bar [data-m]').forEach(x => x.classList.toggle('on', x === b)); document.querySelector('.acr-q').style.display = document.querySelector('.acr-l').style.display = mode === 'quiz' ? 'none' : ''; draw(); });
+  draw();
+}
+function soon(id) {
+  const p = PRACTICE.find(x => x.id === id);
+  crumb(`${esc(cert.short)} <span>/</span> <b>${esc(p.t)}</b>`);
+  const what = { subnet: 'A subnet calculator that shows every step, a guided magic-number method, VLSM planning, and timed drills with instant feedback.', pbq: 'Exam-style simulations: configure switch ports and VLANs, build firewall rules, place devices and cables, configure wireless APs, read console output and fix the fault. Partial credit and full explanations.', exam: 'A full 90-minute timed exam: PBQs first, then multiple choice drawn from every domain in proportion to its weight, with a scaled score and a per-domain breakdown.', acronyms: 'Every acronym on CompTIA\'s official N10-009 list, searchable, with plain-language meaning and a flashcard mode.', plan: 'Week-by-week plans for 4, 6 and 8 weeks, tied to your progress here.' }[id];
+  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>${esc(p.t)}</h1></div><div class="soonbox"><b>Arrives in checkpoint ${p.cp}</b><p style="margin:0;color:var(--ink2)">${what}</p><div><a class="btn" href="#lab">Use the terminal lab meanwhile</a></div></div></div>`;
+}
+function notFound() { crumb('<b>Not found</b>'); return `<div class="wrap"><h1>Page not found</h1><p><a href="#home">Go home</a></p></div>`; }
+
+// ---------- search ----------
+let idx = null;
+async function buildIndex() {
+  if (idx) return idx;
+  idx = [{ t: 'Home', s: 'Overview and progress', h: '#home' }, { t: 'Exam overview', s: 'Format, scoring, weights', h: '#overview' }, ...PRACTICE.map(p => ({ t: p.t, s: p.d, h: '#' + p.id }))];
+  cert.objectives.forEach(o => { idx.push({ t: `${o.id.replace('-', '.')} ${o.title}`, s: o.verb, h: '#obj-' + o.id, x: o.bullets.join(' ') }); });
+  for (const id of Object.keys(cert.lessons)) { const L = await loadLesson(id); L.sections.forEach(s => idx.push({ t: s.title, s: `Objective ${id.replace('-', '.')}`, h: '#obj-' + id, x: s.html.replace(/<[^>]+>/g, ' ') })); }
+  PORTS.forEach(p => idx.push({ t: `${p[1]} ${p[0]}/${p[3]}`, s: p[7], h: '#obj-1-4' }));
+  return idx;
+}
+async function openSearch() {
+  const pal = $('.pal'); pal.classList.add('open'); const inp = pal.querySelector('input'); inp.value = ''; inp.focus();
+  const list = await buildIndex(); let sel = 0, hits = [];
+  const draw = () => { const q = inp.value.toLowerCase().trim(); hits = (q ? list.filter(i => (i.t + ' ' + i.s + ' ' + (i.x || '')).toLowerCase().includes(q)).sort((a, b) => (b.t.toLowerCase().includes(q)) - (a.t.toLowerCase().includes(q))) : list).slice(0, 30); sel = 0; pal.querySelector('.res').innerHTML = hits.map((h, i) => `<a href="${h.h}" class="${i === sel ? 'on' : ''}">${esc(h.t)}<small>${esc(h.s)}</small></a>`).join('') || '<div style="padding:12px;color:var(--mut)">No results</div>'; };
+  inp.oninput = draw; draw();
+  inp.onkeydown = e => { const as = pal.querySelectorAll('.res a'); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(as.length - 1, sel + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); } else if (e.key === 'Enter') { e.preventDefault(); if (hits[sel]) { location.hash = hits[sel].h; close(); } return; } else if (e.key === 'Escape') return close(); as.forEach((a, i) => a.classList.toggle('on', i === sel)); as[sel]?.scrollIntoView({ block: 'nearest' }); };
+  const close = () => pal.classList.remove('open');
+  pal.onclick = e => { if (e.target === pal || e.target.closest('.res a')) close(); };
+}
+let tt; function toast(m) { const t = $('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+// ---------- router ----------
+async function route() {
+  const moved = oldRoute(location.hash);
+  if (moved) return location.replace(moved);
+  const h = (location.hash || '#home').slice(1) || 'home';
+  if (window.__off) { window.__off(); window.__off = null; }
+  nav(false);
+  sidebar(h);
+  $('.side a.on')?.scrollIntoView({ block: 'nearest' });
+  document.body.dataset.page = h.startsWith('obj-') ? 'lesson' : h;
+  const v = $('.view');
+  const pr = PRACTICE.find(p => p.id === h);
+  crumb(pr ? `Practice / <b>${esc(pr.t)}</b>` : '<b>Network+ N10-009</b>');
+  let html;
+  if (h === 'home') html = home();
+  else if (h === 'overview') html = overview();
+  else if (h.startsWith('obj-')) html = await objective(h.slice(4));
+  else if (h === 'lab') html = lab();
+  else if (h === 'ports') html = ports();
+  else if (h === 'cards') html = await cards();
+  else if (h === 'review') html = await reviewPage();
+  else if (h === 'subnet') html = subnetPage();
+  else if (h === 'acronyms') html = await acronymsPage();
+  else if (h === 'pbq' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
+  else if (PRACTICE.some(p => p.id === h && p.cp)) html = soon(h);
+  else html = notFound();
+  v.innerHTML = html;
+  v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
+  if (h.startsWith('obj-')) afterObjective(h.slice(4));
+  if (h === 'lab') afterLab();
+  if (h === 'ports') afterPorts();
+  if (h === 'cards') afterCards();
+  if (h === 'review') afterReview();
+  if (h === 'subnet') hydrate($('.view'));
+  if (h === 'acronyms') afterAcronyms();
+  if (h === 'pbq') (await import('./pbq.js')).pbqPage(v, cert);
+  if (h === 'exam') (await import('./exam.js')).examPage(v, cert);
+  if (h === 'plan') (await import('./plan.js')).planPage(v, cert);
+  window.scrollTo({ top: 0 });
+  document.title = (h === 'home' ? '' : (document.querySelector('h1')?.textContent || '') + ' · ') + 'Network+ study guide';
+}
+addEventListener('hashchange', route);
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+  else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input,textarea,select,[contenteditable]')) { e.preventDefault(); openSearch(); }
+  else if (e.key === 'Escape' && $('.side').classList.contains('open')) nav(false);
+});
+document.body.insertAdjacentHTML('beforeend', '<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics, ports" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>');
+$('.scrim').onclick = () => nav(false);
+route();
+store.connect().then(() => sidebar((location.hash || '#home').slice(1) || 'home'));
+}
+
+// Wide data tables (4+ columns) become one card per row on phones. Each cell gets its column
+// name in data-l so CSS can label it; re-run whenever a tool re-renders its table.
+function labelTables() {
+  for (const t of document.querySelectorAll('table.t, table.ptab')) {
+    const hs = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    if (hs.length < 4) continue;
+    t.classList.add('stk');
+    if (hs.length >= 6) t.classList.add('stkm'); // very wide: stack on tablets too
+    for (const tr of t.querySelectorAll('tbody tr')) [...tr.children].forEach((td, i) => { if (!td.dataset.l) td.dataset.l = hs[i] || ''; });
+  }
+  // Wrap each stacked cell's content so the label and value sit in two grid columns.
+  for (const td of document.querySelectorAll('table.stk td')) {
+    if (td.firstElementChild?.classList.contains('tdv') && td.childNodes.length === 1) continue;
+    const w = document.createElement('div'); w.className = 'tdv'; w.append(...td.childNodes); td.append(w);
+  }
+}
+let ltq = 0;
+new MutationObserver(() => { if (!ltq) ltq = requestAnimationFrame(() => { ltq = 0; labelTables(); }); }).observe(document.body, { childList: true, subtree: true });
+labelTables();

@@ -11,120 +11,56 @@ npx serve .          # or
 python3 -m http.server 8080
 ```
 
-Open `http://localhost:8080`. Changes to HTML/CSS/JS are reflected on next page reload — no build required.
+**API function** (`api/explain.js`) runs as a Vercel serverless function. For local testing it requires the `ANTHROPIC_API_KEY` environment variable and the Vercel CLI (`npx vercel dev`).
 
-**API function** (`api/explain.js`) runs as a Vercel serverless function. For local testing it requires the `ANTHROPIC_API_KEY` environment variable and the Vercel CLI:
-
-```bash
-npx vercel dev
-```
-
-**`tools/`** holds the dev utilities. `check.js` checks the content and CSS rules below (balanced tags, table wrappers, first-use `<abbr>`, navigation targets, inline styles, colour tokens); `smoke.js` clicks through every interactive component; `shot.js` screenshots one route in dark, light, and mobile; `snap.js` screenshots every route and compares two snapshot sets pixel by pixel. CI runs `check.js` and `smoke.js` on every PR (`.github/workflows/check.yml`). None of them is a build step: the site remains plain static files with no runtime dependencies, and nothing under `tools/` is served or shipped. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
+**`tools/`** holds the dev utilities. `check.js` checks modules, lessons, quizzes, links and the API topic list; `smoke.js` opens every page at two widths and clicks through every interactive feature; `shot.js` screenshots one page in dark, light, and mobile; `snap.js` screenshots every page and compares two snapshot sets pixel by pixel. CI runs `check.js` and `smoke.js` on every PR (`.github/workflows/check.yml`). Nothing under `tools/` is part of the site. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
 
 ## Architecture
 
-### Hash-Based Router (`js/nav.js`)
+The Network+ guide is a set of ES modules that started as a claude.ai artifact, and the same files still run in both places. `index.html` is the one file that differs: its `<meta name="tutor-api">` tag tells `js/site.js` that this is the public site.
 
-**`js/catalog.js` is the list of every page.** `js/sidebar.js` renders each cert's sidebar from it (the `<aside>` in `index.html` is empty), breadcrumbs take the cert name from it, and the tools read its `ROUTES` to find every page. Adding a page means a catalog entry plus a file under `content/`; `check.js` fails on a route with no file or a file with no route. A renamed route keeps its old path working through `ALIASES`. Opening any route shows that cert's sidebar, so prev/next and breadcrumbs work on deep links.
+| Path | What it holds |
+|---|---|
+| `index.html`, `app.css` | App shell and all Network+ styles |
+| `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. `PRACTICE` lists the practice pages |
+| `js/site.js` | Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
+| `js/store.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account) |
+| `js/ui.js` | Quiz and flashcards |
+| `js/widgets.js`, `components.js`, `components2.js`, `subnet.js` | Interactive figures, looked up by name from `data-w` |
+| `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
+| `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
+| `js/acro.js` | Spells out the first use of each acronym on lesson pages, from `certs/netplus/acronyms.js` |
+| `certs/index.js` | Certification registry |
+| `certs/netplus/` | `catalog.js` (domains, objectives, official bullets), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions), `pbq.js`, `sims.js`, `ports.js` |
+| `pages/` | Standalone pages kept from the previous site: the AZ-900 cram and Security+ facts, with their own `pages.css` and `pages.js` |
 
-### Content Fragments
+### Lessons
 
-Files under `content/` are plain HTML fragments (no `<html>`, `<head>`, or `<body>` tags). They are written as a series of semantic sections. The convention for objective pages:
+A lesson module exports `sections` (each with `covers`, the indexes of the official bullets it satisfies), `data`, `traps`, `cards` and `quiz`. `check.js` fails if a bullet is not covered. A figure is `<div data-w="explorer" data-d="key"></div>`, with its data in the lesson's `data.key`.
 
-```html
-<div class="obj-section" id="obj-X-Y">
-  <div class="section-eyebrow">Objective X.Y</div>
-  <h2>Title</h2>
-  <!-- content, callouts, tables, terminals, interactive components -->
-  <div class="ai-explain-area">
-    <button class="ai-explain-btn" data-topic="topic description">Explain differently</button>
-  </div>
-</div>
-```
+To add a widget, write the function, add it to the exported map in its file, and add a scenario to `tools/smoke.js`.
 
-### CSS Architecture
+### The tutor and the API key
 
-**`css/base.css`** defines all design tokens as CSS custom properties on `:root`. Always use these tokens for colour — never hardcode a colour value. There are no spacing tokens; match the rem-based spacing of neighbouring components.
+`api/explain.js` answers only what the site can ask: the four starters on each lesson, "why" for a known quiz question, and the `.ai-explain-btn` topics in `pages/`. It builds the prompt itself from `api/_topics.js` (underscore so Vercel does not deploy it as a second function), so the key can't be used as a general-purpose model. After changing a lesson or a topic, run `node tools/check.js --fix` to regenerate that file; CI fails until you do. In an artifact the tutor takes free-text questions instead, because there it runs on the reader's own Claude account.
 
-Key tokens: `--bg`, `--surface`, `--surface2`, `--surface3` (backgrounds); `--text`, `--muted`, `--hint` (text); `--blue/green/amber/red/purple/teal` with `-bg` and `-border` variants; `--radius`, `--radius-lg`.
+### Storage keys
 
-Light mode is handled by `[data-theme="light"]` overrides on the same token names in `base.css`. New components that need theme support must use these tokens — avoid hardcoded `rgba()` colour values in component rules.
+`certstudy.progress.v1` holds progress, `csp-theme` the theme, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
 
-**`css/components.css`** contains all component styles. New visual components (diagrams, interactive widgets) are appended here. Use `data-*` attribute selectors for variants (e.g., `[data-layer="7"]`, `[data-group="web"]`) to avoid proliferating modifier classes.
+## Design and content rules
 
-**Never put `display: flex` on a container whose content is prose.** Flex promotes every contiguous text run *and* every inline element (`<strong>`, `<abbr>`, `<code>`) to its own flex item, so a sentence renders as vertical strips. This shipped once in `.note-nonexhaustive` and was invisible in the diff. Use normal inline flow with an `inline-block` lead-in badge instead. Flex is for laying out block children — cards, rows, grids — not for putting a label beside a sentence.
-
-**Check who else uses a class before changing it.** Run `grep -rl 'class-name' content/` first. `obj-1-5.html` and `obj-2-3.html` share `.std-*`, so restyling either breaks the other. Changing a grid component's `grid-template-columns` is a three-part edit: the header rule, the row rule, **and** the mobile `@media` block — plus every row's cell count in the markup. A mismatch between cell count and column count silently reflows the whole table.
-
-### Interactive Components
-
-**`initFragmentComponents(path)` in `js/nav.js` is the single entry point.** It runs after every fragment swap and calls each function in the `COMPONENTS` array at the top of `nav.js`. Adding an interactive component means writing `js/components/<name>.js`, adding its init to `COMPONENTS`, and adding a scenario to `tools/smoke.js` — nothing self-registers. Each init runs in its own `try`/`catch`, so a throwing component logs an error instead of blanking the page.
-
-Every fragment swap replaces the DOM, so inits attach listeners to fresh elements and never need to remove old ones.
-
-| Init function | Module | Triggered by |
-|---|---|---|
-| `initAccordions(path)` | `components/accordions.js` | `.accordion-header` + next-sibling `.accordion-body` |
-| `initToggleGroups()` | `components/toggle-groups.js` | `.toggle-group .toggle-btn[data-target]` — segmented control; JS adds the travelling `.toggle-pill` and arrow keys |
-| `initFlashcards(path)` | `components/flashcards.js` | `.flashcard-deck` / `.flashcard` — tap flips; drag or the Again / Know it buttons sort the top card |
-| `initMatching()` | `components/matching.js` | `.matching-game` |
-| `initAIExplain()` | `components/ai-explain.js` | `.ai-explain-btn` |
-| `initFlips()` | `components/flips.js` | `.osi-flip-card`, `.arch-flip-card`, `.flip-card`, `.ids-ips-flip-card`, `.protocol-ref-row` — one `VARIANTS` row each |
-| `initDayTabs()` | `components/day-tabs.js` | `.cram-day-tabs` / `.cram-day-btn` |
-| `initChecklist()` | `components/checklist.js` | `.checklist[data-store]` |
-| `initBinaryBits()` | `components/binary-bits.js` | `#bit-grid`, `#bit-total`, `.binary-bit-cell` |
-| `initGuidedSubnetting()` | `components/guided-subnetting.js` | `#subnet-guide`, `#sg-body` |
-| `initPbq()` | `components/pbq.js` | `.pbq` holding `.pbq-field` / `.pbq-slot` + `.pbq-bank` — graded by `data-check` (a `CHECKS` key) against `data-answer` |
-| `initPbqProgress()` | `components/pbq.js` | `[data-pbqs]` cards on the PBQ overview; passes are stored by each `.pbq`'s `data-pbq` id |
-| `initPbqGenerators()` | `components/pbq-generators.js` | `.pbq[data-generator]` — a `GENERATORS` entry rewrites the PBQ's `data-gen` hooks |
-| `initPbqExam()` | `components/pbq-exam.js` | `.pbq-exam[data-pages]` — draws random `.pbq`s from those lab pages |
-| `initPbqTerminals()` | `components/pbq-terminal.js` | `.pbq-term` with one `.pbq-term-host` per device, each answering its `<template data-cmd>` children |
-| `initSubnetTools()` | `components/subnet-calc.js` | `.subnet-calc`, `.vlsm`, `.subnet-drill` |
-| `initDomainRail()` | `components/stage-rail.js` | `.domain-rail` with `.domain-rail-seg[data-domain][data-pct]` and matching `.domain-rail-panel`s (Net+ overview). The same module draws the PBQ overview's `.pbq-rail` from `paintProgress` in `pbq.js` |
-
-Links inside fragments (`.inline-nav`, `.quicknav-card`, `.cert-home-card`) call the router, so they are wired in `initFragmentComponents` itself.
-
-All `init*` functions are no-ops if their target elements are absent, so they're always called unconditionally after a fragment load. **If you edit a fragment containing any selector above, re-test that component in a browser** — a broken handler is invisible in a text diff.
-
-### State Persistence
-
-Storage keys are `csp-` prefixed, with one exception: `.checklist[data-store]` uses its `data-store` attribute value verbatim as the storage key, so these keys are *not* `csp-` prefixed (`az900v2-cloud`, `az900v2-arch`, …). New checklists should keep following the existing `data-store` values in their own content area rather than inventing a parallel scheme.
-
-## Design Philosophy
-
-**Construct ports.** The segmented control, AI thinking line, flashcard swipe deck and the two stage rails are vanilla rebuilds of Construct MCP components (`segmented-control`, `thinking-shimmer`, `swipe-deck`, `stage-progress`). Construct ships React, so port a design's behaviour and curves into a component here; never add React or a build step. Every port honours `prefers-reduced-motion`, has no autoplay or sound, and uses only the tokens below.
-
-**Avoid generic fonts.** Body text uses the system UI stack defined in `css/base.css`. Do not introduce Inter, Roboto, or Space Grotesk; if a component needs a display font, choose one with actual character.
-
-**No cookie-cutter component patterns.** No washed-out muted palettes, no grey-on-grey, no low-contrast milky tones. In new components, also avoid the stock defaults: italic accent words in headlines, numbered "01 / 02 / 03" section labels, monospace labels, and pill-shaped buttons.
-
-**Contrast and color rules:**
-- Background: true near-black (`#0d0d0d` or similar) — not `#1a1a1a` grey soup
-- Body text: high-contrast white or near-white (`#f0f0f0`+) — use `--text`, never `--muted` for content users must read
-- Accent colors: fully saturated and visually punchy — every accent must be distinct and immediately recognizable
-- `--muted` (`#888` dark, `#495057` light) is for genuinely secondary/decorative text only (timestamps, separators, "click to flip" hints) — never for labels, values, notes, or anything a student needs to read
-- Never use `opacity` to fade readable text — use an explicit color token instead
-
-Much of the existing CSS predates these rules: `components.css` still has ~45 hardcoded hex/`rgba()` colours, `--muted` on body copy, and opacity-faded text. Don't copy a nearby rule as precedent without checking it against the rules above.
-
-## Content Conventions
-
-- **Terminals:** Use `.terminal` + `.terminal-bar` + `.terminal-body`. Host-side prompts use `<span class="tpw">PS C:\&gt;</span>` (PowerShell). Cisco IOS prompts use `<span class="tpc">Switch1#</span>`. Syntax classes: `.th` (highlight), `.ts` (success), `.te` (error), `.tn` (annotation/comment).
-- **AI Explain buttons:** every `.ai-explain-btn` needs a `data-topic`. `api/explain.js` answers only the topics listed in `api/_topics.js` (underscore so Vercel does not deploy it as a second function), so the key can't be used as a general-purpose model; after adding or editing a topic, run `node tools/check.js --fix` to regenerate that list (CI fails until you do).
-- **Callouts:** `<div class="callout callout-{blue|teal|amber|green|red|purple}">` with a `<div class="callout-title">` child.
-- **Acronyms:** Wrap first use of each acronym in `<abbr title="Full expansion">ABBR</abbr>`. `node tools/check.js --fix` wraps any first use it can resolve from the expansions already used in the same certification's pages; an acronym with two meanings there (STP) is reported for you to wrap by hand.
-- **Tables:** Always wrap in `<div class="table-wrap">` for horizontal scroll on mobile. The AZ-900 page uses the equivalent `.cmp-wrap`; don't introduce another wrapper class.
-- **Accordions:** `<div class="accordion-header">` followed by `<div class="accordion-body">` — toggled by `nav.js`.
-- **Non-exhaustive notes:** Content may be included that the official CompTIA objectives do not enumerate — CompTIA states its lists are non-exhaustive — but every such item must carry a visible student-facing note. Place one note per affected section, immediately after the table or block it applies to:
-
-  ```html
-  <p class="note-nonexhaustive"><span class="note-nonexhaustive-tag">Not in official objectives</span> Objective X.Y lists <em>…what is listed…</em>. <strong>Foo</strong> and <strong>bar</strong> are not enumerated. …why they are kept…</p>
-  ```
-
-  The note explains why content **stays** — it is never a justification for deleting content. Say what the objective does list, name what is not enumerated, and give the reason for including it. Do not restyle the component per-page; it is deliberately quieter than a `.callout`.
-- **Never reintroduce** `data-exam-weight`, `exam-star`, or the aggregate `content/netplus/domainN.html` files. All three were deliberately removed.
-- **Depth is proportional to exam weight** — Domain 5 is 24% of the exam, Domain 4 is 14%.
-- **Implementing a handoff plan?** Load the `handoff-plans` skill first — the plans have been wrong repeatedly.
+- **Interactive first, few words.** One-line `lede` per section, with the content carried by figures. Long text goes in `<details class="deep">`.
+- **Comparable things show side by side.** Don't hide a comparison behind clicks: start with the table view.
+- **Sequences are static.** Message flows (TCP, DHCP, …) show every step and its explanation top to bottom. Don't turn them into click-to-advance steppers.
+- **Traffic diagrams show the reply too.** Flows loop the request, then the return path; a one-way flow says why.
+- **Nothing changes height when a reader selects or steps.** Put varying captions in `.dstk`, which sizes to the tallest.
+- **Write for beginners,** and spell out acronyms.
+- **Colours come from the tokens** at the top of `app.css` (`--ink`, `--ink2`, `--ac`, `--ok`, …), which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels. The dark background stays a dark grey, not near-black.
+- **Diagrams need a phone layout** (`mobile: { pos, groups }`), and tables of four or more columns stack into cards on phones.
+- **Never put `display: flex` on a container whose content is prose.** Flex turns every text run and inline element into its own item, so a sentence renders as vertical strips.
+- Material outside the official objectives is allowed, but tag it with `<span class="tag">beyond</span>`.
+- **Implementing a handoff plan?** Load the `handoff-plans` skill first.
 
 ## Subagents
 
@@ -162,17 +98,16 @@ Ordinary content and component work merges automatically. Hold and ask first onl
 
 There is no build step, and CI only runs `check.js` and `smoke.js`. Rendering problems are still yours to catch. Before committing:
 
-- **Run `node tools/check.js` and `node tools/smoke.js`.** CI runs both; running them first saves a round trip.
-
-- **Render the page — do not review by diff alone.** Layout bugs (broken flex, mismatched grid columns, wrapped table rows) do not appear in a text diff. Use `tools/shot.js`, which serves the repo and captures the route in dark, light, and mobile in one command:
+- **Run `node tools/check.js` and `node tools/smoke.js`.** CI runs both; running them first saves a round trip. `smoke.js <text>` runs only the scenarios whose name contains the text.
+- **Render the page; do not review by diff alone.** Layout bugs do not appear in a text diff:
 
   ```bash
-  node tools/shot.js netplus/domain1/obj-1-7 .addr-class-wrap   # one component
-  node tools/shot.js netplus/domain1/obj-1-7                    # whole page
+  node tools/shot.js obj-1-7              # whole page, in dark, light, and mobile
+  node tools/shot.js obj-1-7 .lesson      # one component
   ```
 
-  Then **look at the PNGs** it writes to `tools/shots/` (gitignored) — running it is not the check, reading it is. With a selector it also prints the element's computed text and background colour, so the `--text` rule below is verifiable at a glance; it exits non-zero if the selector is missing. It needs Playwright available to node (`npm i -g playwright`). In the Claude Code web environment, Chromium is preinstalled at `/opt/pw-browsers` — don't run `playwright install` there.
-- **Prove a refactor or CSS cleanup changed nothing.** Take a baseline from `origin/main` in a worktree and compare it with the working tree — `compare` exits non-zero on any pixel difference and writes red-highlighted diff images:
+  Then **look at the PNGs** it writes to `tools/shots/` (gitignored). In the Claude Code web environment, Chromium is preinstalled at `/opt/pw-browsers`; don't run `playwright install` there.
+- **Prove a refactor or CSS cleanup changed nothing.** Take a baseline from `origin/main` in a worktree and compare. `compare` exits non-zero on any pixel difference:
 
   ```bash
   git worktree add ../csp-main origin/main
@@ -180,8 +115,5 @@ There is no build step, and CI only runs `check.js` and `smoke.js`. Rendering pr
   node tools/snap.js take /tmp/snap-head
   node tools/snap.js compare /tmp/snap-main /tmp/snap-head
   ```
-- **Check both themes and mobile.** `shot.js` covers all three. Confirm readable text resolves to `--text` in both themes, not `--muted` or `--hint`.
-- **Keep `smoke.js` covering every interactive component.** It drives each one once (flip, match, toggle, persist, navigate). When you add a component or change what one does, add or update its scenario in `SCENARIOS` — a broken game is easy to miss in a diff, and a component with no scenario is untested.
-- **Diff against `origin/main`, not `main`.** The local `main` ref goes stale fast; `git diff main...HEAD` can make an 8-line change look like a 5,000-line rewrite. Use `git fetch origin main && git diff origin/main...HEAD`.
-- **Check `study-plans.html` when content moves between objectives.** It contains `inline-nav` links into specific objective pages. These will not 404 — they will silently land on the wrong page.
-- **Only `main` deploys to production.** Branches get Vercel preview deployments (linked from the PR's Vercel check), not production. Check the production deployment's timestamp before concluding a change did not take effect.
+- **Diff against `origin/main`, not `main`.** The local `main` ref goes stale fast. Use `git fetch origin main && git diff origin/main...HEAD`.
+- **Only `main` deploys to production.** Branches get Vercel preview deployments (linked from the PR's Vercel check). Check the production deployment's timestamp before concluding a change did not take effect.

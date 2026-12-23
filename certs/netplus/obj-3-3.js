@@ -1,0 +1,131 @@
+// Objective 3.3: disaster recovery concepts.
+const data = {
+  metrics: {
+    title: 'DR metrics', layout: 'chips',
+    cmp: { cols: ['Measures', 'Looks', 'Example', 'Lower is'], rows: [
+      ['Maximum acceptable data loss', 'Backward from the failure', '"We can lose at most 1 hour of orders"', 'Better (costs more)'],
+      ['Maximum acceptable downtime', 'Forward from the failure', '"Back online within 4 hours"', 'Better (costs more)'],
+      ['Average time to fix a failed component', 'Per repair', 'Swap a failed PSU: 2 hours', 'Better'],
+      ['Average time a component runs between failures', 'Reliability', 'A switch: 200,000 hours', 'Worse (higher is better)'],
+    ] },
+    items: [
+      { k: 'RPO', name: 'Recovery point objective', color: '#c8333b', text: 'How much data, measured in time, you can afford to lose. Drives backup frequency: a 15-minute RPO needs backups or replication at least every 15 minutes.' },
+      { k: 'RTO', name: 'Recovery time objective', color: '#d4890b', text: 'How long the service can be down. Drives the recovery site and HA design.' },
+      { k: 'MTTR', name: 'Mean time to repair', color: '#3451d1', text: 'Average time from failure to fixed. Spares on site and good documentation shorten it.' },
+      { k: 'MTBF', name: 'Mean time between failures', color: '#1a7f4b', text: 'Average uptime between failures of a repairable component. A reliability rating.', trap: 'MTBF: higher is better. Every other metric here: lower is better.' },
+    ],
+  },
+  tl: { title: 'RPO and RTO in practice', rpo: 4, rto: 8,
+    backups: [['Nightly', 24], ['Every 4 h', 4], ['Every 15 min', 0.25]],
+    sites: [['Cold', 120, 'Cold site: a room with power, cooling and connectivity, but no equipment or data. You ship hardware and restore from backup. Cheapest; days to weeks to recover.'], ['Warm', 24, 'Warm site: equipment installed and partly configured, data restored from recent backups. Hours to a day or so.'], ['Hot', 0.5, 'Hot site: a live mirror with current data, replicated continuously. Fail over in minutes. Most expensive.']] },
+  sites: {
+    title: 'Recovery sites', layout: 'chips',
+    cmp: { cols: ['Hardware', 'Data', 'Time to recover', 'Cost'], rows: [
+      ['None', 'None; restore from backup', 'Days to weeks', 'Low'],
+      ['Installed, partly configured', 'Recent backups', 'Hours to a day', 'Medium'],
+      ['Fully running', 'Replicated, near real time', 'Minutes', 'High'],
+      ['Provider\'s, on demand', 'Replicated to the cloud', 'Minutes to hours', 'Pay as you go'],
+    ] },
+    items: [
+      { k: 'Cold site', color: '#2b8ac6', text: 'Empty space with power and network. Lowest cost, slowest recovery.' },
+      { k: 'Warm site', color: '#d4890b', text: 'The middle ground. Common for mid-size organizations.' },
+      { k: 'Hot site', color: '#c8333b', text: 'Ready to take over immediately. Needed for very short RTOs.' },
+      { k: 'Cloud DR', color: '#8e4ec6', text: 'Disaster recovery as a service: VMs replicated to a cloud region and started only when needed. Beyond the objective wording, but common today.' },
+    ],
+  },
+  avail: { items: [['Availability', 'MTBF ÷ (MTBF + MTTR)'], ['Example', '1,000 h MTBF, 1 h MTTR = 99.9%'], ['Shorter MTTR', 'raises availability as much as better hardware'], ['RPO', 'drives backup and replication frequency'], ['RTO', 'drives site type and redundancy']] },
+  ha: {
+    title: 'High availability',
+    views: [
+      { name: 'Active-passive', vb: [700, 250], mobile: {"pos": {"u": [180, 30], "a": [80, 130], "b": [280, 130], "n": [180, 230]}}, nodes: [
+        { id: 'u', x: 350, y: 35, label: 'Users', color: '#5b6475' },
+        { id: 'a', x: 190, y: 150, label: 'Firewall A', sub: 'active', color: '#1a7f4b', info: 'Handles all traffic. Synchronizes its state table to B.' },
+        { id: 'b', x: 510, y: 150, label: 'Firewall B', sub: 'passive (standby)', color: '#9aa0aa', info: 'Idle, but in sync. Takes over if A fails. Half the capacity sits unused.' },
+        { id: 'n', x: 350, y: 225, label: 'Internal network', color: '#3451d1' },
+      ], edges: [['u', 'a'], ['u', 'b'], ['a', 'b', 'state sync'], ['a', 'n'], ['b', 'n']],
+        flows: [{ name: 'Traffic', path: ['u', 'a', 'n'], steps: ['Users connect.', 'Only the active unit forwards.', 'Delivered.'] }],
+        caption: '<b>Active-passive:</b> one unit works, one waits. Simple and predictable. Failover takes a moment.' },
+      { name: 'Active-active', vb: [700, 250], mobile: {"pos": {"u": [180, 30], "a": [80, 130], "b": [280, 130], "n": [180, 230]}}, nodes: [
+        { id: 'u', x: 350, y: 35, label: 'Users', color: '#5b6475' },
+        { id: 'a', x: 190, y: 150, label: 'Server A', sub: 'active, 50%', color: '#1a7f4b', info: 'Handles half the load.' },
+        { id: 'b', x: 510, y: 150, label: 'Server B', sub: 'active, 50%', color: '#1a7f4b', info: 'Handles the other half. If A fails, B takes 100%, so each must be sized to carry the whole load alone.' },
+        { id: 'n', x: 350, y: 225, label: 'Database', color: '#3451d1' },
+      ], edges: [['u', 'a', 'load balanced'], ['u', 'b', 'load balanced'], ['a', 'n'], ['b', 'n']],
+        flows: [{ name: 'Traffic', path: ['u', 'b', 'n'], steps: ['A load balancer spreads users across both.', 'Both members serve traffic all the time.', 'Delivered.'] }],
+        caption: '<b>Active-active:</b> all members carry load. Better use of hardware, but if one fails the rest must absorb its share.' },
+    ],
+  },
+  tests: {
+    title: 'Testing the plan', tabs: [
+      { name: 'Tabletop exercise', html: '<div class="qq"><div class="ql">Who</div><div class="qp"><i class="v">IT</i><i class="v">Managers</i><i class="v">Comms</i></div><div class="ql">What</div><div class="qp"><i>Talk through "the data center floods"</i></div></div>', caption: 'Key people walk through a scenario around a table. No systems are touched. Finds gaps in roles, contacts, and decisions. Cheap and safe.' },
+      { name: 'Validation test', html: '<div class="qq"><div class="ql">Who</div><div class="qp"><i class="v">IT</i></div><div class="ql">What</div><div class="qp"><i class="v">Restore backups</i><i class="v">Fail over</i><i class="v">Measure RTO</i></div></div>', caption: 'Actually perform recovery steps: restore from backup, fail over to the DR site, and measure whether RPO and RTO are met. Proves the plan works.' },
+    ],
+    table: [['Touches systems', 'No', 'Yes'], ['Risk', 'None', 'Some (schedule it)'], ['Proves', 'People know the plan', 'Technology meets RPO and RTO'], ['Frequency', 'Often', 'Periodically, after major changes']],
+  },
+  which: {
+    title: 'Quick check', items: [
+      { q: 'Management says losing more than one hour of transactions is unacceptable. Which metric is that?', o: ['RPO', 'RTO', 'MTBF'], a: 0, why: 'Data loss tolerance = recovery point.' },
+      { q: 'The site must be back within 15 minutes of a disaster.', o: ['Hot site', 'Warm site', 'Cold site'], a: 0, why: 'Only a hot site recovers in minutes.' },
+      { q: 'Which value should be as high as possible?', o: ['MTBF', 'MTTR', 'RTO'], a: 0, why: 'More time between failures is good.' },
+      { q: 'Two load-balanced web servers both serve users. What is this?', o: ['Active-active', 'Active-passive', 'Cold standby'], a: 0, why: 'Both carry load.' },
+      { q: 'Prove the backups restore within the RTO.', o: ['Validation test', 'Tabletop exercise', 'Asset inventory'], a: 0, why: 'Hands-on recovery.' },
+    ],
+  },
+};
+
+export default {
+  id: '3-3',
+  minutes: 25,
+  summary: 'Set recovery targets, pick a recovery site and HA design that meet them, and prove it with tests.',
+  data,
+  sections: [
+    { id: 'metrics', title: 'RPO, RTO, MTTR, MTBF', covers: [0], html: `
+<p class="lede">RPO looks back at lost data, RTO looks forward to recovery. Change the backup schedule and site, then drag the failure.</p>
+<div data-w="drtimeline" data-d="tl"></div>
+<div data-w="explorer" data-d="metrics"></div>
+<div data-w="keyfacts" data-d="avail"></div>` },
+    { id: 'sites', title: 'Recovery sites', covers: [1], html: `
+<p class="lede">Faster recovery costs more. Match the site to the RTO.</p>
+<div data-w="explorer" data-d="sites"></div>` },
+    { id: 'ha', title: 'High availability', covers: [2], html: `
+<p class="lede">Redundant pairs either share the load or wait their turn.</p>
+<div data-w="diagram" data-d="ha"></div>` },
+    { id: 'test', title: 'Testing', covers: [3], html: `
+<p class="lede">An untested plan is a guess.</p>
+<div data-w="compare" data-d="tests"></div>
+<div data-w="pick" data-d="which"></div>` },
+  ],
+  traps: [
+    'RPO = how much data you can lose (backup frequency). RTO = how long you can be down (recovery speed).',
+    'MTBF: higher is better. MTTR: lower is better.',
+    'Cold = space only, days to weeks. Warm = some gear, hours to a day. Hot = live mirror, minutes.',
+    'Active-active shares load; each member must be able to carry it all if the other fails.',
+    'Tabletop = discussion only. Validation test = actually restore or fail over.',
+  ],
+  cards: [
+    ['RPO', 'Recovery point objective: maximum acceptable data loss, measured in time.'],
+    ['RTO', 'Recovery time objective: maximum acceptable downtime.'],
+    ['MTTR', 'Mean time to repair: average time to fix a failure.'],
+    ['MTBF', 'Mean time between failures: average operating time between failures.'],
+    ['Availability formula', 'MTBF ÷ (MTBF + MTTR).'],
+    ['Cold site', 'Facility with power and connectivity but no equipment or data.'],
+    ['Warm site', 'Facility with some equipment and recent backups.'],
+    ['Hot site', 'Fully equipped, replicated site ready to take over in minutes.'],
+    ['Active-active', 'All redundant members handle traffic simultaneously.'],
+    ['Active-passive', 'One member handles traffic while the other stands by.'],
+    ['Tabletop exercise', 'Discussion-based walkthrough of a disaster scenario.'],
+    ['Validation test', 'Hands-on test that recovery actually works and meets targets.'],
+  ],
+  quiz: [
+    { q: 'Backups run every 6 hours. What is the worst-case data loss?', o: ['About 6 hours', 'About 12 hours', '0', '24 hours'], a: 0, why: 'Failure just before the next backup.' },
+    { q: 'Which metric defines how quickly a service must be restored?', o: ['RTO', 'RPO', 'MTBF', 'SLA'], a: 0, why: 'Recovery time.' },
+    { q: 'Which DR site has equipment in place but needs recent data restored?', o: ['Warm', 'Hot', 'Cold', 'Mobile'], a: 0, why: 'Warm.' },
+    { q: 'Which is the cheapest DR site with the longest recovery time?', o: ['Cold', 'Warm', 'Hot', 'Active-active'], a: 0, why: 'Cold.' },
+    { q: 'A device has MTBF 9,999 hours and MTTR 1 hour. Availability?', o: ['99.99%', '99.9%', '99%', '99.999%'], a: 0, why: '9,999 / 10,000.' },
+    { q: 'Which change most directly improves RPO?', o: ['More frequent backups or replication', 'A hot site', 'More spare parts', 'A tabletop exercise'], a: 0, why: 'RPO is about data loss.' },
+    { q: 'A pair of firewalls where one forwards and the other waits in sync is an example of what?', o: ['Active-passive', 'Active-active', 'Cold site', 'Load balancing'], a: 0, why: 'One active, one standby.' },
+    { q: 'Department heads meet to talk through a ransomware scenario without touching systems. What is this?', o: ['Tabletop exercise', 'Validation test', 'Penetration test', 'Failover test'], a: 0, why: 'Discussion only.' },
+    { q: 'Which metric should be as large as possible?', o: ['MTBF', 'MTTR', 'RPO', 'RTO'], a: 0, why: 'Reliability.' },
+    { q: 'Two active-active servers each run at 70% load. One fails. What happens?', o: ['The survivor is overloaded at 140%', 'Nothing changes', 'Traffic drops by 30%', 'The passive node takes over'], a: 0, why: 'Size each member for the full load.' },
+  ],
+};

@@ -82,39 +82,41 @@ function serve(root) {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
+/* Where a route lives: "home", "obj-1-7", "lab" are hash routes of index.html; "pages/az900.html" is a file. */
+const urlFor = route => (route.startsWith('pages/') ? `/${route}` : `/index.html#${route}`);
+
 async function open(browser, base, route, theme, viewport, initScript, onError) {
   const page = await browser.newPage({ viewport });
   if (onError) {
     page.on('pageerror', e => onError(e.message));
     page.on('console', m => m.type() === 'error' && onError(`console: ${m.text()}`));
   }
+  // Fonts come from Google; the tools run offline on the fallback stack, so results do not depend on the network.
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ contentType: 'text/css', body: '' }));
   // Set the theme the way the app does, before its inline script reads it.
   await page.addInitScript(t => {
-    try { localStorage.setItem('csp-theme', t); } catch {}
+    try { if (!localStorage.getItem('csp-theme')) localStorage.setItem('csp-theme', t); } catch {}
   }, theme);
   if (initScript) await page.addInitScript(initScript);
-  await page.goto(`${base}/index.html#/${route}`, { waitUntil: 'load' });
-  // nav.js fetches the fragment and injects it, so wait for real content.
-  await page.waitForFunction(
-    () => {
-      const el = document.querySelector('#content-area');
-      return el && el.children.length > 0 && !el.querySelector('.skeleton-loading');
-    },
-    { timeout: 15000 }
-  );
-  // loadFragment catches fetch and component-init failures and renders this callout instead.
-  if (onError && await page.$('#content-area > .callout-red > code')) {
-    onError(`fragment failed to load or a component init threw: ${await page.textContent('#content-area')}`);
-  }
+  await page.goto(base + urlFor(route), { waitUntil: 'load' });
+  await ready(page);
   return page;
 }
 
-/* Every routable page. Checkouts from before js/catalog.js listed them in index.html. */
+/* The app shell says "Loading the course…" or "Loading…" until a page has rendered. */
+const ready = page => page.waitForFunction(() => {
+  if (document.querySelector('#rvw:empty')) return false; // Mixed review loads every lesson first
+  const el = document.querySelector('#view > *, .page-main > *');
+  return el && !/^\s*(Network\+ study guide\s*)?Loading( the course)?…/.test(el.textContent);
+}, null, { timeout: 15000 });
+
+/* Every page of a checkout, read from the files so the list cannot go stale. */
 async function routes(root) {
-  const catalog = path.join(root, 'js', 'catalog.js');
-  if (fs.existsSync(catalog)) return (await import(pathToFileURL(catalog).href)).ROUTES;
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  return ['home', ...new Set([...html.matchAll(/data-path="([^"]+)"/g)].map(m => m[1]))];
+  const { default: catalog } = await import(pathToFileURL(path.join(root, 'certs/netplus/catalog.js')).href);
+  const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  const practice = [...app.slice(app.indexOf('const PRACTICE'), app.indexOf('];', app.indexOf('const PRACTICE'))).matchAll(/id: '([^']+)'/g)].map(m => m[1]);
+  const pages = fs.readdirSync(path.join(root, 'pages')).filter(f => f.endsWith('.html')).map(f => `pages/${f}`);
+  return ['home', 'overview', ...catalog.objectives.map(o => `obj-${o.id}`), ...practice, ...pages];
 }
 
-module.exports = { loadPlaywright, serve, open, routes };
+module.exports = { loadPlaywright, serve, open, ready, routes };

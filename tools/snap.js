@@ -6,7 +6,7 @@
  * two snapshot sets pixel by pixel. Use it to prove a refactor or a CSS cleanup
  * changed nothing visible:
  *
- *   git worktree add ../csp-main origin/main
+ *   git worktree add ../csp-main origin/main      (a checkout with js/site.js or later)
  *   node tools/snap.js take /tmp/snap-main --root ../csp-main
  *   node tools/snap.js take /tmp/snap-head
  *   node tools/snap.js compare /tmp/snap-main /tmp/snap-head
