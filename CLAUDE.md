@@ -27,6 +27,7 @@ The Network+ guide is a set of ES modules that started as a claude.ai artifact, 
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
 | `js/ui.js` | Quiz and flashcards |
+| `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them |
 | `js/widgets.js`, `components.js`, `components2.js`, `subnet.js` | Interactive figures, looked up by name from `data-w` |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |

@@ -2,7 +2,7 @@
 // with the reader's private db document; on the public site js/sync.js does that job.
 import { merge } from './merge.js';
 const KEY = 'certstudy.progress.v1';
-const blank = () => ({ done: {}, quiz: {}, cards: {}, drill: {}, labs: {}, pbq: {}, exams: [], plan: null, miss: {}, last: null, v: 1 });
+const blank = () => ({ done: {}, quiz: {}, cards: {}, drill: {}, labs: {}, pbq: {}, exams: [], plan: null, miss: {}, ans: {}, last: null, v: 1 });
 let state = blank(), db = null, docRef = null, timer = null, writing = false, pending = false, sync = null;
 const subs = new Set();
 try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(blank(), JSON.parse(raw)); } catch (e) { }
