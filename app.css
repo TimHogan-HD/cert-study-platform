@@ -1240,3 +1240,17 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .themebtn:hover{border-color:var(--line2);background:var(--panel2)}
 .tu-f[hidden]{display:none}
 .tu-pan:has(.tu-f[hidden]) .tu-chips{flex-wrap:wrap}
+
+/* ---- Public site: sync dialog (js/sync.js) ---- */
+.themebtn[data-a=sync]{margin-bottom:-2px}
+.syncbox{width:min(460px,92vw);padding:0;border:1px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:var(--sh3)}
+.syncbox::backdrop{background:rgb(10 10 14 / .42)}
+.syncin{padding:22px}
+.syncin h2{margin:0 0 10px;font-size:21px}
+.syncin h3{margin:20px 0 8px;font-size:15px}
+.syncin p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
+.syncin .syncnote{margin:10px 0;font-size:13.5px}
+.syncin .syncst{min-height:1.6em;font-size:13.5px;color:var(--ink)}
+.syncrow,.synccode{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.syncrow input{flex:1 1 210px;min-height:38px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink);font:16px "Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+.synccode code{flex:1 1 230px;padding:10px 12px;font-size:17px;text-align:center;user-select:all}

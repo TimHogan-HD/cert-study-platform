@@ -10,7 +10,8 @@ import { PORTS } from '../certs/netplus/ports.js';
 import { initAcronyms } from './acro.js';
 initAcronyms();
 import { initTutor } from './tutor.js'; initTutor();
-import { SITE, certMenu, oldRoute, themeButton } from './site.js';
+import { SITE, SYNC_API, certMenu, oldRoute, themeButton } from './site.js';
+import { startSync, syncButton } from './sync.js';
 
 {
 const cert = CERTS[0];
@@ -67,7 +68,8 @@ function sidebar(route) {
 <div class="grp">Practice</div>
 ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.cp ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="${waitingText(waiting(st))}">${openMisses()}</span>` : ''}</a>`).join('')}
 </nav>
-<div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${store.synced ? 'Progress saved to your account.' : 'Progress saved in this browser.'}</div>`;
+<div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
+  if (SYNC_API) $('.side').lastElementChild.append(syncButton());
   if (SITE) $('.side').lastElementChild.append(themeButton());
   $('.side').querySelectorAll('.dom>button').forEach(b => b.onclick = () => { const n = +b.parentElement.dataset.d; open.has(n) ? open.delete(n) : open.add(n); b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', b.parentElement.classList.contains('open')); });
   $('.side [data-a=search]').onclick = openSearch;
@@ -230,6 +232,7 @@ function afterObjective(id) {
   };
   const paintDone = () => document.querySelectorAll('[data-a=done]').forEach(b => { const d = !!store.get().done[id]; b.innerHTML = d ? check + ' Completed' : 'Mark complete'; b.classList.toggle('ok', d); b.setAttribute('aria-pressed', d); });
   const toggleDone = () => { store.set(s => { if (s.done[id]) delete s.done[id]; else s.done[id] = Date.now(); }); paintDone(); sidebar('obj-' + id); };
+  window.__off = store.on(paintDone);
   const bindLearn = () => { pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go)); document.querySelectorAll('[data-a=done]').forEach(b => b.onclick = toggleDone); paintDone(); };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.t));
   bindLearn();
@@ -431,7 +434,15 @@ addEventListener('keydown', e => {
 document.body.insertAdjacentHTML('beforeend', '<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics, ports" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>');
 $('.scrim').onclick = () => nav(false);
 route();
-store.connect().then(() => sidebar((location.hash || '#home').slice(1) || 'home'));
+const here = () => (location.hash || '#home').slice(1) || 'home';
+if (SITE) {
+  // Progress that arrives from another device repaints the summaries, never a quiz in progress.
+  if (SYNC_API) startSync(fresh => {
+    const top = $('.side').scrollTop; sidebar(here()); $('.side').scrollTop = top;
+    if (fresh && here() === 'home') $('.view').innerHTML = home();
+    if (fresh && (here() === 'plan' || here() === 'ready')) route();
+  });
+} else store.connect().then(() => sidebar(here()));
 }
 
 // Wide data tables (4+ columns) become one card per row on phones. Each cell gets its column
