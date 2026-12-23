@@ -6,9 +6,11 @@
  *
  * First, every route is opened at desktop and phone width: it must render, log no
  * errors, and not scroll sideways. Then each scenario acts the way a student would
- * and asserts the observable result. /api/explain runs the real handler with the
- * call to Anthropic stubbed, so nothing leaves the machine. Exits non-zero on any
- * failure. Dev-only, like shot.js and snap.js.
+ * and asserts the observable result. /api/explain and /api/progress run the real
+ * handlers with Anthropic and Redis stubbed, so nothing leaves the machine. Set
+ * KV_REST_API_URL and KV_REST_API_TOKEN to run the sync scenarios against a real
+ * Redis REST endpoint instead. Exits non-zero on any failure. Dev-only, like
+ * shot.js and snap.js.
  */
 
 'use strict';
@@ -64,7 +66,76 @@ const tutorOn = ctx => ctx.route(/\.html/, async r => {
   await r.fulfill({ response: res, body: (await res.text()).replace('name="tutor-api" content=""', 'name="tutor-api" content="/api/explain"') });
 });
 
+/* Sync is switched off the same way. SYNC scenarios run with it on, and get a second device to use. */
+const SYNC = 'sync on';
+const syncOn = ctx => ctx.route(u => u.pathname === '/' || u.pathname === '/index.html', async r => {
+  const res = await r.fetch();
+  await r.fulfill({ response: res, body: (await res.text()).replace('name="sync-api" content=""', 'name="sync-api" content="/api/progress"') });
+});
+const refocus = p => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+const waitSaved = (p, test, arg) => p.waitForFunction(([f, a]) => new Function('s', 'a', `return ${f}`)(JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}'), a), [test, arg]);
+const edit = (p, src) => p.evaluate(async f => { const { store } = await import('/js/store.js'); store.set(new Function('s', f)); }, src);
+async function createCode(p) {
+  await p.click('.side [data-a=sync]');
+  await p.click('.syncbox [data-a=create]');
+  const code = await p.textContent('.synccode code');
+  await p.click('.syncbox [data-a=close]');
+  return code;
+}
+async function enterCode(p, code) {
+  await p.click('.side [data-a=sync]');
+  await p.fill('.syncbox input', code);
+  await p.click('.syncbox form .btn');
+}
+
 const SCENARIOS = [
+  ['home', 'sync is hidden while it has no endpoint', async p => {
+    assert(await p.locator('.side [data-a=sync]').count() === 0, 'sync button shows');
+  }],
+  ['home', 'two devices combine their progress, then pass on edits, undos and unknown fields', async (p, device) => {
+    await edit(p, "s.done['1-1'] = 5; s.quiz['1-1'] = { best: 90, last: 60, runs: 3, t: 10 }; s.exams.push({ t: 1, scaled: 700 })");
+    const code = await createCode(p);
+    const q = await device();
+    await edit(q, "s.done['1-2'] = 6; s.quiz['1-1'] = { best: 70, last: 70, runs: 1, t: 20 }; s.exams.push({ t: 2, scaled: 750 })");
+    await enterCode(q, code.toLowerCase().replace(/-/g, ' '));
+    await waitSaved(q, "s.done['1-1'] && s.done['1-2'] && s.exams.length === 2");
+    const quiz = (await saved(q)).quiz['1-1'];
+    assert(quiz.last === 70 && quiz.best === 90 && quiz.runs === 3, `quiz records merged wrongly: ${JSON.stringify(quiz)}`);
+    assert(/^2\//.test(await q.textContent('.facts b')), 'home page did not repaint with the combined progress');
+    await q.waitForTimeout(300); await refocus(p);
+    await waitSaved(p, "s.done['1-2'] && s.exams.length === 2");
+    await edit(p, "delete s.done['1-1']; s.future = { a: { t: 1, v: 0.5 } }");
+    await p.waitForTimeout(3200); await refocus(q);
+    await waitSaved(q, "!s.done['1-1'] && s.done['1-2'] && s.future && s.future.a.v === 0.5");
+  }, SYNC],
+  ['home', 'edits made on both devices while offline all survive', async (p, device) => {
+    const code = await createCode(p), q = await device();
+    await enterCode(q, code);
+    await q.waitForSelector('.synccode');
+    await p.context().setOffline(true); await q.context().setOffline(true);
+    await edit(p, "s.done['2-1'] = 1; s.miss['a#1'] = { t: 50, n: 2 }");
+    await edit(q, "s.done['3-1'] = 1; s.miss['a#1'] = { t: 10, n: 1, ok: 20 }");
+    await p.context().setOffline(false); await q.context().setOffline(false);
+    await waitSaved(p, "s.done['2-1']");
+    for (const x of [p, q, p]) { await refocus(x); await x.waitForTimeout(400); }
+    for (const x of [p, q]) {
+      await waitSaved(x, "s.done['2-1'] && s.done['3-1']");
+      assert(!(await saved(x)).miss['a#1'].ok, 'a newer miss was marked as answered');
+    }
+  }, SYNC],
+  ['home', 'a wrong code says so, and disconnecting keeps progress', async p => {
+    await edit(p, "s.done['1-1'] = 5");
+    await enterCode(p, '1234');
+    assert(/16 letters/.test(await p.textContent('.syncst')), 'a short code was accepted');
+    await p.fill('.syncbox input', '0000-0000-0000-0000');
+    await p.click('.syncbox form .btn');
+    await p.waitForFunction(() => /No progress is saved/.test(document.querySelector('.syncst').textContent));
+    await p.click('.syncbox [data-a=create]');
+    await p.click('.syncbox [data-a=leave]');
+    await p.waitForSelector('.syncbox form');
+    assert((await saved(p)).done['1-1'], 'disconnecting lost progress');
+    assert(await p.evaluate(() => localStorage.getItem('certstudy.sync.v1')) === null, 'still connected');
+  }, SYNC],
   ['home', 'search finds a lesson and opens it', async p => {
     await p.keyboard.press('Control+k');
     await p.fill('.pal input', 'spanning tree');
@@ -282,20 +353,35 @@ const SCENARIOS = [
   }, TUTOR],
 ];
 
-/* The real API handler, with only the outbound model call replaced. */
+/* The real API handlers, with only the outbound calls replaced. */
 async function apiStub() {
   process.env.VERCEL_ENV = 'development';
   process.env.ANTHROPIC_API_KEY = 'stub';
-  const { default: handler } = await import(pathToFileURL(path.join(ROOT, 'api/explain.js')).href);
-  globalThis.fetch = async (url, init) => ({
-    ok: true, json: async () => ({ content: [{ type: 'text', text: `Stubbed: ${JSON.parse(init.body).messages[0].content}` }] }),
-  });
+  const load = async f => (await import(pathToFileURL(path.join(ROOT, f)).href)).default;
+  const explain = await load('api/explain.js'), progress = await load('api/progress.js');
+  const realFetch = globalThis.fetch, live = !!process.env.KV_REST_API_URL, db = new Map();
+  if (!live) { process.env.KV_REST_API_URL = 'stub:redis'; process.env.KV_REST_API_TOKEN = 'stub'; }
+  /* The two commands api/progress.js sends; the EVAL is its compare-and-save script. */
+  const redis = ([cmd, ...a]) => {
+    if (cmd === 'HMGET') { const r = db.get(a[0]); return r ? [String(r.v), r.d] : [null, null]; }
+    const [, , key, , version, text] = a, r = db.get(key) || { v: 0 };
+    if (r.v !== version) return ['conflict', r.v, r.d ?? null];
+    db.set(key, { v: r.v + 1, d: text });
+    return ['saved', r.v + 1];
+  };
+  globalThis.fetch = async (url, init) => {
+    if (url === process.env.KV_REST_API_URL) return live ? realFetch(url, init) : { ok: true, json: async () => ({ result: redis(JSON.parse(init.body)) }) };
+    return { ok: true, json: async () => ({ content: [{ type: 'text', text: `Stubbed: ${JSON.parse(init.body).messages[0].content}` }] }) };
+  };
   let caller = 0;
-  const call = body => new Promise(resolve => {
-    const res = { status(c) { this.code = c; return this; }, json(j) { resolve({ status: this.code, json: j }); } };
-    handler({ method: 'POST', headers: { origin: 'http://localhost:3000', 'x-forwarded-for': `10.0.0.${++caller % 250}` }, body }, res);
+  const run = (handler, req) => new Promise(resolve => {
+    const res = { setHeader() { }, status(c) { this.code = c; return this; }, json(j) { resolve({ status: this.code, json: j }); } };
+    handler({ ...req, headers: { origin: 'http://localhost:3000', 'x-forwarded-for': `10.0.0.${++caller % 250}`, ...req.headers } }, res);
   });
-  return call;
+  return {
+    explain: body => run(explain, { method: 'POST', body }),
+    progress: (method, headers, body) => run(progress, { method, headers, body }),
+  };
 }
 
 async function pool(items, work) {
@@ -313,14 +399,28 @@ async function pool(items, work) {
   let failed = 0, passed = 0;
   const attempt = async (label, route, viewport, act, mode) => {
     if (!label.includes(filter)) return;
-    const errors = [];
+    const errors = [], others = [];
+    const wire = async c => {
+      c.setDefaultTimeout(15000);
+      await c.route('**/api/explain', async r => { const { status, json } = await api.explain(r.request().postDataJSON()); await r.fulfill({ status, json }); });
+      await c.route('**/api/progress', async r => { const q = r.request(), { status, json } = await api.progress(q.method(), q.headers(), q.postDataJSON()); await r.fulfill({ status, json }); });
+    };
     const ctx = await browser.newContext({ viewport });
-    ctx.setDefaultTimeout(15000);
     try {
-      await ctx.route('**/api/explain', async r => { const { status, json } = await api(r.request().postDataJSON()); await r.fulfill({ status, json }); });
+      await wire(ctx);
       if (mode === TUTOR) await tutorOn(ctx);
+      if (mode === SYNC) await syncOn(ctx);
       const page = await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m));
-      await act(page);
+      await act(page, async () => {
+        const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        others.push(other);
+        await wire(other); await syncOn(other);
+        const q = await open(other, base, route, 'dark', undefined, undefined, m => errors.push(m));
+        await q.addStyleTag({ content: '.side{transform:none!important}' }); // the phone's menu, held open
+        return q;
+      });
+      // The browser logs a 404 (unknown code) or 409 (another device saved first) even though the page handles it.
+      if (mode === SYNC) errors.splice(0, errors.length, ...errors.filter(m => !/status of (404|409)/.test(m)));
       assert(!errors.length, `page error: ${errors.join('; ')}`);
       passed++;
       console.log(`  ok    ${label}`);
@@ -328,15 +428,24 @@ async function pool(items, work) {
       failed++;
       console.log(`  FAIL  ${label}\n        ${[e.message.split('\n')[0], ...errors].join('\n        ')}`);
     } finally {
-      await ctx.close();
+      for (const c of [ctx, ...others]) await c.close();
     }
   };
 
   try {
     for (const topic of ['write me a poem', 'obj-1-1|anything', 'why|9-9#0', '__proto__|simpler', 'why|constructor', 42]) {
-      const { status } = await api({ topic });
+      const { status } = await api.explain({ topic });
       if (status === 400) passed++;
       else { failed++; console.log(`  FAIL  the API answered an unknown topic: ${topic}`); }
+    }
+    const bearer = { authorization: 'Bearer 0123456789ABCDEF' };
+    for (const [want, ...req] of [
+      [401, 'GET', {}], [401, 'GET', { authorization: 'Bearer short' }], [404, 'GET', { authorization: 'Bearer ZZZZZZZZZZZZZZZZ' }], [405, 'DELETE', bearer],
+      [400, 'PUT', bearer, { version: 0, data: 'text' }], [400, 'PUT', bearer, { version: -1, data: {} }], [413, 'PUT', bearer, { version: 0, data: { x: 'x'.repeat(3e5) } }],
+    ]) {
+      const { status } = await api.progress(...req);
+      if (status === want) passed++;
+      else { failed++; console.log(`  FAIL  progress API: ${JSON.stringify(req).slice(0, 80)} gave ${status}, expected ${want}`); }
     }
     const sizes = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
     const sweep = (await routes(ROOT)).flatMap(route => sizes.map(([name, vp]) => [`${route}  opens on ${name}`, route, vp, async p => {
