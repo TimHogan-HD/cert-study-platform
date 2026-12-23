@@ -4,6 +4,8 @@
 const tag = document.querySelector('meta[name="tutor-api"]');
 export const SITE = !!tag;
 export const TUTOR_API = tag?.content || '';
+// Same idea for progress sync: an empty <meta name="sync-api"> hides it.
+export const SYNC_API = document.querySelector('meta[name="sync-api"]')?.content || '';
 
 // ---------- theme: follows the system until the reader picks one ----------
 const root = document.documentElement;
