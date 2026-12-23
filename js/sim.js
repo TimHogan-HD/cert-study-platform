@@ -370,7 +370,7 @@ export function mountSim(el, q, opts = {}) {
   }
 
   // ---------- grading ----------
-  const api = () => { const net = makeNet(N); return { N, ping: (a, ip) => net.reach(a, ip).ok, tcp: (a, ip, port) => net.reach(a, ip, { proto: 'tcp', port }).ok, name: (a, n) => { const r = net.resolve(a, n); return r.ok && net.reach(a, r.ip).ok; } }; };
+  const api = () => { const net = makeNet(N); return { N, ping: (a, ip) => net.reach(a, ip).ok, tcp: (a, ip, port) => net.reach(a, ip, { proto: 'tcp', port }).ok, dns: (a, n) => net.resolve(a, n).ok, name: (a, n) => { const r = net.resolve(a, n); return r.ok && net.reach(a, r.ip).ok; } }; };
   // A check with req only counts once the checks it names pass, so leaving the network untouched earns nothing.
   const results = () => { const A = api(); const r = q.checks.map(c => { let ok = false; try { ok = !!c.f(A); } catch (e) { ok = false; } return { t: c.t, ok }; }); q.checks.forEach((c, i) => { if (c.req && !c.req.every(j => r[j].ok)) r[i].ok = false; }); return r; };
   function grade() { const r = results(); return { earned: r.filter(x => x.ok).length, total: r.length }; }

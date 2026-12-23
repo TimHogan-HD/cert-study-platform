@@ -195,7 +195,7 @@ const SCENARIOS = [
   }],
   ['pbq', 'every PBQ opens and grades without errors', async p => {
     const n = await p.locator('.pbq-card').count();
-    assert(n >= 18, `only ${n} PBQs listed`);
+    assert(n >= 23, `only ${n} PBQs listed`);
     for (let i = 0; i < n; i++) {
       await p.locator('.pbq-card').nth(i).click();
       const check = p.locator('.pbq-host [data-a=check]').first();
@@ -204,6 +204,34 @@ const SCENARIOS = [
       await p.click('[data-a=back]');
       await p.waitForSelector('.pbq-card');
     }
+  }],
+  ['pbq', 'every answer grid scores full marks when solved, and says so', async p => {
+    const grids = await p.evaluate(async () => (await import('/certs/netplus/pbq.js')).PBQS.filter(q => q.type === 'grid' && !q.dnd).map(q => ({ id: q.id, rows: q.rows })));
+    assert(grids.length >= 10, `only ${grids.length} answer grids`);
+    for (const q of grids) {
+      await p.click(`.pbq-card[data-id="${q.id}"]`);
+      for (const [r, row] of q.rows.entries()) for (const [k, c] of (row.cells || []).entries()) {
+        if (c.opts) await p.selectOption(`[data-key="${r}-${k}"]`, String(c.a));
+        else if (c.input) await p.fill(`[data-key="${r}-${k}"]`, c.a[0]);
+      }
+      await p.click('.pbq-host [data-a=check]');
+      assert(/100%/.test(await p.textContent('.pbq-score')), `${q.id} does not reach 100%`);
+      await p.click('[data-a=back]');
+      await p.waitForSelector('.pbq-card');
+    }
+  }],
+  ['pbq', 'quarantine: the deny only works above the permits', async p => {
+    await p.click('.pbq-card[data-id="sim-quarantine"]');
+    const score = async () => { await p.click('.pbq-host [data-a=check]'); return (await p.textContent('.pbq-score')).trim(); };
+    assert(/^0 of 4/.test(await score()), 'an untouched network scores points');
+    await p.click('.sim-node[data-n=FW1]');
+    await p.click('.sim-tabs button:has-text("Access Control List")');
+    await p.selectOption('.sim-add [data-n=action]', 'deny');
+    await p.fill('.sim-add [data-n=src]', '10.1.10.66');
+    await p.click('.sim-add [data-op=add]');
+    assert(/^0 of 4/.test(await score()), 'a deny below the permits scores points');
+    for (let i = 4; i > 0; i--) await p.click(`.sim-acl tr[data-i="${i}"] [data-op=up]`);
+    assert(/^4 of 4/.test(await score()), 'the correct rule order does not score 4 of 4');
   }],
   ['exam', 'a full exam runs, submits, and is saved', async p => {
     p.on('dialog', d => d.accept());

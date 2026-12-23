@@ -56,8 +56,10 @@ export async function examPage(el, cert) {
   function begin(mode) {
     const M = MODES[mode], n = split(M.mcq, cert.domains);
     // Exam-style items only: network simulations plus grid and drag-and-drop items. Deep labs stay in the PBQ lab.
-    const sims = shuffle(PBQS.filter(q => q.type === 'sim')).slice(0, M.sims || 0), used = new Set(sims.map(q => q.topic).filter(Boolean));
-    const pb = [...sims, ...shuffle(PBQS.filter(q => q.type === 'grid' && !used.has(q.topic))).slice(0, M.pbq - sims.length)];
+    // Items that share a topic never appear in the same exam.
+    const used = new Set();
+    const draw = (type, n) => shuffle(PBQS.filter(q => q.type === type)).filter(q => { if (n < 1 || used.has(q.topic)) return false; if (q.topic) used.add(q.topic); n--; return true; });
+    const sims = draw('sim', M.sims || 0), pb = [...sims, ...draw('grid', M.pbq - sims.length)];
     const mcq = shuffle(cert.domains.flatMap(d => pickDom(BANK.filter(q => q.dom === d.n), n[d.n])));
     X = { mode, i: 0, flags: new Set(), ans: {}, end: Date.now() + M.mins * 60000, t0: Date.now(), items: [...pb.map(q => ({ kind: 'pbq', q, st: {} })), ...mcq.map(q => ({ kind: 'mcq', q, ord: optOrder(q) }))] };
     X.handles = {};

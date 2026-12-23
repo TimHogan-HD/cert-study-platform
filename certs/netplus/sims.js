@@ -192,4 +192,42 @@ export const SIMS = [
     ],
     explain: '<p>On R1\'s Interfaces tab, <b>Gi0/0.40</b> is shut down and has the wrong address, 10.1.41.1 instead of 10.1.40.1. Set the IP to 10.1.40.1 with mask 255.255.255.0, then Enable it. Fixing only one of the two still leaves the gateway unreachable.</p>',
   },
+  {
+    id: 'sim-quarantine', topic: 'fw', type: 'sim', title: 'Quarantine an infected PC', obj: '4-3', dom: 4, mins: 7, hostSettings: false,
+    brief: '<p>PC-66 (<code>10.1.10.66</code>) is infected and keeps calling an attacker\'s server at <code>198.51.100.77</code> over HTTPS. The security team is collecting evidence from it with the response laptop, which is on the same VLAN.</p>',
+    tasks: ['Use FW1\'s LAN_IN rules to stop PC-66 from sending anything through the firewall.', 'Keep web browsing and DNS lookups working for every other LAN PC, and keep everything else blocked.', 'Leave PC-66 on its switch port and VLAN so that the response laptop can still reach it.'],
+    diagram: {
+      title: 'Office network', w: 900, h: 520,
+      zones: [{ x: 20, y: 300, w: 560, h: 200, label: 'LAN · VLAN 10 · 10.1.10.0/24' }, { x: 600, y: 300, w: 280, h: 200, label: 'Servers · VLAN 30' }],
+      nodes: [
+        { id: 'NET', x: 450, y: 50, icon: 'cloud', label: 'Internet' }, { id: 'FW1', x: 450, y: 140, icon: 'fw', label: 'FW1', sub: 'Firewall' }, { id: 'SW1', x: 450, y: 235, icon: 'switch', label: 'SW1' },
+        { id: 'PC20', x: 120, y: 400, icon: 'pc', label: 'PC-20', sub: '10.1.10.20' }, { id: 'PC66', x: 300, y: 400, icon: 'pc', label: 'PC-66 (infected)', sub: '10.1.10.66' }, { id: 'IR', x: 480, y: 400, icon: 'laptop', label: 'Response laptop', sub: '10.1.10.90' },
+        { id: 'DNS1', x: 740, y: 400, icon: 'server', label: 'DNS server', sub: '10.1.30.10' },
+      ],
+      links: [['NET', 'FW1'], ['FW1', 'SW1', '802.1Q trunk'], ['SW1', 'PC20'], ['SW1', 'PC66'], ['SW1', 'IR'], ['SW1', 'DNS1']],
+    },
+    vlans: vlans([10, 30]),
+    net: {
+      hosts: {
+        NET, PC20: host('PC-20', '10.1.10.20', '10.1.10.1', 'Gi0/1'), PC66: host('PC-66', '10.1.10.66', '10.1.10.1', 'Gi0/2'), IR: host('IR-LAPTOP', '10.1.10.90', '10.1.10.1', 'Gi0/3'),
+        DNS1: host('DNS01', '10.1.30.10', '10.1.30.1', 'Gi0/10', { noOpen: true, svc: [53, 445], dnsRecords: DNS }),
+      },
+      switches: { SW1: { ports: { 'Gi0/1': { dev: 'PC20', mode: 'access', vlan: 10, status: 'up' }, 'Gi0/2': { dev: 'PC66', mode: 'access', vlan: 10, status: 'up' }, 'Gi0/3': { dev: 'IR', mode: 'access', vlan: 10, status: 'up' }, 'Gi0/10': { dev: 'DNS1', mode: 'access', vlan: 30, status: 'up' }, 'Gi0/24': { dev: 'FW1', label: 'FW1 (uplink)', mode: 'trunk', allowed: 'all', status: 'up' } } } },
+      routers: { FW1: { sw: 'SW1', port: 'Gi0/24', ifs: [
+        { name: 'inside', vlan: 10, ip: '10.1.10.1', mask: M24, up: true, aclIn: 'LAN_IN' }, { name: 'servers', vlan: 30, ip: '10.1.30.1', mask: M24, up: true }, { ...WAN, name: 'outside' }],
+        acls: { LAN_IN: [
+          { action: 'permit', proto: 'tcp', src: '10.1.10.0/24', dst: 'any', port: '80' },
+          { action: 'permit', proto: 'tcp', src: '10.1.10.0/24', dst: 'any', port: '443' },
+          { action: 'permit', proto: 'udp', src: '10.1.10.0/24', dst: 'host 10.1.30.10', port: '53' },
+          { action: 'deny', proto: 'ip', src: 'any', dst: 'any' },
+        ] } } },
+    },
+    checks: [
+      { t: 'PC-66 cannot reach the attacker or any website', f: A => ![80, 443].some(p => A.tcp('PC66', '198.51.100.77', p) || A.tcp('PC66', '93.184.215.14', p)) },
+      { t: 'PC-66 cannot use the DNS server or anything else past the firewall', f: A => !A.dns('PC66', 'www.example.com') && !A.tcp('PC66', '10.1.30.10', 445) && !A.ping('PC66', '10.1.30.10'), req: [0] },
+      { t: 'PC-20 still browses the web and resolves names', f: A => A.dns('PC20', 'www.example.com') && [80, 443].every(p => A.tcp('PC20', '93.184.215.14', p)), req: [0] },
+      { t: 'All other LAN traffic is still blocked, and the response laptop still reaches PC-66', f: A => !A.tcp('PC20', '10.1.30.10', 445) && !A.ping('PC20', '8.8.8.8') && A.ping('IR', '10.1.10.66'), req: [0] },
+    ],
+    explain: '<p>On FW1\'s Access Control List tab, add <code>deny IP host 10.1.10.66 → any</code>. It lands at the bottom, so move it up to line 1. PC-66 is inside <code>10.1.10.0/24</code>: anywhere below the permits, its web and DNS traffic would match a permit first and never reach the deny. The three permits can stay in any order, because no packet matches two of them, and <code>deny ip any any</code> stays last. Test from PC-66 with <code>telnet 198.51.100.77 443</code>, and from PC-20 with <code>nslookup www.example.com</code>.</p><p>The response laptop still reaches PC-66 because traffic inside one VLAN goes through the switch and never reaches the firewall. For the same reason, this rule does not protect the other PCs on VLAN 10. In practice you would also move an infected PC to a quarantine VLAN.</p>',
+  },
 ];
