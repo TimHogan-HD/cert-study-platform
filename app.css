@@ -1252,8 +1252,8 @@ body[data-page=lesson] .top{background:var(--head);border-bottom:0}
 .top::after{background:var(--dom);bottom:0}
 .menu{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 
-/* a lesson's head is a full-width band of the domain's colour that fades into the page. border-image paints it past the column's edges without adding width */
-body[data-page=lesson] .wrap>.head:first-child{border:0 solid transparent;border-image:linear-gradient(in oklab,var(--head) 25%,color-mix(in oklab,var(--head) 85%,var(--page)) 45%,color-mix(in oklab,var(--head) 50%,var(--page)) 68%,color-mix(in oklab,var(--head) 15%,var(--page)) 88%,var(--page)) 0 fill/0/0 100vmax;clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 28px}
+/* a lesson's head is a full-width band of the domain's colour that fades into the page. border-image paints it past the column's edges, and into the gap above the tabs, without adding size */
+body[data-page=lesson] .wrap>.head:first-child{border:0 solid transparent;border-image:linear-gradient(in oklab,var(--head) 52%,color-mix(in oklab,var(--head) 85%,var(--page)) 64%,color-mix(in oklab,var(--head) 50%,var(--page)) 78%,color-mix(in oklab,var(--head) 15%,var(--page)) 92%,var(--page)) 0 fill/0/0 100vmax 22px;clip-path:inset(0 -100vmax -22px);margin-top:-28px;padding-block:28px 28px}
 .hero .head{margin-bottom:0}
 .wrap>.head:first-child .verb{border:0;padding:0;font-weight:600}
 .eyebrow .pill{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
