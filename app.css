@@ -5,35 +5,27 @@
    TYPE    Geist for text and headings, Geist Mono for terminals, ports and code
    LAYOUT  sidebar + content column (max 860px) + on-page rail at wide widths; stacks under 900px */
 :root{color-scheme:light dark;
-/* One hue per domain. --f1..5 are solid fills that carry white text, --d1..5 the same hues for dots, lines and small marks.
-   js/app.js sets --fill, --dom, --tint and --deep on the root for each page, and the surfaces below are mixed from them. */
---f1:#2f55e0;--f2:#0a7768;--f3:#ad4f08;--f4:#c02646;--f5:#7a3fcc;
---d1:light-dark(#2f55e0,#86a6ff);--d2:light-dark(#0a7768,#3fdcc4);--d3:light-dark(#ad4f08,#ffa94d);--d4:light-dark(#c02646,#ff8299);--d5:light-dark(#7a3fcc,#c79bff);
-/* --t1..5: pale versions for light surfaces */
---t1:#cfdcff;--t2:#b5f2e0;--t3:#ffd9ae;--t4:#ffc9d3;--t5:#e2ccff;
-/* --n1..5: seeds for dark surfaces. Orange mixed into navy turns to mud, so domain 3 stays navy */
---n1:#2a46ad;--n2:#0a7768;--n3:#33478a;--n4:#a82a58;--n5:#7a3fcc;
---fill:var(--f1);--dom:var(--d1);--tint:var(--t1);--deep:var(--n1);
-/* surfaces: --page is behind everything, --panel the inside of a figure, --bg a box on either, --panel2 table heads and tracks */
---page:light-dark(#ffffff,#171d36);
---panel:light-dark(color-mix(in oklab,var(--tint) 42%,#fff),color-mix(in oklab,var(--deep) 32%,#161c3a));
---bg:light-dark(#ffffff,color-mix(in oklab,var(--deep) 46%,#27305c));
---panel2:light-dark(color-mix(in oklab,var(--tint) 85%,#fff),color-mix(in oklab,var(--deep) 72%,#20284e));
---side:light-dark(#f1f4fe,#11162b);
-/* --bar is a figure's title bar. --lab is for labels and column heads, --key for terms, addresses and commands */
---bar:var(--fill);--lab:light-dark(color-mix(in oklab,var(--fill),#000 22%),color-mix(in oklab,var(--dom),#fff 56%));--key:light-dark(color-mix(in oklab,var(--fill),#000 22%),#ffdc6b);
---line:light-dark(color-mix(in oklab,var(--fill) 22%,#fff),color-mix(in oklab,var(--deep) 30%,#4d5b92));--line2:light-dark(color-mix(in oklab,var(--fill) 38%,#c3c9d8),color-mix(in oklab,var(--fill) 18%,#7d8cc4));
---ink:light-dark(#10142a,#ffffff);--ink2:light-dark(#2a3050,#e6eafb);--mut:light-dark(#3d4465,#dbe2f8);
---ac:light-dark(#2347c9,#a9c6ff);--acbg:light-dark(#d3dfff,#4060c0);--acink:light-dark(#ffffff,#121730);
-/* the one main action on a page, and progress */
---go:#ffcf33;--goink:#1d1703;
---ok:light-dark(#0b6334,#7df0b0);--okbg:light-dark(#d3f5e0,#12583a);--bad:light-dark(#a81d2d,#ffb0b5);--badbg:light-dark(#ffdfe1,#7a1f33);
---warn:light-dark(#7a4604,#ffd27a);--warnbg:light-dark(#ffedc7,#6b4a08);
+/* One hue per domain. --d1..5 are for dots, lines, headings and small marks. --n1..5 (dark) and --t1..5 (light) are quiet
+   versions for a lesson's page head and the objective badges. js/app.js sets --dom, --deep and --tint on the root for each page. */
+--d1:light-dark(#2f55d4,#9db6ff);--d2:light-dark(#0a7768,#63d3c0);--d3:light-dark(#a34d0c,#f0b071);--d4:light-dark(#b52a48,#f59aad);--d5:light-dark(#7343bd,#c5a6f5);
+--n1:#2c4080;--n2:#1f5957;--n3:#6b4526;--n4:#6e3249;--n5:#4e3c80;
+--t1:#dfe7fd;--t2:#d3efe8;--t3:#fae5cf;--t4:#fadfe4;--t5:#ebe0fb;
+--dom:var(--d1);--deep:var(--n1);--tint:var(--t1);
+/* surfaces are the same slate blue on every page. --page is behind everything, --panel the inside of a figure, --bg a box on either, --panel2 table heads and tracks */
+--page:light-dark(#f3f5f9,#171b26);--panel:light-dark(#ffffff,#1f2534);--bg:light-dark(#ffffff,#2a3246);--panel2:light-dark(#e8ecf4,#354059);--side:light-dark(#ffffff,#12151e);
+/* --head is the band behind a lesson's title, --bar a figure's title bar. --lab is for labels and column heads, --key for terms, addresses and commands */
+--bar:light-dark(#e8ecf4,#2f394f);--head:light-dark(color-mix(in oklab,var(--tint) 70%,var(--page)),color-mix(in oklab,var(--deep) 58%,var(--page)));
+--lab:light-dark(color-mix(in oklab,var(--dom),#000 25%),color-mix(in oklab,var(--dom),#fff 35%));--key:light-dark(#7a4300,#f0d294);
+--line:light-dark(#d5dbe7,#3e4963);--line2:light-dark(#aab4c8,#66749a);
+--ink:light-dark(#141824,#f7f8fb);--ink2:light-dark(#2d3447,#dfe4ef);--mut:light-dark(#465069,#c3ccdf);
+--ac:light-dark(#2749bd,#a8c0ff);--acbg:light-dark(#dbe4fd,#3a4f8c);--acink:light-dark(#ffffff,#141a2a);
+--ok:light-dark(#0f6235,#83e0ad);--okbg:light-dark(#dcf3e5,#1d4a38);--bad:light-dark(#a3222f,#ffabaf);--badbg:light-dark(#fce3e5,#5b2636);
+--warn:light-dark(#7a4604,#f5cd84);--warnbg:light-dark(#fcefd6,#54401c);
 /* mix category colors with --tone so they stay visible: darker on light, lighter on dark */
 --tone:light-dark(#000000,#ffffff);
---term:#0d1122;--termink:#d7dcee;--termmut:#c3c9dd;
+--term:#11141c;--termink:#d7dcee;--termmut:#c3c9dd;
 --r:10px;--sb:300px;
---raise:light-dark(#ffffff,#535967);--ring:color-mix(in srgb,var(--ac) 32%,transparent);
+--ring:color-mix(in srgb,var(--ac) 32%,transparent);
 --sh1:0 1px 2px light-dark(rgb(16 18 24 / .06),rgb(0 0 0 / .28));
 --sh2:0 1px 2px light-dark(rgb(16 18 24 / .05),rgb(0 0 0 / .3)),0 6px 20px light-dark(rgb(16 18 24 / .07),rgb(0 0 0 / .28));
 --sh3:0 2px 6px light-dark(rgb(16 18 24 / .08),rgb(0 0 0 / .35)),0 24px 64px light-dark(rgb(16 18 24 / .18),rgb(0 0 0 / .5));
@@ -935,7 +927,7 @@ abbr.acr,.acw,.acx{display:inline}
 .st-card code{overflow-wrap:anywhere}
 @media (max-width:700px){.st-cols{grid-template-columns:1fr}.st-card{padding:14px}.st-f label,.st-f input{width:100%}}
 
-/* ===== Polish pass: one layer for rhythm, states and motion. Tokens for it (--raise, --ring, --sh1..3, --ease) are in :root. ===== */
+/* ===== Polish pass: one layer for rhythm, states and motion. Tokens for it (--ring, --sh1..3, --ease) are in :root. ===== */
 /* base */
 ::selection{background:color-mix(in srgb,var(--ac) 24%,transparent)}
 *{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
@@ -977,7 +969,7 @@ abbr.acr{text-decoration-color:color-mix(in srgb,var(--mut) 55%,transparent);tex
 .seg{background:var(--panel);border-color:var(--line2);padding:2px;gap:2px;border-radius:9px;overflow:visible}
 .seg button{border:0;border-radius:7px;background:transparent;color:var(--ink2);min-height:30px;padding:5px 11px}
 .seg button:hover{color:var(--ink)}
-.seg button.on{background:var(--raise);color:var(--ink);box-shadow:var(--sh1)}
+.seg button.on{box-shadow:var(--sh1)}
 @media (max-width:600px){.fig .bar b{flex:1 1 0;min-width:8em}.fig .bar .seg{gap:2px;background:var(--panel);border-color:var(--line2)}}
 
 /* sidebar */
@@ -1251,64 +1243,43 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .syncrow input{flex:1 1 210px;min-height:38px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink);font:16px "Geist Mono",ui-monospace,Menlo,Consolas,monospace}
 .synccode code{flex:1 1 230px;padding:10px 12px;font-size:18px;text-align:center;user-select:all}
 
-/* ===== Colour pass: fills separate things, not outlines. A static box has no border; anything you can tap has a raised bottom edge. ===== */
+/* ===== Colour pass: fills separate things, not outlines. Only what you can tap keeps a border. ===== */
 .main{overflow-x:clip}
 .side{background:var(--side)}
-.nav a.on{background:var(--fill);color:#fff}
-:root .nav a.on :is(.num,svg){color:#fff}
-.top{background:var(--fill);border-bottom:0;color:#fff}
-.top .crumb{color:rgb(255 255 255 / .85)}.top .crumb b{color:#fff}
-.top::after{background:var(--go);height:3px;bottom:0}
-.menu{border:0;background:rgb(0 0 0 / .22);color:#fff}.menu:hover{background:rgb(0 0 0 / .34)}
+.nav a.on{background:var(--bar);color:var(--ink)}
+:root .nav a.on :is(.num,svg){color:inherit}
+body[data-page=lesson] .top{background:var(--head);border-bottom:0}
+.top::after{background:var(--dom);bottom:0}
+.menu{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 
-/* the page head is a full-width band in the domain's colour */
-.wrap>:is(.head,.hero):first-child{background:var(--fill);box-shadow:0 0 0 100vmax var(--fill);clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 30px;color:#fff}
-.wrap>:is(.head,.hero):first-child :is(.lead,.verb,.eyebrow,.eyebrow span,.eyebrow a){color:#fff}
+/* a lesson's head is a full-width band, quietly tinted with the domain's colour */
+body[data-page=lesson] .wrap>.head:first-child{background:var(--head);box-shadow:0 0 0 100vmax var(--head);clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 28px}
 .hero .head{margin-bottom:0}
-.hero :is(.weights,.facts div){color:var(--ink)}.hero .plan-strip{color:#fff;border-color:rgb(255 255 255 / .6)}
 .wrap>.head:first-child .verb{border:0;padding:0;font-weight:600}
-.eyebrow .pill{border:0;background:rgb(0 0 0 / .24)}.eyebrow .pill i{display:none}
+.eyebrow .pill{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.hero .weights{align-content:space-between}
 
 .prose section+section,.prose>h2{border-top:0;margin-top:30px}
-.prose :is(h2,h3){color:var(--lab)}
-.fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.hints div,.topo,.pbq-exhibit,.sd-steps{border-color:transparent;box-shadow:none}
-:root :is(.facts2,.card,.q,.score,.kv,.stat,.callout,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ac,.pl-week,.pl-sum div,.rd-top,.brief){background:light-dark(var(--panel),var(--bg))}
+.prose h3{color:var(--lab)}
+.fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.hints div,.topo,.pbq-exhibit,.sd-steps{border-color:light-dark(var(--line),transparent);box-shadow:none}
+.nx{background:var(--bg)}
 code{border-color:transparent}
-.fig .bar{border-bottom:0;color:#fff}.fig .bar .hintx{color:rgb(255 255 255 / .92)}
-.fig .bar .seg{background:rgb(0 0 0 / .26);border-color:transparent}
-.fig .bar .seg button{color:#fff}.fig .bar .seg button.on{background:#fff;color:#141a33}
+.fig .bar{border-bottom:0}.fig .bar b{color:var(--lab)}
+.fig .bar .seg{background:color-mix(in srgb,var(--page) 45%,transparent);border-color:transparent}
 .fig .cap{border-top:0}
+.seg button.on{background:light-dark(#fff,#e9edf6);color:#141824}
 
-/* tappable */
-.btn,.mcol button,.ex-list button,.chip,.opt,.rp-t button,.acl button,.ord-pool button,.dnd-chip,.drill .ans button,.fcats button,.mxh,.ft{border-color:var(--line);box-shadow:0 3px 0 var(--edge)}
-:root{--edge:light-dark(color-mix(in oklab,var(--fill) 34%,#fff),color-mix(in oklab,var(--page) 72%,#000))}
-.btn.pri{background:var(--go);border-color:var(--go);color:var(--goink);font-weight:650;box-shadow:0 3px 0 #b98a00}
-.btn.pri:hover{background:#ffdc66;border-color:#ffdc66}
-.btn:active:not(:disabled),.opt:active,.mcol button:active{transform:translateY(2px);box-shadow:none}
-.ex-list button,.ex-list button.on{background:color-mix(in oklab,var(--c),#000 24%);border-color:transparent}
-.ex-list button :is(b,small){color:#fff}.ex-list button::before{display:none}
-.ex-list button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px light-dark(var(--ink),var(--go))}
-/* the step that is happening now */
-.dsteps li.on{background:var(--go);box-shadow:0 0 0 3px var(--go);color:var(--goink)}.dsteps li.on *{color:inherit}
-:root .ct .rowk{color:#fff;background:color-mix(in oklab,var(--c),#000 24%);padding:4px 10px;border-radius:7px}
+/* category names: a tint of their own colour */
+.ex-list button,.ex-list button.on{background:color-mix(in oklab,var(--c) 34%,var(--bg));border-color:transparent}
+.ex-list button :is(b,small){color:var(--ink)}.ex-list button::before{display:none}
+.ex-list button.on{box-shadow:0 0 0 2px var(--dom)}
+:root .ct .rowk{color:var(--ink);background:color-mix(in oklab,var(--c) 34%,var(--bg));padding:3px 10px;border-radius:7px}
 .ct .rowk::before{display:none}
 .ct th,.ct td{border-bottom:0}
-.ct tbody tr:nth-child(even)>*{background:color-mix(in oklab,var(--panel),var(--bg) 55%)}
+.ct tbody tr:nth-child(even)>*{background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}
 .ct th[scope=row],.ct thead th:first-child{border-right:0}
-
-/* home: a colour for each choice */
-.hero :is(.weights,.facts div){background:light-dark(#fff,rgb(9 14 40 / .5))!important}
-.nx,.nx:hover{color:#fff}.nx :is(small,span,i){color:#fff}.nx:hover i{color:#fff}
-:root .nxrow .nx:nth-child(1){background:var(--f1)}:root .nxrow .nx:nth-child(2){background:var(--f5)}:root .nxrow .nx:nth-child(3){background:var(--f3)}
-.tile .ic,.tile:hover .ic{width:36px;height:36px;color:#fff}
-
-.seg button.on{background:light-dark(var(--fill),#fff);color:light-dark(#fff,#141a33)}
-.fig .bar :is(.tag,.acx,label,.pill,small){color:#fff}.fig .bar .tag{border-color:rgb(255 255 255 / .5)}
-.hero .plan-strip b{color:#fff}
-.ord-done li.ord-next b{background:var(--go);color:var(--goink)}
-.btn:disabled,.btn.pri:disabled{box-shadow:none;background:var(--panel2);border-color:transparent;color:var(--mut)}
+.pbq-k{display:flex;align-items:center;gap:8px}.pbq-k i{font-style:normal;font-weight:650;color:var(--ink);padding:1px 8px;border-radius:6px}
 .dsteps li.on::marker{color:var(--ink)}
-.pbq-k{display:flex;align-items:center;gap:8px}.pbq-k i{font-style:normal;font-weight:650;color:#fff;padding:1px 8px;border-radius:6px}
+.btn:disabled,.btn.pri:disabled{box-shadow:none;background:var(--panel2);border-color:transparent;color:var(--mut)}
 table.stk td.num::before{white-space:normal}
-:is(.head:first-child,.hero,.ex-list,.rowk,.nx,.btn) .acx{color:inherit}
-.hero .weights{align-content:space-between}
+:is(.head:first-child,.hero,.ex-list,.rowk,.btn) .acx{color:inherit}
