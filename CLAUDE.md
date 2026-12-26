@@ -67,6 +67,8 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Nothing changes height when a reader selects or steps.** Put varying captions in `.dstk`, which sizes to the tallest.
 - **Write for beginners,** and spell out acronyms.
 - **Colours come from the tokens** at the top of `app.css` (`--ink`, `--ink2`, `--ac`, `--ok`, …), which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels. The dark background stays a dark grey, not near-black.
+- **Keep the surfaces apart.** `--page` is behind everything, `--bg` is a box sitting on it, `--panel` is the area inside a box, and `--panel2` is title bars and table heads. A box directly on the page uses `--bg` with a `--line` or `--line2` border.
+- **Use the existing whole-pixel text sizes in lesson content.** Text a student reads is 14px or more; 12 and 13 are for labels and badges. Figure titles are 16px, so they stand out from the 14 to 15px text inside. Dim steps no further than `opacity: .55`.
 - **Diagrams need a phone layout** (`mobile: { pos, groups }`), and tables of four or more columns stack into cards on phones.
 - **Never put `display: flex` on a container whose content is prose.** Flex turns every text run and inline element into its own item, so a sentence renders as vertical strips.
 - Material outside the official objectives is allowed, but tag it with `<span class="tag">beyond</span>`.
