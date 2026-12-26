@@ -35,6 +35,8 @@ export function ladder(el, d) {
 // d = { title, table:[{ c, net, ad, m, via }], qs:[{ ip, why? }] }
 const ip2n = ip => ip.split('.').reduce((a, o) => a * 256 + +o, 0);
 const inNet = (ip, net) => { const [a, p] = net.split('/'); const sz = 2 ** (32 - +p); return Math.floor(ip2n(ip) / sz) === Math.floor(ip2n(a) / sz); };
+// Route sources: the code a router prints, its name, and the color that marks it.
+const SRC = { C: ['connected', '#1a7f4b'], S: ['static', '#b06a06'], O: ['OSPF', '#3451d1'], D: ['EIGRP', '#8e4ec6'], B: ['BGP', '#b0407f'] };
 export function routepick(el, d) {
   let qi = 0, pick = null, score = 0, seen = 0;
   const T = d.table;
@@ -55,8 +57,8 @@ export function routepick(el, d) {
     el.innerHTML = fig(d.title, `<span class="hintx">${seen ? `${score} of ${seen} right` : 'Longest prefix, then AD, then metric'}</span>`) +
       `<div class="rp"><div class="rp-q">A packet arrives for <code class="big">${q.ip}</code>. Tap the route the router uses.</div><div class="rp-t" role="list">` +
       `<div class="rp-h"><span>Src</span><span>Network</span><span>AD / metric</span><span>Next hop</span></div>` +
-      T.map((r, i) => `<button role="listitem" data-r="${i}" class="${done ? (i === win ? 'win' : list.includes(i) ? 'match' : 'no') : ''}${pick === i ? ' picked' : ''}" ${done ? 'disabled' : ''}><span class="rp-c">${esc(r.c)}</span><span class="rp-n">${esc(r.net)}</span><span>[${r.ad}/${r.m}]</span><span class="rp-v">${esc(r.via)}</span></button>`).join('') +
-      `</div><div class="rp-f" aria-live="polite">${done ? `<b style="color:${pick === win ? 'var(--ok)' : 'var(--bad)'}">${pick === win ? 'Correct.' : 'Not that one.'}</b> ${why}` : '<span class="hintx">S static · O OSPF · D EIGRP · B BGP · C connected</span>'}</div>` +
+      T.map((r, i) => `<button role="listitem" data-r="${i}" class="${done ? (i === win ? 'win' : list.includes(i) ? 'match' : 'no') : ''}${pick === i ? ' picked' : ''}" ${done ? 'disabled' : ''}><span><i class="rp-src" style="--c:${SRC[r.c][1]}">${esc(r.c)}</i></span><span class="rp-n">${esc(r.net)}</span><span>[${r.ad}/${r.m}]</span><span class="rp-v">${esc(r.via)}</span></button>`).join('') +
+      `</div><div class="rp-f" aria-live="polite">${done ? `<b style="color:${pick === win ? 'var(--ok)' : 'var(--bad)'}">${pick === win ? 'Correct.' : 'Not that one.'}</b> ${why}` : `<div class="rp-key">${Object.entries(SRC).map(([k, [name, c]]) => `<span><i class="rp-src" style="--c:${c}">${k}</i><span>${name}</span></span>`).join('')}</div>`}</div>` +
       `<div class="sbar"><span class="hintx">${qi + 1} of ${d.qs.length}</span><span style="flex:1"></span>${done ? `<button class="btn sm pri" data-a="next">${qi === d.qs.length - 1 ? 'Start over' : 'Next packet'}</button>` : ''}</div></div></div>`;
     el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { pick = +b.dataset.r; seen++; if (pick === win) score++; draw(); });
     const nx = el.querySelector('[data-a=next]'); if (nx) nx.onclick = () => { qi = (qi + 1) % d.qs.length; if (!qi) { score = 0; seen = 0; } pick = null; draw(); };
@@ -85,7 +87,7 @@ export function channels(el, d) {
         g += `<path d="M${X(fc - 11)} ${base} Q ${X(fc)} ${base - hgt * 2} ${X(fc + 11)} ${base}" fill="${on ? 'color-mix(in srgb,var(--ac) 14%,transparent)' : ov ? 'color-mix(in srgb,var(--bad) 7%,transparent)' : 'none'}" stroke="${col}" stroke-width="${on ? 2.5 : clean ? 1.8 : 1.1}" ${us ? '' : 'stroke-dasharray="4 3"'} opacity="${on || ov || clean ? 1 : .55}"/>`;
         g += `<g data-c="${c}" style="cursor:pointer"><rect x="${X(fc) - 13}" y="${base + 6}" width="26" height="26" rx="6" fill="${on ? 'var(--ac)' : 'var(--bg)'}" stroke="${clean ? 'var(--ok)' : 'var(--line2)'}"/><text x="${X(fc)}" y="${base + 24}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${on ? 'var(--acink)' : us ? 'var(--ink)' : 'var(--mut)'}">${c}</text></g>`;
       }
-      g += `<text x="${X(2412)}" y="${H - 6}" font-size="11" fill="var(--mut)" ${mono}>2.412 GHz</text><text x="${X(2472)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mut)" ${mono}>2.472</text>`;
+      g += `<text x="${X(2412)}" y="${H - 6}" font-size="12" fill="var(--mut)" ${mono}>2.412 GHz</text><text x="${X(2472)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)" ${mono}>2.472</text>`;
       box.innerHTML = `<svg width="100%" height="${H}" role="img" aria-label="2.4 GHz channels 1 to 13 with overlap">${g}</svg>`;
       // One caption per channel in a single grid cell, so tapping channels never changes the height.
       const capFor = ch => { const over = []; for (let c = 1; c <= 11; c++) if (c !== ch && Math.abs(c - ch) < 5) over.push(c); return `<b>Channel ${ch}</b> (${2407 + 5 * ch} MHz). It overlaps ${over.length ? over.join(', ') : 'nothing in use'}. Channels are 5 MHz apart but about 20 to 22 MHz wide, so only <b style="color:var(--ok)">1, 6 and 11</b> are clear of each other in North America. ${ch > 11 ? 'Channels 12 and 13 are not used in the US.' : ''} Tap a channel.`; };
@@ -147,8 +149,8 @@ export function drtimeline(el, d) {
     g += `<rect x="${X(t)}" y="62" width="${Math.max(2, X(Math.min(up, span)) - X(t))}" height="16" fill="var(--warn)" opacity=".35"/>`;
     g += `<line x1="${X(t)}" y1="40" x2="${X(t)}" y2="100" stroke="var(--bad)" stroke-width="2.5"/><text x="${X(t)}" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="var(--bad)">Failure</text>`;
     if (up <= span) g += `<line x1="${X(up)}" y1="52" x2="${X(up)}" y2="88" stroke="var(--ok)" stroke-width="2"/><text x="${Math.min(X(up), W - 30)}" y="108" text-anchor="middle" font-size="12" fill="var(--ok)" font-weight="600">Back up</text>`;
-    g += `<text x="${X(last)}" y="${up <= span && X(up) - X(last) < 60 ? 128 : 108}" text-anchor="middle" font-size="11.5" fill="var(--mut)">last good backup</text>`;
-    g += `<g font-size="11.5" fill="var(--mut)"><rect x="14" y="132" width="10" height="10" fill="var(--bad)" opacity=".4"/><text x="30" y="141">data lost (RPO)</text><rect x="140" y="132" width="10" height="10" fill="var(--warn)" opacity=".5"/><text x="156" y="141">downtime (RTO)</text></g>`;
+    g += `<text x="${X(last)}" y="${up <= span && X(up) - X(last) < 60 ? 128 : 108}" text-anchor="middle" font-size="12" fill="var(--mut)">last good backup</text>`;
+    g += `<g font-size="12" fill="var(--mut)"><rect x="14" y="132" width="10" height="10" fill="var(--bad)" opacity=".4"/><text x="30" y="141">data lost (RPO)</text><rect x="140" y="132" width="10" height="10" fill="var(--warn)" opacity=".5"/><text x="156" y="141">downtime (RTO)</text></g>`;
     s.innerHTML = g;
     const okP = lost <= d.rpo, okT = rec <= d.rto;
     out.innerHTML = `<div class="dr-m ${okP ? 'ok' : 'bad'}"><span>Data lost</span><b>${fmt(lost)}</b><small>RPO target ${fmt(d.rpo)}: ${okP ? 'met' : 'missed'}</small></div><div class="dr-m ${okT ? 'ok' : 'bad'}"><span>Downtime</span><b>${fmt(rec)}</b><small>RTO target ${fmt(d.rto)}: ${okT ? 'met' : 'missed'}</small></div><div class="dstk">${d.sites.map((x, i) => `<p class="${i === si ? 'on' : ''}">${esc(x[2])}</p>`).join('')}</div>`;
@@ -198,8 +200,8 @@ export function baseline(el, d) {
     el.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     const W = s.clientWidth || 700, H = 230, L = 34, R = W - 10, T = 14, B = H - 30, X = i => L + i * (R - L) / 23, Y = v => B - v / 100 * (B - T);
     let g = '';
-    for (const v of [0, 25, 50, 75, 100]) g += `<line x1="${L}" y1="${Y(v)}" x2="${R}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--mut)">${v}</text>`;
-    for (let h = 0; h < 24; h += (W < 480 ? 6 : 3)) g += `<text x="${X(h)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="var(--mut)">${String(h).padStart(2, '0')}:00</text>`;
+    for (const v of [0, 25, 50, 75, 100]) g += `<line x1="${L}" y1="${Y(v)}" x2="${R}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
+    for (let h = 0; h < 24; h += (W < 480 ? 6 : 3)) g += `<text x="${X(h)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--mut)">${String(h).padStart(2, '0')}:00</text>`;
     const alerts = [];
     if (mode === 'base') {
       const up = d.base.map(v => Math.min(100, v + d.spread)), lo = d.base.map(v => Math.max(0, v - d.spread));
@@ -207,7 +209,7 @@ export function baseline(el, d) {
       g += `<path d="M${d.base.map((v, i) => `${X(i)} ${Y(v)}`).join(' L')}" fill="none" stroke="var(--ok)" stroke-dasharray="4 4"/>`;
       d.vals.forEach((v, i) => { if (Math.abs(v - d.base[i]) > d.spread) alerts.push(i); });
     } else {
-      g += `<line x1="${L}" y1="${Y(d.threshold)}" x2="${R}" y2="${Y(d.threshold)}" stroke="var(--bad)" stroke-dasharray="6 4"/><text x="${R}" y="${Y(d.threshold) - 5}" text-anchor="end" font-size="11" fill="var(--bad)">threshold ${d.threshold}%</text>`;
+      g += `<line x1="${L}" y1="${Y(d.threshold)}" x2="${R}" y2="${Y(d.threshold)}" stroke="var(--bad)" stroke-dasharray="6 4"/><text x="${R}" y="${Y(d.threshold) - 5}" text-anchor="end" font-size="12" fill="var(--bad)">threshold ${d.threshold}%</text>`;
       d.vals.forEach((v, i) => { if (v > d.threshold) alerts.push(i); });
     }
     g += `<path d="M${d.vals.map((v, i) => `${X(i)} ${Y(v)}`).join(' L')}" fill="none" stroke="var(--ac)" stroke-width="2.2"/>`;
@@ -283,6 +285,7 @@ export function poe(el, d) {
 Object.assign(COMPONENTS2, { aclsim, order, poe });
 
 // In-lesson lab: one broken-network scenario with its own console, status, and hints.
+import { tone } from './components.js';
 import { getLab, mountConsole } from './terminal.js';
 import { SCENARIOS } from './net/model.js';
 export function labscen(el) {
@@ -359,13 +362,13 @@ export function pflow(el, d) {
     const s = d.steps[k], { vb, P } = pos(), subs = subsAt(k), on = new Set();
     for (let i = 0; i < s.path.length - 1; i++) { on.add(s.path[i] + '|' + s.path[i + 1]); on.add(s.path[i + 1] + '|' + s.path[i]); }
     let g = '';
-    for (const [a, b] of d.edges) { const [x1, y1] = P(a), [x2, y2] = P(b), hot = on.has(a + '|' + b); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hot ? s.color : 'var(--line2)'}" stroke-width="${hot ? 3.5 : 2}"/>`; }
+    for (const [a, b] of d.edges) { const [x1, y1] = P(a), [x2, y2] = P(b), hot = on.has(a + '|' + b); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hot ? tone(s.color) : 'var(--line2)'}" stroke-width="${hot ? 3.5 : 2}"/>`; }
     // Packet is drawn under the nodes, so it slides behind a box instead of covering its label.
-    g += `<g class="pf-pkt"><rect x="-4" y="-13" height="26" rx="13" fill="${s.color}"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="650" fill="#fff">${esc(s.l)}</text></g>`;
+    g += `<g class="pf-pkt"><rect x="-4" y="-13" height="26" rx="13" fill="${s.color}"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">${esc(s.l)}</text></g>`;
     for (const n of d.nodes) {
       const [x, y] = P(n.id), sub = subs[n.id], warn = sub.startsWith('!'), w = 150, h = sub ? 46 : 32, inP = s.path.includes(n.id);
-      g += `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9" fill="var(--bg)" stroke="${inP ? s.color : 'var(--line2)'}" stroke-width="${inP ? 2 : 1}"/><text x="${x}" y="${y + (sub ? -4 : 5)}" text-anchor="middle" font-size="13.5" font-weight="650" fill="var(--ink)">${esc(n.label)}</text>` +
-        (sub ? `<text x="${x}" y="${y + 14}" text-anchor="middle" font-size="11" font-family="Geist Mono,monospace" fill="${warn ? 'var(--bad)' : 'var(--mut)'}" font-weight="${warn ? 650 : 400}">${esc(warn ? sub.slice(1) : sub)}</text>` : '');
+      g += `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9" fill="var(--bg)" stroke="${inP ? tone(s.color) : 'var(--line2)'}" stroke-width="${inP ? 2 : 1}"/><text x="${x}" y="${y + (sub ? -4 : 5)}" text-anchor="middle" font-size="14.5" font-weight="650" fill="var(--ink)">${esc(n.label)}</text>` +
+        (sub ? `<text x="${x}" y="${y + 14}" text-anchor="middle" font-size="12.5" font-family="Geist Mono,monospace" fill="${warn ? 'var(--bad)' : 'var(--ink2)'}" font-weight="${warn ? 650 : 400}">${esc(warn ? sub.slice(1) : sub)}</text>` : '');
     }
     box.innerHTML = `<svg viewBox="0 0 ${vb[0]} ${vb[1]}" width="100%" style="display:block;max-width:${vb[0]}px;margin:0 auto" role="img" aria-label="${esc(d.title)}">${g}</svg>`;
     const pk = box.querySelector('.pf-pkt'), t = pk.querySelector('text'), r = pk.querySelector('rect');
