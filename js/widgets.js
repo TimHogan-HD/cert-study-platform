@@ -61,11 +61,10 @@ function cast(el) {
   el.innerHTML = `<div class="fig"><div class="bar"><b>Who receives the packet?</b><div class="seg">${Object.entries(M).map(([k, v]) => `<button data-m="${k}">${v[0]}</button>`).join('')}</div><button class="btn sm" data-a="send">Send again</button></div><div style="position:relative;height:300px"><svg width="100%" height="300" style="display:block" role="img" aria-label="Network diagram showing which hosts receive each traffic type"></svg></div><div class="cap"></div></div>`;
   const s = el.querySelector('svg'), cap = el.querySelector('.cap');
   function nodes(W) {
-    const H = 300, cx = W * .36;
-    const sw = { x: cx, y: 150, k: 'sw', l: 'Switch' }, rt = { x: W * .7, y: 150, k: 'rt', l: 'Router' };
-    const hosts = [['Src', 'src'], ['A', 'g'], ['B', ''], ['C', 'g'], ['D', '']].map((h, i) => { const a = Math.PI * (.62 + i * .19); return { x: cx + Math.cos(a) * Math.min(130, W * .26), y: 150 - Math.sin(a) * 105 * (i % 2 ? 1 : 1) + (i > 2 ? 0 : 0), k: 'h', l: h[0], role: h[1] }; });
-    hosts.forEach((h, i) => { h.x = cx - Math.min(150, W * .28) + (i % 2) * 40; h.y = 30 + i * 60; });
-    const far = [{ x: W * .9, y: 80, k: 'h', l: 'E', role: 'g' }, { x: W * .9, y: 220, k: 'h', l: 'F', role: '' }];
+    const H = 300, x0 = W < 480 ? 32 : W * .12, xs = W < 480 ? W * .37 : W * .38, xr = W < 480 ? W * .63 : W * .66, xf = W < 480 ? W - 48 : W * .87;
+    const sw = { x: xs, y: 146, k: 'sw', l: 'Switch' }, rt = { x: xr, y: 146, k: 'rt', l: 'Router' };
+    const hosts = [['Src', 'src'], ['A', 'g'], ['B', ''], ['C', 'g'], ['D', '']].map((h, i) => ({ x: x0, y: 30 + i * 58, k: 'h', l: h[0], role: h[1] }));
+    const far = [{ x: xf, y: 88, k: 'h', l: 'E', role: 'g' }, { x: xf, y: 204, k: 'h', l: 'F', role: '' }];
     return { sw, rt, hosts, far, H };
   }
   function draw() {
@@ -86,15 +85,17 @@ function cast(el) {
       if ((m === 'mul' || m === 'any') && q < 1) g += dot(sw, rt, q);
       if (q >= 1 && (m === 'mul' || m === 'any')) far.forEach(h => { if (recv(h)) g += dot(rt, h, Math.min(1, (p - .95) * 4)); });
     }
+    const note = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="12.5" fill="var(--ink2)">${t}</text>`;
     const node = (n) => {
       const hit = n.k === 'h' && p >= .98 && recv(n);
       if (n.k === 'sw') return `<rect x="${n.x - 34}" y="${n.y - 16}" width="68" height="32" rx="7" fill="var(--bg)" stroke="var(--line2)"/><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="12.5" fill="var(--ink)">Switch</text>`;
       if (n.k === 'rt') return `<circle cx="${n.x}" cy="${n.y}" r="22" fill="var(--bg)" stroke="var(--line2)"/><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="12.5" fill="var(--ink)">R1</text>`;
-      return `<rect x="${n.x - 22}" y="${n.y - 15}" width="44" height="30" rx="6" fill="${hit ? 'var(--ac)' : n.role === 'src' ? 'var(--ink)' : 'var(--bg)'}" stroke="${hit ? 'var(--ac)' : 'var(--line2)'}"/><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${hit || n.role === 'src' ? 'var(--bg)' : 'var(--ink)'}">${n.l}</text>` + (n.role === 'g' && m === 'mul' ? `<text x="${n.x + 28}" y="${n.y + 4}" font-size="12" fill="var(--mut)">joined</text>` : '') + (m === 'any' && (n.l === 'E') ? `<text x="${n.x - 28}" y="${n.y - 20}" font-size="12" fill="var(--mut)">192.0.2.53 (near)</text>` : '') + (m === 'any' && n.l === 'F' ? `<text x="${n.x - 28}" y="${n.y + 30}" font-size="12" fill="var(--mut)">192.0.2.53 (far)</text>` : '');
+      return `<rect x="${n.x - 22}" y="${n.y - 15}" width="44" height="30" rx="6" fill="${hit ? 'var(--ac)' : n.role === 'src' ? 'var(--ink)' : 'var(--bg)'}" stroke="${hit ? 'var(--ac)' : 'var(--line2)'}"/><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${hit || n.role === 'src' ? 'var(--bg)' : 'var(--ink)'}">${n.l}</text>` + (n.role === 'g' && m === 'mul' ? note(n.x, n.y + 28, 'joined') : '') + (m === 'any' && n.l === 'E' ? note(n.x, n.y - 38, '192.0.2.53') + note(n.x, n.y - 23, 'near') : '') + (m === 'any' && n.l === 'F' ? note(n.x, n.y + 31, '192.0.2.53') + note(n.x, n.y + 46, 'far') : '');
     };
     if (m === 'any') { far[1].role = 'any'; }
     g += [sw, rt, ...hosts, ...far].map(node).join('');
-    g += `<text x="${W * .76}" y="20" font-size="12" fill="var(--mut)">Other subnet</text><rect x="${W * .62}" y="8" width="${W * .37}" height="284" rx="12" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+    // The router sits on the other subnet's edge, since it belongs to both.
+    g = `<rect x="${rt.x}" y="8.5" width="${W - rt.x - 4}" height="283" rx="12" fill="none" stroke="var(--line2)" stroke-dasharray="5 4"/>` + g + note(rt.x + (W - rt.x - 4) / 2, 28, 'Other subnet');
     s.innerHTML = g;
   }
   function run() { cancelAnimationFrame(raf); t = RM ? 1 : 0; const st = performance.now(); const tick = now => { t = (now - st) / 1600; draw(); if (t < 1.2) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); cap.innerHTML = `<div class="dstk">${Object.entries(M).map(([key, v]) => `<div class="${key === m ? 'on' : ''}"><b>${v[0]}.</b> ${v[1]}</div>`).join('')}</div>`; el.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); }

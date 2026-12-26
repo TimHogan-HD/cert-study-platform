@@ -13,7 +13,7 @@ const data = {
   sdwan: {
     title: 'SD-WAN at a branch',
     views: [{
-      name: 'SD-WAN', vb: [740, 330], mobile: {"groups": [{"x": 8, "y": 8, "w": 348, "h": 76, "label": "Branch", "color": "#3451d1"}, {"x": 8, "y": 196, "w": 348, "h": 150, "label": "Destinations", "color": "#5b6475"}], "pos": {"br": [180, 50], "mpls": [66, 140], "bb": [180, 140], "lte": [294, 140], "dc": [92, 248], "orch": [278, 248], "saas": [180, 318]}},
+      name: 'SD-WAN', vb: [740, 330], mobile: {"groups": [{"x": 8, "y": 8, "w": 348, "h": 76, "label": "Branch", "color": "#3451d1"}, {"x": 8, "y": 210, "w": 348, "h": 146, "label": "Destinations", "color": "#5b6475", "lb": true}], "pos": {"br": [180, 50], "mpls": [66, 140], "bb": [180, 140], "lte": [294, 140], "dc": [92, 248], "orch": [278, 248], "saas": [200, 318]}}, 
       groups: [{ x: 8, y: 100, w: 150, h: 130, label: 'Branch', color: C.dev }, { x: 560, y: 8, w: 172, h: 314, label: 'Destinations', color: C.cloud }],
       nodes: [
         { id: 'br', x: 83, y: 165, label: 'SD-WAN edge', color: C.dev, info: 'An SD-WAN appliance. Shipped to the branch and configured automatically from the cloud (zero-touch provisioning).' },

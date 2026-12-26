@@ -83,7 +83,7 @@ const data = {
     ],
   },
   seg: {
-    title: 'Segmentation', views: [{ name: 'Zones', vb: [740, 320], nodes: [
+    title: 'Segmentation', views: [{ name: 'Zones', vb: [740, 320], mobile: {"pos": {"pci": [163, 30], "corp": [76, 120], "iot": [252, 120], "fw": [163, 215], "guest": [70, 312], "byod": [268, 312], "inet": [122, 396], "ot": [236, 470]}, "wrap": ["byod", "iot"]}, nodes: [
       { id: 'fw', x: 370, y: 160, label: 'Firewall', sub: 'routes and filters between zones', color: '#c8333b', w: 210, info: 'Every zone is its own VLAN and subnet. The firewall decides what may cross.' },
       { id: 'corp', x: 120, y: 60, label: 'Corporate', sub: 'trusted users', color: '#3451d1' },
       { id: 'guest', x: 120, y: 260, label: 'Guest Wi-Fi', sub: 'Internet only', color: '#5b6475', info: 'Guests reach the Internet and nothing internal.' },
@@ -94,7 +94,6 @@ const data = {
       { id: 'pci', x: 370, y: 35, label: 'Cardholder data', sub: 'PCI DSS scope', color: '#c8333b' },
     ], edges: [['corp', 'fw'], ['guest', 'fw'], ['fw', 'inet'], ['byod', 'fw'], ['iot', 'fw'], ['ot', 'fw', 'restricted'], ['pci', 'fw']],
       flows: [{ ret: false, retNote: 'One way: the firewall drops the scans, so nothing comes back.', name: 'Compromised camera', color: '#c8333b', path: ['iot', 'fw'], steps: ['A camera is compromised and scans for targets.', 'The firewall only allows the few connections cameras need, so the scans are dropped. The attacker is stuck in the IoT zone.'] }, { ret: ['The website replies.', 'The firewall allows it as return traffic.', 'The guest gets the page.'], name: 'Guest browses', color: '#1a7f4b', path: ['guest', 'fw', 'inet'], steps: ['A guest opens a website.', 'The firewall allows guests out to the Internet. It drops any attempt to reach corporate.', 'The request goes out to the website.'] }],
-      mobile: { pos: { pci: [180, 40], corp: [90, 135], iot: [270, 135], fw: [180, 225], guest: [70, 310], inet: [104, 385], byod: [290, 310], ot: [180, 440] } },
       caption: 'Segmentation limits the blast radius. A breach in one zone does not reach the others, and compliance scope shrinks to the zones that hold regulated data.' }],
   },
   which: {

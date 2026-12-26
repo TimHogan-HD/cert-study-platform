@@ -59,13 +59,12 @@ export const PBQS = [
   {
     id: 'place', dnd: true, title: 'Place the devices in the network', obj: '1-2', dom: 1, mins: 5, type: 'grid',
     brief: 'A small company is redesigning its network. Use the exhibit to place the device that belongs in each lettered position. One device is not used.',
-    exhibit: `<svg viewBox="0 0 640 250" width="100%" style="max-width:640px;display:block;margin:0 auto" role="img" aria-label="Network with lettered positions A to F">
-      <g font-size="13" font-weight="600" text-anchor="middle" fill="var(--ink)">
-      <line x1="70" y1="60" x2="200" y2="60" stroke="var(--line2)" stroke-width="2"/><line x1="200" y1="60" x2="340" y2="60" stroke="var(--line2)" stroke-width="2"/><line x1="200" y1="60" x2="200" y2="180" stroke="var(--line2)" stroke-width="2"/><line x1="340" y1="60" x2="480" y2="60" stroke="var(--line2)" stroke-width="2"/><line x1="340" y1="60" x2="340" y2="180" stroke="var(--line2)" stroke-width="2" stroke-dasharray="5 4"/><line x1="480" y1="60" x2="590" y2="60" stroke="var(--line2)" stroke-width="2"/><line x1="480" y1="60" x2="480" y2="180" stroke="var(--line2)" stroke-width="2"/>
-      <rect x="20" y="40" width="100" height="40" rx="8" fill="var(--bg)" stroke="var(--line2)"/><text x="70" y="65">Internet</text>
-      ${[['A', 200, 60], ['B', 200, 180], ['C', 340, 60], ['D', 340, 180], ['E', 480, 60], ['F', 480, 180]].map(([l, x, y]) => `<rect x="${x - 50}" y="${y - 20}" width="100" height="40" rx="8" fill="var(--acbg)" stroke="var(--ac)"/><text x="${x}" y="${y + 5}" fill="var(--ac)">${l}</text>`).join('')}
-      <rect x="550" y="40" width="80" height="40" rx="8" fill="var(--bg)" stroke="var(--line2)"/><text x="590" y="65">Users</text>
-      <text x="200" y="225" font-size="11.5" font-weight="400" fill="var(--mut)">public servers zone</text><text x="340" y="225" font-size="11.5" font-weight="400" fill="var(--mut)">copy of core traffic</text><text x="480" y="225" font-size="11.5" font-weight="400" fill="var(--mut)">ceiling, users' floor</text>
+    exhibit: `<svg viewBox="0 0 300 324" width="300" style="max-width:100%;display:block;margin:0 auto" role="img" aria-label="Network with lettered positions A to F. Internet, A, C, E and users connect in a line. B hangs off A, D off C, and F off E.">
+      <g font-size="14" font-weight="600" text-anchor="middle" fill="var(--ink)">
+      <path d="M55 21V303M55 93H245M55 231H245" stroke="var(--mut)" stroke-width="2" fill="none"/><path d="M55 162H245" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>
+      ${[['Internet', 21], ['Users', 303]].map(([l, y]) => `<rect x="10" y="${y - 18}" width="90" height="36" rx="8" fill="var(--bg)" stroke="var(--line2)"/><text x="55" y="${y + 5}">${l}</text>`).join('')}
+      ${[['A', 55, 93], ['B', 245, 93], ['C', 55, 162], ['D', 245, 162], ['E', 55, 231], ['F', 245, 231]].map(([l, x, y]) => `<rect x="${x - 45}" y="${y - 18}" width="90" height="36" rx="8" fill="var(--acbg)" stroke="var(--ac)"/><text x="${x}" y="${y + 5}" fill="var(--ac)">${l}</text>`).join('')}
+      ${[['public servers zone', 93], ['copy of core traffic', 162], ['ceiling, users\' floor', 231]].map(([l, y]) => `<text x="290" y="${y + 34}" text-anchor="end" font-size="13" font-weight="400" fill="var(--ink2)">${l}</text>`).join('')}
       </g></svg>`,
     cols: ['Position', 'Device'],
     rows: [

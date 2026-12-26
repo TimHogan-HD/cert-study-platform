@@ -30,16 +30,16 @@ const data = {
   arp: {
     title: 'ARP poisoning: watch the traffic get hijacked',
     intro: 'Devices on a local network use ARP (Address Resolution Protocol) to learn which MAC address belongs to an IP address, and they believe any ARP reply they hear. The attacker exploits that by lying to both the victim and the gateway, so their traffic quietly detours through the attacker.',
-    vb: [700, 290],
+    vb: [660, 290],
     nodes: [
-      { id: 'pc', x: 100, y: 210, label: 'Victim PC', sub: '.1 is at gateway MAC' },
-      { id: 'sw', x: 350, y: 210, label: 'Switch' },
-      { id: 'atk', x: 350, y: 60, label: 'Attacker', sub: '10.10.20.66' },
-      { id: 'gw', x: 600, y: 210, label: 'Gateway', sub: '.50 is at victim MAC' },
-      { id: 'net', x: 600, y: 60, label: 'Internet' },
+      { id: 'pc', x: 102, y: 210, label: 'Victim PC', sub: '.1 is at gateway MAC' },
+      { id: 'sw', x: 330, y: 210, label: 'Switch' },
+      { id: 'atk', x: 330, y: 60, label: 'Attacker', sub: '10.10.20.66' },
+      { id: 'gw', x: 558, y: 210, label: 'Gateway', sub: '.50 is at victim MAC' },
+      { id: 'net', x: 558, y: 60, label: 'Internet' },
     ],
     edges: [['pc', 'sw'], ['sw', 'atk'], ['sw', 'gw'], ['gw', 'net']],
-    mobile: { vb: [360, 300], pos: { pc: [90, 40], net: [270, 40], sw: [90, 150], gw: [270, 150], atk: [90, 260] } },
+    mobile: { vb: [290, 312], pos: { pc: [70, 40], net: [222, 40], sw: [70, 160], gw: [222, 160], atk: [70, 276] } },
     steps: [
       { ph: 'Before the attack', color: '#1a7f4b', path: ['pc', 'sw', 'gw', 'net'], l: 'Web request', t: 'The victim (10.10.20.50) sends Internet traffic to its gateway (10.10.20.1). Its ARP cache says which MAC address the gateway has, so the switch delivers the frame straight to the gateway.' },
       { ph: 'Before the attack', color: '#1a7f4b', path: ['net', 'gw', 'sw', 'pc'], l: 'Reply', t: 'The reply comes straight back. The attacker never sees any of it.' },

@@ -19,14 +19,14 @@ const data = {
   },
   root: {
     title: 'Wrong root bridge', views: [
-      { name: 'Accidental root', vb: [620, 300], nodes: [
+      { name: 'Accidental root', vb: [620, 300], mobile: {"pos": {"c1": [76, 40], "c2": [76, 240], "old": [236, 140]}}, nodes: [
         { id: 'c1', x: 140, y: 60, label: 'CORE-1', sub: 'priority 32768', color: C.sw },
         { id: 'c2', x: 480, y: 60, label: 'CORE-2', sub: 'priority 32768', color: C.sw },
         { id: 'old', x: 310, y: 240, label: 'Old access switch', sub: 'lowest MAC: root', color: C.bad, info: 'Default priorities everywhere, so the switch with the lowest MAC wins. That is usually the oldest hardware. Its two 1 Gbps uplinks become the paths every other switch uses.' },
       ], edges: [['c1', 'c2', '10G · blocked'], ['c1', 'old', '1G'], ['c2', 'old', '1G']],
         flows: [{ name: 'CORE-1 to CORE-2', color: C.bad, path: ['c1', 'old', 'c2'], steps: ['CORE-1 sends to CORE-2.', 'The direct 10G link is blocked, so traffic goes via the root over 1G.', 'Arrives slowly; the old switch is a bottleneck.'] }],
         caption: 'STP picked a path through the root. The 10 Gbps core link sits blocked.' },
-      { name: 'Fixed', vb: [620, 300], nodes: [
+      { name: 'Fixed', vb: [620, 300], mobile: {"pos": {"c1": [76, 40], "c2": [76, 240], "old": [236, 140]}, "wrap": ["c2"]}, nodes: [
         { id: 'c1', x: 140, y: 60, label: 'CORE-1 · root', sub: 'priority 4096', color: C.root, info: 'spanning-tree vlan 1-4094 root primary sets a low priority so this switch wins the election.' },
         { id: 'c2', x: 480, y: 60, label: 'CORE-2', sub: 'priority 8192 (secondary)', color: C.sw },
         { id: 'old', x: 310, y: 240, label: 'Old access switch', sub: 'one uplink blocked', color: C.mut },
