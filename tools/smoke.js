@@ -42,7 +42,7 @@ async function answer(p, right) {
     const qt = document.querySelector('.qt').cloneNode(true);
     qt.querySelectorAll('.acx').forEach(x => x.remove());
     const text = qt.textContent;
-    for (const f of Object.values(CERTS[0].lessons)) {
+    for (const f of CERTS.flatMap(c => Object.values(c.lessons))) {
       const q = (await f()).default.quiz.find(x => x.q === text);
       if (!q) continue;
       const a = [].concat(q.a);
@@ -235,6 +235,60 @@ const SCENARIOS = [
     await go(p, '#obj-5-2');
     await p.waitForSelector('abbr[data-acr=STP]');
     assert(/Shielded Twisted Pair/.test(await shown()), '5.2 does not say Shielded Twisted Pair');
+  }],
+  ['home', 'the certification menu opens SC-200, and progress stays apart', async p => {
+    await edit(p, "s.done['1-1'] = 5");
+    await p.click('.certsel');
+    await p.click('.certmenu a[href="sc200.html"]');
+    await p.waitForFunction(() => /SC-200/.test(document.title));
+    await ready(p);
+    assert(/^0\//.test(await p.textContent('.facts b')), 'Network+ progress shows in SC-200');
+    await go(p, '#obj-3-1a');
+    await p.locator('.lend [data-a=done]').click();
+    const s = await saved(p);
+    assert(s.done['1-1'] && !s.done['3-1a'] && s.courses.sc200.done['3-1a'], `progress is in the wrong place: ${JSON.stringify(s)}`);
+    await p.click('.certsel');
+    await p.click('.certmenu a[href="index.html"]');
+    await p.waitForFunction(() => /Network\+/.test(document.title));
+    await ready(p);
+    assert(/^1\//.test(await p.textContent('.facts b')), 'Network+ progress was lost');
+  }],
+  ['sc200.html#obj-3-1a', 'a query task explains a mistake, then accepts the fix and remembers it', async p => {
+    const box = p.locator('.kq').nth(1), msg = box.locator('.kq-msg'), ta = box.locator('textarea');
+    await box.locator('[data-a=run]').click();
+    assert(/must have the type bool/.test(await msg.textContent()) && /Line 2/.test(await msg.textContent()), `wrong message: ${await msg.textContent()}`);
+    await ta.fill('EmailEvents\n| where DeliveryAction == "Junked"');
+    await ta.press('Control+Enter');
+    assert(/does not answer the task/.test(await msg.textContent()), 'a wrong answer was accepted');
+    await ta.fill('EmailEvents\n| where DeliveryAction =~ "blocked"\n| project When = Timestamp, SenderFromAddress, Subject');
+    await ta.press('Control+Enter');
+    assert(/^Right/.test(await msg.textContent()), `a right answer was refused: ${await msg.textContent()}`);
+    await p.reload(); await ready(p);
+    await p.waitForSelector('.kq-nav');
+    assert(await p.locator('.kq').nth(1).locator('.kq-nav .done').count() === 1, 'the finished task was not remembered');
+  }],
+  ['sc200.html#obj-3-1a', 'every task on the page accepts its own answer', async p => {
+    await p.waitForSelector('.kq-nav');
+    for (const box of await p.locator('.kq').all()) for (const b of await box.locator('.kq-nav button').all()) {
+      await b.click(); await box.locator('[data-a=answer]').click(); await box.locator('[data-a=run]').click();
+      assert(/^Right/.test(await box.locator('.kq-msg').textContent()), `${await b.textContent()}: its own answer is not accepted`);
+    }
+  }],
+  ['sc200.html#obj-3-1a', 'the SC-200 quiz scores and completes the lesson', async p => {
+    await p.click('.tabs [data-t=quiz]');
+    while (await p.locator('.q .qn').count()) { await answer(p, true); await p.click('.fbk [data-a=next]'); }
+    assert((await saved(p)).courses.sc200.done['3-1a'], 'completion not stored for SC-200');
+  }],
+  ['sc200.html#kql', 'the console joins two tables, and the table list adds a column', async p => {
+    await p.waitForSelector('.kq textarea');
+    await p.fill('.kq textarea', 'UrlClickEvents | join kind=inner EmailEvents on NetworkMessageId | where ThreatTypes == "Phish" | count');
+    await p.click('.kq [data-a=run]');
+    assert((await p.textContent('.kq-out td')) === '1', 'the join gave the wrong count');
+    await p.click('.kq-sch summary');
+    await p.click('.kq-tl [data-t=SigninLogs]');
+    await p.fill('.kq textarea', '');
+    await p.click('.kq-cl [data-c=IPAddress]');
+    assert(await p.inputValue('.kq textarea') === 'IPAddress', 'the column was not added');
   }],
   ['obj-3-4', 'every tutor starter gets an answer, and free text is off', async p => {
     await p.click('.tu-fab');

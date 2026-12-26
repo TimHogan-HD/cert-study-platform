@@ -82,8 +82,8 @@ function serve(root) {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-/* Where a route lives: "home", "obj-1-7", "lab" are hash routes of index.html; "pages/az900.html" is a file. */
-const urlFor = route => (route.startsWith('pages/') ? `/${route}` : `/index.html#${route}`);
+/* Where a route lives: "home", "obj-1-7", "lab" are hash routes of index.html; "sc200.html#home" and "pages/az900.html" name their file. */
+const urlFor = route => (route.includes('.html') ? `/${route}` : `/index.html#${route}`);
 
 async function open(browser, base, route, theme, viewport, initScript, onError) {
   const page = await browser.newPage({ viewport });
@@ -107,16 +107,19 @@ async function open(browser, base, route, theme, viewport, initScript, onError) 
 const ready = page => page.waitForFunction(() => {
   if (document.querySelector('#rvw:empty')) return false; // Mixed review loads every lesson first
   const el = document.querySelector('#view > *, .page-main > *');
-  return el && !/^\s*(Network\+ study guide\s*)?Loading( the course)?…/.test(el.textContent);
+  return el && !/^\s*(\S+ study guide\s*)?Loading( the course)?…/.test(el.textContent);
 }, null, { timeout: 15000 });
 
 /* Every page of a checkout, read from the files so the list cannot go stale. */
 async function routes(root) {
-  const { default: catalog } = await import(pathToFileURL(path.join(root, 'certs/netplus/catalog.js')).href);
-  const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-  const practice = [...app.slice(app.indexOf('const PRACTICE'), app.indexOf('];', app.indexOf('const PRACTICE'))).matchAll(/id: '([^']+)'/g)].map(m => m[1]);
+  const { CERTS } = await import(pathToFileURL(path.join(root, 'certs/index.js')).href);
   const pages = fs.readdirSync(path.join(root, 'pages')).filter(f => f.endsWith('.html')).map(f => `pages/${f}`);
-  return ['home', 'overview', ...catalog.objectives.map(o => `obj-${o.id}`), ...practice, ...pages];
+  return [...CERTS.flatMap(c => {
+    // Lessons that are not built share one placeholder page, so one of them is enough.
+    const built = c.objectives.filter(o => c.lessons[o.id]), next = c.objectives.find(o => !c.lessons[o.id]);
+    const list = [...built, ...(next ? [next] : [])].map(o => `obj-${o.id}`);
+    return ['home', 'overview', ...list, ...c.practice.map(p => p.id)].map(r => (c === CERTS[0] ? r : `${c.page}#${r}`));
+  }), ...pages];
 }
 
 module.exports = { loadPlaywright, serve, open, ready, routes };

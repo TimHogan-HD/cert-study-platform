@@ -79,7 +79,7 @@ async function take(outDir, root, only) {
     const page = await open(browser, base, route, v.theme, v.viewport, determinism, msg => errors.push(`${route}: ${msg}`));
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(outDir, `${route.replace(/\//g, '-')}-${v.name}.png`), fullPage: true });
+    await page.screenshot({ path: path.join(outDir, `${route.replace(/[/#]/g, '-')}-${v.name}.png`), fullPage: true });
     await page.close();
     process.stdout.write('.');
   };

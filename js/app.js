@@ -1,9 +1,10 @@
 // App shell: hash router, sidebar, search, and the page views.
-import { CERTS, COMING } from '../certs/index.js';
+import { COMING } from '../certs/index.js';
+import { cert } from './course.js';
 import { store } from './store.js';
 import { hydrate, portDrill, WIDGETS } from './widgets.js';
 import { quiz, flashcards } from './ui.js';
-import { readiness, readyPage, waiting, waitingText, READY } from './ready.js';
+import { readiness, readyPage, waiting, waitingText, share, READY } from './ready.js';
 import { mountConsole, getLab } from './terminal.js';
 import { SCENARIOS } from './net/model.js';
 import { PORTS } from '../certs/netplus/ports.js';
@@ -14,9 +15,12 @@ import { SITE, SYNC_API, certMenu, oldRoute, themeButton } from './site.js';
 import { startSync, syncButton } from './sync.js';
 
 {
-const cert = CERTS[0];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// "Network+ N10-009", or just "SC-200" where the exam code is the name.
+const NAME = esc(cert.short === cert.code ? cert.code : `${cert.short} ${cert.code}`);
+const has = id => cert.practice.some(p => p.id === id && !p.soon);
+const top = Math.max(...cert.domains.map(d => d.weight));
 const domOf = o => cert.domains.find(d => d.n === o.d);
 const ready = id => !!cert.lessons[id];
 const lessonCache = {};
@@ -33,18 +37,7 @@ const ic = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" f
 const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
 const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-const PRACTICE = [
-  { id: 'review', t: 'Mixed review', i: 'mix', d: 'Your misses and lucky guesses first, then a mix from what you have studied' },
-  { id: 'ready', t: 'Readiness', i: 'ready', d: 'A score for every objective that fades until you practice it again' },
-  { id: 'lab', t: 'Terminal lab', i: 'term', d: 'Four live consoles on one network, with fault scenarios' },
-  { id: 'ports', t: 'Port trainer', i: 'port', d: 'Adaptive drill plus the full port reference' },
-  { id: 'cards', t: 'Flashcards', i: 'cards', d: 'Spaced review of every card in finished lessons' },
-  { id: 'subnet', t: 'Subnetting', i: 'grid', d: 'Every question type with practice, plus a drill, calculator, and VLSM planner' },
-  { id: 'pbq', t: 'PBQ lab', i: 'pbq', d: 'Network simulations, drag and drop, and exhibits, built like the real exam' },
-  { id: 'exam', t: 'Practice exam', i: 'exam', d: '90 minutes, 6 PBQs first, scaled score estimate' },
-  { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz mode' },
-  { id: 'plan', t: 'Study plan', i: 'plan', d: 'Week-by-week schedule to exam day' },
-];
+const PRACTICE = cert.practice;
 
 const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
@@ -59,14 +52,14 @@ function sidebar(route) {
   }).join('');
   $('.side').innerHTML = `
 <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b></div>
-<button class="certsel" data-a="cert" aria-haspopup="true"><b>${esc(cert.short)} <span>${cert.code}</span></b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
+<button class="certsel" data-a="cert" aria-haspopup="true"><b>${esc(cert.short)}${cert.short === cert.code ? '' : ` <span>${cert.code}</span>`}</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
 <button class="search" data-a="search">${'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'}Search<kbd>${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd></button>
 <nav class="nav">
 <a href="#home" class="${route === 'home' ? 'on' : ''}">${ic('home')}Home</a>
 <a href="#overview" class="${route === 'overview' ? 'on' : ''}">${ic('book')}Exam overview</a>
 <div class="grp">Objectives</div>${doms}
 <div class="grp">Practice</div>
-${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.cp ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="${waitingText(waiting(st))}">${openMisses()}</span>` : ''}</a>`).join('')}
+${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.soon ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="${waitingText(waiting(st))}">${openMisses()}</span>` : ''}</a>`).join('')}
 </nav>
 <div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
   if (SYNC_API) $('.side').lastElementChild.append(syncButton());
@@ -81,40 +74,40 @@ function crumb(html, actions = '') { $('.top').innerHTML = `<button class="menu"
 function nav(on) { $('.side').classList.toggle('open', on); document.body.classList.toggle('nav-open', on); }
 
 function home() {
-  crumb(`<b>${esc(cert.short)} ${cert.code}</b>`);
+  crumb(`<b>${NAME}</b>`);
   const st = store.get();
   const total = cert.objectives.length, done = cert.objectives.filter(o => st.done[o.id]).length;
   const R = readiness(cert, st), scored = R.objs.some(r => r.n);
   const last = st.last && cert.objectives.find(o => o.id === st.last.id);
-  const next = last || cert.objectives.find(o => ready(o.id) && !st.done[o.id]) || cert.objectives[0];
+  const next = last || cert.objectives.find(o => ready(o.id) && !st.done[o.id]) || cert.objectives.find(o => ready(o.id));
   const lastEx = (st.exams || []).filter(e => e.mode === 'full' || e.mode === 'half').slice(-1)[0];
   const planDays = st.plan && st.plan.date ? Math.round((new Date(st.plan.date + 'T00:00:00') - new Date(new Date().toDateString())) / 864e5) : null;
   const drill = Object.values(st.drill || {}); const dAcc = drill.length ? Math.round(drill.reduce((a, b) => a + b.r, 0) / Math.max(1, drill.reduce((a, b) => a + b.r + b.w, 0)) * 100) : null;
   return `<div class="wrap">
 <div class="hero">
   <div class="head" style="align-content:start">
-    <div class="eyebrow"><span class="pill"><i style="background:var(--ok)"></i>Current exam</span><span>Launched ${cert.exam.launched}</span></div>
+    <div class="eyebrow"><span class="pill"><i style="background:var(--ok)"></i>Current exam</span><span>${cert.exam.dateline}</span></div>
     <h1>${esc(cert.name)} ${cert.code}</h1>
-    <p class="lead">Every objective, explained to the depth the exam expects, with live consoles, interactive diagrams, flashcards and quizzes. Work through the domains in order or jump to the one you need.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#obj-${next.id}">${last ? 'Continue' : 'Start'} with ${next.id.replace('-', '.')} ${esc(next.title)}</a><a class="btn" href="#lab">Open the terminal lab</a></div>
-    <a class="plan-strip" href="#plan">${planDays === null ? '<b>No exam date yet.</b> Make a week-by-week study plan →' : planDays > 0 ? `<b>Exam in ${planDays} day${planDays === 1 ? '' : 's'}.</b> Open your study plan →` : '<b>Your exam date has passed.</b> Update your study plan →'}</a>
+    <p class="lead">${cert.home.lead}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#obj-${next.id}">${last ? 'Continue' : 'Start'} with ${next.id.replace('-', '.')} ${esc(next.title)}</a><a class="btn" href="#${cert.home.lab[0]}">${cert.home.lab[1]}</a></div>
+    ${has('plan') ? `<a class="plan-strip" href="#plan">${planDays === null ? '<b>No exam date yet.</b> Make a week-by-week study plan →' : planDays > 0 ? `<b>Exam in ${planDays} day${planDays === 1 ? '' : 's'}.</b> Open your study plan →` : '<b>Your exam date has passed.</b> Update your study plan →'}</a>` : ''}
     <div class="facts" style="margin-top:8px">
       <div><b>${done}/${total}</b><span>objectives complete</span></div>
       <div><b>${scored ? R.overall + '%' : 'None yet'}</b><span><a href="#ready">exam readiness</a></span></div>
-      <div><b>${lastEx ? lastEx.scaled : 'None yet'}</b><span>${lastEx ? `last practice exam (720 passes)` : 'practice exam score'}</span></div>
+      <div><b>${lastEx ? lastEx.scaled : 'None yet'}</b><span>${lastEx ? `last practice exam (${cert.exam.passing} passes)` : 'practice exam score'}</span></div>
     </div>
   </div>
   <div class="weights" aria-label="Exam weight by domain">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:2px 10px;flex-wrap:wrap"><b style="font-size:15px">Where the points are</b><span style="font-size:13px;color:var(--mut)">Exam weight, with your progress striped</span></div>
-    ${cert.domains.map(d => { const objs = cert.objectives.filter(o => o.d === d.n); const pr = objs.filter(o => st.done[o.id]).length / objs.length; return `<a class="wrow" href="#obj-${objs[0].id}" style="color:inherit;text-decoration:none"><span><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</span><span class="w">${d.weight}%</span><span class="bar"><i style="width:${d.weight / 24 * 100}%;background:var(--${d.color})"></i><u style="width:${d.weight / 24 * 100 * pr}%;background-color:var(--${d.color})"></u></span></a>`; }).join('')}
-    <div style="font-size:13px;color:var(--mut)">Troubleshooting and concepts together are almost half the exam. Domain 5 leans on everything in domains 1 to 4.</div>
+    ${cert.domains.map(d => { const objs = cert.objectives.filter(o => o.d === d.n); const pr = objs.filter(o => st.done[o.id]).length / objs.length; return `<a class="wrow" href="#obj-${objs[0].id}" style="color:inherit;text-decoration:none"><span><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</span><span class="w">${share(d)}</span><span class="bar"><i style="width:${d.weight / top * 100}%;background:var(--${d.color})"></i><u style="width:${d.weight / top * 100 * pr}%;background-color:var(--${d.color})"></u></span></a>`; }).join('')}
+    <div style="font-size:13px;color:var(--mut)">${cert.home.weights}</div>
   </div>
 </div>
 ${nextUp(st, R)}
 <h2 style="margin-top:8px">Practice</h2>
-<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
+<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.soon ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
 <h2>All objectives</h2>
-${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${d.weight}% of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
+${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${share(d)} of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
 </div>`;
 }
 
@@ -128,7 +121,8 @@ function nextUp(st, R) {
     card('#review', 'Mixed review', wait.total ? waitingText(wait) : 'No missed questions waiting', wait.total ? 'They come back until you get them right and feel sure.' : 'Run a mixed set from everything you have studied.')}${
     card('#cards', 'Flashcards', due ? `${due} card${due === 1 ? '' : 's'} due today` : started ? 'Nothing due today' : 'No cards started yet', due ? 'Short reviews spaced over days beat one long session.' : started ? 'Cards come back on a schedule. Check again tomorrow.' : 'Rate a card once and it returns on a schedule.')}${
     weak ? card('#obj-' + weak.id, 'Study next', `${weak.id.replace('-', '.')} ${esc(weak.o.title)}`, weak.state === 'fading' ? `Faded from ${weak.peak}% to ${weak.score}%. A few right answers bring it back.` : `${weak.score}% ready. Aim for ${READY}% or better.`)
-      : card('#exam', 'Find your weak spots', 'Take the Quick 20', 'A short diagnostic shows which objectives to study first.')}</div>`;
+      : has('exam') ? card('#exam', 'Find your weak spots', 'Take the Quick 20', 'A short diagnostic shows which objectives to study first.')
+        : card('#ready', 'Find your weak spots', 'See your readiness', 'A score for every objective, built from your quiz answers.')}</div>`;
 }
 
 async function reviewPage() {
@@ -153,7 +147,7 @@ async function afterReview() {
     const stacks = order.map(id => mix(pool.filter(p => p.obj === id && !used.has(p.id)))), fill = [];
     for (let r = 0; fill.length < 15 - first.length && stacks.some(s => s.length); r++) { const s = stacks[r % stacks.length]; if (s.length) fill.push(s.pop()); }
     const set = [...first, ...fill];
-    $('#rvinfo').innerHTML = `${open.length ? `<b>${waitingText(waiting(st))}.</b> ` : ''}${studied.length ? `Drawing from the ${studied.length} objective${studied.length === 1 ? '' : 's'} you have studied.` : 'You have not finished a lesson or quiz yet, so this set draws from all 25 objectives.'}`;
+    $('#rvinfo').innerHTML = `${open.length ? `<b>${waitingText(waiting(st))}.</b> ` : ''}${studied.length ? `Drawing from the ${studied.length} objective${studied.length === 1 ? '' : 's'} you have studied.` : `You have not finished a lesson or quiz yet, so this set draws from ${ids.length === cert.objectives.length ? `all ${ids.length} objectives` : 'every finished lesson'}.`}`;
     quiz($('#rvw'), set.map(p => p.q), 'review', { noSave: true, ids: set.map(p => p.id), again: run, againLabel: 'New set', src: k => `<a class="qsrc" href="#obj-${set[k].obj}">From ${title(set[k].obj)}</a>`, onDone: () => sidebar('review') });
   };
   run();
@@ -164,27 +158,19 @@ function overview() {
   const x = cert.exam;
   return `<div class="wrap" style="max-width:880px">
 <div class="head"><h1>Exam overview</h1><p class="lead">What the ${cert.code} exam looks like, how it is scored, and how to use this guide.</p></div>
-<div class="facts"><div><b>${x.questions}</b><span>questions</span></div><div><b>${x.minutes} min</b><span>time limit</span></div><div><b>720</b><span>passing score on a 100 to 900 scale</span></div><div><b>5</b><span>domains, 25 objectives</span></div></div>
+<div class="facts"><div><b>${x.questions}</b><span>questions</span></div><div><b>${x.minutes} min</b><span>${x.minutesNote || 'time limit'}</span></div><div><b>${x.passing}</b><span>passing score on a ${x.scale.join(' to ')} scale</span></div><div><b>${cert.domains.length}</b><span>domains, ${x.count || `${cert.objectives.length} objectives`}</span></div></div>
 <h2>Domains and weights</h2>
-<div class="scroll"><table class="t"><thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">Objectives</th><th class="num">Questions of 90, about</th></tr></thead><tbody>${cert.domains.map(d => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</td><td class="num">${d.weight}%</td><td class="num">${cert.objectives.filter(o => o.d === d.n).length}</td><td class="num">${Math.round(d.weight * .9)}</td></tr>`).join('')}</tbody></table></div>
-<p style="font-size:14px;color:var(--mut)">Question counts are an estimate from the weights. CompTIA does not publish per-domain counts, and some items are unscored.</p>
+<div class="scroll"><table class="t"><thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">${x.unit || 'Objectives'}</th><th class="num">Questions of ${x.of}, about</th></tr></thead><tbody>${cert.domains.map(d => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</td><td class="num">${share(d)}</td><td class="num">${cert.objectives.filter(o => o.d === d.n).length}</td><td class="num">${Math.round(d.weight * x.of / 100)}</td></tr>`).join('')}</tbody></table></div>
+<p style="font-size:14px;color:var(--mut)">${x.countNote}</p>
 <h2>Question types</h2>
-<div class="grid2"><div class="kv"><b>Multiple choice</b><span>Single answer and multiple answer ("choose two"). Most of the exam.</span></div><div class="kv"><b>Performance-based (PBQ)</b><span>Simulations near the start: configure a device, place cables, read output, fix a network. They take longer and are worth more. Skip and return is allowed.</span></div></div>
+<div class="grid2">${x.types.map(([t, d]) => `<div class="kv"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
 <h2>Exam facts</h2>
 <div class="scroll"><table class="t"><tbody>
-<tr><td style="width:34%;color:var(--mut)">Exam code</td><td>${cert.code}</td></tr>
-<tr><td style="color:var(--mut)">Format</td><td>${x.format}</td></tr>
-<tr><td style="color:var(--mut)">Launched</td><td>${x.launched}</td></tr>
-<tr><td style="color:var(--mut)">Retirement</td><td>${x.retires}. No successor exam has been announced.</td></tr>
-<tr><td style="color:var(--mut)">Recommended experience</td><td>${x.experience}</td></tr>
-<tr><td style="color:var(--mut)">Source</td><td><a href="${x.source}">comptia.org Network+ page</a>, checked December 2026</td></tr>
+${x.facts.map(([k, v], i) => `<tr><td style="${i ? '' : 'width:34%;'}color:var(--mut)">${k}</td><td>${v}</td></tr>`).join('\n')}
 </tbody></table></div>
 <h2>How to use this guide</h2>
 <ul class="dense">
-<li>Each objective page maps its sections to CompTIA's official sub-bullets. The coverage list on the right shows what each section satisfies.</li>
-<li>Read the Learn tab, run the console exercises, then take the quiz. Mark the objective complete when you score 85% or more.</li>
-<li>Material tagged <span class="tag">beyond</span> is outside the official list. It is there because practice tests and real networks use it, and it helps you reason through unfamiliar questions.</li>
-<li>Use the terminal lab often. Domain 5 questions show you command output and ask what it means.</li>
+${x.tips.map(t => `<li>${t}</li>`).join('\n')}
 </ul>
 </div>`;
 }
@@ -196,8 +182,8 @@ async function objective(id) {
   crumb(`${esc(cert.short)} <span>/</span> ${d.n}.0 ${esc(d.name)} <span>/</span> <b>${o.id.replace('-', '.')} ${esc(o.title)}</b>`, ready(id) ? `<button class="btn sm hide-s" data-a="done">${store.get().done[id] ? check + ' Completed' : 'Mark complete'}</button>` : '');
   const headHtml = (extra = '') => `<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--${d.color})"></i>Domain ${d.n}: ${esc(d.name)}</span><span>Objective ${o.id.replace('-', '.')}</span>${extra}</div><h1>${esc(o.title)}</h1><div class="verb">${esc(o.verb)}</div>`;
   if (!ready(id)) {
-    return `<div class="wrap" style="max-width:880px">${headHtml(`<span class="tag">Lesson arrives in checkpoint ${o.cp}</span>`)}</div>
-<div class="soonbox"><b>What this objective covers</b><p style="margin:0;color:var(--ink2)">The full lesson, diagrams, console exercises, flashcards and quiz for this objective are being built in checkpoint ${o.cp}. Here is the official outline so you can see the scope now.</p>
+    return `<div class="wrap" style="max-width:880px">${headHtml(`<span class="tag">Lesson not built yet</span>`)}</div>
+<div class="soonbox"><b>What this objective covers</b><p style="margin:0;color:var(--ink2)">The full lesson, figures, exercises, flashcards and quiz for this objective are still being built. Here is the official outline so you can see the scope now.</p>
 <ul class="dense" style="margin:0">${o.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div></div>`;
   }
   const L = await loadLesson(id);
@@ -333,9 +319,9 @@ function subnetPage() {
 }
 let ACR = null;
 async function acronymsPage() {
-  ACR = ACR || (await import('../certs/netplus/acronyms.js')).ACRONYMS;
+  ACR = ACR || await cert.acronyms();
   const letters = [...new Set(ACR.map(a => a[0][0].toUpperCase()))];
-  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Acronym list</h1><p class="lead">All ${ACR.length} acronyms from CompTIA's official N10-009 list, spelled out the way CompTIA prints them, with what each one means in practice.</p></div>
+  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Acronym list</h1><p class="lead">${cert.acronymsLead(ACR.length)}</p></div>
 <div class="acr-bar"><div class="seg"><button data-m="browse" class="on">Browse</button><button data-m="quiz">Quiz me</button></div><input type="search" class="acr-q" placeholder="Search acronyms or meanings" aria-label="Search acronyms"><div class="acr-l"><button data-l="" class="on">All</button>${letters.map(l => `<button data-l="${l}">${l}</button>`).join('')}</div></div><div id="acr"></div></div>`;
 }
 function afterAcronyms() {
@@ -359,8 +345,7 @@ function afterAcronyms() {
 function soon(id) {
   const p = PRACTICE.find(x => x.id === id);
   crumb(`${esc(cert.short)} <span>/</span> <b>${esc(p.t)}</b>`);
-  const what = { subnet: 'A subnet calculator that shows every step, a guided magic-number method, VLSM planning, and timed drills with instant feedback.', pbq: 'Exam-style simulations: configure switch ports and VLANs, build firewall rules, place devices and cables, configure wireless APs, read console output and fix the fault. Partial credit and full explanations.', exam: 'A full 90-minute timed exam: PBQs first, then multiple choice drawn from every domain in proportion to its weight, with a scaled score and a per-domain breakdown.', acronyms: 'Every acronym on CompTIA\'s official N10-009 list, searchable, with plain-language meaning and a flashcard mode.', plan: 'Week-by-week plans for 4, 6 and 8 weeks, tied to your progress here.' }[id];
-  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>${esc(p.t)}</h1></div><div class="soonbox"><b>Arrives in checkpoint ${p.cp}</b><p style="margin:0;color:var(--ink2)">${what}</p><div><a class="btn" href="#lab">Use the terminal lab meanwhile</a></div></div></div>`;
+  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>${esc(p.t)}</h1></div><div class="soonbox"><b>Still being built</b><p style="margin:0;color:var(--ink2)">${esc(p.soon)}</p><div><a class="btn" href="#${cert.home.lab[0]}">${cert.home.lab[1]}</a></div></div></div>`;
 }
 function notFound() { crumb('<b>Not found</b>'); return `<div class="wrap"><h1>Page not found</h1><p><a href="#home">Go home</a></p></div>`; }
 
@@ -371,7 +356,7 @@ async function buildIndex() {
   idx = [{ t: 'Home', s: 'Overview and progress', h: '#home' }, { t: 'Exam overview', s: 'Format, scoring, weights', h: '#overview' }, ...PRACTICE.map(p => ({ t: p.t, s: p.d, h: '#' + p.id }))];
   cert.objectives.forEach(o => { idx.push({ t: `${o.id.replace('-', '.')} ${o.title}`, s: o.verb, h: '#obj-' + o.id, x: o.bullets.join(' ') }); });
   for (const id of Object.keys(cert.lessons)) { const L = await loadLesson(id); L.sections.forEach(s => idx.push({ t: s.title, s: `Objective ${id.replace('-', '.')}`, h: '#obj-' + id, x: s.html.replace(/<[^>]+>/g, ' ') })); }
-  PORTS.forEach(p => idx.push({ t: `${p[1]} ${p[0]}/${p[3]}`, s: p[7], h: '#obj-1-4' }));
+  if (has('ports')) PORTS.forEach(p => idx.push({ t: `${p[1]} ${p[0]}/${p[3]}`, s: p[7], h: '#obj-1-4' }));
   return idx;
 }
 async function openSearch() {
@@ -400,11 +385,14 @@ async function route() {
   for (const [k, v] of [['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, v);
   const v = $('.view');
   const pr = PRACTICE.find(p => p.id === h);
-  crumb(pr ? `Practice / <b>${esc(pr.t)}</b>` : '<b>Network+ N10-009</b>');
+  crumb(pr ? `Practice / <b>${esc(pr.t)}</b>` : `<b>${NAME}</b>`);
   let html;
   if (h === 'home') html = home();
   else if (h === 'overview') html = overview();
   else if (h.startsWith('obj-')) html = await objective(h.slice(4));
+  else if (pr?.soon) html = soon(h);
+  else if (!pr) html = notFound();
+  else if (pr.page) html = '<div class="wrap"></div>';
   else if (h === 'lab') html = lab();
   else if (h === 'ports') html = ports();
   else if (h === 'cards') html = await cards();
@@ -413,11 +401,16 @@ async function route() {
   else if (h === 'subnet') html = subnetPage();
   else if (h === 'acronyms') html = await acronymsPage();
   else if (h === 'pbq' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
-  else if (PRACTICE.some(p => p.id === h && p.cp)) html = soon(h);
-  else html = notFound();
   v.innerHTML = html;
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
   if (h.startsWith('obj-')) afterObjective(h.slice(4));
+  else if (pr && !pr.soon) await afterPractice(pr, v);
+  window.scrollTo({ top: 0 });
+  document.title = (h === 'home' ? '' : (document.querySelector('h1')?.textContent || '') + ' · ') + `${cert.short} study guide`;
+}
+async function afterPractice({ id: h, page }, v) {
+  // A course can bring its own practice page: `page` loads a function that draws into the view.
+  if (page) return (await page())(v, cert);
   if (h === 'lab') afterLab();
   if (h === 'ports') afterPorts();
   if (h === 'cards') afterCards();
@@ -427,8 +420,6 @@ async function route() {
   if (h === 'pbq') (await import('./pbq.js')).pbqPage(v, cert);
   if (h === 'exam') (await import('./exam.js')).examPage(v, cert);
   if (h === 'plan') (await import('./plan.js')).planPage(v, cert);
-  window.scrollTo({ top: 0 });
-  document.title = (h === 'home' ? '' : (document.querySelector('h1')?.textContent || '') + ' · ') + 'Network+ study guide';
 }
 addEventListener('hashchange', route);
 addEventListener('keydown', e => {
@@ -436,7 +427,7 @@ addEventListener('keydown', e => {
   else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input,textarea,select,[contenteditable]')) { e.preventDefault(); openSearch(); }
   else if (e.key === 'Escape' && $('.side').classList.contains('open')) nav(false);
 });
-document.body.insertAdjacentHTML('beforeend', '<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics, ports" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>');
+document.body.insertAdjacentHTML('beforeend', `<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics${has('ports') ? ', ports' : ''}" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>`);
 $('.scrim').onclick = () => nav(false);
 route();
 const here = () => (location.hash || '#home').slice(1) || 'home';

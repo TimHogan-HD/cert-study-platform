@@ -63,7 +63,7 @@ export function readiness(cert, st, now = Date.now()) {
   const overall = Math.round(domains.reduce((s, x) => s + x.score * x.d.weight, 0) / tot);
   // What moves the overall figure most: the gap, times the objective's share of the exam.
   const gain = r => { const x = domains.find(y => y.d === cert.domains.find(d => d.n === r.o.d)); return (100 - r.score) * x.d.weight / x.objs.length; };
-  const next = objs.filter(r => r.score < READY).sort((a, b) => gain(b) - gain(a));
+  const next = objs.filter(r => r.score < READY && cert.lessons[r.id]).sort((a, b) => gain(b) - gain(a));
   return { objs, domains, overall, next, book: overall >= READY && objs.every(r => r.score >= FLOOR), byId: Object.fromEntries(objs.map(r => [r.id, r])) };
 }
 
@@ -74,6 +74,8 @@ export function ago(t, now = Date.now()) {
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// "24%", or the range where the vendor publishes one.
+export const share = d => d.range || `${d.weight}%`;
 const num = id => id.replace('-', '.');
 const bar = r => `<span class="rd-bar" aria-hidden="true"><u style="width:${r.peak}%"></u><i class="${r.state}" style="width:${r.score}%"></i></span>`;
 const note = r => r.state === 'none' ? 'No answers yet' : `${r.state === 'fading' ? `Was ${r.peak}%, last` : r.state === 'few' ? `${r.n} of ${WINDOW} answers, last` : 'Last'} practiced ${ago(r.t)}`;
@@ -81,8 +83,8 @@ const note = r => r.state === 'none' ? 'No answers yet' : `${r.state === 'fading
 export function readyPage(cert) {
   const R = readiness(cert, store.get()), c = s => R.objs.filter(r => r.state === s).length;
   const started = R.objs.some(r => r.n), low = R.objs.filter(r => r.score < FLOOR).length;
-  const verdict = !started ? ['Nothing to score yet', 'Take any lesson quiz or the Quick 20 exam and this page fills in.']
-    : R.book ? ['Ready to book', 'Confirm it with a full practice exam at 720 or better, then pick a date.']
+  const verdict = !started ? ['Nothing to score yet', `Take any lesson quiz${cert.pbqs ? ' or the Quick 20 exam' : ''} and this page fills in.`]
+    : R.book ? ['Ready to book', `Confirm it with a full practice exam at ${cert.exam.passing} or better, then pick a date.`]
       : R.overall >= READY ? ['Almost there', `${low} objective${low === 1 ? ' is' : 's are'} still under ${FLOOR}%.`]
         : ['Not ready to book yet', `Aim for ${READY}% overall with no objective under ${FLOOR}%.`];
   return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Readiness</h1><p class="lead">How well you know each objective right now. Scores fade when you stop practicing, so this shows what to study next and when to book.</p></div>
@@ -91,6 +93,6 @@ export function readyPage(cert) {
 ${started && R.next.length ? `<h2>Study next</h2><p class="rd-p">These would raise your overall score the most, given how much of the exam each one is worth.</p><div class="ex-weak">${R.next.slice(0, 5).map(r => `<a href="#obj-${r.id}"><b>${num(r.id)}</b> ${esc(r.o.title)}<span>${r.n ? `${r.score}%` : 'Not started'}</span></a>`).join('')}</div>` : ''}
 <h2>All ${R.objs.length} objectives</h2>
 <div class="rd-key"><span><i class="now"></i>Score now</span><span><i class="lost"></i>Lost to fading</span><span><i class="goal"></i>${READY}% goal</span></div>
-${R.domains.map(x => `<h3 class="rd-h"><span class="dot" style="background:var(--${x.d.color})"></span>${x.d.n}.0 ${esc(x.d.name)}<small>${x.d.weight}% of the exam</small><b>${Math.round(x.score)}%</b></h3><div class="objlist">${x.objs.map(r => `<a class="rd" href="#obj-${r.id}"><span class="n">${num(r.id)}</span><span class="rd-t">${esc(r.o.title)}<small>${note(r)}</small></span>${bar(r)}<b>${r.n ? r.score + '%' : ''}</b><span class="rd-s ${r.state}">${LABEL[r.state]}</span></a>`).join('')}</div>`).join('')}
-<details class="deep" style="margin-top:28px"><summary>How the score works</summary><div><p>Each objective uses your latest answers to ${WINDOW} different questions, from lesson quizzes, Mixed review and practice exams. Right and sure counts in full, a lucky guess counts half, and wrong counts zero. Fewer than ${WINDOW} answers keeps the score low until you have shown more.</p><p>An answer holds its full value for a week. After that it loses half its value every ${HALF} days, so a perfect score drops below ${READY}% about three weeks after you last practiced. A few new right answers bring it back up.</p><p>The overall figure weights each domain the way the exam does. The ${READY}% and ${FLOOR}% marks are this guide's own targets, not CompTIA's. Performance-based questions, flashcards and reading do not count toward it.</p></div></details></div>`;
+${R.domains.map(x => `<h3 class="rd-h"><span class="dot" style="background:var(--${x.d.color})"></span>${x.d.n}.0 ${esc(x.d.name)}<small>${share(x.d)} of the exam</small><b>${Math.round(x.score)}%</b></h3><div class="objlist">${x.objs.map(r => `<a class="rd" href="#obj-${r.id}"><span class="n">${num(r.id)}</span><span class="rd-t">${esc(r.o.title)}<small>${note(r)}</small></span>${bar(r)}<b>${r.n ? r.score + '%' : ''}</b><span class="rd-s ${r.state}">${LABEL[r.state]}</span></a>`).join('')}</div>`).join('')}
+<details class="deep" style="margin-top:28px"><summary>How the score works</summary><div><p>Each objective uses your latest answers to ${WINDOW} different questions, from lesson quizzes, Mixed review and practice exams. Right and sure counts in full, a lucky guess counts half, and wrong counts zero. Fewer than ${WINDOW} answers keeps the score low until you have shown more.</p><p>An answer holds its full value for a week. After that it loses half its value every ${HALF} days, so a perfect score drops below ${READY}% about three weeks after you last practiced. A few new right answers bring it back up.</p><p>The overall figure weights each domain the way the exam does. The ${READY}% and ${FLOOR}% marks are this guide's own targets, not ${cert.exam.vendor}'s. Performance-based questions, flashcards and reading do not count toward it.</p></div></details></div>`;
 }

@@ -17,12 +17,15 @@ python3 -m http.server 8080
 
 ## Architecture
 
-The Network+ guide is a set of ES modules that started as a claude.ai artifact, and the same files still run in both places. `index.html` is the one file that differs: its `<meta name="tutor-api">` tag tells `js/site.js` that this is the public site.
+The guide is a set of ES modules that started as a claude.ai artifact for Network+, and the same files still run in both places. `index.html` is the one file that differs: its `<meta name="tutor-api">` tag tells `js/site.js` that this is the public site.
+
+Each course has its own page and shares every script: `index.html` is Network+, and `sc200.html` is SC-200, marked with `<meta name="course" content="sc200">`.
 
 | Path | What it holds |
 |---|---|
 | `index.html`, `app.css` | App shell and all Network+ styles |
-| `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. `PRACTICE` lists the practice pages |
+| `js/course.js` | Which course the page shows (`cert`), read from the `course` tag |
+| `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
 | `js/site.js` | Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
@@ -32,10 +35,20 @@ The Network+ guide is a set of ES modules that started as a claude.ai artifact, 
 | `js/diagram-layout.js`, `js/sim-map.js` | Layout for `diagram()` and for the simulation maps. Both draw at full size for the width they get, so text is never scaled down |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
-| `js/acro.js` | Spells out the first use of each acronym on lesson pages, from `certs/netplus/acronyms.js` |
+| `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
+| `js/acro.js` | Spells out the first use of each acronym on lesson pages, from the course's `acronyms.js` |
 | `certs/index.js` | Certification registry |
-| `certs/netplus/` | `catalog.js` (domains, objectives, official bullets), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
+| `certs/netplus/` | `catalog.js` (domains, objectives, official bullets, exam facts, home page text, practice pages, study plan tasks), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
+| `certs/sc200/` | The same, plus `data.js` and `schema.js`: the query console's practice company. Lessons quote its row counts, so changing the data can make a lesson wrong |
 | `pages/` | Standalone pages kept from the previous site: the AZ-900 cram and Security+ facts, with their own `pages.css` and `pages.js` |
+
+### Adding a course
+
+1. Copy `sc200.html`, and change its title, description, headings and `course` tag.
+2. Add `certs/<key>/catalog.js` (use SC-200's as the model) and `acronyms.js`, and an entry in `certs/index.js`. The certification menu fills itself in.
+3. While lessons are missing, set `status` in the catalog. `check.js` then accepts gaps. A practice page with a `soon` text is listed as not ready, and one with `page` loads its own module.
+
+Lesson ids are the objective number, with a letter when one objective needs several lessons (`3-1a`). Ids can repeat between courses: Network+ progress sits at the top level of the saved object, and every other course has its own copy of that shape under `courses.<key>`. `store.get` and `store.set` already point at the right one, and sync uses `store.all`. Tutor topics of other courses start with `<key>/`.
 
 ### Lessons
 
