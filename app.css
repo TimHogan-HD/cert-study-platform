@@ -13,7 +13,7 @@
 --dom:var(--d1);--deep:var(--n1);--tint:var(--t1);
 /* surfaces are the same slate blue on every page. --page is behind everything, --panel the inside of a figure, --bg a box on either, --panel2 table heads and tracks */
 --page:light-dark(#f3f5f9,#171b26);--panel:light-dark(#ffffff,#1f2534);--bg:light-dark(#ffffff,#2a3246);--panel2:light-dark(#e8ecf4,#354059);--side:light-dark(#ffffff,#12151e);
-/* --head is the band behind a lesson's title, --bar a figure's title bar. --lab is for labels and column heads, --key for terms, addresses and commands */
+/* --head is the colour behind a lesson's title, --bar a figure's title bar. --lab is for labels and column heads, --key for terms, addresses and commands */
 --bar:light-dark(#e8ecf4,#2f394f);--head:light-dark(color-mix(in oklab,var(--tint) 70%,var(--page)),color-mix(in oklab,var(--deep) 58%,var(--page)));
 --lab:light-dark(color-mix(in oklab,var(--dom),#000 25%),color-mix(in oklab,var(--dom),#fff 35%));--key:light-dark(#7a4300,#f0d294);
 --line:light-dark(#d5dbe7,#3e4963);--line2:light-dark(#aab4c8,#66749a);
@@ -1252,8 +1252,8 @@ body[data-page=lesson] .top{background:var(--head);border-bottom:0}
 .top::after{background:var(--dom);bottom:0}
 .menu{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 
-/* a lesson's head is a full-width band, quietly tinted with the domain's colour */
-body[data-page=lesson] .wrap>.head:first-child{background:var(--head);box-shadow:0 0 0 100vmax var(--head);clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 28px}
+/* a lesson's head is a full-width band of the domain's colour that fades into the page. border-image paints it past the column's edges without adding width */
+body[data-page=lesson] .wrap>.head:first-child{border:0 solid transparent;border-image:linear-gradient(in oklab,var(--head) 25%,color-mix(in oklab,var(--head) 85%,var(--page)) 45%,color-mix(in oklab,var(--head) 50%,var(--page)) 68%,color-mix(in oklab,var(--head) 15%,var(--page)) 88%,var(--page)) 0 fill/0/0 100vmax;clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 28px}
 .hero .head{margin-bottom:0}
 .wrap>.head:first-child .verb{border:0;padding:0;font-weight:600}
 .eyebrow .pill{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
