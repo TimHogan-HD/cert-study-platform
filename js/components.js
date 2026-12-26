@@ -1,6 +1,7 @@
 // Reusable, data-driven learning components. Lessons pass plain data; every
 // component works by click or tap (drag is a bonus) and by keyboard.
 import { store } from './store.js';
+import { layoutDiagram } from './diagram-layout.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -192,7 +193,7 @@ export function race(el) {
       const yy = y + (p.ctl ? (p.dir > 0 ? -18 : 18) : 0) + (lostHere ? (f - p.lost) * 60 : 0);
       if (f >= 1 && !lostHere) continue;
       const col = lostHere ? 'var(--bad)' : p.ctl ? (p.dup ? 'var(--warn)' : 'var(--mut)') : p.re ? 'var(--ok)' : 'var(--ac)';
-      const w = p.ctl ? 8 + p.lbl.length * 6.4 : 24;
+      const w = p.ctl ? 12 + p.lbl.length * 7.5 : 24;
       h += `<g opacity="${lostHere ? Math.max(0, 1 - (f - p.lost) * 2) : 1}"><rect x="${x - w / 2}" y="${yy - 10}" width="${w}" height="20" rx="5" fill="${col}"/><text x="${x}" y="${yy + 4}" text-anchor="middle" font-size="12" font-family="Geist Mono,monospace" font-weight="600" fill="var(--acink)">${p.lbl}</text></g>`;
       if (lostHere && f < 1.02) h += `<text x="${x + 16}" y="${yy - 12}" font-size="12" fill="var(--bad)" font-weight="600">lost</text>`;
     }
@@ -227,31 +228,13 @@ export const tone = (c, pct = 30) => `color-mix(in oklab,${c},var(--tone) ${pct}
 export function diagram(el, d) {
   const views = d.views || [d];
   let vi = 0, sel = null, fi = -1, anim = 0, V = null, N = {};
-  function nodeW(n) { return Math.max(n.w || 0, 26 + Math.max(n.label.length * 7.6, (n.sub || '').length * 6.2)); }
   // On a phone, a wide diagram is redrawn top to bottom: its own mobile layout if it has one,
   // otherwise the layout transposed (x and y swapped), so it fits the width instead of shrinking.
   let narrow = false;
-  function bboxW(v) { let a = 1e9, b = -1e9; for (const gr of v.groups || []) { a = Math.min(a, gr.x); b = Math.max(b, gr.x + gr.w); } for (const n of v.nodes) { const w = nodeW(n); a = Math.min(a, n.x - w / 2); b = Math.max(b, n.x + w / 2); } return b - a; }
-  // Phone layouts are packed tight; any two boxes that still collide get pushed apart by moving
-  // the lower one, and everything below it, further down (groups stretch to match).
-  function declump(v) {
-    const ns = v.nodes.map(n => ({ ...n })), gs = (v.groups || []).map(g => ({ ...g })), box = n => { const w = nodeW(n), h = n.sub ? 42 : 32; return [n.x - w / 2, n.y - h / 2, n.x + w / 2, n.y + h / 2]; };
-    for (let it = 0; it < 60; it++) {
-      let hit = null;
-      for (const a of ns) for (const b of ns) { if (a === b || a.y > b.y || (a.y === b.y && a.x > b.x)) continue; const A = box(a), B = box(b); if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > -6 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > -6) { hit = [a, b, A[3] + 10 - B[1]]; break; } if (hit) break; }
-      if (!hit) break;
-      const [a, b, need] = hit, t = b.y;
-      for (const n of ns) if (n === b || (n.y > a.y && n.y >= t)) n.y += need;
-      for (const g of gs) { if (g.y >= t - 20) g.y += need; else if (g.y + g.h >= t - 20) g.h += need; }
-    }
-    return { ...v, nodes: ns, groups: gs };
-  }
-  function phoneView(v) {
-    if (!narrow || bboxW(v) < 400) return v;
-    return declump(phoneLayout(v));
-  }
+  const bboxW = v => { const b = layoutDiagram(v, 1e4, false).vb; return b[2] - 28; };
+  const phoneView = v => !narrow || bboxW(v) < 400 ? v : phoneLayout(v);
   function phoneLayout(v) {
-    if (v.mobile) { const P = v.mobile.pos || {}; return { ...v, groups: v.mobile.groups || [], nodes: v.nodes.map(n => P[n.id] ? { ...n, x: P[n.id][0], y: P[n.id][1] } : n) }; }
+    if (v.mobile) { const P = v.mobile.pos || {}; return { ...v, wrap: v.mobile.wrap, groups: v.mobile.groups || [], nodes: v.nodes.map(n => P[n.id] ? { ...n, x: P[n.id][0], y: P[n.id][1] } : n) }; }
     const k = v.mk || 1;
     // Swap axes, then close up big vertical gaps so a short chain does not turn into a tall ladder.
     const ys = [...new Set(v.nodes.map(n => n.x))].sort((a, b) => a - b), MAXG = 96;
@@ -259,8 +242,11 @@ export function diagram(el, d) {
     const fy = y => { if (y <= ys[0]) return at[0] - (ys[0] - y); for (let i = 1; i < ys.length; i++) if (y <= ys[i]) return at[i - 1] + (y - ys[i - 1]) * (at[i] - at[i - 1]) / (ys[i] - ys[i - 1]); return at[at.length - 1] + (y - ys[ys.length - 1]); };
     return { ...v, groups: (v.groups || []).map(g => { const y0 = fy(g.x), y1 = fy(g.x + g.w); return { ...g, x: g.y * k, y: y0, w: g.h * k, h: y1 - y0 }; }), nodes: v.nodes.map(n => ({ ...n, x: n.y * k, y: fy(n.x) })) };
   }
-  new ResizeObserver(() => { const nw = el.clientWidth < 540; if (nw !== narrow) { narrow = nw; build(); } }).observe(el);
-  narrow = el.clientWidth > 0 && el.clientWidth < 540;
+  // The layout is made for the width on screen, so it is redone when that changes, and once the fonts are in.
+  let width = 0;
+  const fit = () => { const w = el.clientWidth - 2; if (w > 0 && w !== width) { width = w; narrow = w < 540; return true; } return false; };
+  new ResizeObserver(() => { if (fit()) build(); }).observe(el);
+  document.fonts?.ready.then(() => { if (el.isConnected) build(); });
   // Every trace also plays its return leg: the reply retraces the path unless the flow gives its own
   // ret {path, steps} (or an array of steps), or sets ret:false with a retNote for one-way traffic.
   function retOf(f) {
@@ -270,28 +256,27 @@ export function diagram(el, d) {
   }
   function build() {
     cancelAnimationFrame(anim);
-    const v = V = phoneView(views[vi]); N = Object.fromEntries(v.nodes.map(n => [n.id, n]));
+    fit();
+    const v = V = layoutDiagram(phoneView(views[vi]), width || 700, narrow); N = Object.fromEntries(v.nodes.map(n => [n.id, n]));
     if (fi < 0 && sel === null && v.flows?.length) fi = 0;
     let g = '';
-    for (const gr of v.groups || []) g += `<rect x="${gr.x}" y="${gr.y}" width="${gr.w}" height="${gr.h}" rx="12" fill="${gr.color ? `color-mix(in srgb,${gr.color} 7%,transparent)` : 'none'}" stroke="${gr.color ? tone(gr.color, 25) : 'var(--line2)'}" stroke-dasharray="${gr.dash === false ? '' : '5 4'}"/><text x="${gr.x + 10}" y="${gr.y + (gr.lb ? gr.h - 9 : 17)}" font-size="13.5" font-weight="650" fill="${gr.color ? tone(gr.color, 60) : 'var(--mut)'}">${esc(gr.label)}</text>`;
+    for (const gr of v.groups) g += `<rect x="${gr.x + .5}" y="${gr.y + .5}" width="${gr.w}" height="${gr.h}" rx="12" fill="${gr.color ? `color-mix(in srgb,${gr.color} 7%,transparent)` : 'none'}" stroke="${gr.color ? tone(gr.color, 25) : 'var(--line2)'}" stroke-dasharray="${gr.dash === false ? '' : '5 4'}"/>`;
     v.edges.forEach(([a, b], i) => { const A = N[a], B = N[b]; g += `<line data-e="${i}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`; });
-    for (const [a, b, lbl] of v.edges) if (lbl) { const A = N[a], B = N[b]; g += `<text x="${(A.x + B.x) / 2}" y="${(A.y + B.y) / 2 - 5}" text-anchor="middle" font-size="12.5" fill="var(--ink2)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(lbl)}</text>`; }
-    for (const n of v.nodes) {
-      const w = nodeW(n), h = n.sub ? 42 : 32;
-      g += `<g class="dn" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}"><rect class="dnb" x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="8"/><rect x="${n.x - w / 2}" y="${n.y - h / 2 + 7}" width="4" height="${h - 14}" rx="2" fill="${n.color ? tone(n.color) : 'var(--mut)'}"/><text x="${n.x + 1}" y="${n.y + (n.sub ? -2 : 4)}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${esc(n.label)}</text>${n.sub ? `<text x="${n.x + 1}" y="${n.y + 13}" text-anchor="middle" font-size="12.5" fill="var(--ink2)" font-family="Geist Mono,monospace">${esc(n.sub)}</text>` : ''}</g>`;
-    }
+    for (const gr of v.groups) g += `<text x="${gr.at[0]}" y="${gr.at[1] + 14}" class="dgl" fill="${gr.color ? tone(gr.color, 60) : 'var(--ink2)'}">${esc(gr.label)}</text>`;
+    // The moving dot slides under labels and boxes, so it never covers their text.
     g += `<circle class="dot" r="7" stroke="var(--bg)" stroke-width="2" opacity="0"/>`;
-    let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
-    const ext = (x0, y0, x1, y1) => { bx0 = Math.min(bx0, x0); by0 = Math.min(by0, y0); bx1 = Math.max(bx1, x1); by1 = Math.max(by1, y1); };
-    for (const gr of v.groups || []) ext(gr.x, gr.y, gr.x + gr.w, gr.y + gr.h);
-    for (const n of v.nodes) { const w = nodeW(n), h = n.sub ? 42 : 32; ext(n.x - w / 2, n.y - h / 2, n.x + w / 2, n.y + h / 2); }
-    bx0 = Math.round(bx0 - 16); by0 = Math.round(by0 - 14); const bw = Math.round(bx1 + 16 - bx0), bh = Math.round(by1 + 14 - by0);
+    for (const l of v.labels) g += `<g class="dll"><rect x="${l.x - l.w / 2}" y="${l.y - l.h / 2}" width="${l.w}" height="${l.h}" rx="5"/><text x="${l.x}" y="${l.y + 4.5}">${esc(l.text)}</text></g>`;
+    for (const n of v.nodes) {
+      const { w, h } = n, x = n.x - w / 2, y = n.y - h / 2;
+      g += `<g class="dn" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}"><rect class="dnb" x="${x + .5}" y="${y + .5}" width="${w - 1}" height="${h - 1}" rx="8"/><rect x="${x + 1}" y="${y + 7}" width="4" height="${h - 14}" rx="2" fill="${n.color ? tone(n.color) : 'var(--mut)'}"/><text x="${n.x + 2}" y="${y + (n.lines.length ? 18 : 21)}" class="dnl">${esc(n.label)}</text>${n.lines.map((t, i) => `<text x="${n.x + 2}" y="${y + 34 + 16 * i}" class="dns">${esc(t)}</text>`).join('')}</g>`;
+    }
+    const [bx0, by0, bw, bh] = v.vb;
     const bar = (views.length > 1 ? `<div class="seg">${views.map((x, i) => `<button data-v="${i}" class="${i === vi ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : '');
     const flows = v.flows?.length ? `<div class="dflows"><span class="hintx">Trace:</span>${v.flows.map((f, i) => `<button class="chip" data-f="${i}">${esc(f.name)}</button>`).join('')}</div>` : '';
     // Info: the caption and every node's text share one grid cell (tallest wins); a traced flow replaces it.
     const stack = `<div class="dstk dnodes"><div data-k="cap">${v.caption || 'Click any device to see what it does.'}</div>${v.nodes.map(n => `<div data-k="n:${n.id}"><b>${esc(n.label)}</b> ${n.info || ''}</div>`).join('')}</div>`;
     const fl = v.flows?.length ? `<div class="dstk dflowk" hidden>${v.flows.map((f, i) => { const R = retOf(f); return `<div data-k="f:${i}"><b>${esc(f.name)}</b><div class="dlegs"><div><div class="dret">Request <span>(solid)</span></div><ol class="dsteps">${f.steps.map(t => `<li>${t}</li>`).join('')}</ol></div><div>${R ? `<div class="dret">Return traffic <span>(dashed)</span></div><ol class="dsteps dsr">${R.steps.map(t => `<li>${t}</li>`).join('')}</ol>` : `<div class="dret">Return traffic</div><p class="dnone">${f.retNote || 'One way: nothing comes back on this trace.'}</p>`}</div></div></div>`; }).join('')}</div>` : '';
-    el.innerHTML = fig(d.title, bar) + flows + `<div class="dsc"><svg viewBox="${bx0} ${by0} ${bw} ${bh}" width="100%" style="display:block;margin:0 auto;max-width:${bw}px;min-width:${Math.round(Math.min(bw * .72, 540))}px" role="img" aria-label="${esc(d.title)}">${g}</svg></div><div class="cap dinfo" aria-live="polite">${stack}${fl}</div></div>`;
+    el.innerHTML = fig(d.title, bar) + flows + `<div class="dsc"><svg viewBox="${bx0} ${by0} ${bw} ${bh}" width="${bw}" height="${bh}" style="display:block;margin-left:${Math.max(0, Math.floor((width - bw) / 2))}px" role="img" aria-label="${esc(d.title)}">${g}</svg></div><div class="cap dinfo" aria-live="polite">${stack}${fl}</div></div>`;
     const dsc = el.querySelector('.dsc'); dsc.classList.toggle('over', dsc.scrollWidth > dsc.clientWidth + 2);
     el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vi = +b.dataset.v; sel = null; fi = -1; build(); });
     el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fi = fi === +b.dataset.f ? -1 : +b.dataset.f; sel = null; paint(); });
@@ -302,7 +287,7 @@ export function diagram(el, d) {
     cancelAnimationFrame(anim);
     const v = V, flow = fi >= 0 ? v.flows[fi] : null, fcol = flow?.color ? tone(flow.color) : 'var(--ac)';
     const onPath = new Set(); if (flow) for (let i = 0; i < flow.path.length - 1; i++) { onPath.add(flow.path[i] + '|' + flow.path[i + 1]); onPath.add(flow.path[i + 1] + '|' + flow.path[i]); }
-    el.querySelectorAll('line[data-e]').forEach(ln => { const [a, b] = v.edges[+ln.dataset.e], hot = onPath.has(a + '|' + b); ln.classList.remove('dret-e', 'mf', 'mr'); ln.setAttribute('stroke', hot ? fcol : 'var(--line2)'); ln.setAttribute('stroke-width', hot ? 3 : 1.6); });
+    el.querySelectorAll('line[data-e]').forEach(ln => { const [a, b] = v.edges[+ln.dataset.e], hot = onPath.has(a + '|' + b); ln.classList.remove('dret-e', 'mf', 'mr'); ln.setAttribute('stroke', hot ? fcol : 'var(--line2)'); ln.setAttribute('stroke-width', hot ? 3 : 2); });
     el.querySelectorAll('.dn').forEach(gn => {
       const n = N[gn.dataset.id], on = sel === n.id, inP = flow && flow.path.includes(n.id), r = gn.querySelector('.dnb');
       r.setAttribute('fill', on ? `color-mix(in srgb,${n.color || 'var(--ac)'} 16%,var(--bg))` : 'var(--bg)');
@@ -328,7 +313,7 @@ export function diagram(el, d) {
       ln.classList.toggle('dret-e', !!back); ln.classList.toggle('mf', !!back && !!rdir[a + '|' + b]); ln.classList.toggle('mr', !!back && !rdir[a + '|' + b]);
       if (back) { ln.setAttribute('stroke', fcol); ln.setAttribute('stroke-width', 2.6); }
       else if (onPath.has(a + '|' + b)) { ln.setAttribute('stroke', fcol); ln.setAttribute('stroke-width', 3); }
-      else { ln.setAttribute('stroke', 'var(--line2)'); ln.setAttribute('stroke-width', 1.6); }
+      else { ln.setAttribute('stroke', 'var(--line2)'); ln.setAttribute('stroke-width', 2); }
     });
     const segDur = 700, gap = 450, t1 = (fw.length - 1) * segDur, t2 = R ? t1 + gap + (bw.length - 1) * segDur : t1, loop = t2 + 1400;
     const mark = (lis, k) => lis.forEach((li, j) => li.classList.toggle('on', j === k));

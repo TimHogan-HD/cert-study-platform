@@ -127,7 +127,7 @@ export const SIMS = [
       title: 'Edge firewall and screened subnet', w: 900, h: 520,
       zones: [{ x: 20, y: 20, w: 260, h: 200, label: 'Internet' }, { x: 340, y: 300, w: 300, h: 200, label: 'DMZ · VLAN 50 · 172.16.50.0/24' }, { x: 660, y: 300, w: 220, h: 200, label: 'LAN · VLAN 10' }],
       nodes: [
-        { id: 'TESTER', x: 150, y: 120, icon: 'laptop', label: 'Internet tester', sub: '203.0.113.50' }, { id: 'FW1', x: 450, y: 120, icon: 'fw', label: 'FW1', sub: 'Firewall' }, { id: 'SW1', x: 600, y: 225, icon: 'switch', label: 'SW1' },
+        { id: 'TESTER', x: 150, y: 120, icon: 'laptop', label: 'Internet tester', sub: '203.0.113.50' }, { id: 'FW1', x: 450, y: 120, icon: 'fw', label: 'FW1', sub: 'Firewall' }, { id: 'SW1', x: 450, y: 225, icon: 'switch', label: 'SW1' },
         { id: 'WEB', x: 420, y: 400, icon: 'server', label: 'Web server', sub: '172.16.50.10' }, { id: 'MAIL', x: 560, y: 400, icon: 'server', label: 'Mail server', sub: '172.16.50.20' },
         { id: 'PC1', x: 770, y: 400, icon: 'pc', label: 'Staff PC', sub: '10.1.10.20' },
       ],

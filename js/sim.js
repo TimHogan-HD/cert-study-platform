@@ -1,3 +1,4 @@
+import { drawMap } from './sim-map.js';
 // Exam-style network simulation PBQs, modeled on CompTIA's official sample (demosim.comptia.org):
 // a titled network diagram; click a device to open its window (command prompt, network settings,
 // switch ports, router interfaces and access control lists); a movable question panel; Reset.
@@ -203,18 +204,13 @@ export function mountSim(el, q, opts = {}) {
   el.innerHTML = `<div class="sim">
     <div class="sim-bar"><b>${esc(D.title || 'Network diagram')}</b><span style="flex:1"></span><button class="btn sm" data-a="showq">Show Question</button><button class="btn sm" data-a="reset">Reset All Answers</button></div>
     <div class="sim-ws">
-      <div class="sim-mapw"><svg class="sim-map" viewBox="0 0 ${D.w} ${D.h}" role="img" aria-label="${esc(D.title || 'Network diagram')}">
-        ${(D.zones || []).map(z => `<g class="sim-zone"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10"/></g>`).join('')}
-        ${D.links.map(([a, b, l]) => { const A = D.nodes.find(n => n.id === a), B = D.nodes.find(n => n.id === b); return `<line class="sim-link" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>${l ? `<text class="sim-ll" x="${(A.x + B.x) / 2 + 10}" y="${(Math.abs(B.y - A.y) > Math.abs(B.x - A.x) ? ((Math.min(A.y, B.y) + ((A.y < B.y ? A : B).sub ? 50 : 38)) + (Math.max(A.y, B.y) - 24)) / 2 : (A.y + B.y) / 2) + 4}">${esc(l)}</text>` : ''}`; }).join('')}
-        ${(D.zones || []).map(z => `<g class="sim-zone"><text x="${z.x + 10}" y="${z.y + 18}">${esc(z.label)}</text></g>`).join('')}
-        ${D.nodes.map(n => `<g class="sim-node${nodeKind(n.id) !== 'none' ? ' click' : ''}" data-n="${n.id}" transform="translate(${n.x},${n.y})" ${nodeKind(n.id) !== 'none' ? `tabindex="0" role="button" aria-label="Open ${esc(n.label)}"` : ''}><rect class="sim-hit" x="-44" y="-26" width="88" height="66" rx="8"/><g class="sim-ic">${ICON[n.icon] || ICON.pc}</g><text y="30">${esc(n.label)}</text>${n.sub ? `<text class="sub" y="43">${esc(n.sub)}</text>` : ''}</g>`).join('')}
-      </svg></div>
+      <div class="sim-mapw"></div>
       <div class="sim-qp" role="dialog" aria-label="Question"><div class="sim-wh" data-drag><b>Question</b><span style="flex:1"></span><button class="sim-x" data-a="minq" aria-label="Minimize question">–</button></div><div class="sim-qb">${q.brief}${q.tasks ? `<ul>${q.tasks.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}<p class="sim-tip">Click a device in the diagram to open it.${exam ? '' : ' Type <code>help</code> in a command prompt for the commands this simulation supports.'}</p></div></div>
       <div class="sim-wins"></div>
     </div>
     ${exam ? '' : `<div class="pbq-bar"><button class="btn pri" data-a="check">Check my work</button><span class="pbq-score" aria-live="polite"></span></div>`}
     <div class="pbq-fb"></div></div>`;
-  const ws = el.querySelector('.sim-ws'), wins = el.querySelector('.sim-wins'), qp = el.querySelector('.sim-qp');
+  const mapw = el.querySelector('.sim-mapw'), ws = el.querySelector('.sim-ws'), wins = el.querySelector('.sim-wins'), qp = el.querySelector('.sim-qp');
   let z = 10;
   const front = w => { w.style.zIndex = ++z; };
   function draggable(w) {
@@ -248,10 +244,9 @@ export function mountSim(el, q, opts = {}) {
       : kind === 'switch' ? ['Ports'] : ['Interfaces', 'Access Control List'];
     const n = wins.children.length;
     w = document.createElement('div'); w.className = 'sim-win'; w.dataset.w = id;
-    // Open on the side away from the device so the diagram stays usable; stagger repeats.
-    const wsw = ws.clientWidth, left = node.x / D.w > 0.5;
-    const ww = Math.min(720, wsw - 24);
-    w.style.left = Math.max(12, left ? 12 + n * 24 : wsw - ww - 12 - n * 24) + 'px'; w.style.top = (12 + n * 24) + 'px';
+    // Open over the map, so the question stays readable beside it; stagger repeats.
+    const wide = Math.min(720, mapw.clientWidth - 24);
+    if (!matchMedia('(max-width:700px)').matches) { w.style.width = wide + 'px'; w.style.left = Math.min(12 + n * 24, ws.clientWidth - wide - 12) + 'px'; w.style.top = (12 + n * 24) + 'px'; }
     w.innerHTML = `<div class="sim-wh" data-drag><b>${esc(node.label)}</b>${node.sub ? `<span class="sim-ws2">${esc(node.sub)}</span>` : ''}<span style="flex:1"></span><button class="sim-x" aria-label="Close ${esc(node.label)}">×</button></div>
       ${tabs.length > 1 ? `<div class="sim-tabs" role="tablist">${tabs.map((t, i) => `<button role="tab" class="${i ? '' : 'on'}" data-t="${i}">${t}</button>`).join('')}</div>` : ''}
       <div class="sim-body"></div>`;
@@ -263,8 +258,19 @@ export function mountSim(el, q, opts = {}) {
     show(0);
     if (matchMedia('(max-width:700px)').matches) w.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
-  el.querySelectorAll('.sim-node.click').forEach(g => { g.onclick = () => openWin(g.dataset.n); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWin(g.dataset.n); } }; });
+  let drawn = 0;
+  const draw = () => {
+    const w = Math.floor(mapw.clientWidth); if (!w || w === drawn) return;
+    drawn = w; const at = mapw.contains(document.activeElement) && document.activeElement.closest('.sim-node');
+    mapw.innerHTML = drawMap(D, w, ICON, id => nodeKind(id) !== 'none');
+    mapw.querySelectorAll('.sim-node.click').forEach(g => { g.onclick = () => openWin(g.dataset.n); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWin(g.dataset.n); } }; });
+    if (at) mapw.querySelector(`[data-n="${at.dataset.n}"]`).focus({ preventScroll: true });
+  };
+  draw(); new ResizeObserver(draw).observe(mapw);
+  if (document.fonts) document.fonts.ready.then(() => { drawn = 0; draw(); });
 
+  // In a narrow window each table row becomes a card, so every cell carries its column's name.
+  const nameCells = body => { const h = [...body.querySelectorAll('.sim-t th')].map(t => t.querySelector('.sr') ? '' : t.textContent); body.querySelectorAll('.sim-t tbody tr').forEach(tr => [...tr.cells].forEach((c, i) => { c.dataset.h = h[i]; })); };
   function render(body, id, tab) {
     if (tab === 'Command Prompt') return cmd(body, id);
     if (tab === 'Network Settings') return hostSet(body, id);
@@ -310,6 +316,7 @@ export function mountSim(el, q, opts = {}) {
       <td><select data-f="mode"><option value="access" ${x.mode === 'access' ? 'selected' : ''}>Access</option><option value="trunk" ${x.mode === 'trunk' ? 'selected' : ''}>Trunk</option></select></td>
       <td>${x.mode === 'trunk' ? `<input data-f="allowed" class="mono" value="${esc(x.allowed === 'all' ? 'all' : (x.allowed || []).join(','))}" aria-label="Allowed VLANs on ${p}" title="Allowed VLANs, comma separated, or all">` : `<select data-f="vlan" aria-label="VLAN for ${p}">${(q.vlans || []).map(v => `<option value="${v.id}" ${+x.vlan === +v.id ? 'selected' : ''}>${v.id} ${esc(v.name)}</option>`).join('')}</select>`}</td>
       <td><span class="sim-st ${x.status}">${x.status === 'up' ? 'Up' : x.status === 'err-disabled' ? 'Err-disabled' : 'Shut down'}</span> <button type="button" class="btn sm" data-f="toggle">${x.status === 'up' ? 'Shut down' : 'Enable'}</button></td></tr>`).join('')}</tbody></table></div><p class="sim-cap2">${q.portsNote || 'Changes apply immediately. Trunk ports list allowed VLANs separated by commas.'}</p>`;
+    nameCells(body);
     body.querySelectorAll('tr[data-p]').forEach(tr => {
       const x = s.ports[tr.dataset.p];
       tr.querySelectorAll('[data-f]').forEach(c => {
@@ -327,6 +334,7 @@ export function mountSim(el, q, opts = {}) {
   function ifaces(body, id) {
     const r = N.routers[id];
     body.innerHTML = `<div class="sim-tw"><table class="sim-t"><thead><tr><th>Interface</th><th>VLAN</th><th>IP address</th><th>Subnet mask</th><th>Status</th></tr></thead><tbody>${r.ifs.map((f, i) => `<tr data-i="${i}"><td class="mono">${esc(f.name)}</td><td>${f.vlan === null ? '—' : f.vlan}</td><td><input class="mono" data-f="ip" value="${esc(f.ip)}" aria-label="IP address of ${esc(f.name)}" inputmode="decimal"></td><td><input class="mono" data-f="mask" value="${esc(f.mask)}" aria-label="Subnet mask of ${esc(f.name)}" inputmode="decimal"></td><td><span class="sim-st ${f.up ? 'up' : 'shutdown'}">${f.up ? 'Up' : 'Shut down'}</span> <button type="button" class="btn sm" data-f="toggle">${f.up ? 'Shut down' : 'Enable'}</button></td></tr>`).join('')}</tbody></table></div><p class="sim-cap2">IP changes apply when you leave the field.</p><p class="sim-msg" aria-live="polite"></p>`;
+    nameCells(body);
     body.querySelectorAll('tr[data-i]').forEach(tr => {
       const f = r.ifs[+tr.dataset.i];
       tr.querySelectorAll('[data-f]').forEach(c => {
@@ -351,6 +359,7 @@ export function mountSim(el, q, opts = {}) {
       ${rules.map((x, i) => `<tr data-i="${i}"><td class="mono">${i + 1}</td><td><span class="sim-act2 ${x.action}">${x.action === 'permit' ? 'Permit' : 'Deny'}</span></td><td class="mono">${esc(x.proto || 'ip').toUpperCase()}</td><td class="mono">${esc(x.src)}</td><td class="mono">${esc(x.dst)}</td><td class="mono">${esc(x.port || 'any')}</td><td class="sim-ops"><button type="button" class="sim-ib" data-op="up" aria-label="Move line ${i + 1} up" ${i ? '' : 'disabled'}>↑</button><button type="button" class="sim-ib" data-op="dn" aria-label="Move line ${i + 1} down" ${i < rules.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="sim-ib del" data-op="del" aria-label="Remove line ${i + 1}">×</button></td></tr>`).join('')}
       <tr class="sim-add"><td>+</td><td><select data-n="action" aria-label="Action"><option value="permit">Permit</option><option value="deny">Deny</option></select></td><td><select data-n="proto" aria-label="Protocol">${PR.map(p => `<option value="${p}">${p.toUpperCase()}</option>`).join('')}</select></td><td><input data-n="src" class="mono" placeholder="any" aria-label="Source: any, a host IP, or a network such as 10.1.10.0/24"></td><td><input data-n="dst" class="mono" placeholder="any" aria-label="Destination: any, a host IP, or a network such as 10.1.10.0/24"></td><td><input data-n="port" class="mono" placeholder="any" aria-label="Port" inputmode="numeric"></td><td><button type="button" class="btn sm" data-op="add">Add</button></td></tr>
       </tbody></table></div><p class="sim-msg" aria-live="polite"></p>`;
+    nameCells(body);
     const pk = body.querySelector('[data-a=pick]'); if (pk) pk.onchange = () => acls(body, id, pk.value);
     body.querySelectorAll('[data-op]').forEach(b => b.onclick = () => {
       const i = +(b.closest('tr').dataset.i), op = b.dataset.op;

@@ -93,14 +93,14 @@ username tim privilege 15 secret &lt;strong&gt;</pre>`, caption: 'Only SSH and H
     ],
   },
   zones: {
-    title: 'Security zones', views: [{ name: 'Screened subnet', vb: [760, 300], groups: [
+    title: 'Security zones', views: [{ name: 'Screened subnet', vb: [760, 300], mobile: {"groups": [{"x": 8, "y": 8, "w": 310, "h": 86, "label": "Untrusted", "color": "#5b6475"}, {"x": 8, "y": 234, "w": 156, "h": 84, "label": "Screened subnet", "lb": true, "color": "#d4890b"}, {"x": 8, "y": 360, "w": 310, "h": 84, "label": "Trusted", "lb": true, "color": "#3451d1"}], "pos": {"inet": [66, 62], "user": [258, 62], "fw": [236, 170], "web": [85, 266], "app": [150, 392], "pc": [260, 392]}}, groups: [
       { x: 20, y: 20, w: 170, h: 260, label: 'Untrusted', color: C.net },
       { x: 300, y: 170, w: 180, h: 110, label: 'Screened subnet', color: C.dmz, lb: true },
       { x: 560, y: 20, w: 180, h: 260, label: 'Trusted', color: C.in },
     ], nodes: [
       { id: 'inet', x: 105, y: 90, label: 'Internet', sub: 'untrusted', color: C.net },
       { id: 'user', x: 105, y: 200, label: 'Customer', color: C.net },
-      { id: 'fw', x: 390, y: 70, label: 'Firewall', sub: 'three legs', color: C.fw, info: 'One firewall with three interfaces (or two firewalls back to back). Each zone has its own rules.' },
+      { id: 'fw', x: 390, y: 90, label: 'Firewall', sub: 'three legs', color: C.fw, info: 'One firewall with three interfaces (or two firewalls back to back). Each zone has its own rules.' },
       { id: 'web', x: 390, y: 215, label: 'Public web', sub: 'DMZ', color: C.dmz, info: 'Public-facing servers live in the screened subnet (formerly DMZ). If one is compromised, the attacker still faces the firewall before reaching inside.' },
       { id: 'app', x: 650, y: 90, label: 'Database', sub: 'internal', color: C.in },
       { id: 'pc', x: 650, y: 200, label: 'Staff PCs', color: C.in },
@@ -110,11 +110,6 @@ username tim privilege 15 secret &lt;strong&gt;</pre>`, caption: 'Only SSH and H
         { name: 'Web server to database', color: C.dmz, path: ['web', 'fw', 'app'], steps: ['The web app needs data.', 'Firewall: DMZ to trusted allowed only to the DB port from this one server.', 'Database answers.'] },
         { ret: false, retNote: 'One way: the connection is denied, so nothing comes back.', name: 'Attacker from Internet to staff', color: C.fw, path: ['inet', 'fw'], steps: ['Inbound connection to a staff PC.', 'Denied: untrusted may never start connections into the trusted zone.'] },
       ],
-      mobile: { pos: { inet: [90, 60], user: [270, 60], fw: [250, 170], web: [90, 280], app: [90, 410], pc: [270, 410] }, groups: [
-        { x: 10, y: 20, w: 340, h: 80, label: 'Untrusted', color: C.net },
-        { x: 10, y: 245, w: 170, h: 80, label: 'Screened subnet', color: C.dmz, lb: true },
-        { x: 10, y: 375, w: 340, h: 80, label: 'Trusted', color: C.in, lb: true },
-      ] },
       caption: 'Traffic from a less trusted zone into a more trusted one is denied unless a rule allows it. Inside users may start connections outward, and the stateful firewall allows the replies.' }],
   },
   keys: { items: [['Generate', 'strong random keys, right length'], ['Store', 'HSM or key vault, never in scripts'], ['Rotate', 'on a schedule and after staff leave'], ['Revoke', 'CRL or OCSP for certificates'], ['Escrow / backup', 'so encrypted data is recoverable']] },

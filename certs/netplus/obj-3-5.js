@@ -58,12 +58,12 @@ const data = {
     ],
   },
   jump: {
-    title: 'Jump box', views: [{ name: 'Through a jump host', vb: [720, 280], mobile: {"groups": [{"x": 8, "y": 172, "w": 344, "h": 160, "label": "Management VLAN", "color": "#8e4ec6"}], "pos": {"adm": [180, 35], "jb": [180, 125], "sw": [180, 220], "fw": [90, 295], "srv": [270, 295]}}, groups: [{ x: 420, y: 20, w: 290, h: 245, label: 'Management VLAN', color: C.oob }], nodes: [
-      { id: 'adm', x: 90, y: 140, label: 'Admin laptop', sub: 'user VLAN', color: C.user, info: 'Admin workstations cannot reach device management addresses directly. Firewall rules allow only the jump box.' },
-      { id: 'jb', x: 290, y: 140, label: 'Jump box', sub: 'MFA · logging · hardened', color: C.jump, info: '<b>Jump box / jump host / bastion.</b> A hardened, closely monitored server that admins log into first (with MFA), and from which they reach managed devices. One controlled, audited path in.' },
-      { id: 'sw', x: 560, y: 70, label: 'Switches', sub: 'SSH only from jump box', color: C.dev },
-      { id: 'fw', x: 560, y: 150, label: 'Firewalls', color: C.fw },
-      { id: 'srv', x: 560, y: 230, label: 'Servers', color: C.hq },
+    title: 'Jump box', views: [{ name: 'Through a jump host', vb: [720, 280], mobile: {"groups": [{"x": 8, "y": 190, "w": 310, "h": 152, "label": "Management VLAN", "color": "#8e4ec6", "lb": true}], "pos": {"adm": [163, 30], "jb": [163, 120], "fw": [66, 222], "srv": [262, 222], "sw": [163, 290]}}, groups: [{ x: 540, y: 8, w: 224, h: 240, label: 'Management VLAN', color: C.oob }], nodes: [
+      { id: 'adm', x: 66, y: 140, label: 'Admin laptop', sub: 'user VLAN', color: C.user, info: 'Admin workstations cannot reach device management addresses directly. Firewall rules allow only the jump box.' },
+      { id: 'jb', x: 362, y: 140, label: 'Jump box', sub: 'MFA · logging · hardened', color: C.jump, info: '<b>Jump box / jump host / bastion.</b> A hardened, closely monitored server that admins log into first (with MFA), and from which they reach managed devices. One controlled, audited path in.' },
+      { id: 'sw', x: 652, y: 60, label: 'Switches', sub: 'SSH only from jump box', color: C.dev },
+      { id: 'fw', x: 652, y: 140, label: 'Firewalls', color: C.fw },
+      { id: 'srv', x: 652, y: 220, label: 'Servers', color: C.hq },
     ], edges: [['adm', 'jb', 'RDP / SSH + MFA'], ['jb', 'sw'], ['jb', 'fw'], ['jb', 'srv']],
       flows: [{ name: 'Admin changes a switch', path: ['adm', 'jb', 'sw'], steps: ['The admin logs into the jump box with MFA. The session is recorded.', 'From the jump box, they SSH to the switch. The switch only accepts SSH from the jump box address.', 'The change is made, with a full audit trail.'] }],
       caption: 'Reduces the attack surface to one hardened host instead of every admin PC.' }],
@@ -79,12 +79,12 @@ const data = {
       ], edges: [['adm', 'core', 'production'], ['core', 'r1', 'production'], ['core', 'sw', 'production']],
         flows: [{ name: 'SSH to the router', path: ['adm', 'core', 'r1'], steps: ['The admin connects.', 'Management traffic shares the production network.', 'Works, until the core switch is the thing that is broken.'] }],
         caption: '<b>In-band:</b> management rides the same network as user traffic (often in its own VLAN). Cheap, but if the network fails you lose management with it.' },
-      { name: 'Out-of-band', vb: [720, 290], mobile: {"groups": [{"x": 8, "y": 178, "w": 344, "h": 150, "label": "Separate OOB network", "color": "#8e4ec6", "lb": true}], "pos": {"adm": [180, 35], "core": [70, 135], "cs": [290, 135], "con": [270, 225], "r1": [90, 225]}}, groups: [{ x: 380, y: 210, w: 330, h: 72, label: 'Separate OOB network', color: C.oob, lb: true }], nodes: [
+      { name: 'Out-of-band', vb: [720, 290], mobile: {"groups": [{"x": 140, "y": 108, "w": 178, "h": 206, "label": "Separate OOB network", "color": "#8e4ec6", "lb": true}], "pos": {"adm": [163, 30], "core": [62, 140], "cs": [229, 150], "con": [229, 260], "r1": [62, 260]}, "wrap": ["cs"]}, groups: [{ x: 224, y: 186, w: 474, h: 86, label: 'Separate OOB network', color: C.oob, lb: true }], nodes: [
         { id: 'adm', x: 90, y: 110, label: 'Admin', color: C.user },
-        { id: 'core', x: 300, y: 60, label: 'Core switch', sub: 'down', color: '#9aa0aa' },
-        { id: 'r1', x: 560, y: 60, label: 'Router', color: C.hq },
-        { id: 'cs', x: 300, y: 200, label: 'Console server', sub: 'own Internet / LTE', color: C.oob, info: 'A console server (terminal server) wired to every device\'s console port, reachable through its own path such as a separate ISP link or a cellular modem.' },
-        { id: 'con', x: 560, y: 245, label: 'Console ports', sub: 'every device', color: C.oob },
+        { id: 'core', x: 320, y: 50, label: 'Core switch', sub: 'down', color: '#9aa0aa' },
+        { id: 'r1', x: 620, y: 50, label: 'Router', color: C.hq },
+        { id: 'cs', x: 320, y: 220, label: 'Console server', sub: 'own Internet / LTE', color: C.oob, info: 'A console server (terminal server) wired to every device\'s console port, reachable through its own path such as a separate ISP link or a cellular modem.' },
+        { id: 'con', x: 620, y: 220, label: 'Console ports', sub: 'every device', color: C.oob },
       ], edges: [['adm', 'core', 'failed'], ['adm', 'cs', 'LTE link'], ['cs', 'con', 'console cables'], ['con', 'r1']],
         flows: [{ name: 'Fix the router anyway', color: '#8e4ec6', path: ['adm', 'cs', 'con', 'r1'], steps: ['Production is down, so the admin connects to the console server over its own LTE link.', 'The console server reaches the router\'s console port directly.', 'Out-of-band session established.', 'The admin fixes the router with no dependency on the broken network.'] }],
         caption: '<b>Out-of-band:</b> a separate path (console server, dedicated management network, cellular) that still works when production does not.' },

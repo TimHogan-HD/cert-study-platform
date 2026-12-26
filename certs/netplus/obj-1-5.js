@@ -7,7 +7,7 @@ const fiberSvg = (multi) => {
     const paths = [[12, '#d4890b'], [28, '#c8333b'], [44, '#8e4ec6']];
     for (const [step, c] of paths) { let d = `M20 70`; let up = true; for (let x = 20 + step * 1.6; x <= 600; x += step * 1.6) { d += ` L${x} ${up ? y0 + 2 : y0 + core - 2}`; up = !up; } rays += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`; }
   } else rays = `<line x1="20" y1="70" x2="600" y2="70" stroke="#d4890b" stroke-width="2.5"/>`;
-  return `<svg viewBox="0 0 640 140" width="640"><rect x="10" y="${70 - core / 2 - 22}" width="600" height="${core + 44}" rx="8" fill="var(--panel)" stroke="var(--line2)"/><rect x="10" y="${y0}" width="600" height="${core}" fill="color-mix(in srgb,#2b8ac6 22%,transparent)"/>${rays}<text x="20" y="${70 - core / 2 - 30}" font-size="12" fill="var(--mut)">${multi ? 'Core 50 or 62.5 µm: many light paths (modes)' : 'Core about 9 µm: one light path'}</text><text x="20" y="${70 + core / 2 + 40}" font-size="12" fill="var(--mut)">cladding</text></svg>`;
+  return `<div class="fbr"><p>${multi ? 'Core 50 or 62.5 µm: many light paths (modes)' : 'Core about 9 µm: one light path'}</p><svg viewBox="9 ${70 - core / 2 - 23} 602 ${core + 46}" width="602" aria-hidden="true"><rect x="10" y="${70 - core / 2 - 22}" width="600" height="${core + 44}" rx="8" fill="var(--panel)" stroke="var(--line2)"/><rect x="10" y="${y0}" width="600" height="${core}" fill="color-mix(in srgb,#2b8ac6 22%,transparent)"/>${rays}</svg><p>The tinted strip is the core. Around it is the cladding, which keeps the light in.</p></div>`;
 };
 const data = {
   wifi: {

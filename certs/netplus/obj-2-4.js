@@ -4,16 +4,16 @@ const C = { isp: '#5b6475', mdf: '#c8333b', idf: '#d4890b', desk: '#3451d1', col
 const data = {
   bldg: {
     title: 'MDF and IDFs in a building',
-    views: [{ name: 'Three floors', vb: [720, 330], mobile: {"groups": [{"x": 8, "y": 14, "w": 344, "h": 92, "label": "Floor 3"}, {"x": 8, "y": 118, "w": 344, "h": 92, "label": "Floor 2"}, {"x": 8, "y": 222, "w": 344, "h": 142, "label": "Floor 1 / basement", "lb": true}], "pos": {"idf3": [110, 62], "d3": [270, 62], "idf2": [110, 166], "d2": [270, 166], "isp": [80, 258], "d1": [275, 258], "mdf": [180, 320]}}, groups: [
-      { x: 20, y: 14, w: 680, h: 92, label: 'Floor 3' }, { x: 20, y: 118, w: 680, h: 92, label: 'Floor 2' }, { x: 20, y: 222, w: 680, h: 100, label: 'Floor 1 / basement' }],
+    views: [{ name: 'Three floors', vb: [720, 330], mobile: {"groups": [{"x": 8, "y": 8, "w": 310, "h": 98, "label": "Floor 3"}, {"x": 8, "y": 144, "w": 310, "h": 98, "label": "Floor 2"}, {"x": 8, "y": 280, "w": 310, "h": 184, "label": "Floor 1 / basement"}], "pos": {"idf3": [76, 65], "d3": [246, 65], "idf2": [76, 201], "d2": [246, 201], "mdf": [76, 337], "d1": [246, 337], "isp": [76, 422]}, "wrap": ["idf3", "d3", "idf2", "d2", "mdf", "isp"]}, groups: [
+      { x: 20, y: 14, w: 680, h: 92, label: 'Floor 3' }, { x: 20, y: 146, w: 680, h: 92, label: 'Floor 2' }, { x: 20, y: 278, w: 680, h: 92, label: 'Floor 1 / basement' }],
       nodes: [
-        { id: 'isp', x: 110, y: 275, label: 'ISP demarc', sub: 'carrier hand-off', color: C.isp, info: 'The demarcation point: where the carrier\'s responsibility ends and yours begins. Usually in or next to the MDF.' },
-        { id: 'mdf', x: 330, y: 275, label: 'MDF', sub: 'core, routers, servers', color: C.mdf, info: '<b>Main distribution frame.</b> The central wiring room: carrier circuits, the edge routers and firewall, the core switches, often the server room. One per building or campus.' },
-        { id: 'idf2', x: 330, y: 165, label: 'IDF 2', sub: 'access switches', color: C.idf, info: '<b>Intermediate distribution frame.</b> A wiring closet on each floor or wing. Access switches and patch panels for the nearby desks. Uplinks to the MDF over fiber backbone.' },
-        { id: 'idf3', x: 330, y: 60, label: 'IDF 3', sub: 'access switches', color: C.idf },
-        { id: 'd2', x: 590, y: 165, label: 'Desks floor 2', sub: '≤ 100 m copper', color: C.desk, info: 'Horizontal cabling: up to 90 m of permanent run plus up to 10 m of patch cords. Too far from the IDF? Add another IDF.' },
-        { id: 'd3', x: 590, y: 60, label: 'Desks floor 3', sub: '≤ 100 m copper', color: C.desk },
-        { id: 'd1', x: 590, y: 275, label: 'Desks floor 1', color: C.desk },
+        { id: 'isp', x: 110, y: 328, label: 'ISP demarc', sub: 'carrier hand-off', color: C.isp, info: 'The demarcation point: where the carrier\'s responsibility ends and yours begins. Usually in or next to the MDF.' },
+        { id: 'mdf', x: 330, y: 328, label: 'MDF', sub: 'core, routers, servers', color: C.mdf, info: '<b>Main distribution frame.</b> The central wiring room: carrier circuits, the edge routers and firewall, the core switches, often the server room. One per building or campus.' },
+        { id: 'idf2', x: 330, y: 196, label: 'IDF 2', sub: 'access switches', color: C.idf, info: '<b>Intermediate distribution frame.</b> A wiring closet on each floor or wing. Access switches and patch panels for the nearby desks. Uplinks to the MDF over fiber backbone.' },
+        { id: 'idf3', x: 330, y: 64, label: 'IDF 3', sub: 'access switches', color: C.idf },
+        { id: 'd2', x: 590, y: 196, label: 'Desks floor 2', sub: '≤ 100 m copper', color: C.desk, info: 'Horizontal cabling: up to 90 m of permanent run plus up to 10 m of patch cords. Too far from the IDF? Add another IDF.' },
+        { id: 'd3', x: 590, y: 64, label: 'Desks floor 3', sub: '≤ 100 m copper', color: C.desk },
+        { id: 'd1', x: 590, y: 328, label: 'Desks floor 1', color: C.desk },
       ],
       edges: [['isp', 'mdf'], ['mdf', 'idf2', 'fiber backbone'], ['idf2', 'idf3', 'fiber backbone'], ['idf2', 'd2', 'Cat 6'], ['idf3', 'd3', 'Cat 6'], ['mdf', 'd1']],
       flows: [{ name: 'Desk on floor 3 to Internet', path: ['d3', 'idf3', 'idf2', 'mdf', 'isp'], steps: ['A PC on floor 3 sends.', 'Its IDF access switch forwards it up the backbone.', 'Through the riser.', 'The MDF core and firewall route it out.', 'To the carrier at the demarc.'] }],
@@ -35,12 +35,12 @@ const data = {
   racksize: { items: [['1U', '1.75 in (44.45 mm)'], ['Full rack', '42U, about 6 ft'], ['Width', '19 in between rails'], ['Heavy gear', 'at the bottom'], ['Lockable', 'rack doors, cabinets, locking cables']] },
   aisle: {
     title: 'Hot aisle / cold aisle',
-    views: [{ name: 'Airflow', vb: [720, 260], mobile: {"groups": [{"x": 8, "y": 55, "w": 344, "h": 75, "label": "Rack row A", "color": "#5b6475"}, {"x": 8, "y": 225, "w": 344, "h": 75, "label": "Rack row B", "color": "#5b6475"}], "pos": {"ra": [180, 95], "ca": [115, 165], "crac": [295, 165], "rb": [180, 265], "ha": [290, 335]}}, groups: [{ x: 210, y: 20, w: 120, h: 180, label: 'Rack row A', color: C.rack }, { x: 470, y: 20, w: 120, h: 180, label: 'Rack row B', color: C.rack }], nodes: [
-      { id: 'crac', x: 400, y: 225, label: 'Cooling unit', sub: 'CRAC / CRAH', color: C.cold, info: 'Computer room air conditioner or air handler. Pushes cold air under the floor or overhead.' },
-      { id: 'ca', x: 400, y: 110, label: 'Cold aisle', sub: 'fronts face here', color: C.cold, info: 'Rack fronts face each other across the cold aisle. Equipment pulls cold air in through the front.' },
-      { id: 'ra', x: 270, y: 110, label: 'Servers', sub: 'front ← · → back', color: C.rack },
-      { id: 'rb', x: 530, y: 110, label: 'Servers', sub: 'back ← · → front', color: C.rack },
-      { id: 'ha', x: 660, y: 110, label: 'Hot aisle', sub: 'backs face here', color: C.hot, info: 'Rack backs face each other. Hot exhaust is collected here and returned to the cooling unit. Containment (doors or a roof) stops hot and cold air mixing.' },
+    views: [{ name: 'Airflow', vb: [720, 260], mobile: {"groups": [{"x": 8, "y": 8, "w": 310, "h": 84, "label": "Rack row A", "color": "#5b6475"}, {"x": 8, "y": 204, "w": 310, "h": 84, "label": "Rack row B", "color": "#5b6475"}], "pos": {"ra": [100, 58], "ca": [100, 154], "crac": [258, 154], "rb": [100, 254], "ha": [236, 352]}, "wrap": ["ca"]}, groups: [{ x: 8, y: 20, w: 168, h: 116, label: 'Rack row A', color: C.rack }, { x: 356, y: 20, w: 168, h: 116, label: 'Rack row B', color: C.rack }], nodes: [
+      { id: 'crac', x: 266, y: 240, label: 'Cooling unit', sub: 'CRAC / CRAH', color: C.cold, info: 'Computer room air conditioner or air handler. Pushes cold air under the floor or overhead.' },
+      { id: 'ca', x: 266, y: 100, label: 'Cold aisle', sub: 'fronts face here', color: C.cold, info: 'Rack fronts face each other across the cold aisle. Equipment pulls cold air in through the front.' },
+      { id: 'ra', x: 92, y: 100, label: 'Servers', sub: 'front: cold aisle', color: C.rack },
+      { id: 'rb', x: 440, y: 100, label: 'Servers', sub: 'front: cold aisle', color: C.rack },
+      { id: 'ha', x: 690, y: 100, label: 'Hot aisle', sub: 'backs face here', color: C.hot, info: 'Rack backs face each other. Hot exhaust is collected here and returned to the cooling unit. Containment (doors or a roof) stops hot and cold air mixing.' },
     ], edges: [['crac', 'ca', 'cold air'], ['ca', 'ra'], ['ca', 'rb'], ['rb', 'ha', 'exhaust'], ['ha', 'crac']],
       flows: [{ ret: false, retNote: 'No return leg: the air already loops back to the cooling unit.', name: 'Follow the air', color: '#2b8ac6', path: ['crac', 'ca', 'rb', 'ha', 'crac'], steps: ['Cooling unit supplies cold air.', 'It rises into the cold aisle.', 'Equipment draws it in the front, front to back.', 'Hot exhaust leaves the back into the hot aisle.', 'It returns to the cooling unit.'] }],
       caption: 'Keep intakes in the cold aisle and exhaust in the hot aisle. Network switches must be ordered with the right airflow direction for where their ports face.' }],

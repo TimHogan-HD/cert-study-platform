@@ -78,16 +78,16 @@ export function channels(el, d) {
     el.querySelectorAll('[data-b]').forEach(b => b.classList.toggle('on', b.dataset.b === band));
     const W = box.clientWidth || 700;
     if (band === '24') {
-      const H = 200, f0 = 2399, f1 = 2486, X = f => 12 + (f - f0) / (f1 - f0) * (W - 24), base = 150;
+      const two = W < 480, H = two ? 238 : 206, f0 = 2399, f1 = 2486, X = f => 12 + (f - f0) / (f1 - f0) * (W - 24), base = 150;
       let g = `<line x1="${X(f0)}" y1="${base}" x2="${X(f1)}" y2="${base}" stroke="var(--line2)"/>`;
       for (let c = 1; c <= 13; c++) {
         const fc = 2407 + 5 * c, ov = Math.abs(c - sel) < 5 && c !== sel, on = c === sel, us = c <= 11, clean = [1, 6, 11].includes(c);
         const col = on ? 'var(--ac)' : ov ? 'var(--bad)' : clean ? 'var(--ok)' : 'var(--mut)';
-        const hgt = on ? 112 : clean ? 92 : 70;
+        const hgt = on ? 112 : clean ? 92 : 70, by = base + (two && c % 2 === 0 ? 38 : 6); // on a phone the buttons take two rows
         g += `<path d="M${X(fc - 11)} ${base} Q ${X(fc)} ${base - hgt * 2} ${X(fc + 11)} ${base}" fill="${on ? 'color-mix(in srgb,var(--ac) 14%,transparent)' : ov ? 'color-mix(in srgb,var(--bad) 7%,transparent)' : 'none'}" stroke="${col}" stroke-width="${on ? 2.5 : clean ? 1.8 : 1.1}" ${us ? '' : 'stroke-dasharray="4 3"'} opacity="${on || ov || clean ? 1 : .55}"/>`;
-        g += `<g data-c="${c}" style="cursor:pointer"><rect x="${X(fc) - 13}" y="${base + 6}" width="26" height="26" rx="6" fill="${on ? 'var(--ac)' : 'var(--bg)'}" stroke="${clean ? 'var(--ok)' : 'var(--line2)'}"/><text x="${X(fc)}" y="${base + 24}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${on ? 'var(--acink)' : us ? 'var(--ink)' : 'var(--mut)'}">${c}</text></g>`;
+        g += `<g data-c="${c}" style="cursor:pointer"><rect x="${X(fc) - 13}" y="${by}" width="26" height="26" rx="6" fill="${on ? 'var(--ac)' : 'var(--bg)'}" stroke="${clean ? 'var(--ok)' : 'var(--line2)'}"/><text x="${X(fc)}" y="${by + 18}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${on ? 'var(--acink)' : us ? 'var(--ink)' : 'var(--mut)'}">${c}</text></g>`;
       }
-      g += `<text x="${X(2412)}" y="${H - 6}" font-size="12" fill="var(--mut)" ${mono}>2.412 GHz</text><text x="${X(2472)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)" ${mono}>2.472</text>`;
+      g += `<text x="${X(2412)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)" ${mono}>2.412 GHz</text><text x="${X(2472)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)" ${mono}>2.472</text>`;
       box.innerHTML = `<svg width="100%" height="${H}" role="img" aria-label="2.4 GHz channels 1 to 13 with overlap">${g}</svg>`;
       // One caption per channel in a single grid cell, so tapping channels never changes the height.
       const capFor = ch => { const over = []; for (let c = 1; c <= 11; c++) if (c !== ch && Math.abs(c - ch) < 5) over.push(c); return `<b>Channel ${ch}</b> (${2407 + 5 * ch} MHz). It overlaps ${over.length ? over.join(', ') : 'nothing in use'}. Channels are 5 MHz apart but about 20 to 22 MHz wide, so only <b style="color:var(--ok)">1, 6 and 11</b> are clear of each other in North America. ${ch > 11 ? 'Channels 12 and 13 are not used in the US.' : ''} Tap a channel.`; };
@@ -285,6 +285,7 @@ export function poe(el, d) {
 Object.assign(COMPONENTS2, { aclsim, order, poe });
 
 // In-lesson lab: one broken-network scenario with its own console, status, and hints.
+import { measure, halve, FONT } from './diagram-layout.js';
 import { tone } from './components.js';
 import { getLab, mountConsole } from './terminal.js';
 import { SCENARIOS } from './net/model.js';
@@ -358,21 +359,27 @@ export function pflow(el, d) {
   const box = el.querySelector('.pf-svg'), btn = el.querySelector('[data-a=play]');
   const subsAt = i => { const o = {}; d.nodes.forEach(n => o[n.id] = n.sub || ''); for (let j = 0; j <= i; j++) Object.assign(o, d.steps[j].subs || {}); return o; };
   function pos() { const m = narrow && d.mobile; return { vb: m ? d.mobile.vb : d.vb, P: id => m && d.mobile.pos[id] ? d.mobile.pos[id] : [d.nodes.find(n => n.id === id).x, d.nodes.find(n => n.id === id).y] }; }
+  // A box is as wide as the longest text it ever shows, so it keeps its size as the steps change. On a phone that text takes two lines.
+  const linesOf = sub => { const t = sub.replace('!', ''); return !t ? [] : narrow && t.length > 12 ? halve(t) : [t]; };
+  const widthOf = n => Math.ceil(Math.max(100, measure(n.label, FONT.label) + 24, ...[n.sub || '', ...d.steps.map(s => s.subs?.[n.id] || '')].flatMap(linesOf).map(t => measure(t, FONT.sub.replace('400', '650')) + 20)) / 2) * 2;
   function draw() {
     const s = d.steps[k], { vb, P } = pos(), subs = subsAt(k), on = new Set();
     for (let i = 0; i < s.path.length - 1; i++) { on.add(s.path[i] + '|' + s.path[i + 1]); on.add(s.path[i + 1] + '|' + s.path[i]); }
     let g = '';
     for (const [a, b] of d.edges) { const [x1, y1] = P(a), [x2, y2] = P(b), hot = on.has(a + '|' + b); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hot ? tone(s.color) : 'var(--line2)'}" stroke-width="${hot ? 3.5 : 2}"/>`; }
-    // Packet is drawn under the nodes, so it slides behind a box instead of covering its label.
-    g += `<g class="pf-pkt"><rect x="-4" y="-13" height="26" rx="13" fill="${s.color}"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">${esc(s.l)}</text></g>`;
+    // The packet is a dot that slides under the boxes. Its name shows only while it is clear of them, so neither covers the other.
+    g += `<g class="pf-pkt"><circle r="7" fill="${s.color}"/><g class="pf-tag"><rect x="-4" y="-13" height="26" rx="13" fill="${s.color}"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">${esc(s.l)}</text></g></g>`;
+    const boxes = [];
     for (const n of d.nodes) {
-      const [x, y] = P(n.id), sub = subs[n.id], warn = sub.startsWith('!'), w = 150, h = sub ? 46 : 32, inP = s.path.includes(n.id);
-      g += `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9" fill="var(--bg)" stroke="${inP ? tone(s.color) : 'var(--line2)'}" stroke-width="${inP ? 2 : 1}"/><text x="${x}" y="${y + (sub ? -4 : 5)}" text-anchor="middle" font-size="14.5" font-weight="650" fill="var(--ink)">${esc(n.label)}</text>` +
-        (sub ? `<text x="${x}" y="${y + 14}" text-anchor="middle" font-size="12.5" font-family="Geist Mono,monospace" fill="${warn ? 'var(--bad)' : 'var(--ink2)'}" font-weight="${warn ? 650 : 400}">${esc(warn ? sub.slice(1) : sub)}</text>` : '');
+      const [x, y] = P(n.id), warn = subs[n.id].startsWith('!'), lines = linesOf(subs[n.id]), w = widthOf(n), h = lines.length ? 30 + 16 * lines.length : 32, inP = s.path.includes(n.id);
+      boxes.push([x, y, w, h]);
+      g += `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9" fill="var(--bg)" stroke="${inP ? tone(s.color) : 'var(--line2)'}" stroke-width="${inP ? 2 : 1}"/><text x="${x}" y="${lines.length ? y - h / 2 + 19 : y + 5}" text-anchor="middle" font-size="14.5" font-weight="650" fill="var(--ink)">${esc(n.label)}</text>` +
+        lines.map((t, i) => `<text x="${x}" y="${y - h / 2 + 36 + 16 * i}" text-anchor="middle" font-size="12.5" font-family="Geist Mono,monospace" fill="${warn ? 'var(--bad)' : 'var(--ink2)'}" font-weight="${warn ? 650 : 400}">${esc(t)}</text>`).join('');
     }
     box.innerHTML = `<svg viewBox="0 0 ${vb[0]} ${vb[1]}" width="100%" style="display:block;max-width:${vb[0]}px;margin:0 auto" role="img" aria-label="${esc(d.title)}">${g}</svg>`;
     const pk = box.querySelector('.pf-pkt'), t = pk.querySelector('text'), r = pk.querySelector('rect');
     const tw = t.getComputedTextLength ? t.getComputedTextLength() + 22 : 90; r.setAttribute('width', tw); r.setAttribute('x', -tw / 2);
+    const tag = pk.querySelector('.pf-tag'), clear = (x, y) => boxes.every(([bx, by, w, h]) => Math.abs(x - bx) > (w + tw) / 2 + 2 || Math.abs(y - by) > h / 2 + 15);
     el.querySelectorAll('.pf-step').forEach(li => { const i = +li.dataset.i; li.classList.toggle('on', i === k); li.classList.toggle('past', i < k); });
     el.querySelectorAll('.pf-cap [data-c]').forEach(c => c.classList.toggle('on', +c.dataset.c === k));
     // Animate the packet along the path, hop by hop.
@@ -381,7 +388,7 @@ export function pflow(el, d) {
     const tick = now => {
       const e = Math.max(0, Math.min(tot, now - t0)), i = Math.min(pts.length - 2, Math.floor(e / hop)), f = (e - i * hop) / hop, ease = f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
       const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * ease, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * ease;
-      pk.setAttribute('transform', `translate(${x},${y})`);
+      pk.setAttribute('transform', `translate(${x},${y})`); tag.style.opacity = clear(x, y) ? 1 : 0;
       if (e < tot) anim = requestAnimationFrame(tick); else { setTimeout(() => pk.style.opacity = 0, 500); if (playing) timer = setTimeout(() => { k = (k + 1) % d.steps.length; draw(); }, 2600 + Math.min(4000, (s.t || '').length * 18)); }
     };
     anim = requestAnimationFrame(tick);

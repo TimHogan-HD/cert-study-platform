@@ -90,22 +90,22 @@ R1# show ip ospf neighbor</pre>`, caption: 'Routers form neighbor relationships 
   fhrp: {
     title: 'First hop redundancy: one virtual gateway, two routers',
     views: [
-      { name: 'Normal', vb: [720, 300], mobile: {"pos": {"pc": [180, 30], "sw": [180, 100], "vip": [180, 170], "r1": [100, 255], "r2": [260, 325], "net": [180, 410]}}, nodes: [
+      { name: 'Normal', vb: [720, 300], mobile: {"pos": {"pc": [163, 30], "sw": [163, 96], "vip": [163, 166], "r1": [70, 262], "r2": [256, 262], "net": [163, 350]}, "wrap": ["r1", "r2"]}, nodes: [
         { id: 'pc', x: 90, y: 150, label: 'PC1', sub: 'gateway 10.10.20.1', color: C.pc, info: 'Hosts are configured with the virtual IP as their default gateway. They never know which router answers.' },
         { id: 'sw', x: 270, y: 150, label: 'SW1', color: C.sw },
         { id: 'vip', x: 420, y: 150, label: 'VIP 10.10.20.1', sub: 'virtual MAC', color: C.vip, w: 128, info: '<b>Virtual IP.</b> An address and MAC owned by the group, not by a box. Whichever router is active answers ARP for it.' },
-        { id: 'r1', x: 560, y: 70, label: 'R1 · active', sub: '10.10.20.2, priority 110', color: C.rt, info: 'Highest priority, so it is active and forwards traffic sent to the VIP. It sends hellos every few seconds.' },
-        { id: 'r2', x: 560, y: 230, label: 'R2 · standby', sub: '10.10.20.3, priority 100', color: C.rt, info: 'Listens for hellos. If they stop, it takes over the VIP and its MAC.' },
+        { id: 'r1', x: 560, y: 50, label: 'R1 · active', sub: '10.10.20.2, priority 110', color: C.rt, info: 'Highest priority, so it is active and forwards traffic sent to the VIP. It sends hellos every few seconds.' },
+        { id: 'r2', x: 560, y: 250, label: 'R2 · standby', sub: '10.10.20.3, priority 100', color: C.rt, info: 'Listens for hellos. If they stop, it takes over the VIP and its MAC.' },
         { id: 'net', x: 680, y: 150, label: 'WAN', color: C.ext },
       ], edges: [['pc', 'sw'], ['sw', 'vip'], ['vip', 'r1', 'active'], ['vip', 'r2'], ['r1', 'net'], ['r2', 'net'], ['r1', 'r2', 'hellos']],
         flows: [{ name: 'PC1 goes out', path: ['pc', 'sw', 'vip', 'r1', 'net'], steps: ['PC1 sends to its gateway, 10.10.20.1.', 'The switch forwards to the virtual MAC.', 'The virtual MAC is answered by the active router.', 'R1 forwards it.', 'Out to the WAN.'] }],
         caption: 'Two physical routers share one virtual IP. Hosts point at the VIP and never need reconfiguring.' },
-      { name: 'R1 fails', vb: [720, 300], mobile: {"pos": {"pc": [180, 30], "sw": [180, 100], "vip": [180, 170], "r1": [100, 255], "r2": [260, 325], "net": [180, 410]}}, nodes: [
+      { name: 'R1 fails', vb: [720, 300], mobile: {"pos": {"pc": [163, 30], "sw": [163, 96], "vip": [163, 166], "r1": [70, 262], "r2": [256, 262], "net": [163, 350]}, "wrap": ["r1", "r2"]}, nodes: [
         { id: 'pc', x: 90, y: 150, label: 'PC1', sub: 'gateway 10.10.20.1', color: C.pc },
         { id: 'sw', x: 270, y: 150, label: 'SW1', color: C.sw },
         { id: 'vip', x: 420, y: 150, label: 'VIP 10.10.20.1', sub: 'same virtual MAC', color: C.vip, w: 128 },
-        { id: 'r1', x: 560, y: 70, label: 'R1 · down', sub: 'hellos stopped', color: C.down },
-        { id: 'r2', x: 560, y: 230, label: 'R2 · active', sub: 'took over the VIP', color: C.rt, info: 'After missing hellos for the hold time (a few seconds), R2 becomes active and sends a gratuitous ARP so switches learn where the virtual MAC lives now.' },
+        { id: 'r1', x: 560, y: 50, label: 'R1 · down', sub: 'hellos stopped', color: C.down },
+        { id: 'r2', x: 560, y: 250, label: 'R2 · active', sub: 'took over the VIP', color: C.rt, info: 'After missing hellos for the hold time (a few seconds), R2 becomes active and sends a gratuitous ARP so switches learn where the virtual MAC lives now.' },
         { id: 'net', x: 680, y: 150, label: 'WAN', color: C.ext },
       ], edges: [['pc', 'sw'], ['sw', 'vip'], ['vip', 'r2', 'active'], ['r2', 'net']],
         flows: [{ name: 'PC1 goes out', path: ['pc', 'sw', 'vip', 'r2', 'net'], color: '#1a7f4b', steps: ['PC1 still sends to 10.10.20.1. Nothing changed on the host.', 'The switch forwards to the virtual MAC.', 'R2 now owns the VIP.', 'R2 forwards it.', 'Traffic flows after a few seconds of failover.'] }],

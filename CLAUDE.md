@@ -29,6 +29,7 @@ The Network+ guide is a set of ES modules that started as a claude.ai artifact, 
 | `js/ui.js` | Quiz and flashcards |
 | `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them |
 | `js/widgets.js`, `components.js`, `components2.js`, `subnet.js` | Interactive figures, looked up by name from `data-w` |
+| `js/diagram-layout.js`, `js/sim-map.js` | Layout for `diagram()` and for the simulation maps. Both draw at full size for the width they get, so text is never scaled down |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
 | `js/acro.js` | Spells out the first use of each acronym on lesson pages, from `certs/netplus/acronyms.js` |
@@ -73,7 +74,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Colour carries meaning.** `--key` is terms, addresses, and code. A category name sits on a 34% tint of its own colour. For text or a diagram line in a category colour, mix it with `--tone` (`tone()` in `js/components.js`).
 - **Keep text contrast high in both themes.** By the APCA measure, aim for Lc 75 or more on sentences and 60 or more on labels. Don't dim text with `opacity` to show it is secondary.
 - **Use the existing whole-pixel text sizes in lesson content.** Text a student reads is 14px or more; 12 and 13 are for labels and badges. Figure titles are 16px, so they stand out from the 14 to 15px text inside. Dim steps no further than `opacity: .65`.
-- **Diagrams need a phone layout** (`mobile: { pos, groups }`), and tables of four or more columns stack into cards on phones.
+- **Diagrams need a phone layout** (`mobile: { pos, groups }`, plus `wrap: [ids]` to put a box's second line on two lines), and tables of four or more columns stack into cards on phones.
 - **Never put `display: flex` on a container whose content is prose.** Flex turns every text run and inline element into its own item, so a sentence renders as vertical strips.
 - Material outside the official objectives is allowed, but tag it with `<span class="tag">beyond</span>`.
 - **Implementing a handoff plan?** Load the `handoff-plans` skill first.

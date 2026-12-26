@@ -21,7 +21,7 @@ const cAcc = row(5, 230, 80, 640, 'ca', i => 'Access ' + (i + 1), C.acc, 'Access
 const sp = row(2, 60, 230, 490, 'sp', i => 'Spine ' + (i + 1), C.spine, 'Spine: connects only to leaves, never to servers or other spines.');
 const lf = row(4, 190, 90, 630, 'lf', i => 'Leaf ' + (i + 1), C.leaf, 'Leaf (top of rack): every leaf connects to every spine. Servers connect only to leaves.');
 const sv = row(4, 290, 90, 630, 'sv', i => 'Servers ' + (i + 1), C.srv);
-const internet = { id: 'inet', x: 360, y: 20, label: 'Internet / WAN', color: '#5b6475' };
+const internet = { id: 'inet', x: 360, y: -10, label: 'Internet / WAN', color: '#5b6475' };
 
 const data = {
   topo: {
@@ -37,9 +37,9 @@ const data = {
   arch: {
     title: 'Architectures',
     views: [
-      { name: 'Three-tier', vb: [720, 370], nodes: [...tCore, ...tDist, ...tAcc, ...tPc], edges: tEdges, flows: [{ name: 'User to user in another building', path: ['pa', 'a0', 'd0', 'c0', 'd2', 'a4', 'pb'], steps: ['PC A sends.', 'Its access switch takes it in.', 'Up to distribution, which routes between VLANs.', 'Across the core.', 'Down to the other building\'s distribution.', 'Out its access switch.', 'PC B receives it.'] }], caption: '<b>Three-tier hierarchical:</b> core, distribution, access. Scales a large campus by building. Click a layer.' },
-      { name: 'Collapsed core', vb: [720, 290], nodes: [...cCore, ...cAcc], edges: [...all(cCore, cAcc), ['cc0', 'cc1']], caption: '<b>Collapsed core:</b> two tiers. Core and distribution merge into one redundant pair. Typical for a single building or mid-size site.' },
-      { name: 'Spine and leaf', vb: [720, 320], nodes: [internet, ...sp, ...lf, ...sv], edges: [['inet', 'sp0'], ['inet', 'sp1'], ...all(sp, lf), ...lf.map((l, i) => [l.id, sv[i].id])], flows: [
+      { name: 'Three-tier', vb: [720, 370], mobile: {"pos": {"c0": [46, 210], "c1": [46, 310], "d0": [156, 100], "d1": [156, 200], "d2": [156, 320], "d3": [156, 420], "pa": [262, 18], "a0": [262, 70], "a1": [262, 150], "a2": [262, 230], "a3": [262, 285], "a4": [262, 365], "pb": [284, 411], "a5": [262, 457]}}, nodes: [...tCore, ...tDist, ...tAcc, ...tPc], edges: tEdges, flows: [{ name: 'User to user in another building', path: ['pa', 'a0', 'd0', 'c0', 'd2', 'a4', 'pb'], steps: ['PC A sends.', 'Its access switch takes it in.', 'Up to distribution, which routes between VLANs.', 'Across the core.', 'Down to the other building\'s distribution.', 'Out its access switch.', 'PC B receives it.'] }], caption: '<b>Three-tier hierarchical:</b> core, distribution, access. Scales a large campus by building. Click a layer.' },
+      { name: 'Collapsed core', vb: [720, 290], mobile: {"pos": {"cc0": [60, 96], "cc1": [60, 228], "ca0": [260, 30], "ca1": [260, 96], "ca2": [260, 162], "ca3": [260, 228], "ca4": [260, 294]}}, nodes: [...cCore, ...cAcc], edges: [...all(cCore, cAcc), ['cc0', 'cc1']], caption: '<b>Collapsed core:</b> two tiers. Core and distribution merge into one redundant pair. Typical for a single building or mid-size site.' },
+      { name: 'Spine and leaf', vb: [720, 320], mobile: {"pos": {"inet": [163, 20], "sp0": [90, 96], "sp1": [236, 96], "lf0": [42, 206], "lf1": [122, 206], "lf2": [204, 206], "lf3": [284, 206], "sv0": [52, 280], "sv1": [122, 330], "sv2": [204, 280], "sv3": [274, 330]}}, nodes: [internet, ...sp, ...lf, ...sv], edges: [['inet', 'sp0'], ['inet', 'sp1'], ...all(sp, lf), ...lf.map((l, i) => [l.id, sv[i].id])], flows: [
         { name: 'East-west: server to server', color: '#0e9f8e', path: ['sv0', 'lf0', 'sp1', 'lf3', 'sv3'], steps: ['Servers 1 talk to Servers 4: traffic stays inside the data center.', 'Leaf 1.', 'Any spine (ECMP spreads flows across all of them).', 'Leaf 4.', 'Arrives. Always exactly leaf, spine, leaf: predictable latency.'] },
         { name: 'North-south: user to app', color: '#d4890b', path: ['inet', 'sp0', 'lf1', 'sv1'], steps: ['A request enters from outside the data center.', 'Spine (via border leaf or edge routers in real designs).', 'Leaf 2.', 'Servers 2 answer.'] },
       ], caption: '<b>Spine and leaf:</b> every leaf connects to every spine. Any server is two hops from any other, and adding a spine adds bandwidth. Built for east-west traffic.' },
