@@ -46,6 +46,9 @@ const PRACTICE = [
   { id: 'plan', t: 'Study plan', i: 'plan', d: 'Week-by-week schedule to exam day' },
 ];
 
+/** Each practice page has one of the five colors, the same on its tile and its page. */
+const hue = id => PRACTICE.findIndex(p => p.id === id) % 5 + 1;
+
 const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
 const open = new Set([1]);
@@ -105,14 +108,14 @@ function home() {
     </div>
   </div>
   <div class="weights" aria-label="Exam weight by domain">
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b style="font-size:15px">Where the points are</b><span style="font-size:13px;color:var(--mut)">Exam weight, with your progress shaded</span></div>
-    ${cert.domains.map(d => { const objs = cert.objectives.filter(o => o.d === d.n); const pr = objs.filter(o => st.done[o.id]).length / objs.length; return `<a class="wrow" href="#obj-${objs[0].id}" style="color:inherit;text-decoration:none"><span><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</span><span class="w">${d.weight}%</span><span class="bar"><i style="width:${d.weight / 24 * 100}%;background:color-mix(in srgb,var(--${d.color}) 28%,transparent)"></i><u style="width:${d.weight / 24 * 100 * pr}%;background-color:var(--${d.color})"></u></span></a>`; }).join('')}
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><b style="font-size:15px">Where the points are</b><span style="font-size:13px;color:var(--mut)">Exam weight, with your progress striped</span></div>
+    ${cert.domains.map(d => { const objs = cert.objectives.filter(o => o.d === d.n); const pr = objs.filter(o => st.done[o.id]).length / objs.length; return `<a class="wrow" href="#obj-${objs[0].id}" style="color:inherit;text-decoration:none"><span><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</span><span class="w">${d.weight}%</span><span class="bar"><i style="width:${d.weight / 24 * 100}%;background:var(--${d.color})"></i><u style="width:${d.weight / 24 * 100 * pr}%;background-color:var(--${d.color})"></u></span></a>`; }).join('')}
     <div style="font-size:13px;color:var(--mut)">Troubleshooting and concepts together are almost half the exam. Domain 5 leans on everything in domains 1 to 4.</div>
   </div>
 </div>
 ${nextUp(st, R)}
 <h2 style="margin-top:8px">Practice</h2>
-<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
+<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic" style="background:var(--f${hue(p.id)})">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
 <h2>All objectives</h2>
 ${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${d.weight}% of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
 </div>`;
@@ -166,7 +169,7 @@ function overview() {
 <div class="head"><h1>Exam overview</h1><p class="lead">What the ${cert.code} exam looks like, how it is scored, and how to use this guide.</p></div>
 <div class="facts"><div><b>${x.questions}</b><span>questions</span></div><div><b>${x.minutes} min</b><span>time limit</span></div><div><b>720</b><span>passing score on a 100 to 900 scale</span></div><div><b>5</b><span>domains, 25 objectives</span></div></div>
 <h2>Domains and weights</h2>
-<div class="scroll"><table class="t"><thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">Objectives</th><th class="num">About this many questions of 90</th></tr></thead><tbody>${cert.domains.map(d => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</td><td class="num">${d.weight}%</td><td class="num">${cert.objectives.filter(o => o.d === d.n).length}</td><td class="num">${Math.round(d.weight * .9)}</td></tr>`).join('')}</tbody></table></div>
+<div class="scroll"><table class="t"><thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">Objectives</th><th class="num">Questions of 90, about</th></tr></thead><tbody>${cert.domains.map(d => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</td><td class="num">${d.weight}%</td><td class="num">${cert.objectives.filter(o => o.d === d.n).length}</td><td class="num">${Math.round(d.weight * .9)}</td></tr>`).join('')}</tbody></table></div>
 <p style="font-size:14px;color:var(--mut)">Question counts are an estimate from the weights. CompTIA does not publish per-domain counts, and some items are unscored.</p>
 <h2>Question types</h2>
 <div class="grid2"><div class="kv"><b>Multiple choice</b><span>Single answer and multiple answer ("choose two"). Most of the exam.</span></div><div class="kv"><b>Performance-based (PBQ)</b><span>Simulations near the start: configure a device, place cables, read output, fix a network. They take longer and are worth more. Skip and return is allowed.</span></div></div>
@@ -395,8 +398,9 @@ async function route() {
   sidebar(h);
   $('.side a.on')?.scrollIntoView({ block: 'nearest' });
   document.body.dataset.page = h.startsWith('obj-') ? 'lesson' : h;
-  // Lessons carry their domain's color (headings, open tab).
-  document.body.style.setProperty('--dom', h.startsWith('obj-') ? `var(--d${h[4]})` : 'var(--ac)');
+  // Lessons carry their domain's color, practice pages the color of their tile (page head, figures, headings).
+  const n = h.startsWith('obj-') ? h[4] : hue(h) || 1;
+  for (const [k, v] of [['--fill', `var(--f${n})`], ['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, v);
   const v = $('.view');
   const pr = PRACTICE.find(p => p.id === h);
   crumb(pr ? `Practice / <b>${esc(pr.t)}</b>` : '<b>Network+ N10-009</b>');
