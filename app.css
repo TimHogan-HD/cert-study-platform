@@ -5,20 +5,34 @@
    TYPE    Geist for text and headings, Geist Mono for terminals, ports and code
    LAYOUT  sidebar + content column (max 860px) + on-page rail at wide widths; stacks under 900px */
 :root{color-scheme:light dark;
-/* surfaces: --page is behind everything, --bg is a box on it, --panel the area inside a box, --panel2 title bars and table heads */
---page:light-dark(#edf0f6,#1c1e22);--bg:light-dark(#ffffff,#2a2e37);--panel:light-dark(#f6f8fc,#14161b);--panel2:light-dark(#e4e8f0,#363c49);
-/* --bar is the title bar of a figure. --lab is for labels and column heads, --key for terms, addresses and commands: hue tells them from the text, not fading */
---bar:light-dark(#d9e1fb,#2d3a78);--lab:light-dark(#33438f,#b6c4ff);--key:light-dark(#0b5c54,#86e5d5);
---line:light-dark(#cbd1de,#4a5162);--line2:light-dark(#a9b1c3,#6c7589);
---ink:light-dark(#0f1115,#fafbfc);--ink2:light-dark(#272a33,#e6e9ef);--mut:light-dark(#474b58,#c9ced9);
---ac:light-dark(#2f4ac4,#a9baff);--acbg:light-dark(#e3e9fd,#2b3570);--acink:light-dark(#ffffff,#14161c);
---ok:light-dark(#0f6235,#74e3aa);--okbg:light-dark(#dff4e8,#17402c);--bad:light-dark(#a8232b,#ffa3a3);--badbg:light-dark(#fde6e6,#451c25);
---warn:light-dark(#7a4604,#ffcb70);--warnbg:light-dark(#fcefd6,#46351a);
+/* One hue per domain. --f1..5 are solid fills that carry white text, --d1..5 the same hues for dots, lines and small marks.
+   js/app.js sets --fill, --dom, --tint and --deep on the root for each page, and the surfaces below are mixed from them. */
+--f1:#2f55e0;--f2:#0a7768;--f3:#ad4f08;--f4:#c02646;--f5:#7a3fcc;
+--d1:light-dark(#2f55e0,#86a6ff);--d2:light-dark(#0a7768,#3fdcc4);--d3:light-dark(#ad4f08,#ffa94d);--d4:light-dark(#c02646,#ff8299);--d5:light-dark(#7a3fcc,#c79bff);
+/* --t1..5: pale versions for light surfaces */
+--t1:#cfdcff;--t2:#b5f2e0;--t3:#ffd9ae;--t4:#ffc9d3;--t5:#e2ccff;
+/* --n1..5: seeds for dark surfaces. Orange mixed into navy turns to mud, so domain 3 stays navy */
+--n1:#2a46ad;--n2:#0a7768;--n3:#33478a;--n4:#a82a58;--n5:#7a3fcc;
+--fill:var(--f1);--dom:var(--d1);--tint:var(--t1);--deep:var(--n1);
+/* surfaces: --page is behind everything, --panel the inside of a figure, --bg a box on either, --panel2 table heads and tracks */
+--page:light-dark(#ffffff,#171d36);
+--panel:light-dark(color-mix(in oklab,var(--tint) 42%,#fff),color-mix(in oklab,var(--deep) 32%,#161c3a));
+--bg:light-dark(#ffffff,color-mix(in oklab,var(--deep) 46%,#27305c));
+--panel2:light-dark(color-mix(in oklab,var(--tint) 85%,#fff),color-mix(in oklab,var(--deep) 72%,#20284e));
+--side:light-dark(#f1f4fe,#11162b);
+/* --bar is a figure's title bar. --lab is for labels and column heads, --key for terms, addresses and commands */
+--bar:var(--fill);--lab:light-dark(color-mix(in oklab,var(--fill),#000 22%),color-mix(in oklab,var(--dom),#fff 56%));--key:light-dark(color-mix(in oklab,var(--fill),#000 22%),#ffdc6b);
+--line:light-dark(color-mix(in oklab,var(--fill) 22%,#fff),color-mix(in oklab,var(--deep) 30%,#4d5b92));--line2:light-dark(color-mix(in oklab,var(--fill) 38%,#c3c9d8),color-mix(in oklab,var(--fill) 18%,#7d8cc4));
+--ink:light-dark(#10142a,#ffffff);--ink2:light-dark(#2a3050,#e6eafb);--mut:light-dark(#3d4465,#dbe2f8);
+--ac:light-dark(#2347c9,#a9c6ff);--acbg:light-dark(#d3dfff,#4060c0);--acink:light-dark(#ffffff,#121730);
+/* the one main action on a page, and progress */
+--go:#ffcf33;--goink:#1d1703;
+--ok:light-dark(#0b6334,#7df0b0);--okbg:light-dark(#d3f5e0,#12583a);--bad:light-dark(#a81d2d,#ffb0b5);--badbg:light-dark(#ffdfe1,#7a1f33);
+--warn:light-dark(#7a4604,#ffd27a);--warnbg:light-dark(#ffedc7,#6b4a08);
 /* mix category colors with --tone so they stay visible: darker on light, lighter on dark */
 --tone:light-dark(#000000,#ffffff);
---d1:light-dark(#3e63dd,#7f9bff);--d2:light-dark(#0b8576,#3fd0bc);--d3:light-dark(#b87205,#f2b03d);--d4:light-dark(#c9303b,#ff7d86);--d5:light-dark(#8445bb,#c490f5);
---term:#17191d;--termink:#d7dae0;--termmut:#c3c9d5;
---dom:var(--ac);--r:10px;--sb:300px;
+--term:#0d1122;--termink:#d7dcee;--termmut:#c3c9dd;
+--r:10px;--sb:300px;
 --raise:light-dark(#ffffff,#535967);--ring:color-mix(in srgb,var(--ac) 32%,transparent);
 --sh1:0 1px 2px light-dark(rgb(16 18 24 / .06),rgb(0 0 0 / .28));
 --sh2:0 1px 2px light-dark(rgb(16 18 24 / .05),rgb(0 0 0 / .3)),0 6px 20px light-dark(rgb(16 18 24 / .07),rgb(0 0 0 / .28));
@@ -219,7 +233,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .wrow:hover{background:var(--panel2)}
 .wrow .bar{grid-column:1/-1;height:16px;border-radius:6px;background:var(--panel2);overflow:hidden;position:relative;border:1px solid var(--line)}
 .wrow .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
-.wrow .bar u{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(255,255,255,.35) 4px 6px);border-radius:6px}
+.wrow .bar u{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(135deg,transparent 0 4px,rgb(0 0 0 / .4) 4px 6px);border-radius:6px}
 .wrow .w{font-family:"Geist Mono",monospace;font-size:14px;color:var(--mut)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0 30px}
 .tile{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);color:var(--ink);text-decoration:none;min-height:112px}
@@ -410,7 +424,7 @@ details.deep .fig,details.deep .scroll{margin-top:4px}
 .dn{cursor:pointer;outline:none}.dn:focus-visible rect:first-child{stroke:var(--ac);stroke-width:2.5}
 .dinfo{font-size:15px}
 .dsteps{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
-.dsteps li{color:var(--ink2);border-radius:3px;transition:background-color .2s,box-shadow .2s}.dsteps li.on{color:var(--ink);background:var(--acbg);box-shadow:0 0 0 3px var(--acbg)}
+.dsteps li{color:var(--ink2);border-radius:3px}.dsteps li.on{color:var(--ink);background:var(--acbg);box-shadow:0 0 0 3px var(--acbg)}
 .dret{margin-top:8px;font-size:14px;font-weight:650;color:var(--lab)}.dret span{font-weight:400}
 .dinfo{container-type:inline-size}.dlegs{display:grid;column-gap:28px}.dnone{margin:6px 0 0;color:var(--ink2)}
 @container (min-width:520px){.dlegs{grid-template-columns:1fr 1fr}}
@@ -1003,7 +1017,6 @@ body.nav-open{overflow:hidden}
 .prose section+section,.prose>h2{border-top:1px solid var(--line);margin-top:44px;padding-top:36px}
 .prose section+section>h2,.prose>h2{margin-top:0}
 .prose section>h2{letter-spacing:-.022em}
-.prose>h2::before,.prose section>h2::before{content:"";display:inline-block;width:6px;height:.8em;margin-right:12px;border-radius:3px;vertical-align:-.06em;background:var(--dom)}
 .lede{line-height:1.55;margin-bottom:14px;max-width:72ch}
 .rail h4{letter-spacing:.01em}
 .rail a{padding:4px 0 4px 12px;line-height:1.35;border-left-width:1px;margin-left:0}
@@ -1237,3 +1250,65 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .syncrow,.synccode{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .syncrow input{flex:1 1 210px;min-height:38px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink);font:16px "Geist Mono",ui-monospace,Menlo,Consolas,monospace}
 .synccode code{flex:1 1 230px;padding:10px 12px;font-size:18px;text-align:center;user-select:all}
+
+/* ===== Colour pass: fills separate things, not outlines. A static box has no border; anything you can tap has a raised bottom edge. ===== */
+.main{overflow-x:clip}
+.side{background:var(--side)}
+.nav a.on{background:var(--fill);color:#fff}
+:root .nav a.on :is(.num,svg){color:#fff}
+.top{background:var(--fill);border-bottom:0;color:#fff}
+.top .crumb{color:rgb(255 255 255 / .85)}.top .crumb b{color:#fff}
+.top::after{background:var(--go);height:3px;bottom:0}
+.menu{border:0;background:rgb(0 0 0 / .22);color:#fff}.menu:hover{background:rgb(0 0 0 / .34)}
+
+/* the page head is a full-width band in the domain's colour */
+.wrap>:is(.head,.hero):first-child{background:var(--fill);box-shadow:0 0 0 100vmax var(--fill);clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 30px;color:#fff}
+.wrap>:is(.head,.hero):first-child :is(.lead,.verb,.eyebrow,.eyebrow span,.eyebrow a){color:#fff}
+.hero .head{margin-bottom:0}
+.hero :is(.weights,.facts div){color:var(--ink)}.hero .plan-strip{color:#fff;border-color:rgb(255 255 255 / .6)}
+.wrap>.head:first-child .verb{border:0;padding:0;font-weight:600}
+.eyebrow .pill{border:0;background:rgb(0 0 0 / .24)}.eyebrow .pill i{display:none}
+
+.prose section+section,.prose>h2{border-top:0;margin-top:30px}
+.prose :is(h2,h3){color:var(--lab)}
+.fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.hints div,.topo,.pbq-exhibit,.sd-steps{border-color:transparent;box-shadow:none}
+:root :is(.facts2,.card,.q,.score,.kv,.stat,.callout,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ac,.pl-week,.pl-sum div,.rd-top,.brief){background:light-dark(var(--panel),var(--bg))}
+code{border-color:transparent}
+.fig .bar{border-bottom:0;color:#fff}.fig .bar .hintx{color:rgb(255 255 255 / .92)}
+.fig .bar .seg{background:rgb(0 0 0 / .26);border-color:transparent}
+.fig .bar .seg button{color:#fff}.fig .bar .seg button.on{background:#fff;color:#141a33}
+.fig .cap{border-top:0}
+
+/* tappable */
+.btn,.mcol button,.ex-list button,.chip,.opt,.rp-t button,.acl button,.ord-pool button,.dnd-chip,.drill .ans button,.fcats button,.mxh,.ft{border-color:var(--line);box-shadow:0 3px 0 var(--edge)}
+:root{--edge:light-dark(color-mix(in oklab,var(--fill) 34%,#fff),color-mix(in oklab,var(--page) 72%,#000))}
+.btn.pri{background:var(--go);border-color:var(--go);color:var(--goink);font-weight:650;box-shadow:0 3px 0 #b98a00}
+.btn.pri:hover{background:#ffdc66;border-color:#ffdc66}
+.btn:active:not(:disabled),.opt:active,.mcol button:active{transform:translateY(2px);box-shadow:none}
+.ex-list button,.ex-list button.on{background:color-mix(in oklab,var(--c),#000 24%);border-color:transparent}
+.ex-list button :is(b,small){color:#fff}.ex-list button::before{display:none}
+.ex-list button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px light-dark(var(--ink),var(--go))}
+/* the step that is happening now */
+.dsteps li.on{background:var(--go);box-shadow:0 0 0 3px var(--go);color:var(--goink)}.dsteps li.on *{color:inherit}
+:root .ct .rowk{color:#fff;background:color-mix(in oklab,var(--c),#000 24%);padding:4px 10px;border-radius:7px}
+.ct .rowk::before{display:none}
+.ct th,.ct td{border-bottom:0}
+.ct tbody tr:nth-child(even)>*{background:color-mix(in oklab,var(--panel),var(--bg) 55%)}
+.ct th[scope=row],.ct thead th:first-child{border-right:0}
+
+/* home: a colour for each choice */
+.hero :is(.weights,.facts div){background:light-dark(#fff,rgb(9 14 40 / .5))!important}
+.nx,.nx:hover{color:#fff}.nx :is(small,span,i){color:#fff}.nx:hover i{color:#fff}
+:root .nxrow .nx:nth-child(1){background:var(--f1)}:root .nxrow .nx:nth-child(2){background:var(--f5)}:root .nxrow .nx:nth-child(3){background:var(--f3)}
+.tile .ic,.tile:hover .ic{width:36px;height:36px;color:#fff}
+
+.seg button.on{background:light-dark(var(--fill),#fff);color:light-dark(#fff,#141a33)}
+.fig .bar :is(.tag,.acx,label,.pill,small){color:#fff}.fig .bar .tag{border-color:rgb(255 255 255 / .5)}
+.hero .plan-strip b{color:#fff}
+.ord-done li.ord-next b{background:var(--go);color:var(--goink)}
+.btn:disabled,.btn.pri:disabled{box-shadow:none;background:var(--panel2);border-color:transparent;color:var(--mut)}
+.dsteps li.on::marker{color:var(--ink)}
+.pbq-k{display:flex;align-items:center;gap:8px}.pbq-k i{font-style:normal;font-weight:650;color:#fff;padding:1px 8px;border-radius:6px}
+table.stk td.num::before{white-space:normal}
+:is(.head:first-child,.hero,.ex-list,.rowk,.nx,.btn) .acx{color:inherit}
+.hero .weights{align-content:space-between}
