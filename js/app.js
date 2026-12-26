@@ -115,7 +115,7 @@ function home() {
 </div>
 ${nextUp(st, R)}
 <h2 style="margin-top:8px">Practice</h2>
-<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic" style="background:var(--f${hue(p.id)})">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
+<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic" style="background:light-dark(var(--t${hue(p.id)}),var(--n${hue(p.id)}))">${ic(p.i)}</span><b>${p.t}${p.cp ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
 <h2>All objectives</h2>
 ${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${d.weight}% of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
 </div>`;
@@ -400,7 +400,7 @@ async function route() {
   document.body.dataset.page = h.startsWith('obj-') ? 'lesson' : h;
   // Lessons carry their domain's color, practice pages the color of their tile (page head, figures, headings).
   const n = h.startsWith('obj-') ? h[4] : hue(h) || 1;
-  for (const [k, v] of [['--fill', `var(--f${n})`], ['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, v);
+  for (const [k, v] of [['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, v);
   const v = $('.view');
   const pr = PRACTICE.find(p => p.id === h);
   crumb(pr ? `Practice / <b>${esc(pr.t)}</b>` : '<b>Network+ N10-009</b>');
