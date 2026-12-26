@@ -452,7 +452,6 @@ function labelTables() {
     const hs = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
     if (hs.length < 4) continue;
     t.classList.add('stk');
-    if (hs.length >= 6) t.classList.add('stkm'); // very wide: stack on tablets too
     for (const tr of t.querySelectorAll('tbody tr')) [...tr.children].forEach((td, i) => { if (!td.dataset.l) td.dataset.l = hs[i] || ''; });
   }
   // Wrap each stacked cell's content so the label and value sit in two grid columns.

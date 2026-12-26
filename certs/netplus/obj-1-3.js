@@ -28,7 +28,7 @@ const data = {
       flows: [
         { name: 'Visitor reaches web server', path: ['net', 'igw', 'web'], steps: ['A user on the Internet browses to the web server\'s public IP.', 'The internet gateway brings the traffic into the VPC.', 'The security group allows TCP 443 and the web server answers. Return traffic is allowed because the group is stateful.'] },
         { name: 'Private server gets updates', color: C.nat, path: ['app', 'natgw', 'igw', 'upd'], steps: ['The app server has no public IP. It starts an outbound connection.', 'The NAT gateway translates its source to the NAT gateway\'s public IP.', 'Out through the internet gateway.', 'The update server answers. Nobody on the Internet can start a connection to the app server.'] },
-        { name: 'HQ queries the database', color: C.vpn, path: ['hq', 'vgw', 'db'], steps: ['An HQ user queries the database.', 'Traffic crosses the site-to-site VPN (encrypted, over the Internet) or Direct Connect (private circuit) to the gateway.', 'The database answers on its private IP. It never touches the Internet.'] },
+        { name: 'HQ queries the database', color: C.vpn, path: ['hq', 'vgw', 'db'], steps: ['The HQ router sends a user\'s database query toward the cloud.', 'Traffic crosses the site-to-site VPN (encrypted, over the Internet) or Direct Connect (private circuit) to the gateway.', 'The database answers on its private IP. It never touches the Internet.'] },
       ],
       caption: 'Click a component, or trace a flow.',
     }],

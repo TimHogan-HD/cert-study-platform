@@ -544,17 +544,6 @@ table.ct{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;lin
 .ct .rowk:hover,.ct .rowk:focus-visible{color:var(--ac);text-decoration:underline}
 @media (max-width:600px){.ct th,.ct td{padding:8px 9px;min-width:104px;font-size:14px}.ct th[scope=row]{white-space:normal;min-width:84px;max-width:124px}}
 .ct th[scope=row]{overflow-wrap:normal;word-break:normal}
-@media (max-width:600px){
-  .ct.stk thead{display:none}
-  .ct.stk,.ct.stk tbody{display:block}
-  .ct.stk tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}
-  .ct.stk tbody tr:last-child{border-bottom:0}
-  .ct.stk tr>*{border:0;padding:3px 0;min-width:0;max-width:none;position:static;background:none;width:auto}
-  .ct.stk th[scope=row]{display:block;white-space:normal;margin:-10px -12px 8px;padding:8px 12px;border-right:0;background:var(--panel2);font-size:15px}
-  .ct.stk td{display:grid;grid-template-columns:96px 1fr;column-gap:10px;padding:3px 0}
-  .ct.stk td::before{content:attr(data-l);color:var(--mut);font-size:13px;line-height:1.35;padding-top:2px}
-  .ct.stk td{font-size:14px}
-}
 @media (max-width:600px){.rb-bar{height:auto;min-height:58px}.rb-bar>div{padding:6px 7px}.rb-bar span{white-space:normal;font-size:12.5px;line-height:1.25}.rb-bar small{font-size:10.5px;white-space:normal}}
 @media (max-width:600px){
   table.stk:not(.ct),table.stk:not(.ct) tbody{display:block}
@@ -568,45 +557,24 @@ table.ct{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;lin
 }
 @media (max-width:600px){table.stk:not(.ct) td code{white-space:normal;overflow-wrap:anywhere}}
 @media (max-width:600px){:root table.ptab.stk:not(.ct) tr{padding-inline:14px}}
-.scroll:has(>table.stkm){container-type:inline-size}
-@media (min-width:601px){@container (max-width:820px){
-  table.stkm:not(.ct) td code{white-space:normal;overflow-wrap:anywhere}
-  table.stkm:not(.ct),table.stkm:not(.ct) tbody{display:block}
-  table.stkm:not(.ct) thead{display:none}
-  table.stkm:not(.ct) tr{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;padding:10px 2px;border-bottom:1px solid var(--line)}
-  table.stkm:not(.ct) td{display:grid;grid-template-columns:90px 1fr;column-gap:10px;padding:2px 0;border:0}
-  table.stkm:not(.ct) td::before{content:attr(data-l);color:var(--mut);font-size:13px;line-height:1.35;padding-top:2px}
-  table.stkm:not(.ct) td:first-child{display:block;grid-column:1/-1;font-weight:600;font-size:15px;padding:0 0 5px}
-  table.stkm:not(.ct) td:first-child::before{content:none}
-  table.stkm:not(.ct) td.num{text-align:left}
-}}
 @media (max-width:600px){.ct:not(.stk) th,.ct:not(.stk) td{min-width:0}.ct:not(.stk) thead th{white-space:normal}.seg button{padding:7px 4px;font-size:13px}}
-/* Very wide comparison tables (5+ value columns) also turn into cards when their box is narrow. */
-.ctw:has(>.ct.stkm){container-type:inline-size}
-@container (max-width:820px){
-  .ct.stkm thead{display:none}
-  .ct.stkm,.ct.stkm tbody{display:block}
-  .ct.stkm tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}
-  .ct.stkm tbody tr:last-child{border-bottom:0}
-  .ct.stkm tr>*{border:0;padding:3px 0;min-width:0;max-width:none;position:static;background:none;width:auto}
-  .ct.stkm th[scope=row]{display:block;white-space:normal;margin:-10px -12px 8px;padding:8px 12px;border-right:0;background:var(--panel2);font-size:15px}
-  .ct.stkm td{display:grid;grid-template-columns:150px 1fr;column-gap:10px;padding:3px 0;font-size:14px}
-  .ct.stkm td::before{content:attr(data-l);color:var(--mut);font-size:13px;line-height:1.35;padding-top:2px}
-}
-@container (max-width:560px){.ct.stkm td{grid-template-columns:96px 1fr}}
-/* Any 4+ column comparison table also becomes cards when its box is narrow (e.g. just above the 900px sidebar breakpoint). */
+/* Tables of 4 or more columns stay side by side in the lesson column (about 600px). Only a box too narrow for the columns,
+   such as a phone, turns each row into a card, with as many cards across as fit. */
+.ct.stk th,.ct.stk td{min-width:0;max-width:none;padding-inline:10px}
+.ct.stk thead th,.ct.stk th[scope=row]{white-space:normal;width:auto}
+.ct.stk th[scope=row]{min-width:92px}
+.fig .t.stk th,.fig .t.stk td{padding-inline:8px}.fig .t.stk th,.fig .t.stk code{white-space:normal}
 .ctw:has(>.ct.stk){container-type:inline-size}
-@container (max-width:640px){
+@container (max-width:549px){
+  .ct.stk,.ct.stk tbody,.ct.stk tr{display:block}
   .ct.stk thead{display:none}
-  .ct.stk,.ct.stk tbody{display:block}
-  .ct.stk tr{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}
-  .ct.stk tbody tr:last-child{border-bottom:0}
-  .ct.stk tr>*{border:0;padding:3px 0;min-width:0;max-width:none;position:static;background:none;width:auto}
-  .ct.stk th[scope=row]{display:block;white-space:normal;margin:-10px -12px 8px;padding:8px 12px;border-right:0;background:var(--panel2);font-size:15px}
-  .ct.stk td{display:grid;grid-template-columns:150px 1fr;column-gap:10px;padding:3px 0;font-size:14px}
+  .ct.stk tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+  .ct.stk tr{padding-bottom:10px}
+  .ct.stk tr>*,.ct.stk tbody tr:hover>*{border:0;position:static;background:none}
+  .ct.stk th[scope=row],.ct.stk tbody tr:hover>th{display:block;margin-bottom:8px;padding:8px 12px;background:var(--panel2);font-size:15px}
+  .ct.stk td{display:grid;grid-template-columns:96px 1fr;column-gap:10px;padding:3px 12px}
   .ct.stk td::before{content:attr(data-l);color:var(--mut);font-size:13px;line-height:1.35;padding-top:2px}
 }
-@container (max-width:460px){.ct.stk td{grid-template-columns:96px 1fr}}
 
 /* Route selection */
 .rp{padding:14px;display:grid;gap:10px}
