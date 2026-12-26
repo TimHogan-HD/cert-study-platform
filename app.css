@@ -6,15 +6,15 @@
    LAYOUT  sidebar + content column (max 860px) + on-page rail at wide widths; stacks under 900px */
 :root{color-scheme:light dark;
 /* One hue per domain. --d1..5 are for dots, lines, headings and small marks. --n1..5 (dark) and --t1..5 (light) are quiet
-   versions for title bars and the page head. js/app.js sets --dom, --deep and --tint on the root for each page. */
+   versions for a lesson's page head and the objective badges. js/app.js sets --dom, --deep and --tint on the root for each page. */
 --d1:light-dark(#2f55d4,#9db6ff);--d2:light-dark(#0a7768,#63d3c0);--d3:light-dark(#a34d0c,#f0b071);--d4:light-dark(#b52a48,#f59aad);--d5:light-dark(#7343bd,#c5a6f5);
 --n1:#2c4080;--n2:#1f5957;--n3:#6b4526;--n4:#6e3249;--n5:#4e3c80;
 --t1:#dfe7fd;--t2:#d3efe8;--t3:#fae5cf;--t4:#fadfe4;--t5:#ebe0fb;
 --dom:var(--d1);--deep:var(--n1);--tint:var(--t1);
 /* surfaces are the same slate blue on every page. --page is behind everything, --panel the inside of a figure, --bg a box on either, --panel2 table heads and tracks */
 --page:light-dark(#f3f5f9,#171b26);--panel:light-dark(#ffffff,#1f2534);--bg:light-dark(#ffffff,#2a3246);--panel2:light-dark(#e8ecf4,#354059);--side:light-dark(#ffffff,#12151e);
-/* --head is the band behind a page's title, --bar a figure's title bar. --lab is for labels and column heads, --key for terms, addresses and commands */
---bar:light-dark(var(--tint),var(--deep));--head:light-dark(color-mix(in oklab,var(--tint) 70%,var(--page)),color-mix(in oklab,var(--deep) 58%,var(--page)));
+/* --head is the band behind a lesson's title, --bar a figure's title bar. --lab is for labels and column heads, --key for terms, addresses and commands */
+--bar:light-dark(#e8ecf4,#2f394f);--head:light-dark(color-mix(in oklab,var(--tint) 70%,var(--page)),color-mix(in oklab,var(--deep) 58%,var(--page)));
 --lab:light-dark(color-mix(in oklab,var(--dom),#000 25%),color-mix(in oklab,var(--dom),#fff 35%));--key:light-dark(#7a4300,#f0d294);
 --line:light-dark(#d5dbe7,#3e4963);--line2:light-dark(#aab4c8,#66749a);
 --ink:light-dark(#141824,#f7f8fb);--ink2:light-dark(#2d3447,#dfe4ef);--mut:light-dark(#465069,#c3ccdf);
@@ -1248,12 +1248,12 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .side{background:var(--side)}
 .nav a.on{background:var(--bar);color:var(--ink)}
 :root .nav a.on :is(.num,svg){color:inherit}
-.top{background:var(--head);border-bottom:0}
+body[data-page=lesson] .top{background:var(--head);border-bottom:0}
 .top::after{background:var(--dom);bottom:0}
 .menu{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
 
-/* the page head is a full-width band, quietly tinted with the domain's colour */
-.wrap>:is(.head,.hero):first-child{background:var(--head);box-shadow:0 0 0 100vmax var(--head);clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 28px}
+/* a lesson's head is a full-width band, quietly tinted with the domain's colour */
+body[data-page=lesson] .wrap>.head:first-child{background:var(--head);box-shadow:0 0 0 100vmax var(--head);clip-path:inset(0 -100vmax);margin-top:-28px;padding-block:28px 28px}
 .hero .head{margin-bottom:0}
 .wrap>.head:first-child .verb{border:0;padding:0;font-weight:600}
 .eyebrow .pill{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -1264,7 +1264,7 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.hints div,.topo,.pbq-exhibit,.sd-steps{border-color:light-dark(var(--line),transparent);box-shadow:none}
 .nx{background:var(--bg)}
 code{border-color:transparent}
-.fig .bar{border-bottom:0}
+.fig .bar{border-bottom:0}.fig .bar b{color:var(--lab)}
 .fig .bar .seg{background:color-mix(in srgb,var(--page) 45%,transparent);border-color:transparent}
 .fig .cap{border-top:0}
 .seg button.on{background:light-dark(#fff,#e9edf6);color:#141824}
@@ -1278,7 +1278,6 @@ code{border-color:transparent}
 .ct th,.ct td{border-bottom:0}
 .ct tbody tr:nth-child(even)>*{background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}
 .ct th[scope=row],.ct thead th:first-child{border-right:0}
-.tile .ic,.tile:hover .ic{width:36px;height:36px;color:var(--ink)}
 .pbq-k{display:flex;align-items:center;gap:8px}.pbq-k i{font-style:normal;font-weight:650;color:var(--ink);padding:1px 8px;border-radius:6px}
 .dsteps li.on::marker{color:var(--ink)}
 .btn:disabled,.btn.pri:disabled{box-shadow:none;background:var(--panel2);border-color:transparent;color:var(--mut)}
