@@ -52,7 +52,7 @@ function exTable(d) {
 // Plain comparison table; first column sticks while the rest scroll on narrow screens.
 export function ctable(cols, rows) {
   // More than two value columns stack into one card per row on phones (see .ct.stk in app.css).
-  return `<div class="ctw"><table class="ct${cols.length > 3 ? ' stk' : ''}${cols.length > 5 ? ' stkm' : ''}"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, j) => j ? `<td data-l="${esc(cols[j])}">${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="ctw"><table class="ct${cols.length > 3 ? ' stk' : ''}"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, j) => j ? `<td data-l="${esc(cols[j])}">${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 // Sorter: put each item in the right bucket. Tap item then bucket, or drag.

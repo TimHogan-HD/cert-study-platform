@@ -14,7 +14,8 @@ const spokes = ring(5, 360, 160, 125, 'b', i => 'Branch ' + (i + 1), C.site);
 const tCore = row(2, 50, 260, 460, 'c', i => 'Core ' + (i + 1), C.core, 'Core: fast, redundant transport between distribution blocks and to the WAN or data center. No heavy policy here.');
 const tDist = row(4, 160, 110, 610, 'd', i => 'Dist ' + (i + 1), C.dist, 'Distribution: routing between VLANs, policy, ACLs, and aggregation of access switches. Usually a redundant pair per building.');
 const tAcc = row(6, 270, 60, 660, 'a', i => 'Access ' + (i + 1), C.acc, 'Access: where users, phones, and APs plug in. Port security, PoE, VLAN assignment.');
-const tEdges = [...all(tCore, tDist), ['c0', 'c1'], ['d0', 'a0'], ['d0', 'a1'], ['d0', 'a2'], ['d1', 'a0'], ['d1', 'a1'], ['d1', 'a2'], ['d2', 'a3'], ['d2', 'a4'], ['d2', 'a5'], ['d3', 'a3'], ['d3', 'a4'], ['d3', 'a5']];
+const tPc = [{ id: 'pa', x: 60, y: 340, label: 'PC A', color: C.srv, info: 'A user\'s PC in the first building.' }, { id: 'pb', x: 540, y: 340, label: 'PC B', color: C.srv, info: 'A user\'s PC in the other building.' }];
+const tEdges = [['pa', 'a0'], ['pb', 'a4'], ...all(tCore, tDist), ['c0', 'c1'], ['d0', 'a0'], ['d0', 'a1'], ['d0', 'a2'], ['d1', 'a0'], ['d1', 'a1'], ['d1', 'a2'], ['d2', 'a3'], ['d2', 'a4'], ['d2', 'a5'], ['d3', 'a3'], ['d3', 'a4'], ['d3', 'a5']];
 const cCore = row(2, 70, 260, 460, 'cc', i => 'Core/Dist ' + (i + 1), C.core, 'Collapsed core: one pair of switches does both core and distribution jobs. Fewer devices and lower cost for a small or mid-size site.');
 const cAcc = row(5, 230, 80, 640, 'ca', i => 'Access ' + (i + 1), C.acc, 'Access switches uplink straight to the collapsed core.');
 const sp = row(2, 60, 230, 490, 'sp', i => 'Spine ' + (i + 1), C.spine, 'Spine: connects only to leaves, never to servers or other spines.');
@@ -36,7 +37,7 @@ const data = {
   arch: {
     title: 'Architectures',
     views: [
-      { name: 'Three-tier', vb: [720, 310], nodes: [...tCore, ...tDist, ...tAcc], edges: tEdges, flows: [{ name: 'User to user in another building', path: ['a0', 'd0', 'c0', 'd2', 'a4'], steps: ['User on Access 1.', 'Up to distribution, which routes between VLANs.', 'Across the core.', 'Down to the other building\'s distribution.', 'Out its access switch.'] }], caption: '<b>Three-tier hierarchical:</b> core, distribution, access. Scales a large campus by building. Click a layer.' },
+      { name: 'Three-tier', vb: [720, 370], nodes: [...tCore, ...tDist, ...tAcc, ...tPc], edges: tEdges, flows: [{ name: 'User to user in another building', path: ['pa', 'a0', 'd0', 'c0', 'd2', 'a4', 'pb'], steps: ['PC A sends.', 'Its access switch takes it in.', 'Up to distribution, which routes between VLANs.', 'Across the core.', 'Down to the other building\'s distribution.', 'Out its access switch.', 'PC B receives it.'] }], caption: '<b>Three-tier hierarchical:</b> core, distribution, access. Scales a large campus by building. Click a layer.' },
       { name: 'Collapsed core', vb: [720, 290], nodes: [...cCore, ...cAcc], edges: [...all(cCore, cAcc), ['cc0', 'cc1']], caption: '<b>Collapsed core:</b> two tiers. Core and distribution merge into one redundant pair. Typical for a single building or mid-size site.' },
       { name: 'Spine and leaf', vb: [720, 320], nodes: [internet, ...sp, ...lf, ...sv], edges: [['inet', 'sp0'], ['inet', 'sp1'], ...all(sp, lf), ...lf.map((l, i) => [l.id, sv[i].id])], flows: [
         { name: 'East-west: server to server', color: '#0e9f8e', path: ['sv0', 'lf0', 'sp1', 'lf3', 'sv3'], steps: ['Servers 1 talk to Servers 4: traffic stays inside the data center.', 'Leaf 1.', 'Any spine (ECMP spreads flows across all of them).', 'Leaf 4.', 'Arrives. Always exactly leaf, spine, leaf: predictable latency.'] },
