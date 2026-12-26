@@ -134,7 +134,7 @@ export function rangebar(el, d) {
     mark.style.left = pos(x) + '%';
     el.querySelectorAll('.rb-bar>div').forEach(e => e.classList.toggle('on', +e.dataset.b === b.from));
     const known = d.known[x];
-    out.innerHTML = `<b>${x}</b> is a <b style="color:${b.color}">${esc(b.name.toLowerCase())}</b> port. ${esc(b.note)}${known ? ` <span class="tag sec">${esc(known)}</span>` : ''}`;
+    out.innerHTML = `<b>${x}</b> is a <b style="color:${tone(b.color, 60)}">${esc(b.name.toLowerCase())}</b> port. ${esc(b.note)}${known ? ` <span class="tag sec">${esc(known)}</span>` : ''}`;
   }
   num.oninput = () => set(num.value, 'num'); rng.oninput = () => set(rng.value, 'rng');
   el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => set(b.dataset.v));
@@ -183,7 +183,7 @@ export function race(el) {
   let t = 0, raf = 0, last = 0, playing = false;
   function lane(L, y, name, del, t) {
     const W = svg.clientWidth || 700, x1 = 70, x2 = W - 165;
-    let h = `<text x="12" y="${y + 6}" font-size="13" font-weight="600" fill="var(--ink)">${name}</text><line x1="${x1}" y1="${y - 34}" x2="${x1}" y2="${y + 34}" stroke="var(--line2)" stroke-width="3"/><line x1="${x2}" y1="${y - 34}" x2="${x2}" y2="${y + 34}" stroke="var(--line2)" stroke-width="3"/><text x="${x1}" y="${y + 50}" text-anchor="middle" font-size="11" fill="var(--mut)">sender</text><text x="${x2}" y="${y + 50}" text-anchor="middle" font-size="11" fill="var(--mut)">receiver</text>`;
+    let h = `<text x="12" y="${y + 6}" font-size="13" font-weight="600" fill="var(--ink)">${name}</text><line x1="${x1}" y1="${y - 34}" x2="${x1}" y2="${y + 34}" stroke="var(--line2)" stroke-width="3"/><line x1="${x2}" y1="${y - 34}" x2="${x2}" y2="${y + 34}" stroke="var(--line2)" stroke-width="3"/><text x="${x1}" y="${y + 50}" text-anchor="middle" font-size="12" fill="var(--mut)">sender</text><text x="${x2}" y="${y + 50}" text-anchor="middle" font-size="12" fill="var(--mut)">receiver</text>`;
     for (const p of L) {
       const f = (t - p.t0) / p.dur; if (f < 0 || f > 1.02) continue;
       const lostHere = p.lost && f >= p.lost;
@@ -193,11 +193,11 @@ export function race(el) {
       if (f >= 1 && !lostHere) continue;
       const col = lostHere ? 'var(--bad)' : p.ctl ? (p.dup ? 'var(--warn)' : 'var(--mut)') : p.re ? 'var(--ok)' : 'var(--ac)';
       const w = p.ctl ? 8 + p.lbl.length * 6.4 : 24;
-      h += `<g opacity="${lostHere ? Math.max(0, 1 - (f - p.lost) * 2) : 1}"><rect x="${x - w / 2}" y="${yy - 10}" width="${w}" height="20" rx="5" fill="${col}"/><text x="${x}" y="${yy + 4}" text-anchor="middle" font-size="11" font-family="Geist Mono,monospace" fill="#fff">${p.lbl}</text></g>`;
+      h += `<g opacity="${lostHere ? Math.max(0, 1 - (f - p.lost) * 2) : 1}"><rect x="${x - w / 2}" y="${yy - 10}" width="${w}" height="20" rx="5" fill="${col}"/><text x="${x}" y="${yy + 4}" text-anchor="middle" font-size="12" font-family="Geist Mono,monospace" font-weight="600" fill="var(--acink)">${p.lbl}</text></g>`;
       if (lostHere && f < 1.02) h += `<text x="${x + 16}" y="${yy - 12}" font-size="12" fill="var(--bad)" font-weight="600">lost</text>`;
     }
     const d = del(t), W2 = svg.clientWidth || 700;
-    h += `<text x="${W2 - 146}" y="${y - 22}" font-size="11" fill="var(--mut)">delivered to app</text>`;
+    h += `<text x="${W2 - 146}" y="${y - 22}" font-size="12" fill="var(--mut)">delivered to app</text>`;
     for (let k = 0; k < 6; k++) { const v = d[k]; h += `<rect x="${W2 - 146 + k * 21}" y="${y - 12}" width="18" height="24" rx="4" fill="${v ? 'var(--bg)' : 'none'}" stroke="${v ? (v === k + 1 ? 'var(--ok)' : 'var(--warn)') : 'var(--line)'}" stroke-dasharray="${v ? '' : '3 3'}"/>${v ? `<text x="${W2 - 137 + k * 21}" y="${y + 5}" text-anchor="middle" font-size="12" font-family="Geist Mono,monospace" fill="var(--ink)">${v}</text>` : ''}`; }
     return h;
   }
@@ -216,6 +216,9 @@ export function race(el) {
   el.querySelector('[data-a=reset]').onclick = () => { stop(); t = 0; frame(); pb.textContent = 'Play'; };
   new ResizeObserver(() => frame()).observe(svg);
 }
+
+// A category color shifted to stay visible on either theme (see --tone in app.css).
+export const tone = (c, pct = 30) => `color-mix(in oklab,${c},var(--tone) ${pct}%)`;
 
 // Diagram: nodes, groups and links with clickable nodes and animated flows.
 // d.views = [{ name, vb:[w,h], groups:[{x,y,w,h,label,color}], nodes:[{id,x,y,label,sub,color,info}], edges:[[a,b,label?]], flows:[{name,path:[ids],steps:[text per hop],color}], caption }]
@@ -270,12 +273,12 @@ export function diagram(el, d) {
     const v = V = phoneView(views[vi]); N = Object.fromEntries(v.nodes.map(n => [n.id, n]));
     if (fi < 0 && sel === null && v.flows?.length) fi = 0;
     let g = '';
-    for (const gr of v.groups || []) g += `<rect x="${gr.x}" y="${gr.y}" width="${gr.w}" height="${gr.h}" rx="12" fill="${gr.color ? `color-mix(in srgb,${gr.color} 7%,transparent)` : 'none'}" stroke="${gr.color || 'var(--line2)'}" stroke-dasharray="${gr.dash === false ? '' : '5 4'}"/><text x="${gr.x + 10}" y="${gr.y + (gr.lb ? gr.h - 9 : 17)}" font-size="11.5" font-weight="600" fill="${gr.color || 'var(--mut)'}">${esc(gr.label)}</text>`;
+    for (const gr of v.groups || []) g += `<rect x="${gr.x}" y="${gr.y}" width="${gr.w}" height="${gr.h}" rx="12" fill="${gr.color ? `color-mix(in srgb,${gr.color} 7%,transparent)` : 'none'}" stroke="${gr.color ? tone(gr.color, 25) : 'var(--line2)'}" stroke-dasharray="${gr.dash === false ? '' : '5 4'}"/><text x="${gr.x + 10}" y="${gr.y + (gr.lb ? gr.h - 9 : 17)}" font-size="13.5" font-weight="650" fill="${gr.color ? tone(gr.color, 60) : 'var(--mut)'}">${esc(gr.label)}</text>`;
     v.edges.forEach(([a, b], i) => { const A = N[a], B = N[b]; g += `<line data-e="${i}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`; });
-    for (const [a, b, lbl] of v.edges) if (lbl) { const A = N[a], B = N[b]; g += `<text x="${(A.x + B.x) / 2}" y="${(A.y + B.y) / 2 - 5}" text-anchor="middle" font-size="10.5" fill="var(--mut)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(lbl)}</text>`; }
+    for (const [a, b, lbl] of v.edges) if (lbl) { const A = N[a], B = N[b]; g += `<text x="${(A.x + B.x) / 2}" y="${(A.y + B.y) / 2 - 5}" text-anchor="middle" font-size="12.5" fill="var(--ink2)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${esc(lbl)}</text>`; }
     for (const n of v.nodes) {
       const w = nodeW(n), h = n.sub ? 42 : 32;
-      g += `<g class="dn" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}"><rect class="dnb" x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="8"/><rect x="${n.x - w / 2}" y="${n.y - h / 2 + 7}" width="3" height="${h - 14}" rx="1.5" fill="${n.color || 'var(--mut)'}"/><text x="${n.x + 1}" y="${n.y + (n.sub ? -2 : 4)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(n.label)}</text>${n.sub ? `<text x="${n.x + 1}" y="${n.y + 13}" text-anchor="middle" font-size="10.5" fill="var(--mut)" font-family="Geist Mono,monospace">${esc(n.sub)}</text>` : ''}</g>`;
+      g += `<g class="dn" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}"><rect class="dnb" x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" rx="8"/><rect x="${n.x - w / 2}" y="${n.y - h / 2 + 7}" width="4" height="${h - 14}" rx="2" fill="${n.color ? tone(n.color) : 'var(--mut)'}"/><text x="${n.x + 1}" y="${n.y + (n.sub ? -2 : 4)}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">${esc(n.label)}</text>${n.sub ? `<text x="${n.x + 1}" y="${n.y + 13}" text-anchor="middle" font-size="12.5" fill="var(--ink2)" font-family="Geist Mono,monospace">${esc(n.sub)}</text>` : ''}</g>`;
     }
     g += `<circle class="dot" r="7" stroke="var(--bg)" stroke-width="2" opacity="0"/>`;
     let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
@@ -297,13 +300,13 @@ export function diagram(el, d) {
   }
   function paint() {
     cancelAnimationFrame(anim);
-    const v = V, flow = fi >= 0 ? v.flows[fi] : null, fcol = flow?.color || 'var(--ac)';
+    const v = V, flow = fi >= 0 ? v.flows[fi] : null, fcol = flow?.color ? tone(flow.color) : 'var(--ac)';
     const onPath = new Set(); if (flow) for (let i = 0; i < flow.path.length - 1; i++) { onPath.add(flow.path[i] + '|' + flow.path[i + 1]); onPath.add(flow.path[i + 1] + '|' + flow.path[i]); }
     el.querySelectorAll('line[data-e]').forEach(ln => { const [a, b] = v.edges[+ln.dataset.e], hot = onPath.has(a + '|' + b); ln.classList.remove('dret-e', 'mf', 'mr'); ln.setAttribute('stroke', hot ? fcol : 'var(--line2)'); ln.setAttribute('stroke-width', hot ? 3 : 1.6); });
     el.querySelectorAll('.dn').forEach(gn => {
       const n = N[gn.dataset.id], on = sel === n.id, inP = flow && flow.path.includes(n.id), r = gn.querySelector('.dnb');
       r.setAttribute('fill', on ? `color-mix(in srgb,${n.color || 'var(--ac)'} 16%,var(--bg))` : 'var(--bg)');
-      r.setAttribute('stroke', on || inP ? (n.color || fcol) : 'var(--line2)'); r.setAttribute('stroke-width', on || inP ? 2 : 1);
+      r.setAttribute('stroke', on || inP ? (n.color ? tone(n.color) : fcol) : 'var(--line2)'); r.setAttribute('stroke-width', on || inP ? 2 : 1);
       gn.setAttribute('aria-pressed', on);
     });
     el.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('sel', +b.dataset.f === fi));
