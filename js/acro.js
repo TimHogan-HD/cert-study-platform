@@ -1,17 +1,18 @@
 // Acronym help for learners. On lesson pages, every acronym from the official list is marked:
 // the first use in each section or card is spelled out in place, e.g. "ARP (Address Resolution
 // Protocol)", and every use shows a hover box (tap on phones) with the full name and meaning.
+import { cert, FIRST } from './course.js';
 let LIST = null, RX = null, MAP = null;
 const SKIP = new Set(['A', 'AAAA', 'MX', 'NS', 'PTR', 'SOA', 'SRV', 'TXT', 'CNAME']); // DNS record types read as words
 const NOGO = 'code,pre,button,svg,script,style,abbr,a,input,textarea,select,h1,.termbox,.term,.bar,.sf-s,.acx,.acr-tip,[data-noacr],.lp,.ex-lines,thead,.blocks';
 const UNIT = '.ex-card,.cmpt,.cmpv,.fig,section,.wrap';
-// The official list gives one meaning per acronym, but lessons use these two both ways.
+// The official list gives one meaning per acronym, but Network+ lessons use these two both ways.
 const IN_LESSON = {
   STP: { not: ['1-5', '5-2'], full: ['STP', 'Spanning Tree Protocol', 'Blocks redundant switch links so frames cannot loop.'] },
   PDU: { only: ['1-1'], full: ['PDU', 'Protocol Data Unit', 'The name for data at a given layer: segment, packet, frame, bits.'] },
 };
 function meaning(k) {
-  const o = IN_LESSON[k], id = location.hash.replace('#obj-', '');
+  const o = FIRST && IN_LESSON[k], id = location.hash.replace('#obj-', '');
   return o && (o.only ? o.only.includes(id) : !o.not.includes(id)) ? o.full : MAP.get(k);
 }
 const seen = new WeakMap();
@@ -19,7 +20,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 async function load() {
   if (LIST) return;
-  LIST = (await import('../certs/netplus/acronyms.js')).ACRONYMS.filter(a => a[0].length > 1 && !SKIP.has(a[0]));
+  LIST = (await cert.acronyms()).filter(a => a[0].length > 1 && !SKIP.has(a[0]));
   MAP = new Map(LIST.map(a => [a[0], a]));
   const keys = LIST.map(a => a[0].replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).sort((x, y) => y.length - x.length);
   RX = new RegExp(`(?<![\\w/.-])(${keys.join('|')})(s?)(?![\\w/-])`, 'g');

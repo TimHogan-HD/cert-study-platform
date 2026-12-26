@@ -177,7 +177,9 @@ function term(el) {
   mountConsole(el, { lab, devices: [dev], start: dev, mode: el.dataset.mode, cmds });
 }
 
-export const WIDGETS = { socket, tcp, ipsec, cast, ports, 'port-drill': (el) => portDrill(el, +(el.dataset.n || 12)), term };
+// Query figures bring the query engine and its practice data, so they load only when a page has one.
+const lazy = name => (el, d) => import('./kql/console.js').then(m => m[name](el, d));
+export const WIDGETS = { socket, tcp, ipsec, cast, ports, 'port-drill': (el) => portDrill(el, +(el.dataset.n || 12)), term, kql: lazy('kql'), kqlflow: lazy('kqlflow'), kqltests: lazy('kqltests'), kqlgroup: lazy('kqlgroup') };
 export function hydrate(root, data = {}) {
   root.querySelectorAll('[data-w]').forEach(el => { const f = WIDGETS[el.dataset.w] || COMPONENTS[el.dataset.w] || COMPONENTS2[el.dataset.w] || SUBNET[el.dataset.w]; if (f) { try { f(el, data[el.dataset.d], el.dataset.d); } catch (e) { el.innerHTML = `<div class="callout trap"><b>Widget error</b>${esc(e.message)}</div>`; console.error(e); } } });
 }

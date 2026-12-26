@@ -1,0 +1,132 @@
+// The query console and the figures built from real query results. Loaded only by pages that use them (see WIDGETS).
+import { run, lex, show, WORDS } from './engine.js';
+import { DB, COLS } from '../../certs/sc200/data.js';
+import { TABLES } from '../../certs/sc200/schema.js';
+import { ctable } from '../components.js';
+import { store } from '../store.js';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const many = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
+const LIMIT = 100;
+
+// Colours a query. `bad` marks the part an error points at.
+export function paint(src, bad) {
+  let out = '', at = 0;
+  const cls = t => (t.k === 'note' ? 'n' : t.k === 'str' ? 's' : t.k === 'num' || t.k === 'span' ? 'd' : t.k === 'id' && TABLES[t.v] ? 't' : t.k === 'id' && WORDS.ops.has(t.v) && !(t.v === 'count' && src[t.e] === '(') ? 'o' : t.k === 'op' && /^!\w/.test(t.v) ? 'o' : t.k === 'id' && WORDS.fns.has(t.v) && src[t.e] === '(' ? 'f' : t.v === '|' ? 'p' : '');
+  for (const t of lex(src)) {
+    const c = [cls(t), bad && t.s < Math.max(bad.end, bad.at + 1) && t.e > bad.at ? 'e' : ''].filter(Boolean).join(' ');
+    out += esc(src.slice(at, t.s)) + (c ? `<i class="${c}">${esc(src.slice(t.s, t.e))}</i>` : esc(src.slice(t.s, t.e))); at = t.e;
+  }
+  return out + esc(src.slice(at));
+}
+
+// Rows as a table. Columns that are empty in every row are left out and counted, because most tables are wide.
+function grid({ cols, rows }, max = LIMIT, tint) {
+  const list = rows.slice(0, max), full = cols.map((c, i) => i).filter(i => !rows.length || rows.some(r => r[i] !== null && r[i] !== ''));
+  // Numbers line up on the right, and only long text may wrap.
+  const cls = cols.map((c, i) => (/int|long|real/.test(c.t) ? ' class="r"' : list.some(r => show(r[i], c.t).length > 42) ? ' class="w"' : ''));
+  return { hidden: cols.length - full.length, html: `<table class="kq-t"><thead><tr>${full.map(i => `<th${cls[i]}>${esc(cols[i].n)}</th>`).join('')}</tr></thead><tbody>${list.map((r, k) => `<tr${tint ? ` style="--g:${tint(r, k)}"` : ''}>${full.map(i => `<td data-l="${esc(cols[i].n)}"${cls[i]}>${esc(show(r[i], cols[i].t))}</td>`).join('')}</tr>`).join('')}</tbody></table>` };
+}
+
+// A task is right when every column the answer needs is there with the same values, whatever the reader called it.
+const bag = (rs, i) => JSON.stringify(rs.rows.map(r => JSON.stringify(r[i]?.sort ? [...r[i]].sort() : r[i])).sort());
+export function matches(got, task) {
+  const want = run(task.a, DB);
+  if (got.rows.length !== want.rows.length) return false;
+  const mine = got.cols.map((_, i) => bag(got, i));
+  return want.cols.every((c, i) => (task.need && !task.need.includes(c.n)) || mine.includes(bag(want, i)));
+}
+
+// d: { title, tasks: [{ id, t: short name, q: question, s: starting query, a: answer, need: [columns], hint, note }], start }
+export function kql(el, d) {
+  const tasks = d.tasks || [], lines = Math.max(6, ...tasks.flatMap(t => [t.s, t.a]).concat(d.start || '').map(q => (q || '').split('\n').length + 1));
+  const done = id => store.get().labs['kql:' + id];
+  let cur = Math.max(0, tasks.findIndex(t => !done(t.id))), err = null;
+  el.innerHTML = `<div class="fig kq"><div class="bar"><b>${esc(d.title || 'Query console')}</b><span class="hintx">Practice data. The clock is stopped at Dec 15, 09:00 UTC</span></div>
+${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Tasks">${tasks.map((t, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${esc(t.t)}</span></button>`).join('')}</div>
+<div class="dstk kq-q">${tasks.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>` : ''}
+<div class="kq-ed" style="--rows:${Math.min(lines, 14)}"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="KQL query"></textarea></div>
+<div class="kq-bar"><button class="btn pri" data-a="run">Run query</button>${tasks.length ? '<button class="btn" data-a="hint">Hint</button><button class="btn" data-a="answer">Show answer</button>' : ''}<button class="btn" data-a="clear">${tasks.length ? 'Start over' : 'Clear'}</button><span class="kq-key">Ctrl + Enter runs it</span></div>
+<div class="kq-msg" role="status"></div><div class="kq-out" tabindex="0" aria-label="Results"></div>
+<details class="kq-sch"><summary>Tables and columns</summary><div class="kq-tl">${Object.entries(TABLES).map(([n, t]) => `<button class="chip" data-t="${n}">${n}<small>${esc(t.about)}, ${many(DB.tables[n].rows.length, 'row')}</small></button>`).join('')}</div><div class="kq-cl"></div></details></div>`;
+  const $ = s => el.querySelector(s), ta = $('textarea'), pre = $('.kq-ed pre'), msg = $('.kq-msg'), out = $('.kq-out');
+  const draw = () => { pre.innerHTML = paint(ta.value, err) + '\n'; pre.scrollTop = ta.scrollTop; };
+  const say = (kind, head, text = '') => { msg.className = `kq-msg ${kind}`; msg.innerHTML = `<b>${esc(head)}</b>${text ? `<span>${text}</span>` : ''}`; };
+  const set = q => { ta.value = q; err = null; draw(); };
+  const idle = () => { say('', 'Ready', 'Change the query, then run it.'); out.innerHTML = '<p>Results show here.</p>'; };
+  function nav() { el.querySelectorAll('.kq-nav button').forEach((b, i) => { b.classList.toggle('on', i === cur); b.classList.toggle('done', !!done(tasks[i].id)); b.setAttribute('aria-selected', i === cur); }); el.querySelectorAll('[data-q]').forEach((q, i) => { q.classList.toggle('on', i === cur); q.setAttribute('aria-hidden', i !== cur); }); }
+  function go(i) { cur = i; nav(); set(tasks[i].s || ''); idle(); }
+  function exec() {
+    let r; err = null;
+    try { r = run(ta.value, DB); } catch (e) {
+      if (e.hint === undefined) throw e;
+      err = e; draw(); out.innerHTML = '';
+      const line = ta.value.slice(0, e.at).split('\n').length;
+      return say('bad', e.message, `Line ${line}. ${esc(e.hint)}`);
+    }
+    draw();
+    const g = grid(r), t = tasks[cur], ok = t && matches(r, t);
+    out.innerHTML = r.rows.length ? g.html : ''; out.scrollTop = out.scrollLeft = 0;
+    const size = `${many(r.rows.length, 'row')}${r.rows.length > LIMIT ? `, first ${LIMIT} shown` : ''}${g.hidden ? `. ${many(g.hidden, 'empty column')} hidden` : ''}${r.render ? '. The portal would draw this as a chart' : ''}`;
+    if (ok) { if (!done(t.id)) store.set(s => { s.labs['kql:' + t.id] = Date.now(); }); nav(); say('ok', `Right. ${size}`, t.note || ''); }
+    else say('', size, !r.rows.length ? 'No rows. Check the time range, then upper and lower case, then whether this table holds that kind of event.' : t ? 'This does not answer the task yet.' : '');
+  }
+  ta.addEventListener('input', () => { err = null; draw(); });
+  ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); exec(); } });
+  $('[data-a=run]').onclick = exec;
+  $('[data-a=clear]').onclick = () => { if (tasks.length) go(cur); else { set(''); idle(); ta.focus(); } };
+  if (tasks.length) {
+    $('[data-a=hint]').onclick = () => say('tip', 'Hint', tasks[cur].hint);
+    $('[data-a=answer]').onclick = () => { set(tasks[cur].a); say('tip', 'One way to do it', 'Read it, then run it.'); out.innerHTML = ''; };
+    el.querySelectorAll('.kq-nav button').forEach((b, i) => { b.onclick = () => go(i); });
+    go(cur);
+  } else { set(d.start || ''); idle(); }
+  const pick = n => {
+    el.querySelectorAll('.kq-tl .chip').forEach(b => b.classList.toggle('sel', b.dataset.t === n));
+    const used = COLS[n].map((c, i) => DB.tables[n].rows.some(r => r[i] !== null && r[i] !== '')), li = f => COLS[n].filter((c, i) => used[i] === f).map(([c, t]) => `<button data-c="${c}"><code>${c}</code><small>${t}</small></button>`).join('');
+    $('.kq-cl').innerHTML = `<p>Columns with practice data. Tap one to add it to your query.</p><div>${li(true)}</div><p>In the real table, empty here.</p><div class="off">${li(false)}</div>`;
+    $('.kq-cl').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { const p = ta.selectionStart; ta.setRangeText(b.dataset.c, p, ta.selectionEnd, 'end'); ta.focus(); err = null; draw(); }; });
+  };
+  el.querySelectorAll('.kq-tl .chip').forEach(b => { b.onclick = () => pick(b.dataset.t); });
+  pick(Object.keys(TABLES)[0]);
+}
+
+// A query read from top to bottom: each step, what it does, and how many rows are left after it.
+// d: { title, q, notes: [one per step], end: caption }
+export function kqlflow(el, d) {
+  const r = run(d.q, DB), top = r.stages[0].rows.length;
+  el.innerHTML = `<div class="fig kf"><div class="bar"><b>${esc(d.title)}</b></div><ol>${r.stages.map((s, i) => `<li><pre>${paint(s.text.trim())}</pre><p>${d.notes[i]}</p><div class="kf-n"><b>${s.rows.length.toLocaleString('en-US')}</b> ${s.rows.length === 1 ? 'row' : 'rows'}<small>${many(s.cols.length, 'column')}</small><i style="--w:${Math.max(1, s.rows.length / top * 100)}%"></i></div></li>`).join('')}</ol>${d.result ? `<div class="kf-r"><h4>${esc(d.result)}</h4><div class="kq-out">${grid(r, 12).html}</div></div>` : ''}${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
+}
+
+// The same words tried with every text test, side by side. d: { title, words: [...], values: [...], tests: [...] }
+export function kqltests(el, d) {
+  el.innerHTML = `<div class="fig"><div class="bar"><b>${esc(d.title)}</b><div class="seg">${d.words.map((w, i) => `<button data-i="${i}">${esc(w)}</button>`).join('')}</div></div><div class="kt"></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
+  const s = v => `@"${v.replace(/"/g, '""')}"`;
+  const draw = i => {
+    el.querySelectorAll('[data-i]').forEach((b, j) => { b.classList.toggle('on', i === j); b.setAttribute('aria-pressed', i === j); });
+    const r = run(`print ${d.values.flatMap((v, a) => d.tests.map((t, b) => `r${a}_${b} = ${s(v)} ${t} ${s(d.words[i])}`)).join(', ')}`, DB).rows[0];
+    el.querySelector('.kt').innerHTML = ctable(['Value in the log', ...d.tests], d.values.map((v, a) => [`<code>${esc(v)}</code>`, ...d.tests.map((t, b) => (r[a * d.tests.length + b] ? '<span class="kt-y">Match</span>' : '<span class="kt-x">No</span>'))]));
+  };
+  el.querySelectorAll('[data-i]').forEach((b, i) => { b.onclick = () => draw(i); });
+  draw(0);
+}
+
+// Rows before and after summarize, coloured by group. d: { title, before, after, by, notes: [before, after], end }
+export function kqlgroup(el, d) {
+  const a = run(d.before, DB), b = run(d.after, DB), hue = ['--d1', '--d3', '--d2', '--d5', '--d4'], key = rs => { const i = rs.cols.findIndex(c => c.n === d.by); return r => r[i]; };
+  const names = [...new Set(a.rows.map(key(a)))], tint = rs => { const k = key(rs); return r => `var(${hue[names.indexOf(k(r)) % hue.length]})`; };
+  el.innerHTML = `<div class="fig kg"><div class="bar"><b>${esc(d.title)}</b></div><div class="kg-2"><div><p>${d.notes[0]}</p><div class="kq-out">${grid(a, 20, tint(a)).html}</div></div><div><p>${d.notes[1]}</p><pre>${paint(d.after.slice(d.after.lastIndexOf('| summarize')))}</pre><div class="kq-out">${grid(b, 20, tint(b)).html}</div></div></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
+}
+
+// The practice page: every task from the finished lessons, or a free console. The catalog points here.
+export async function kqlPage(v, cert) {
+  const sets = [];
+  for (const [id, load] of Object.entries(cert.lessons)) { const L = (await load()).default; for (const x of Object.values(L.data)) if (x?.tasks?.[0]?.a) sets.push([id, L, x]); }
+  const name = ([id, L, x]) => `${id.replace('-', '.')} ${x.title}`;
+  v.innerHTML = `<div class="wrap"><div class="head"><h1>Query console</h1><p class="lead">Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p></div>
+<div class="kq-pick"><button class="btn" data-s="free">Write your own</button>${sets.map((x, i) => `<button class="btn" data-s="${i}">${esc(name(x))}</button>`).join('')}</div><div id="kqbox"></div>
+<details class="deep"><summary>What this console does, and what it leaves out</summary><div><p>It runs the steps the lessons teach: where, project, extend, summarize, distinct, count, take, top, sort, join, lookup, union, mv-expand, let, and the common functions. Table and column names match Microsoft Learn. Rarer steps, such as make-series, are named as real but not run.</p><p>The people, addresses and events are invented. In the portal you search up to 30 days of your own data, results show in your time zone, and render draws a chart.</p></div></details></div>`;
+  const box = v.querySelector('#kqbox'), pick = s => { v.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('pri', b.dataset.s === s); b.setAttribute('aria-pressed', b.dataset.s === s); }); s === 'free' ? kql(box, { start: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc' }) : kql(box, sets[s][2]); };
+  v.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => pick(b.dataset.s); });
+  pick('free');
+}

@@ -1,3 +1,4 @@
+import { CERTS } from '../certs/index.js';
 // What the public site needs and a claude.ai artifact does not. index.html marks the site with
 // <meta name="tutor-api">; without that tag this module only answers "not the site". The tag's
 // content is the tutor's endpoint, and an empty one hides the tutor.
@@ -33,7 +34,7 @@ export function certMenu(button, cert) {
   if (old) return old.remove();
   const m = document.createElement('nav');
   m.className = 'certmenu'; m.setAttribute('aria-label', 'Certifications');
-  m.innerHTML = `<a href="#home" aria-current="page">${cert.short}<small>${cert.code}, full study guide</small></a>`
+  m.innerHTML = CERTS.map(c => `<a href="${c === cert ? '#home' : c.page}"${c === cert ? ' aria-current="page"' : ''}>${c.short}<small>${c.code}, ${c.status || 'full study guide'}</small></a>`).join('')
     + PAGES.map(p => `<a href="${p.href}">${p.name}<small>${p.note}</small></a>`).join('');
   m.style.top = `${button.offsetTop + button.offsetHeight + 4}px`;
   m.style.left = `${button.offsetLeft}px`;

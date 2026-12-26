@@ -7,12 +7,7 @@ import { mountPbq } from './pbq.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEYS = 'ABCDEFG';
-const MODES = {
-  full: { name: 'Full exam', pbq: 6, sims: 2, mcq: 84, mins: 90 },
-  half: { name: 'Half exam', pbq: 3, sims: 1, mcq: 42, mins: 45 },
-  sprint: { name: 'Quick 20', pbq: 0, mcq: 20, mins: 20 },
-};
-const PBQ_PTS = 3; // our estimate: CompTIA says PBQs may be worth more points but does not publish weights
+const PBQ_PTS = 3; // our estimate: vendors say PBQs may be worth more points but do not publish weights
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -40,17 +35,18 @@ function pickDom(qs, k) {
 }
 
 export async function examPage(el, cert) {
-  const [{ PBQS }, BANK] = await Promise.all([import('../certs/netplus/pbq.js'), bank(cert)]);
+  const [PBQS, BANK] = await Promise.all([cert.pbqs(), bank(cert)]);
+  const MODES = cert.exam.modes, { passing, scale: [low, high], vendor } = cert.exam;
   const DOM = Object.fromEntries(cert.domains.map(d => [d.n, d]));
   let X = null, timer = 0, mounted = null;
 
   function start() {
     clearInterval(timer);
     const hist = (store.get().exams || []).slice(-5).reverse();
-    el.innerHTML = `<div class="wrap" style="max-width:880px"><div class="head"><h1>Practice exam</h1><p class="lead">Built like N10-009: performance-based questions first, then multiple choice drawn from all five domains in the official proportions (${cert.domains.map(d => `${d.weight}%`).join(' / ')}). No feedback until you submit. Flag anything to come back to.</p></div>
+    el.innerHTML = `<div class="wrap" style="max-width:880px"><div class="head"><h1>Practice exam</h1><p class="lead">Built like ${cert.code}: performance-based questions first, then multiple choice drawn from all ${['', 'one', 'two', 'three', 'four', 'five'][cert.domains.length]} domains in the official proportions (${cert.domains.map(d => `${d.weight}%`).join(' / ')}). No feedback until you submit. Flag anything to come back to.</p></div>
       <div class="ex-modes">${Object.entries(MODES).map(([k, m]) => `<button class="ex-mode" data-m="${k}"><b>${m.name}</b><span>${m.pbq ? `${m.pbq} PBQs + ` : ''}${m.mcq} questions · ${m.mins} minutes</span></button>`).join('')}</div>
-      <p class="ex-note">The question bank has ${BANK.length} questions and ${PBQS.filter(q => q.type !== 'lab').length} exam-style PBQs. The scaled score is an estimate on CompTIA's 100 to 900 scale, where 720 passes. CompTIA does not publish how it scales or how much each PBQ is worth, so this app counts each PBQ as 3 questions with partial credit. Treat the score as a guide.</p>
-      ${hist.length ? `<h3>Recent attempts</h3><div class="ex-hist">${hist.map(h => `<div><b class="${h.scaled >= 720 ? 'ok' : 'bad'}">${h.scaled}</b><span>${esc(MODES[h.mode]?.name || h.mode)} · ${h.pct}% · ${new Date(h.t).toLocaleDateString()}</span></div>`).join('')}</div>` : ''}</div>`;
+      <p class="ex-note">The question bank has ${BANK.length} questions and ${PBQS.filter(q => q.type !== 'lab').length} exam-style PBQs. The scaled score is an estimate on ${vendor}'s ${low} to ${high} scale, where ${passing} passes. ${vendor} does not publish how it scales or how much each PBQ is worth, so this app counts each PBQ as 3 questions with partial credit. Treat the score as a guide.</p>
+      ${hist.length ? `<h3>Recent attempts</h3><div class="ex-hist">${hist.map(h => `<div><b class="${h.scaled >= passing ? 'ok' : 'bad'}">${h.scaled}</b><span>${esc(MODES[h.mode]?.name || h.mode)} · ${h.pct}% · ${new Date(h.t).toLocaleDateString()}</span></div>`).join('')}</div>` : ''}</div>`;
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => begin(b.dataset.m));
   }
 
@@ -127,14 +123,14 @@ export async function examPage(el, cert) {
     const told = res.filter(r => r.it.kind === 'mcq' && (X.ans[r.i] || []).length), back = told.filter(r => !r.ok || r.lucky).length, nLucky = told.filter(r => r.lucky).length;
     record(told.map(r => [r.it.q.key, grade(r.ok, r.lucky)]));
     const pts = res.reduce((s, r) => s + r.pts, 0), max = res.reduce((s, r) => s + r.max, 0), frac = pts / max;
-    const scaled = Math.round(100 + 800 * frac), pct = Math.round(frac * 100);
+    const scaled = Math.round(low + (high - low) * frac), pct = Math.round(frac * 100);
     const dom = {}; for (const r of res) { const d = r.it.q.dom; dom[d] = dom[d] || [0, 0]; dom[d][0] += r.pts; dom[d][1] += r.max; }
     const obj = {}; for (const r of res.filter(r => r.it.kind === 'mcq')) { const o = r.it.q.obj; obj[o] = obj[o] || [0, 0]; obj[o][0] += r.pts; obj[o][1]++; }
     const mins = Math.round((Date.now() - X.t0) / 60000);
     store.set(s => { s.exams = s.exams || []; s.exams.push({ t: Date.now(), mode: X.mode, scaled, pct, dom: Object.fromEntries(Object.entries(dom).map(([k, v]) => [k, Math.round(v[0] / v[1] * 100)])), obj: Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, Math.round(v[0] / v[1] * 100)])) }); s.exams = s.exams.slice(-30); });
     const weak = Object.entries(obj).map(([o, v]) => [o, v[0] / v[1], v[1]]).filter(x => x[1] < .75).sort((a, b) => a[1] - b[1]).slice(0, 6);
-    const pass = scaled >= 720;
-    el.innerHTML = `<div class="wrap" style="max-width:920px"><div class="ex-res ${pass ? 'pass' : 'fail'}"><div class="ex-big">${scaled}</div><div><b>${pass ? 'Pass' : 'Below passing'}</b><span>${pct}% of points · ${mins} minutes${timeUp ? ' · time ran out' : ''} · passing is 720</span></div></div>
+    const pass = scaled >= passing;
+    el.innerHTML = `<div class="wrap" style="max-width:920px"><div class="ex-res ${pass ? 'pass' : 'fail'}"><div class="ex-big">${scaled}</div><div><b>${pass ? 'Pass' : 'Below passing'}</b><span>${pct}% of points · ${mins} minutes${timeUp ? ' · time ran out' : ''} · passing is ${passing}</span></div></div>
       <h3>By domain</h3><div class="ex-doms">${cert.domains.map(d => { const v = dom[d.n]; if (!v) return ''; const p = Math.round(v[0] / v[1] * 100); return `<div class="ex-dom"><span>${d.n}.0 ${esc(d.name)}</span><div class="ex-db"><i style="width:${p}%" class="${p >= 75 ? 'ok' : p >= 60 ? 'mid' : 'bad'}"></i></div><b>${p}%</b></div>`; }).join('')}</div>
       ${weak.length ? `<h3>Study next</h3><div class="ex-weak">${weak.map(([o, f, n]) => { const t = cert.objectives.find(x => x.id === o)?.title || ''; return `<a href="#obj-${o}"><b>${o.replace('-', '.')}</b> ${esc(t)}<span>${Math.round(f * 100)}% of ${n}</span></a>`; }).join('')}</div>` : ''}
       <h3>Review answers</h3>${back ? `<p class="ex-back">${back} multiple choice question${back === 1 ? '' : 's'} you missed or guessed ${back === 1 ? 'is' : 'are'} now waiting in <a href="#review">Mixed review</a>.</p>` : ''}<div class="seg ex-filter"><button data-f="miss" class="on">Missed</button>${nLucky ? `<button data-f="lucky">Guessed right</button>` : ''}<button data-f="all">All</button></div><div class="ex-list"></div>

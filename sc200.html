@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC-200 study guide</title>
+<meta name="description" content="A study guide for the Microsoft SC-200 Security Operations Analyst exam, with a Kusto Query Language (KQL) console that runs in the browser, practice data, flashcards and quizzes.">
+<!-- Which course this page shows (js/course.js). A page without this tag shows Network+. -->
+<meta name="course" content="sc200">
+<!-- Tells js/site.js this is the public site. content is the tutor's endpoint; empty hides the tutor.
+     Set it to /api/explain here and in pages/*.html once Vercel has ANTHROPIC_API_KEY. -->
+<meta name="tutor-api" content="">
+<!-- Progress sync between devices (js/sync.js). Empty hides it. Set it to /api/progress once Vercel has a Redis database. -->
+<meta name="sync-api" content="">
+<script>try { const t = localStorage.getItem('csp-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { }</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Navigation"></aside>
+  <div class="main">
+    <header class="top"><div class="crumb"><b>SC-200</b></div></header>
+    <main class="view" id="view"><div class="wrap"><h1>SC-200 study guide</h1><p class="lead">Loading the course…</p></div></main>
+  </div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
