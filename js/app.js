@@ -41,14 +41,22 @@ const PRACTICE = cert.practice;
 
 const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
-const open = new Set([1]);
+const open = new Set([1]);        // domains by number, skill groups by id ('1-1')
+// The heading of a skill group opens and closes its lessons. The group you are reading, or should do next, starts open.
+function menuGroup(g, list, route, st) {
+  if (!g) return '';
+  const next = cert.objectives.find(o => !st.done[o.id]);
+  if (list.some(o => route === 'obj-' + o.id) || (!route.startsWith('obj-') && list.includes(next) && !open.has('seen'))) open.add(g);
+  const on = open.has(g), done = list.filter(o => st.done[o.id]).length;
+  return `<div class="sgrp${on ? ' open' : ''}" data-g="${g}"><button aria-expanded="${on}"><span class="num">${g.replace('-', '.')}</span><span>${esc(cert.groups[g])}</span><span class="pct">${done}/${list.length}</span>${chev}</button><div class="items">`;
+}
 function sidebar(route) {
   const st = store.get();
   const doms = cert.domains.map(d => {
     const objs = cert.objectives.filter(o => o.d === d.n);
     const done = objs.filter(o => st.done[o.id]).length;
     const isOpen = open.has(d.n) || objs.some(o => route === 'obj-' + o.id);
-    return `<div class="dom${isOpen ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><button aria-expanded="${isOpen}"><span class="num">${d.n}.0</span><span>${esc(d.name)}</span><span class="pct">${done}/${objs.length}</span>${chev}</button><div class="items">${groups(objs).map(([head, list]) => head + list.map(o => `<a href="#obj-${o.id}" class="${route === 'obj-' + o.id ? 'on' : ''}"><span class="num">${o.id.replace('-', '.')}</span><span>${esc(o.title)}</span>${st.done[o.id] ? '<span class="chk done"></span>' : ready(o.id) ? '<span class="chk"></span>' : ''}</a>`).join('')).join('')}</div></div>`;
+    return `<div class="dom${isOpen ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><button aria-expanded="${isOpen}"><span class="num">${d.n}.0</span><span>${esc(d.name)}</span><span class="pct">${done}/${objs.length}</span>${chev}</button><div class="items">${groups(objs).map(([, list, g]) => menuGroup(g, list, route, st) + list.map(o => `<a href="#obj-${o.id}" class="${route === 'obj-' + o.id ? 'on' : ''}"><span class="num">${o.id.replace('-', '.')}</span><span>${esc(o.title)}</span>${st.done[o.id] ? '<span class="chk done"></span>' : ready(o.id) ? '<span class="chk"></span>' : ''}</a>`).join('') + (g ? '</div></div>' : '')).join('')}</div></div>`;
   }).join('');
   $('.side').innerHTML = `
 <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b></div>
@@ -64,7 +72,8 @@ ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${
 <div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
   if (SYNC_API) $('.side').lastElementChild.append(syncButton());
   if (SITE) $('.side').lastElementChild.append(themeButton());
-  $('.side').querySelectorAll('.dom>button').forEach(b => b.onclick = () => { const n = +b.parentElement.dataset.d; open.has(n) ? open.delete(n) : open.add(n); b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', b.parentElement.classList.contains('open')); });
+  open.add('seen');
+  $('.side').querySelectorAll('.dom>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.parentElement, on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; on ? open.add(key) : open.delete(key); b.setAttribute('aria-expanded', on); });
   $('.side [data-a=search]').onclick = openSearch;
   $('.side [data-a=cert]').onclick = e => SITE ? certMenu(e.currentTarget, cert) : toast(`More certifications plug in here later: ${COMING.map(c => c.name).join(', ')}.`);
 }

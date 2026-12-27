@@ -348,13 +348,21 @@ const SCENARIOS = [
   }],
   ...['index.html#home', 'sc200.html#home'].map(r => [r, 'the menu keeps numbers, titles and marks in straight columns', async p => {
     const bad = await p.evaluate(() => {
-      document.querySelectorAll('.dom').forEach(d => d.classList.add('open'));
-      const nums = [...document.querySelectorAll('.dom .num, .dom .lgrp .n')], left = nums.map(e => Math.round(e.nextElementSibling.getBoundingClientRect().left));
-      const marks = [...document.querySelectorAll('.dom .chk, .dom > button svg')].map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left + b.width / 2); });
+      document.querySelectorAll('.dom, .sgrp').forEach(d => d.classList.add('open'));
+      const nums = [...document.querySelectorAll('.dom .num')], left = nums.map(e => Math.round(e.nextElementSibling.getBoundingClientRect().left));
+      const marks = [...document.querySelectorAll('.dom .chk, .dom button svg')].map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left + b.width / 2); });
       return [new Set(left).size !== 1 && 'titles', new Set(marks).size !== 1 && 'marks', nums.some(e => e.scrollWidth > e.clientWidth + 1) && 'a number runs into its title'].filter(Boolean);
     });
     assert(!bad.length, `not lined up: ${bad.join(', ')}`);
   }]),
+  ['sc200.html#home', 'a skill group in the menu opens, closes, and stays that way on the next page', async p => {
+    const shown = g => p.locator(`.sgrp[data-g="${g}"] .items`).isVisible(), tap = g => p.click(`.sgrp[data-g="${g}"] > button`);
+    assert(await shown('1-1') && !await shown('1-2'), 'only the next group should start open');
+    await tap('1-1'); await tap('1-2');
+    assert(!await shown('1-1') && await shown('1-2'), 'the buttons did not open and close');
+    await go(p, '#obj-1-3a');
+    assert(!await shown('1-1') && await shown('1-2') && await shown('1-3'), 'the menu forgot its state, or hid the open lesson');
+  }],
   ['sc200.html#kql', 'the exercise list opens a lesson task that accepts its answer', async p => {
     await p.waitForSelector('#kqset optgroup:nth-of-type(3) option', { state: 'attached' });
     await p.selectOption('#kqset', '0');
