@@ -20,6 +20,12 @@ export function paint(src, bad) {
   return out + esc(src.slice(at));
 }
 
+// A query the way the editor shows it: one block, colours, line numbers. A long line wraps under its own start.
+const code = q => `<pre class="kc">${q.split('\n').map(l => `<span style="--i:${l.search(/\S|$/) + 2}">${paint(l) || ' '}</span>`).join('')}</pre>`;
+const whole = (q, title = 'The whole query, as it looks in the editor') => `<div class="kc-w"><h4>${esc(title)}</h4>${code(q)}</div>`;
+// d: the query, or { q, title }
+export function kqlcode(el, d) { el.innerHTML = d.title ? whole(d.q, d.title) : code(d.q || d); }
+
 // Rows as a table. Columns that are empty in every row are left out and counted, because most tables are wide.
 function grid({ cols, rows }, max = LIMIT, tint) {
   const list = rows.slice(0, max), full = cols.map((c, i) => i).filter(i => !rows.length || rows.some(r => r[i] !== null && r[i] !== ''));
@@ -92,21 +98,25 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
   pick(Object.keys(TABLES)[0]);
 }
 
-// A query read from top to bottom: each step, what it does, and how many rows are left after it.
+// A query read from top to bottom: first as one block, then each step, what it does, and how many rows are left after it.
 // d: { title, q, notes: [one per step], end: caption }
 export function kqlflow(el, d) {
   const r = run(d.q, DB), top = r.stages[0].rows.length;
-  el.innerHTML = `<div class="fig kf"><div class="bar"><b>${esc(d.title)}</b></div><ol>${r.stages.map((s, i) => `<li><pre>${paint(s.text.trim())}</pre><p>${d.notes[i]}</p><div class="kf-n"><b>${s.rows.length.toLocaleString('en-US')}</b> ${s.rows.length === 1 ? 'row' : 'rows'}<small>${many(s.cols.length, 'column')}</small><i style="--w:${Math.max(1, s.rows.length / top * 100)}%"></i></div></li>`).join('')}</ol>${d.result ? `<div class="kf-r"><h4>${esc(d.result)}</h4><div class="kq-out">${grid(r, 12).html}</div></div>` : ''}${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
+  // Which lines of the whole query a step comes from, so that the reader can find it there.
+  let at = 0;
+  const lines = t => { const s = d.q.indexOf(t, at); at = s + t.length; const a = d.q.slice(0, s).split('\n').length, b = a + t.split('\n').length - 1; return a === b ? `Line ${a}` : `Lines ${a} to ${b}`; };
+  el.innerHTML = `<div class="fig kf"><div class="bar"><b>${esc(d.title)}</b></div>${whole(d.q)}<h4 class="kf-h">Step by step</h4><ol>${r.stages.map((s, i) => `<li><div><small>${lines(s.text.trim())}</small><pre>${paint(s.text.trim())}</pre></div><p>${d.notes[i]}</p><div class="kf-n"><b>${s.rows.length.toLocaleString('en-US')}</b> ${s.rows.length === 1 ? 'row' : 'rows'}<small>${many(s.cols.length, 'column')}</small><i style="--w:${Math.max(1, s.rows.length / top * 100)}%"></i></div></li>`).join('')}</ol>${d.result ? `<div class="kf-r"><h4>${esc(d.result)}</h4><div class="kq-out">${grid(r, 12).html}</div></div>` : ''}${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
 }
 
-// The same words tried with every text test, side by side. d: { title, words: [...], values: [...], tests: [...] }
+// The same words tried with every text test, side by side. d: { title, words: [...], values: [...], tests: [...], query: with {word} }
 export function kqltests(el, d) {
-  el.innerHTML = `<div class="fig"><div class="bar"><b>${esc(d.title)}</b><div class="seg">${d.words.map((w, i) => `<button data-i="${i}">${esc(w)}</button>`).join('')}</div></div><div class="kt"></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
+  el.innerHTML = `<div class="fig"><div class="bar"><b>${esc(d.title)}</b><div class="seg">${d.words.map((w, i) => `<button data-i="${i}">${esc(w)}</button>`).join('')}</div></div><div class="kt"></div><div class="kt-q"></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
   const s = v => `@"${v.replace(/"/g, '""')}"`;
   const draw = i => {
     el.querySelectorAll('[data-i]').forEach((b, j) => { b.classList.toggle('on', i === j); b.setAttribute('aria-pressed', i === j); });
     const r = run(`print ${d.values.flatMap((v, a) => d.tests.map((t, b) => `r${a}_${b} = ${s(v)} ${t} ${s(d.words[i])}`)).join(', ')}`, DB).rows[0];
     el.querySelector('.kt').innerHTML = ctable(['Value in the log', ...d.tests], d.values.map((v, a) => [`<code>${esc(v)}</code>`, ...d.tests.map((t, b) => (r[a * d.tests.length + b] ? '<span class="kt-y">Match</span>' : '<span class="kt-x">No</span>'))]));
+    if (d.query) el.querySelector('.kt-q').innerHTML = whole(d.query.replace('{word}', d.words[i]), 'One of these tests in a real query');
   };
   el.querySelectorAll('[data-i]').forEach((b, i) => { b.onclick = () => draw(i); });
   draw(0);
@@ -116,7 +126,7 @@ export function kqltests(el, d) {
 export function kqlgroup(el, d) {
   const a = run(d.before, DB), b = run(d.after, DB), hue = ['--d1', '--d3', '--d2', '--d5', '--d4'], key = rs => { const i = rs.cols.findIndex(c => c.n === d.by); return r => r[i]; };
   const names = [...new Set(a.rows.map(key(a)))], tint = rs => { const k = key(rs); return r => `var(${hue[names.indexOf(k(r)) % hue.length]})`; };
-  el.innerHTML = `<div class="fig kg"><div class="bar"><b>${esc(d.title)}</b></div><div class="kg-2"><div><p>${d.notes[0]}</p><div class="kq-out">${grid(a, 20, tint(a)).html}</div></div><div><p>${d.notes[1]}</p><pre>${paint(d.after.slice(d.after.lastIndexOf('| summarize')))}</pre><div class="kq-out">${grid(b, 20, tint(b)).html}</div></div></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
+  el.innerHTML = `<div class="fig kg"><div class="bar"><b>${esc(d.title)}</b></div>${whole(d.after)}<div class="kg-2"><div><p>${d.notes[0]}</p><div class="kq-out">${grid(a, 20, tint(a)).html}</div></div><div><p>${d.notes[1]}</p><pre>${paint(d.after.slice(d.after.lastIndexOf('| summarize')))}</pre><div class="kq-out">${grid(b, 20, tint(b)).html}</div></div></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
 }
 
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
