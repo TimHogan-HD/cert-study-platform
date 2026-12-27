@@ -18,7 +18,7 @@ export const STEPS = [
     ['svc-backup on FILE-01, Monday 16:21', 'Signed in over Remote Desktop, from JUMP-02.', 0, 'The backup job never uses Remote Desktop. A person did this.'],
     ['svc-backup on FILE-01, 01:29', 'Signs in every weekday as a batch job, on FILE-01 itself.', 1, 'This is how a scheduled job signs in.'],
   ], good: { read: '3.9 GB sent to 203.0.113.91' } },
-  { t: 'Join it', kind: 'one', q: 'Another incident is about the locked files on FILE-01. It names the same server and account. Nora owns it, you own this one, and Defender has not joined them. What now?', o: [
+  { t: 'Join it', kind: 'one', q: 'Another incident is about the locked files on FILE-01. It names the same server and account. Nora owns it, and you own this one. Correlation is on for the Sentinel rule, but Defender has not joined them. What now?', o: [
     ['Resolve this one as a duplicate', false, 'Its alerts are resolved with it, and a resolved incident can no longer be merged. The 3.9 GB is missing from the main story.', { status: 'Resolved', part: 'Nothing' }],
     ['Select both and merge them now', false, 'Refused. Incidents with two different owners are not merged. That is also why Defender did not do it by itself.', { part: 'Nothing' }],
     ['Move the alert over, and leave this incident empty', false, 'The alert arrives, but your notes and the activity log stay behind. Microsoft advises to merge instead, because that keeps everything.', { part: 'Alert moved, history lost' }],

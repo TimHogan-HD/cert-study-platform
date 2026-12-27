@@ -3,6 +3,63 @@ const C = { list: '#3451d1', push: '#8e4ec6', ms: '#0e9f8e', hand: '#5b6475', lo
 const BAD = 'let Bad = ThreatIntelIndicators\n| summarize arg_max(TimeGenerated, *) by Id\n| where IsActive;\n';
 
 const data = {
+  start: {
+    problem: 'Three requests reach you in one morning. A partner shares a list of bad addresses that changes every day. The police send a spreadsheet once. And the script that watches the dock doors should store its records in Sentinel. There are eight ways in. How do you choose without learning them by heart?',
+    idea: 'Ask two questions. <b>What is it?</b> A list of threats goes into the table that threat rules read, and an ordinary log goes into a table of its own. Then: <b>who can start the transfer?</b> Either Sentinel asks, or the other side sends, or a person does it once. A list of threats finds nothing by itself. A rule must compare it with your logs.',
+    know: ['Choose the way in from what the data is and who can start the transfer', 'Explain why an indicator raises no alert by itself, and why it needs an end date', 'Match indicators with logs without counting old or cleared ones', 'Set up a table of your own that a scheduled rule can search', 'Tell from an error message where the setup is wrong'],
+  },
+  askEnd: {
+    q: 'In spring, an attacker used the address 198.51.100.40, and you added it as an indicator <b>without an end date</b>. In autumn the hosting company rents the address to a small online shop. What happens?',
+    o: [
+      ['The indicator is removed when the attacker leaves', false, 'Who would tell Sentinel that the attacker has gone? It knows only what is written in the record.'],
+      ['Visits to the shop raise alerts', true, 'The address is the same, and the rule compares only that. An end date, or somebody who clears old entries, keeps such false alerts away.'],
+      ['Nothing, because the shop does no harm', false, 'The rule cannot see whether a visit does harm. What does it compare with the list?'],
+      ['The shop is blocked for your users', false, 'An indicator in Sentinel does not stop traffic. It is a record in a table. What reads that table?'],
+    ],
+  },
+  askStart: {
+    q: 'Your own threat platform stands in an inner network. It may open connections to the internet, but <b>nobody can connect to it from outside</b>. Which way in can work?',
+    o: [
+      ['The TAXII connector, because Sentinel then asks the platform', false, 'Sentinel is outside. Can its question reach the platform?'],
+      ['The TAXII connector, if you ask only once a day', false, 'How often does not matter if the first connection is refused. Who has to start it?'],
+      ['The upload API, because the platform starts the transfer', true, 'The platform may go out, so it calls Sentinel and hands over the objects. With TAXII, Sentinel would have to come in.'],
+      ['None, because threat data must always be fetched', false, 'Compare the first two rows of the table. In one of them, somebody other than Sentinel moves the data.'],
+    ],
+  },
+  example: {
+    title: 'A list from the insurance company', q: 'This case is made up. Contoso\'s insurer keeps a list of <b>file hashes</b> of known malware. A hash is a fingerprint of a file. The list changes every hour. You get a web address that returns it in the insurer\'s own JSON layout. JSON is a common text layout for data.',
+    rows: [
+      ['A list of bad files, from an online service.', 'An online service sounds like a codeless connector. But that fills a table of my own, and the rules for threat indicators do not look there. The question is what the data <b>is</b>: threats.', 'Leave out all ways in for ordinary logs.'],
+      ['A web address, but no API root and no collection ID.', 'It is not a TAXII server, so Sentinel cannot ask it. A file import would work, but the list is old after an hour.', 'Let something of yours fetch the list and send it: the upload API.'],
+      ['The list has the insurer\'s own layout.', 'The upload API takes only the STIX layout. Nobody translates it for me.', 'Write a small script that fetches, translates, and sends, up to 100 objects in a request.'],
+      ['The script must sign in.', 'Nobody types a password for a script, so it needs an identity of its own. It adds threat objects to Sentinel, so its right must be on the workspace. Reading would not be enough.', 'Register an app, with the role <b>Microsoft Sentinel Contributor</b> on the workspace.'],
+    ],
+    end: 'threats or log, then who starts, then which layout, and only at the end which right.',
+  },
+  askOrder: {
+    q: 'A colleague puts the lines in another order: first <code>where IsActive</code>, then <code>summarize arg_max(...) by Id</code>. What goes wrong?',
+    o: [
+      ['The address that was cleared comes back', true, 'Its newest row says "not active". That row is thrown away first. Then the older row, which still says "active", is the newest one <b>left</b>. So: first find the latest state of each indicator, and only then ask what that state is.'],
+      ['Nothing, the order of the two lines does not matter', false, 'Follow the cleared address. It has an old row that says active, and a new row that says not active. Which of the two reaches the second line?'],
+      ['Every indicator is counted twice', false, 'The second line still leaves one row for each Id. But which row does it have to choose from?'],
+      ['The query stops with an error', false, 'It runs, and that is the danger: the result looks right. Think of an address with one active and one inactive row.'],
+    ],
+  },
+  askKey: {
+    q: 'With the old way, a script sent data with a <b>shared key</b>. A former employee still has a copy of that script. Why is this worse than with the new way?',
+    o: [
+      ['The old key can read every log in the workspace', false, 'The question here is about sending. The table says what somebody with the key may do. What could a stranger do to your logs with it?'],
+      ['The old script can send larger calls', false, 'It can, but size is not the danger. Who can check which person or program is using the key?'],
+      ['The old key works only from inside the company', false, 'Nothing ties the key to a place, which makes things worse. What does the service know about the sender?'],
+      ['Whoever has the key can send made-up records', true, 'A key says nothing about who uses it, and it covers the whole workspace. An app is <b>one</b> known sender. It may send only through the collection rules on which it has a role, and you can take that role away.'],
+    ],
+  },
+  recall: { id: '13d', items: [
+    ['A new source is waiting. Which two questions do you ask first, and what does each answer decide?', 'What is it: threats or an ordinary log? That decides the table. Who can start the transfer: Sentinel, the other side, or a person once? That decides the way in.'],
+    ['Why does one indicator have several rows, and how do you deal with it?', 'Rules look back 14 days at most, so Sentinel writes all indicators again every 7 to 10 days to keep them in view. Take the newest row for each Id first, and then keep the active ones.'],
+    ['A script signs in and gets error 403. Why does a stronger role on the workspace not help?', 'Records go in through the data collection rule, and the right to send is checked there. The app needs Monitoring Metrics Publisher on that rule.'],
+    ['You added a column to a custom table, and it stays empty. Why?', 'The collection rule has its own list of columns and drops what it does not know. The table and the rule must both be changed.'],
+  ] },
   chain: {
     title: 'From a bad address to an alert', rows: [
       ['Source', 'Somebody finds a bad address', 'A sharing group, a company that sells lists, Microsoft, or you.', C.hand],
@@ -46,7 +103,7 @@ const data = {
   newest: {
     title: 'Count indicators, not rows', q: 'ThreatIntelIndicators\n| summarize arg_max(TimeGenerated, *) by Id\n| where IsActive',
     notes: [
-      'All rows. Sentinel writes a new row when an indicator changes, and writes all of them again every 7 to 10 days.',
+      'All rows. One indicator can have several.',
       '<b>Keep only the newest row for each Id.</b> <code>arg_max</code> finds the latest time, and the star keeps the other columns.',
       'Drop indicators that are no longer active. One address was cleared on December 10.',
     ],
@@ -79,7 +136,6 @@ const data = {
       { q: 'Error 403. The sign-in worked, and the app has Microsoft Sentinel Contributor on the workspace.', o: ['Make a new secret for the app', 'Give the app Monitoring Metrics Publisher on the rule', 'Send fewer records in each of the calls to the service'], a: 1, why: '403 means: I know you, but you may not do this. The right to send is given on the collection rule.' },
       { q: 'Error 413. The script sends the records of a whole day in one call.', o: ['Split the data into calls of less than 1 MB', 'Wait 30 minutes and send the same call again', 'Change the table to the Basic plan'], a: 0, why: '413 means that the call is too big. The limit is 1 MB.' },
       { q: 'Error 429. Some calls work, others do not.', o: ['Rename the columns that are refused', 'Give the app a role with more rights on the workspace', 'Slow down and try again after a pause'], a: 2, why: '429 means too many calls in a short time.' },
-      { q: 'You added a column to the table. The script sends it, but it stays empty.', o: ['Change the collection rule as well', 'Delete the table and make it again', 'Raise the retention time of the table'], a: 0, why: 'The table and the rule each have their own list of columns. The rule drops what it does not know.' },
       { q: 'The upload API for threat objects answers 200, but two indicators are missing.', o: ['Nothing is wrong, wait for ten days', 'Read the answer: it can name errors', 'The app has lost its role'], a: 1, why: 'For the upload API, 200 means that the request was received. Single objects can still be refused, and the answer names them.' },
     ],
   },
@@ -92,16 +148,20 @@ export default {
   summary: 'Choose the right way into Microsoft Sentinel for lists of known threats and for logs that no connector covers. Then match those threats with your logs, and build a table of your own.',
   sections: [
     { id: 'what', title: 'What a threat indicator is', covers: [0], html: `
-<p class="lede">A threat indicator is a known bad address, domain, link, or file. Sentinel can look for it in your logs.</p>
+<p class="lede">A threat indicator is a known bad address, domain, link, or file. Somebody else was attacked first and tells you what to look for.</p>
 <div data-w="steps" data-d="chain"></div>
-<div class="callout note"><b>Two names to know</b> <b>STIX</b> (Structured Threat Information Expression) is the common layout for a record about a threat. <b>TAXII</b> (Trusted Automated Exchange of Intelligence Information) is the common way to hand such records from one server to another.</div>` },
+<div data-w="ask" data-d="askEnd"></div>
+<div class="callout note"><b>Two names to know</b> <b>STIX</b> is the common layout for a record about a threat. <b>TAXII</b> is the common way to hand such records from one server to another.</div>` },
     { id: 'ways', title: 'The ways in', covers: [0, 1], html: `
-<p class="lede">First ask: is it a list of threats, or an ordinary log? Then ask: who moves the data?</p>
+<p class="lede">First ask: is it a list of threats, or an ordinary log? The first table is for threats, the second for logs. Then read down the first column: who moves the data?</p>
+<p>You do not have to learn the rows. The ways differ in who starts the transfer. If Sentinel asks, it needs an address to go to. If your side sends, it needs an identity, so that not everybody can send.</p>
 <div data-w="explorer" data-d="ways"></div>
 <div data-w="explorer" data-d="logs"></div>
-<div class="callout trap"><b>Exam trap</b> With TAXII, Sentinel <b>asks</b>. With the upload API, your side <b>sends</b>. "API root" and "collection ID" in a question mean TAXII.</div>` },
+<div data-w="ask" data-d="askStart"></div>` },
     { id: 'choose', title: 'Choose for each source', covers: [0, 1], html: `
-<p class="lede">Look for the words that decide: a server, a platform, a file, one item, a script.</p>
+<p class="lede">The best way needs the least work of yours and still brings each change.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now your turn, with eight sources. Ask the same questions in the same order.</p>
 <div data-w="intake" data-d="choose"></div>
 <details class="deep"><summary>Set up a connector for threat indicators</summary><div><ul class="dense">
 <li>In the Content hub, install the solution <b>Threat Intelligence</b>. It brings the connectors, the rule templates, and a workbook. A workbook is a page of charts.</li>
@@ -109,8 +169,10 @@ export default {
 <li>To install from the Content hub, you need Microsoft Sentinel Contributor on the resource group.</li>
 <li><b>Ingestion rules</b> change or drop indicators as they arrive, such as old ones with low confidence. They work for data connectors only, not for the upload API or items made by hand.</li></ul></div></details>` },
     { id: 'match', title: 'Match them with your logs', covers: [0], html: `
-<p class="lede">The same indicator has many rows. Forget that, and your rule raises false alerts.</p>
+<p class="lede">The table is a diary, not a list. It keeps every state that an indicator ever had, so you must ask for the last one.</p>
+<p>There is a reason for the many rows. A rule can look back 14 days at most. An indicator that was written once would then drop out of view. So Sentinel writes all of them again every 7 to 10 days.</p>
 <div data-w="kqlflow" data-d="newest"></div>
+<div data-w="ask" data-d="askOrder"></div>
 <div data-w="kql" data-d="hunt"></div>
 <h3>Rules that do the matching for you</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Templates named "TI map"</th><th>Microsoft matching rule</th></tr></thead><tbody>
@@ -121,7 +183,8 @@ ${row(M, 'How many', 'One for each pair of log and indicator type', 'One')}
 </tbody></table></div>
 <p>Lesson <a href="#obj-1-4b">1.4b</a> shows how to set up and tune analytics rules.</p>` },
     { id: 'table', title: 'Make your own table', covers: [1], html: `
-<p class="lede">When no connector fits, you define a table and tell Azure how to fill it.</p>
+<p class="lede">When no connector fits, you define a table and tell Azure how to fill it. That makes two parts, and both must agree.</p>
+<p>The <b>table</b> is the store, with a name and columns. The <b>data collection rule</b> is the door in front of it. It checks who may send, cleans each record, and lets through only the columns it knows.</p>
 <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Detail</th></tr></thead><tbody>
 <tr><td>The name ends in <code>_CL</code></td><td>It stands for custom log. The portal adds it for you. With other tools, you write it yourself.</td></tr>
 <tr><td>There is a <code>TimeGenerated</code> column</td><td>Every table needs it. If your data has another name for the time, a transformation renames it.</td></tr>
@@ -149,6 +212,7 @@ ${row(O, 'Clean records on the way in', 'No', 'Yes, with a transformation')}
 ${row(O, 'Largest call', '30 MB', '1 MB')}
 ${row(O, 'Support', 'Ended September 14, 2026', 'Current')}
 </tbody></table></div>
+<div data-w="ask" data-d="askKey"></div>
 <div class="callout trap"><b>Exam trap</b> The table <code>ThreatIntelligenceIndicator</code> gets no new data since July 31, 2025. A rule that reads it shows no error. The new table is <code>ThreatIntelIndicators</code>.</div>
 <p>The connector <b>Threat Intelligence Platforms</b> is also on its way out. It takes indicators only. Its place is taken by the upload API.</p>
 <details class="deep"><summary>More limits worth knowing</summary><div><ul class="dense">

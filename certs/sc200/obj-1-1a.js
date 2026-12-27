@@ -4,6 +4,62 @@ import { alertqueue } from './fig-1-1a.js';
 const C = { mail: '#3451d1', act: '#0e9f8e', ti: '#8e4ec6', warn: '#d4890b', bad: '#c8333b', off: '#5b6475' };
 
 const data = {
+  start: {
+    problem: 'Every night the backup sets off the same alert, and every morning you close it. After a month you close it without reading. Then the same alert comes from a laptop in accounts payable, and that one is an attack. How do you silence the backup and still hear about the laptop?',
+    idea: 'An alert says <b>what</b> was seen. If it is harmless, that is because of <b>who</b> did it. So never silence the alert itself. Describe the harmless cause so exactly that an attacker does not fit the description. Everything that does not fit must still reach a person.',
+    know: ['Find the harmless cause of an alert before you silence it', 'Choose between hide, resolve, and behavior by asking who needs the record later', 'Set an email rule that reaches the right person, and only when it matters', 'Explain why some incidents merge and others stay apart'],
+  },
+  askMail: {
+    q: 'An incident rule sends only one email per incident. At 02:00 the person on call gets an email about a stolen password. By 02:40, alerts about three servers have joined <b>the same incident</b>. What does the inbox tell them?',
+    o: [
+      ['A second email names the servers', false, 'That is how it works without the setting. What did you give up to stop the many emails?'],
+      ['The servers get an incident and an email of their own', false, 'The alerts joined an incident that exists already. How many emails may this incident send?'],
+      ['Only that there is an incident', true, 'The email was sent once, when the incident was small. It is like a doorbell: it says that someone must look, not what is happening now. So the person opens the incident itself and reads its current state.'],
+    ],
+  },
+  askHide: {
+    q: 'A colleague hides <b>every</b> alert of one type and says: "That is safe. The detection keeps running." Tonight an attacker sets it off. What happens?',
+    o: [
+      ['Defender stops the attacker, only the alert is missing', false, 'An alert reports something. It does not stop anything by itself. Who usually acts after an alert, and does that person know tonight?'],
+      ['The activity is recorded, and nobody is told', true, 'The detection works, and a hunting query would find the alert. But no alert in the queue and no incident means that no person looks. A record helps only if someone has a reason to search for it.'],
+      ['Nothing is recorded, because the rule deletes the alert', false, 'Look at the table again, at the column about hunting. What is still there after Hide?'],
+      ['The rule notices that the cause is new, and shows the alert', false, 'A rule compares only what you wrote into it. What did your colleague write about the cause?'],
+    ],
+  },
+  example: {
+    title: 'Twelve alerts from the warehouse', q: 'The alert <b>Suspicious scheduled task</b> came 12 times in two weeks. A scheduled task starts a program at a set time. This case is made up. Read how an analyst gets from the noise to a rule.',
+    rows: [
+      ['All 12 come from warehouse computers. Each time, <code>LabelPrint.exe</code> made the task.', 'Tempting: "Always harmless, so hide this alert type." But attackers make scheduled tasks too, so that their program starts again. The type covers them as well.', 'Write the rule about the <b>cause</b>, LabelPrint.exe, not about the alert.'],
+      ['Every time the same folder under Program Files, and the same signer: the company that signed the file.', 'A file name proves little, because anyone can name a file LabelPrint.exe. The right name in the right folder with the right signature is much harder to copy.', 'Join name, folder, and signer with AND.'],
+      ['The insurer may ask for proof that nobody ignores such alerts.', 'Tempting: hide them, because nobody works on them. But Hide makes no incident, so there is no closed case to show. A behavior leaves no alert and no incident either.', 'Choose <b>Resolve alert</b>.'],
+      ['A week later one alert stays open: LabelPrint.exe, but in a Downloads folder.', 'The rule is not broken. This one does not fit the description, and so it still reaches you.', 'Investigate it like any other alert.'],
+    ],
+    end: 'find who set it off, describe that cause with several facts, then ask who needs the record later.',
+  },
+  askStory: {
+    q: 'A bad link, a stolen session, and a strange inbox rule: three alerts about one person, each of medium severity. Why is <b>one incident</b> better than three?',
+    o: [
+      ['Together they show a story that no single alert shows', true, 'Alone, each has a harmless explanation. In order, they read: someone got in, and now hides in the mailbox. Three analysts with one alert each could close all three.'],
+      ['There are fewer rows to close', false, 'That is pleasant, but tuning does that too. What does an analyst understand from all three that they miss with one?'],
+      ['The first alert is the cause, so the others can be ignored', false, 'The later alerts tell how far the attacker got. What would you miss if you read only the first?'],
+    ],
+  },
+  askSup: {
+    q: 'A Sentinel rule looks for sign-ins from two countries. Suppression is on, for 5 hours. At 09:00 it fires for Priya. At 10:00 the same thing happens to Sam. What do you see at 10:00?',
+    o: [
+      ['An alert for Sam, because suppression is about Priya', false, 'That would be so if suppression looked at the person. What does it stop: one user, or the rule?'],
+      ['An alert for Sam that is already closed', false, 'A closed alert has to be made first. Is anything looking for sign-ins at 10:00?'],
+      ['No alert, but a record in the behavior tables', false, 'That is an action of alert tuning, in Defender XDR. What does the word suppression mean in this product?'],
+      ['Nothing', true, 'The whole rule is stopped until 14:00, so nobody asks the question about Sam. In Defender XDR, tuning works after the detection. Here, the detection itself pauses. That is why it is a poor cure for one noisy user.'],
+    ],
+  },
+  recall: { id: '11a', items: [
+    ['An alert was harmless 28 times. Why do you not hide the alert type?', 'Because the type says only what was seen. The next one can be an attacker who does the same thing. You describe the harmless cause, and the rest stays visible.'],
+    ['How do you choose between hide, resolve, and behavior?', 'Ask who needs it later. Nobody: hide. Someone who counts or checks closed cases: resolve. Hunters: behavior.'],
+    ['Why is a file name alone a weak condition?', 'An attacker can give a file any name. Folder, name, and signer together are much harder to copy.'],
+    ['Two incidents are about the same attack. Why might Defender leave them apart?', 'Because people have already decided different things: different owners, different classifications, or one is closed. A Sentinel alert also stays apart if its workspace is secondary, or if its rule is left out of correlation.'],
+    ['Why is suppression in a Sentinel rule riskier than alert tuning?', 'Tuning changes an alert that was made. Suppression stops the whole rule for a time, so other users and devices are not checked either.'],
+  ] },
   path: {
     title: 'What happens before you see it', rows: [
       ['Detection', 'A Defender product notices something', 'Every product raises alerts: email, devices, identities, and cloud apps. Sentinel rules raise them too.', C.off],
@@ -107,15 +163,17 @@ const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : 
 const SUP = ['', 'What it does', 'When the alert is made'], WC = ['', 'Finds', 'Does not find'];
 
 export default {
-  id: '1-1a', minutes: 45, widgets: { alertqueue },
+  id: '1-1a', minutes: 50, widgets: { alertqueue },
   summary: 'Quiet the alerts that you know are harmless, without hiding an attack. Then make sure that the right person gets an email about the rest.',
   sections: [
     { id: 'path', title: 'From detection to inbox', covers: [0, 1], html: `
-<p class="lede">Microsoft Defender XDR collects the alerts of all Defender products in one queue. You decide what reaches that queue, and who hears about it.</p>
+<p class="lede">Microsoft Defender XDR collects the alerts of all Defender products in one queue. Between a detection and a person stand three separate settings. Each one answers its own question.</p>
 <div data-w="steps" data-d="path"></div>` },
     { id: 'email', title: 'Email notifications', covers: [0], html: `
-<p class="lede">Nobody can watch a queue all day. An email rule tells the right person, and only when it matters.</p>
+<p class="lede">Someone who gets too many emails stops reading them. So a good rule is one that sends little.</p>
+<p>To find the right rule, ask what the person wants to hear about: an attack here, something that was done about it, or news about threats in the world.</p>
 <div data-w="explorer" data-d="rules"></div>
+<div data-w="ask" data-d="askMail"></div>
 <div data-w="form" data-d="mail"></div>
 <details class="deep"><summary>Where it is, and who may</summary><div><ul class="dense">
 <li><b>Settings &gt; Microsoft Defender XDR &gt; General &gt; Email notifications</b>, with the tabs Incidents, Actions, and Threat analytics.</li>
@@ -125,15 +183,20 @@ export default {
 <div class="callout note"><b>No email arriving?</b> First look in the junk folder and the mail filters. And remember that a new recipient hears only about incidents that arrive after they were added.</div>` },
     { id: 'tuning', title: 'Tune an alert', covers: [1], html: `
 <p class="lede">Tuning says what to do with an alert that you already understand. The older name is suppression.</p>
+<p>Think of a watchdog that barks at the mail carrier. You do not teach it to stop barking at people. You teach it to know the mail carrier. A tuning rule has the same two parts: <b>conditions</b> say who the mail carrier is, and an <b>action</b> says what happens instead of barking.</p>
 <div data-w="explorer" data-d="actions"></div>
+<p>The three actions differ in what is left afterwards. So choose by asking who will want to look at it again.</p>
+<div data-w="ask" data-d="askHide"></div>
+<div data-w="worked" data-d="example"></div>
+<p>Now check a cause yourself. Everybody says that it is just the mail carrier. Is it?</p>
 <div data-w="kql" data-d="check"></div>
 <details class="deep"><summary>How to make a tuning rule</summary><div><ul class="dense">
 <li>From an alert: open it and select <b>Tune alert</b>. This matches the <b>type</b> of alert, not its title.</li>
 <li>From the settings: <b>Settings &gt; Microsoft Defender XDR &gt; Alert tuning &gt; Add new rule</b>. Here you can also match the title.</li>
 <li>Conditions use evidence, such as a file, a process, or a scheduled task. Join them with AND and OR, up to 200 in one rule.</li>
-<li>Use several facts together: folder, file name, and signer. An attacker can copy a file name easily.</li>
 <li>You need the Security Administrator role, or the permission <b>Detection tuning (manage)</b>.</li></ul></div></details>
 <h3>Wildcards in a condition</h3>
+<p><b>Equals</b> compares the whole text letter by letter, and there a star means "anything". <b>Contains</b> searches for the text just as you typed it, so a star is only a star. Every row follows from that.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Condition</th><th>Finds</th><th>Does not find</th></tr></thead><tbody>
 ${row(WC, 'Equals <code>C:\\Tools\\*</code>', 'Anything in that folder', '<code>c:\\tools\\a.exe</code>, because capital letters count')}
 ${row(WC, 'Contains <code>C:\\Tools\\</code>', 'Any path with that text, in capitals or not', 'Other folders')}
@@ -141,17 +204,20 @@ ${row(WC, 'Contains <code>C:\\Tools\\*</code>', 'Only a path with a real star in
 ${row(WC, 'Address <code>192.0.2.0/24</code>', 'All addresses in that range', '<code>192.0.2.*</code> is not accepted')}
 </tbody></table></div>` },
     { id: 'queue', title: 'Clean a queue', covers: [1], html: `
-<p class="lede">Six groups of alerts, and an attack is hidden among them. Decide what happens to each group.</p>
+<p class="lede">Six groups of alerts, and an attack is hidden among them. For each group, ask who caused it and who needs the record. Then choose the <b>narrowest</b> rule that does the job.</p>
 <div data-w="alertqueue" data-d="queue"></div>
-<div class="callout trap"><b>Exam trap</b> The best answer is the <b>narrowest</b> rule that does the job. A rule for a whole alert type also covers the attacker who sets it off next week.</div>
+<p>Tuning is not the only way to stop noise. First ask what disturbs you: the alert, a block, or the incident.</p>
 <div data-w="pick" data-d="tool"></div>` },
     { id: 'correlation', title: 'One attack, one incident', covers: [1], html: `
-<p class="lede">Correlation joins related alerts into one incident. Most of it is automatic, and a few settings are yours.</p>
+<p class="lede">One attack touches email, accounts, and devices, and each product sees only its own part. Correlation puts the parts together, because they share an account, a device, or a file.</p>
+<div data-w="ask" data-d="askStory"></div>
+<p>Most of this is automatic. Sentinel analytics rules are the exception: you wrote them yourself, and each keeps its own incidents until you decide otherwise.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Alerts from</th><th>By default</th><th>Where to change it</th></tr></thead><tbody>
 ${row(['', 'By default', 'Where to change it'], 'Defender products', 'Correlated', 'No switch')}
 ${row(['', 'By default', 'Where to change it'], 'Custom detection rules', 'Correlated', 'In each rule (preview)')}
 ${row(['', 'By default', 'Where to change it'], 'Sentinel analytics rules', '<b>Not</b> correlated', 'One switch for the tenant, and Incident settings in each rule')}
 </tbody></table></div>
+<p>Defender can also merge two incidents that exist already. It holds back when <b>people</b> have already decided different things about them. Alerts from Sentinel can take part only if they come from the <b>primary workspace</b>, the main one that is connected to Defender.</p>
 <div data-w="triage" data-d="merge"></div>
 <details class="deep"><summary>The settings in detail</summary><div><ul class="dense">
 <li>The switch for the tenant: <b>System &gt; Settings &gt; Microsoft Defender XDR &gt; Rules &gt; Incident correlation</b>. It is off.</li>
@@ -160,12 +226,13 @@ ${row(['', 'By default', 'Where to change it'], 'Sentinel analytics rules', '<b>
 <li>When two incidents merge, one is closed and gets the tag <b>Redirected</b>. You cannot choose which one.</li>
 <li>Defender for Endpoint can also keep incidents apart by device group. Microsoft does not recommend it in general.</li></ul></div></details>` },
     { id: 'names', title: 'Three things called suppression', covers: [1], html: `
-<p class="lede">Read which product the question names. The word means something different in each.</p>
+<p class="lede">Read which product the question names. Then ask whether the detection still runs. That is the difference that matters.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Where</th><th>What it does</th><th>Is the alert made?</th></tr></thead><tbody>
 ${row(['', 'What it does', 'Is the alert made?'], 'Defender XDR: alert tuning, once called alert suppression', 'Hides, resolves, or turns the alert into a behavior', 'Yes, and hunting still finds it')}
 ${row(['', 'What it does', 'Is the alert made?'], 'Defender for Cloud: suppression rules', 'Dismisses matching alerts about Azure resources, with an end date if you want one', 'Yes, but dismissed')}
 ${row(['', 'What it does', 'Is the alert made?'], 'Sentinel: suppression in an analytics rule', 'Stops the whole rule for a time after it fires', '<b>No</b>. The rule does not run')}
 </tbody></table></div>
+<div data-w="ask" data-d="askSup"></div>
 <details class="deep"><summary>Microsoft's own tuning rules</summary><div><ul class="dense">
 <li>Since April 2026, built-in rules quiet known harmless alerts from Defender for Endpoint and Defender for Office 365. You can turn each one off.</li>
 <li>They do not affect email notifications or automatic investigation. If an investigation finds something bad, the alert comes back.</li>

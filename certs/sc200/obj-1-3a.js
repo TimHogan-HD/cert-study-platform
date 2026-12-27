@@ -4,6 +4,54 @@ const lazy = n => (el, d) => import('./fig-1-3a.js').then(m => m[n](el, d));
 const C = { ms: '#3451d1', az: '#0e9f8e', agent: '#8e4ec6', api: '#d4890b', off: '#5b6475', bad: '#c8333b', ok: '#1a7f4b' };
 
 const data = {
+  start: {
+    problem: 'Contoso turned on a rule that looks for failed sign-ins on its servers. The connector says <b>Connected</b>, and data comes in every minute. Weeks later, a tester guesses passwords all night, and no alert appears. Nothing shows an error. What went wrong?',
+    idea: 'A log is like a letter, and a table is like a mailbox. A letter in the wrong mailbox is delivered, but nobody reads it. A rule reads <b>one table by name</b>. So start at the end: which table does the rule read, what fills that table, and what kind of thing is the source?',
+    know: ['Work out the connector from the table that a rule reads', 'Decide from the kind of source whether you need an agent, a diagnostic setting, or an approval', 'Prove that data arrives, machine by machine', 'Tell apart what is done to an Azure resource and what happens inside it', 'Explain why old resources stay silent after you assign a policy'],
+  },
+  example: {
+    title: 'A backup program that crashes', q: 'This case is made up. A Windows server <b>in Azure</b> runs a backup program. When it crashes, it writes to the <b>Application log</b> of Windows. A rule that reads the table <code>Event</code> must raise an alert.',
+    rows: [
+      ['The rule reads <code>Event</code>.', 'I start at the end. <code>Event</code> is filled by a plain Azure Monitor rule. That is a data collection rule made in Azure Monitor, without a Sentinel connector.', 'Check each idea against this table.'],
+      ['The Content hub offers <b>Windows Security Events via AMA</b>.', 'It is a Windows server, so this looks right. But the connector is for the <b>Security</b> log and fills <code>SecurityEvent</code>. The crash is in the Application log.', 'Drop it, and choose the plain Azure Monitor rule.'],
+      ['The source is a machine, and it runs in Azure.', 'On a machine I can install a program, so an agent can read the log. Azure knows this machine already, so Azure Arc has nothing to add.', 'Put the agent on the server itself.'],
+      ['The rule is saved, and the page shows no error.', 'That tells me that the setup was accepted. It does not tell me that a row has arrived.', 'Search <code>Event</code> for the newest row of this server.'],
+    ],
+    end: 'read the rule first, find what fills its table, ask what kind of thing the source is, and then look for a fresh row.',
+  },
+  askGreen: {
+    q: 'Five servers use one connector. One of them stopped five days ago. The connector still says <b>Connected</b>. Why?',
+    o: [
+      ['The other four servers still send data', true, 'The status is about the connector as a whole. It has data, so it is satisfied. Only a query that groups by machine shows that one is missing.'],
+      ['The status is updated only once a week', false, 'Waiting would not help. The status stays green next week too. Whose data is it looking at?'],
+      ['The missing server keeps its events and sends them later', false, 'That could happen after a short break, but nothing here says that it will. The question is what the word Connected measures. Does it name any server?'],
+      ['A server that is silent has nothing to report', false, 'A Windows server that is running writes events all day. Silence for five days is a fault. Why can the connector not see it?'],
+    ],
+  },
+  askPast: {
+    q: 'Your manager asks who downloaded a file from a storage account <b>last week</b>. Its resource log was never turned on. You turn it on now. What can you find out?',
+    o: [
+      ['Everything, because Azure keeps 90 days', false, 'Azure keeps the <b>activity log</b> for 90 days. Is a download something done to the storage account, or inside it?'],
+      ['Nothing about last week, only about later downloads', true, 'Azure does not record what happens inside a resource until you ask for it. What was never written cannot be found later. So decide which resources matter <b>before</b> something happens.'],
+      ['Who downloaded it, if you search AzureActivity', false, 'That table shows changes to the storage account, such as a new setting. Does a download change the account?'],
+      ['The downloads of last week, after a day of waiting', false, 'Waiting helps if data is on its way. Was anybody writing these events down last week?'],
+    ],
+  },
+  askTouch: {
+    q: 'On Monday you assign the policy, without a remediation task. The old vault kv-orders stays silent. On Wednesday a colleague changes a setting of kv-orders, and soon after it <b>starts to send logs</b>. Why?',
+    o: [
+      ['The policy needed two days to reach the vault', false, 'Other old vaults would then have started too. Only kv-orders did. What is special about it?'],
+      ['The colleague turned on the logs by accident', false, 'It could be any setting, even one that has nothing to do with logs. Think of the moments when a policy looks at a resource.'],
+      ['The connector noticed the vault and connected it', false, 'The connector only receives. It does not go looking for vaults. Which part of the setup acts on resources?'],
+      ['The change made the policy act on this vault', true, 'A policy acts when a resource is <b>created or changed</b>. The change was such a moment. A remediation task goes through all old resources and does not wait for one.'],
+    ],
+  },
+  recall: { id: '13a', items: [
+    ['A rule is silent, and its connector says Connected. What do you check, and why?', 'Which table the rule reads, and whether that table has fresh rows from each machine. An empty result raises no error, and the status does not name single machines.'],
+    ['How do you know if a source needs an agent?', 'Ask what it is. A machine can run a program, so it gets the agent. An Azure service gets a diagnostic setting. A firewall cannot run the agent, so it sends to a Linux machine that can.'],
+    ['Someone read a password in a key vault. Why is the activity log no help?', 'It records what is done to the vault, such as a new access rule. Reading happens inside. That is in the resource log, which is off until a diagnostic setting turns it on.'],
+    ['Why does a new policy leave old resources silent, and what do you do?', 'It acts only when a resource is created or changed. A remediation task applies it to the old ones.'],
+  ] },
   path: {
     title: 'From a source to a working rule', rows: [
       ['Source', 'Something writes a log', 'A server, a firewall, an Azure resource, or a cloud service.', C.off],
@@ -71,7 +119,6 @@ const data = {
   policy: { title: 'Collect the logs of every key vault', q: 'Contoso has two subscriptions, Production and Test. <b>Every key vault must send its log, including the ones created next week.</b> Fill in the policy assignment.', end: 'The wizard opens from the page of the connector: <b>Launch Azure Policy Assignment wizard</b>. On the Parameters tab, clear the box that shows only parameters that need input, then choose your workspace.' },
   fix: {
     title: 'What is wrong?', items: [
-      { q: 'The Azure Key Vault policy was assigned last week. New vaults send logs, old ones do not.', o: ['Assign the policy again', 'Create a remediation task', 'Wait up to 14 days for it'], a: 1, why: 'A policy by itself acts only on resources that are created or changed after it.' },
       { q: 'After joining the Defender portal, the old Defender for Endpoint connector shows no data.', o: ['Connect it again', 'Install the agent again', 'Leave it as it is'], a: 2, why: 'The Defender XDR connector turned on by itself and took over. Choose the tables you want there.' },
       { q: 'A query on DeviceTvmSoftwareInventory in Sentinel returns no rows and no error.', o: ['Search it in advanced hunting', 'Connect Defender XDR again', 'Raise its retention time'], a: 0, why: 'The vulnerability tables are never sent to Sentinel. The query is accepted, and always empty.' },
       { q: 'Each Windows event is there twice since the new agent was installed.', o: ['Add a filter for duplicates', 'Turn off the old agent connector', 'Remove the new agent again'], a: 1, why: 'The old Log Analytics agent still sends the same events. Set its connector to None. You also pay twice.' },
@@ -79,23 +126,26 @@ const data = {
     ],
   },
 };
-const P = ['', 'Activity log', 'Resource logs'], S = ['', 'Connector', 'Table'], W = ['', 'Role'], H = ['', 'Azure Policy', 'By hand'];
+const P = ['', 'Activity log', 'Resource logs'], S = ['', 'Connector', 'Table'], W = ['', 'Role'];
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`, head = l => `<thead><tr>${l.map(x => `<th>${x}</th>`).join('')}</tr></thead>`, t = x => `<code>${x}</code>`;
 
 export default {
-  id: '1-3a', minutes: 45, widgets: { route: lazy('route'), policy: lazy('policy') },
+  id: '1-3a', minutes: 50, widgets: { route: lazy('route'), policy: lazy('policy') },
   summary: 'Pick the connector that brings a log into the table your rules read. Collect the logs of all Azure resources, old and new, with one policy.',
   sections: [
     { id: 'path', title: 'How a log gets into Sentinel', covers: [0], html: `
-<p class="lede">Microsoft Sentinel detects only what reaches it. A <b>data connector</b> brings in one kind of source.</p>
+<p class="lede">Microsoft Sentinel detects only what reaches it. A <b>data connector</b> brings in one kind of source and decides in which table it lands.</p>
 <div data-w="steps" data-d="path"></div>
+<p>There are only four ways in, and the way follows from <b>what the source is</b>. On a machine you can install a program. An Azure resource has a setting for its log. A cloud service of Microsoft is already in Microsoft's hands, so you only approve it. Any other product has to give you access.</p>
 <div data-w="explorer" data-d="families"></div>` },
     { id: 'route', title: 'Choose the connector', covers: [0], html: `
-<p class="lede">For each source, choose the connector and the setup. Watch where the data lands.</p>
-<div data-w="route" data-d="route"></div>
-<div class="callout trap"><b>Exam trap</b> The Windows Security log can go to <b>three tables</b>. Through Windows Security Events via AMA: ${t('SecurityEvent')}. Forwarded by a collector: ${t('WindowsEvent')}. Through a plain Azure Monitor rule: ${t('Event')}. Built-in rules mostly read the first.</div>` },
+<p class="lede">First see how an engineer works backward from the rule. Then do the same for ten sources.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now your turn. Before you choose, look at the box Rule: it names the table. Azure can manage an agent only on machines it knows. A machine outside Azure becomes known through a program called <b>Azure Arc</b>, so that comes first.</p>
+<div data-w="route" data-d="route"></div>` },
     { id: 'list', title: 'The list to know', covers: [0], html: `
-<p class="lede">Learn the table names. Many exam questions show a query and expect you to know where the data comes from.</p>
+<p class="lede">The table tells you where the data comes from. Many exam questions show only a query and expect you to work back from it.</p>
+<p>You can derive most rows. Microsoft's own services have tables of their own, named after what they hold, such as sign-ins. Devices of any maker share a table, named after the <b>format</b> they speak: Syslog or Common Event Format. The exception is the Windows Security log. It has <b>three</b> possible tables, because there are three ways to collect it.</p>
 <div class="fig"><div class="bar"><b>Source, connector, table</b></div><div class="scroll"><table class="t stk">${head(['Source', ...S.slice(1)])}<tbody>
 ${row(S, 'Windows Security log', 'Windows Security Events via AMA', t('SecurityEvent'))}
 ${row(S, 'Windows events from a collector', 'Windows Forwarded Events', t('WindowsEvent'))}
@@ -120,6 +170,7 @@ ${row(S, 'Google Cloud', 'GCP Pub/Sub Audit Logs', t('GCPAuditLogs'))}
 <li><b>Azure Policy:</b> Owner on every scope where you assign it.</li></ul></div></details>` },
     { id: 'check', title: 'Connected is not proof', covers: [0], html: `
 <p class="lede">A green status says that data came once. Only the table shows whether it still comes, and from which machines.</p>
+<div data-w="ask" data-d="askGreen"></div>
 <div data-w="kql" data-d="arrive"></div>
 <details class="deep"><summary>Connect a source, step by step</summary><div><ol class="dense">
 <li>Defender portal: <b>Microsoft Sentinel &gt; Content management &gt; Content hub</b>. Find the solution and install it.</li>
@@ -128,6 +179,7 @@ ${row(S, 'Google Cloud', 'GCP Pub/Sub Audit Logs', t('GCPAuditLogs'))}
 <li>Search the table. Do not trust the status alone.</li></ol><p>A newer page, <b>Setup &amp; configuration &gt; Data &amp; connectors</b>, puts connectors and tables together. It is in preview.</p></div></details>` },
     { id: 'azure', title: 'Azure: two kinds of logs', covers: [1], html: `
 <p class="lede">The <b>activity log</b> records what is done <b>to</b> Azure resources. <b>Resource logs</b> record what happens <b>inside</b> them.</p>
+<p>Think of a bank. One book notes that a safe was bought, moved, or given a new lock. Another notes who opened it and what they took. Azure always keeps the first book. The second can be very long, and you pay for it, so Azure starts it only when you ask.</p>
 <div class="scroll"><table class="t stk">${head(['', ...P.slice(1)])}<tbody>
 ${row(P, 'Example', 'Someone deleted the vault', 'Someone read a secret in the vault')}
 ${row(P, 'Recorded without setup', 'Yes. Azure keeps it 90 days', '<b>No</b>')}
@@ -135,22 +187,19 @@ ${row(P, 'Diagnostic setting', 'One for each subscription', 'One for each resour
 ${row(P, 'Table', t('AzureActivity'), `${t('AzureDiagnostics')}, or a table of its own`)}
 ${row(P, 'Cost to bring in', 'Free', 'You pay')}
 </tbody></table></div>
-<div data-w="triage" data-d="logs"></div>` },
+<div data-w="triage" data-d="logs"></div>
+<div data-w="ask" data-d="askPast"></div>` },
     { id: 'policy', title: 'One policy for all resources', covers: [1], html: `
-<p class="lede"><b>Azure Policy</b> enforces a setting on many resources. Here it gives each one a diagnostic setting that sends its log to Sentinel.</p>
+<p class="lede">Each resource needs its own diagnostic setting, and by hand somebody will forget one. <b>Azure Policy</b> gives the setting to every resource in a scope.</p>
+<p>The <b>scope</b> says where the policy counts: a resource group, a subscription, or a management group, which holds several subscriptions. The policy works through an account of its own, and that account must be given rights. Contributor can change resources but cannot give rights to others. That is why you need <b>Owner</b>. A <b>remediation task</b> is a separate run of the policy over what exists already. Try the figure with and without it.</p>
 <div data-w="policy" data-d="policy"></div>
-<div class="callout trap"><b>Exam trap</b> A new policy does nothing for resources that exist already. For those, create a <b>remediation task</b>.</div>
-<div class="scroll"><table class="t stk">${head(['', ...H.slice(1)])}<tbody>
-${row(H, 'Good for', 'Many resources, and those that come later', 'One resource, or a quick test')}
-${row(H, 'New resources', 'Included by themselves', 'Forgotten, until someone notices')}
-${row(H, 'You need', 'Owner on the scope', 'Permission to change that resource')}
-${row(H, 'Where', 'The wizard on the connector page', '<b>Diagnostic settings</b> in the menu of the resource')}
-</tbody></table></div>
+<div data-w="ask" data-d="askTouch"></div>
 <div data-w="pick" data-d="fix"></div>
 <details class="deep"><summary>Good to know about Azure logs</summary><div><ul class="dense">
-<li>By hand for the activity log: Azure portal, <b>Monitor &gt; Activity log &gt; Export Activity Logs &gt; Add diagnostic setting</b>.</li>
+<li>One resource, or a quick test: open <b>Diagnostic settings</b> in its menu and set it by hand. For the activity log: Azure portal, <b>Monitor &gt; Activity log &gt; Export Activity Logs &gt; Add diagnostic setting</b>.</li>
 <li>A connector that uses a policy is green only if data came in the last 14 days.</li>
 <li>The policy works through a managed identity, an account of its own. That account needs rights such as Monitoring Contributor and Log Analytics Contributor to create the settings.</li>
+<li>In the policy wizard, the box for a remediation task works for a <b>subscription</b>. For a management group, create the task afterwards on the Remediation page of Azure Policy.</li>
 <li>For a storage account, set the account itself <b>and</b> each part you use: blobs, files, queues, and tables.</li>
 <li>The activity log usually leaves out read operations.</li>
 <li>If the Azure Activity page still shows an old connection method, disconnect that first.</li></ul></div></details>` },

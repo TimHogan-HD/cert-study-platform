@@ -10,6 +10,62 @@ const RULES = 'CloudAppEvents\n| where ActionType == "New-InboxRule"\n| where Ac
 const SSH = 'Syslog\n| where SyslogMessage has "Failed password"\n| project SyslogMessage\n| take 3';
 
 const data = {
+  start: {
+    problem: 'The log says: "Priya signed in from the Netherlands, successful." Is that an attack or a business trip? The row does not tell you. You look at 100 more rows, and each one looks just as harmless. What is missing?',
+    idea: 'One row seldom looks bad. It looks bad <b>next to another row</b>: the click three minutes before, the past week without that country, the same connection every five minutes. Every step in this lesson does one thing: it puts the right rows next to each other, so that you can compare them.',
+    know: ['Choose the kind of join by asking which rows you must not lose', 'Compare today with the past, and find what is new', 'Use only the latest state of something that changes', 'Get values out of packed columns', 'Tell a program on a timer from a person'],
+  },
+  askKind: {
+    q: 'You join sign-ins with a list of stolen accounts, and you write no kind. Priya has two sign-ins in the log, but your result shows one. Why is this mistake so easy to miss?',
+    o: [
+      ['Nothing is lost. A join always gives one row for each person', false, 'Compare <b>inner</b> and <b>innerunique</b> in the figure above. How often does Priya appear in each?'],
+      ['It looks complete, and nothing says that a row is gone', true, 'Without a kind, the join first keeps only one left row for each key (<code>innerunique</code>). You would report one sign-in, and the other could be the one that matters. So always write the kind. If every event counts, write <code>kind=inner</code>.'],
+      ['The error message appears only at the end of the result', false, 'There is no error, because the query is valid. So how would you notice that something is missing?'],
+      ['The missing sign-in is in the columns on the right', false, 'The right side holds the list of accounts. Sign-ins are on the left. What happens to left rows that share the same key?'],
+    ],
+  },
+  example: {
+    title: 'What is new since Monday?', q: 'The question: <b>since Monday, who signed in from a country that they had never signed in from before?</b> The numbers are the real row counts of the practice data.',
+    rows: [
+      ['"Since Monday, signed in"', 'First the new rows. Only sign-ins that worked: a failed one shows where someone knocked, and not who got in.', '<code>SigninLogs</code><br><code>| where ResultType == "0"</code><br><code>| where TimeGenerated >= datetime(2026-12-14)</code><br><b>39 rows</b>'],
+      ['"Never before"', 'I could look for every country except the US. But that is only my guess of what is normal. The log <b>knows</b> what was normal. So I make a second list from the days before.', '<code>let Before = SigninLogs</code><br>with the same filter, but <code>TimeGenerated &lt; datetime(2026-12-14)</code>, and then <code>| distinct UserPrincipalName, Location;</code><br><b>13 rows</b>: 12 people, and Mei twice, because of Canada'],
+      ['Two lists. I want the new rows that have <b>no</b> partner in the past.', '"No partner" is <code>leftanti</code>. But a partner on what? If I join on the person alone, I get <b>0 rows</b>, because all of them signed in last week. What is new is the person <b>together with</b> the country.', '<code>| join kind=leftanti Before on UserPrincipalName, Location</code><br><b>2 rows</b>: Priya, Netherlands, 08:34 and 09:18'],
+    ],
+    end: 'one list of now, one list of before, and <code>leftanti</code> on everything that makes something "the same". New is not proof. It is a short list that is worth a question.',
+  },
+  askBase: {
+    q: 'It is Tuesday, 09:00. A colleague runs the same query, but splits the time at <code>ago(1d)</code> and not at Monday 00:00. The result is <b>empty</b>. Why?',
+    o: [
+      ['The attacker did not sign in during the last 24 hours', false, 'One of the two sign-ins was on Monday at 09:18, so it is inside the last 24 hours. What does the query compare it with?'],
+      ['ago() cannot be used inside a let', false, 'It can, and the next exercises do it. On which side of the split does the sign-in at 08:34 fall now?'],
+      ['The join needs kind=inner to find new rows', false, 'That would keep the pairs that <b>do</b> match. The kind is right. Look at what is in <code>Before</code>.'],
+      ['The first sign-in of the attack now counts as normal', true, 'The split is at Monday 09:00, so the sign-in at 08:34 is part of the past. From then on, the Netherlands is a known country for Priya. The past you compare with must end <b>before</b> the attack began. If you do not know when that was, go back further.'],
+    ],
+  },
+  askState: {
+    q: 'You put <code>where IsActive == true</code> <b>before</b> the <code>arg_max</code>. What happens to the withdrawn address 192.0.2.60?',
+    o: [
+      ['It is back on the list of bad addresses', true, 'The filter removes the newest row, the one that says "withdrawn". Now the old row is the newest that is left, and it says "active". <code>arg_max</code> did its work well, but on a history with the last page torn out. First find the latest state, and then test it.'],
+      ['It is gone, because arg_max keeps only the newest row', false, 'It keeps the newest of the rows that it <b>receives</b>. Look at the figure: which of the two rows passes the filter?'],
+      ['It appears twice', false, '<code>arg_max</code> gives one row for each address, whatever comes before. The question is which row that is.'],
+    ],
+  },
+  askSpread: {
+    q: 'A laptop opens the company portal 20 times in one afternoon. The gaps are 300 seconds <b>on average</b>, just like those of the attacker\'s program. This case is made up. What would tell the two apart?',
+    o: [
+      ['The number of connections', false, 'A busy person can reach a high number too. Look at the marks in the figure: what differs between the two lanes?'],
+      ['Nothing. The same average means that both are programs', false, 'One gap of 10 seconds and one of 590 seconds also give 300 on average. What does an average hide?'],
+      ['How much the gaps differ from each other', true, 'A person leaves gaps of ten seconds and of an hour. A timer leaves nearly the same gap every time. The average hides this, and the standard deviation shows it. That is why the next query keeps pairs with a small <code>Spread</code>.'],
+      ['The time of the first connection', false, 'Both can start at any time. The pattern is in what follows. How would you describe the gaps of a timer?'],
+    ],
+  },
+  recall: { id: '31b', items: [
+    ['How do you choose the kind of a join?', 'Ask which rows you must not lose. Only pairs: <code>inner</code>. Everything on the left, with details if there are any: <code>leftouter</code>. Only what has no partner: <code>leftanti</code>.'],
+    ['Why is a join on the person not enough to show that a click led to a sign-in?', 'A join compares keys and knows nothing about time. It also pairs the click with sign-ins of last week. A <code>where</code> with <code>between</code> keeps those that came shortly after.'],
+    ['How would you find something that was never there before?', 'Make one list of now and one of the past, and keep the rows of now without a match, with <code>leftanti</code>. The past must end before the attack began.'],
+    ['Why do you filter on the state after arg_max, and not before?', 'If the filter removes the newest row, an old row takes its place and gives you a state that is no longer true.'],
+    ['How do you tell a beacon from a person?', 'By the gaps. A timer leaves nearly the same gap each time, so the spread is small compared with the average. A person does not.'],
+  ] },
   kinds: {
     title: 'Two small lists, joined seven ways', on: 'User',
     left: 'SigninLogs\n| where IPAddress != "192.0.2.10" and ResultType == "0"\n| project Time = format_datetime(TimeGenerated, "MM-dd HH:mm"), User = tostring(split(UserPrincipalName, "@")[0]), Location',
@@ -17,7 +73,7 @@ const data = {
     names: ['Left: sign-ins from outside the office', 'Right: clicks on the bad link'], hues: PEOPLE,
     kinds: [
       ['inner', 'Every pair that matches', 'Priya has two sign-ins and one click, so there are two pairs. Mei and Ana have no partner and are gone.'],
-      ['innerunique', 'One left row per key, then its matches', 'This is what you get if you write no kind. One of Priya\'s two sign-ins is missing, and nothing tells you.'],
+      ['innerunique', 'One left row per key, then its matches', 'This is what you get if you write no kind. One of Priya\'s two sign-ins is missing.'],
       ['leftouter', 'Every left row, matched or not', 'Use it to add details without losing rows. Where nothing matches, the right side is empty.'],
       ['leftanti', 'Left rows with no match', 'Use it for "new" or "missing". Mei signed in from outside but never touched the link.'],
       ['leftsemi', 'Left rows that have a match', 'Works like a filter: no columns come from the right side.'],
@@ -60,7 +116,7 @@ const data = {
       { t: 'Before: a new row each time a known bad address changes', hues: HUES, q: `${TI}| project Address = ObservableValue, TimeGenerated, Confidence, IsActive\n| sort by Address asc, TimeGenerated asc` },
       { t: 'After: only the newest row for each address', hues: HUES, code: '| summarize arg_max(TimeGenerated, *) by Address', q: `${TI}| project Address = ObservableValue, TimeGenerated, Confidence, IsActive\n| summarize arg_max(TimeGenerated, *) by Address\n| sort by Address asc` },
     ],
-    end: '192.0.2.60 was on the list once, and was then withdrawn. It is the company\'s own portal. Filter on <code>IsActive</code> <b>after</b> arg_max, or the old row says it is still bad.',
+    end: '192.0.2.60 was on the list once, and was then withdrawn. It is the company\'s own portal, so a match with the old row would be a false alarm.',
   },
   latest: {
     title: 'Try it: the latest state', tasks: [
@@ -164,7 +220,6 @@ const data = {
       { q: 'One cell holds a list of five attachments, and you want a row for each.', o: ['parse', 'tostring()', 'mv-expand'], a: 2, why: 'mv-expand turns each item of a list into its own row.' },
       { q: 'You want to know how long each connection came after the one before.', o: ['prev() after a sort', 'bin() inside summarize', 'arg_max() by device'], a: 0, why: 'prev() reads the row above. The rows must be in order first.' },
       { q: 'You want hourly counts with a 0 for the quiet hours.', o: ['summarize by bin(Timestamp, 1h)', 'make-series with step 1h', 'mv-expand Timestamp'], a: 1, why: 'summarize leaves out hours with no rows. make-series fills them with the default you give.' },
-      { q: 'A join shows 40 sign-ins, but you know there are 95. No kind was written.', o: ['Look back over more days', 'Write kind=inner', 'Add tostring() to the key'], a: 1, why: 'Without a kind, the join keeps one left row for each key. kind=inner keeps them all.' },
     ],
   },
   hunt: {
@@ -178,13 +233,14 @@ const data = {
 };
 
 export default {
-  id: '3-1b', minutes: 50, widgets: { joinkinds, beforeafter, beat },
+  id: '3-1b', minutes: 55, widgets: { joinkinds, beforeafter, beat },
   summary: 'Connect tables, compare today with the past, open packed columns, and measure patterns over time. Then use all of it to find what single-table queries miss.',
   sections: [
     { id: 'join', title: 'Join two tables', covers: [0], html: `
-<p class="lede">A join puts rows from two tables side by side when a value matches. The kind decides which rows survive.</p>
+<p class="lede">Each table holds a part of the story: one has the sign-ins, the other the clicks. A join puts rows side by side when a shared value, the <b>key</b>, matches.</p>
+<p>Do not learn the seven kinds by heart. The name tells you what stays. <b>Inner</b> keeps only pairs. <b>Left</b> or <b>right</b> is the list you look at. <b>Outer</b> also keeps rows without a partner, <b>semi</b> keeps only rows that have one, and <b>anti</b> only rows that have none.</p>
 <div data-w="joinkinds" data-d="kinds"></div>
-<div class="callout trap"><b>Exam trap</b> A join without a kind is <code>innerunique</code>, not <code>inner</code>. It keeps one left row for each key, so events can vanish with no message. Always write the kind.</div>
+<div data-w="ask" data-d="askKind"></div>
 <div data-w="kql" data-d="joins"></div>
 <details class="deep"><summary>Make joins fast</summary><div><ul class="dense">
 <li>Filter both sides by time first, and <code>project</code> only the columns you need.</li>
@@ -192,7 +248,7 @@ export default {
 <li>Keys are compared exactly, including upper and lower case. Use <code>tolower()</code> on both sides if they differ.</li>
 <li>To join on two columns, write <code>on DeviceId, AccountName</code>.</li></ul></div></details>` },
     { id: 'time', title: 'Name things, and set a time window', covers: [0], html: `
-<p class="lede">Two events about the same person prove little. Two events within minutes are a lead.</p>
+<p class="lede">Two events about the same person prove little. Two events within minutes are a lead. But a join compares only keys, so you must add the time yourself.</p>
 <div data-w="kqlflow" data-d="window"></div>
 <h3>let gives a value or a table a name</h3>
 <div class="scroll l31b-t"><table class="t stk"><thead><tr><th>You write</th><th>What it holds</th><th>Then use it as</th></tr></thead><tbody>
@@ -200,27 +256,32 @@ export default {
 <tr><td><code>let Bad = dynamic(["203.0.113.80", "203.0.113.45"]);</code></td><td data-l="Holds">A list</td><td data-l="Use"><code>where RemoteIP in (Bad)</code></td></tr>
 <tr><td><code>let Before = SigninLogs | where ... ;</code></td><td data-l="Holds">The rows of a query</td><td data-l="Use"><code>join kind=leftanti Before on ...</code></td></tr>
 </tbody></table></div>
-<p>Each <code>let</code> ends with a semicolon. The query itself comes after the last one.</p>
+<p>Each <code>let</code> ends with a semicolon. The query itself comes after the last one. With a named list of the past, you can ask what is <b>new</b>.</p>
+<div data-w="worked" data-d="example"></div>
+<div data-w="ask" data-d="askBase"></div>
 <div data-w="kql" data-d="times"></div>` },
     { id: 'latest', title: 'Keep only the latest state', covers: [0], html: `
-<p class="lede">Some tables get a new row at each change. Old rows are history, and they give false matches.</p>
+<p class="lede">Some tables work like a diary: nothing is erased, and each change adds a line. To know how things are now, read only the last line about each thing.</p>
 <div data-w="beforeafter" data-d="newest"></div>
+<div data-w="ask" data-d="askState"></div>
 <div data-w="kql" data-d="latest"></div>` },
     { id: 'unpack', title: 'Open packed columns', covers: [0], html: `
-<p class="lede">The best evidence is often inside a cell: a list, a group of named values, or a sentence.</p>
+<p class="lede">An inbox rule has a folder, and a sign-in has a city. Details like these differ from event to event, so they are often packed into one cell.</p>
+<p>To open it, look at its shape. A name with a value needs a dot. A list needs a row for each item. A sentence must be cut at words that are always the same.</p>
 <div data-w="beforeafter" data-d="expand"></div>
 <div data-w="beforeafter" data-d="parse"></div>
 <div data-w="explorer" data-d="tools"></div>
 <div data-w="kql" data-d="open"></div>` },
     { id: 'series', title: 'Spikes and steady beats', covers: [0], html: `
-<p class="lede">People are irregular. Machines keep time. Both show only when you look at many events in order.</p>
+<p class="lede">So far you compared one list with another. Now compare each event with the ones before it. A spike is unusual for <b>this</b> person, and a beat is too regular for <b>any</b> person.</p>
 <div data-w="beforeafter" data-d="gaps"></div>
 <div data-w="kqlflow" data-d="spike"></div>
 <div data-w="beat" data-d="beat"></div>
+<div data-w="ask" data-d="askSpread"></div>
 <div data-w="kqlflow" data-d="beacon"></div>
 <div data-w="kql" data-d="series"></div>` },
     { id: 'case', title: 'Put it together', covers: [0], html: `
-<p class="lede">First choose the step. Then find the four things on Monday that one table alone could not show.</p>
+<p class="lede">For each question, ask first: which rows must stand next to each other? With another table, with the past, or with the row above? Then choose the step.</p>
 <div data-w="pick" data-d="match"></div>
 <div data-w="kql" data-d="hunt"></div>` },
   ],

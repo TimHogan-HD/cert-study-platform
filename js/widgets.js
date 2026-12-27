@@ -5,6 +5,7 @@ import { store } from './store.js';
 import { COMPONENTS } from './components.js';
 import { COMPONENTS2 } from './components2.js';
 import { SUBNET } from './subnet.js';
+import { start, worked, ask, recall } from './teach.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -180,7 +181,7 @@ function term(el) {
 // Query figures bring the query engine and its practice data, so they load only when a page has one.
 const lazy = name => (el, d) => import('./kql/console.js').then(m => m[name](el, d));
 const soc = name => (el, d) => import('./soc.js').then(m => m[name](el, d));
-export const WIDGETS = { socket, tcp, ipsec, cast, ports, 'port-drill': (el) => portDrill(el, +(el.dataset.n || 12)), term, kql: lazy('kql'), kqlflow: lazy('kqlflow'), kqltests: lazy('kqltests'), kqlgroup: lazy('kqlgroup'), steps: soc('steps'), windows: soc('windows'), ruletuner: soc('ruletuner'), liveresp: soc('liveresp'), form: soc('form'), triage: soc('triage') };
+export const WIDGETS = { socket, tcp, ipsec, cast, ports, 'port-drill': (el) => portDrill(el, +(el.dataset.n || 12)), term, kql: lazy('kql'), kqlflow: lazy('kqlflow'), kqltests: lazy('kqltests'), kqlgroup: lazy('kqlgroup'), steps: soc('steps'), windows: soc('windows'), ruletuner: soc('ruletuner'), liveresp: soc('liveresp'), form: soc('form'), triage: soc('triage'), start, worked, ask, recall };
 // `own` holds figures that only one lesson uses. The lesson exports them as `widgets`.
 export function hydrate(root, data = {}, own = {}) {
   root.querySelectorAll('[data-w]').forEach(el => { const f = own[el.dataset.w] || WIDGETS[el.dataset.w] || COMPONENTS[el.dataset.w] || COMPONENTS2[el.dataset.w] || SUBNET[el.dataset.w]; if (f) { try { f(el, data[el.dataset.d], el.dataset.d); } catch (e) { el.innerHTML = `<div class="callout trap"><b>Widget error</b>${esc(e.message)}</div>`; console.error(e); } } });

@@ -3,12 +3,68 @@ import { collector } from './fig-1-1b.js';
 const C = { on: '#3451d1', block: '#c8333b', auto: '#8e4ec6', data: '#0e9f8e', off: '#5b6475', warn: '#d4890b' };
 
 const data = {
+  start: {
+    problem: 'A bad website is on your block list. The portal accepted the rule without a warning. The next day, a laptop opens the site as if nothing had happened. Nothing shows an error. Where do you look?',
+    idea: 'Every setting is an order to one part of Defender. If that part is off, the order waits, and nobody tells you. So always ask: <b>which part does the work, and is it awake?</b> The same question tells you what an exclusion really hides, and why a rule collects nothing.',
+    know: ['Find the missing switch when a block does nothing', 'Explain what still works next to another antivirus, and why', 'Choose the indicator or exclusion that does the job and hides no more than needed', 'Collect extra data from the right devices without reaching the limit'],
+  },
+  askSuccess: {
+    q: 'A user says that a blocked site does not open. But the log shows <code>ConnectionSuccess</code> for it. What happened?',
+    o: [
+      ['The block failed, and the user is mistaken', false, 'The user saw that the page did not open. Could the log and the user both be right? Look at when network protection judges a connection.'],
+      ['The computer made contact, and then the block came', true, 'Network protection decides just after the first contact, and the log has noted that contact as a success by then. So this word alone does not prove that anyone saw the page. Look for the alert about the block.'],
+      ['The rule is in audit mode', false, 'In audit mode the device lets people through. What did this user see?'],
+    ],
+  },
+  askEdr: {
+    q: 'A laptop has another antivirus. EDR in block mode is on. Someone downloads a harmful program that the other antivirus does not know. Why can it <b>still start</b>?',
+    o: [
+      ['The sensor is off while another antivirus is installed', false, 'Look at the third row of the table. Is there a state in which the sensor sees nothing?'],
+      ['EDR in block mode only writes down what it would block', false, 'That is audit mode, which belongs to other features. This one does remove things. When does it get its chance?'],
+      ['Somebody must approve each block first', false, 'No approval is needed. Think of the camera: what must happen before a camera can show anything?'],
+      ['It acts only after the sensor has noticed something', true, 'Checking a file before it opens is the work of the active antivirus, and that is the other product. EDR in block mode cleans up what the sensor finds afterwards. It is a second chance, not a guard at the door.'],
+    ],
+  },
+  example: {
+    title: 'Blocked on 40 laptops, but not on 3', q: 'You block a program by its file hash. On 40 laptops it no longer starts. On three it still does. This case is made up. Read how an analyst finds the cause.',
+    rows: [
+      ['The block works on 40 laptops.', 'Tempting: "The hash must be wrong, I will add it again." But a wrong hash, or a switch that is off, would fail <b>everywhere</b>.', 'Leave the rule alone. Look at what is different on the three.'],
+      ['Two of them have another antivirus, so Defender Antivirus is passive.', 'Blocking a file is the work of the antivirus, and here it only watches. EDR in block mode would not help: it does not carry out indicators.', 'Block the file in the other product, or make Defender the active antivirus there.'],
+      ['On the third, Defender Antivirus is active. The program is in a folder that has an <b>antivirus exclusion</b>.', 'An exclusion tells the antivirus to look away from this folder. If it does not look, it cannot recognize the file. An indicator does not overrule that.', 'Ask who needs the exclusion, and remove it or make it smaller.'],
+    ],
+    end: 'if it fails everywhere, check the switch and the rule. If it fails on some devices, check the part that does the work <b>on those devices</b>.',
+  },
+  askAllow: {
+    q: 'The help desk uses a tool that can start programs on other computers. Its alerts annoy everyone, so a colleague adds an <b>Allow indicator</b> for the file. What is the price?',
+    o: [
+      ['None, because the file is clean', false, 'The file is clean. But is everyone who uses it honest? Think of what the tool can do.'],
+      ['If an attacker uses the same tool, you hear nothing', true, 'An Allow indicator says that the item is trusted, whoever uses it. No part of Defender for Endpoint blocks it or warns about it. It fits a program that is harmless in anyone\'s hands, and this one is not.'],
+      ['Antivirus skips it, but the sensor still warns', false, 'That describes an antivirus exclusion. Look at the table: who still looks after an Allow indicator?'],
+      ['The block goes away, but the alerts stay', false, 'It was never blocked. And what does the table say about alerts?'],
+    ],
+  },
+  askCap: {
+    q: 'A collection rule for network events reaches the limit on one server at 11:00. At 16:00 an attacker connects from that server. What do you have?',
+    o: [
+      ['Nothing at all from that server', false, 'The collection rule adds events. What does Defender for Endpoint record anyway, without your rule?'],
+      ['Everything, because the oldest events make room', false, 'The limit does not delete anything. It says when something stops. What stops?'],
+      ['The normal Defender data, but no extra events', true, 'The limit counts for this rule on this device. The rule is silent there until the window moves on. So the danger is a rule that is too wide: it uses up the limit on noise, before the event you wanted.'],
+      ['Extra events from no server, because the rule stopped', false, 'Read for whom the limit counts. Is one server a problem for the others?'],
+    ],
+  },
+  recall: { id: '11b', items: [
+    ['A block works on no device. A different block fails on three devices only. Where do you look?', 'On no device: the switch in advanced features, or the rule itself. On a few devices: the part that does the work there, such as an antivirus that is passive or a network protection in audit mode.'],
+    ['Why does EDR in block mode not make indicators work?', 'Indicators are carried out by the active Defender Antivirus. EDR in block mode cleans up what the sensor finds after a breach. It is another part with another job.'],
+    ['You exclude a program from antivirus scans, and the alerts go on. Why?', 'The exclusion speaks only to the antivirus. The sensor is another part and still sees what the program does. To quiet the alert, tune it.'],
+    ['Why can a certificate do what a file hash cannot?', 'A hash is the fingerprint of one file, so the next version has another one. The certificate belongs to the vendor and covers all files signed with it.'],
+    ['Why is a collection rule that collects everything a poor one?', 'It reaches the limit on noise and is then silent for the rest of the window. It also costs money for each row.'],
+  ] },
   chain: {
-    title: 'Block one bad website: four things must be right', rows: [
+    title: 'Block one bad website: three things must be right', rows: [
       ['Switch', 'Custom network indicators is on', 'An advanced feature, for the whole company. Without it, the next steps are accepted but do nothing.', C.on],
-      ['Device', 'Network protection is in block mode', 'A setting of Defender Antivirus on each device. In audit mode it only writes down what it would have blocked.', C.warn],
+      ['Device', 'Network protection is in block mode', 'A setting of Defender Antivirus on each device. It judges a connection once the computer has made contact. In audit mode it only writes down what it would have blocked.', C.warn],
       ['Rule', 'An indicator says: this domain, block', 'You add it on the Rules page, with an end date and the device groups it is for.', C.block],
-      ['Result', 'The user cannot open the site', 'You get an informational alert, the lowest severity. In the logs the connection may still say <code>ConnectionSuccess</code>, because the block comes just after the first contact.', C.data],
+      ['Result', 'The user cannot open the site', 'You get an informational alert, the lowest severity.', C.data],
     ],
     end: 'When a block does not work, check from the top down.',
   },
@@ -83,44 +139,40 @@ const data = {
     ],
     end: 'The limit and the kinds of tags are the documented ones. The volumes are invented for this exercise, and yours will differ. Test a new rule on 5 to 10 devices for one or two days.',
   },
-  tables: {
-    title: 'Which table for which question?', pairs: [
-      ['Which programs started or stopped?', 'DeviceCustomProcessEvents'],
-      ['Which library (DLL) did a program load?', 'DeviceCustomImageLoadEvents'],
-      ['Who opened or changed a sensitive file?', 'DeviceCustomFileEvents'],
-      ['Which addresses and ports did it use?', 'DeviceCustomNetworkEvents'],
-      ['What did PowerShell run?', 'DeviceCustomScriptEvents'],
-    ],
-  },
 };
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 const Y = '<span class="kt-y">Yes</span>', N = '<span class="kt-x">No</span>';
 const PG = ['', 'What you find there', 'Example'], AV = ['', 'Active', 'Passive', 'Passive, with EDR in block mode'], IN = ['', 'Allow', 'Audit or Warn', 'Block execution', 'Block and remediate'], TL = ['', 'Normal data', 'Custom data collection', 'Windows connector'];
 
 export default {
-  id: '1-1b', minutes: 50, widgets: { collector },
+  id: '1-1b', minutes: 55, widgets: { collector },
   summary: 'Find the one switch or rule that solves a problem in Defender for Endpoint. Then collect extra data from chosen devices, without reaching the limit.',
   sections: [
     { id: 'map', title: 'Switches, rules, and data', covers: [0, 1], html: `
-<p class="lede">Microsoft Defender for Endpoint protects laptops and servers. Its settings are in two main places: switches and rules.</p>
+<p class="lede">Microsoft Defender for Endpoint protects laptops and servers. Its settings are in two main places: switches and rules. The switch makes something possible, and the rule says what exactly.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Page, under Settings &gt; Endpoints</th><th>What you find there</th><th>Example</th></tr></thead><tbody>
 ${row(PG, 'General &gt; <b>Advanced features</b>', 'On and off switches for the whole company', 'Turn on live response')}
 ${row(PG, '<b>Rules</b>', 'Lists of what to block, allow, skip, or collect', 'Block one website')}
 </tbody></table></div>
-<p>Many tasks need both: the switch makes something possible, and the rule says what exactly.</p>
-<div data-w="steps" data-d="chain"></div>` },
+<p>On top of that, a part of Defender <b>on the device</b> must carry the order out. So one block depends on three places, and none of them checks the others.</p>
+<div data-w="steps" data-d="chain"></div>
+<div data-w="ask" data-d="askSuccess"></div>` },
     { id: 'advanced', title: 'Advanced features', covers: [0], html: `
-<p class="lede">"It does not work" often means that one switch is off. Learn what each one makes possible.</p>
+<p class="lede">"It does not work" often means that one switch is off. Do not learn the list by heart. For each switch, ask what would be impossible without it.</p>
 <div data-w="explorer" data-d="adv"></div>
-<div data-w="pick" data-d="fault"></div>
 <h3>What still works next to another antivirus?</h3>
-<p>If a device has another antivirus, Defender Antivirus can be <b>passive</b>: it watches but does not act. EDR is the sensor. It is a separate part that records what happens on the device.</p>
+<p>Think of an office building. <b>Defender Antivirus is the guard at the door</b>, who can stop people. <b>The sensor is the camera</b>. It is a separate part, called endpoint detection and response (EDR), and it records what happens inside. If another company already guards the door, the Defender guard steps back and only watches. That is called <b>passive</b>. The camera keeps running.</p>
+<p>So everything that must <b>stop</b> something at the door needs the guard. Everything that only needs to <b>see</b> works with the camera. With EDR in block mode, someone also acts on what the camera shows, but by then the intruder is inside.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Defender Antivirus is</th><th>Active</th><th>Passive</th><th>Passive, with EDR in block mode</th></tr></thead><tbody>
 ${row(AV, 'Scans files as they are opened', Y, N, N)}
 ${row(AV, 'Attack surface reduction rules, network protection, and indicators', Y, N, N)}
 ${row(AV, 'Notices an attack and raises alerts', Y, Y, Y)}
 ${row(AV, 'Cleans up after a breach', Y, N, Y)}
 </tbody></table></div>
+<div data-w="ask" data-d="askEdr"></div>
+<div data-w="worked" data-d="example"></div>
+<p>Now your turn. Each time, ask which part does the work.</p>
+<div data-w="pick" data-d="fault"></div>
 <details class="deep"><summary>Where it is, and who may</summary><div><ul class="dense">
 <li><b>Settings &gt; Endpoints &gt; General &gt; Advanced features</b>. Select <b>Save preferences</b>, or nothing changes.</li>
 <li>You need Security Administrator, or a role with <b>Core security settings (manage)</b> or <b>System settings</b>. The older name of the permission is Manage portal system settings.</li>
@@ -128,13 +180,14 @@ ${row(AV, 'Cleans up after a breach', Y, N, Y)}
 <li><b>Download quarantined files</b> is on by default: a copy of each quarantined file is kept, so that you can study it.</li></ul></div></details>` },
     { id: 'rules', title: 'Rules: block and allow', covers: [1], html: `
 <p class="lede">Indicators are for single things that you can name. Web content filtering is for whole kinds of websites.</p>
+<p>What can you do to each? You can only <b>remediate</b>, which means remove, something that lies on the device: a file, named by its hash or by the certificate that signed it. You cannot remove a website or an address, only refuse it.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Indicator</th><th>Allow</th><th>Audit or Warn</th><th>Block execution</th><th>Block and remediate</th></tr></thead><tbody>
 ${row(IN, 'File hash, the fingerprint of a file', Y, Y, Y, Y)}
 ${row(IN, 'IP address, one at a time', Y, Y, Y, N)}
 ${row(IN, 'URL or domain', Y, Y, Y, N)}
 ${row(IN, 'Certificate', Y, N, N, Y)}
 </tbody></table></div>
-<p><b>Audit</b> allows it and raises an alert. <b>Warn</b> stops the user, who may go on. <b>Block and remediate</b> also removes the file.</p>
+<p><b>Audit</b> allows it and raises an alert. <b>Warn</b> stops the user, who may go on. When you choose the type, think of tomorrow: what will the attacker or the vendor change, and what stays the same?</p>
 <div data-w="form" data-d="ind"></div>
 <div class="callout trap"><b>Exam trap</b> An indicator takes single addresses only. An answer with a range such as <code>10.0.0.0/24</code> is wrong.</div>
 <details class="deep"><summary>Indicators in detail</summary><div><ul class="dense">
@@ -151,7 +204,7 @@ ${row(IN, 'Certificate', Y, N, N, Y)}
 <li>If several policies cover a device, the strictest one counts.</li>
 <li>Permission: <b>Response (manage)</b> for a policy.</li></ul></div></details>` },
     { id: 'exclude', title: 'Exclusions that sound alike', covers: [1], html: `
-<p class="lede">Each exclusion makes a different part of Defender look away. First find the part that causes the trouble, then choose its exclusion.</p>
+<p class="lede">Each exclusion makes a different part of Defender look away. Tell the guard to let someone pass, and the camera still films them. So first find the part that causes the trouble, then choose its exclusion.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>You add</th><th>Who looks away</th><th>Who still looks</th></tr></thead><tbody>
 ${row(['', 'Who looks away', 'Who still looks'], 'Antivirus exclusion', 'Antivirus scans', 'The sensor still raises alerts')}
 ${row(['', 'Who looks away', 'Who still looks'], 'Attack surface reduction exclusion', 'One of these rules, or all of them', 'Antivirus and the sensor')}
@@ -159,13 +212,14 @@ ${row(['', 'Who looks away', 'Who still looks'], 'Automation folder exclusion', 
 ${row(['', 'Who looks away', 'Who still looks'], 'Allow indicator', 'All of Defender for Endpoint, for that one item', 'Nobody: no block and no alert')}
 ${row(['', 'Who looks away', 'Who still looks'], 'Isolation exclusion', 'Selective isolation of a device', 'Full isolation takes no notice of it')}
 </tbody></table></div>
+<div data-w="ask" data-d="askAllow"></div>
 <div data-w="sorter" data-d="sort"></div>
 <details class="deep"><summary>The two automation pages under Rules</summary><div><ul class="dense">
 <li><b>Automation folder exclusions</b>: the folder and a description are required. File names and extensions are optional. They count for the whole tenant.</li>
 <li><b>Automation uploads</b>: whether an automatic investigation may send files and email attachments to Microsoft for a closer look. You choose by extension.</li>
 <li>Both belong to automated investigation, which changed in September 2026. Lesson 1.1d tells what is left of it on devices.</li></ul></div></details>` },
     { id: 'collect', title: 'Custom data collection', covers: [2], html: `
-<p class="lede">Defender for Endpoint records a fixed set of events. A collection rule says: from these devices, send me these events too.</p>
+<p class="lede">Defender for Endpoint records a fixed set of events. A collection rule says: from these devices, send me these events too. Use one when a question cannot be answered from the normal data.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Normal data</th><th>Custom data collection</th><th>Windows connector</th></tr></thead><tbody>
 ${row(TL, 'What', 'What Microsoft chose', 'Extra events that you choose', 'The Windows event log, with the connector Windows Security Events via AMA')}
 ${row(TL, 'Table', '<code>DeviceProcessEvents</code> and others', '<code>DeviceCustomProcessEvents</code> and others', '<code>SecurityEvent</code>')}
@@ -173,12 +227,14 @@ ${row(TL, 'Kept in', 'Defender', 'Your Sentinel workspace', 'Your Sentinel works
 ${row(TL, 'Collected by', 'The Defender sensor', 'The Defender sensor', 'Azure Monitor Agent')}
 ${row(TL, 'Extra cost', 'No', 'Yes, for each row in Sentinel', 'Yes, for each row in Sentinel')}
 </tbody></table></div>
-<p>One rule may collect <b>75,000 events from one device in 24 hours</b>. Then this rule stops on this device until the window moves on. A <b>tag</b> is a label on a device. A manual tag is typed by a person. A dynamic tag is set by a rule, and only this kind works here.</p>
+<p>One rule may collect <b>75,000 events from one device in 24 hours</b>. Then this rule stops on this device until the window moves on.</p>
+<div data-w="ask" data-d="askCap"></div>
+<p>So a good rule is narrow in two ways: only the events you need, and only the devices you need. You choose devices by a <b>tag</b>, a label on a device. A manual tag is typed by a person. A dynamic tag is set by a rule, and only this kind works here.</p>
 <div data-w="collector" data-d="coll"></div>
 <div class="callout note"><b>Older study material</b> may call this a preview with a limit of 25,000 events. It has been a normal feature since May 2026, with 75,000.</div>` },
     { id: 'setup', title: 'Set up a collection rule', covers: [2], html: `
 <p class="lede">Prepare the tag first. Then make the rule, try it on a few devices, and count.</p>
-<div data-w="matcher" data-d="tables"></div>
+<p>The five tables are named after what they hold: <code>DeviceCustom</code>, then Process, ImageLoad, File, Network, or Script, then <code>Events</code>. ImageLoad is about the libraries (DLL files) that a program loads.</p>
 <h3>What you need, and the steps</h3>
 <ul class="dense">
 <li>Defender for Endpoint <b>Plan 2</b>, and <b>one</b> connected Microsoft Sentinel workspace.</li>

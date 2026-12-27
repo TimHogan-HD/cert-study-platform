@@ -5,6 +5,69 @@ const C = { mail: '#3451d1', id: '#8e4ec6', dev: '#d4890b', srv: '#c8333b', ok: 
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 
 const data = {
+  start: {
+    problem: 'It is Monday evening. Eight alerts have come in since the morning, from five products. They name an accountant, a help desk technician, and a backup account. Is this one attack or several? And what happened in between, without any alert?',
+    idea: 'Each step of an attack uses something that the step before it delivered: a password, a device, a trusted name. So steps that follow each other usually <b>share a name or an address</b>. Follow these links. Where a link is missing, look for the missing step in the logs. An alert, or an AI summary, is only a reading of those logs.',
+    know: ['Connect alerts from different products, and say what proves each link', 'Find a step that raised no alert', 'Put the response in order, and give the reason for the order', 'Check an AI summary against the evidence before you act on it'],
+  },
+  askSee: {
+    q: 'Defender for Office 365 reports that a user opened a harmful link. After that, it reports nothing. What does this tell you about the next hour?',
+    o: [
+      ['Nothing happened, or there would be another alert', false, 'This product watches email and links. If someone now signs in with a stolen password, is that an email or a link?'],
+      ['The attack was stopped at the link', false, 'The alert says that the link was opened. It does not say what followed. Whose job is it to see what the account does next?'],
+      ['Little: the next step belongs to another product', true, 'A product records only its own area. Silence can mean "nothing happened" or "I cannot see that". To find out which, look at the next area: the sign-ins of this user.'],
+    ],
+  },
+  example: {
+    title: 'Two alerts in one department', q: 'At 10:55, a harmful program runs on HR-LT-03, the laptop of Nina Costa. At 11:40, a strange scheduled task appears on the server HR-FS-02. This case is made up. Read how an analyst decides whether they belong together.',
+    rows: [
+      ['The laptop and the server both belong to the HR department.', 'So it is one attack? A department is <b>not evidence</b>. To get from the laptop to the server, an attacker usually needs an account that works on both.', 'Look up which account made the task.'],
+      ['The account <code>adm-files</code> made the task. Nina\'s name is not in this alert.', 'Another user, so another case? Too fast. One name does not have to run through all the steps. Was <code>adm-files</code> ever on Nina\'s laptop?', 'Search the sign-ins of <code>adm-files</code> for the whole day.'],
+      ['At 11:05 it signed in to the laptop to help Nina. At 11:32 it signed in to the server, <b>from the laptop</b>.', 'The first is normal work, but the harmful program was already running and could steal the password. The second is not normal: an administrator has no reason to go on to a server from Nina\'s laptop.', 'Add the sign-in at 11:32 to the story, although it raised no alert. Treat <code>adm-files</code> as stolen.'],
+      ['Another alert names <code>adm-files</code>: a script at 07:00, the same every morning.', 'The same account, so it belongs to the attack? At 07:00 the password was not stolen yet.', 'Leave it out, and write down why.'],
+    ],
+    end: 'ask what the attacker <b>needed</b> for this step, and find where it came from. A shared name counts only if the time and the behavior fit, too.',
+  },
+  askMerge: {
+    q: 'Defender may show this Monday as <b>two incidents</b>: one about Priya\'s mailbox, one about Sam and the servers. Why does it not join them by itself?',
+    o: [
+      ['The alerts of the two parts name nothing in common', true, 'Defender joins alerts that share such things, close in time. The link is the email at 13:02, and it raised no alert, so Defender has nothing to compare. You found it, so you can merge the two yourself (<a href="#obj-2-1f">2.1f</a>).'],
+      ['Two different attackers are at work', false, 'You have just found the email that leads from Priya to Sam. What does it lack, that Defender would need?'],
+      ['The alerts have different severities, so they cannot be joined', false, 'Severity says how bad an alert is, not what it belongs to. What did you compare when you connected the cards?'],
+    ],
+  },
+  askQuiet: {
+    q: 'At 16:10, the attacker went from AP-LT-07 to JUMP-02 with Remote Desktop. Why did this raise <b>no alert</b>?',
+    o: [
+      ['JUMP-02 does not send its sign-ins to Defender', false, 'Your query found this sign-in in <code>DeviceLogonEvents</code>. So it was recorded. Why did nobody call it harmful?'],
+      ['A correct password and a normal tool look normal', true, 'Administrators use Remote Desktop all day. Only the <b>path</b> is odd: a backup account that starts from a laptop in accounts payable. You see that only if you know the habits of the account, so compare it with the days before.'],
+      ['Defender never raises alerts about sign-ins at all', false, 'It does, for example about a stolen session on this same morning. What was missing here that would make a sign-in look wrong?'],
+    ],
+  },
+  askLaptop: {
+    q: 'Suppose you had isolated Priya\'s laptop at 09:00. At 09:26, Priya\'s account still agrees to a new app. How is that possible?',
+    o: [
+      ['Isolation needs a few hours to start', false, 'Even with perfect isolation, this would happen. From which address did the thief use the account?'],
+      ['The laptop should have been switched off instead', false, 'That would change nothing for the thief, and you would lose the memory of the laptop. Which computer is the thief using?'],
+      ['Someone in the office unlocked the laptop', false, 'An isolated laptop reaches nothing but Defender, also with a person in front of it. Must this action come from the laptop at all?'],
+      ['The stolen session runs on another computer', true, 'A session is proof that somebody has signed in. Whoever holds a copy can use it anywhere. So act where the session is accepted: <b>revoke the sessions</b> of the account.'],
+    ],
+  },
+  askTwice: {
+    q: 'You doubt one statement in a Copilot summary. A colleague asks Copilot again and gets the same statement. Is it now confirmed?',
+    o: [
+      ['Yes, two answers agree', false, 'Where do both answers come from? If two people copy the same wrong note, they agree too.'],
+      ['No, only the row in the log confirms it', true, 'The second answer is not a second source. Open the event behind the statement and check <b>who</b> and <b>when</b>. Then a wrong name costs you a minute, and not an innocent person their account.'],
+      ['Yes, if it names an exact time and device', false, 'Details make a statement sound sure. In the list above, a wrong statement named the correct laptop. What was wrong with it?'],
+    ],
+  },
+  recall: { id: '21g', items: [
+    ['Why do steps of an attack usually share a name or an address?', 'Because each step uses what the step before it delivered, such as an account or a device.'],
+    ['Two incidents share nothing, but you suspect one attack. What do you do?', 'Ask what the second part needed to begin, and look for that in the raw tables, just before it began. For a program on a laptop, look for the email or download that brought it.'],
+    ['Why does lateral movement raise so few alerts?', 'It uses correct passwords and normal tools. Only the path is unusual, so you compare it with the habits of the account.'],
+    ['Why do you isolate the device that spreads ransomware before you clean up, and restore last?', 'As long as the source works, it locks more files, also the ones that you have just restored.'],
+    ['How do you use an AI summary safely?', 'As a list of claims. Before you act on one, open the row behind it and check who and when. Look twice at words like "all" and "contained".'],
+  ] },
   hunt: {
     title: 'Try it: collect the pieces', tasks: [
       { id: '21g-list', t: 'The alerts', q: '<code>AlertInfo</code> has one row for each alert. <b>List the alerts since December 14 with their time, title, and product (<code>ServiceSource</code>), oldest first.</b>', s: 'AlertInfo\n| where Timestamp > datetime(2026-12-14)\n| ', a: 'AlertInfo\n| where Timestamp > datetime(2026-12-14)\n| project Timestamp, Title, ServiceSource\n| sort by Timestamp asc', hint: '<code>project Timestamp, Title, ServiceSource</code>, then <code>sort by Timestamp asc</code>.', note: 'Eight alerts from five products in ten hours. No single product saw the whole attack.' },
@@ -78,25 +141,30 @@ const data = {
 const AG = ['', 'What it does', 'It starts', 'Status'], TL = ['', 'Use it to'];
 
 export default {
-  id: '2-1g', minutes: 50, widgets: { attackmap },
+  id: '2-1g', minutes: 55, widgets: { attackmap },
   summary: 'Join alerts from different products into one story and find the step that nobody was warned about. Use Security Copilot, and know what to check in its answers.',
   sections: [
     { id: 'pieces', title: 'One attack, many products', covers: [1], html: `
-<p class="lede">A <b>multistage</b> attack has several steps. A <b>multi-domain</b> attack crosses areas: email, identities, devices, servers.</p>
+<p class="lede">Think of a building with four cameras. A thief walks past all of them, but no camera shows the whole walk.</p>
+<p>Security products are such cameras. An attack with several steps is called <b>multistage</b>. If it also crosses areas, such as email, identities, and devices, it is called <b>multi-domain</b>. In the table, read the second row first: what one product cannot see is where you must ask the next one.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Email</th><th>Identity</th><th>Device</th><th>Server and cloud</th></tr></thead><tbody>
 ${row(['', 'Email', 'Identity', 'Device', 'Server and cloud'], 'Who sees it', 'Defender for Office 365', 'Entra ID, Defender for Identity', 'Defender for Endpoint', 'Defender for Endpoint, Defender for Cloud')}
 ${row(['', 'Email', 'Identity', 'Device', 'Server and cloud'], 'What it cannot see', 'What the user does after the click', 'Which program asked', 'How the file got there', 'Who is behind the account')}
 </tbody></table></div>
-<p>Each product sees its own part. You put the parts together, and two tables help: alerts, and what they are about.</p>
+<div data-w="ask" data-d="askSee"></div>
+<p>To see the whole walk, put the parts in one list. Two tables help: one has the alerts, the other has the users, devices, and addresses in them. The second one gives you the links.</p>
 <div data-w="kql" data-d="hunt"></div>` },
     { id: 'map', title: 'Rebuild the attack', covers: [1], html: `
-<p class="lede">Order the alerts, find what connects them, then look for the place where nothing does.</p>
+<p class="lede">Do not ask "do these alerts look alike?". Ask "what did the attacker need for this step, and where did it come from?".</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now rebuild Monday. Take care with the times: an alert shows when a product <b>decided</b>, and the event can be much earlier. Sort by what happened.</p>
 <div data-w="attackmap" data-d="map"></div>
-<div class="callout trap"><b>Exam trap</b> The time of an alert is when a product <b>decided</b>. The event can be much earlier. Sort your story by the events.</div>
 <div data-w="kql" data-d="gap"></div>
-<div class="callout note"><b>Why two incidents?</b> Defender joins alerts that share users, devices, files, or addresses close in time. Between Priya's mailbox and Sam's PowerShell there was nothing to share. Once you know the link, merge the two yourself (<a href="#obj-2-1f">2.1f</a>).</div>` },
+<div data-w="ask" data-d="askMerge"></div>` },
     { id: 'move', title: 'Lateral movement', covers: [1], html: `
-<p class="lede">Moving from one computer or account to the next is called lateral movement. It often uses normal tools, so it raises few alerts.</p>
+<p class="lede">The first computer is rarely the one the attacker wants. Going from one computer or account to the next is called lateral movement.</p>
+<div data-w="ask" data-d="askQuiet"></div>
+<p>To find the next step, ask what the attacker holds right now. A password leads to sign-ins, a mailbox to emails, rights in Azure to cloud commands. That tells you which table to open.</p>
 <div data-w="explorer" data-d="lateral"></div>
 <h3>Help on the incident page</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th>Tool</th><th>Use it to</th></tr></thead><tbody>
@@ -109,22 +177,25 @@ ${row(TL, 'Recommended correlations', 'See incidents that may belong to this one
 <li>It needs the Microsoft Sentinel data lake and the permission Exposure management (read).</li>
 <li>It follows a path for up to 7 steps. Older material calls the feature Attack path analysis.</li></ul></div></details>` },
     { id: 'stop', title: 'Stop it in the right order', covers: [1], html: `
-<p class="lede">Stop the spread before you clean up. Go for the source, not for the place where it is loudest.</p>
+<p class="lede">Go for the source, not for the place where the damage shows. What you clean while the source still works gets dirty again.</p>
+<p>Two questions give you the order. What can you <b>not get back</b> later? Protect that early. What would the attacker <b>undo</b>? Do that only when the attacker is out.</p>
 <div data-w="order" data-d="order"></div>
-<div class="callout trap"><b>Exam trap</b> Isolating Priya's laptop does not end a session that was stolen and is used in another country. For that, <b>revoke the sessions</b> of the account.</div>
+<div data-w="ask" data-d="askLaptop"></div>
 <p>The buttons for devices, and what each one cuts off, are in <a href="#obj-2-2b">2.2b</a>.</p>` },
     { id: 'copilot', title: 'Security Copilot in an investigation', covers: [0], html: `
-<p class="lede">Security Copilot is Microsoft's AI assistant for security work. It is fast at reading and summing up. You stay responsible for the decision.</p>
+<p class="lede">Security Copilot is Microsoft's AI assistant for security work. It reads faster than you, but it can mix up people, times, and causes. So you decide, not Copilot.</p>
+<p>The three forms differ in who starts the work. The less you are involved, the more you must check afterward.</p>
 <div data-w="explorer" data-d="copilot"></div>
+<p>Now check a summary. For each statement ask: does the log name the same person, the same time, and the same cause? Words like "all" and "no" claim the most, so they need the most proof.</p>
 <div data-w="triage" data-d="check"></div>
-<div class="callout note"><b>A good habit</b> Before you isolate or disable anything, open the row behind the statement. Check <b>who</b>, <b>when</b>, and words like "all", "none", and "contained".</div>
+<div data-w="ask" data-d="askTwice"></div>
 <details class="deep"><summary>What you need, and how it is paid for</summary><div><ul class="dense">
 <li>Your organization pays for capacity in Security Compute Units (SCUs). Closing the Copilot pane does not save any.</li>
 <li>An incident summary is kept for a week and shown again at no cost if the incident has hardly changed.</li>
 <li>In the separate Security Copilot portal, put the word <b>Defender</b> in your question, so that the right skill answers.</li>
 <li>Your organization can upload its own guidelines for guided response.</li></ul></div></details>` },
     { id: 'agents', title: 'Agents: AI that does a whole job', covers: [0], html: `
-<p class="lede">An agent works by itself, all day. Someone must set it up, limit it, and read what it decided.</p>
+<p class="lede">Treat an agent like a new colleague: give it only the rights its job needs, read a sample of its work, and correct it with reasons.</p>
 <div class="scroll"><table class="t stk"><thead><tr>${AG.map(x => `<th>${x || 'Agent'}</th>`).join('')}</tr></thead><tbody>
 ${row(AG, 'Security Alert Triage Agent', 'Sorts alerts, says why, and closes false positives', 'With each new alert that it supports', 'Email is released. Identity and cloud are in preview')}
 ${row(AG, 'Threat Intelligence Briefing Agent', 'Writes a report about threats to your company', 'On a schedule, or by hand', 'Released')}

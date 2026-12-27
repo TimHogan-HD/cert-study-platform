@@ -57,7 +57,7 @@ export function policy(el, d) {
     const able = s.role === 'owner', on = VAULTS.map(v => able && reach(v) && (v[3] || !!s.fix));
     VAULTS.forEach((v, i) => { const r = el.querySelector(`[data-r="${i}"]`), tag = r.querySelector('span'); tag.className = on[i] ? 'kt-y' : 'cut'; tag.textContent = on[i] ? 'Yes' : 'No'; r.querySelector('td:last-child small').textContent = !able ? 'No policy' : !reach(v) ? 'Outside the scope' : on[i] ? (v[3] ? 'By the policy' : 'By the remediation task') : 'Older than the policy'; });
     if (!able) return say('bad', 'The policy cannot be assigned', 'The connector asks for Owner on each scope where you assign the policy. Contributor is not enough.');
-    if (on.every(Boolean)) { keep('13a-policy'); return say('ok', 'All of them, now and later', 'One assignment covers both subscriptions. The remediation task repaired the old vaults, and the policy takes care of the new ones.'); }
+    if (on.every(Boolean)) { keep('13a-policy'); return say('ok', 'All of them, now and later', 'One assignment covers both subscriptions. The remediation task repaired the old vaults, and the policy takes care of the new ones. For a management group, you create that task after the assignment, in Azure Policy.'); }
     if (!s.fix) return say('bad', 'The old vaults stay silent', 'A policy acts when a resource is created or changed. For what exists already, it needs a remediation task.');
     say('tip', 'Good, but not everywhere', 'Some vaults are outside the scope. Look at the column Where.');
   }

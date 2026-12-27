@@ -56,6 +56,14 @@ async function exercises(p, id) {
       assert(await ok(), `${w}${b ? ` ${await b.textContent()}` : ''}: its own answer is not accepted: ${await msg.textContent()}`);
     }
   }
+  // Teaching figures: exactly one answer of a question is right, and what the reader recalls is saved.
+  for (const el of await p.locator('[data-w=ask]').all()) {
+    let good = 0;
+    for (const b of await el.locator('[data-k]').all()) { await b.click(); if (/\bok\b/.test(await el.locator('.kq-msg.on').getAttribute('class'))) good++; }
+    assert(good === 1, `ask: ${good} right answers in "${await el.locator('.tc-q').textContent()}"`);
+  }
+  const rec = p.locator('[data-w=recall]');
+  if (await rec.count()) { await rec.locator('[data-v=yes]').first().click(); assert(/^1 of/.test(await rec.locator('.hintx').textContent()), 'recall: the count did not change'); }
   for (const el of await p.locator('[data-w=triage]').all()) {
     const hits = await p.evaluate(async ([id, d]) => (await import(`/certs/sc200/obj-${id}.js`)).default.data[d].rows.map(r => r.hit), [id, await el.getAttribute('data-d')]);
     for (let i = 0; i < hits.length; i++) if (hits[i]) await el.locator(`[data-r="${i}"]`).click();

@@ -46,6 +46,7 @@ export default {
     { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies', soon: '50 questions in 100 minutes, in the styles Microsoft uses, including case studies. It is still being written.' },
     { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day', soon: 'A day-by-day plan to your exam date. It opens together with the practice exam.' },
   ],
+  teach: true,      // every lesson has an opening problem, a worked example, questions and recall (js/teach.js)
   // Short names of the official skill groups. They head the lists of lessons.
   groups: {
     '1-1': 'Configure automation', '1-2': 'Set up Sentinel', '1-3': 'Ingest data', '1-4': 'Configure detections',

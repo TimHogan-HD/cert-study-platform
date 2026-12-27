@@ -33,6 +33,7 @@ Each course has its own page and shares every script: `index.html` is Network+, 
 | `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them |
 | `js/widgets.js`, `components.js`, `components2.js`, `subnet.js` | Interactive figures, looked up by name from `data-w` |
 | `js/diagram-layout.js`, `js/sim-map.js` | Layout for `diagram()` and for the simulation maps. Both draw at full size for the width they get, so text is never scaled down |
+| `js/teach.js` | Figures that teach: `start` (the problem and the one idea), `worked` (an example with the thinking shown), `ask` (a question after an idea, with a reason for every answer), `recall` (answer from memory) |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
 | `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `chart.js` draws their `render` step, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
@@ -48,13 +49,16 @@ Each course has its own page and shares every script: `index.html` is Network+, 
 
 1. Copy `sc200.html`, and change its title, description, headings and `course` tag.
 2. Add `certs/<key>/catalog.js` (use SC-200's as the model) and `acronyms.js`, and an entry in `certs/index.js`. The certification menu fills itself in.
-3. While lessons are missing, set `status` in the catalog. `check.js` then accepts gaps. A practice page with a `soon` text is listed as not ready, and one with `page` loads its own module.
+3. Set `teach: true` in the catalog, so that `check.js` asks for the teaching figures in every lesson.
+4. While lessons are missing, set `status` in the catalog. `check.js` then accepts gaps. A practice page with a `soon` text is listed as not ready, and one with `page` loads its own module.
 
 Lesson ids are the objective number, with a letter when one objective needs several lessons (`3-1a`). Such a course gives each objective a short name in the catalog's `groups`, which heads the lessons in the menu and lists. Ids can repeat between courses: Network+ progress sits at the top level of the saved object, and every other course has its own copy of that shape under `courses.<key>`. `store.get` and `store.set` already point at the right one, and sync uses `store.all`. Tutor topics of other courses start with `<key>/`.
 
 ### Lessons
 
 A lesson module exports `sections` (each with `covers`, the indexes of the official bullets it satisfies), `data`, `traps`, `cards` and `quiz`. `check.js` fails if a bullet is not covered. A figure is `<div data-w="explorer" data-d="key"></div>`, with its data in the lesson's `data.key`.
+
+**Lessons teach, they don't only inform.** A reader should be able to explain why, and solve a case they have not seen. So open with a real problem and the idea that solves it, give the reason before the table, show a worked example before the exercise, ask "why" after each idea, and end with recall. A course with `teach: true` in its catalog must have all of this, and `check.js` enforces it: `data.start`, `data.recall`, three or more `ask` figures and a `worked` one. The page places `start` and `recall` itself. `obj-2-1c.js` of SC-200 is the model. The reason on a wrong answer explains the mistake without naming the right one.
 
 A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
 
