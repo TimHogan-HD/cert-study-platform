@@ -201,12 +201,12 @@ async function objective(id) {
   return `<div class="wrap">${headHtml(`<span>${L.minutes} min read</span>`)}<p class="lead">${esc(L.summary)}</p></div>
 <div class="tabs" role="tablist"><button data-t="learn" class="on">Learn</button><button data-t="cards">Flashcards <span>${L.cards.length}</span></button><button data-t="quiz">Quiz <span>${L.quiz.length}</span></button></div>
 <div class="lesson"><div class="prose" id="pane">
-${L.sections.map(s => `<section id="s-${s.id}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join('')}
-<h2 id="s-traps">Exam traps for ${o.id.replace('-', '.')}</h2><ul class="dense">${L.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+${L.data?.start ? '<div data-w="start" data-d="start"></div>' : ''}${L.sections.map(s => `<section id="s-${s.id}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join('')}
+${L.data?.recall ? '<h2 id="s-recall">Can you explain it?</h2><div data-w="recall" data-d="recall"></div>' : ''}<h2 id="s-traps">Exam traps for ${o.id.replace('-', '.')}</h2><ul class="dense">${L.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
 <div class="lend"><button class="btn pri" data-go="quiz">Take the ${L.quiz.length}-question quiz</button><button class="btn" data-go="cards">Review ${L.cards.length} flashcards</button><span class="sp"></span><button class="btn" data-a="done">Mark complete</button></div>
 ${pager(id)}
 </div>
-<aside class="rail"><div><h4>On this page</h4>${L.sections.map(s => `<a href="#obj-${id}" data-s="s-${s.id}">${esc(s.title)}</a>`).join('')}<a href="#obj-${id}" data-s="s-traps">Exam traps</a></div>
+<aside class="rail"><div><h4>On this page</h4>${L.sections.map(s => `<a href="#obj-${id}" data-s="s-${s.id}">${esc(s.title)}</a>`).join('')}${L.data?.recall ? `<a href="#obj-${id}" data-s="s-recall">Can you explain it?</a>` : ''}<a href="#obj-${id}" data-s="s-traps">Exam traps</a></div>
 <div><h4>Official coverage</h4><div class="cov">${o.bullets.map((b, i) => `<div>${covered.has(i) ? check : '<span style="width:14px"></span>'}<span>${esc(b)}</span></div>`).join('')}</div></div></aside></div>`;
 }
 function pager(id) {

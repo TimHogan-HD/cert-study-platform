@@ -4,6 +4,63 @@ const C = { cut: '#3451d1', shape: '#0e9f8e', group: '#8e4ec6', order: '#d4890b'
 const SPRAY = 'SigninLogs\n| where ResultType != "0"\n| summarize Tries = count(), Accounts = dcount(UserPrincipalName), TimeGenerated = max(TimeGenerated) by IPAddress\n| where Accounts >= 10';
 
 const data = {
+  start: {
+    problem: 'On Sunday at 02:10, one address starts to try passwords on 26 accounts at Contoso Freight. It takes about an hour. No account sees more than two tries, so no user notices anything. It is all in the log, but nobody reads logs on a Sunday night. How do you get <b>one</b> clear case into the queue, in time, and not hundreds?',
+    idea: 'A rule does not watch the log like a camera. It looks through a <b>window</b>: at fixed times it reads one stretch of time, judges only that, and forgets it again. So the window must be long enough to show the whole pattern, and come often enough to be in time. Windows that overlap see the same thing twice, and grouping puts that back together.',
+    know: ['Choose interval, look-back, and threshold for a given attack, and give the reason', 'Explain why a rule misses an attack that is clearly in the log', 'Decide between event grouping, alert grouping, and suppression', 'Choose the kind of rule by asking what you can describe', 'Judge whether a silent rule is healthy'],
+  },
+  example: {
+    title: 'Too many files in two hours', q: 'A company wants to know when somebody copies <b>more than 500 files within two hours</b>. This case is made up. Watch how the settings follow from the pattern.',
+    rows: [
+      ['In a test, a person copies 900 files in two hours. That is about 40 files every 5 minutes.', 'Fast is good, so run every 5 minutes and look back 5 minutes? Then each run sees about 40 files and never 500. The rule would run all night and find nothing.', 'Start with the look-back. The pattern takes two hours, so <b>look back two hours</b>.'],
+      ['With a run every 5 minutes, the test now raises alert after alert.', 'Each run sees almost the same two hours as the one before. Does anybody need to know within 5 minutes? The copying itself takes two hours.', 'Run it <b>every hour</b>. That is soon enough, and there are fewer overlaps.'],
+      ['One person still causes more than one alert.', 'I could stop the rule for a day after an alert. But then a second person could copy files, and I would not see it. The alerts are not wrong. They only belong together.', 'Map the account, and <b>group the alerts</b> of the same account into one incident.'],
+    ],
+    end: 'the length of the attack gives the look-back, the need for speed gives the interval, and grouping takes care of what is found twice.',
+  },
+  askAdd: {
+    q: 'A rule raises an alert at <b>more than 20</b> failed sign-ins. It runs every 5 minutes and looks back 5 minutes. One account fails 3 times in each run, for a whole hour. A colleague says: "That makes 36, so the alert will come." What do you answer?',
+    o: [
+      ['It comes after 7 runs, when the total passes 20', false, 'That would be so if the rule kept a total. What does a run know about the one before?'],
+      ['It comes at the end of the hour', false, 'No setting in this rule says "an hour". How many minutes does the longest window cover?'],
+      ['It never comes, because each run starts again from zero', true, 'Each run finds 3, compares 3 with 20, and forgets. The number of runs changes nothing. Only a longer look-back can bring all 36 into one window. On the exam, compare the time in the question with the look-back first.'],
+      ['It never comes, because 20 is too high for one account', false, 'The account did fail 36 times, so the number itself could be reached. Why does no run ever see that many?'],
+    ],
+  },
+  askLate: {
+    q: 'In the third plan, the rule still looks back 10 minutes, and two windows still overlap. Why does the test on <code>ingestion_time()</code> stop the double alerts?',
+    o: [
+      ['Each event arrives only once, so it is new for only one run', true, 'The long look-back lets late events in. The test then asks a second question: did this arrive since the last run? Only one run can say yes. So nothing is missed, and nothing counts twice.'],
+      ['It makes the rule wait until all events are there', false, 'The rule runs at the same times as before. The test only filters rows. Which rows does it let through?'],
+      ['It sets the look-back to 5 minutes again', false, 'Then the late event would be missed again, and in the figure it is found. The two settings look at two different times of an event. Which two?'],
+      ['It deletes the second alert afterwards', false, 'The test is inside the query, so it works before there is any alert. What does it ask about each event?'],
+    ],
+  },
+  askStop: {
+    q: 'A rule runs every hour, looks back one hour, and stops for 24 hours after an alert. At 02:00 it raises an alert. At 09:00, a <b>different</b> attacker does the same. What do you see?',
+    o: [
+      ['A second alert, because the address is new', false, 'To notice that the address is new, the rule would have to look. Does it look at 10:00?'],
+      ['The same incident, with one more alert in it', false, 'That is what alert grouping does. Suppression does not collect alerts. What does it do to the rule?'],
+      ['A late alert, once the rule starts again', false, 'When it starts again, it looks back one hour. Is 09:00 still inside that window?'],
+      ['Nothing', true, 'The setting stops the rule itself, for every account and address. When it starts again, its window is far too short to reach back to 09:00. If you only want a shorter queue, group the alerts. Then the rule goes on looking.'],
+    ],
+  },
+  askQuiet: {
+    q: 'One of your rules has not raised an alert for three weeks. What do you know now?',
+    o: [
+      ['That attack did not happen in the past three weeks', false, 'Maybe. But what would you see if the logs had stopped arriving three weeks ago?'],
+      ['Very little, until you check that it runs and gets data', true, 'No alert can mean no attack, no logs, or a rule that was turned off. These look exactly alike in the queue. So check the state of the rule, and then its data. Only after that is silence good news.'],
+      ['The rule is broken and must be written again', false, 'Possible, but a good rule for a rare attack is also quiet. How could you find out which one it is?'],
+      ['The threshold is too high', false, 'That is one possible cause among several. Before you change a setting, what must be true for a rule to find anything at all?'],
+    ],
+  },
+  recall: { id: '14b', items: [
+    ['An attack is clearly in the log, but the rule missed it. How can that be?', 'Each run judges only its own window. If the window is shorter than the attack, no single run sees enough to pass the threshold.'],
+    ['How do you find the right look-back and interval for an attack?', 'The attack\'s length gives the look-back. The interval depends on how fast you must know, and it can never be longer than the look-back.'],
+    ['Why is alert grouping usually better than stopping the rule after an alert?', 'Grouping puts related alerts in one incident, and the rule goes on looking. A stopped rule sees no one, not even a new attacker.'],
+    ['Logs arrive late. Why is a longer look-back only half of the answer?', 'The windows overlap more, so the same event is found twice. A test on <code>ingestion_time()</code> lets each event count in one run only.'],
+    ['Why is an NRT rule not simply the better scheduled rule?', 'It sees one minute of data at a time. A pattern that needs an hour never fits in. And only 50 can be turned on.'],
+  ] },
   chain: {
     title: 'From a log to work for an analyst', rows: [
       ['Events', 'Sign-ins land in a table', 'One row for each try, good or bad. Here the table is <code>SigninLogs</code>.', C.off],
@@ -47,7 +104,7 @@ const data = {
   },
   tune: {
     title: 'Tune it: a password spray on Sunday at 02:10', start: { every: 3e5, back: 3e5, least: 10, group: 0, stop: 0 },
-    end: '<b>Goal: one incident, within an hour or so of the attack.</b> One address tries 26 accounts in under an hour. Start by finding out why the rule misses it.',
+    end: '<b>Goal: one incident, within an hour or so of the attack.</b> One address tries 26 accounts in about an hour. Start by finding out why the rule misses it.',
   },
   late: {
     title: 'Events that arrive late', from: 0, to: 15,
@@ -110,12 +167,13 @@ const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : 
 const VS = ['', 'Analytics rule', 'Custom detection'], FX = ['', 'Why', 'What to do'];
 
 export default {
-  id: '1-4b', minutes: 45,
+  id: '1-4b', minutes: 50,
   summary: 'Build the rules that watch your logs day and night. Tune one until it catches a real attack once, on time, without filling the queue.',
   sections: [
     { id: 'rule', title: 'What a rule does', covers: [0], html: `
-<p class="lede">An analytics rule is a saved question that Microsoft Sentinel asks your logs again and again.</p>
+<p class="lede">An analytics rule is a saved question that Microsoft Sentinel asks your logs again and again. Each step below turns many things into fewer.</p>
 <div data-w="steps" data-d="chain"></div>
+<p>One failed sign-in means nothing, because everybody mistypes a password. So the question must describe the <b>pattern</b>, and not the single event. For a password spray, the pattern is one address and many accounts.</p>
 <div data-w="kqlflow" data-d="query"></div>
 <details class="deep"><summary>Where to make one, and who may</summary><div><ul class="dense">
 <li>In the Defender portal: <b>Investigation &amp; response &gt; Detection &gt; Analytics</b>, then <b>Create &gt; Scheduled query rule</b>. The screens are General, Set rule logic, Incident settings, Automated response, and Review and create.</li>
@@ -123,28 +181,35 @@ export default {
 <li>Most rules start from a template. Templates come from the Content hub, and you change them to fit.</li>
 <li><b>Test with current data</b> in the wizard shows what the last 50 runs would have found.</li></ul></div></details>` },
     { id: 'tune', title: 'Schedule and tune', covers: [0], html: `
-<p class="lede">The same query can miss an attack, or report it 291 times. The schedule makes the difference.</p>
+<p class="lede">The same query can miss an attack, or report it 291 times. The schedule makes the difference, because it decides what each run can see.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now tune the rule for the spray. Say what you expect before you change a setting, and then compare.</p>
 <div data-w="ruletuner" data-d="tune"></div>
-<div data-w="explorer" data-d="settings"></div>
-<div class="callout trap"><b>Exam trap</b> The threshold counts <b>per run</b>. "Ten failures in an hour" cannot be found by a rule that looks back 5 minutes, however often it runs.</div>` },
+<div data-w="ask" data-d="askAdd"></div>
+<p>These are all the settings. The first three decide what a run finds, and the others what becomes of it.</p>
+<div data-w="explorer" data-d="settings"></div>` },
     { id: 'late', title: 'Late events', covers: [0], html: `
-<p class="lede">Logs take time to arrive. A short look-back can miss them, and a long one can count them twice.</p>
-<div data-w="windows" data-d="late"></div>` },
+<p class="lede">Every event has two times: when it happened, and when it reached the log. A letter has them too. If you ask at noon for today's mail, a delayed letter is not there yet.</p>
+<div data-w="windows" data-d="late"></div>
+<div data-w="ask" data-d="askLate"></div>` },
     { id: 'group', title: 'Fewer, better incidents', covers: [0], html: `
-<p class="lede">Event grouping turns results into alerts. Alert grouping turns alerts into incidents.</p>
+<p class="lede">An analyst works on incidents. So the goal is one incident for each <b>problem</b>, and not one for each result.</p>
+<p>Two settings with similar names work at two places. <b>Event grouping</b> turns the results of one run into alerts. <b>Alert grouping</b> turns alerts, also from different runs, into incidents. A third one, suppression, looks like a shortcut.</p>
+<div data-w="ask" data-d="askStop"></div>
 <div data-w="sorter" data-d="sort"></div>
-<div class="callout trap"><b>Exam trap</b> Suppression is not grouping. It <b>stops the rule</b>, so a second attack in that time is not seen. To make the queue shorter, group alerts.</div>
+<p>If the results themselves are wrong, no grouping helps. Then you have to repair the question.</p>
 <div data-w="kql" data-d="write"></div>
 <details class="deep"><summary>Grouping in the Defender portal</summary><div><ul class="dense">
 <li>Defender makes the incidents, not Sentinel. Leave <b>Create incidents</b> turned on, or none appear.</li>
 <li>Defender may also join alerts in its own way, so the result can differ from your grouping settings.</li>
 <li>Reopening a closed incident when a matching alert arrives is not available there.</li></ul></div></details>` },
     { id: 'types', title: 'Choose the kind of rule', covers: [0], html: `
-<p class="lede">Most rules are scheduled. The others exist for speed, for known threats, or for things you cannot describe.</p>
+<p class="lede">Ask first: can you describe what you are looking for?</p>
+<p>If you can, write a scheduled rule. If it must also be fast and shows itself within one minute, use NRT. If Microsoft knows the bad addresses better than you, use threat intelligence. If you can only say "not like usual", let an anomaly rule learn what is usual.</p>
 <div data-w="explorer" data-d="types"></div>
 <div data-w="pick" data-d="which"></div>
 <h3>Analytics rule or custom detection?</h3>
-<p>Microsoft now recommends custom detections for new rules. Both are on the exam. Lesson 1.4a builds one.</p>
+<p>Microsoft now recommends custom detections for new rules. Both are on the exam. Most rows below follow from one fact: a custom detection is part of Defender, so it can use Defender's own data and actions. An analytics rule is part of Sentinel. Lesson <a href="#obj-1-4a">1.4a</a> builds a custom detection.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>You need to</th><th>Analytics rule</th><th>Custom detection</th></tr></thead><tbody>
 ${row(VS, 'Read Defender tables without sending them to Sentinel', 'No', '<b>Yes</b>')}
 ${row(VS, 'Isolate the device as part of the rule', 'No', '<b>Yes</b>')}
@@ -154,7 +219,8 @@ ${row(VS, 'Raise alerts without incidents', '<b>Yes</b>', 'No')}
 ${row(VS, 'Install it from the Content hub', '<b>Yes</b>', 'Planned')}
 </tbody></table></div>` },
     { id: 'manage', title: 'Keep rules healthy', covers: [0], html: `
-<p class="lede">A rule that has stopped looks the same as a quiet night. Check on them.</p>
+<p class="lede">You notice a loud rule by yourself. The quiet ones need a visit.</p>
+<div data-w="ask" data-d="askQuiet"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>You see</th><th>Why</th><th>What to do</th></tr></thead><tbody>
 ${row(FX, 'The name starts with <code>AUTO DISABLED</code>', 'It kept failing for a lasting reason, such as a deleted table or lost access', 'Repair the cause, then turn the rule on again')}
 ${row(FX, 'A run timed out', 'A passing fault. It never turns a rule off', 'If it keeps happening, make the query lighter')}

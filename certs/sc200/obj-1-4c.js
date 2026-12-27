@@ -2,6 +2,55 @@
 const C = { ia: '#3451d1', ex: '#d4890b', pe: '#0e9f8e', ca: '#8e4ec6', im: '#c8333b', off: '#5b6475' };
 
 const data = {
+  start: {
+    problem: 'After the attack on Monday, the management of Contoso Freight asks: would we notice each step next time? You open the list of your rules. It shows everything you have. But the question is about what you do <b>not</b> have, and a list cannot show that. How do you find it?',
+    idea: 'To see what is missing, you need something to compare with. For attacks, that is a public list of everything attackers do: put your rules next to it, and the gaps show. For behavior, it is what is normal here: put today next to it, and the unusual shows. Both only tell you <b>where to look</b>. A number on a grid is not protection, and an unusual event is not an attack.',
+    know: ['Read a coverage grid, and say what a number on it does not prove', 'Choose the few gaps that matter for one threat', 'Explain why an anomaly is a hint and raises no alert', 'Tune an anomaly rule without losing the detection'],
+  },
+  askCell: {
+    q: 'On the coverage page, a technique shows <b>3</b> active rules. What do you know for certain?',
+    o: [
+      ['If somebody uses this technique, an alert comes', false, 'That is what you hope for. But the page never looks at alerts. What does it count?'],
+      ['The logs that these rules read are arriving', false, 'The page does not check that. A rule can be turned on and read an empty table. What is left that you can be sure of?'],
+      ['Three rules that carry this technique are turned on', true, 'The page reads two things from each rule: is it on, and which technique does it name? It does not know whether the logs arrive, or whether the query finds anything. So a number is the start of a check, and a zero can be a rule that lacks its label.'],
+      ['The company is safe from this technique', false, 'Three rules may all look for the same variant of it. Go one step back: what information does the page have about a rule?'],
+    ],
+  },
+  example: {
+    title: 'Who takes our customer data?', q: 'A company fears that an employee who leaves takes customer data along. This case is made up. Watch how one threat makes a large grid small.',
+    rows: [
+      ['The grid has a long row of empty cells.', 'I could start at the top left and fill them. But most have nothing to do with this threat, and each new rule costs time to tune.', 'Show only what this threat needs. Four techniques are left.'],
+      ['Exfiltration Over Web Service (T1567) has no rule. There is a template for it.', 'Turning it on gives the cell a color. But what does the template read? The logs of the web proxy, and nobody sends those to Sentinel.', 'Connect the logs first, and then turn on the rule. The other way round, it only looks good.'],
+      ['Email Collection (T1114) shows zero, although a colleague remembers a detection for it.', 'Zero can mean that nothing exists, or that the page does not count it. It turns out to be a custom detection.', 'Write that down, and build nothing twice.'],
+      ['Valid Accounts (T1078) has three rules.', 'That looks finished. But do they still get data?', 'Open the rules and look at when their logs last arrived.'],
+    ],
+    end: 'start with one threat. For each cell, ask whether a rule runs, whether its logs arrive, and whether the page would count it at all.',
+  },
+  askHint: {
+    q: 'A made-up example: Sentinel notices that Dana signs in at 3 in the morning, from a new city. This is written down, but no alert is raised. Why is that sensible?',
+    o: [
+      ['An alert comes later, when the event is over', false, 'No alert comes later either. Think about how many people do something unusual on a normal day.'],
+      ['Unusual things happen daily, and most are harmless', true, 'Dana may be traveling. With an alert for each anomaly, the queue would be full of travelers, and nobody would see the real attack in it. Combined with a second sign about the same account, the anomaly becomes valuable. You write that rule yourself.'],
+      ['The score was too low for an alert', false, 'Even the highest score raises no alert. The question is what "unusual" proves. Can you name a harmless reason?'],
+      ['The rule is still in test mode', false, 'In production it is the same: a row in a table. What would the queue look like if each of these rows were an alert?'],
+    ],
+  },
+  askSwap: {
+    q: 'You have tuned a copy of an anomaly rule. A colleague says: "Turn off the original first, so that they do not get in each other\'s way." Why do you leave it on?',
+    o: [
+      ['A rule from Microsoft cannot be turned off', false, 'It can, although you cannot edit it. So this is a choice. What would you lose during the test?'],
+      ['The copy gets its results from the original', false, 'Each of the two looks at the data by itself. What can you do when both have looked at the <b>same</b> data?'],
+      ['It keeps watching, and you can compare the two', true, 'If your new threshold is too high, the copy misses the attack. You notice that only because the original still finds it. The results of the copy are marked as a test, so the two do not disturb each other.'],
+      ['The copy stays in test mode for good', false, 'The goal is to put the copy into production, and then the original changes to test mode by itself. What do you need to see before that?'],
+    ],
+  },
+  recall: { id: '14c', items: [
+    ['Why is a technique with two rules not proof that you would notice it?', 'The page counts rules that are on and carry the technique. It does not know whether their logs arrive or whether they find anything.'],
+    ['Why do you not try to fill the whole grid?', 'Each rule costs time to tune, and most cells do not belong to the threat you fear. Start with one threat and close its empty cells.'],
+    ['A technique shows zero, but you are sure that you detect it. Name two reasons.', 'The rule does not carry the technique, or it is a custom detection, which the page does not count yet.'],
+    ['Why does an anomaly raise no alert, and how do you still make use of it?', 'Alone it is weak, because most unusual things are harmless. Write a scheduled rule that joins it with a second sign about the same account.'],
+    ['Why do you tune a copy next to the original?', 'You cannot edit the original. And as long as both look at the same data, you see whether the copy still finds the real attack.'],
+  ] },
   story: {
     title: 'Monday at Contoso Freight, in ATT&CK words', rows: [
       ['08:31', 'Initial Access: Phishing (T1566)', 'Priya follows a link in a message about bank details.', C.ia],
@@ -62,17 +111,17 @@ const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : 
 const U = ['', 'Behavior analytics (UEBA)', 'Machine learning rules'], S = ['', 'Investigation priority', 'Anomaly score'];
 
 export default {
-  id: '1-4c', minutes: 45,
+  id: '1-4c', minutes: 50,
   summary: 'Read the ATT&CK grid in Microsoft Sentinel, and find the gap that matters for a given threat. Tune an anomaly rule safely, by testing a copy next to the original.',
   sections: [
     { id: 'words', title: 'Tactics and techniques', covers: [0], html: `
-<p class="lede">MITRE ATT&amp;CK is a public list of what attackers want and how they get it.</p>
+<p class="lede">Attackers use many tools, but few basic methods. MITRE ATT&amp;CK is a public list of these methods, ordered by what the attacker wants.</p>
 <div data-w="steps" data-d="story"></div>
-<p>If each rule says which technique it finds, you can put all your rules on one grid. Then you see what nobody watches.</p>` },
+<p>Tools and file names change from attack to attack. The technique behind them changes much less, so it is a good label for a rule. If each rule carries such a label, you can put all your rules on one grid, and the empty places show.</p>` },
     { id: 'views', title: 'The coverage page', covers: [0], html: `
-<p class="lede">Sentinel draws this grid for you. Each cell shows how many rules watch a technique.</p>
+<p class="lede">Sentinel draws this grid for you and counts your rules in each cell. Before you trust a number, ask what was counted.</p>
 <div data-w="explorer" data-d="views"></div>
-<div class="callout trap"><b>Exam trap</b> A colored cell means "a rule exists". It does not mean that the rule works, or that its logs arrive.</div>
+<div data-w="ask" data-d="askCell"></div>
 <details class="deep"><summary>Where to find it, and who may see it</summary><div><ul class="dense">
 <li>In the Defender portal: <b>Microsoft Sentinel &gt; Threat management &gt; MITRE ATT&amp;CK</b>. In the newer menu: <b>Threat intelligence &gt; MITRE ATT&amp;CK</b>. The page is in preview.</li>
 <li>Select a technique to see its rules and hunting queries, and how many of the recommended detections you use.</li>
@@ -80,15 +129,19 @@ export default {
 <li>The page follows version 18 of ATT&amp;CK.</li>
 <li>The technique of a rule is copied to its alerts, and from there to the incident.</li></ul></div></details>` },
     { id: 'gap', title: 'Find the gap that matters', covers: [0], html: `
-<p class="lede">Do not try to fill the whole grid. Start with one threat, and close its empty cells.</p>
+<p class="lede">An empty cell is not yet a problem. It becomes one when the threat you fear goes through it.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now you decide for Contoso Freight. Your time is limited, so each rule must close a real gap.</p>
 <div data-w="coverage" data-d="matrix"></div>
 <div data-w="pick" data-d="read"></div>` },
     { id: 'proof', title: 'Compare with real alerts', covers: [0], html: `
-<p class="lede">The grid shows what you planned to find. Your alerts show what you did find.</p>
+<p class="lede">The grid shows what you planned to find. Your alerts show what you did find. The difference between the two is your next task.</p>
 <div data-w="kql" data-d="proof"></div>` },
     { id: 'anom', title: 'What an anomaly is', covers: [1], html: `
-<p class="lede">An anomaly is something unusual. It is a hint, not proof of an attack.</p>
-<p>Sentinel first learns what is normal. Then it writes what is not into the table <code>Anomalies</code>. <b>It raises no alert.</b></p>
+<p class="lede">For some attacks you cannot write a rule, because you can only say "this is not like usual". So Sentinel first learns what is usual.</p>
+<p>What differs from that is an anomaly. It becomes a row in the table <code>Anomalies</code>, and <b>raises no alert</b>.</p>
+<div data-w="ask" data-d="askHint"></div>
+<p>There are two ways to learn what is usual: from the person, or from the traffic. The first three rows follow from that.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Behavior analytics (UEBA)</th><th>Machine learning rules</th></tr></thead><tbody>
 ${row(U, 'The question', '<b>Who</b> acts in an unusual way?', '<b>What</b> activity is unusual?')}
 ${row(U, 'Learns from', 'The past of this user, of similar users, and of the whole company', 'A training time, usually 7 to 21 days')}
@@ -99,6 +152,7 @@ ${row(U, 'After January 1, 2027', 'Goes on', 'Deprecated')}
 </tbody></table></div>
 <div class="callout note"><b>A change in January 2027</b> Microsoft says that all machine learning anomalies are deprecated on January 1, 2027. The exam outline of January 19 still lists anomalies. So learn how to tune these rules for the exam, and expect behavior analytics at work.</div>
 <h3>Two scores that look alike</h3>
+<p>One judges a single event. The other judges a pattern that builds up over many. A first-ever action can be striking as an event, and still be no pattern.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Investigation priority</th><th>Anomaly score</th></tr></thead><tbody>
 ${row(S, 'Range', '<b>0 to 10</b>', '<b>0 to 1</b>')}
 ${row(S, 'Table', '<code>BehaviorAnalytics</code>', '<code>Anomalies</code>')}
@@ -106,7 +160,9 @@ ${row(S, 'Column', '<code>InvestigationPriority</code>', '<code>AnomalyScore</co
 ${row(S, 'Looks at', 'One event', 'A pattern over many events')}
 </tbody></table></div>` },
     { id: 'tune', title: 'Tune a rule without going blind', covers: [1], html: `
-<p class="lede">You cannot change a rule from Microsoft. You copy it, test the copy next to it, and then swap the two.</p>
+<p class="lede">An anomaly rule gives each result a score, and reports it from a certain value on. This value is the threshold. If it is too low, normal work gets in. If it is too high, the rule misses the attack.</p>
+<p>So never change it blindly. You cannot edit a rule from Microsoft anyway. You copy it, and test the copy.</p>
+<div data-w="ask" data-d="askSwap"></div>
 <div data-w="anomaly" data-d="tune"></div>
 <details class="deep"><summary>The same steps in the portal</summary><div><ol class="dense">
 <li>Open <b>Microsoft Sentinel &gt; Configuration &gt; Analytics</b> and the tab <b>Anomalies</b>. Select the rule and copy its ID.</li>
@@ -120,8 +176,7 @@ ${row(S, 'Looks at', 'One event', 'A pattern over many events')}
 <li>Choose the directories and the logs. For on-premises Active Directory you need Defender for Identity.</li>
 <li>In the settings of the workspace, under <b>Anomalies</b>, turn on <b>Detect Anomalies</b>.</li></ol>
 <p>You need the Security Administrator role in Microsoft Entra ID, and an Azure role such as Owner or Contributor on the resource group. The workspace must have no locks. There is no license fee, but the tables it writes are billed.</p></div></details>
-<div data-w="pick" data-d="which"></div>
-<div class="callout trap"><b>Exam trap</b> Too many anomalies? The usual reason is a threshold that is <b>too low</b>. Raise it in the copy. Do not disable the rule.</div>` },
+<div data-w="pick" data-d="which"></div>` },
   ],
   data, widgets: { coverage: (el, d) => import('./fig-1-4c.js').then(m => m.coverage(el, d)), anomaly: (el, d) => import('./fig-1-4c.js').then(m => m.anomaly(el, d)) },
   traps: [

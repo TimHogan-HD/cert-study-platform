@@ -116,6 +116,17 @@ function unbalanced(html) {
           if (scen && !SCENARIOS.some(x => x.id === scen)) report(file, 'widget', `labscen in "${s.id}" wants scenario "${scen}", which is missing`);
         }
       }
+      if (cert.teach) {
+        const used = [...L.sections.map(s => s.html).join('').matchAll(/data-w="(ask|worked)" data-d="([^"]+)"/g)].map(m => [m[1], m[2], L.data[m[2]]]), n = w => used.filter(u => u[0] === w).length;
+        const { start, recall } = L.data;
+        if (!start?.problem || !start.idea || !(start.know?.length > 2)) report(file, 'teaching', 'data.start needs a problem, an idea, and three or more things to know');
+        if (!recall?.id || !(recall.items?.length > 3)) report(file, 'teaching', 'data.recall needs an id and four or more items');
+        if (n('ask') < 3 || n('worked') < 1) report(file, 'teaching', `has ${n('ask')} ask and ${n('worked')} worked figures; it needs 3 and 1`);
+        for (const [w, key, d] of used) {
+          if (w === 'ask' && d && (d.o.filter(o => o[1]).length !== 1 || d.o.some(o => !o[2]))) report(file, 'teaching', `ask "${key}" needs one right answer and a reason for every answer`);
+          if (w === 'worked' && d && (!d.end || d.rows.length < 3 || d.rows.some(r => r.length !== 3))) report(file, 'teaching', `worked "${key}" needs three or more rows of see, think, do, and an end`);
+        }
+      }
       linksResolve(file, read(file), routesOf(cert));
       L.quiz.forEach((q, i) => question(file, `quiz question ${i + 1}`, q));
 

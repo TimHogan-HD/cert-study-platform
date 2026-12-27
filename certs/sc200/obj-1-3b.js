@@ -12,6 +12,62 @@ const EVENTS = [
 const keys = f => EVENTS.filter(f).map(e => e.k);
 
 const data = {
+  start: {
+    problem: 'An attacker was on the server FILE-01 on Monday. Your manager asks a simple question: which programs did they run? You search Sentinel and find sign-ins, but not one program start. Why, and could you have known before?',
+    idea: 'Think of a security camera. It must be switched on, and somebody decides which footage to keep. What was not kept cannot be watched later. Windows logs work the same way: Windows must be set to <b>write</b> an event, and you decide what is <b>sent</b>. Each thing you leave out saves money and leaves a gap. The skill is to know your gaps.',
+    know: ['Choose an event set, and say what you will no longer see', 'Write and test a small filter for one event', 'Find out at which step an event was lost', 'Decide when to use forwarding and not an agent on each machine', 'Plan a forwarding subscription, and explain each choice'],
+  },
+  askFilter: {
+    q: 'To save money, a colleague collects <b>all</b> events and adds <code>where EventID == 4625</code> to every query. What is the effect on the bill?',
+    o: [
+      ['It goes down, because fewer rows are shown', false, 'The query only hides rows that are already stored. Look at the last step of the figure: what do you pay for?'],
+      ['None, because everything has already arrived', true, 'You pay for what arrives in the table. A query comes after that. Only the filter in the data collection rule works <b>on the server</b>, before anything is sent, so only that one saves money.'],
+      ['It goes up, because each query adds a filter', false, 'A filter in a query is not what costs money here. At which step of the path do costs begin?'],
+    ],
+  },
+  askOut: {
+    q: 'Minimal keeps sign-ins (4624) but leaves out sign-outs (4634). Why does that make sense for a set that looks for <b>signs of an attack</b>?',
+    o: [
+      ['Windows writes sign-outs to another log', false, 'Both are in the Security log, and Common collects both. So the reason is not technical. What would a sign-out tell you about a break-in?'],
+      ['You can work out a sign-out from the sign-in', false, 'You cannot. A session may last a minute or a day. That is a real loss, so there must be a reason to accept it.'],
+      ['Attackers never sign out', false, 'Some do, and nobody can count on it. Compare the two events: which one helps you to notice a stranger?'],
+      ['There are many of them, and they seldom reveal a break-in', true, 'A stranger shows up when they come <b>in</b>. Sign-outs cost a lot and say little about that. An auditor needs them, though, to see how long someone was there.'],
+    ],
+  },
+  askCopy: {
+    q: 'Your filter collects only the start of <code>C:\\Windows\\System32\\net.exe</code>. An attacker copies that program to <code>C:\\Temp\\tool.exe</code> and runs the copy. What arrives in Sentinel?',
+    o: [
+      ['Nothing', true, 'The filter compares the whole value, and the copy has another path. Worse, no trace shows that something was left out. A narrow filter is cheap, and easy to avoid.'],
+      ['The event, because it is the same program', false, 'The filter does not know what a program does. It compares text with text. Are the two paths equal?'],
+      ['The event, with a warning about the path', false, 'A filter knows only two answers: send or do not send. Which one does it give here?'],
+      ['An error, because the file has moved', false, 'The filter is valid, and it goes on working. It simply compares the path in each event with yours. What does it do when they differ?'],
+    ],
+  },
+  example: {
+    title: 'A new service on a server', q: 'Attackers like to install a service, because it can start by itself after a restart. This case is made up. 30 servers send the set <b>Minimal</b>, and Contoso wants to see event <b>4697</b>, service installed. Follow the engineer.',
+    rows: [
+      ['There is no 4697 in <code>SecurityEvent</code>.', 'My first idea is to change the event set. But I do not know yet if Windows writes the event at all. No set can send what does not exist.', 'Install a harmless test service on one server and look in its own Security log.'],
+      ['The event is there, on the server.', 'So it is lost at the filter. Common contains 4697 and would solve it. It would also bring every sign-out of 30 servers, and nobody asked for those.', 'Keep Minimal, and add a second small rule.'],
+      ['The new filter: <code>Security!*[System[(EventID=4697)]]</code>', 'If I made a typing mistake, I would get silence, and silence looks normal here. New services are rare.', 'Test it on the server where I made the event. The event comes back, so the filter works.'],
+      ['A day later, 29 servers have rows of some kind in the table. One has none.', 'No 4697 would mean nothing. But no row <b>at all</b> means that this server is not sending.', 'Look for the agent on that server.'],
+    ],
+    end: 'first ask if Windows writes it, then add the smallest filter that brings it, then prove it with an event you made yourself.',
+  },
+  askDown: {
+    q: 'The collector is down for one hour at noon, and then comes back. What happens to the events that 500 computers wrote in that hour?',
+    o: [
+      ['They are lost, because nobody received them', false, 'Forwarding copies events. Where were they written first, before any copy was sent?'],
+      ['Sentinel fetches them from the computers', false, 'Only the collector has an agent. Sentinel does not know these computers. Which two sides talk to each other here?'],
+      ['They wait in the local logs and arrive later', true, 'Each computer goes on where it stopped. This works only while the local log still holds the events. After a long break, the oldest ones have been overwritten, and <b>nothing tells you</b> that there is a gap. That is why you make the local log larger.'],
+      ['Another computer takes over as collector', false, 'That happens only if you set up a second collector. With one, think of the place where an event is written before it is sent.'],
+    ],
+  },
+  recall: { id: '13b', items: [
+    ['An event is missing in Sentinel. In which order do you look, and why?', 'First on the server: does Windows write it? Then the filter: is it let through? Then the table: does this server send anything at all? A later step cannot bring what an earlier one never had.'],
+    ['How do you decide between Minimal and Common?', 'Ask what the events are for. To notice an attack, Minimal is enough and costs less. To show what each user did, from sign-in to sign-out, you need Common.'],
+    ['Why does a filter in the rule save money, and a filter in a query not?', 'The rule filters on the server, before the data is sent. The query runs when everything has arrived and is paid for.'],
+    ['Why does forwarding suit 800 plant computers, and what is its price?', 'Only the collector needs an agent, and Group Policy tells new computers where to send. The price: the events land in WindowsEvent, so many built-in rules do not match. And if the collector stops, no computer reports.'],
+  ] },
   path: {
     title: 'How an event travels', rows: [
       ['Windows', 'Windows writes the event', 'Only if the <b>audit policy</b> says so. What Windows does not write, nobody can collect.', C.off],
@@ -71,11 +127,9 @@ const data = {
   },
   faults: {
     title: 'Forwarding is broken. Why?', items: [
-      { q: 'Events of the System log arrive at the collector. Events of the Security log do not.', o: ['The collector has too many sources', 'NETWORK SERVICE may not read the log', 'The delivery mode is set to Normal'], a: 1, why: 'Forwarding runs as NETWORK SERVICE. Add it to the group Event Log Readers on the computers.' },
+      { q: 'Events of the System log arrive at the collector. Events of the Security log do not.', o: ['The collector has too many sources', 'NETWORK SERVICE may not read the log', 'The delivery mode is set to Normal'], a: 1, why: 'The Security log is more protected than the System log. Forwarding runs as the account NETWORK SERVICE, which may not read it. Add it to the group Event Log Readers on the computers.' },
       { q: 'All events are in Sentinel, but a built-in rule for event 4625 never fires.', o: ['The rule reads SecurityEvent', 'The event set is Minimal', 'The agent is out of date'], a: 0, why: 'Forwarded events are in WindowsEvent. Change the query, or use a rule that reads a common format (ASIM).' },
       { q: 'Alerts from one group of computers always come hours late.', o: ['The log of the collector is full', 'Azure Arc is missing on them', 'The mode is Minimize Bandwidth'], a: 2, why: 'This mode sends every 6 hours. Choose Minimize Latency for security events.' },
-      { q: 'No computer sends event 4688. All the others arrive.', o: ['The filter of the collector is full', 'Windows does not record it there', 'The table refuses this event'], a: 1, why: 'Program starts are recorded only when the audit policy says so. Forwarding cannot turn that on.' },
-      { q: 'Laptops that were away for two weeks have gaps in their events.', o: ['Their local log was overwritten', 'The subscription was deleted', 'Kerberos blocked the old events'], a: 0, why: 'The local log is the only buffer. Make it larger by Group Policy.' },
     ],
   },
 };
@@ -87,27 +141,27 @@ export default {
   summary: 'Decide which Windows events reach Sentinel, and see what each choice costs and hides. Plan event forwarding for computers that cannot have an agent.',
   sections: [
     { id: 'path', title: 'From the server to the table', covers: [0], html: `
-<p class="lede">Windows servers record sign-ins, program starts, and group changes in the <b>Security log</b>. You choose which of these events to send.</p>
+<p class="lede">Windows servers record sign-ins, program starts, and group changes in the <b>Security log</b>. An event passes four steps on its way to you, and it can be lost at each one.</p>
 <div data-w="steps" data-d="path"></div>
+<div data-w="ask" data-d="askFilter"></div>
+<p>For the filter, Microsoft offers ready-made sets. Each one answers a different question. Minimal: is somebody attacking us? Common: what did each user do? All: what happened, whatever it was? <b>Kerberos</b> and <b>NTLM</b> are the two ways Windows checks who you are in a domain.</p>
 <div class="fig"><div class="bar"><b>Four choices on the tab Collect</b></div><div class="scroll"><table class="t stk">${head(E)}<tbody>
 ${row(E, 'What you get', 'Likely signs of an attack', 'A full trail of each user', 'The whole Security log, and AppLocker', 'What your XPath filters match')}
 ${row(E, 'Volume', 'Low', 'Medium', 'High', 'You decide')}
 ${row(E, 'Audit trail', 'No', 'Yes', 'Yes', 'You decide')}
 ${row(E, 'Sign-out, 4634', 'No', 'Yes', 'Yes', 'If you add it')}
-${row(E, 'Kerberos service tickets, 4769', 'No', '<b>No</b>', 'Yes', 'If you add it')}
-</tbody></table></div></div>` },
-    { id: 'build', title: 'Build the rule', covers: [0], html: `
-<p class="lede">Choose machines and events, and watch what arrives. <b>Kerberos</b> and <b>NTLM</b> are the two ways Windows checks who you are in a domain.</p>
-<div data-w="dcr" data-d="build"></div>
-<div class="callout trap"><b>Exam trap</b> Common is not everything. Events <b>4769</b> and <b>4776</b> are in neither Minimal nor Common. Add them with a custom filter.</div>` },
+${row(E, 'Kerberos service tickets, 4769, and NTLM checks, 4776', 'No', '<b>No</b>', 'Yes', 'If you add it')}
+</tbody></table></div></div>
+<div data-w="ask" data-d="askOut"></div>` },
     { id: 'xpath', title: 'Read and test an XPath filter', covers: [0], html: `
-<p class="lede"><b>XPath</b> is the filter language of the Windows event log. The filter runs on the server, before anything is sent.</p>
+<p class="lede">Sometimes no ready-made set fits. For the choice Custom, you write a small filter in <b>XPath</b>, the filter language of the Windows event log.</p>
+<p>Read a filter from left to right, like an address: which log, which event in it, and which value inside that event.</p>
 <div class="scroll"><table class="t stk">${head(['Part', 'Meaning'])}<tbody>
 ${row(['', 'Meaning'], t('Security!'), 'The log to read. Always first, with an exclamation mark')}
 ${row(['', 'Meaning'], t('*[System[(EventID=4688)]]'), 'The number of the event. Join several with ' + t('or'))}
 ${row(['', 'Meaning'], t("and *[EventData[Data[@Name='NewProcessName']='...']]"), 'A field of the event must have exactly this value')}
 </tbody></table></div>
-<p>Test the filter on a server before you put it in the rule. Leave out the log name and the exclamation mark:</p>
+<p>A wrong filter and a quiet server look the same in Sentinel: no rows. So test the filter on a server before you put it in the rule. There, the two give different answers. Leave out the log name and the exclamation mark:</p>
 <pre class="l13b-code">$XPath = '*[System[(EventID=4769)]]'
 Get-WinEvent -LogName 'Security' -FilterXPath $XPath</pre>
 <div class="scroll"><table class="t stk">${head(['The answer', 'What it means'])}<tbody>
@@ -115,18 +169,25 @@ ${row(['', 'Meaning'], 'A list of events', 'The filter works')}
 ${row(['', 'Meaning'], 'No events were found', 'The filter is valid. There is just no such event now')}
 ${row(['', 'Meaning'], 'The specified query is invalid', 'The filter has a mistake')}
 </tbody></table></div>
+<div data-w="ask" data-d="askCopy"></div>
 <details class="deep"><summary>Limits, and where to find it</summary><div><ul class="dense">
 <li>Only XPath version 1.0. ${t('contains')} and ${t('starts-with')} do not work.</li>
 <li>Up to 20 expressions in a box, and up to 100 boxes in a rule.</li>
 <li>Where: <b>Microsoft Sentinel &gt; Configuration &gt; Data connectors &gt; Windows Security Events via AMA &gt; Open connector page &gt; Create data collection rule</b>.</li>
 <li>You need read and write permission on the workspace, Monitoring Contributor to create the rule, and rights on the machines to install the agent.</li>
 <li>The agent is installed by itself on the machines you add. Machines outside Azure need Azure Arc first.</li></ul></div></details>` },
+    { id: 'build', title: 'Build the rule', covers: [0], html: `
+<p class="lede">First watch how an engineer closes one gap without paying for everything. Then do it yourself.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now your turn. Choose machines and events, and watch two things: what your rules can see, and how much you pay for it.</p>
+<div data-w="dcr" data-d="build"></div>` },
     { id: 'look', title: 'Check what arrives', covers: [0], html: `
-<p class="lede">After you save a rule, search the table. You see quickly what is missing.</p>
+<p class="lede">Do not wait for an attack to find your gaps. After you save a rule, ask the table which events you have, and which you do not.</p>
 <div data-w="kql" data-d="look"></div>` },
     { id: 'wef', title: 'Forwarding without an agent', covers: [1], html: `
 <p class="lede"><b>Windows Event Forwarding (WEF)</b> is part of Windows. Many computers send events to one server, the <b>collector</b>, and only that server needs the agent.</p>
 <div data-w="steps" data-d="wef"></div>
+<div data-w="ask" data-d="askDown"></div>
 <div class="scroll"><table class="t stk">${head(A)}<tbody>
 ${row(A, 'Agent, and Azure Arc outside Azure', 'On every machine', 'Only on the collector')}
 ${row(A, 'Connector', 'Windows Security Events via AMA', 'Windows Forwarded Events')}
@@ -136,7 +197,8 @@ ${row(A, 'Weak point', 'You must install the agent everywhere', 'If the collecto
 ${row(A, 'Choose it when', 'You can. This is the normal way', 'Agents are not allowed, or forwarding runs already')}
 </tbody></table></div>` },
     { id: 'plan', title: 'Plan it, and repair it', covers: [1], html: `
-<p class="lede">A subscription has a type and a delivery mode. Choose them from the number of computers and how fast you need the events.</p>
+<p class="lede">Two questions decide a subscription: who should start the conversation, and how long may an event wait?</p>
+<p>If the <b>collector</b> starts, it needs a list with the name of each computer, and somebody must keep that list up to date. If the <b>computers</b> start, they need only one address, and a new computer gets it by Group Policy. The delivery mode is a trade between a busy line and a long wait.</p>
 <div class="scroll"><table class="t stk">${head(['Delivery mode', ...M.slice(1)])}<tbody>
 ${row(M, 'Normal', 'The collector fetches', '15 minutes, or 5 events', 'A delay is fine')}
 ${row(M, 'Minimize Bandwidth', 'The computer sends', '6 hours', 'The line is slow')}

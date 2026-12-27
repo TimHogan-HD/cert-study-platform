@@ -4,6 +4,62 @@ const rolefit = (el, d) => import('./fig-1-2a.js').then(m => m.rolefit(el, d));
 const C = { azure: '#3451d1', entra: '#0e9f8e', def: '#8e4ec6', off: '#5b6475', bad: '#c8333b', ok: '#1a7f4b', order: '#d4890b' };
 
 const data = {
+  start: {
+    problem: 'On the first night shift, a new analyst opens an incident about an infected laptop. A finished playbook could cut the laptop off, but the analyst cannot start it. "Just make them Contributor," says a colleague. The playbook still does not start, and now a beginner can change every detection rule. What was the right role, and how do you find it without guessing?',
+    idea: 'A role is a <b>list of allowed actions</b>, and it counts only for certain things in a certain place. So "something does not work" never means "give more power". Take the job apart: <b>which action, on what, where, and by whom</b>? Then give the smallest role that allows it. Be strict, because too little access is reported the same day, and too much is never reported at all.',
+    know: ['Work out the smallest role from the description of a job', 'Explain why a big role can still be the wrong one', 'Tell whose permission counts when a rule runs a playbook', 'Find assignments that give too much'],
+  },
+  askAdd: {
+    q: 'An engineer moves to another team. They still have Microsoft Sentinel Contributor. A manager adds <b>Reader</b>, "so that they can only look from now on". What can the engineer do?',
+    o: [
+      ['Only look, because the newest role counts', false, 'Azure does not ask which role came last. It asks whether <b>any</b> of them allows the action. Does one of them?'],
+      ['Still change the detection rules', true, 'Reader is a list of things that are allowed. It forbids nothing. Contributor is still there and still allows the change. To take access away, you must <b>remove</b> the big role.'],
+      ['Nothing, because the two roles contradict each other', false, 'A contradiction needs one role that says no. Read the row "Result" again. Do these roles ever say no?'],
+    ],
+  },
+  example: {
+    title: 'From a job to a role', q: 'A new <b>team lead</b> hands out incidents to the others each morning, and once a week corrects the text in a workbook. Which roles do they need?',
+    rows: [
+      ['The words "team lead"', 'A lead sounds like a big role. But a title is not a list of actions, and roles know only actions.', 'Write down the actions: <b>assign incidents</b>, <b>change a workbook</b>.'],
+      ['Assign incidents', 'Reader can only look. Going up from there, Responder is the first role with a Yes.', 'Take <b>Responder</b>.'],
+      ['Change a workbook', 'Contributor has a Yes here too, and would do both jobs with one role. That is tempting. But its row also says Yes for <b>rules</b>, and nobody asked for that.', 'Keep Responder, and add <b>Workbook Contributor</b>.'],
+      ['Both tasks work now', 'That only proves that nothing is missing. Is there too much? Read along the two rows once more: no rules, no playbooks.', 'Done. Assign both to the group of team leads, on the resource group.'],
+    ],
+    end: 'turn the job into actions, find the smallest role for each, then read the whole row for what you would give away as well. Two small roles are often better than one big one.',
+  },
+  askRule: {
+    q: 'An analyst starts a playbook by hand, and it works. Then the analyst writes an automation rule to start <b>the same playbook</b>. The rule cannot run it. Why?',
+    o: [
+      ['The playbook is broken', false, 'By hand it works. So look for what is different between the two ways to start it. Who starts it each time?'],
+      ['The analyst\'s role is too small for rules', false, 'With too small a role, the analyst could not have written the rule. Who acts at 03:00, when the rule runs?'],
+      ['The analyst needs Automation Contributor', false, 'The role fits, but it is on the wrong account. Which account starts the playbook when no person does?'],
+      ['The rule does not run as the analyst', true, 'By hand, the analyst\'s own permission counts. In a rule, the Sentinel service starts the playbook with its own account, and that account has no access to the resource group of the playbook. Whoever <b>acts</b> needs the permission, not whoever wrote the rule.'],
+    ],
+  },
+  askPlace: {
+    q: 'Contoso keeps the workspace in the resource group <code>rg-sentinel</code>, and the playbooks in another one, <code>rg-playbooks</code>. The night shift gets Responder and Playbook Operator, <b>both on rg-sentinel</b>. What happens?',
+    o: [
+      ['They work on incidents but cannot run the playbooks', true, 'A role counts for its place and for everything inside it. The incidents are in rg-sentinel. The playbooks are not, so Playbook Operator finds nothing there that it could run. The role was right, and the place was wrong. Check both.'],
+      ['Everything works, because a role follows the person', false, 'A role assignment has three parts: who, what, and where. You are looking at who and what. What about the third?'],
+      ['Nothing works until both groups have the same roles', false, 'Each group is checked by itself. Which of the two holds the incidents, and do they have a role there?'],
+    ],
+  },
+  askBoth: {
+    q: 'The workspace now uses Defender unified roles. You remove <b>Alerts (manage)</b> from an analyst\'s custom role. The next day, the analyst still closes incidents. Why?',
+    o: [
+      ['Changes to a custom role count only for new people', false, 'A role is checked when somebody acts, for everybody who has it. Is this custom role the only place where the analyst gets access?'],
+      ['Closing incidents needs no permission', false, 'It does: look at the row for Responder in the table above. Where could the analyst still have such a role?'],
+      ['The analyst still has Responder in Azure', true, 'Turning on unified roles does not switch off the Azure roles. Access from both systems adds up, just like two Azure roles do. To take something away, look in <b>both</b> places.'],
+      ['Response (manage) includes closing', false, 'That permission is for actions such as isolating a device. You removed the right one here. Which other system hands out access to the same workspace?'],
+    ],
+  },
+  recall: { id: '12a', items: [
+    ['How do you find the right role for a job?', 'Turn the job into actions. Find the smallest role that allows each one. Then check what else these roles would allow.'],
+    ['Why can Microsoft Sentinel Contributor not run a playbook?', 'A playbook is a separate Azure resource, built in Logic Apps. The Sentinel role lists nothing about it, however big it is.'],
+    ['Why does adding Reader not limit somebody who has Contributor?', 'Roles only allow. They add up, and none of them forbids anything. You must remove the big one.'],
+    ['An automation rule cannot run a playbook. Whose permission do you check, and where?', 'That of the Sentinel service account, on the resource group that holds the playbook. The person who wrote the rule does not matter.'],
+    ['Why does somebody have to look for too much access?', 'Because everything works. Too little access stops somebody, and they complain. Too much stops nobody, until an attacker uses it.'],
+  ] },
   chain: {
     title: 'What one role assignment says', rows: [
       ['Who', 'A person, a group, or a service', 'Use groups. When someone changes jobs, you change the group, not ten assignments.', C.azure],
@@ -99,31 +155,26 @@ const data = {
     ],
     ok: 'Four to reduce. In all four, the person or script can do the job, so nobody complains. Too much access never raises an error, so somebody has to look for it.',
   },
-  which: {
-    title: 'What is missing?', items: [
-      { q: 'A guest from a partner company has Responder, but cannot pick a name when assigning an incident.', o: ['Microsoft Sentinel Contributor', 'Directory Reader', 'Security Operator'], a: 1, why: 'Guests cannot look up people in the directory. Members can by default.' },
-      { q: 'An engineer gets "not allowed" when creating a data collection rule, the setting that tells servers which logs to send.', o: ['Monitoring Contributor', 'Workbook Contributor', 'Playbook Operator'], a: 0, why: 'Data collection rules belong to Azure Monitor, so you need its role.' },
-      { q: 'You gave a role on the workspace itself, and parts of Sentinel stay closed.', o: ['The Owner role on the workspace instead', 'The role Log Analytics Reader as well', 'The role on SecurityInsights as well'], a: 2, why: 'SecurityInsights is the Sentinel solution inside the workspace. A role on the resource group covers both at once.' },
-      { q: 'Contoso wants to switch the workspace to a cheaper pricing tier.', o: ['Microsoft Sentinel Contributor', 'Azure Contributor', 'Automation Contributor'], a: 1, why: 'Pricing belongs to the workspace, so it takes the Azure role Contributor or Owner there.' },
-      { q: 'A Reader wants to save a changed workbook.', o: ['Workbook Contributor as well', 'Microsoft Sentinel Responder instead', 'Security Reader as well'], a: 0, why: 'Responder adds incidents, not workbooks.' },
-    ],
-  },
 };
 const Y = '<span class="kt-y">Yes</span>', N = '<span class="kt-x">No</span>';
 const T = ['', 'See data', 'Manage incidents', 'Create rules', 'Create workbooks', 'Run playbooks', 'Edit playbooks'], M = ['', 'Unified permissions'], S = ['', 'Limits by', 'Good for'], J = ['', 'Role you need', 'Given in'];
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`, head = l => `<thead><tr>${l.map(x => `<th>${x}</th>`).join('')}</tr></thead>`;
 
 export default {
-  id: '1-2a', minutes: 40, widgets: { rolefit },
+  id: '1-2a', minutes: 45, widgets: { rolefit },
   summary: 'Give everyone who works with Microsoft Sentinel exactly the access their job needs. Spot the role that is missing, and the one that is too much.',
   sections: [
     { id: 'how', title: 'How access works', covers: [0], html: `
-<p class="lede">Microsoft Sentinel collects a company's logs and finds attacks in them. A role decides what each person may do there.</p>
+<p class="lede">Microsoft Sentinel collects a company's logs and finds attacks in them. Who may do what there is decided by role assignments. Each one is a sentence with three parts: <b>who</b> may do <b>what</b>, and <b>where</b>.</p>
 <div data-w="steps" data-d="chain"></div>
+<div data-w="ask" data-d="askAdd"></div>
+<h3>Why there are three systems</h3>
+<p>Access is given where the thing belongs. The workspace is a resource in Azure. The data lake is shared by the whole organization, so it uses the roles of the organization, in Microsoft Entra ID. The Defender portal brings its own.</p>
 <div data-w="explorer" data-d="systems"></div>
 <div class="callout note"><b>Least privilege</b> Give the smallest role that lets the person do the job. If a question offers two roles that both work, the smaller one is right.</div>` },
     { id: 'fit', title: 'Choose the role', covers: [0], html: `
-<p class="lede">Sentinel's main roles build on each other. Playbooks and workbooks have roles of their own. A <b>playbook</b> is a set of automatic response steps, and a <b>workbook</b> is a dashboard.</p>
+<p class="lede">Three roles form a staircase: Reader <b>looks</b>, Responder also <b>works on incidents</b>, Contributor also <b>changes what Sentinel detects</b>.</p>
+<p>Playbooks are not on this staircase. A <b>playbook</b> is a set of automatic response steps, built in another service called Azure Logic Apps. So even Contributor can neither run nor edit one. A <b>workbook</b> is a dashboard, and it has a small role of its own.</p>
 <div class="fig"><div class="bar"><b>What each role allows</b></div><div class="scroll"><table class="t stk">${head(['Role', ...T.slice(1)])}<tbody>
 ${row(T, 'Reader', Y, N, N, N, N, N)}
 ${row(T, 'Responder', Y, Y, N, N, N, N)}
@@ -132,23 +183,27 @@ ${row(T, 'Playbook Operator', N, N, N, N, Y, N)}
 ${row(T, 'Logic App Contributor', N, N, N, N, Y, Y)}
 ${row(T, 'Reader and Workbook Contributor', Y, N, N, Y, N, N)}
 </tbody></table></div><div class="cap">The first four have <b>Microsoft Sentinel</b> in front of their full name.</div></div>
-<div data-w="rolefit" data-d="fit"></div>
-<div class="callout trap"><b>Exam trap</b> <b>Microsoft Sentinel Contributor cannot run or edit a playbook.</b> To run one, add Playbook Operator. To edit one, add Logic App Contributor.</div>` },
+<div data-w="worked" data-d="example"></div>
+<p>Now do the same for nine others. The exercise also shows what a role gives away.</p>
+<div data-w="rolefit" data-d="fit"></div>` },
     { id: 'service', title: 'When Sentinel runs the playbook', covers: [0], html: `
 <p class="lede">If a person starts a playbook, that person needs a role. If a rule starts it, Sentinel itself needs one.</p>
 <div data-w="steps" data-d="auto"></div>
+<div data-w="ask" data-d="askRule"></div>
 <details class="deep"><summary>Where to give this permission</summary><div><ul class="dense">
 <li>In the Defender portal, open the Sentinel settings and find the playbook permissions, or use the link in the automation rule when a playbook is gray.</li>
 <li>Choose the resource group that holds the playbooks. It can be a different one from the workspace.</li>
 <li>Sentinel then gives its service account the role <b>Microsoft Sentinel Automation Contributor</b> there. You must be <b>Owner</b> or <b>User Access Administrator</b> of that group.</li></ul></div></details>` },
     { id: 'where', title: 'Where the role counts', covers: [0], html: `
-<p class="lede">The same role can reach one table or a whole company. Assign it at the resource group that holds the workspace.</p>
+<p class="lede">A role counts for its place <b>and everything inside it</b>. If the place is too high, the role reaches things the person should not touch. If it is too low, it misses parts that belong to Sentinel.</p>
 <div class="scroll"><table class="t stk">${head(['Assign it on', 'What it covers', 'Verdict'])}<tbody>
 ${row(['', 'Covers', 'Verdict'], 'The resource group', 'The workspace, Sentinel, and the playbooks and workbooks beside it', '<b>Recommended</b>')}
 ${row(['', 'Covers', 'Verdict'], 'The workspace only', 'The logs. You must repeat the role on the <code>SecurityInsights</code> solution, and keep both the same', 'Easy to get wrong')}
 ${row(['', 'Covers', 'Verdict'], 'The subscription', 'Every resource group in it', 'Usually too much')}
 </tbody></table></div>
+<div data-w="ask" data-d="askPlace"></div>
 <h3>Show only part of the data</h3>
+<p>Sometimes even one workspace is too much to show. Then cut it by where the log came from, by table, or by row.</p>
 <div class="scroll"><table class="t stk">${head(['Method', ...S.slice(1)])}<tbody>
 ${row(S, 'Resource-context access', 'Who may see the server or resource the log came from', 'Server teams that read the logs of their own machines')}
 ${row(S, 'Table-level access', 'Table', 'A team that needs one log, such as the firewall')}
@@ -160,7 +215,7 @@ ${row(S, 'Sentinel scopes (preview)', 'Row. New rows get a label as they arrive'
 <li>Scopes add up, like roles. A tenant can have up to 100.</li>
 <li>They work only with unified roles, not with Azure or Entra roles, and not for the tables that belong to Defender itself.</li></ul></div></details>` },
     { id: 'unified', title: 'Defender unified roles', covers: [0], html: `
-<p class="lede">The Defender portal has its own permission system for all Defender products. Sentinel can join it.</p>
+<p class="lede">An Azure role is a finished package. In the Defender portal you <b>pack your own</b>, from single permissions, so you can leave out what a job does not need. Sentinel can join this system.</p>
 <div data-w="rolefit" data-d="uni"></div>
 <div class="scroll"><table class="t stk">${head(['Azure role', 'The same in unified permissions'])}<tbody>
 ${row(M, 'Microsoft Sentinel Reader', 'Security data basics (read)')}
@@ -169,13 +224,14 @@ ${row(M, 'Microsoft Sentinel Contributor', 'The same as Responder, plus Detectio
 ${row(M, 'Playbook Operator, Automation Contributor, Workbook Contributor', '<b>No match.</b> Keep them in Azure')}
 ${row(M, 'No Sentinel role', 'Data (manage): retention, tiers, and connectors for the data lake')}
 </tbody></table></div>
-<div class="callout trap"><b>Exam trap</b> After activation, change permissions in the Defender portal. Azure roles <b>still count</b>: a person with more rights in Azure can do more than the unified role shows.</div>
+<p>After you activate a workspace, change its permissions in the Defender portal.</p>
+<div data-w="ask" data-d="askBoth"></div>
 <details class="deep"><summary>Create one, and activate a workspace</summary><div><ul class="dense">
 <li><b>System &gt; Permissions &gt; Microsoft Defender XDR &gt; Roles &gt; Create custom role</b>. Choose the permissions, then the people, then the data source, which is the workspace.</li>
 <li>To activate a workspace you need Security Administrator in Microsoft Entra ID, <b>and</b> either Owner, or User Access Administrator together with Microsoft Sentinel Contributor.</li>
 <li>Service principals, the accounts that programs use, cannot get unified roles. Give them an Azure role.</li></ul></div></details>` },
     { id: 'tasks', title: 'Special tasks, and a review', covers: [0], html: `
-<p class="lede">Some tasks touch other services, so they need a role from there.</p>
+<p class="lede">Do not learn this table by heart. Ask <b>who owns the thing you change</b>. A data collection rule belongs to Azure Monitor, a table to Log Analytics, the lake to the whole organization. The role comes from the owner.</p>
 <div class="scroll"><table class="t stk">${head(['Task', ...J.slice(1)])}<tbody>
 ${row(J, 'Install solutions from the Content hub', 'Microsoft Sentinel Contributor', 'Azure, on the resource group')}
 ${row(J, 'Connect a data source', 'Write access to the workspace, plus what the connector page asks for', 'Azure, sometimes Entra too')}
@@ -186,7 +242,6 @@ ${row(J, 'Assign incidents as a guest', 'Directory Reader and Microsoft Sentinel
 ${row(J, 'Read all workspaces in the data lake', 'Security Reader', 'Entra')}
 ${row(J, 'Create and manage jobs in the data lake', 'Security Operator', 'Entra')}
 </tbody></table></div>
-<div data-w="pick" data-d="which"></div>
 <div data-w="triage" data-d="review"></div>` },
   ],
   data,

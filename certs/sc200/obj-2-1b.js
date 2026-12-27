@@ -15,6 +15,61 @@ const SAFE = act('safe', 'Confirm user safe', 'The risk is removed, and Entra ID
 const LATE = s => (s.has('confirm') && s.before('reset', 'confirm') ? 'The reset closed the risk. By confirming after it, you set the risk to High again. Confirm first, then reset.' : '');
 
 const data = {
+  start: {
+    problem: 'Imagine this. Priya Nair in accounts payable signed in on a fake page. You reset the password a few minutes later. One hour after that, somebody abroad is still reading Priya\'s mail. They have not signed in again, and they do not know the new password. How can that be?',
+    idea: 'A stolen account has <b>more than one way in</b>: the password, sessions that are already open, sign-in methods that were added, and apps that were allowed in. Each response closes only one of them. So first ask which ways the attacker has. Then close each one, and check.',
+    know: ['Tell sign-in risk from user risk, and say what settles each one', 'Explain why a new password may not stop an attacker', 'Choose the right steps for an account, in the right order', 'Decide between safe, dismissed, and compromised'],
+  },
+  askProof: {
+    q: 'Omar\'s password was found on a criminal\'s list. Omar signs in and passes MFA. Why does that <b>not</b> settle the user risk?',
+    o: [
+      ['The password is still on the list, and it still works', true, 'MFA proves that <b>this</b> sign-in is Omar. It changes nothing for the next person who tries the password. Only a new password makes the list worthless. That is why a policy asks for a new password when the user risk is high.'],
+      ['Passing MFA lowers the risk only after a few days', false, 'Time does not help here. Ask what the criminals have, and whether MFA has changed it.'],
+      ['The attacker has already signed in as Omar and is waiting', false, 'You do not know that. The password was found on a list, not in use. What makes the account unsafe, even if nobody has tried it yet?'],
+    ],
+  },
+  askLate: {
+    q: 'A policy asks for MFA at every risky sign-in. On Monday it let an attacker\'s sign-in pass. In the evening, a detection for that sign-in appears. What went wrong?',
+    o: [
+      ['The policy was turned off during the sign-in', false, 'It can be on and still do nothing. A policy decides at one moment. What did Entra ID know then?'],
+      ['The detection is a mistake, or the policy would have acted', false, 'It is tempting to trust the policy. But some signs can be seen only afterwards. What does that mean for the moment of the sign-in?'],
+      ['The risk was not yet known when the policy decided', true, 'A policy can use only what is found <b>during</b> the sign-in. Some detections need more data, and are made later. By then the attacker may have been in for hours, so check what happened after the sign-in.'],
+      ['MFA cannot be required for a risky sign-in', false, 'It can, and it is the usual answer to a sign-in risk. Think about when the policy decides, and when the detection came.'],
+    ],
+  },
+  askMfa: {
+    q: 'The attacker\'s sign-in says <b>MFA: satisfied</b>. A colleague wants to close the alert because of that. Why is this wrong?',
+    o: [
+      ['The attacker has guessed the MFA code', false, 'Nobody had to guess anything. Go back to step 1 of the figure. Who approved the sign-in on the phone?'],
+      ['Priya passed MFA, and the session carries that proof', true, 'The proof belongs to the session, and the thief has a copy of it. So MFA does <b>not</b> clear the risk of these detections: Anomalous token, Attacker in the middle, Verified threat actor IP, Token issuer anomaly, and Microsoft Entra threat intelligence. Older material says otherwise.'],
+      ['The log must be wrong, because an attacker cannot pass MFA', false, 'The log is right. But it says that MFA was passed for this session. Does it say who is using the session now?'],
+    ],
+  },
+  askGap: {
+    q: 'An attacker knows the password and has added their own phone for approvals. You <b>revoke the sessions first</b>, and reset the password five minutes later. What can happen in between?',
+    o: [
+      ['The attacker waits, because a revoked account cannot sign in', false, 'Revoking does not lock the account. Look at the table: which step stops new sign-ins?'],
+      ['The old session comes back to life', false, 'A revoked session stays revoked. But is that session the only way in that this attacker has?'],
+      ['Nothing, because both steps are done in the end', false, 'Count what the attacker still has during those five minutes: the password, and a phone that approves. What would you do with these?'],
+      ['The attacker signs in again and gets a new session', true, 'For five minutes the old password still works, and their phone approves. The reset may not end that new session. So close the entrance first: block the sign-in, or reset before you revoke.'],
+    ],
+  },
+  example: {
+    title: 'Which ways in does this attacker have?', q: 'Nina Berg, an account that exists only in the cloud, has a <b>High</b> user risk. Nina says: "I approved something on my phone last night. I thought it was my own laptop." This case is made up.',
+    rows: [
+      ['A sign-in last night from an unknown device. The password was right, and MFA was passed.', 'MFA was passed, so was it Nina? No. Nina approved a sign-in that somebody else had started. So the attacker knows <b>the password</b>, and has <b>an open session</b>.', 'Write down two ways in. Reset the password now, so that no new session can start.'],
+      ['The same device goes on opening files after the reset.', 'Was the reset useless? No, it closed one way in. The session is the other one.', 'Revoke the sessions. A last access token can work for up to an hour, so look again after that.'],
+      ['No new inbox rule, no new phone, and no new app.', 'It is tempting to remove Nina\'s phone, to be safe. But the attacker did not add it, and Nina needs it.', 'Leave it alone. Nothing else was opened.'],
+      ['The same address also signed in to a second account.', 'Whoever has one password often tries others. Closing the case now would leave that account to them.', 'Start again with the second account: which ways in are there?'],
+    ],
+    end: 'list the ways in that the attacker has, close each one, check that it worked, and look for the next account.',
+  },
+  recall: { id: '21b', items: [
+    ['Why can an attacker go on reading mail after you have reset the password?', 'The open session is proof enough, and a reset does not end every session. Apps that were allowed in do not use the password at all. So you revoke the sessions, and check the apps.'],
+    ['Why does sign-in risk call for MFA, and user risk for a new password?', 'Sign-in risk is about one moment, and a second proof can settle it. User risk is about something that stays wrong, such as a known password. It must be changed.'],
+    ['Why do you shut the attacker out before you clean up?', 'While they can still sign in, they can add the rule, the phone, or the app again.'],
+    ['How do you choose between Confirm safe and Dismiss?', 'Ask whether there was a real risk. Safe is for a false alarm, and Entra ID learns from it. Dismiss is for a real risk that did no harm, such as an approved test.'],
+  ] },
   token: {
     title: 'What the attacker stole at 08:34', rows: [
       ['1', 'Priya signs in on a fake page', 'The page passes everything to the real Microsoft page: the name, the password, and the approval on the phone.', C.off],
@@ -37,10 +92,10 @@ const data = {
       ['User', 'Later', 'The user got a prompt they did not start, and reported it'],
     ] },
     items: [
-      { k: 'Leaked credentials', color: C.user, text: 'For accounts that come from Active Directory in your office, it works only with <b>password hash sync</b>, even if people sign in another way.' },
+      { k: 'Leaked credentials', color: C.user, text: 'For accounts that come from Active Directory in your office, it works only with <b>password hash sync</b>, even if people sign in another way. Microsoft compares the leaked password with the scrambled copy (hash) in the cloud. Without the sync there is no copy to compare.' },
       { k: 'Attacker in the middle', color: C.user, text: 'Reported by Defender for Cloud Apps. It sets the user risk to High.' },
       { k: 'Anomalous token', color: C.sign, text: 'It can be noisy at the low and medium levels, so look at what happened after the sign-in.' },
-      { k: 'Password spray', color: C.sign, text: 'It appears only if the attack <b>found a valid password</b>. Failed tries alone do not cause it.' },
+      { k: 'Password spray', color: C.sign, text: 'It appears only if the attack <b>found a valid password</b>. A wrong password puts no account at risk, so failed tries alone do not cause it.' },
       { k: 'Unfamiliar sign-in properties', color: C.sign, text: 'It first learns for at least 5 days what is normal for a user. Travel often sets it off.' },
       { k: 'Anonymous IP address', color: C.sign, text: 'For example the Tor network. You see this one without a premium license too.' },
       { k: 'User reported suspicious activity', color: C.user, text: 'The feature must be turned on. A prompt nobody asked for means that somebody typed the right password.' },
@@ -139,37 +194,43 @@ const data = {
 };
 
 export default {
-  id: '2-1b', minutes: 45, widgets: { respond },
+  id: '2-1b', minutes: 50, widgets: { respond },
   summary: 'Read a risky sign-in, decide whether the account is stolen, and shut the attacker out in the right order. You will see why a new password alone is often not enough.',
   sections: [
     { id: 'risk', title: 'Two questions about risk', covers: [0], html: `
 <p class="lede">Microsoft Entra ID holds the accounts of a company. Its feature ID Protection asks two questions, and scores each as Low, Medium, or High.</p>
+<p>The first question is about a moment, so a second proof in that moment can settle it. The second is about something that stays wrong, such as a password that others know. It ends only when that thing is changed.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Sign-in risk</th><th>User risk</th></tr></thead><tbody>
 ${row(RT, 'The question', 'Is this sign-in really the owner?', 'Is this account in the hands of somebody else?')}
 ${row(RT, 'It is about', 'One sign-in', 'The account, until somebody fixes it')}
 ${row(RT, 'Example', 'From an address that hides its location', 'The password was found on a criminal\'s list')}
 ${row(RT, 'What a policy can ask for', 'Multifactor authentication (MFA), a second proof', 'A new password')}
 </tbody></table></div>
+<div data-w="ask" data-d="askProof"></div>
+<p>You can work out the kind of risk in the next table. Ask what Microsoft saw. If the sign-in itself was odd, it is a sign-in risk. If the sign came from somewhere else, such as a list of stolen passwords or a report from another product, it is a user risk, and it is usually found later.</p>
 <div data-w="explorer" data-d="detect"></div>
-<div class="callout trap"><b>Exam trap</b> "During the sign-in" means that a policy can still stop it. A detection that is made <b>later</b> arrives after the attacker may be in, so check what happened next.</div>
+<div data-w="ask" data-d="askLate"></div>
 <details class="deep"><summary>Licenses, and what reaches Defender</summary><div><ul class="dense">
 <li>Most detections need Microsoft Entra ID P2. Without it, you see only the title <b>Additional risk detected</b>.</li>
 <li>In the Defender portal these alerts have the product name <b>AAD Identity Protection</b>.</li>
 <li>Since December 11, 2025, the default is to bring in <b>high-risk detections only</b>. You can choose more under Settings &gt; Microsoft Defender XDR &gt; Alert service settings.</li>
 <li>In Entra, look at <b>ID Protection</b>: Risky users, Risky sign-ins, and Risk detections.</li></ul></div></details>` },
     { id: 'hunt', title: 'Check the evidence', covers: [0], html: `
-<p class="lede">A risk level is a guess. The logs show whether it is right, and what the attacker did next.</p>
+<p class="lede">A risk level is a guess. People travel and buy new laptops, so look for several odd facts about one sign-in, and for what happened next.</p>
 <div data-w="kql" data-d="hunt"></div>
-<div class="callout note"><b>Always look at five things after a bad sign-in:</b> inbox rules, new sign-in methods, access given to apps, role changes, and sign-ins to other accounts from the same address.</div>` },
+<div class="callout note"><b>Look at five things after a bad sign-in:</b> inbox rules, new sign-in methods, access given to apps, role changes, and sign-ins to other accounts from the same address. Attackers use them to hide, or to come back after you have changed the password.</div>` },
     { id: 'token', title: 'Why a new password is not enough', covers: [0], html: `
-<p class="lede">After you sign in, you are not asked for the password again and again. Something else proves that it is you, and it can be stolen.</p>
+<p class="lede">After you sign in, something else proves that it is you. Whoever has that proof needs no password.</p>
+<p>Think of a festival. At the gate you show your ticket and your ID, and you get a wristband. Inside, people look only at the wristband. If a thief copies it, a new ticket for you changes nothing. The festival must declare the old wristbands invalid. In Microsoft 365 the wristband is the <b>session</b>.</p>
 <div data-w="steps" data-d="token"></div>
-<div class="callout trap"><b>Exam trap</b> MFA does <b>not</b> clear the risk of a stolen token. The detections Anomalous token, Attacker in the middle, Verified threat actor IP, Token issuer anomaly, and Microsoft Entra threat intelligence stay open, even if the sign-in had MFA. Older material says otherwise.</div>` },
+<div data-w="ask" data-d="askMfa"></div>` },
     { id: 'steps', title: 'What each step really does', covers: [0], html: `
 <p class="lede">Each button does one thing. Most mistakes come from expecting it to do two.</p>
+<p>A reset changes what the attacker <b>knows</b>. Revoking ends what is already <b>open</b>. Blocking closes the entrance for everybody. The other buttons only change the risk that Entra ID sees.</p>
 <div class="fig"><div class="bar"><b>Compare the responses</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Step</th><th>Changes the password</th><th>Ends sessions</th><th>What happens to the risk</th></tr></thead><tbody>
 ${[['Reset the password', 'Yes', 'Not for sure', 'Closed, when an administrator does it in Entra'], ['Revoke sessions', 'No', '<b>Yes</b>', 'No change'], ['Block sign-in', 'No', 'Stops new ones only', 'No change'], ['Confirm user compromised', 'No', 'No', 'Set to High'], ['Confirm user safe', 'No', 'No', 'Removed, and Entra learns'], ['Dismiss user risk', 'No', 'No', 'Closed'], ['User passes MFA', 'No', 'No', 'Closes a sign-in risk only']].map(r => row(['', 'Changes the password', 'Ends sessions', 'Risk'], ...r)).join('\n')}
 </tbody></table></div><div class="cap">A password reset ends many sessions, but not all of them. It depends on how the person signed in, and on the page where you reset it. So always revoke as well.</div></div>
+<div data-w="ask" data-d="askGap"></div>
 <div data-w="pick" data-d="which"></div>
 <details class="deep"><summary>How fast is "revoked"?</summary><div><ul class="dense">
 <li>Revoking stops every <b>refresh token</b> at once. An <b>access token</b> that was already handed out lasts for 1 hour by default.</li>
@@ -177,11 +238,12 @@ ${[['Reset the password', 'Yes', 'Not for sure', 'Closed, when an administrator 
 <li>Some apps keep a session of their own. Entra cannot end that. You must sign the user out in the app itself.</li>
 <li>In PowerShell the command is <code>Revoke-MgUserSignInSession</code>.</li></ul></div></details>` },
     { id: 'desk', title: 'Your turn: five users', covers: [0], html: `
-<p class="lede">Five people from the risk report. Choose the steps and their order. Not every case needs all of them.</p>
-<div data-w="respond" data-d="desk"></div>
-<div class="callout trap"><b>Exam trap</b> An app that was given access has its own key. Resetting the user's password again does not touch it. Lesson <a href="#obj-2-1d">2.1d</a> deals with such apps.</div>` },
+<p class="lede">Do not learn one fixed list of steps. Ask which ways in this attacker has, and close exactly those.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now your turn, with five people from the risk report. Choose the steps and their order.</p>
+<div data-w="respond" data-d="desk"></div>` },
     { id: 'policy', title: 'Let users fix it themselves', covers: [0], html: `
-<p class="lede">With risk-based policies, most small risks never reach you. Conditional Access checks the risk at each sign-in and asks for proof.</p>
+<p class="lede">With risk-based policies, most small risks never reach you. Conditional Access checks the risk at each sign-in and asks for what fits: proof for a risky moment, a new password for a risky account.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>The policy looks at</th><th>It asks for</th><th>Good to know</th></tr></thead><tbody>
 ${row(['', 'It asks for', 'Good to know'], 'Sign-in risk', 'MFA', 'If the user passes, the sign-in risk is closed')}
 ${row(['', 'It asks for', 'Good to know'], 'User risk, with Require password change', 'MFA, then a new password', 'The user must have set up MFA before')}

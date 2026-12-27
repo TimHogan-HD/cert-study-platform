@@ -6,6 +6,52 @@ const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : 
 const AC = ['', 'In Active Directory', 'In Entra ID', 'Good to know'], TB = ['', 'What it holds', 'Our case'];
 
 const data = {
+  start: {
+    problem: 'At 13:05, a laptop in accounts payable runs a fake support tool. By 17:25 the attacker has the password data of every account in the company. Each step used a normal feature of Windows. How do you notice that?',
+    idea: 'Asking the directory a question, getting a ticket, copying passwords between servers: all of it happens every day. So one log entry seldom proves an attack. What gives it away is <b>who does it, from where, and how much</b>. Learn what is normal, and the odd one stands out.',
+    know: ['Explain how a ticket works, and why each attack on it is possible', 'Tell an attack from normal traffic by who, where, and how much', 'Choose what to contain first, and say why', 'Explain why the KRBTGT password needs two resets'],
+  },
+  askTicket: {
+    q: 'In Kerberoasting, the attacker tries thousands of passwords. Why do you see <b>no failed sign-ins</b>?',
+    o: [
+      ['Defender for Identity does not record failures', false, 'It does record them. Ask yourself where each guess is tested. Who finds out that it was wrong?'],
+      ['The guesses never reach a server', true, 'The ticket is sealed with the password. The attacker tries passwords at home until one opens the seal. No server is asked, so no server can log a failure. That is why you must catch the <b>request</b> for the tickets.'],
+      ['Service accounts are never locked out', false, 'A lockout comes after failures that a server has seen. Here, no server sees any. Where are the guesses made?'],
+      ['The attacker already knows the password', false, 'Then there would be no reason to collect tickets. The ticket is what the attacker needs in order to find the password.'],
+    ],
+  },
+  example: {
+    title: 'One ticket, two computers', q: 'An alert says <b>Suspected identity theft (pass-the-ticket)</b>. The account is Ana Silva\'s. This case is made up. Read how an analyst gets from the alert to a decision.',
+    rows: [
+      ['The same ticket was used from two addresses, nine minutes apart.', 'A ticket stays on the computer that asked for it. So either it was copied, or both addresses are <b>one</b> computer. A laptop gets a new address when it moves from cable to Wi-Fi.', 'Rule out the harmless cause first: look up which device had each address.'],
+      ['Two devices: Ana\'s laptop, and a PC in a meeting room.', 'The ticket was copied. To copy it out of the memory of the laptop, the attacker must already <b>run a program there</b>.', 'Treat the laptop as taken over, not only the account.'],
+      ['From the meeting room PC, the account opened a finance folder that Ana never uses.', 'The attacker does not want Ana. They want what Ana\'s account can <b>reach</b>.', 'Isolate both computers, disable the account for now, and list everything it opened.'],
+    ],
+    end: 'rule out the harmless cause, ask what the attacker must already have, then contain the account <b>and</b> the computers.',
+  },
+  askRisk: {
+    q: 'An attacker uses a stolen account. You open the identity page and select <b>Reset risk</b>. What has changed for the attacker?',
+    o: [
+      ['They have to sign in again', false, 'That is what <b>Revoke session</b> does, and only in the cloud. What does the word "risk" refer to here?'],
+      ['They need the new password', false, 'That is <b>Force password change</b>. Reset risk does not touch the password, although the names sound alike.'],
+      ['They cannot sign in anymore', false, 'That is <b>Disable user</b>. Look at the table again: what does Reset risk change in either directory?'],
+      ['Nothing', true, 'It only clears a score in Defender. The account, the password, and the sessions stay as they were. To stop someone, choose an action that changes one of these.'],
+    ],
+  },
+  askTwice: {
+    q: 'To be quick, a colleague resets the KRBTGT password <b>twice within five minutes</b>. What happens?',
+    o: [
+      ['The forged ticket goes on working', false, 'Follow the figure: after two resets, is password A still one of the two that are remembered?'],
+      ['The attacker is out, and everybody else too', true, 'Password A is forgotten, so the forged ticket fails. But all honest tickets were sealed with A too, and they had no time to be renewed. Waiting at least 10 hours is for <b>your users</b>, not for the attacker.'],
+      ['Nothing, because the second reset is ignored', false, 'Each reset counts. That is why the time between them matters. Whose tickets are still sealed with password A after five minutes?'],
+    ],
+  },
+  recall: { id: '21c', items: [
+    ['Why does one odd entry not prove an attack here?', 'Because the attacks use normal features. You compare it with what is usual: who does it, from where, and how much.'],
+    ['Two replication requests look the same. How do you tell which one is a DCSync?', 'By who asks. Domain controllers, and the server that runs Entra Connect, have a reason to. A jump server or a workstation does not.'],
+    ['A stolen account moved from a laptop to a server. What do you contain, and why?', 'The account and both computers. With only the account blocked, the attacker still sits on the computers and takes the next account.'],
+    ['Why does KRBTGT need two resets, with hours in between?', 'The last two passwords are remembered, so only the second reset removes the stolen one. The wait lets honest users get new tickets first.'],
+  ] },
   kerb: {
     title: 'How a sign-in works, and what attackers abuse', rows: [
       ['1', 'You sign in at your laptop', 'A <b>domain controller</b> checks the password. This is the server that holds all accounts of the office network, in Active Directory.', C.off],
@@ -27,7 +73,7 @@ const data = {
     ] },
     items: [
       { k: 'LDAP reconnaissance', color: C.look, text: 'LDAP (Lightweight Directory Access Protocol) is the language for questions to the directory. Alert: <b>Possible Kerberoasting LDAP reconnaissance</b>.' },
-      { k: 'Kerberoasting', color: C.steal, text: 'It works against service accounts with weak passwords. No failed sign-ins appear, because the guessing happens on the attacker\'s own computer. Alert: <b>Possible Kerberoasting attack</b>.' },
+      { k: 'Kerberoasting', color: C.steal, text: 'It works against service accounts with weak passwords. Alert: <b>Possible Kerberoasting attack</b>.' },
       { k: 'DCSync', color: C.steal, text: 'A hash is a password in scrambled form, good enough for many attacks. Alert: <b>DCSync attack (replication of directory services)</b>.' },
       { k: 'Pass-the-ticket', color: C.move, text: 'Alert: <b>Suspected identity theft (pass-the-ticket)</b>, or in the newer format Suspected pass-the-ticket attack.' },
       { k: 'Overpass-the-hash', color: C.move, text: 'Alert: <b>Suspected overpass-the-hash attack (Kerberos)</b>, or Possible overpass-the-hash attack.' },
@@ -104,11 +150,12 @@ export default {
   summary: 'Follow an attacker through Active Directory, name each step from its log entry, and answer it. Learn why the password of KRBTGT must be reset twice.',
   sections: [
     { id: 'kerb', title: 'Tickets, and how they are stolen', covers: [0], html: `
-<p class="lede">Active Directory is the list of accounts in the office network. Microsoft Defender for Identity watches the servers that hold it.</p>
+<p>Think of a hotel. You show your passport once at the desk and get a key card. From then on, doors check the card, not your passport. Office networks do the same: you type your password once, and after that you show <b>tickets</b>. The desk is Active Directory, the list of all accounts. This is handy, and it is also the weak spot: whoever has the card gets in, and whoever has the machine that makes cards can open any door.</p>
 <div data-w="steps" data-d="kerb"></div>
+<div data-w="ask" data-d="askTicket"></div>
 <div class="callout trap"><b>Exam trap</b> Defender for Identity sees what reaches a <b>domain controller</b>. An attack on a local account of one laptop does not appear there. That is work for Defender for Endpoint.</div>` },
     { id: 'attacks', title: 'Know the attacks', covers: [0], html: `
-<p class="lede">The names sound alike. Learn what each one is after, and which trace it leaves.</p>
+<p class="lede">Do not learn the names by heart. For each attack, ask what the attacker is missing: a target, a password, a way to the next computer, or a way to stay.</p>
 <div data-w="explorer" data-d="attacks"></div>
 <div data-w="sorter" data-d="sort"></div>
 <details class="deep"><summary>More alerts you may meet</summary><div><ul class="dense">
@@ -118,11 +165,13 @@ export default {
 <li><b>Zerologon:</b> an attack on an old weakness of the Netlogon service. The severity is low if all domain controllers are patched.</li>
 <li><b>Malicious request of Data Protection API master key:</b> theft of a key that opens secrets saved on computers in the domain.</li></ul></div></details>` },
     { id: 'path', title: 'Walk the path', covers: [0], html: `
-<p class="lede">It is Monday afternoon. A fake support tool has been running on AP-LT-07 since 13:05. Five entries from the directory logs follow. One is harmless.</p>
-<div data-w="adpath" data-d="path"></div>
-<div class="callout trap"><b>Exam trap</b> Always contain two things: the <b>account</b> and the <b>computer it came from</b>. An answer that names only one of them is usually the wrong one.</div>` },
+<p class="lede">First watch how an analyst reads such an alert. Then do it yourself.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now your turn. It is Monday afternoon. A fake support tool has been running on AP-LT-07 since 13:05. Five entries from the directory logs follow. One is harmless.</p>
+<div data-w="adpath" data-d="path"></div>` },
     { id: 'act', title: 'What you can do to an account', covers: [0], html: `
-<p class="lede">You find these actions on the page of the identity in the Defender portal. Some reach the office network, others only the cloud.</p>
+<p class="lede">Active Directory in the office and Entra ID in the cloud are two separate lists. An action works only where its target exists.</p>
+<p>A cloud session, for example, is unknown to Active Directory, so nothing there can end it. You find the actions on the page of the identity in the Defender portal.</p>
 <div class="fig"><div class="bar"><b>Actions, and where they work</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Action</th><th>In Active Directory</th><th>In Entra ID</th><th>Good to know</th></tr></thead><tbody>
 ${row(AC, 'Disable user', 'Yes', 'Yes', 'Stops new sign-ins')}
 ${row(AC, 'Force password change', 'Yes', 'Yes', 'The user must choose a new one at the next sign-in')}
@@ -130,7 +179,7 @@ ${row(AC, 'Revoke session', '<b>No</b>', 'Yes', 'Ends cloud sessions, so the nex
 ${row(AC, 'Mark as compromised', '<b>No</b>', 'Yes', 'Sets the user risk in Entra to High')}
 ${row(AC, 'Reset risk', 'No', 'No', 'Only clears the risk score in Defender. It closes no alert')}
 </tbody></table></div><div class="cap">The sensor on a domain controller carries out the actions in Active Directory. Sensors on other servers cannot.</div></div>
-<div class="callout trap"><b>Exam trap</b> <b>Reset risk</b> is not <b>reset password</b>. It changes a number in Defender, and nothing about the account.</div>
+<div data-w="ask" data-d="askRisk"></div>
 <details class="deep"><summary>Roles, alert names, and tuning</summary><div><ul class="dense">
 <li>Actions in Active Directory need the permission <b>Response (manage)</b>. The role Security Operator can disable, enable, revoke, mark as compromised, and force a password change in Entra. A newer role, SOC Identity Responder, covers the cloud actions.</li>
 <li>There are two kinds of alerts: <b>classic</b> (the alert ID starts with <code>aa</code>), and the <b>Defender XDR format</b> (<code>ri</code>). The same attack can have two names. When you filter the queue, include both Defender for Identity and Defender XDR.</li>
@@ -139,9 +188,10 @@ ${row(AC, 'Reset risk', 'No', 'No', 'Only clears the risk score in Defender. It 
 <li>Each identity has a risk score from 0 to 100, which goes down over time. The risk level in Entra does not, so the two can disagree.</li></ul></div></details>` },
     { id: 'krb', title: 'KRBTGT: reset it twice', covers: [0], html: `
 <p class="lede">After a DCSync, assume that the password of KRBTGT is stolen. Until it is replaced twice, the attacker can make a valid pass for any user.</p>
+<p>In the hotel, this is the machine that makes the key cards. Changing it is not enough, because the doors still accept cards from the machine before. Follow password A through the three columns.</p>
 <div data-w="krbkeys" data-d="keys"></div>
+<div data-w="ask" data-d="askTwice"></div>
 <div data-w="order" data-d="plan"></div>
-<div class="callout trap"><b>Exam trap</b> Two resets within minutes also stop the attacker, but the tickets of all users and services fail at the same moment. The expected answer is <b>twice, at least 10 hours apart</b>.</div>
 <details class="deep"><summary>Before you do this in real life</summary><div><ul class="dense">
 <li>It touches the whole domain. Plan it as part of the recovery, and get experienced help.</li>
 <li>If something stops working on a computer afterwards, restart it. That fetches new tickets.</li>

@@ -4,6 +4,61 @@ const C = { audit: '#8e4ec6', search: '#d4890b', hunt: '#3451d1', sent: '#0e9f8e
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 
 const data = {
+  start: {
+    problem: 'On Monday, a thief was in Priya\'s mailbox. The password is changed, but the lawyers have questions. Which messages did the thief open? What did the thief change? Is the harmful email still in other mailboxes? Where do you find an answer that you can prove?',
+    idea: 'Think of a library. The <b>loan register</b> shows who took which book and when, but not what the book says. The <b>shelves</b> hold the books, but do not tell you who read them. Microsoft 365 has both: the audit log is the register, and Content search looks through the shelves. First decide which of the two your question is about.',
+    know: ['Decide whether a question is about an action or about content', 'Build an audit search, and say what an empty result means', 'Work out which mail a thief could read, from Sync and Bind records', 'Predict what a KeyQL search finds, and remove a message from all mailboxes'],
+  },
+  example: {
+    title: 'A price list is for sale', q: 'It is Tuesday, 23:00. A customer warns you that your new price list is offered for sale online. The file is on your sales site. This case is made up. Read how an analyst searches.',
+    rows: [
+      ['A file has left the company.', 'Search for the file itself? That finds copies, but not <b>who took it</b>. The question is about an action, so it is one for the audit log.', 'Search for <code>FileDownloaded</code>, and leave the user field empty. I do not know yet who it was.'],
+      ['Noor\'s account downloaded the list at 21:10, with 240 other files in four minutes.', 'So it was Noor? The record names an <b>account</b>, not a person. And nobody picks 240 files by hand in four minutes.', 'Compare the address, the program, and the session with Noor\'s records from the afternoon.'],
+      ['All three are different from Noor\'s normal work.', 'Someone else uses the account. Then the files may be only a part of it. A search for one activity shows only that activity.', 'Search again: all activities of this account since 21:00.'],
+      ['The last record is from 21:50.', 'The thief stopped then? It is 23:00, and new records need <b>60 to 90 minutes</b> to show up.', 'End the sessions of the account now. Write "not known yet" for the last hour, and search again later.'],
+    ],
+    end: 'turn the question into an <b>action</b>, search without assuming who did it, then compare address, program, and session. An empty result proves nothing until the records have had time to arrive.',
+  },
+  askEmpty: {
+    q: 'The next morning, you run the last search of the example again, with the same settings. Yesterday at 23:00, its last record was from 21:50. Now it is from <b>22:40</b>. What is the most likely reason?',
+    o: [
+      ['The thief changed the log during the night', false, 'A thief would want fewer records, not more. Think about what the search could see at 23:00.'],
+      ['Some records had not arrived yet at 23:00', true, 'At 23:00, an action from 22:40 was only 20 minutes old, and its record was still on the way. So a result that ends early can mean two things: the thief stopped, or the log is not complete yet. Never report "it is over" from the last hour alone.'],
+      ['The first search used the wrong activity', false, 'It asked for all activities, and both searches were the same. So what changed in the meantime?'],
+    ],
+  },
+  askSync: {
+    q: 'A Bind record lists its messages. A Sync record names only a folder. <b>Why?</b>',
+    o: [
+      ['During a sync, no message is copied yet', false, 'It is the other way around: a sync copies the messages to the computer. How many can that be at once?'],
+      ['The thief hid the message IDs', false, 'The service writes the record, not the thief. Think of the amount: what would a list of each copied message look like?'],
+      ['The messages were copied, but nobody read them', false, 'The log cannot know that. Once they are on the thief\'s computer, they can be read without a connection. So why does it not list them at least?'],
+      ['A sync copies a whole folder at once', true, 'One record for each copied message would be far too many. It is like taking a whole shelf home: the register says "shelf 3" and no titles. So the missing IDs mean <b>more</b> loss, not less. Count every message in the folder.'],
+    ],
+  },
+  askSpace: {
+    q: 'You want the mail from <code>pay@shop.example</code>, but not its newsletters. You write <code>from:pay@shop.example not subject:newsletter</code>, with a small "not". What do you get?',
+    o: [
+      ['The mail from the shop, without its newsletters', false, 'That is what you wanted. But what is a small "not" for this search: an instruction or a word?'],
+      ['Only the newsletters of the shop', false, 'Then both conditions would have to be true at once. What does a space between two conditions mean?'],
+      ['Also the newsletters of all other senders', true, 'The small "not" is only a word to look for, and each space means OR. An item now counts if it is from the shop, <b>or</b> contains "not", <b>or</b> has "newsletter" in the subject. So you asked for the very thing that you wanted to leave out. Write NOT in capitals.'],
+    ],
+  },
+  askTen: {
+    q: 'A purge removes at most 10 items per mailbox in one run. Why is that usually enough for a list that was sent to 300 people by mistake?',
+    o: [
+      ['Each person has only one or a few copies', true, 'The limit counts for each <b>mailbox</b>, not in total. The purge is made for such accidents, one message in many mailboxes. It is not made to empty mailboxes. If a search finds more than 10 in one of them, it takes several runs.'],
+      ['The purge repeats itself until nothing is left', false, 'It does not. If more items match, you have to run it again. How many copies does one person have here?'],
+      ['Defender removes the other copies by itself', false, 'Zero-hour auto purge acts on threats, and a salary list is not one. Is the limit for the whole company, or for each mailbox?'],
+    ],
+  },
+  recall: { id: '23a', items: [
+    ['How do you decide between the audit log and Content search?', 'By the question. Who did something, and when, is in the audit log. What is written, and where copies are, is a case for Content search.'],
+    ['Why is a Sync record worse than a Bind record?', 'A Sync copies a whole folder to the thief\'s computer, where it can be read without a trace. So every message in the folder counts. A Bind names the messages that were opened.'],
+    ['How do you tell the thief\'s records from those of the user?', 'Both use the same account, so compare the address, the program, and the session. The same session from a new address is still the thief.'],
+    ['Why can a new retention policy not bring back old records?', 'It applies only to new records. The old ones were deleted when their time was over.'],
+    ['Why does a wrong KeyQL search usually find too much, and why does that matter before a purge?', 'Unknown words become search words, and a space means OR. A purge deletes what the search found, so check the results first.'],
+  ] },
   which: {
     title: 'Four places to search', layout: 'chips',
     cmp: { cols: ['The question it answers', 'Goes back', 'You search with'], rows: [
@@ -62,7 +117,7 @@ const data = {
     title: 'Remove a message from all mailboxes', rows: [
       ['Search', 'Find the message', 'In Content Search, or in PowerShell with <code>New-ComplianceSearch</code> and <code>Start-ComplianceSearch</code>.', C.search],
       ['Check', 'Look at what was found', 'Look at samples, or export a report. A wrong search deletes the wrong mail.', C.hunt],
-      ['Connect', 'Open the right PowerShell session', '<code>Connect-IPPSSession -EnableSearchOnlySession</code>', C.audit],
+      ['Connect', 'Open the right PowerShell session', '<code>Connect-IPPSSession -EnableSearchOnlySession</code><br>If you made the search in the portal, run it again here with <code>Start-ComplianceSearch</code>, and check that it finds the same.', C.audit],
       ['Purge', 'Delete what the search found', '<code>New-ComplianceSearchAction -SearchName "Salary list" -Purge -PurgeType SoftDelete</code>', C.bad],
       ['Repeat', 'Search again', 'One run removes at most <b>10 items</b> from each mailbox.', C.sent],
     ], end: 'It works on mailboxes, not on SharePoint or OneDrive files.',
@@ -71,15 +126,17 @@ const data = {
 const OP = ['', 'Activity'], SP = ['', 'Audit Standard', 'Audit Premium'], TH = ['', 'Threat Explorer', 'Content search'], RO = ['', 'Role'];
 
 export default {
-  id: '2-3a', minutes: 50, widgets: { mailread, keyql },
+  id: '2-3a', minutes: 55, widgets: { mailread, keyql },
   summary: 'Find out what a stolen account did in Microsoft 365, with the audit log. Then find the messages and files themselves, with Content search.',
   sections: [
     { id: 'which', title: 'Actions or content', covers: [0, 1], html: `
-<p class="lede">The audit log tells you what people <b>did</b>. Content search finds what is <b>written</b>.</p>
+<p class="lede">Look for the verb in your question. Who opened, deleted, or changed something is about an <b>action</b>. Which items say something is about <b>content</b>.</p>
 <div data-w="explorer" data-d="which"></div>
 <div data-w="sorter" data-d="pickone"></div>` },
     { id: 'audit', title: 'Search the audit log', covers: [0], html: `
-<p class="lede">Choose a time, the activities, and the users. The hard part is to know the name of the activity.</p>
+<p class="lede">You ask the register three things: when, what, and who. Leave out what you do not know yet, and do not guess it.</p>
+<div data-w="worked" data-d="example"></div>
+<p>The log knows exact names for activities, not questions. One question can need several names, because each program can have its own: a rule made in the browser is recorded differently from one made in desktop Outlook.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Question</th><th>Activity</th></tr></thead><tbody>
 ${row(OP, 'Was mail opened?', '<code>MailItemsAccessed</code>')}
 ${row(OP, 'Was a mail rule made or changed?', '<code>New-InboxRule</code>, <code>Set-InboxRule</code>, and <code>UpdateInboxRules</code> for desktop Outlook')}
@@ -88,7 +145,7 @@ ${row(OP, 'Was mail deleted for good?', '<code>HardDelete</code>')}
 ${row(OP, 'Did someone get an admin role?', '<code>Add member to role.</code>')}
 </tbody></table></div>
 <div data-w="form" data-d="audit"></div>
-<div class="callout trap"><b>Exam trap</b> The audit log is not live. New records usually show up after <b>60 to 90 minutes</b>. If you find nothing about the last hour, search again later.</div>
+<div data-w="ask" data-d="askEmpty"></div>
 <details class="deep"><summary>Where it is, and what else to know</summary><div><ul class="dense">
 <li>Purview portal &gt; <b>Audit</b> &gt; <b>Search</b>. The search runs as a job, also after you close the browser. You can then filter and export the results.</li>
 <li>One search covers up to 180 days. Results stay for 30 days.</li>
@@ -97,22 +154,24 @@ ${row(OP, 'Did someone get an admin role?', '<code>Add member to role.</code>')}
 <li>To check that auditing is on, run <code>Get-AdminAuditLogConfig | Format-List UnifiedAuditLogIngestionEnabled</code> in the same place. In Security &amp; Compliance PowerShell it always says False.</li>
 <li>The keyword box looks only at common fields, not at the full record.</li></ul></div></details>` },
     { id: 'mail', title: 'What mail was read', covers: [0], html: `
-<p class="lede">Each <code>MailItemsAccessed</code> record is a Sync or a Bind. This one word decides how much was stolen.</p>
+<p class="lede">Did the thief open single messages, or copy a whole folder? Each <code>MailItemsAccessed</code> record answers this with one word: <b>Bind</b> or <b>Sync</b>.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Type</th><th>What happened</th><th>What counts as read</th></tr></thead><tbody>
 ${row(['', 'What happened', 'What counts as read'], '<b>Sync</b>', 'Desktop Outlook downloaded a folder', 'Every message in the folder')}
 ${row(['', 'What happened', 'What counts as read'], '<b>Bind</b>', 'One message was opened', 'The messages named by their ID')}
 </tbody></table></div>
+<div data-w="ask" data-d="askSync"></div>
+<p>Priya and the thief use the same account, so the name does not tell them apart. Compare the address, the program, and the session. If only the address changes and the session stays the same, it is still the same visitor.</p>
 <div data-w="mailread" data-d="read"></div>
-<div class="callout trap"><b>Exam trap</b> A Sync record has no message IDs. That does not mean that nothing was read. It means that you must count the whole folder.</div>
 <div data-w="kql" data-d="hunt"></div>
 <details class="deep"><summary>Details of these records</summary><div><ul class="dense">
-<li>Compare <code>ClientIPAddress</code>, <code>ClientInfoString</code> (the program), and <code>SessionId</code> to tell the thief from the user.</li>
+<li>The columns to compare are <code>ClientIPAddress</code>, <code>ClientInfoString</code> (the program), and <code>SessionId</code>.</li>
 <li>Bind records from the same two minutes are put together in one record.</li>
 <li>The same access within one hour is recorded only once.</li>
 <li>After a Sync, the thief can read offline. No log can show that. If you are not sure, Microsoft says to treat the mail as stolen.</li>
 <li>These records are part of Audit Standard, and are on for E3 and E5 users. Older material says that you need Audit Premium.</li></ul></div></details>` },
     { id: 'keep', title: 'How long records stay', covers: [0], html: `
-<p class="lede">The license of the person who did it decides how long the record is kept.</p>
+<p class="lede">The register is not kept forever. The license of the person who <b>did</b> it decides how long, not the license of the person who searches.</p>
+<p>When the time is over, the record is deleted, and no later purchase brings it back. So decide how long you need records <b>before</b> something happens.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Audit Standard</th><th>Audit Premium</th></tr></thead><tbody>
 ${row(SP, 'License', 'Most business plans, and E3', 'E5, or an add-on')}
 ${row(SP, 'Kept by default', '<b>180 days</b>', '<b>1 year</b> for Exchange, SharePoint, OneDrive, and Entra ID, and 180 days for the rest')}
@@ -131,6 +190,7 @@ ${row(RO, 'Also turn auditing on or off', '<b>Audit Manager</b>')}
 <li>Records made by apps, without a user, stay for one year. Policies do not change that.</li></ul></div></details>` },
     { id: 'content', title: 'Content search', covers: [1], html: `
 <p class="lede">Content search looks into mailboxes, Teams, SharePoint, and OneDrive at the same time. It uses its own language, <b>KeyQL</b> (Keyword Query Language).</p>
+<p>Two rules explain almost every surprise. What the search does not know as an instruction, it takes as a <b>word to look for</b>. And a <b>space</b> between two terms means OR. Repair the three searches with these rules in mind.</p>
 <div data-w="keyql" data-d="keyql"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>You write</th><th>It means</th></tr></thead><tbody>
 ${row(['', 'It means'], '<code>from:a subject:b</code>', 'One <b>or</b> the other. A space is an OR')}
@@ -140,6 +200,7 @@ ${row(['', 'It means'], '<code>to: sam</code>', 'The word "sam" anywhere, becaus
 ${row(['', 'It means'], '<code>sal*</code>', 'Words that start with sal. A star in front does not work')}
 ${row(['', 'It means'], 'Nothing', 'Everything in all the places you chose')}
 </tbody></table></div>
+<div data-w="ask" data-d="askSpace"></div>
 <div class="callout trap"><b>Exam trap</b> KeyQL is not the KQL of hunting. AND and OR work only in the <b>KeyQL</b> field, and not in the simple Keyword field next to it.</div>
 <div class="callout note"><b>Old names</b> Content search used to be its own tool in the compliance portal, which is retired. It is now a case named <b>Content Search</b> inside <b>eDiscovery</b> in the Purview portal.</div>
 <details class="deep"><summary>Run it in the real portal</summary><div><ul class="dense">
@@ -148,8 +209,10 @@ ${row(['', 'It means'], 'Nothing', 'Everything in all the places you chose')}
 <li>Exports are downloaded in the browser, and expire after 14 days.</li>
 <li>All times are UTC.</li></ul></div></details>` },
     { id: 'purge', title: 'Remove what you found', covers: [1], html: `
-<p class="lede">For a harmful campaign, use Threat Explorer. For harmless mail that must go, use search and purge.</p>
+<p class="lede">A purge deletes exactly what your search found, also if the search was wrong. That is why checking comes before deleting.</p>
 <div data-w="steps" data-d="purge"></div>
+<div data-w="ask" data-d="askTen"></div>
+<p>Threat Explorer knows threats, and Content search knows words. So a phishing campaign is work for the first, and a harmless email that must go is work for the second.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Threat Explorer</th><th>Content search</th></tr></thead><tbody>
 ${row(TH, 'Best for', 'A phishing campaign', 'A leaked list, or proof for lawyers')}
 ${row(TH, 'Finds mail by', 'Threat, sender, link, delivery', 'Words in the content')}
@@ -163,7 +226,7 @@ ${row(RO, 'Delete with a purge', '<b>Search And Purge</b>')}
 </tbody></table></div>
 <details class="deep"><summary>When mail must not be lost</summary><div><ul class="dense">
 <li>To stop people from deleting evidence, put a <b>hold</b> on the mailbox. A search does not protect anything.</li>
-<li>If you purge mail from a mailbox on hold, the user no longer sees it, but a copy is kept.</li>
+<li>Microsoft does not support search and purge for a mailbox on <b>litigation hold</b>. Only 10 items disappear from the user's view, and they are not permanently deleted. Another run does not reach the rest.</li>
 <li>A thief with admin rights can use eDiscovery to steal mail. An export that nobody asked for is a warning sign.</li></ul></div></details>` },
   ],
   data,

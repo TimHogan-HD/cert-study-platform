@@ -5,12 +5,66 @@ const C = { log: '#5b6475', rule: '#3451d1', join: '#8e4ec6', work: '#0e9f8e', b
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 
 const data = {
+  start: {
+    problem: 'It is Tuesday, 08:30. An alert from last evening says that FILE-01 sent far more data than usual. No Defender product has raised it, and nobody has looked at it. The server also sends out a backup in the night of every weekday. Is this a theft or a backup? And how do you make sure that the next shift does not start from zero?',
+    idea: 'An alert is a <b>question</b>, not an answer. A rule knows only one log. You compare it with what is normal, connect it with the rest of the attack, and write down what you found. Every step should leave the story clearer for the next person.',
+    know: ['Tell an attack from normal work in the raw logs', 'Explain why two alerts end up in one incident or stay apart', 'Work an incident so that others can carry on', 'Choose a classification that helps the team later'],
+  },
+  askMap: {
+    q: 'Correlation is on for a rule that finds a large upload from FILE-01. But the author forgot to tell Sentinel which column holds the server, so the alert names <b>no entity</b>. Defender has another alert about FILE-01. What can happen?',
+    o: [
+      ['Defender reads the server name from the title of the alert', false, 'A title is text for people. Defender compares entities, files, and times. What does this alert give it to compare?'],
+      ['Sentinel raises no alert at all', false, 'The query still finds rows, so the rule still raises an alert. What is missing is something inside it.'],
+      ['The two alerts stay apart, and you see half of the attack', true, 'Without an entity, the two have nothing in common that Defender could see. Also, the page of FILE-01 does not show the alert. Telling Sentinel which column is the server is called <b>entity mapping</b>.'],
+    ],
+  },
+  askCopy: {
+    q: 'Imagine a more careful thief. They send only 1 GB, at 01:42 each night, just like the backup. What would still give them away?',
+    o: [
+      ['Where the data goes', true, 'Time and size are easy to copy. But the stolen data must arrive at a place that the thief controls, and that is not the address of the backup. So compare several facts, and ask which of them an attacker <b>cannot</b> fake.'],
+      ['The amount, because thieves always take more', false, 'This thief takes exactly as much as the backup. Which of the other columns can they not copy?'],
+      ['The firewall, because it would block the thief', false, 'It let the real upload pass on Monday as well. "Allowed" means only that no rule was against it. What else does the log contain?'],
+      ['Nothing would', false, 'It would be harder, but look at your first query again. By which column did you group the data?'],
+    ],
+  },
+  example: {
+    title: 'Four hundred failed sign-ins', q: 'A Sentinel rule reports <b>400 failed sign-ins in one hour</b>, for one account, at the VPN gateway. The gateway is the entrance to the office network from outside, made by another company. This case is made up.',
+    rows: [
+      ['All 400 come from the user\'s own company laptop, one every nine seconds.', 'The number shouts "attack". But somebody who guesses passwords seldom sits at the right laptop. An even rhythm looks like a program.', 'Look for the harmless reason: what changed just before the first failure?'],
+      ['The user chose a new password five minutes earlier.', 'A program that still has the old password would do exactly this. It fits, but it is not proven yet.', 'Ask the user to update the saved password, and watch the log. The failures stop.'],
+      ['The rule was right: 400 sign-ins did fail.', 'So "false positive" would be wrong, although nothing bad happened. The rule needs no repair.', 'Close it as Informational, expected activity. Write down the cause <b>and</b> how you proved it.'],
+    ],
+    end: 'look for the harmless reason, prove it or drop it, and leave a note that spares the next person the same hour.',
+  },
+  askFalse: {
+    q: 'A rule reports each large upload. Every month, an administrator tests a restore, and the rule fires. The team closes it as <b>False positive</b> each time. What is the harm?',
+    o: [
+      ['None, because the incident is closed either way', false, 'For this one incident, yes. But others read the verdict later. What does "false positive" tell the person who looks after the rule?'],
+      ['Somebody may "repair" a rule that works', true, 'The upload was large, as the rule said. So the rule works. If somebody weakens it because of these verdicts, it may miss the next theft. "Informational, expected activity" says what is true: it was real, and it was known.'],
+      ['It should be True positive, because the upload was real', false, 'Half right: it was real. But a true positive counts as an attack in the reports. Which of the two questions above did you skip?'],
+    ],
+  },
+  askEight: {
+    q: 'An incident has eight alerts. You have read seven, and all of them are solved. You resolve the incident. What happens to the <b>eighth</b>?',
+    o: [
+      ['It stays open in the queue until somebody has read it', false, 'That would be nice. But the status belongs to the whole incident. What does that mean for the alerts inside?'],
+      ['It moves to a new incident by itself', false, 'Defender does not know that you have not read it. If an alert should move, who has to do it?'],
+      ['Defender refuses to resolve the incident', false, 'Nothing here requires that you have read everything. So what does the queue look like afterwards?'],
+      ['It is resolved too, although nobody has looked at it', true, 'Resolving an incident or its case resolves <b>all of its active alerts</b>. The eighth leaves the queue and looks finished. So read every alert first. If one does not belong, move it to another incident.'],
+    ],
+  },
+  recall: { id: '21f', items: [
+    ['The upload from FILE-01 could have been the backup. How did you rule that out?', 'By comparing it with what is normal. The backup goes to one address at 01:42 every weekday. This upload went once, in the afternoon, to an address that was never seen before.'],
+    ['Two incidents clearly belong together, but Defender has not joined them. What do you look for?', 'First, whether correlation is on for the Sentinel rule, because it is off by default. Then a reason that blocks the merge: different owners, different classifications, or one of them is closed. Remove the reason, then merge.'],
+    ['Why is a planned test not a false positive?', 'The rule was right about what happened. False positive says that it was wrong, and somebody may then change a rule that works.'],
+    ['When do you make a generic case?', 'When there is work but no alert: a hunt, a better rule, a request. It has an owner, tasks, and a due date, and you can link the incidents that led to it.'],
+  ] },
   path: {
     title: 'How a firewall log becomes your work', rows: [
       ['Log', 'The firewall reports a connection', 'It is not a Microsoft product, so no Defender product looks at it. Sentinel collects the log.', C.log],
       ['Rule', 'An analytics rule finds something odd', 'Here: a server sent far more data than usual. The rule names the server and the address. These are its entities.', C.rule],
       ['Alert', 'Sentinel raises an alert', 'When the workspace is connected to the Defender portal, the alert goes there.', C.rule],
-      ['Correlation', 'Defender looks for a connection', 'It compares entities, files, and times with all other alerts. Related alerts share one incident.', C.join],
+      ['Correlation', 'Defender looks for a connection', 'It compares entities, files, and times with all other alerts. Related alerts share one incident. Sentinel rules join in only when correlation is on for them.', C.join],
       ['Incident', 'It lands in your queue', 'You see it next to the incidents from email, identities, and devices.', C.work],
     ],
     end: 'To see only these, filter the queue by the service source <b>Microsoft Sentinel</b>.',
@@ -46,44 +100,52 @@ const data = {
 const PT = ['', 'Azure portal', 'Defender portal'], CT = ['', 'Incident case', 'Generic case'], TR = ['', 'Usual cause', 'What to do'];
 
 export default {
-  id: '2-1f', minutes: 45, widgets: { caserun },
+  id: '2-1f', minutes: 50, widgets: { caserun },
   summary: 'Work an incident from Microsoft Sentinel from the queue to the closing note. Know what a case is, when to merge, and what closing does.',
   sections: [
     { id: 'arrive', title: 'Where these incidents come from', covers: [0], html: `
 <p class="lede">Microsoft Sentinel watches the logs that Defender does not. Its alerts end up in the same queue as all others.</p>
 <div data-w="steps" data-d="path"></div>
-<p>An <b>alert</b> says "this looks bad". An <b>incident</b> is a group of alerts that seem to be one attack.</p>
+<p>An <b>alert</b> says "this looks bad". An <b>incident</b> is a group of alerts that seem to be one attack. To see that two alerts belong together, Defender needs something that both of them name, such as a server or an account.</p>
+<div data-w="ask" data-d="askMap"></div>
 <div class="callout trap"><b>Exam trap</b> A rule finds something, but nothing shows up in the Defender portal. Check whether <b>incident creation</b> is turned off in that rule. In the Defender portal you do not even see its alerts then.</div>` },
     { id: 'read', title: 'Read the logs behind the alert', covers: [0], html: `
-<p class="lede">A Sentinel alert is only as good as its query. Open the events, and check whether there is a harmless reason.</p>
+<p class="lede">A rule knows only what its query asks. It can tell you that a number is high, but not whether there is a good reason.</p>
+<p>So look for the harmless reason first, and try to prove it. If you cannot, you have found something. Here the harmless reason could be the backup.</p>
 <div data-w="kql" data-d="logs"></div>
+<div data-w="ask" data-d="askCopy"></div>
 <details class="deep"><summary>Where to look in the portal, and which role you need</summary><div><ul class="dense">
 <li>Open the incident, then the alert, then its query and events.</li>
 <li>Select a user, device, or address to open its entity page. The tab <b>Sentinel events</b> shows what Sentinel knows about it.</li>
 <li>An alert shows up on an entity page only if the rule <b>maps</b> that entity. A rule without mapping leaves the page empty.</li>
 <li>To investigate and update incidents you need the Microsoft Sentinel Responder role. To run a playbook you also need Microsoft Sentinel Playbook Operator.</li></ul></div></details>` },
     { id: 'work', title: 'Work the incident', covers: [0, 1], html: `
-<p class="lede">Now do the whole job. Your choices change the record below them, and the review at the end reads it back.</p>
+<p class="lede">You will not be there when the next person opens this incident. What you write down is all they know.</p>
+<div data-w="worked" data-d="example"></div>
+<p>Now do the whole job for FILE-01. Your choices change the record.</p>
 <div data-w="caserun" data-d="run"></div>
 <div class="callout note"><b>Why the merge was refused</b> Defender does not join two incidents if they have different owners, if one is closed, or if they are classified differently. Remove the reason, then merge by hand. You can merge up to 5 at a time.</div>` },
     { id: 'portal', title: 'Two portals, two sets of rules', covers: [0], html: `
 <p class="lede">Sentinel leaves the Azure portal on March 31, 2027. Many older questions still describe it there.</p>
+<p>One thought helps you remember the table. In the Azure portal, Sentinel works alone. In the Defender portal, it is one source among many, so Defender decides what is shown, and can also join its alerts with all the others.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Azure portal</th><th>Defender portal</th></tr></thead><tbody>
-${row(PT, 'Who groups the alerts', 'The rule, and Fusion (Microsoft\'s own machine learning rule)', '<b>Defender\'s correlation</b>. The setting in the rule is still there, but Defender has the last word')}
+${row(PT, 'Who groups the alerts', 'The rule, and Fusion (Microsoft\'s own machine learning rule)', 'The rule, until <b>correlation</b> is turned on for it. Then Defender has the last word. Fusion is off')}
 ${row(PT, 'Rule with incident creation off', 'You find the alert in the logs', 'You <b>do not see</b> the alert')}
 ${row(PT, 'Take an alert out of an incident', 'Yes', 'Only by moving it to another incident')}
 ${row(PT, 'Run a playbook by hand', 'On an incident, an alert, or an entity', 'On an <b>incident</b> only')}
 ${row(PT, 'Tune alerts from Sentinel', 'No', '<b>Yes</b>')}
 ${row(PT, 'Cases', 'No', '<b>Yes</b>')}
 </tbody></table></div>
-<div class="callout trap"><b>Exam trap</b> Three rules used to make three incidents, and since the move they make one. Nothing is broken: Defender found that they belong together. The grouping settings of the rules do not change that.</div>
+<div class="callout trap"><b>Exam trap</b> Three rules used to make three incidents. Correlation was turned on for them, and now they make one. Nothing is broken: Defender found that they belong together. The grouping settings of the rules do not change that.</div>
 <details class="deep"><summary>Delays, and what is kept in step</summary><div><ul class="dense">
 <li>A Defender incident can take up to 5 minutes to reach Sentinel. An automation rule can start up to 10 minutes after the alert.</li>
 <li>Status, owner, and closing reason are kept the same on both sides.</li>
 <li>Defender may rename an incident. So an automation rule should test the name of the analytics rule or a tag, not the incident title.</li>
-<li>Only alerts from the <b>primary</b> Sentinel workspace are joined with Defender alerts.</li></ul></div></details>` },
+<li>Only alerts from the <b>primary</b> Sentinel workspace are joined with Defender alerts.</li>
+<li>Sentinel rules are left out of correlation by default. You turn it on for all of them under <b>System &gt; Settings &gt; Microsoft Defender XDR &gt; Rules &gt; Incident correlation</b>, or in the incident settings of one rule. See lesson <a href="#obj-1-1a">1.1a</a>.</li></ul></div></details>` },
     { id: 'cases', title: 'Cases: the record of the work', covers: [1], html: `
 <p class="lede">A case is where people keep the work: owner, status, tasks, due date, comments, and files. It replaces a separate ticket.</p>
+<p>To choose between the two kinds, ask whether there is an alert. If there is, Defender has already made the incident case. If a person has an idea or a request, that person makes a generic one.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Incident case</th><th>Generic case</th></tr></thead><tbody>
 ${row(CT, 'Who makes it', 'Defender, from related alerts', 'A person')}
 ${row(CT, 'Used for', 'Responding to an attack', 'A hunt, a tuning project, a request')}
@@ -100,8 +162,10 @@ ${row(CT, 'To work with it you need', 'Security Data Manage', 'Alerts (manage), 
 <li>You can also create an incident by hand in the Defender portal, with one alert and at least one asset. This is in preview.</li></ul></div></details>` },
     { id: 'close', title: 'Close it so that it helps later', covers: [0, 1], html: `
 <p class="lede">The classification is not paperwork. It decides what people and reports learn from this incident.</p>
+<p>Two questions lead you to the answer. Did it really happen the way the rule says? If not, it is a <b>false positive</b>. Was it known and allowed? Then it is <b>informational, expected activity</b>. Everything else is a <b>true positive</b>.</p>
 <div data-w="sorter" data-d="close"></div>
-<div class="callout trap"><b>Exam trap</b> Resolving an incident or its case <b>resolves all of its active alerts</b>, including any that you never read. If one does not belong, move it to another incident first.</div>
+<div data-w="ask" data-d="askFalse"></div>
+<div data-w="ask" data-d="askEight"></div>
 <h3>Count incidents, not updates</h3>
 <p>The table <code>SecurityIncident</code> gets a new row for <b>every change</b>. This one incident has four:</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>TimeGenerated</th><th>IncidentNumber</th><th>Status</th><th>Owner</th></tr></thead><tbody>
@@ -115,7 +179,7 @@ ${row(['', 'You count'], '<code>SecurityIncident | summarize arg_max(TimeGenerat
   ],
   data,
   traps: [
-    'In the Defender portal, Defender groups the alerts. The grouping settings of the rule do not have the last word.',
+    'Once correlation is on for a Sentinel rule, Defender groups its alerts. The grouping settings of the rule no longer have the last word.',
     'If incident creation is off in a rule, its alerts are not visible in the Defender portal.',
     'Two incidents with different owners are not merged. Clear one owner first.',
     'Resolving a case also resolves all its active alerts.',
@@ -127,7 +191,7 @@ ${row(['', 'You count'], '<code>SecurityIncident | summarize arg_max(TimeGenerat
   cards: [
     ['What is the difference between an alert and an incident?', 'An alert is one finding. An incident is a group of alerts that seem to be one attack.'],
     ['Why does Sentinel see things that Defender does not?', 'It collects logs from any product, such as a firewall from another maker.'],
-    ['Who groups alerts into incidents in the Defender portal?', 'The Defender correlation engine.'],
+    ['Who groups alerts into incidents in the Defender portal?', 'The Defender correlation engine. Sentinel rules take part only after you turn correlation on for them.'],
     ['What happened to Fusion in the Defender portal?', 'It is turned off. Defender does its own correlation.'],
     ['A rule fires, but its alerts are not in the Defender portal. Why?', 'Incident creation is off in that rule.'],
     ['Name three things that stop two incidents from merging.', 'Different owners, different classifications, or one of them is closed.'],
@@ -149,7 +213,7 @@ ${row(['', 'You count'], '<code>SecurityIncident | summarize arg_max(TimeGenerat
   quiz: [
     { q: 'Your workspace is connected to the Defender portal. A scheduled rule finds results every day, but the team never sees an alert from it in the Defender queue. What do you check first?', o: ['Whether the rule has a high severity', 'Whether incident creation is on in the rule', 'Whether the team has the Playbook Operator role', 'Whether Fusion is on'], a: 1, why: 'With incident creation off, the alerts are not visible in the Defender portal. The severity changes the order in the queue, not whether something shows up.' },
     { q: 'Two incidents name the same server and the same account within one hour. One is owned by Ana, the other by Omar. Defender has not joined them. What should you do?', o: ['Create an automation rule that joins them', 'Resolve one of them as a duplicate, with a comment', 'Clear one of the owners, then merge them', 'Change the alert grouping in both rules'], a: 2, why: 'Different owners block a merge. With that out of the way, a manual merge works. A resolved incident can no longer be merged.' },
-    { q: 'Before the move to the Defender portal, three analytics rules made three incidents for one attack. Now you see one incident with three alerts. What is true?', o: ['This is expected: Defender found them related', 'Two of the rules were turned off by the move', 'The rules now share one schedule', 'Alert grouping must be set up again in each rule'], a: 0, why: 'Defender\'s correlation decides which alerts share an incident. The rules still run as before.' },
+    { q: 'Three analytics rules used to make three incidents for one attack. The team moved to the Defender portal and turned on incident correlation. Now you see one incident with three alerts. What is true?', o: ['This is expected: Defender found them related', 'Two of the rules were turned off by the change', 'The rules now share one schedule', 'Alert grouping must be set up again in each rule'], a: 0, why: 'With correlation on, Defender decides which alerts share an incident. The rules still run as before.' },
     { q: 'An analyst wants to block an outside address with a Sentinel playbook. In the Azure portal they used to start it from the address itself. How do they do it in the Defender portal?', o: ['They ask for the Logic App Contributor role', 'They run a playbook on the incident', 'They start it from the alert', 'They create a hunting bookmark and run it there'], a: 1, why: 'In the Defender portal, playbooks are started by hand on incidents only. A new role does not bring the old menu back.' },
     { q: 'A manager counts last month\'s incidents with this query, and the number is four times too high. Why?', x: 'SecurityIncident\n| where TimeGenerated > ago(30d)\n| count', o: ['Alerts are counted along with the incidents', 'Merged incidents are listed under both numbers', 'The time range is in local time', 'Every change to an incident adds a row'], a: 3, why: 'Take the newest row of each incident first, with summarize arg_max(TimeGenerated, *) by IncidentNumber.' },
     { q: 'A company you hired tests your sign-ins with a password spray. The rule works as intended. How do you classify the incident?', o: ['Informational, expected activity', 'False positive', 'True positive', 'Not set, with a comment about the test'], a: 0, why: 'The finding was correct, but the activity was planned. False positive would say that the rule got the facts wrong.' },

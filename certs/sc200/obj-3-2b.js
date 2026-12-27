@@ -4,6 +4,62 @@ import { notebook, askmcp, STEADY } from './fig-3-2b.js';
 const C = { cut: '#3451d1', shape: '#0e9f8e', group: '#8e4ec6', order: '#d4890b', bad: '#c8333b', ok: '#1a7f4b', off: '#5b6475' };
 
 const data = {
+  start: {
+    problem: 'Some program in your company may be calling an attacker\'s server at steady times. To find it, you must measure the gaps between thousands of connections. A colleague says: "Just ask the AI assistant, it gave me an answer in ten seconds." Which way do you choose, and how do you know that the answer is true?',
+    idea: 'An answer is only as good as <b>the steps behind it</b>. A query is one step that you write. A notebook is many steps that you write, with each result in view. An assistant writes the steps for you. The more a tool does on its own, the more you must <b>look at what it did</b>.',
+    know: ['Say when a query is enough and when a notebook is worth the wait', 'Follow a hunting notebook and explain its result', 'Choose machines and storage for a notebook, and explain the choice', 'Predict what an AI assistant can and cannot see', 'Check an answer from an assistant before you pass it on'],
+  },
+  askPip: {
+    q: 'A notebook works in Azure Machine Learning. A colleague copies it into a data lake notebook, and it stops at the first line, <code>pip install</code>. Why?',
+    o: [
+      ['The colleague needs a stronger role', false, 'A role decides which data you may read and what you may save. Is installing a package about data?'],
+      ['Data lake notebooks do not run Python', false, 'They do: PySpark is Python. The language is the same in both. What about the machine it runs on?'],
+      ['The machines are not the colleague\'s own', true, 'In Azure Machine Learning you create the machine, so you decide what is on it. The machines at the data lake are run by Microsoft and come with a fixed set of libraries. So first ask which packages the work needs.'],
+      ['The pool is too small for the package', false, 'A larger pool has more power. It has the same libraries. Who decides what is installed there?'],
+    ],
+  },
+  askRandom: {
+    q: 'A smarter attacker lets the program wait <b>a random time, from 5 to 25 minutes</b>, between two connections. The spread rises from 0 to about 350 seconds. Would the laptop still stand out in this table?',
+    o: [
+      ['No, because the gaps are not equal anymore', false, 'That would be true for a search for exactly 0. This notebook sorts instead. Compare 350 with the spread in the second row.'],
+      ['Yes, because the average stays about the same', false, 'The average may stay at 15 minutes, but the list is not sorted by it. Two pairs can have the same average and a very different rhythm. Which column shows the rhythm?'],
+      ['Yes, because the other pairs vary far more', true, 'Their spread is above 74,000 seconds. "Steady" means steady <b>compared with the others</b>, so sorting finds what a fixed limit would miss. In a large company, harmless programs have a small spread too. Then you need a second clue, such as the list of bad addresses.'],
+    ],
+  },
+  example: {
+    title: 'Nothing found?', q: 'This case is made up. You asked the assistant: "Did anybody try to break into Ana\'s account <b>in the last month</b>?" It answers: "No, there were no failed sign-ins." What do you do with that?',
+    rows: [
+      ['A clear, friendly "No".', 'It is tempting to pass it on. But "nothing found" has two possible reasons: nothing is there, or the search <b>looked in the wrong place</b>. The sentence does not tell you which.', 'Open the tool call and read the query.'],
+      ['The query has <code>TimeGenerated &gt; ago(7d)</code>.', 'You asked about a month, and it looked at a week. The query is correct KQL, so there was no error, and the assistant noticed nothing.', 'Ask again with exact dates: "from November 14 to December 14".'],
+      ['Now it says: "41 failed sign-ins. The account is under attack."', '41 is a number from the data. "Under attack" is <b>the assistant\'s opinion</b>. A phone with an old password also fails again and again.', 'Look at the rows: from which address and app, and did a sign-in succeed afterwards?'],
+    ],
+    end: 'compare the question with the query, then the query with the sentence. Pass on what the rows show, not how sure it sounds.',
+  },
+  askSees: {
+    q: 'You ask the assistant for open incidents about DC-01. It says that there are none. A colleague sees two of them in the portal. What is the most likely reason?',
+    o: [
+      ['Your own account may not see them', true, 'The assistant signs in <b>as you</b>, so what is hidden from you is hidden from it. Neither of you gets a warning. Read "none" as "none that this account can see", and compare your role with your colleague\'s.'],
+      ['The MCP server has no permission of its own yet', false, 'It never gets any. So whose permission does it use when it looks for incidents?'],
+      ['The assistant read the data lake, which is slower', false, 'A slow answer would still be an answer. Two people look at the same incidents. What is different between the two?'],
+      ['Assistants cannot read incidents', false, 'They can, with the triage collection. The tool ran and brought back an empty list. What could make the list empty for you only?'],
+    ],
+  },
+  askSame: {
+    q: 'Two colleagues type <b>the same question</b> and get 26 and 32 attacked accounts. Both have the same role. How is that possible?',
+    o: [
+      ['One of the numbers was made up by the assistant', false, 'That could happen, but there is a simpler reason. Remember the exercise: both numbers came out of a real query.'],
+      ['The logs changed between the two questions', false, 'Possible in a live system, but you just saw both numbers come from the same logs. What was different?'],
+      ['One of them asked in a language it reads less well', false, 'It was the same sentence. What does the assistant do between the sentence and the number?'],
+      ['The assistant wrote a different query each time', true, 'The assistant turns the sentence into a query again each time, and "how many" can become <code>count()</code> or <code>dcount()</code>. If a number must be the same each time, save one tested query as a tool.'],
+    ],
+  },
+  recall: { id: '32b', items: [
+    ['When is a notebook worth the wait, although KQL is faster?', 'When the work has many steps that build on each other, needs machine learning or your own charts, or covers a very long time.'],
+    ['Why does a small spread of the gaps point to a program?', 'Spread says how different the gaps are. People connect at uneven times. A program with a timer waits the same time again and again.'],
+    ['Why does pip work in one kind of notebook and not in the other?', 'In Azure Machine Learning the machine is yours. The machines at the data lake are run by Microsoft and have a fixed set of libraries.'],
+    ['A colleague gets more from the same question to the assistant. Why?', 'The assistant works with the rights of the person who signed in. The colleague\'s account can see more.'],
+    ['The assistant says "nothing found". What do you check?', 'The query: did it use the right table, the right time, and the right filter? And whether your account may see the data at all.'],
+  ] },
   three: {
     title: 'Three ways to ask the same data', layout: 'chips',
     cmp: { cols: ['You write', 'Best for', 'Weak at'], rows: [['A query', 'One clear question, answered in seconds', 'Machine learning, and work in many steps'], ['Python, in small steps', 'A year of data, machine learning, your own charts', 'Quick questions: it needs minutes to start'], ['A sentence', 'Many small lookups, and a first look at an incident', 'Exact, repeatable results: check what it ran']] },
@@ -11,7 +67,7 @@ const data = {
   },
   kinds: {
     title: 'Two kinds of Sentinel notebooks', layout: 'chips',
-    cmp: { cols: ['Where you work', 'Reads', 'Add packages?', 'Schedule', 'Main tools'], rows: [['Visual Studio Code, with the Microsoft Sentinel extension', 'Data lake tier', 'No', 'Yes, as a notebook job', 'PySpark'], ['Browser, in an Azure Machine Learning workspace', 'Analytics tier, through queries', 'Yes, with pip', 'Not from Sentinel', 'MSTICPy']] },
+    cmp: { cols: ['Where you work', 'Reads', 'Add packages?', 'Schedule', 'Main tools'], rows: [['Visual Studio Code, with the Microsoft Sentinel extension', 'Data lake tier', 'No', 'Yes, as a notebook job', 'PySpark, which is Python for many machines at once'], ['Browser, in an Azure Machine Learning workspace', 'Analytics tier, through queries', 'Yes, with pip, Python\'s installer', 'Not from Sentinel', 'MSTICPy']] },
     items: [{ k: 'Data lake notebook', color: C.shape, text: 'Runs on a group of machines that Microsoft starts for you. It splits the work, so years of logs are possible.' }, { k: 'Azure Machine Learning notebook', color: C.cut, text: 'Runs on a machine that you create and pay for. <b>MSTICPy</b> is Microsoft\'s Python library for threat hunting. It can also ask outside services about an address.' }],
   },
   book: {
@@ -49,7 +105,7 @@ const data = {
   },
   connect: {
     title: 'Connect Visual Studio Code to Sentinel', rows: [
-      ['Add', 'Ctrl + Shift + P, then <code>MCP: Add Server</code>', 'Choose <b>HTTP</b>. There is nothing to install: Microsoft runs the server.', C.off],
+      ['Add', 'Ctrl + Shift + P, then MCP: Add Server', 'Choose <b>HTTP</b>. There is nothing to install: Microsoft runs the server.', C.off],
       ['Address', 'Paste the address of one collection', '<code>https://sentinel.microsoft.com/mcp/data-exploration</code>', C.cut],
       ['Name', 'Give it a name', 'And choose: this project only, or all projects.', C.off],
       ['Sign in', 'Select Allow and use your work account', 'You need at least <b>Security Reader</b>. The assistant now works as you.', C.order],
@@ -60,7 +116,7 @@ const data = {
   sets: {
     title: 'Three collections of tools', layout: 'chips',
     cmp: { cols: ['Good for', 'Reads', 'Address ends in'], rows: [['Finding tables, long-term data, a verdict on a user or link', 'Data lake and graph', '/mcp/data-exploration'], ['Incidents, alerts, devices, files, recent hunting', 'Defender', '/mcp/triage'], ['Building an agent for Security Copilot', 'Your description', '/mcp/security-copilot-agent-creation']] },
-    items: [{ k: 'Data exploration', color: C.shape, text: '<code>search_tables</code>, <code>query_lake</code>, <code>analyze_user_entity</code>, <code>find_blastradius</code> (preview)' }, { k: 'Triage', color: C.bad, text: '<code>ListIncidents</code>, <code>GetIncidentById</code>, <code>RunAdvancedHuntingQuery</code>, <code>GetDefenderMachine</code>' }, { k: 'Agent creation', color: C.group, text: 'An agent is an assistant with one fixed job, such as writing a report after each incident.' }],
+    items: [{ k: 'Data exploration', color: C.shape, text: '<code>search_tables</code>, <code>query_lake</code>, <code>analyze_user_entity</code>, <code>analyze_url_entity</code> for a link or domain, <code>find_blastradius</code> (preview)' }, { k: 'Triage', color: C.bad, text: '<code>ListIncidents</code>, <code>GetIncidentById</code>, <code>RunAdvancedHuntingQuery</code>, <code>GetDefenderMachine</code>' }, { k: 'Agent creation', color: C.group, text: 'An agent is an assistant with one fixed job, such as writing a report after each incident.' }],
   },
   ask: {
     title: 'Ask the assistant', sets: [['data', 'Data exploration'], ['triage', 'Triage'], ['agent', 'Agent creation']],
@@ -78,33 +134,36 @@ const data = {
       { id: '32b-check', t: 'Wrong number', q: 'The assistant says: "The address 198.51.100.77 attacked <b>32 accounts</b>." This is the query it ran. <b>Repair it so that each account counts once.</b>', s: 'SigninLogs\n| where IPAddress == "198.51.100.77"\n| summarize Accounts = count()', a: 'SigninLogs\n| where IPAddress == "198.51.100.77"\n| summarize Accounts = dcount(UserPrincipalName)', hint: '<code>count()</code> counts rows. <code>dcount(UserPrincipalName)</code> counts different accounts.', note: '26 accounts, 32 tries. The sentence sounded right, and the query ran without an error. Only reading the query shows the mistake.' },
     ],
   },
-  tools: {
-    title: 'What does the tool do?', left: 'Tool', right: 'Job', pairs: [['search_tables', 'Finds tables that fit a question'], ['query_lake', 'Runs KQL on the data lake'], ['GetIncidentById', 'Reads one case'], ['analyze_url_entity', 'Judges a link or domain'], ['ListIncidents', 'Lists cases to work on']],
-  },
 };
 
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 const WH = ['', 'You need'], LM = ['', 'Notebook job', 'KQL job'];
 
 export default {
-  id: '3-2b', minutes: 45, widgets: { notebook, askmcp },
+  id: '3-2b', minutes: 50, widgets: { notebook, askmcp },
   summary: 'Read a hunting notebook from question to result. Then connect an AI assistant to Microsoft Sentinel, and know which tools it uses and with whose permissions.',
   sections: [
     { id: 'why', title: 'When KQL is not enough', covers: [0], html: `
-<p class="lede">A notebook mixes notes, code, and results on one page. Hunters use it for work that a query cannot do.</p>
+<p class="lede">A query is like a pocket calculator: one question in, one result out. A notebook is like a page of written arithmetic: each step builds on the one before, and anybody can check it.</p>
+<p>A notebook takes minutes to start, so use it only when the steps are worth the wait.</p>
 <div data-w="explorer" data-d="three"></div>
-<div data-w="explorer" data-d="kinds"></div>` },
+<p>There are two kinds of notebooks. The difference that explains most others is <b>whose machine</b> does the work.</p>
+<div data-w="explorer" data-d="kinds"></div>
+<div data-w="ask" data-d="askPip"></div>` },
     { id: 'book', title: 'A notebook, cell by cell', covers: [0], html: `
-<p class="lede">Read it from top to bottom. Each cell does one small thing and shows its output.</p>
+<p class="lede">No single connection looks bad here. The clue is in the rhythm, so the notebook must first work out the gaps, and then compare them.</p>
+<p>Read it from top to bottom. A box with code is called a <b>cell</b>. Each does one small thing, and the next one uses its result.</p>
 <div data-w="notebook" data-d="book"></div>
-<div data-w="pick" data-d="read"></div>` },
+<div data-w="pick" data-d="read"></div>
+<div data-w="ask" data-d="askRandom"></div>` },
     { id: 'run', title: 'Choose machines and data', covers: [0], html: `
 <p class="lede">A data lake notebook runs on a <b>pool</b>, a group of machines. A larger pool is faster and costs more.</p>
+<p>While you write code, most runs are tests that fail or show a few rows. Nobody needs strong machines for that. Pay for power when the code works and the data is large.</p>
 <div data-w="form" data-d="form"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>Limit</th><th>Notebook job</th><th>KQL job</th></tr></thead><tbody>
 ${row(LM, '<b>May run for</b>', '8 hours', '1 hour')}${row(LM, '<b>At once</b>', '3. More wait in a queue', '5. More are rejected')}${row(LM, '<b>Table in the lake</b>', 'ends in _SPRK', 'ends in _KQL')}${row(LM, '<b>Table in the analytics tier</b>', 'ends in _SPRK_CL', 'ends in _KQL_CL')}
 </tbody></table></div>
-<div class="callout trap"><b>Exam trap</b> A data lake notebook cannot install packages with <code>pip</code>. If the task needs one, the answer is Azure Machine Learning.</div>
+<p>To read a table name, look at its end. <code>_SPRK</code> comes from a notebook, <code>_KQL</code> from a KQL job. If <code>_CL</code> follows, the table is in the analytics tier, and a rule can read it.</p>
 <details class="deep"><summary>Start your first data lake notebook</summary><div><ol class="dense">
 <li>Install the <b>Microsoft Sentinel</b> extension in Visual Studio Code and sign in.</li>
 <li>Create a file that ends in <code>.ipynb</code>.</li>
@@ -116,16 +175,22 @@ ${row(WH, 'Read all workspaces in a data lake notebook', 'An Entra ID role such 
 </tbody></table></div></div></details>
 <details class="deep"><summary>Customers who joined after September 23, 2026</summary><div><p>Microsoft points them to notebooks in Microsoft Fabric, its data platform. These run in the browser and also use Spark.</p></div></details>` },
     { id: 'mcp', title: 'Connect an AI assistant', covers: [0], html: `
-<p class="lede">MCP is a standard way to give an AI assistant tools. The Sentinel MCP server gives it tools for your security data.</p>
+<p class="lede">An AI assistant alone can only write text. It has never seen your logs. MCP is a standard way to give it tools, and the Sentinel MCP server gives it tools for your security data.</p>
+<p>You sign in with your own account. Remember that when you read the steps: it decides what the assistant can see.</p>
 <div data-w="steps" data-d="connect"></div>
 <p>Other assistants can connect too, such as Security Copilot, Copilot Studio, and Microsoft Foundry.</p>
+<p>Tools come in collections, and you connect each one by its address. An assistant without the right collection cannot answer, however well you ask.</p>
 <div data-w="explorer" data-d="sets"></div>` },
     { id: 'ask', title: 'Which tool, and whose permission', covers: [0], html: `
-<p class="lede">You type a sentence. The assistant can only use the collections you connected and the data you may see.</p>
+<p class="lede">Two things limit each answer: the collections you connected, and the data that your account may see.</p>
+<p>To find the collection, ask where the answer is kept. Incidents, alerts, and devices are in Defender: that is triage. Old logs are in the data lake: that is data exploration.</p>
 <div data-w="askmcp" data-d="ask"></div>
-<div class="callout trap"><b>Exam trap</b> The MCP server gives no new rights. If a colleague gets more results from the same question, compare the roles.</div>
+<div data-w="ask" data-d="askSees"></div>
+<h3>Check before you believe</h3>
+<div data-w="worked" data-d="example"></div>
+<p>Now you check one. Again, the query runs without an error.</p>
 <div data-w="kql" data-d="check"></div>
-<div data-w="matcher" data-d="tools"></div>
+<div data-w="ask" data-d="askSame"></div>
 <details class="deep"><summary>Make your own tool</summary><div><p>In advanced hunting, save a tested query with <b>Save as tool</b>. Parts that change go in braces, such as <code>{UserName}</code>. The assistant then runs your query and does not write its own. This needs Security Operator or higher.</p></div></details>
 <details class="deep"><summary>What it costs</summary><div><ul class="dense">
 <li>The server itself is free. Reading the data lake costs the same as any other lake query.</li>
