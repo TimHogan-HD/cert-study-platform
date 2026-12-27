@@ -31,6 +31,7 @@ const data = {
       ['"Never before"', 'I could look for every country except the US. But that is only my guess of what is normal. The log <b>knows</b> what was normal. So I make a second list from the days before.', '<code>let Before = SigninLogs</code><br>with the same filter, but <code>TimeGenerated &lt; datetime(2026-12-14)</code>, and then <code>| distinct UserPrincipalName, Location;</code><br><b>13 rows</b>: 12 people, and Mei twice, because of Canada'],
       ['Two lists. I want the new rows that have <b>no</b> partner in the past.', '"No partner" is <code>leftanti</code>. But a partner on what? If I join on the person alone, I get <b>0 rows</b>, because all of them signed in last week. What is new is the person <b>together with</b> the country.', '<code>| join kind=leftanti Before on UserPrincipalName, Location</code><br><b>2 rows</b>: Priya, Netherlands, 08:34 and 09:18'],
     ],
+    query: 'let Before = SigninLogs\n    | where ResultType == "0"\n    | where TimeGenerated < datetime(2026-12-14)\n    | distinct UserPrincipalName, Location;\nSigninLogs\n| where ResultType == "0"\n| where TimeGenerated >= datetime(2026-12-14)\n| join kind=leftanti Before on UserPrincipalName, Location',
     end: 'one list of now, one list of before, and <code>leftanti</code> on everything that makes something "the same". New is not proof. It is a short list that is worth a question.',
   },
   askBase: {

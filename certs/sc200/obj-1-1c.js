@@ -4,6 +4,7 @@ const C = { audit: '#3451d1', warn: '#d4890b', block: '#c8333b', off: '#5b6475',
 const LS = 'Block credential stealing from the Windows local security authority subsystem', OF = 'Block all Office applications from creating child processes', EM = 'Block executable content from email client and webmail', PS = 'Block process creations originating from PSExec and WMI commands', OB = 'Block execution of potentially obfuscated scripts', US = 'Block untrusted and unsigned processes that run from USB';
 
 const data = {
+    audited: { q: 'DeviceEvents\n| where ActionType startswith "Asr" and ActionType endswith "Audited"\n| summarize Hits = count(), Devices = dcount(DeviceId)\n    by ActionType, InitiatingProcessFileName, FolderPath\n| order by Hits desc' },
   start: {
     problem: 'Attackers send Word files that start PowerShell. One rule in Defender stops that on all 600 laptops. You could turn it on today. But somewhere in the company, a good program may do the same thing, and tomorrow is payday. How do you stop the attack without stopping the payroll?',
     idea: 'An attack surface reduction rule judges an <b>action</b>, not a program. Good programs sometimes do the same action as bad ones. So let the rule <b>watch first</b>, without stopping anything. It shows you who does this for a good reason. Then block, and leave out only those.',
@@ -182,11 +183,7 @@ ${row(EV, '<code>1129</code>', 'A user went on after a warning')}
 ${row(EV, '<code>5007</code>', 'A setting changed')}
 </tbody></table></div>
 <p>In advanced hunting, the same events are in the table <code>DeviceEvents</code>. Their action types start with <code>Asr</code> and end with <code>Audited</code> or <code>Blocked</code>, such as <code>AsrOfficeChildProcessAudited</code>.</p>
-<pre class="l11-q">DeviceEvents
-| where ActionType startswith "Asr" and ActionType endswith "Audited"
-| summarize Hits = count(), Devices = dcount(DeviceId)
-    by ActionType, InitiatingProcessFileName, FolderPath
-| order by Hits desc</pre>
+<div data-w="kqlcode" data-d="audited"></div>
 <p>The query groups by program, because the total says little. This is how an analyst reads such a list:</p>
 <div data-w="worked" data-d="example"></div>
 <p>The practice data has no such events, because it is from before Contoso Freight turned the rules on. But you can already look for the programs that a rule would touch.</p>

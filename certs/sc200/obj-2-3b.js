@@ -4,6 +4,7 @@ const C = { sign: '#3451d1', audit: '#8e4ec6', graph: '#0e9f8e', pur: '#d4890b',
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 
 const data = {
+    token: { q: 'MicrosoftGraphActivityLogs\n| join kind=leftouter SigninLogs\n    on $left.SignInActivityId == $right.UniqueTokenIdentifier' },
   start: {
     problem: 'A thief signed in as Priya on Monday. You reset the password and end all sessions. The next day, something still reads Priya\'s mail every 30 minutes, and none of Priya\'s sign-ins explains it. What did the thief do on Monday, and who is reading now?',
     idea: 'Think of an office with an archive. The front desk notes who <b>came in</b>. Only the clerk in the archive notes which folders they <b>asked for</b>. The Graph activity log is the notebook of that clerk. It also shows apps that never pass the front desk as a person, because they have <b>their own key</b>. If you change Priya\'s lock, that key still works.',
@@ -178,9 +179,7 @@ ${row(WH, 'Stops with a new password?', 'Not at once. Also revoke the sessions',
 <div data-w="kql" data-d="hunt"></div>
 <details class="deep"><summary>Match a call to its exact sign-in</summary><div>
 <p>The real tables also share an ID for the token. The practice data does not have it.</p>
-<pre class="code">MicrosoftGraphActivityLogs
-| join kind=leftouter SigninLogs
-    on $left.SignInActivityId == $right.UniqueTokenIdentifier</pre>
+<div data-w="kqlcode" data-d="token"></div>
 <p>Apps that sign in as themselves are in <code>AADServicePrincipalSignInLogs</code>. Calls by some Microsoft apps have no matching sign-in.</p></div></details>` },
     { id: 'stop', title: 'Stop the app', covers: [0], html: `
 <p class="lede">A new password locks out the thief. It does not lock out an app that the thief has left behind, because the app has its own key.</p>

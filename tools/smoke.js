@@ -62,6 +62,11 @@ async function exercises(p, id) {
     for (const b of await el.locator('[data-k]').all()) { await b.click(); if (/\bok\b/.test(await el.locator('.kq-msg.on').getAttribute('class'))) good++; }
     assert(good === 1, `ask: ${good} right answers in "${await el.locator('.tc-q').textContent()}"`);
   }
+  // A query taken apart is also shown whole: its steps cover every line of the block above them.
+  for (const el of await p.locator('[data-w=kqlflow]').all()) {
+    const n = await el.locator('.kc>span').count(), last = await el.locator('li small').first().evaluate(x => x.closest('ol').lastElementChild.querySelector('small').textContent);
+    assert(n > 1 && last.endsWith(` ${n}`), `kqlflow: the block has ${n} lines, the last step says "${last}"`);
+  }
   const rec = p.locator('[data-w=recall]');
   if (await rec.count()) { await rec.locator('[data-v=yes]').first().click(); assert(/^1 of/.test(await rec.locator('.hintx').textContent()), 'recall: the count did not change'); }
   for (const el of await p.locator('[data-w=triage]').all()) {

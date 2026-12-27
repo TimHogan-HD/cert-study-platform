@@ -4,6 +4,7 @@ const C = { inc: '#8e4ec6', rule: '#3451d1', play: '#0e9f8e', upd: '#d4890b', of
 const PEN = '198.51.100.77', hi = i => i.sev === 'High';
 
 const data = {
+    changed: { q: 'SecurityIncident\n| where ModifiedBy contains "Automation"\n| project TimeGenerated, IncidentNumber, Title, Status, Severity, ModifiedBy' },
   start: {
     problem: 'At 03:00, a new incident arrives at Contoso Freight. It is a harmless one, from a planned security test. Somebody still has to open it, close it, and write down why. The next one is a real attack, and it waits behind the harmless one until the morning. Which of this work can Sentinel do alone, and what does it need for that?',
     idea: 'Think of a dispatcher at a desk. An <b>automation rule</b> looks at the incident as it is <b>at that moment</b>, and it can change only what lies on the desk: the incident. For everything else it sends out a worker, the <b>playbook</b>, and the worker needs a key of their own. So always ask two questions. What does the incident look like right now? And whose key is used?',
@@ -164,9 +165,7 @@ export default {
 <li>Actions: assign owner, change status, change severity, add tags, add task, and run playbook. To close an incident, you also give a reason.</li>
 <li>Conditions take no notice of capital letters.</li></ul></div></details>
 <details class="deep"><summary>Check what your rules did</summary><div>
-<pre class="l11-q">SecurityIncident
-| where ModifiedBy contains "Automation"
-| project TimeGenerated, IncidentNumber, Title, Status, Severity, ModifiedBy</pre>
+<div data-w="kqlcode" data-d="changed"></div>
 <p>Run it in your own workspace. The practice data has no incident table.</p></div></details>` },
     { id: 'noise', title: 'Known false positives', covers: [0], html: `
 <p class="lede">You can silence something harmless <b>before</b> the alert is made or <b>after</b> it. Before is cleaner. After leaves a record, which helps if the "harmless" thing turns out to be an attack.</p>

@@ -58,7 +58,7 @@ Lesson ids are the objective number, with a letter when one objective needs seve
 
 A lesson module exports `sections` (each with `covers`, the indexes of the official bullets it satisfies), `data`, `traps`, `cards` and `quiz`. `check.js` fails if a bullet is not covered. A figure is `<div data-w="explorer" data-d="key"></div>`, with its data in the lesson's `data.key`.
 
-**Lessons teach, they don't only inform.** A reader should be able to explain why, and solve a case they have not seen. So open with a real problem and the idea that solves it, give the reason before the table, show a worked example before the exercise, ask "why" after each idea, and end with recall. A course with `teach: true` in its catalog must have all of this, and `check.js` enforces it: `data.start`, `data.recall`, three or more `ask` figures and a `worked` one. In a course without it, `check.js` asks the same of any lesson that has `data.start`. The page places `start` and `recall` itself. `obj-2-1c.js` of SC-200 is the model. The reason on a wrong answer explains the mistake without naming the right one.
+**Lessons teach, they don't only inform.** A reader should be able to explain why, and solve a case they have not seen. So open with a real problem and the idea that solves it, give the reason before the table, show a worked example before the exercise, ask "why" after each idea, and end with recall. Teaching never replaces exam facts: every fact the exam can ask for stays in the lesson, where a reader sees it. A course with `teach: true` in its catalog must have all of this, and `check.js` enforces it: `data.start`, `data.recall`, three or more `ask` figures and a `worked` one. In a course without it, `check.js` asks the same of any lesson that has `data.start`. The page places `start` and `recall` itself. `obj-2-1c.js` of SC-200 is the model. The reason on a wrong answer explains the mistake without naming the right one.
 
 A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
 
@@ -85,6 +85,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Interactive first, few words.** One-line `lede` per section, with the content carried by figures. Long text goes in `<details class="deep">`.
 - **Comparable things show side by side.** Don't hide a comparison behind clicks: start with the table view.
 - **Sequences are static.** Message flows (TCP, DHCP, …) show every step and its explanation top to bottom. Don't turn them into click-to-advance steppers.
+- **Show a query whole, the way the editor shows it.** A figure that takes a query apart (`kqlflow`, a `worked` example with `query`) also shows it in one block with line numbers. For a query on its own, use `kqlcode`, not one line of inline code.
 - **Traffic diagrams show the reply too.** Flows loop the request, then the return path; a one-way flow says why.
 - **Nothing changes height when a reader selects or steps.** Put varying captions in `.dstk`, which sizes to the tallest.
 - **Write for beginners,** and spell out acronyms.
