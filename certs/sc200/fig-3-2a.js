@@ -13,16 +13,16 @@ const mark = (el, cur, tasks, done) => {
 
 /* ---------- which long-range search fits ---------- */
 export const TOOLS = [['hunt', 'Hunting query'], ['job', 'KQL job'], ['sum', 'Summary rule'], ['search', 'Search job'], ['restore', 'Restore']];
-// w: where the data is (now, old, next), n: what you need (look, rows, totals, many), r: how often (once, again). Answers [fit, reason].
+// w: where the data is (now, old, lake, next), n: what you need (look, rows, totals, many), r: how often (once, again). Answers [fit, reason].
 export function fit(tool, { w, n, r }) {
   const no = t => ['no', t], ok = t => ['ok', t], part = t => ['part', t];
   if (tool === 'sum') return w !== 'next' ? no('It cannot go back. It starts with new data.') : n !== 'totals' ? no('It keeps totals, not the rows behind them.') : r === 'once' ? no('It always runs on a schedule.') : ok('Small totals from each new batch, kept as long as you like.');
   if (w === 'next' && r === 'once') return no('The data is not there yet, so one run finds nothing.');
-  if (tool === 'hunt') return w === 'old' ? no('It reads only the fast analytics tier.') : r === 'again' ? part('Somebody has to run it each time.') : ok('Full KQL, and the answer comes at once.');
+  if (tool === 'hunt') return w === 'old' || w === 'lake' ? no('It reads only the fast analytics tier.') : r === 'again' ? part('Somebody has to run it each time.') : ok('Full KQL, and the answer comes at once.');
   if (tool === 'job') return n === 'many' ? part('Each question is a new job and a new scan.') : r === 'again' ? w === 'next' && n === 'totals' ? part('You set the window and the delay yourself.') : ok('Joins, a schedule, and a table for the results.') : w === 'now' ? part('A hunting query answers at once.') : n === 'rows' ? part('It must finish within 1 hour.') : ok('Reads up to 12 years and can join and count.');
   if (r === 'again' || w === 'next') return no('It runs once, on data that is already there.');
   if (tool === 'search') return n !== 'rows' ? no(n === 'totals' ? 'It returns rows. It cannot count them.' : 'One simple filter on one table. No joins.') : w === 'now' ? part('A hunting query is quicker.') : ok('Up to 24 hours to find each matching row.');
-  return w === 'now' ? no('This data is fast already.') : n === 'many' ? ok('The whole period is fast again, for any query.') : part('You pay for at least 2 TB and 12 hours.');
+  return w === 'now' ? no('This data is fast already.') : w === 'lake' ? no('It does not work on a table that is only in the data lake.') : n === 'many' ? ok('The whole period is fast again, for any query.') : part('You pay for at least 2 TB and 12 hours.');
 }
 // d: { title, tasks: [{ id, t, q, a: tool, set: the right three settings, note }] }
 export async function finder(el, d) {
@@ -30,7 +30,7 @@ export async function finder(el, d) {
   let cur = Math.max(0, d.tasks.findIndex(t => !done(t.id))), s = {};
   const NAMES = { w: 'where the data is', n: 'what you need', r: 'how often' }, WORD = { ok: 'Fits', part: 'Possible', no: 'No' };
   el.innerHTML = `<div class="fig l32a-f"><div class="bar"><b>${esc(d.title)}</b></div>${tabs(d.tasks, 'Situations')}
-<div class="l32a-cs">${seg('w', 'The data is', [['now', 'Recent, in the analytics tier'], ['old', 'Old, or only in the data lake'], ['next', 'Not here yet: from now on']])}${seg('n', 'You need', [['look', 'To test an idea, or join tables'], ['rows', 'Every row for one value'], ['totals', 'Only totals'], ['many', 'Many different queries']])}${seg('r', 'How often', [['once', 'Once'], ['again', 'Again and again']])}</div>
+<div class="l32a-cs">${seg('w', 'The data is', [['now', 'Recent, in the analytics tier'], ['old', 'Old, from an analytics table'], ['lake', 'Only in the data lake'], ['next', 'Not here yet: from now on']])}${seg('n', 'You need', [['look', 'To test an idea, or join tables'], ['rows', 'Every row for one value'], ['totals', 'Only totals'], ['many', 'Many different queries']])}${seg('r', 'How often', [['once', 'Once'], ['again', 'Again and again']])}</div>
 <div class="l32a-ts">${TOOLS.map(([k, n]) => `<button data-t="${k}"><b>${n}</b><i></i><span></span></button>`).join('')}</div>
 <div class="kq-msg" role="status"></div><div class="kq-bar"><button class="btn" data-a="reset">Start over</button></div></div>`;
   function draw() {

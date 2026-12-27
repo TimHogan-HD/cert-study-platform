@@ -118,9 +118,9 @@ const data = {
       ['Search', 'Find the message', 'In Content Search, or in PowerShell with <code>New-ComplianceSearch</code> and <code>Start-ComplianceSearch</code>.', C.search],
       ['Check', 'Look at what was found', 'Look at samples, or export a report. A wrong search deletes the wrong mail.', C.hunt],
       ['Connect', 'Open the right PowerShell session', '<code>Connect-IPPSSession -EnableSearchOnlySession</code><br>If you made the search in the portal, run it again here with <code>Start-ComplianceSearch</code>, and check that it finds the same.', C.audit],
-      ['Purge', 'Delete what the search found', '<code>New-ComplianceSearchAction -SearchName "Salary list" -Purge -PurgeType SoftDelete</code>', C.bad],
+      ['Purge', 'Delete what the search found', '<code>New-ComplianceSearchAction -SearchName "Salary list" -Purge -PurgeType SoftDelete</code><br><code>SoftDelete</code> moves the message to the Recoverable Items folder, where the user can still recover it for a time. With <code>HardDelete</code>, the user cannot recover it.', C.bad],
       ['Repeat', 'Search again', 'One run removes at most <b>10 items</b> from each mailbox.', C.sent],
-    ], end: 'It works on mailboxes, not on SharePoint or OneDrive files.',
+    ], end: 'It works on mailboxes, not on SharePoint or OneDrive files. Teams messages that the search finds are not deleted.',
   },
 };
 const OP = ['', 'Activity'], SP = ['', 'Audit Standard', 'Audit Premium'], TH = ['', 'Threat Explorer', 'Content search'], RO = ['', 'Role'];
@@ -141,6 +141,7 @@ export default {
 ${row(OP, 'Was mail opened?', '<code>MailItemsAccessed</code>')}
 ${row(OP, 'Was a mail rule made or changed?', '<code>New-InboxRule</code>, <code>Set-InboxRule</code>, and <code>UpdateInboxRules</code> for desktop Outlook')}
 ${row(OP, 'Which files left?', '<code>FileDownloaded</code>')}
+${row(OP, 'What did they search for in mail?', '<code>SearchQueryInitiated</code>. You must turn it on first, for each mailbox')}
 ${row(OP, 'Was mail deleted for good?', '<code>HardDelete</code>')}
 ${row(OP, 'Did someone get an admin role?', '<code>Add member to role.</code>')}
 </tbody></table></div>
@@ -152,6 +153,7 @@ ${row(OP, 'Did someone get an admin role?', '<code>Add member to role.</code>')}
 <li>An admin can have 10 searches running, and only one of them without filters.</li>
 <li>In PowerShell the command is <code>Search-UnifiedAuditLog</code>, in <b>Exchange Online PowerShell</b>.</li>
 <li>To check that auditing is on, run <code>Get-AdminAuditLogConfig | Format-List UnifiedAuditLogIngestionEnabled</code> in the same place. In Security &amp; Compliance PowerShell it always says False.</li>
+<li>The use of Microsoft 365 Copilot is recorded in the audit log too.</li>
 <li>The keyword box looks only at common fields, not at the full record.</li></ul></div></details>` },
     { id: 'mail', title: 'What mail was read', covers: [0], html: `
 <p class="lede">Did the thief open single messages, or copy a whole folder? Each <code>MailItemsAccessed</code> record answers this with one word: <b>Bind</b> or <b>Sync</b>.</p>
@@ -174,10 +176,12 @@ ${row(['', 'What happened', 'What counts as read'], '<b>Bind</b>', 'One message 
 <p>When the time is over, the record is deleted, and no later purchase brings it back. So decide how long you need records <b>before</b> something happens.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Audit Standard</th><th>Audit Premium</th></tr></thead><tbody>
 ${row(SP, 'License', 'Most business plans, and E3', 'E5, or an add-on')}
+${row(SP, 'On by default', 'Yes', 'Yes, with the license')}
 ${row(SP, 'Kept by default', '<b>180 days</b>', '<b>1 year</b> for Exchange, SharePoint, OneDrive, and Entra ID, and 180 days for the rest')}
 ${row(SP, 'Your own retention policies', 'No', 'Yes, up to 1 year, or <b>10 years</b> with an add-on for each user')}
 ${row(SP, 'Intelligent insights', 'No', 'Yes')}
 ${row(SP, 'Search and export', 'Yes', 'Yes')}
+${row(SP, 'Speed for programs that fetch the log (API)', 'Normal', 'About twice as fast')}
 </tbody></table></div>
 <div data-w="pick" data-d="still"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>Someone needs to</th><th>Role</th></tr></thead><tbody>
@@ -197,6 +201,7 @@ ${row(['', 'It means'], '<code>from:a subject:b</code>', 'One <b>or</b> the othe
 ${row(['', 'It means'], '<code>from:a AND subject:b</code>', 'Both. AND, OR, NOT, and NEAR must be in capitals')}
 ${row(['', 'It means'], '<code>subject:"bank details"</code>', 'These words together')}
 ${row(['', 'It means'], '<code>to: sam</code>', 'The word "sam" anywhere, because of the space')}
+${row(['', 'It means'], '<code>received&gt;=2026-12-01 AND received&lt;=2026-12-14</code>', 'Mail that arrived between these two dates')}
 ${row(['', 'It means'], '<code>sal*</code>', 'Words that start with sal. A star in front does not work')}
 ${row(['', 'It means'], 'Nothing', 'Everything in all the places you chose')}
 </tbody></table></div>
@@ -207,7 +212,8 @@ ${row(['', 'It means'], 'Nothing', 'Everything in all the places you chose')}
 <li>Purview portal &gt; <b>eDiscovery</b> &gt; Content Search &gt; <b>Create a search</b>. Add the places to search and the conditions, and select <b>Run query</b>.</li>
 <li><b>Statistics</b> gives you counts. <b>Sample</b> lets you look at some items.</li>
 <li>Exports are downloaded in the browser, and expire after 14 days.</li>
-<li>All times are UTC.</li></ul></div></details>` },
+<li>All times are UTC.</li>
+<li><b>Premium features</b>, which need E5, are turned on for each case. Examples are review sets, reading text in images (OCR), and showing a conversation as a whole.</li></ul></div></details>` },
     { id: 'purge', title: 'Remove what you found', covers: [1], html: `
 <p class="lede">A purge deletes exactly what your search found, also if the search was wrong. That is why checking comes before deleting.</p>
 <div data-w="steps" data-d="purge"></div>
@@ -215,6 +221,7 @@ ${row(['', 'It means'], 'Nothing', 'Everything in all the places you chose')}
 <p>Threat Explorer knows threats, and Content search knows words. So a phishing campaign is work for the first, and a harmless email that must go is work for the second.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Threat Explorer</th><th>Content search</th></tr></thead><tbody>
 ${row(TH, 'Best for', 'A phishing campaign', 'A leaked list, or proof for lawyers')}
+${row(TH, 'License', 'Defender for Office 365 <b>Plan 2</b>', 'No Defender license')}
 ${row(TH, 'Finds mail by', 'Threat, sender, link, delivery', 'Words in the content')}
 ${row(TH, 'Goes back', '30 days', 'As long as the item exists')}
 ${row(TH, 'Removes', 'Up to 200,000 emails in one action', '10 items per mailbox in one run')}
@@ -227,13 +234,13 @@ ${row(RO, 'Delete with a purge', '<b>Search And Purge</b>')}
 <details class="deep"><summary>When mail must not be lost</summary><div><ul class="dense">
 <li>To stop people from deleting evidence, put a <b>hold</b> on the mailbox. A search does not protect anything.</li>
 <li>Microsoft does not support search and purge for a mailbox on <b>litigation hold</b>. Only 10 items disappear from the user's view, and they are not permanently deleted. Another run does not reach the rest.</li>
-<li>A thief with admin rights can use eDiscovery to steal mail. An export that nobody asked for is a warning sign.</li></ul></div></details>` },
+<li>A thief with admin rights can use eDiscovery to steal mail. An export that nobody asked for is a warning sign. The alert is called <b>eDiscovery search started or exported</b>.</li></ul></div></details>` },
   ],
   data,
   traps: [
     'The audit log shows that mail was opened, not what it says.',
     'Sync means the whole folder. Bind means single messages.',
-    'Records need 60 to 90 minutes. Nothing found does not mean nothing happened.',
+    'New audit records usually need 60 to 90 minutes. Nothing found does not mean nothing happened.',
     'Standard keeps 180 days. The answer 90 days is out of date.',
     'The license of the person who acted counts, not of the person who searches.',
     'A new retention policy does not bring back old records.',

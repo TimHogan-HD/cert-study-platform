@@ -114,9 +114,9 @@ const data = {
       ['Sender checks, links, and attachments', 'Who else got it?', 'Delete it from all mailboxes'],
     ] },
     items: [
-      { k: 'File', color: C.file, text: 'How common a file is, is called its <b>prevalence</b>. Rare in the world and new here is a warning sign. Two analysts can see different device counts, because each sees only the devices in their scope.' },
-      { k: 'IP address', color: C.net, text: 'If your devices go out through a proxy, you see the address of the proxy. <b>Network protection</b> shows the real target.' },
-      { k: 'URL or domain', color: C.net, text: 'The page of a URL counts only that URL. The page of the <b>domain</b> adds up all URLs under exactly that name.' },
+      { k: 'File', color: C.file, text: 'How common a file is, is called its <b>prevalence</b>. Rare in the world and new here is a warning sign. Two analysts can see different device counts, because each sees only the devices in their scope. <b>Deep analysis</b> takes only programs, such as .exe and .dll files.' },
+      { k: 'IP address', color: C.net, text: 'If your devices go out through a proxy, you see the address of the proxy. <b>Network protection</b> shows the real target. Which device had an internal address at a given time is in the table <code>DeviceNetworkInfo</code>.' },
+      { k: 'URL or domain', color: C.net, text: 'The page of a URL counts only that URL. The page of the <b>domain</b> adds up all URLs under exactly that name. In hunting, the clicks are in <code>UrlClickEvents</code>.' },
       { k: 'User', color: C.id, text: 'You can search from one day up to 6 months.' },
       { k: 'Device', color: C.proc, text: 'The card of signed-in users covers 30 days.' },
       { k: 'Email', color: C.off, text: 'It also shows what happened to the email after delivery.' },
@@ -171,6 +171,7 @@ ${row(LM, 'In one export', 'Up to <b>7 days</b>. For 20 days you need three expo
     { id: 'pivot', title: 'Follow it to other devices', covers: [0, 1], html: `
 <p class="lede">Take one fact from the timeline and search for it on all devices. This is called a pivot.</p>
 <p>A file name is only a label, and anyone can change it. A <b>hash</b> is a fingerprint of the content, so it stays the same under any name.</p>
+<p>The timeline cannot search other devices. To find <b>every device that has a file</b>, open the page of the file, or use advanced hunting.</p>
 <div data-w="kql" data-d="hunt"></div>
 <div data-w="ask" data-d="askHash"></div>` },
     { id: 'entity', title: 'Entity pages', covers: [1], html: `
@@ -185,7 +186,7 @@ ${row(LM, 'In one export', 'Up to <b>7 days</b>. For 20 days you need three expo
 ${row(ST, 'Malicious', 'Defender is sure that it is harmful', 'Check that it was removed, on every device')}
 ${row(ST, 'Suspicious', 'It looks harmful, but there is no proof', 'Open its page and decide')}
 ${row(ST, 'Clean', 'The thing itself is harmless', 'Still ask who used it, and for what')}
-${row(ST, 'Pending approval', 'An action waits for a person', '<b>Approve or reject</b> it. Until then nothing happens')}
+${row(ST, 'Pending approval', 'An action waits for a person', '<b>Approve or reject</b> it, here or in the Action center under <b>Pending</b>. Until then nothing happens')}
 </tbody></table></div>
 <div data-w="ask" data-d="askPending"></div>
 <details class="deep"><summary>Where actions are recorded: the Action center</summary><div><ul class="dense">
@@ -203,7 +204,7 @@ ${row(ST, 'Pending approval', 'An action waits for a person', '<b>Approve or rej
     'A hash finds a file under any name. A file name finds only that name.',
     'A gap in the timeline can be the sensor in Critical mode, not an attacker.',
     'An internal address moves between devices. Check who had it at that time.',
-    'Pending approval means that nothing has happened yet.',
+    'Pending approval means that nothing has happened yet. Resolving the incident does not approve the action.',
   ],
   cards: [
     ['What does the device timeline show?', 'Everything Defender for Endpoint recorded on one device, in order.'],

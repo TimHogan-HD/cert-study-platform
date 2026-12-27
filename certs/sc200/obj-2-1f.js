@@ -110,23 +110,23 @@ export default {
 <div data-w="steps" data-d="path"></div>
 <p>An <b>alert</b> says "this looks bad". An <b>incident</b> is a group of alerts that seem to be one attack. To see that two alerts belong together, Defender needs something that both of them name, such as a server or an account.</p>
 <div data-w="ask" data-d="askMap"></div>
+<p><b>Entity mapping</b> in the rule tells Sentinel which column holds the account, device, or address. Without it, an alert does not show on the page of the entity.</p>
 <div class="callout trap"><b>Exam trap</b> A rule finds something, but nothing shows up in the Defender portal. Check whether <b>incident creation</b> is turned off in that rule. In the Defender portal you do not even see its alerts then.</div>` },
     { id: 'read', title: 'Read the logs behind the alert', covers: [0], html: `
 <p class="lede">A rule knows only what its query asks. It can tell you that a number is high, but not whether there is a good reason.</p>
 <p>So look for the harmless reason first, and try to prove it. If you cannot, you have found something. Here the harmless reason could be the backup.</p>
 <div data-w="kql" data-d="logs"></div>
 <div data-w="ask" data-d="askCopy"></div>
-<details class="deep"><summary>Where to look in the portal, and which role you need</summary><div><ul class="dense">
+<p>To investigate and update these incidents, you need the role <b>Microsoft Sentinel Responder</b>. To run a playbook that exists, add <b>Microsoft Sentinel Playbook Operator</b>. To create one, you need <b>Logic App Contributor</b>.</p>
+<details class="deep"><summary>Where to look in the portal</summary><div><ul class="dense">
 <li>Open the incident, then the alert, then its query and events.</li>
-<li>Select a user, device, or address to open its entity page. The tab <b>Sentinel events</b> shows what Sentinel knows about it.</li>
-<li>An alert shows up on an entity page only if the rule <b>maps</b> that entity. A rule without mapping leaves the page empty.</li>
-<li>To investigate and update incidents you need the Microsoft Sentinel Responder role. To run a playbook you also need Microsoft Sentinel Playbook Operator.</li></ul></div></details>` },
+<li>Select a user, device, or address to open its entity page. The tab <b>Sentinel events</b> shows what Sentinel knows about it.</li></ul></div></details>` },
     { id: 'work', title: 'Work the incident', covers: [0, 1], html: `
 <p class="lede">You will not be there when the next person opens this incident. What you write down is all they know.</p>
 <div data-w="worked" data-d="example"></div>
 <p>Now do the whole job for FILE-01. Your choices change the record.</p>
 <div data-w="caserun" data-d="run"></div>
-<div class="callout note"><b>Why the merge was refused</b> Defender does not join two incidents if they have different owners, if one is closed, or if they are classified differently. Remove the reason, then merge by hand. You can merge up to 5 at a time.</div>` },
+<div class="callout note"><b>Why the merge was refused</b> Defender does not join two incidents if they have different owners, if one is closed, or if they are classified differently. Remove the reason, then merge by hand. You can merge up to 5 at a time. Defender chooses which one stays. A closed incident or case cannot be merged.</div>` },
     { id: 'portal', title: 'Two portals, two sets of rules', covers: [0], html: `
 <p class="lede">Sentinel leaves the Azure portal on March 31, 2027. Many older questions still describe it there.</p>
 <p>One thought helps you remember the table. In the Azure portal, Sentinel works alone. In the Defender portal, it is one source among many, so Defender decides what is shown, and can also join its alerts with all the others.</p>
@@ -156,9 +156,10 @@ ${row(CT, 'Tasks, comments, files, due date', 'Yes', 'Yes')}
 ${row(CT, 'To work with it you need', 'Security Data Manage', 'Alerts (manage), or Microsoft Sentinel Responder')}
 </tbody></table></div>
 <div data-w="pick" data-d="which"></div>
-<details class="deep"><summary>Which case first, and how to set cases up</summary><div><ul class="dense">
-<li>The list gives each incident case a <b>priority score</b>. Above 85 is top, 15 to 85 is medium, and below 15 is low. It weighs severity, the devices and people involved, and the techniques seen.</li>
-<li>A <b>case template</b> adds your own fields and statuses, and time limits. Such a promised time is called an SLA (service level agreement).</li>
+<p>Which case do you open first? Each incident case has a <b>priority score</b>: above 85 is top, 15 to 85 is medium, and below 15 is low. It weighs severity, the devices and people involved, and the techniques seen.</p>
+<details class="deep"><summary>Templates, history, and roles</summary><div><ul class="dense">
+<li>A <b>case template</b> adds your own fields, which can be <b>required</b>, your own statuses, and time limits. Such a promised time is called an SLA (service level agreement). To change templates, you need Core security settings (manage) or Microsoft Sentinel Contributor.</li>
+<li>To manage the tasks in a case, you need the permission Response (manage).</li>
 <li>All changes to cases are kept in the table <code>SecurityCaseEvent</code>.</li>
 <li>Cases exist only in the Defender portal. The older incident page still works next to them. Microsoft's own pages disagree on whether incident cases are still in preview.</li>
 <li>You can also create an incident by hand in the Defender portal, with one alert and at least one asset. This is in preview.</li></ul></div></details>` },
@@ -168,6 +169,7 @@ ${row(CT, 'To work with it you need', 'Security Data Manage', 'Alerts (manage), 
 <div data-w="sorter" data-d="close"></div>
 <div data-w="ask" data-d="askFalse"></div>
 <div data-w="ask" data-d="askEight"></div>
+<div class="callout trap"><b>Exam trap</b> Resolving an incident or its case <b>resolves all of its active alerts</b>, also those that nobody has read. If one does not belong, move it to another incident first.</div>
 <h3>Count incidents, not updates</h3>
 <p>The table <code>SecurityIncident</code> gets a new row for <b>every change</b>. This one incident has four:</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>TimeGenerated</th><th>IncidentNumber</th><th>Status</th><th>Owner</th></tr></thead><tbody>

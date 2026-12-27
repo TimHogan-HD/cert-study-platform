@@ -126,7 +126,7 @@ const data = {
     ],
   },
 };
-const P = ['', 'Activity log', 'Resource logs'], S = ['', 'Connector', 'Table'], W = ['', 'Role'];
+const P = ['', 'Activity log', 'Resource logs'], S = ['', 'Connector', 'Table'], H = ['', 'Azure Policy', 'By hand'];
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`, head = l => `<thead><tr>${l.map(x => `<th>${x}</th>`).join('')}</tr></thead>`, t = x => `<code>${x}</code>`;
 
 export default {
@@ -145,29 +145,40 @@ export default {
 <div data-w="route" data-d="route"></div>` },
     { id: 'list', title: 'The list to know', covers: [0], html: `
 <p class="lede">The table tells you where the data comes from. Many exam questions show only a query and expect you to work back from it.</p>
-<p>You can derive most rows. Microsoft's own services have tables of their own, named after what they hold, such as sign-ins. Devices of any maker share a table, named after the <b>format</b> they speak: Syslog or Common Event Format. The exception is the Windows Security log. It has <b>three</b> possible tables, because there are three ways to collect it.</p>
+<p>You can derive most rows. Microsoft's own services have tables of their own, named after what they hold, such as sign-ins. Devices of any maker share a table, named after the <b>format</b> they speak: Syslog or Common Event Format. The exception is the Windows Security log. It has <b>three</b> possible tables, because there are three ways to collect it. Built-in rules mostly read <code>SecurityEvent</code>.</p>
 <div class="fig"><div class="bar"><b>Source, connector, table</b></div><div class="scroll"><table class="t stk">${head(['Source', ...S.slice(1)])}<tbody>
 ${row(S, 'Windows Security log', 'Windows Security Events via AMA', t('SecurityEvent'))}
 ${row(S, 'Windows events from a collector', 'Windows Forwarded Events', t('WindowsEvent'))}
 ${row(S, 'Windows Application or System log', 'Plain Azure Monitor rule', t('Event'))}
 ${row(S, 'Windows DNS server', 'Windows DNS Events via AMA', t('ASimDnsActivityLogs'))}
+${row(S, 'Windows Firewall', 'Windows Firewall Events via AMA', t('ASimNetworkSessionLogs'))}
 ${row(S, 'Linux, switches', 'Syslog via AMA', t('Syslog'))}
 ${row(S, 'Firewalls, proxies', 'Common Event Format via AMA', t('CommonSecurityLog'))}
+${row(S, 'Cisco ASA or FTD firewall', 'Cisco ASA/FTD via AMA', t('CommonSecurityLog'))}
 ${row(S, 'Text or JSON file of an app', 'Custom logs via AMA', 'Your own, ending in ' + t('_CL'))}
 ${row(S, 'Changes to Azure resources', 'Azure Activity', t('AzureActivity'))}
 ${row(S, 'Azure Key Vault, Azure SQL', 'A connector for each', t('AzureDiagnostics'))}
 ${row(S, 'Sign-ins and directory changes', 'Microsoft Entra ID', `${t('SigninLogs')}, ${t('AuditLogs')}`)}
+${row(S, 'Sign-ins by apps, not people', 'Microsoft Entra ID', `${t('AADNonInteractiveUserSignInLogs')} (for a user), ${t('AADServicePrincipalSignInLogs')} (for itself)`)}
+${row(S, 'Risky users', 'Microsoft Entra ID', t('AADRiskyUsers'))}
 ${row(S, 'Exchange, SharePoint, Teams', 'Microsoft 365', t('OfficeActivity'))}
 ${row(S, 'Defender products', 'Microsoft Defender XDR', `${t('SecurityIncident')}, ${t('SecurityAlert')}, and tables such as ${t('DeviceEvents')}`)}
+${row(S, 'Defender for Cloud alerts', 'Tenant-based Microsoft Defender for Cloud', t('SecurityAlert'))}
+${row(S, 'Sensitivity labels', 'Microsoft Purview Information Protection', t('MicrosoftPurviewInformationProtection'))}
 ${row(S, 'Amazon Web Services', 'Amazon Web Services S3', `${t('AWSCloudTrail')} and others`)}
 ${row(S, 'Google Cloud', 'GCP Pub/Sub Audit Logs', t('GCPAuditLogs'))}
 </tbody></table></div></div>
-<details class="deep"><summary>What each connector asks for</summary><div><ul class="dense">
+<h3>Three surprises to expect</h3>
+<ul class="dense"><li><b>The workspace joined the Defender portal.</b> The Defender XDR connector then turns on by itself. Older connectors for single Defender products still look connected but carry no data.</li>
+<li><b>Vulnerability tables.</b> Tables that begin with <code>DeviceTvm</code> are never sent to Sentinel. Search them in advanced hunting.</li>
+<li><b>The old agent.</b> The Azure Monitor Agent replaces the Log Analytics agent. If both collect the same log, you store and pay for it twice, so set the old connector to <b>None</b>.</li></ul>
+<h3>What each connector asks for</h3>
+<ul class="dense">
 <li><b>Any solution:</b> Microsoft Sentinel Contributor on the resource group, to install it from the Content hub.</li>
 <li><b>Any connector:</b> read and write permission on the workspace.</li>
 <li><b>Microsoft Entra ID and Defender XDR:</b> also Security Administrator in the tenant. Sign-in logs need Entra ID P1 or P2.</li>
 <li><b>Agent:</b> machines reach the internet on port 443. Machines outside Azure need Azure Arc first.</li>
-<li><b>Azure Policy:</b> Owner on every scope where you assign it.</li></ul></div></details>` },
+<li><b>Azure Policy:</b> Owner on every scope where you assign it.</li></ul>` },
     { id: 'check', title: 'Connected is not proof', covers: [0], html: `
 <p class="lede">A green status says that data came once. Only the table shows whether it still comes, and from which machines.</p>
 <div data-w="ask" data-d="askGreen"></div>
@@ -188,20 +199,27 @@ ${row(P, 'Table', t('AzureActivity'), `${t('AzureDiagnostics')}, or a table of i
 ${row(P, 'Cost to bring in', 'Free', 'You pay')}
 </tbody></table></div>
 <div data-w="triage" data-d="logs"></div>
+<p>The activity log usually leaves out <b>read operations</b>, and it never shows requests that were <b>refused</b> for missing rights.</p>
 <div data-w="ask" data-d="askPast"></div>` },
     { id: 'policy', title: 'One policy for all resources', covers: [1], html: `
 <p class="lede">Each resource needs its own diagnostic setting, and by hand somebody will forget one. <b>Azure Policy</b> gives the setting to every resource in a scope.</p>
 <p>The <b>scope</b> says where the policy counts: a resource group, a subscription, or a management group, which holds several subscriptions. The policy works through an account of its own, and that account must be given rights. Contributor can change resources but cannot give rights to others. That is why you need <b>Owner</b>. A <b>remediation task</b> is a separate run of the policy over what exists already. Try the figure with and without it.</p>
 <div data-w="policy" data-d="policy"></div>
 <div data-w="ask" data-d="askTouch"></div>
+<div class="scroll"><table class="t stk">${head(['', ...H.slice(1)])}<tbody>
+${row(H, 'Good for', 'Many resources, and those that come later', 'One resource, or a quick test')}
+${row(H, 'Existing resources', 'Need a <b>remediation task</b>', 'You set each one')}
+${row(H, 'New resources', 'Included by themselves', 'Forgotten, until someone notices')}
+${row(H, 'You need', '<b>Owner</b> on the scope', 'Permission to change that resource')}
+${row(H, 'Where', '<b>Launch Azure Policy Assignment wizard</b> on the connector page', '<b>Diagnostic settings</b> in the menu of the resource')}
+</tbody></table></div>
+<p>A connector that uses a policy is green only if data came in the last <b>14 days</b>.</p>
 <div data-w="pick" data-d="fix"></div>
 <details class="deep"><summary>Good to know about Azure logs</summary><div><ul class="dense">
-<li>One resource, or a quick test: open <b>Diagnostic settings</b> in its menu and set it by hand. For the activity log: Azure portal, <b>Monitor &gt; Activity log &gt; Export Activity Logs &gt; Add diagnostic setting</b>.</li>
-<li>A connector that uses a policy is green only if data came in the last 14 days.</li>
+<li>By hand for the activity log: Azure portal, <b>Monitor &gt; Activity log &gt; Export Activity Logs &gt; Add diagnostic setting</b>.</li>
 <li>The policy works through a managed identity, an account of its own. That account needs rights such as Monitoring Contributor and Log Analytics Contributor to create the settings.</li>
 <li>In the policy wizard, the box for a remediation task works for a <b>subscription</b>. For a management group, create the task afterwards on the Remediation page of Azure Policy.</li>
 <li>For a storage account, set the account itself <b>and</b> each part you use: blobs, files, queues, and tables.</li>
-<li>The activity log usually leaves out read operations.</li>
 <li>If the Azure Activity page still shows an old connection method, disconnect that first.</li></ul></div></details>` },
   ],
   data,

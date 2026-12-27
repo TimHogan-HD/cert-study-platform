@@ -81,8 +81,10 @@ const data = {
       ['rightanti', 'Right rows with no match', 'Ana selected the link but has no sign-in from outside.'],
       ['fullouter', 'Everything from both sides', 'Rarely needed. Rows without a partner have empty columns on one side.'],
     ],
-    end: 'The column you join on comes back twice. The right one gets a 1 at the end: <code>User1</code>.',
+    end: 'The column you join on comes back twice. The right one gets a 1 at the end: <code>User1</code>. Two more kinds, <code>rightouter</code> and <code>rightsemi</code>, are the mirror images of the left ones.',
   },
+  union: { q: 'union withsource=Source DeviceLogonEvents, IdentityLogonEvents\n| where Timestamp > ago(1d)\n| where AccountName == "svc-backup"\n| project Timestamp, Source, DeviceName, ActionType\n| sort by Timestamp asc' },
+  mailState: { q: 'EmailEvents\n| summarize arg_max(TimeGenerated, *) by NetworkMessageId, RecipientEmailAddress\n| where LatestDeliveryLocation == "Inbox/folder"' },
   joins: {
     title: 'Try it: joins', tasks: [
       { id: '31b-inner', t: 'Alerts and people', q: '<code>AlertInfo</code> has the title and severity, <code>AlertEvidence</code> has the people. <b>For each alert with High severity, show the title and the user.</b> Every pair counts.', s: 'AlertInfo\n| where Severity == "High"\n| join kind= (\n    AlertEvidence\n    | where EntityType == "User"\n    | project AlertId, AccountUpn\n) on AlertId\n| project Title, AccountUpn', a: 'AlertInfo\n| where Severity == "High"\n| join kind=inner (\n    AlertEvidence\n    | where EntityType == "User"\n    | project AlertId, AccountUpn\n) on AlertId\n| project Title, AccountUpn', hint: 'Every matching pair is <code>kind=inner</code>.', note: 'Five alerts, six rows: one alert names two users.' },
@@ -239,13 +241,19 @@ export default {
   sections: [
     { id: 'join', title: 'Join two tables', covers: [0], html: `
 <p class="lede">Each table holds a part of the story: one has the sign-ins, the other the clicks. A join puts rows side by side when a shared value, the <b>key</b>, matches.</p>
-<p>Do not learn the seven kinds by heart. The name tells you what stays. <b>Inner</b> keeps only pairs. <b>Left</b> or <b>right</b> is the list you look at. <b>Outer</b> also keeps rows without a partner, <b>semi</b> keeps only rows that have one, and <b>anti</b> only rows that have none.</p>
+<p>Do not learn the seven kinds by heart. The name tells you what stays. <b>Inner</b> keeps only pairs. <b>Left</b> or <b>right</b> is the list you look at. <b>Outer</b> also keeps rows without a partner, <b>semi</b> keeps only rows that have one, and <b>anti</b> only rows that have none. If you write no kind, you get <b>innerunique</b>, not inner.</p>
 <div data-w="joinkinds" data-d="kinds"></div>
 <div data-w="ask" data-d="askKind"></div>
 <div data-w="kql" data-d="joins"></div>
-<details class="deep"><summary>Make joins fast</summary><div><ul class="dense">
+<div class="callout trap"><b>Exam trap</b> For a fast <code>join</code>, put the <b>smaller table on the left</b>. <code>lookup</code>, a simpler join that adds columns from a small list, is the opposite: the small table goes on the <b>right</b>.</div>
+<p><b>Which columns name one program run?</b> Windows uses a <code>ProcessId</code> again after a program ends. So join on <code>DeviceId</code>, <code>ProcessId</code>, and <code>ProcessCreationTime</code> together, or on <code>ProcessUniqueId</code>.</p>
+<h3>union puts rows below each other</h3>
+<p>A join makes rows <b>wider</b>: it adds columns where a key matches. A <code>union</code> makes the list <b>longer</b>: it adds the rows of another table, and needs no key. Use it to see one account in several tables. <code>withsource</code> adds a column with the name of the table.</p>
+<div data-w="kqlcode" data-d="union"></div>
+<details class="deep"><summary>Make joins fast, and small rules</summary><div><ul class="dense">
 <li>Filter both sides by time first, and <code>project</code> only the columns you need.</li>
-<li>Put the smaller table on the left. <code>lookup</code>, a simpler join that adds columns from a small list, is the opposite: the small table goes on the right.</li>
+<li>For a key with very many different values, add <code>hint.shufflekey</code>. For a small left side, up to 100,000 rows, add <code>hint.strategy=broadcast</code>.</li>
+<li>A <code>union</code> keeps all columns of all tables and does not remove duplicates.</li>
 <li>Keys are compared exactly, including upper and lower case. Use <code>tolower()</code> on both sides if they differ.</li>
 <li>To join on two columns, write <code>on DeviceId, AccountName</code>.</li></ul></div></details>` },
     { id: 'time', title: 'Name things, and set a time window', covers: [0], html: `
@@ -257,7 +265,7 @@ export default {
 <tr><td><code>let Bad = dynamic(["203.0.113.80", "203.0.113.45"]);</code></td><td data-l="Holds">A list</td><td data-l="Use"><code>where RemoteIP in (Bad)</code></td></tr>
 <tr><td><code>let Before = SigninLogs | where ... ;</code></td><td data-l="Holds">The rows of a query</td><td data-l="Use"><code>join kind=leftanti Before on ...</code></td></tr>
 </tbody></table></div>
-<p>Each <code>let</code> ends with a semicolon. The query itself comes after the last one. With a named list of the past, you can ask what is <b>new</b>.</p>
+<p>Each <code>let</code> ends with a semicolon. The query itself comes after the last one. A <code>let</code> works only inside its own query and saves nothing. With a named list of the past, you can ask what is <b>new</b>.</p>
 <div data-w="worked" data-d="example"></div>
 <div data-w="ask" data-d="askBase"></div>
 <div data-w="kql" data-d="times"></div>` },
@@ -265,7 +273,9 @@ export default {
 <p class="lede">Some tables work like a diary: nothing is erased, and each change adds a line. To know how things are now, read only the last line about each thing.</p>
 <div data-w="beforeafter" data-d="newest"></div>
 <div data-w="ask" data-d="askState"></div>
-<div data-w="kql" data-d="latest"></div>` },
+<div data-w="kql" data-d="latest"></div>
+<p><b>The order is always the same:</b> first <code>arg_max</code>, then the filter on the state. In Sentinel, <code>EmailEvents</code> also gets a new row each time a message changes. One message can go to many people, so the group needs two columns:</p>
+<div data-w="kqlcode" data-d="mailState"></div>` },
     { id: 'unpack', title: 'Open packed columns', covers: [0], html: `
 <p class="lede">An inbox rule has a folder, and a sign-in has a city. Details like these differ from event to event, so they are often packed into one cell.</p>
 <p>To open it, look at its shape. A name with a value needs a dot. A list needs a row for each item. A sentence must be cut at words that are always the same.</p>
@@ -280,6 +290,7 @@ export default {
 <div data-w="beat" data-d="beat"></div>
 <div data-w="ask" data-d="askSpread"></div>
 <div data-w="kqlflow" data-d="beacon"></div>
+<p>To draw a result, end the query with <code>render</code>. It is always the last step, and it changes the picture, not the data. <code>timechart</code> draws lines over time, <code>columnchart</code> and <code>barchart</code> compare amounts, and <code>piechart</code> shows parts of a whole.</p>
 <div data-w="kql" data-d="series"></div>` },
     { id: 'case', title: 'Put it together', covers: [0], html: `
 <p class="lede">For each question, ask first: which rows must stand next to each other? With another table, with the past, or with the row above? Then choose the step.</p>

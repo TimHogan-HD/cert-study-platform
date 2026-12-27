@@ -71,8 +71,8 @@ const data = {
   path: {
     title: 'How an event travels', rows: [
       ['Windows', 'Windows writes the event', 'Only if the <b>audit policy</b> says so. What Windows does not write, nobody can collect.', C.off],
-      ['Rule', 'The data collection rule filters', 'A <b>data collection rule (DCR)</b> is made in Azure and linked to machines. It says which events to send, and where.', C.az],
-      ['Agent', 'The agent sends what is left', 'The <b>Azure Monitor Agent (AMA)</b> reads the log on the server and applies the filter there.', C.agent],
+      ['Rule', 'The data collection rule filters', 'A <b>data collection rule (DCR)</b> is made in Azure and linked to machines. It says which events to send, and where. To create one, you need <b>Monitoring Contributor</b>.', C.az],
+      ['Agent', 'The agent sends what is left', 'The <b>Azure Monitor Agent (AMA)</b> reads the log on the server and applies the filter there. It is installed by itself on machines you add to the rule. Machines outside Azure need <b>Azure Arc</b> first.', C.agent],
       ['Table', 'The event lands in Sentinel', 'With the connector Windows Security Events via AMA, that is <code>SecurityEvent</code>. You pay for what arrives.', C.ms],
     ],
     end: 'One rule can serve many machines, and one machine can have several rules. The rule may be in another subscription, but must be in the <b>same tenant</b> as the machines.',
@@ -133,7 +133,7 @@ const data = {
     ],
   },
 };
-const E = ['', 'Minimal', 'Common', 'All', 'Custom'], A = ['', 'Agent on each machine', 'Forwarding'], M = ['', 'Who starts', 'Longest wait', 'Choose it when'];
+const G = ['Where', 'What to do', 'How'], E = ['', 'Minimal', 'Common', 'All', 'Custom'], A = ['', 'Agent on each machine', 'Forwarding'], V = ['What happened', 'Event', 'Collected by'], M = ['', 'Who starts', 'Longest wait', 'Choose it when'];
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`, head = l => `<thead><tr>${l.map(x => `<th>${x}</th>`).join('')}</tr></thead>`, t = x => `<code>${x}</code>`;
 
 export default {
@@ -152,7 +152,19 @@ ${row(E, 'Audit trail', 'No', 'Yes', 'Yes', 'You decide')}
 ${row(E, 'Sign-out, 4634', 'No', 'Yes', 'Yes', 'If you add it')}
 ${row(E, 'Kerberos service tickets, 4769, and NTLM checks, 4776', 'No', '<b>No</b>', 'Yes', 'If you add it')}
 </tbody></table></div></div>
-<div data-w="ask" data-d="askOut"></div>` },
+<div data-w="ask" data-d="askOut"></div>
+<div class="fig"><div class="bar"><b>Event numbers to know</b></div><div class="scroll"><table class="t stk">${head(V)}<tbody>
+${row(V, 'Sign-in worked, or failed', '4624, 4625', 'Minimal and Common')}
+${row(V, 'Program started', '4688', 'Minimal and Common')}
+${row(V, 'Security log cleared', '1102', 'Minimal and Common')}
+${row(V, 'User created', '4720', 'Minimal and Common')}
+${row(V, 'Member added to a security group', '4728, 4732, 4756', 'Minimal and Common')}
+${row(V, 'Account locked', '4740', 'Minimal and Common')}
+${row(V, 'Sign-in with the typed password of another account', '4648', '<b>Common only</b>')}
+${row(V, 'Sign-in with administrator rights', '4672', '<b>Common only</b>')}
+${row(V, 'Service installed', '4697', '<b>Common only</b>')}
+${row(V, 'Kerberos ticket at sign-in, or its failed check', '4768, 4771', '<b>Common only</b>')}
+</tbody></table></div><div class="cap">The set All brings every one of them. User behavior analytics reads 4624, 4625, 4648, 4672, and 4688. With Minimal, it misses two of them.</div></div>` },
     { id: 'xpath', title: 'Read and test an XPath filter', covers: [0], html: `
 <p class="lede">Sometimes no ready-made set fits. For the choice Custom, you write a small filter in <b>XPath</b>, the filter language of the Windows event log.</p>
 <p>Read a filter from left to right, like an address: which log, which event in it, and which value inside that event.</p>
@@ -161,6 +173,7 @@ ${row(['', 'Meaning'], t('Security!'), 'The log to read. Always first, with an e
 ${row(['', 'Meaning'], t('*[System[(EventID=4688)]]'), 'The number of the event. Join several with ' + t('or'))}
 ${row(['', 'Meaning'], t("and *[EventData[Data[@Name='NewProcessName']='...']]"), 'A field of the event must have exactly this value')}
 </tbody></table></div>
+<p>Only XPath version 1.0 works. The functions ${t('contains')} and ${t('starts-with')} are refused.</p>
 <p>A wrong filter and a quiet server look the same in Sentinel: no rows. So test the filter on a server before you put it in the rule. There, the two give different answers. Leave out the log name and the exclamation mark:</p>
 <pre class="l13b-code">$XPath = '*[System[(EventID=4769)]]'
 Get-WinEvent -LogName 'Security' -FilterXPath $XPath</pre>
@@ -171,11 +184,9 @@ ${row(['', 'Meaning'], 'The specified query is invalid', 'The filter has a mista
 </tbody></table></div>
 <div data-w="ask" data-d="askCopy"></div>
 <details class="deep"><summary>Limits, and where to find it</summary><div><ul class="dense">
-<li>Only XPath version 1.0. ${t('contains')} and ${t('starts-with')} do not work.</li>
 <li>Up to 20 expressions in a box, and up to 100 boxes in a rule.</li>
 <li>Where: <b>Microsoft Sentinel &gt; Configuration &gt; Data connectors &gt; Windows Security Events via AMA &gt; Open connector page &gt; Create data collection rule</b>.</li>
-<li>You need read and write permission on the workspace, Monitoring Contributor to create the rule, and rights on the machines to install the agent.</li>
-<li>The agent is installed by itself on the machines you add. Machines outside Azure need Azure Arc first.</li></ul></div></details>` },
+<li>Besides Monitoring Contributor, you need read and write permission on the workspace, and rights on the machines to install the agent.</li></ul></div></details>` },
     { id: 'build', title: 'Build the rule', covers: [0], html: `
 <p class="lede">First watch how an engineer closes one gap without paying for everything. Then do it yourself.</p>
 <div data-w="worked" data-d="example"></div>
@@ -192,13 +203,21 @@ ${row(['', 'Meaning'], 'The specified query is invalid', 'The filter has a mista
 ${row(A, 'Agent, and Azure Arc outside Azure', 'On every machine', 'Only on the collector')}
 ${row(A, 'Connector', 'Windows Security Events via AMA', 'Windows Forwarded Events')}
 ${row(A, 'Table', t('SecurityEvent'), t('WindowsEvent'))}
-${row(A, 'Built-in rules', 'Match', 'Many must be changed')}
+${row(A, 'Built-in rules', 'Match', 'Many must be changed, or read a common format (ASIM)')}
 ${row(A, 'Weak point', 'You must install the agent everywhere', 'If the collector stops, all go silent')}
 ${row(A, 'Choose it when', 'You can. This is the normal way', 'Agents are not allowed, or forwarding runs already')}
+</tbody></table></div>
+<h3>What forwarding needs</h3>
+<div class="scroll"><table class="t stk">${head(G)}<tbody>
+${row(G, 'Collector', 'Start the collector service', t('wecutil qc'))}
+${row(G, 'Computers', 'Start Windows Remote Management, and set the address of the collector', 'Group Policy, setting <b>SubscriptionManager</b>')}
+${row(G, 'Computers', 'Let <b>NETWORK SERVICE</b> read the Security log', 'Group <b>Event Log Readers</b>')}
+${row(G, 'Line between them', 'In the domain: Kerberos. Content is encrypted, also over HTTP', 'Port 5985')}
+${row(G, 'Line between them', 'Outside the domain: certificates and HTTPS', 'Port 5986')}
 </tbody></table></div>` },
     { id: 'plan', title: 'Plan it, and repair it', covers: [1], html: `
 <p class="lede">Two questions decide a subscription: who should start the conversation, and how long may an event wait?</p>
-<p>If the <b>collector</b> starts, it needs a list with the name of each computer, and somebody must keep that list up to date. If the <b>computers</b> start, they need only one address, and a new computer gets it by Group Policy. The delivery mode is a trade between a busy line and a long wait.</p>
+<p>If the <b>collector</b> starts, it needs a list with the name of each computer, and somebody must keep that list up to date. This is a <b>collector initiated</b> subscription, for a few machines. If the <b>computers</b> start, they need only one address, and a new computer gets it by Group Policy. This is <b>source initiated</b>, for many machines. The delivery mode is a trade between a busy line and a long wait.</p>
 <div class="scroll"><table class="t stk">${head(['Delivery mode', ...M.slice(1)])}<tbody>
 ${row(M, 'Normal', 'The collector fetches', '15 minutes, or 5 events', 'A delay is fine')}
 ${row(M, 'Minimize Bandwidth', 'The computer sends', '6 hours', 'The line is slow')}

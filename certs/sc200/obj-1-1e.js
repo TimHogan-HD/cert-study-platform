@@ -66,9 +66,9 @@ const data = {
   trig: {
     title: 'Triggers', layout: 'chips',
     cmp: { cols: ['Starts when', 'What it can do', 'Conditions'], rows: [
-      ['A new incident appears in the portal', 'Every action', 'Rule name, severity, status, entities, tags, and more'],
-      ['Status, owner, or severity changes, or something is added', 'Every action', 'The same, and also Changed, Changed from, Changed to, and Added'],
-      ['A Sentinel scheduled or NRT rule raises an alert', 'Only: run a playbook', 'Only the name of the analytics rule'],
+      ['A new incident appears in the portal, from Sentinel or from Defender', 'Every action', 'Rule name, severity, status, entities, tags, and more'],
+      ['Status, owner, or severity changes, or an alert, comment, tag, or tactic is added', 'Every action', 'The same, and also Changed, Changed from, Changed to, and Added'],
+      ['A Sentinel scheduled or NRT rule raises an alert. Not for alerts from Defender products', 'Only: run a playbook', 'Only the name of the analytics rule'],
     ] },
     items: [
       { k: 'When incident is created', color: C.rule, text: 'The usual one. In the Defender portal it also starts for incidents from Defender, not only from Sentinel.' },
@@ -152,18 +152,20 @@ export default {
 <div data-w="ask" data-d="askOrder"></div>
 <h3>What starts a rule</h3>
 <p>An incident is a case file that people work on: it has an owner, tags, and tasks. An alert is one piece of evidence. So a rule that starts from an alert has no case file to change, and only one action is left: <b>run a playbook</b>.</p>
-<div data-w="explorer" data-d="trig"></div>` },
+<div data-w="explorer" data-d="trig"></div>
+<p>With an incident trigger, a rule has <b>six actions</b>: assign owner, change status, change severity, add tags, add task, and run playbook. To close an incident, you also give a reason.</p>
+<p>For alerts from Defender products, the Defender portal has the <b>Enhanced Alert Trigger</b>. Such a rule has one action, and no order or expiration.</p>` },
     { id: 'build', title: 'Build a rule', covers: [0], html: `
 <p class="lede">A rule that catches too little is annoying. A rule that closes too much hides an attack. So test each condition on incidents that it must <b>not</b> touch.</p>
 <div data-w="worked" data-d="example"></div>
 <p>Now your turn, with three other goals. Build each rule and see what it does to four incidents. Another rule is there already, so the order matters.</p>
 <div data-w="rulebuilder" data-d="build"></div>
-<details class="deep"><summary>Where to make one, and who may</summary><div><ul class="dense">
+<h3>Where to make one, and who may</h3>
+<ul class="dense">
 <li>In the Defender portal: <b>Microsoft Sentinel &gt; Configuration &gt; Automation</b>, then <b>Create &gt; Automation rule</b>. A newer menu has <b>Automation</b> at the top level.</li>
 <li>You need the role Microsoft Sentinel Contributor.</li>
 <li>A workspace can have 512 rules. One rule can have 50 conditions and 20 actions.</li>
-<li>Actions: assign owner, change status, change severity, add tags, add task, and run playbook. To close an incident, you also give a reason.</li>
-<li>Conditions take no notice of capital letters.</li></ul></div></details>
+<li>Conditions take no notice of capital letters.</li></ul>
 <details class="deep"><summary>Check what your rules did</summary><div>
 <div data-w="kqlcode" data-d="changed"></div>
 <p>Run it in your own workspace. The practice data has no incident table.</p></div></details>` },
@@ -180,6 +182,7 @@ ${row(FP, 'Alert tuning (lesson 1.1a)', 'It depends on the action', 'Alerts from
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Automation rule</th><th>Playbook</th></tr></thead><tbody>
 ${row(VS, 'Made with', 'A form', 'Azure Logic Apps, a tool to draw workflows')}
 ${row(VS, 'Can change', 'The incident, and its tasks', 'Anything with a connector: Teams, Entra ID, a ticket system')}
+${row(VS, 'Typical jobs', 'Assign, tag, change the severity, close test incidents, add a checklist', 'Look up an address in an outside service, ask in Teams, open a ticket, turn off an account')}
 ${row(VS, 'Can wait, repeat, and decide', 'No', '<b>Yes</b>')}
 ${row(VS, 'Extra cost', 'No', 'Yes, for Logic Apps')}
 ${row(VS, 'Starts', 'By its trigger', 'From an automation rule, or by hand')}
@@ -205,14 +208,15 @@ ${row(LA, 'Workflows in one app', 'One', 'Many. Sentinel supports only <b>statef
 </tbody></table></div>
 <details class="deep"><summary>The steps</summary><div><ol class="dense">
 <li><b>Automation &gt; Create</b>, and choose a playbook with the incident trigger. Or start from <b>Playbook templates</b>. A template cannot run before you deploy it.</li>
-<li>Choose the subscription, resource group, and name. Choose <b>managed identity</b> for the connection.</li>
+<li>Choose the subscription, resource group, and name. Choose <b>managed identity</b> for the connection, as Microsoft recommends. A service principal (an app account) or a user account also works.</li>
 <li>Give this identity a Sentinel role.</li>
 <li>Add the steps in the designer, and save. Do not rename the trigger: that breaks the link with Sentinel.</li>
 <li>Test it by hand from an incident.</li>
 <li>Choose it in an automation rule, under <b>Run playbook</b>.</li></ol></div></details>
 <details class="deep"><summary>If the playbook starts from an alert</summary><div><ul class="dense">
 <li>To update or comment on the incident, a step needs the ID of the incident. Add <b>Alert - Get Incident</b> first.</li>
-<li>Attaching a playbook directly to an analytics rule is the old way. Now an automation rule with the trigger <b>When alert is created</b> does it. One page of Microsoft's documentation says that rules cannot start alert playbooks. Several others show how.</li></ul></div></details>
+<li>Attaching a playbook directly to an analytics rule is the old way. Now an automation rule with the trigger <b>When alert is created</b> does it. One page of Microsoft's documentation says that rules cannot start alert playbooks. Several others show how.</li>
+<li>In the Defender portal, the three Sentinel triggers are marked Legacy. The newer connector <b>Microsoft Defender SOC</b> has triggers for alerts and cases.</li></ul></div></details>
 <details class="deep"><summary>Playbooks written by AI</summary><div><ul class="dense">
 <li>In the Defender portal you can also describe a playbook in words, and get one as Python code: <b>Generated playbook</b>. It does not use Logic Apps.</li>
 <li>It is saved turned off. You read it, test it, and turn it on.</li>
@@ -221,13 +225,16 @@ ${row(LA, 'Workflows in one app', 'One', 'Many. Sentinel supports only <b>statef
 <p class="lede">Three parties act, each with its own key: the person, Sentinel, and the playbook. Follow the run step by step. <b>Whoever acts at the step that fails</b> is the one who lacks a role.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Who</th><th>Wants to</th><th>Needs</th></tr></thead><tbody>
 ${row(['', 'Wants to', 'Needs'], 'A person', 'Make or change a playbook', 'Logic App Contributor')}
+${row(['', 'Wants to', 'Needs'], 'A person', 'Read a playbook, or turn it on and off, but not change it', 'Logic App Operator')}
 ${row(['', 'Wants to', 'Needs'], 'A person', 'Put a playbook in an automation rule', 'Microsoft Sentinel Contributor')}
 ${row(['', 'Wants to', 'Needs'], 'A person', 'Run a playbook by hand', 'Microsoft Sentinel Playbook Operator, and Responder for the incident')}
 ${row(['', 'Wants to', 'Needs'], '<b>Sentinel</b>', 'Start a playbook from a rule', 'Microsoft Sentinel <b>Automation Contributor</b>, on the playbook\'s resource group')}
+${row(['', 'Wants to', 'Needs'], 'A person', 'Give Sentinel that role', 'Owner or User Access Administrator, on the same resource group')}
 ${row(['', 'Wants to', 'Needs'], '<b>The playbook</b>', 'Read an incident, or change it', 'Microsoft Sentinel Reader to read, Responder to change')}
 </tbody></table></div>
 <div data-w="form" data-d="perm"></div>
-<div data-w="ask" data-d="askLeft"></div>` },
+<div data-w="ask" data-d="askLeft"></div>
+<p>In the wizard, <b>Manage playbook permissions</b> gives Sentinel its role. Playbook Operator and Automation Contributor are Azure roles. The unified roles of the Defender portal do not include them.</p>` },
     { id: 'portal', title: 'After the move to the Defender portal', covers: [0, 1], html: `
 <p class="lede">In the Azure portal, Sentinel made its own incidents. In the Defender portal, <b>Defender makes them</b>: it groups alerts, gives the incident a name, and passes it on to Sentinel. Most of these changes follow from that.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Before</th><th>In the Defender portal</th></tr></thead><tbody>
@@ -236,6 +243,8 @@ ${row(DP, 'A condition on the <b>description</b>', 'It does not work any more')}
 ${row(DP, 'A condition on the <b>title</b>', 'Not safe. Defender may rename the incident. Use Analytic rule name')}
 ${row(DP, 'A rule that runs at once', 'It can start up to 10 minutes later')}
 ${row(DP, 'Two quick changes to one incident', 'They may arrive as one update, and the value in between is lost')}
+${row(DP, 'Incident creation rules, which turn alerts of Microsoft products into Sentinel incidents', 'Not supported. Turn them off')}
+${row(DP, 'Making an automation rule from inside an incident', 'Only in the Azure portal')}
 ${row(DP, 'A playbook that adds alerts to incidents, or removes them', 'It does not work any more')}
 </tbody></table></div>
 <details class="deep"><summary>New actions without a playbook (preview)</summary><div><ul class="dense">

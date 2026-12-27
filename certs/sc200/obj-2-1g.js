@@ -110,7 +110,7 @@ const data = {
       ['Something happens, on a schedule, or always', 'Security Alert Triage Agent', 'Yes. It can close false positives by itself'],
     ] },
     items: [
-      { k: 'Built-in skills', color: C.ok, text: 'The incident summary covers up to 100 alerts. <b>Guided response</b> suggests steps in four groups: triage, containment, investigation, and remediation.' },
+      { k: 'Built-in skills', color: C.ok, text: 'The <b>incident summary</b> covers up to 100 alerts. <b>Guided response</b> suggests steps in four groups: triage, containment, investigation, and remediation. Copilot can also explain scripts and files, sum up a device or an identity, write an incident report, and help with KQL.' },
       { k: 'Defender Chat', color: C.mail, text: 'In preview. It works with what you may see, as you.' },
       { k: 'Agents', color: C.id, text: 'An agent does a job from start to end, under its own identity. You check its work, not each step.' },
     ],
@@ -160,7 +160,8 @@ ${row(['', 'Email', 'Identity', 'Device', 'Server and cloud'], 'What it cannot s
 <p>Now rebuild Monday. Take care with the times: an alert shows when a product <b>decided</b>, and the event can be much earlier. Sort by what happened.</p>
 <div data-w="attackmap" data-d="map"></div>
 <div data-w="kql" data-d="gap"></div>
-<div data-w="ask" data-d="askMerge"></div>` },
+<div data-w="ask" data-d="askMerge"></div>
+<div class="callout note"><b>What joins alerts</b> Defender compares shared users, devices, files, and addresses, how close in time they are, and known sequences of attack steps. If none of these fits, merge the incidents by hand.</div>` },
     { id: 'move', title: 'Lateral movement', covers: [1], html: `
 <p class="lede">The first computer is rarely the one the attacker wants. Going from one computer or account to the next is called lateral movement.</p>
 <div data-w="ask" data-d="askQuiet"></div>
@@ -169,6 +170,8 @@ ${row(['', 'Email', 'Identity', 'Device', 'Server and cloud'], 'What it cannot s
 <h3>Help on the incident page</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th>Tool</th><th>Use it to</th></tr></thead><tbody>
 ${row(TL, 'Attack story and graph', 'Play back the alerts in order and see which users and devices they share')}
+${row(TL, 'Evidence and response', 'See the verdict on each file, address, and process (malicious, suspicious, or clean), and approve pending actions')}
+${row(TL, 'Similar incidents', 'See how earlier incidents of this kind were closed')}
 ${row(TL, 'Blast radius', 'See where the attacker <b>could go next</b> from here. It shows up to 8 paths')}
 ${row(TL, 'Go hunt', 'Open a ready query about a user, device, or address')}
 ${row(TL, 'Recommended correlations', 'See incidents that may belong to this one, without merging them')}
@@ -181,6 +184,7 @@ ${row(TL, 'Recommended correlations', 'See incidents that may belong to this one
 <p>Two questions give you the order. What can you <b>not get back</b> later? Protect that early. What would the attacker <b>undo</b>? Do that only when the attacker is out.</p>
 <div data-w="order" data-d="order"></div>
 <div data-w="ask" data-d="askLaptop"></div>
+<div class="callout trap"><b>Exam trap</b> Isolating a laptop does not end a session that was stolen and is used elsewhere. For that, <b>revoke the sessions</b> of the account.</div>
 <p>The buttons for devices, and what each one cuts off, are in <a href="#obj-2-2b">2.2b</a>.</p>` },
     { id: 'copilot', title: 'Security Copilot in an investigation', covers: [0], html: `
 <p class="lede">Security Copilot is Microsoft's AI assistant for security work. It reads faster than you, but it can mix up people, times, and causes. So you decide, not Copilot.</p>
@@ -189,8 +193,9 @@ ${row(TL, 'Recommended correlations', 'See incidents that may belong to this one
 <p>Now check a summary. For each statement ask: does the log name the same person, the same time, and the same cause? Words like "all" and "no" claim the most, so they need the most proof.</p>
 <div data-w="triage" data-d="check"></div>
 <div data-w="ask" data-d="askTwice"></div>
-<details class="deep"><summary>What you need, and how it is paid for</summary><div><ul class="dense">
-<li>Your organization pays for capacity in Security Compute Units (SCUs). Closing the Copilot pane does not save any.</li>
+<p>Copilot and its agents run on paid capacity, counted in <b>Security Compute Units (SCUs)</b>. To use them, you need access to a Security Copilot workspace that has some.</p>
+<details class="deep"><summary>Capacity, prompts, and your own guidelines</summary><div><ul class="dense">
+<li>Closing the Copilot pane does not save any capacity.</li>
 <li>An incident summary is kept for a week and shown again at no cost if the incident has hardly changed.</li>
 <li>In the separate Security Copilot portal, put the word <b>Defender</b> in your question, so that the right skill answers.</li>
 <li>Your organization can upload its own guidelines for guided response.</li></ul></div></details>` },
@@ -200,16 +205,22 @@ ${row(TL, 'Recommended correlations', 'See incidents that may belong to this one
 ${row(AG, 'Security Alert Triage Agent', 'Sorts alerts, says why, and closes false positives', 'With each new alert that it supports', 'Email is released. Identity and cloud are in preview')}
 ${row(AG, 'Threat Intelligence Briefing Agent', 'Writes a report about threats to your company', 'On a schedule, or by hand', 'Released')}
 ${row(AG, 'Threat Hunting Assistant', 'Hunts with you in plain language and shows the query', 'When you ask', 'Released')}
+${row(AG, 'Security Analyst Agent', 'Analyzes large amounts of Defender and Sentinel data, without code', 'When you ask', 'Preview')}
 ${row(AG, 'Dynamic Threat Detection Agent', 'Looks for attacks that rules missed, and raises alerts', 'Always on, nothing to set up', 'Preview')}
+${row(AG, 'Triage agents in Microsoft Purview', 'Sort alerts from data loss prevention and insider risk management', 'After an administrator turns them on', 'Preview')}
 </tbody></table></div>
 <div data-w="pick" data-d="agent"></div>
+<div class="callout trap"><b>Exam trap</b> The triage agent ignores alerts that are already resolved. If it does nothing with reported email, turn off the tuning rule <b>Auto-Resolve - Email reported by user as malware or phish</b>.</div>
+<div class="callout trap"><b>Exam trap</b> Changing a verdict does <b>not</b> teach the agent. Choose to use it as feedback, evaluate it, and save. This works for email alerts only.</div>
+<p>Copilot has no more rights than you. If an action in guided response is gray, your own permission is missing.</p>
+<p>Setting up the triage agent needs the <b>Security Administrator</b> role. Alerts from the Dynamic Threat Detection Agent have the detection source <b>Security Copilot</b>.</p>
 <details class="deep"><summary>Set up the Security Alert Triage Agent</summary><div><ul class="dense">
 <li>Older material calls it the Phishing Triage Agent. It is the same agent.</li>
-<li>For email it needs Defender for Office 365 Plan 2 and SCUs. Setting it up needs the Security Administrator role.</li>
+<li>You find agents in the Defender portal under <b>Content management &gt; Security Store</b>.</li>
+<li>For email it needs Defender for Office 365 Plan 2 and SCUs. For identity alerts it also needs Entra ID P2, Defender for Identity, and Defender for Cloud Apps. For cloud alerts it needs Defender for Containers.</li>
 <li>Give it its own agent identity, with only the permissions it needs. People who watch it need the same permissions or more.</li>
-<li>Turn off the tuning rule <b>Auto-Resolve - Email reported by user as malware or phish</b>. Otherwise the alerts are closed before the agent sees them.</li>
 <li>Its alerts get the tag <b>Agent</b>. Read its true positives first, then a sample of what it closed.</li>
-<li>To see its reasons, open the task in the incident, then <b>View agent activity</b>. Feedback works for email alerts only.</li></ul></div></details>` },
+<li>To see its reasons, open the task in the incident, then <b>View agent activity</b>.</li></ul></div></details>` },
   ],
   data,
   traps: [

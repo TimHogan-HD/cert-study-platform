@@ -86,20 +86,24 @@ const data = {
     cmp: { cols: ['What it decides', 'Allowed values', 'Usual choice'], rows: [
       ['How often the query runs', '5 minutes to 14 days', '5 minutes or 1 hour'],
       ['How far back each run looks', '5 minutes to 14 days, never shorter than the interval', 'The same as the interval, or a little more'],
-      ['How many results it takes to raise an alert', 'More than, fewer than, or exactly a number', 'More than 0'],
+      ['How many results of one run it takes to raise an alert', 'More than, fewer than, or exactly a number', 'More than 0'],
       ['One alert per run, or one per result', 'All in one, or one each (up to 150)', 'All in one'],
-      ['A pause after an alert', 'Off, or up to 24 hours', 'Off'],
+      ['A pause of the whole rule after an alert', 'Off, or up to 24 hours', 'Off'],
       ['Which columns are the account, address, or device', 'Up to 10 mappings', 'Every one you have'],
+      ['Which other columns the analyst sees in the alert', 'Up to 20', 'The ones that help to decide'],
+      ['The name, text, severity, and tactics of the alert, taken from the results', 'Up to 3 columns in the name, 3 in the text', 'Only if one text does not fit all'],
       ['Which alerts share an incident', '5 minutes to 7 days, up to 150 alerts', 'When all entities match'],
     ] },
     items: [
-      { k: 'Run query every', color: C.cut, text: 'The interval. Each run starts 5 minutes after its planned time, so that late events can still arrive.' },
+      { k: 'Run query every', color: C.cut, text: 'The interval. Each run starts 5 minutes after its planned time, so that late events can still arrive. In preview, you can also set the time of the first run.' },
       { k: 'Look up data from the last', color: C.cut, text: 'The look-back. If it is longer than the interval, runs overlap and can report the same event twice.' },
       { k: 'Alert threshold', color: C.order, text: 'Counted <b>for each run</b>. Results from one run are never added to those of the next.' },
       { k: 'Event grouping', color: C.bad, text: 'Turns results into alerts. With one alert each, results after number 149 share a last summary alert.' },
       { k: 'Suppression', color: C.off, text: 'The setting is called <b>Stop running query after alert is generated</b>. While it is stopped, the rule sees nothing at all, not even a different attacker.' },
       { k: 'Entity mapping', color: C.shape, text: 'Without it, an alert is only text. With it, Defender can connect the alert to others about the same account or device.' },
-      { k: 'Alert grouping', color: C.group, text: 'Turns alerts into incidents. It is off until you turn it on, and then each group covers 5 hours unless you change it.' },
+      { k: 'Custom details', color: C.shape, text: 'Shows values from the results in the alert itself, so that nobody has to open the log for them.' },
+      { k: 'Alert details', color: C.shape, text: 'Makes each alert different: a name such as "Spray from 203.0.113.9", or a severity that comes from a column.' },
+      { k: 'Alert grouping', color: C.group, text: 'Turns alerts into incidents. It is off until you turn it on, and then each group covers 5 hours unless you change it. There are three ways to group: all entities match (recommended), all alerts of the rule, or only the entities and details you select.' },
     ],
   },
   tune: {
@@ -129,18 +133,20 @@ const data = {
   types: {
     title: 'The kinds of analytics rule', layout: 'chips',
     cmp: { cols: ['Who writes the test', 'Runs', 'What comes out', 'In the Defender portal'], rows: [
-      ['You, in KQL', 'Every 5 minutes to 14 days', 'Alerts and incidents', 'Yes'],
-      ['You, in KQL', 'Every minute', 'Alerts and incidents', 'Yes'],
+      ['You, in KQL', 'Every 5 minutes to 14 days. Up to 512 turned on', 'Alerts and incidents', 'Yes'],
+      ['You, in KQL, with no threshold', 'Every minute. Up to 50 turned on', 'Alerts and incidents', 'Yes'],
       ['Microsoft, with its own threat indicators', 'By itself', 'Alerts and incidents', 'Yes'],
       ['Machine learning, from a template', 'Set by the template', 'Rows in the Anomalies table, no alerts', 'Yes'],
+      ['Machine learning, only on or off', 'By itself', 'Alerts and incidents', 'Not documented'],
       ['Machine learning you cannot see or change', 'By itself', 'Incidents', 'No, Defender does this job'],
       ['Nobody: it passes on alerts from other products', 'At once', 'Incidents', 'No, Defender does this job'],
     ] },
     items: [
-      { k: 'Scheduled', color: C.cut, text: 'The one you will write most. Up to 512 can be turned on in a workspace.' },
-      { k: 'NRT (near real time)', color: C.cut, text: 'Looks at one minute of data, about two minutes behind. There is no schedule and no threshold to set. Only 50 can be turned on, so keep them for urgent, simple matches.' },
-      { k: 'Threat intelligence', color: C.shape, text: 'Compares your logs with addresses and domains that Microsoft knows are bad. There is one such rule: you turn it on or off.' },
+      { k: 'Scheduled', color: C.cut, text: 'The one you will write most. The limit of 512 is for each workspace.' },
+      { k: 'NRT (near real time)', color: C.cut, text: 'Looks at one minute of data, about two minutes behind. There is no schedule and no threshold to set. One run makes at most 30 alerts. Keep these rules for urgent, simple matches.' },
+      { k: 'Threat intelligence', color: C.shape, text: 'Compares your logs with addresses and domains that Microsoft knows are bad. There is one such rule, <b>Microsoft Defender Threat Intelligence Analytics</b>: you turn it on or off. It is free, and reads logs such as <code>CommonSecurityLog</code>, <code>Syslog</code>, DNS, <code>OfficeActivity</code>, and <code>AzureActivity</code>. Allowed traffic gives a high severity, blocked traffic a lower one.' },
       { k: 'Anomaly', color: C.group, text: 'Learns what is normal, then notes what is not. To change one, duplicate it and tune the copy.' },
+      { k: 'ML behavior analytics', color: C.group, text: 'In preview. ML stands for machine learning. It finds unusual sign-ins over SSH and RDP (remote desktop), by address, place, and user. For RDP it needs Windows event 4624, and 30 days of data to learn from.' },
       { k: 'Fusion', color: C.off, text: 'Joined many weak signals into one incident. In the Defender portal its place is taken by Defender\'s own correlation. Older study material still gives it as the answer.' },
       { k: 'Microsoft security', color: C.off, text: 'Turned alerts from other Microsoft products into incidents. It is turned off for you when Sentinel joins the Defender portal.' },
     ],
@@ -175,11 +181,17 @@ export default {
 <div data-w="steps" data-d="chain"></div>
 <p>One failed sign-in means nothing, because everybody mistypes a password. So the question must describe the <b>pattern</b>, and not the single event. For a password spray, the pattern is one address and many accounts.</p>
 <div data-w="kqlflow" data-d="query"></div>
-<details class="deep"><summary>Where to make one, and who may</summary><div><ul class="dense">
-<li>In the Defender portal: <b>Investigation &amp; response &gt; Detection &gt; Analytics</b>, then <b>Create &gt; Scheduled query rule</b>. The screens are General, Set rule logic, Incident settings, Automated response, and Review and create.</li>
-<li>You need the Microsoft Sentinel Contributor role, or write permission on the workspace and its resource group.</li>
+<h3>Where to make one, and who may</h3>
+<ul class="dense">
+<li>In the Defender portal: <b>Investigation &amp; response &gt; Detection &gt; Analytics</b>, then <b>Create &gt; Scheduled query rule</b> or <b>NRT query rule</b>.</li>
+<li>You need the role <b>Microsoft Sentinel Contributor</b>.</li>
 <li>Most rules start from a template. Templates come from the Content hub, and you change them to fit.</li>
-<li><b>Test with current data</b> in the wizard shows what the last 50 runs would have found.</li></ul></div></details>` },
+<li><b>Test with current data</b> in the wizard shows what the last 50 runs would have found.</li></ul>
+<details class="deep"><summary>The screens of the wizard</summary><div><ul class="dense">
+<li><b>General:</b> name, severity, MITRE ATT&amp;CK techniques, and whether the rule is on.</li>
+<li><b>Set rule logic:</b> the query, entity mapping, details, schedule, threshold, event grouping, and suppression.</li>
+<li><b>Incident settings:</b> create incidents, and alert grouping.</li>
+<li><b>Automated response:</b> automation rules. Then <b>Review and create</b>.</li></ul></div></details>` },
     { id: 'tune', title: 'Schedule and tune', covers: [0], html: `
 <p class="lede">The same query can miss an attack, or report it 291 times. The schedule makes the difference, because it decides what each run can see.</p>
 <div data-w="worked" data-d="example"></div>
@@ -199,8 +211,8 @@ export default {
 <div data-w="sorter" data-d="sort"></div>
 <p>If the results themselves are wrong, no grouping helps. Then you have to repair the question.</p>
 <div data-w="kql" data-d="write"></div>
+<div class="callout note"><b>In the Defender portal</b> Defender makes the incidents, not Sentinel. Still leave <b>Create incidents</b> turned on in the rule, or none appear.</div>
 <details class="deep"><summary>Grouping in the Defender portal</summary><div><ul class="dense">
-<li>Defender makes the incidents, not Sentinel. Leave <b>Create incidents</b> turned on, or none appear.</li>
 <li>Defender may also join alerts in its own way, so the result can differ from your grouping settings.</li>
 <li>Reopening a closed incident when a matching alert arrives is not available there.</li></ul></div></details>` },
     { id: 'types', title: 'Choose the kind of rule', covers: [0], html: `
@@ -216,6 +228,7 @@ ${row(VS, 'Isolate the device as part of the rule', 'No', '<b>Yes</b>')}
 ${row(VS, 'Start an automation rule', '<b>Yes</b>', 'Planned')}
 ${row(VS, 'Set your own alert grouping or suppression', '<b>Yes</b>', 'No')}
 ${row(VS, 'Raise alerts without incidents', '<b>Yes</b>', 'No')}
+${row(VS, 'Search several workspaces in one rule', '<b>Yes</b>', 'Planned')}
 ${row(VS, 'Install it from the Content hub', '<b>Yes</b>', 'Planned')}
 </tbody></table></div>` },
     { id: 'manage', title: 'Keep rules healthy', covers: [0], html: `
@@ -230,7 +243,8 @@ ${row(FX, 'Alerts, but no incidents', 'Create incidents is off', 'Turn it on in 
 </tbody></table></div>
 <details class="deep"><summary>More limits worth knowing</summary><div><ul class="dense">
 <li>A query can be up to 10,000 characters. It cannot use <code>search *</code> or <code>union *</code>.</li>
-<li>One rule can hold 10 entity mappings, with up to 3 identifiers each, and 20 custom details.</li>
+<li>Each entity mapping has up to 3 identifiers, such as the name and the domain of an account.</li>
+<li>A workspace holds up to 1,024 scheduled rules and 100 NRT rules, if you also count the ones that are turned off.</li>
 <li>An alert holds up to 500 entities.</li>
 <li>To move rules between workspaces, export and import them as Azure Resource Manager templates.</li></ul></div></details>` },
   ],

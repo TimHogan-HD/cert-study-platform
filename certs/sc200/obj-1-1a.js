@@ -73,8 +73,8 @@ const data = {
     title: 'Which email rule?', layout: 'chips',
     cmp: { cols: ['Sends an email when', 'You choose', 'Where'], rows: [
       ['An incident is created or updated', 'Severity, source, device groups, one email per incident', 'Defender XDR, Incidents tab'],
-      ['Someone, or Defender itself, acts on a device, email, or account', 'Manual or automated, which actions, completed or failed', 'Defender XDR, Actions tab'],
-      ['Microsoft publishes or updates a report about a threat', 'All reports, or a type or tag such as Ransomware', 'Defender XDR, Threat analytics tab'],
+      ['Someone, or Defender itself, acts on a device, email, or account. Not for actions of a custom detection rule', 'Manual or automated, which actions, completed or failed', 'Defender XDR, Actions tab'],
+      ['Microsoft publishes or updates a report about a threat', 'All reports, or a type or tag such as Ransomware', 'Defender XDR, Threat analytics tab. The exam outline calls it Threat intelligence'],
       ['A weakness is found on your devices, or gets a public exploit', 'Which events, and from which severity', 'Endpoints, Vulnerabilities tab'],
       ['A Defender for Identity sensor has a problem', 'Recipients', 'Identities, Health issues notifications'],
     ] },
@@ -175,11 +175,12 @@ export default {
 <div data-w="explorer" data-d="rules"></div>
 <div data-w="ask" data-d="askMail"></div>
 <div data-w="form" data-d="mail"></div>
-<details class="deep"><summary>Where it is, and who may</summary><div><ul class="dense">
+<h3>Where it is, and who may</h3>
+<ul class="dense">
 <li><b>Settings &gt; Microsoft Defender XDR &gt; General &gt; Email notifications</b>, with the tabs Incidents, Actions, and Threat analytics.</li>
 <li>You need the permission <b>Manage security settings</b>, or the Security Administrator role.</li>
 <li>With role-based access, you can only make rules for device groups that you manage. Only a Global Administrator can manage a rule for all device groups.</li>
-<li>If a device group is deleted, it disappears from the rules too. A rule that had only that group is deleted.</li></ul></div></details>
+<li>If a device group is deleted, it disappears from the rules too. A rule that had only that group is deleted.</li></ul>
 <div class="callout note"><b>No email arriving?</b> First look in the junk folder and the mail filters. And remember that a new recipient hears only about incidents that arrive after they were added.</div>` },
     { id: 'tuning', title: 'Tune an alert', covers: [1], html: `
 <p class="lede">Tuning says what to do with an alert that you already understand. The older name is suppression.</p>
@@ -190,19 +191,21 @@ export default {
 <div data-w="worked" data-d="example"></div>
 <p>Now check a cause yourself. Everybody says that it is just the mail carrier. Is it?</p>
 <div data-w="kql" data-d="check"></div>
-<details class="deep"><summary>How to make a tuning rule</summary><div><ul class="dense">
+<h3>How to make a tuning rule</h3>
+<ul class="dense">
 <li>From an alert: open it and select <b>Tune alert</b>. This matches the <b>type</b> of alert, not its title.</li>
 <li>From the settings: <b>Settings &gt; Microsoft Defender XDR &gt; Alert tuning &gt; Add new rule</b>. Here you can also match the title.</li>
 <li>Conditions use evidence, such as a file, a process, or a scheduled task. Join them with AND and OR, up to 200 in one rule.</li>
-<li>You need the Security Administrator role, or the permission <b>Detection tuning (manage)</b>.</li></ul></div></details>
+<li>You need the Security Administrator role, or the permission <b>Detection tuning (manage)</b>.</li></ul>
 <h3>Wildcards in a condition</h3>
-<p><b>Equals</b> compares the whole text letter by letter, and there a star means "anything". <b>Contains</b> searches for the text just as you typed it, so a star is only a star. Every row follows from that.</p>
+<p><b>Equals</b> and <b>Not equals</b> compare the whole text letter by letter, and there a star means "anything". <b>Contains</b> searches for the text just as you typed it, so a star is only a star. Every row follows from that.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Condition</th><th>Finds</th><th>Does not find</th></tr></thead><tbody>
 ${row(WC, 'Equals <code>C:\\Tools\\*</code>', 'Anything in that folder', '<code>c:\\tools\\a.exe</code>, because capital letters count')}
 ${row(WC, 'Contains <code>C:\\Tools\\</code>', 'Any path with that text, in capitals or not', 'Other folders')}
 ${row(WC, 'Contains <code>C:\\Tools\\*</code>', 'Only a path with a real star in it', 'Everything you wanted')}
 ${row(WC, 'Address <code>192.0.2.0/24</code>', 'All addresses in that range', '<code>192.0.2.*</code> is not accepted')}
-</tbody></table></div>` },
+</tbody></table></div>
+<p>File hashes, account names, severity, and the alert type take no star at all.</p>` },
     { id: 'queue', title: 'Clean a queue', covers: [1], html: `
 <p class="lede">Six groups of alerts, and an attack is hidden among them. For each group, ask who caused it and who needs the record. Then choose the <b>narrowest</b> rule that does the job.</p>
 <div data-w="alertqueue" data-d="queue"></div>
@@ -219,12 +222,13 @@ ${row(['', 'By default', 'Where to change it'], 'Sentinel analytics rules', '<b>
 </tbody></table></div>
 <p>Defender can also merge two incidents that exist already. It holds back when <b>people</b> have already decided different things about them. Alerts from Sentinel can take part only if they come from the <b>primary workspace</b>, the main one that is connected to Defender.</p>
 <div data-w="triage" data-d="merge"></div>
-<details class="deep"><summary>The settings in detail</summary><div><ul class="dense">
+<h3>The settings</h3>
+<ul class="dense">
 <li>The switch for the tenant: <b>System &gt; Settings &gt; Microsoft Defender XDR &gt; Rules &gt; Incident correlation</b>. It is off.</li>
-<li>In an analytics rule, <b>Incident settings</b> offers Tenant default, Enabled, and Disabled. The choice is written at the very start of the rule's description: <code>#INC_CORR#</code> to include, <code>#DONT_CORR#</code> to leave out.</li>
+<li>In an analytics rule, <b>Incident settings</b> offers Tenant default, Enabled, and Disabled. The choice is written at the very start of the rule's description: <code>#INC_CORR#</code> to include, <code>#DONT_CORR#</code> to leave out. You need the role Microsoft Sentinel Contributor.</li>
 <li>A change counts for new alerts only.</li>
-<li>When two incidents merge, one is closed and gets the tag <b>Redirected</b>. You cannot choose which one.</li>
-<li>Defender for Endpoint can also keep incidents apart by device group. Microsoft does not recommend it in general.</li></ul></div></details>` },
+<li>When two incidents merge, one is closed and gets the tag <b>Redirected</b>. You cannot choose which one. Two incidents also stay apart if the result would hold too many entities.</li>
+<li>Defender for Endpoint can also keep incidents apart by device group. Microsoft does not recommend it in general.</li></ul>` },
     { id: 'names', title: 'Three things called suppression', covers: [1], html: `
 <p class="lede">Read which product the question names. Then ask whether the detection still runs. That is the difference that matters.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Where</th><th>What it does</th><th>Is the alert made?</th></tr></thead><tbody>

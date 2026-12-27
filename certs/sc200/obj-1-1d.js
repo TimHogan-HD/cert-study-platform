@@ -130,9 +130,9 @@ const data = {
   acts: {
     title: 'What attack disruption can do', layout: 'chips',
     cmp: { cols: ['What happens', 'Needs', 'Good to know'], rows: [
-      ['All other devices with Defender refuse the device', 'Defender for Endpoint, device discovery in Standard mode', 'Works on devices without Defender'],
+      ['All other devices with Defender refuse the device', 'Defender for Endpoint, device discovery in Standard mode', 'Works on devices without Defender. Can also contain one IP address'],
       ['Devices with Defender refuse the account', 'Defender for Endpoint', 'Ends by itself after 5 days'],
-      ['The device cuts itself off', 'Defender for Endpoint', 'Preview, user computers only'],
+      ['The device cuts itself off', 'Defender for Endpoint', 'Preview, user computers only. The device must have Defender'],
       ['The on-premises account is turned off', 'Defender for Identity on the domain controllers', 'Works everywhere in the domain'],
       ['The cloud account is stopped, and its sessions end', 'Microsoft Entra ID', 'Stops a stolen session'],
       ['A harmful app loses its access', 'Defender for Cloud Apps', 'Helps when an app reads mail'],
@@ -184,11 +184,12 @@ export default {
     { id: 'groups', title: 'Device groups', covers: [2], html: `
 <p class="lede">A device group answers two questions for each device: who may open it, and what may Defender do there without asking?</p>
 <p>The answers differ, because the devices do. A mistake on one laptop disturbs one person. A mistake on the server that checks all sign-ins disturbs everybody.</p>
-<p>You write a rule for each group, based on name, domain, tag, or operating system. Groups have a <b>rank</b>. Defender goes down the list from rank 1, and a device joins <b>the first group that fits</b>, and no other.</p>
+<p>You write a rule for each group, based on name, domain, tag, or operating system. Groups have a <b>rank</b>. Rank 1 is the highest. Defender goes down the list from there, and a device joins <b>the first group that fits</b>, and no other. A device that fits none goes to <b>Ungrouped devices (default)</b>.</p>
 <div data-w="ask" data-d="askOne"></div>
 <p>With <b>User access</b> you choose the team that may open the devices of a group. If you choose nobody, the group is open to <b>everyone</b> who can use the portal.</p>
-<details class="deep"><summary>Where it is, and the rules for rules</summary><div><ul class="dense">
-<li><b>Settings &gt; Endpoints &gt; Permissions &gt; Device groups</b>. Select <b>Apply changes</b> at the end. It can take from minutes to several hours.</li>
+<p>You set all of this under <b>Settings &gt; Endpoints &gt; Permissions &gt; Device groups</b>.</p>
+<details class="deep"><summary>Rules for device groups</summary><div><ul class="dense">
+<li>Select <b>Apply changes</b> at the end. It can take from minutes to several hours.</li>
 <li>Between two properties the rule means AND. Between several values of one property it means OR, with up to 10 values.</li>
 <li>The preview shows up to 10 devices that fit.</li>
 <li>Ungrouped devices cannot be deleted or moved, but you can set its level and access.</li>
@@ -203,6 +204,7 @@ ${row(LV, 'Semi, non-temp folders', 'Files in temporary folders, such as Downloa
 ${row(LV, 'Semi, all folders', 'Nothing', 'Everything')}
 ${row(LV, 'No automated response', 'Nothing', 'Nothing. Nobody is asked either')}
 </tbody></table></div>
+<p>The default is <b>Full</b> for tenants made on or after August 16, 2020. In older ones it was Semi, all folders.</p>
 <div data-w="ask" data-d="askWait"></div>
 <div data-w="triage" data-d="wait"></div>
 <h3>Order and level together</h3>
@@ -222,9 +224,10 @@ ${row(PM, 'Change things with live response', 'Advanced live response', 'Live re
 ${row(PM, 'Tune alerts, add indicators', 'Detection tuning (manage)', 'Manage security settings')}
 ${row(PM, 'Change advanced features, roles, and device groups', 'System settings', 'Manage portal system settings')}
 </tbody></table></div>
+<p>The names under "Permission today" belong to <b>unified role-based access control</b>, one place for the roles of all Defender products. To change device groups, you need Security Administrator or the permission System settings.</p>
 <details class="deep"><summary>New and old roles</summary><div><ul class="dense">
-<li>The new model is called <b>unified role-based access control</b>: one place for the roles of all Defender products. Companies that started with Defender for Endpoint after February 16, 2025 have only this one.</li>
-<li>It is under <b>System &gt; Permissions &gt; Microsoft Defender XDR &gt; Roles</b>. For an older company, it does nothing until someone <b>activates</b> it for each product.</li>
+<li>Companies that started with Defender for Endpoint after February 16, 2025 have only the unified roles.</li>
+<li>They are under <b>System &gt; Permissions &gt; Microsoft Defender XDR &gt; Roles</b>. For an older company, they do nothing until someone <b>activates</b> them for each product.</li>
 <li>The order of work: make a group of people in Entra ID, give it a role, then choose it as <b>User access</b> in the device group.</li></ul></div></details>
 <h3>Three things called group or tag</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>What it is for</th><th>How devices get in</th></tr></thead><tbody>
@@ -244,13 +247,16 @@ ${row(['', 'On devices', 'In email'], 'Older questions', 'May still say "Initiat
 </tbody></table></div>
 <p>In email, the answer depends on the sign that the messages share. The same bad link is a strong sign. Two messages that only look alike may be harmless, so a person should look.</p>
 <div data-w="form" data-d="mdo"></div>
-<details class="deep"><summary>The Action center</summary><div><ul class="dense">
+<p>The automatic action for email is always <b>Soft delete</b>. A cluster with more than <b>10,000 messages</b> waits for a person in any case.</p>
+<h3>The Action center</h3>
+<ul class="dense">
 <li><b>Actions &amp; submissions &gt; Action center</b>. The tab <b>Pending</b> holds what waits for you, and <b>History</b> what was done.</li>
 <li>A pending action expires after 7 days. That counts as a no.</li>
 <li>To find what automation did with email: <b>Decided by</b> is Automation in the history. In hunting, look in <code>EmailPostDeliveryEvents</code> for the action type <code>Automated Remediation</code>.</li>
-<li>Actions on devices can be approved with Security Administrator or Response (manage). Actions on email need Search and Purge too.</li></ul></div></details>` },
+<li>Actions on devices can be approved with Security Administrator or Response (manage). Actions on email need Security Administrator and the role <b>Search and Purge</b>.</li></ul>` },
     { id: 'disrupt', title: 'Automatic attack disruption', covers: [1], html: `
-<p class="lede">Attack disruption looks at a whole attack, not at one alert. When Defender is almost certain, it cuts the attacker off within minutes and asks nobody.</p>
+<p class="lede">Attack disruption looks at a whole attack, not at one alert. When Defender is almost certain (99% or more), it cuts the attacker off within minutes and asks nobody.</p>
+<p>It covers attacks such as ransomware run by a person, business email compromise (fraud with a stolen mailbox), and phishing that steals the session between the user and the real site (adversary-in-the-middle).</p>
 <p>Think of a fire door. It closes by itself when there is smoke, because a fire spreads faster than anyone can decide. If it was a false alarm, you open the door again. Disruption works the same way: it does not repair anything, it <b>stops the spread</b>, and each action can be undone.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Automated investigation</th><th>Attack disruption</th><th>Playbook</th></tr></thead><tbody>
 ${row(TL, 'Works on', 'One alert and its evidence', 'A whole attack in progress', 'What you design')}
@@ -267,11 +273,13 @@ ${row(TL, 'Asks first', 'It depends on the settings', 'No', 'Only if you build t
 <ul class="dense">
 <li><b>Device groups</b>: Full, or a Semi level. Disruption does not ask in either case. <b>No automated response takes the group out.</b></li>
 <li><b>Device discovery</b> in Standard mode, for devices without Defender.</li>
-<li><b>Defender for Identity</b>: a sensor on the domain controllers, auditing turned on, and an action account.</li>
+<li><b>Defender for Identity</b>: a sensor on the domain controllers, auditing turned on, and an action account (LocalSystem by default).</li>
+<li><b>Defender Antivirus</b> may be active, passive, or passive with EDR in block mode. Disruption works with all three.</li>
 <li><b>Defender for Cloud Apps</b>: the Microsoft 365 connector, with every box selected.</li>
 <li><b>Mailbox auditing</b> in Exchange Online.</li></ul>
 <p>Some things must never be cut off. Each exception is also a place where an attacker is left alone, so make it as small as you can.</p>
-<div data-w="form" data-d="dis"></div>` },
+<div data-w="form" data-d="dis"></div>
+<p>All exceptions are under <b>Settings &gt; Microsoft Defender XDR &gt; Automated response</b>: users on the page <b>Identities</b>, and addresses or ranges under <b>Devices</b>, on the tab <b>Policy application</b>. A Security Administrator can set them.</p>` },
     { id: 'after', title: 'After it has acted', covers: [1], html: `
 <p class="lede">Someone calls: "I cannot sign in." First find out if Defender did that, and why.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Where you see it</th><th>What you see</th></tr></thead><tbody>

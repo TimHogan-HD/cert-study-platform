@@ -3,6 +3,7 @@
 const C = { stop: '#c8333b', look: '#3451d1', fix: '#0e9f8e', auto: '#8e4ec6', off: '#5b6475', order: '#d4890b' };
 const yes = '<span class="kt-y">Works</span>', no = '<span class="cut">Blocked</span>';
 const cols = ['', 'Isolate the laptop', 'Contain the old printer', 'Contain user svc-backup', 'Disable user svc-backup'];
+const PE = ['', 'You need the permission'], UN = ['', 'Where'];
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 
 const data = {
@@ -73,13 +74,13 @@ const data = {
       ['Stops a file from running anywhere', 'It must not run again, on any device', 'You remove the indicator'],
     ] },
     items: [
-      { k: 'Isolate device', color: C.stop, text: 'If the device is offline, Defender keeps trying for 3 days. <b>Selective isolation</b> does the same but lets through what you allow, for example Teams.' },
+      { k: 'Isolate device', color: C.stop, text: 'If the device is offline, Defender keeps trying for 3 days. It works on Windows, macOS, and Linux. <b>Selective isolation</b> does the same but lets through what you allow, for example Teams. That is for Windows and macOS.' },
       { k: 'Contain device', color: C.stop, text: 'It can take 5 minutes to reach every device. It follows the device if its address changes.' },
-      { k: 'Restrict app execution', color: C.stop, text: 'It slows an attacker down, and the network keeps working. It needs Microsoft Defender Antivirus.' },
+      { k: 'Restrict app execution', color: C.stop, text: 'It slows an attacker down, and the network keeps working. It is for Windows, and needs Microsoft Defender Antivirus.' },
       { k: 'Run antivirus scan', color: C.look, text: 'Quick or full. It works even if another antivirus is the main one.' },
       { k: 'Collect investigation package', color: C.look, text: 'You download it from the Action center. It has no copy of memory and no disk image.' },
       { k: 'Live response', color: C.fix, text: 'It works on an isolated device too, because the link to Defender stays open.' },
-      { k: 'Stop and quarantine file', color: C.fix, text: 'It acts where the file was seen in the last 30 days. It refuses files signed by Microsoft or another trusted publisher.' },
+      { k: 'Stop and quarantine file', color: C.fix, text: 'It acts where the file was seen in the last 30 days, and also removes its registry keys. It refuses files signed by Microsoft or another trusted publisher.' },
       { k: 'Add indicator', color: C.fix, text: 'It blocks a file by its fingerprint (hash). For more than 1,000 devices, this is the way.' },
     ],
   },
@@ -113,6 +114,7 @@ const data = {
       ['Downloads a file to you', 'Basic', 'Windows, macOS, Linux'],
       ['Asks Defender for a verdict', 'Advanced', 'Windows'],
       ['Runs a script from the library', 'Advanced', 'Windows, macOS, Linux'],
+      ['Puts a file from the library on the device', 'Advanced', 'Windows, macOS, Linux'],
       ['Stops or removes something', 'Advanced', 'Windows, macOS, Linux'],
       ['Puts back what was removed', 'Advanced', 'Windows'],
       ['Collects a package, or scans', 'Advanced', 'macOS and Linux only'],
@@ -125,6 +127,7 @@ const data = {
       { k: 'getfile', color: C.look, text: 'Up to 3 GB. Add <code>&amp;</code> at the end to download in the background.' },
       { k: 'analyze', color: C.fix, text: '<code>analyze file C:\\Temp\\tool.exe</code>' },
       { k: 'run', color: C.fix, text: 'The script must be in the library first. Unsigned scripts also need their own setting.' },
+      { k: 'putfile', color: C.fix, text: 'The file is deleted at the next restart, unless you add <code>-keep</code>.' },
       { k: 'remediate', color: C.fix, text: 'For a process it stops the program <b>and deletes its file</b>. For a registry value or a scheduled task it deletes that.' },
       { k: 'undo', color: C.fix, text: '<code>undo file C:\\Temp\\tool.exe</code>' },
       { k: 'collect, scan', color: C.off, text: 'On Windows, use the buttons on the device page instead.' },
@@ -156,7 +159,15 @@ export default {
 <div data-w="worked" data-d="example"></div>
 <p>The table has the same three kinds: the first three actions stop, the next three look, and the rest act on files. Live response does both: it looks and it repairs.</p>
 <div data-w="explorer" data-d="actions"></div>
-<div data-w="pick" data-d="first"></div>` },
+<div data-w="pick" data-d="first"></div>
+<p>The buttons are at the top of the device page. For a file, use the page of the file. You find the result in the <b>Action center</b>, and also in the timeline of the device.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>To do this</th><th>You need the permission</th></tr></thead><tbody>
+${row(PE, 'Isolate, contain, restrict apps, or quarantine a file', '<b>Response (manage)</b>')}
+${row(PE, 'Scan, or collect an investigation package', '<b>Alerts (manage)</b>')}
+${row(PE, 'Look around and download in live response', '<b>Basic live response</b>')}
+${row(PE, 'Run scripts and remediate in live response', '<b>Advanced live response</b>')}
+</tbody></table></div>
+<div class="callout note"><b>License</b> Defender for Endpoint <b>Plan 1</b> has only four of these actions: isolate, scan, stop and quarantine a file, and add an indicator. The others, such as live response, need <b>Plan 2</b>.</div>` },
     { id: 'contain', title: 'Isolate, contain, or disable', covers: [0, 1], html: `
 <p class="lede">These sound alike. The difference is who says no.</p>
 <ul class="dense"><li><b>Isolate:</b> the device itself stops talking, to everybody except Defender.</li><li><b>Contain:</b> all <b>other</b> devices with Defender refuse the device, or the user.</li><li><b>Disable:</b> the directory, which holds the accounts, refuses the account.</li></ul>
@@ -179,7 +190,8 @@ ${row(cols, 'svc-backup signs in to Microsoft 365', yes, yes, yes, no)}
 <p class="lede">Every repair also removes a trace. So take a snapshot of the device, the <b>investigation package</b>, before you clean up.</p>
 <div data-w="ask" data-d="askOff"></div>
 <div data-w="matcher" data-d="pack"></div>
-<div class="callout note"><b>Three ways to look:</b> the package for the state of the whole device, <code>getfile</code> for one file, and deep analysis to see what a program does in a safe test machine.</div>` },
+<p>The package also lists processes, services, scheduled tasks, and installed programs. Its <b>CollectionSummaryReport</b> says what could not be collected.</p>
+<div class="callout note"><b>Three ways to look:</b> the package for the state of the whole device, <code>getfile</code> for one file, and deep analysis to see what a program (.exe or .dll) does in a safe test machine.</div>` },
     { id: 'live', title: 'Live response', covers: [0], html: `
 <p class="lede">It is Monday, 13:20. Sam ran a fake support tool on Priya's laptop 15 minutes ago. You have isolated the laptop. Now clean it.</p>
 <div data-w="ask" data-d="askLink"></div>
@@ -189,6 +201,7 @@ ${row(cols, 'svc-backup signs in to Microsoft 365', yes, yes, yes, no)}
 <div data-w="explorer" data-d="cmds"></div>
 <details class="deep"><summary>Turn it on, and its limits</summary><div><ul class="dense">
 <li>In Settings &gt; Endpoints &gt; Advanced features, turn on <b>Live response</b>. Servers have a second switch, and so do unsigned scripts.</li>
+<li>Put scripts in the library during a session, or under Settings &gt; Endpoints &gt; <b>Library management</b>. One file can have up to 250 MB.</li>
 <li>You can have 5 sessions open, your organization 50, and a device only 1.</li>
 <li>A session closes after 30 idle minutes. Most commands stop after 10 minutes. <code>getfile</code>, <code>findfile</code>, and <code>run</code> get 30.</li>
 <li>Ctrl + C cancels a command in the portal only. A <code>remediate</code> may still finish on the device.</li></ul></div></details>` },
@@ -198,6 +211,15 @@ ${row(cols, 'svc-backup signs in to Microsoft 365', yes, yes, yes, no)}
 <div data-w="ask" data-d="askAuto"></div>
 <p>Defender has only stopped the attack. The programs and the stolen passwords are still there, and a contained user is released automatically <b>within five days</b>. Put the rest in order: what does each step destroy, and what would the attacker use again?</p>
 <div data-w="order" data-d="order"></div>
+<h3>Check and undo what it did</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>You want to</th><th>Where</th></tr></thead><tbody>
+${row(UN, 'See the actions in this incident', 'The <b>Activities</b> tab, with <b>Performed by</b> set to AttackDisruption')}
+${row(UN, 'Find actions that failed or were skipped', 'The hunting table <code>DisruptionAndResponseEvents</code> <span class="tag">preview</span>')}
+${row(UN, 'See which traffic was blocked afterward', '<code>DeviceEvents</code>, with <code>ContainedUser</code> or <code>ContainedDevice</code> in <code>ActionType</code>')}
+${row(UN, 'Undo Contain user or Contain IP', 'The <b>Action center</b>: select the action, then <b>Undo</b>')}
+${row(UN, 'Turn a disabled account on', 'The account in the incident: <b>Enable user</b>')}
+${row(UN, 'Let a device back in', 'The device page: <b>Release from isolation</b> or <b>Release from containment</b>')}
+</tbody></table></div>
 <div class="callout trap"><b>Exam trap</b> Somebody wants a disabled account back because work has stopped. Check the evidence and change its password <b>before</b> you turn it on.</div>
 <details class="deep"><summary>What it can do, and how to leave something out</summary><div><ul class="dense">
 <li>It can contain a user, a device, or an address, disable an account, and end its sessions. Isolating a device by itself is in preview, for workstations and not servers.</li>
@@ -205,7 +227,7 @@ ${row(cols, 'svc-backup signs in to Microsoft 365', yes, yes, yes, no)}
 <li>It does not wait for approval, even where a device group's automation level is Semi.</li>
 <li>To leave out accounts, device groups, or addresses, go to Settings &gt; Microsoft Defender XDR &gt; Automated response.</li>
 <li>On domain controllers and similar servers it blocks only some traffic, so that the service keeps running.</li>
-<li>In the incident, open <b>Activities</b> and filter <b>Performed by</b> to AttackDisruption.</li></ul></div></details>
+<li><b>Predictive shielding</b> (preview) goes one step further: during an attack, it protects the devices and accounts that the attacker is likely to try next.</li></ul></div></details>
 <details class="deep"><summary>Changed in 2026: automated investigation</summary><div><p>Until September 1, 2026, you could start an automated investigation on a device by hand. For Defender for Endpoint that has ended: the work is now part of its antivirus protection. For a check on demand, Microsoft says to run a full antivirus scan. Older questions may still offer the old button.</p></div></details>` },
   ],
   data,

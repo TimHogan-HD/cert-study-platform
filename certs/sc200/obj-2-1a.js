@@ -2,7 +2,7 @@
 // Every count quoted here comes from running the query on the practice data in data.js.
 const C = { mail: '#3451d1', auto: '#8e4ec6', miss: '#c8333b', fix: '#0e9f8e', warn: '#d4890b', off: '#5b6475' };
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
-const ZP = ['', 'What ZAP does', 'Already read?'], AL = ['', 'Severity', 'Do this first'], NOT = ['', 'Use', 'Why not the other one'];
+const TE = ['', 'Real-time detections', 'Threat Explorer'], TL = ['', 'Tool'], ZP = ['', 'What ZAP does', 'Already read?'], AL = ['', 'Severity', 'Do this first'], NOT = ['', 'Use', 'Why not the other one'];
 
 const data = {
   start: {
@@ -106,7 +106,7 @@ const data = {
       ['The hidden folder, after approval', 'The user or an administrator', 'Yes, by another person'],
     ] },
     items: [
-      { k: 'ZAP', color: C.auto, text: 'It looks back 48 hours, and only in Exchange Online mailboxes. Users are not told. In Threat Explorer, filter <b>Additional action</b> to ZAP to see its work.' },
+      { k: 'ZAP', color: C.auto, text: 'Users are not told. They can only <b>ask</b> for the release of malware and high confidence phishing, and an administrator decides. In Threat Explorer, filter <b>Additional action</b> to ZAP to see its work.' },
       { k: 'Move', color: C.off, text: 'Fine for spam. For a harmful link it is weak, because the message is still easy to open.' },
       { k: 'Soft delete', color: C.fix, text: 'The normal choice for phishing. The folder is called Recoverable Items\\Deletions. If the sender is a colleague, <b>Delete sender\'s copy</b> also cleans their Sent Items.' },
       { k: 'Hard delete', color: C.miss, text: 'For mail that users must never open again. With the newer unified permissions you also need Email &amp; collaboration content (read).' },
@@ -138,12 +138,12 @@ export default {
     { id: 'story', title: 'One phish, 14 mailboxes', covers: [0], html: `
 <p class="lede">Microsoft Defender for Office 365 checks email, links, attachments, and Teams messages. But a link can look harmless on arrival, and turn out to be bad later.</p>
 <div data-w="steps" data-d="story"></div>
-<p>What the purge does depends on how sure and how serious the verdict is. The two worst go to quarantine in any case. For the others, your own policy decides.</p>
+<p>ZAP looks back <b>48 hours</b> after delivery, and works only on mailboxes in Exchange Online. What it does depends on how sure and how serious the verdict is. The two worst go to quarantine in any case. For the others, your own policy decides.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Verdict on the message</th><th>What ZAP does</th><th>Already read?</th></tr></thead><tbody>
 ${row(ZP, 'Malware', 'Moves it to quarantine', 'Still removed')}
 ${row(ZP, 'High confidence phishing', 'Moves it to quarantine', 'Still removed')}
 ${row(ZP, 'Phishing', 'Follows your anti-spam policy', 'Still removed')}
-${row(ZP, 'Spam', 'Follows your anti-spam policy', '<b>Left alone</b>')}
+${row(ZP, 'Spam, and high confidence spam', 'Follows your anti-spam policy', '<b>Left alone</b>')}
 </tbody></table></div>
 <div data-w="ask" data-d="askUndo"></div>
 <details class="deep"><summary>Why ZAP can miss a copy</summary><div><ul class="dense">
@@ -163,11 +163,15 @@ ${row(['', 'It answers'], '<code>UrlClickEvents</code>', 'Who selected a link, a
 </tbody></table></div><div class="cap">The first three share <code>NetworkMessageId</code>, a number that identifies the message. If a message has several recipients, each of them has a row. Clicks usually have the number too.</div></div>
 <div data-w="kql" data-d="hunt"></div>
 <div data-w="ask" data-d="askLatest"></div>
-<details class="deep"><summary>The same search without a query</summary><div><ul class="dense">
-<li>Open <b>Email &amp; collaboration &gt; Explorer &gt; All email</b>. Filter by sender, subject, link, or Network Message ID. Explorer is also called Threat Explorer.</li>
-<li>It holds 30 days. It comes with Defender for Office 365 <b>Plan 2</b>.</li>
-<li>Plan 1 has <b>Real-time detections</b> instead. It cannot move or delete mail, and it has no view of all email.</li>
-<li>In an incident, the <b>Evidence and response</b> tab is the place that Microsoft recommends for acting.</li></ul></div></details>` },
+<h3>The same search without a query</h3>
+<p>Open <b>Email &amp; collaboration &gt; Explorer &gt; All email</b>, and filter by sender, subject, link, or Network Message ID. Which tool you see there depends on your plan of Defender for Office 365:</p>
+<div class="scroll"><table class="t stk"><thead><tr><th></th><th>Real-time detections</th><th>Threat Explorer</th></tr></thead><tbody>
+${row(TE, 'License', 'Plan 1', '<b>Plan 2</b>')}
+${row(TE, 'Views', 'Malware, phishing, and similar', 'Also All email, Campaigns, and URL clicks')}
+${row(TE, 'Move or delete mail', 'No', '<b>Yes</b>')}
+${row(TE, 'Data', '30 days', '30 days')}
+</tbody></table></div>
+<p>If you start from an incident, act on the tab <b>Evidence and response</b>. Microsoft recommends that place.</p>` },
     { id: 'remove', title: 'Remove and block', covers: [0], html: `
 <p class="lede">You have the list. Three copies are left. Decide what happens to them, and to the next one.</p>
 <p>The ways to delete differ in one point above all: <b>who can bring the message back</b>. If you could be wrong, leave the user a way back. If nobody may ever open it again, do not.</p>
@@ -175,19 +179,27 @@ ${row(['', 'It answers'], '<code>UrlClickEvents</code>', 'Who selected a link, a
 <div data-w="ask" data-d="askBlock"></div>
 <div data-w="form" data-d="act"></div>
 <div data-w="pick" data-d="tool"></div>
+<div class="scroll"><table class="t"><thead><tr><th>You want to</th><th>Tool</th></tr></thead><tbody>
+${row(TL, 'Remove mail from the last 30 days', 'Threat Explorer. Needs the role <b>Search and Purge</b>')}
+${row(TL, 'Remove older mail', 'Search and purge in eDiscovery')}
+${row(TL, 'Stop future mail and clicks', '<b>Tenant Allow/Block List</b>. A block lasts 30 days unless you change that, and wins over an allow')}
+${row(TL, 'Correct a wrong verdict', '<b>Submissions</b>. You cannot write an allow entry yourself for malware or high confidence phishing')}
+${row(TL, 'Let a phishing simulation through', 'Advanced delivery policy')}
+</tbody></table></div>
+<p>You follow a cleanup in <b>Action center &gt; History</b>.</p>
 <details class="deep"><summary>Limits and roles</summary><div><ul class="dense">
 <li>With up to 100 messages selected, you can do several things at once. From 101 to 200,000 you can only move or delete, or propose.</li>
 <li>Microsoft recommends batches of 50,000 or fewer. An organization can have 50 remediations running.</li>
-<li>Moving and deleting needs the <b>Search and Purge</b> role. By default only Data Investigator and Organization Management have it.</li>
+<li>By default, only the role groups Data Investigator and Organization Management have Search and Purge.</li>
 <li>You cannot remove mail that was hard deleted already, that is outside your company, or that is on your own mail server.</li>
-<li>Blocks for domains, addresses, files, and links last 30 days unless you choose up to 90 days or never. A block wins over an allow. It also stops your own people from writing to that address.</li>
-<li>Track the cleanup in <b>Action center &gt; History</b>. Your action raises an alert of its own, named Administrative action submitted by an Administrator.</li></ul></div></details>` },
+<li>A block for a domain, address, file, or link can last up to 90 days, or never end. Blocks for spoofed senders and IP addresses never end. A block also stops your own people from writing to that address.</li>
+<li>Your action raises an alert of its own, named Administrative action submitted by an Administrator.</li></ul></div></details>` },
     { id: 'click', title: 'Who selected the link?', covers: [0], html: `
 <p class="lede">Deleting the email does nothing for somebody who has already signed in on the fake page. A sign-in creates a <b>session</b>, the proof that this person was checked. From then on, the account is the problem.</p>
 <p>So follow the trail: who selected the link, who got through, and what did their accounts do next?</p>
 <div data-w="kql" data-d="who"></div>
 <div data-w="ask" data-d="askMfa"></div>
-<p>Treat such an account as stolen. Lesson <a href="#obj-2-1b">2.1b</a> shows how.</p>
+<p>This attack is called <b>adversary in the middle (AiTM)</b>, or attacker in the middle. Treat such an account as stolen. Lesson <a href="#obj-2-1b">2.1b</a> shows how.</p>
 <details class="deep"><summary>Clean up a stolen mailbox, in order</summary><div>
 <ol class="dense"><li>Disable the account, or reset its password. Reset it twice if the account comes from Active Directory in your office.</li><li>End its open sessions.</li><li>Remove multifactor authentication methods and devices that the user does not know.</li><li>Remove apps that the attacker was given access to.</li><li>Remove administrator roles that should not be there.</li><li>Remove forwarding and inbox rules, hidden ones too.</li></ol>
 <p>Then read the logs, turn the account on again, and check the page <b>Restricted entities</b>. An account that sent a lot of bad mail stays blocked there until you remove it.</p></div></details>` },
@@ -198,14 +210,15 @@ ${row(AL, 'Email messages containing malicious URL removed after delivery', 'Inf
 ${row(AL, 'Messages containing malicious entity not removed after delivery', 'Medium', 'ZAP failed. Remove the messages by hand')}
 ${row(AL, 'A potentially malicious URL click was detected', 'High', 'Check the sign-ins and the device of the user')}
 ${row(AL, 'A user clicked through to a potentially malicious URL', 'High', 'The same, faster: the user went past a warning')}
-${row(AL, 'User restricted from sending email', 'High', 'Treat the account as stolen')}
+${row(AL, 'User restricted from sending email', 'High', 'Treat the account as stolen. At the end, release it on the page <b>Restricted entities</b>')}
+${row(AL, 'Suspicious email sending patterns detected', 'Medium', 'An early sign of a stolen account. Check its sign-ins')}
+${row(AL, 'Creation of forwarding/redirect rule', 'Informational', 'Compare it with the sign-ins and the risk of the user')}
 ${row(AL, 'Suspicious email forwarding activity', 'High', 'Look at inbox rules and forwarding')}
 ${row(AL, 'Email reported by user as malware or phish', 'Low', 'Decide whether it is one, then look for more copies')}
 </tbody></table></div>
 <div class="callout note"><b>Severity is not urgency.</b> The Informational alert in our story was the only one about 14 mailboxes, and three of them still held the phish.</div>
-<details class="deep"><summary>Automated investigation of email</summary><div><ul class="dense">
-<li>With Plan 2, many of these alerts start an automated investigation and response. It finds similar messages and proposes to delete them.</li>
-<li>By default it <b>waits for your approval</b> in the Action center.</li>
+<p>With <b>Plan 2</b>, many of these alerts start an <b>automated investigation and response (AIR)</b>. It finds similar messages and proposes to delete them. By default it <b>waits for your approval</b> in the Action center.</p>
+<details class="deep"><summary>Let it delete without approval</summary><div><ul class="dense">
 <li>You can let it soft delete by itself for similar files, similar links, or several similar attributes. Go to <b>Settings &gt; Email &amp; collaboration &gt; MDO automation settings</b>. A group of more than 10,000 messages still waits.</li>
 <li>In queries, such an action has the trigger Automation.</li></ul></div></details>` },
     { id: 'disrupt', title: 'When Defender steps in', covers: [0], html: `

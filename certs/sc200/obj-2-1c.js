@@ -73,10 +73,10 @@ const data = {
     ] },
     items: [
       { k: 'LDAP reconnaissance', color: C.look, text: 'LDAP (Lightweight Directory Access Protocol) is the language for questions to the directory. Alert: <b>Possible Kerberoasting LDAP reconnaissance</b>.' },
-      { k: 'Kerberoasting', color: C.steal, text: 'It works against service accounts with weak passwords. Alert: <b>Possible Kerberoasting attack</b>.' },
+      { k: 'Kerberoasting', color: C.steal, text: 'It works against service accounts with weak passwords. It leaves <b>no failed sign-ins</b>, because the guessing happens offline. The best protection is a long, random password. Alert: <b>Possible Kerberoasting attack</b>.' },
       { k: 'DCSync', color: C.steal, text: 'A hash is a password in scrambled form, good enough for many attacks. Alert: <b>DCSync attack (replication of directory services)</b>.' },
       { k: 'Pass-the-ticket', color: C.move, text: 'Alert: <b>Suspected identity theft (pass-the-ticket)</b>, or in the newer format Suspected pass-the-ticket attack.' },
-      { k: 'Overpass-the-hash', color: C.move, text: 'Alert: <b>Suspected overpass-the-hash attack (Kerberos)</b>, or Possible overpass-the-hash attack.' },
+      { k: 'Overpass-the-hash', color: C.move, text: 'In the simpler <b>pass-the-hash</b>, the stolen hash is used directly, without a ticket. Alert: <b>Suspected overpass-the-hash attack (Kerberos)</b>, or Possible overpass-the-hash attack.' },
       { k: 'Golden ticket', color: C.stay, text: 'Disabling one user does not end it, because the attacker can forge a ticket for any other user. Alert: <b>Possible golden ticket attack</b>, or several named Suspected Golden Ticket usage.' },
     ],
   },
@@ -158,6 +158,7 @@ export default {
 <p class="lede">Do not learn the names by heart. For each attack, ask what the attacker is missing: a target, a password, a way to the next computer, or a way to stay.</p>
 <div data-w="explorer" data-d="attacks"></div>
 <div data-w="sorter" data-d="sort"></div>
+<div class="callout note"><b>Two tags to know</b> Under <b>Settings &gt; Identities</b> you can tag accounts. <b>Honeytoken</b> marks a decoy account that nobody should use, so any sign-in with it raises an alert. <b>Sensitive</b> marks important accounts and groups, and some alerts depend on this tag.</div>
 <details class="deep"><summary>More alerts you may meet</summary><div><ul class="dense">
 <li><b>AS-REP roasting:</b> like Kerberoasting, but against accounts for which the first password check (preauthentication) is turned off.</li>
 <li><b>DCShadow:</b> the attacker registers a fake domain controller, to push changes into the directory.</li>
@@ -168,20 +169,24 @@ export default {
 <p class="lede">First watch how an analyst reads such an alert. Then do it yourself.</p>
 <div data-w="worked" data-d="example"></div>
 <p>Now your turn. It is Monday afternoon. A fake support tool has been running on AP-LT-07 since 13:05. Five entries from the directory logs follow. One is harmless.</p>
-<div data-w="adpath" data-d="path"></div>` },
+<div data-w="adpath" data-d="path"></div>
+<div class="callout trap"><b>Exam trap</b> Contain two things: the <b>account</b> and the <b>computer it came from</b>. An answer that names only one of them is usually wrong.</div>` },
     { id: 'act', title: 'What you can do to an account', covers: [0], html: `
 <p class="lede">Active Directory in the office and Entra ID in the cloud are two separate lists. An action works only where its target exists.</p>
 <p>A cloud session, for example, is unknown to Active Directory, so nothing there can end it. You find the actions on the page of the identity in the Defender portal.</p>
 <div class="fig"><div class="bar"><b>Actions, and where they work</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Action</th><th>In Active Directory</th><th>In Entra ID</th><th>Good to know</th></tr></thead><tbody>
-${row(AC, 'Disable user', 'Yes', 'Yes', 'Stops new sign-ins')}
+${row(AC, 'Disable user', 'Yes', 'Yes', 'Stops new sign-ins. <b>Enable user</b> reverses it')}
 ${row(AC, 'Force password change', 'Yes', 'Yes', 'The user must choose a new one at the next sign-in')}
 ${row(AC, 'Revoke session', '<b>No</b>', 'Yes', 'Ends cloud sessions, so the next request needs a sign-in')}
 ${row(AC, 'Mark as compromised', '<b>No</b>', 'Yes', 'Sets the user risk in Entra to High')}
 ${row(AC, 'Reset risk', 'No', 'No', 'Only clears the risk score in Defender. It closes no alert')}
-</tbody></table></div><div class="cap">The sensor on a domain controller carries out the actions in Active Directory. Sensors on other servers cannot.</div></div>
+</tbody></table></div><div class="cap">The sensor on a domain controller carries out the actions in Active Directory. Sensors also run on servers for Active Directory Federation Services (AD FS), Active Directory Certificate Services (AD CS), and Entra Connect. Those cannot do this.</div></div>
+<p>Your role decides, too. Actions in Active Directory need the permission <b>Response (manage)</b>. In Entra ID, the role <b>Security Operator</b> is enough for the first four actions.</p>
 <div data-w="ask" data-d="askRisk"></div>
+<div class="callout trap"><b>Exam trap</b> <b>Reset risk</b> is not <b>reset password</b>. It changes a score in Defender. The account and the user risk in Entra stay as they are.</div>
 <details class="deep"><summary>Roles, alert names, and tuning</summary><div><ul class="dense">
-<li>Actions in Active Directory need the permission <b>Response (manage)</b>. The role Security Operator can disable, enable, revoke, mark as compromised, and force a password change in Entra. A newer role, SOC Identity Responder, covers the cloud actions.</li>
+<li>A newer role, <b>SOC Identity Responder</b>, also covers the cloud actions.</li>
+<li>The page of an identity has the tabs <b>Timeline</b> (what the account did) and <b>Attack paths</b> (where an attacker could go from it).</li>
 <li>There are two kinds of alerts: <b>classic</b> (the alert ID starts with <code>aa</code>), and the <b>Defender XDR format</b> (<code>ri</code>). The same attack can have two names. When you filter the queue, include both Defender for Identity and Defender XDR.</li>
 <li>To leave out something harmless: for classic alerts go to Settings &gt; Identities &gt; Excluded entities. For the newer format, use alert tuning.</li>
 <li>Some classic alerts need time to learn what is normal, from days to four weeks.</li>
@@ -191,6 +196,7 @@ ${row(AC, 'Reset risk', 'No', 'No', 'Only clears the risk score in Defender. It 
 <p>In the hotel, this is the machine that makes the key cards. Changing it is not enough, because the doors still accept cards from the machine before. Follow password A through the three columns.</p>
 <div data-w="krbkeys" data-d="keys"></div>
 <div data-w="ask" data-d="askTwice"></div>
+<div class="callout trap"><b>Exam trap</b> The expected answer is <b>twice, at least 10 hours apart</b>. Two resets within minutes make the tickets of all users and services fail at the same moment.</div>
 <div data-w="order" data-d="plan"></div>
 <details class="deep"><summary>Before you do this in real life</summary><div><ul class="dense">
 <li>It touches the whole domain. Plan it as part of the recovery, and get experienced help.</li>
@@ -201,7 +207,7 @@ ${row(AC, 'Reset risk', 'No', 'No', 'Only clears the risk score in Defender. It 
 <p class="lede">Alerts point at one moment. Queries show what is usual, and that is how you tell an attack from a busy server.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Table</th><th>What it holds</th><th>Our case</th></tr></thead><tbody>
 ${row(TB, '<code>IdentityQueryEvents</code>', 'Questions to the directory', 'The search for service accounts')}
-${row(TB, '<code>IdentityLogonEvents</code>', 'Sign-ins and tickets', 'Six tickets, then svc-backup on the move')}
+${row(TB, '<code>IdentityLogonEvents</code>', 'Sign-ins and tickets. Many <code>LogonFailed</code> rows can be a password spray', 'Six tickets, then svc-backup on the move')}
 ${row(TB, '<code>IdentityDirectoryEvents</code>', 'Changes, such as group members, passwords, and replication', 'The DCSync from JUMP-02')}
 </tbody></table></div>
 <div data-w="kql" data-d="hunt"></div>

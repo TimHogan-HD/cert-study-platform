@@ -69,7 +69,7 @@ const data = {
       ['Did any log match a known bad address?', 'Rows you can join with your logs', 'Yes, you do the matching'],
     ] },
     items: [
-      { k: 'Threat analytics', color: C.bad, text: 'Under <b>Threat intelligence</b>. Start here when somebody sends you a news article.' },
+      { k: 'Threat analytics', color: C.bad, text: 'Under <b>Threat intelligence &gt; Threat analytics</b>. You can sort by the most active alerts or the highest exposure. Start here when somebody sends you a news article.' },
       { k: 'Intel explorer', color: C.group, text: 'Also under <b>Threat intelligence</b>. You can add your own indicators here, tag them, and share them. The shared format is STIX (Structured Threat Information Expression). The way to send it is TAXII (Trusted Automated Exchange of Intelligence Information).' },
       { k: 'Entity page', color: C.shape, text: 'The page of an address, domain, or host. Select it in an alert or an incident to open it.' },
       { k: 'ThreatIntelIndicators', color: C.cut, text: 'The table with the indicators of your workspace. Threat actors and other objects are in <code>ThreatIntelObjects</code>. Older material names <code>ThreatIntelligenceIndicator</code>, which these two replaced.' },
@@ -135,7 +135,7 @@ const data = {
     ] },
     items: [
       { k: 'Incident graph', color: C.off, text: 'On the <b>Attack story</b> tab of an incident.' },
-      { k: 'Blast radius', color: C.bad, text: 'In the incident graph, select a node, then <b>View blast radius</b>. It shows the top eight paths, and <b>View full blast radius list</b> has the rest. It replaced attack path analysis in the incident graph.' },
+      { k: 'Blast radius', color: C.bad, text: 'In the incident graph, select a node, then <b>View blast radius</b>. It shows the top eight paths, and <b>View full blast radius list</b> has the rest. It follows a path for up to seven hops. It replaced attack path analysis in the incident graph.' },
       { k: 'Hunting graph', color: C.cut, text: 'In advanced hunting: <b>Create new &gt; Hunting graph &gt; Search with Predefined scenarios</b>. Choose a scenario, fill in its input, add filters, then <b>Run scenario</b>.' },
       { k: 'Custom graph', color: C.group, text: 'Preview. The last section covers it.' },
     ],
@@ -184,7 +184,7 @@ const data = {
 };
 
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
-const SC = ['', 'Means', 'Why', 'What you do'], WH = ['', 'You need'];
+const SC = ['', 'Means', 'Why', 'What you do'], WH = ['', 'You need'], SN = ['', 'Input', 'Use it to'];
 
 export default {
   id: '3-1d', minutes: 50, widgets: { blast, report, rowsgraph },
@@ -210,11 +210,12 @@ ${row(SC, '0 to 24', '<b>Unknown</b>', 'One sign, or none', 'Judge by what else 
 <div data-w="ask" data-d="askZero"></div>
 <p>A report is written later than the attack. So also look back: did a domain that is on the list today arrive in last week's mail?</p>
 <div data-w="kql" data-d="ti"></div>
-<details class="deep"><summary>How Microsoft names attackers</summary><div><div data-w="flipgrid" data-d="actors"></div></div></details>
+<details class="deep"><summary>How Microsoft names attackers</summary><div><div data-w="flipgrid" data-d="actors"></div><p><b>Cyclone</b> means a group linked to Vietnam.</p></div></details>
 <details class="deep"><summary>Who may read reports</summary><div><ul class="dense">
 <li><b>Security data basics (read)</b> shows incidents and alerts in the report.</li>
 <li><b>Vulnerability management (read)</b> and <b>Exposure Management (read)</b> show exposure and recommended actions.</li>
-<li>You can get an email for each new report, export one to PDF, and link a custom detection to a report so that its alerts count there.</li></ul></div></details>` },
+<li>You can get an email for each new report, export one to PDF, and link a custom detection to a report so that its alerts count there.</li>
+<li>Any Defender license includes the reports, except Defender for Endpoint Plan 1.</li></ul></div></details>` },
     { id: 'blast', title: 'Blast radius', covers: [1], html: `
 <p class="lede">An account or device is lost. Blast radius asks: which important things can be reached from here?</p>
 <p>A path needs no secret trick. It is a chain of ordinary facts: an account <b>is saved</b> on a laptop, the account <b>is in</b> a group, the group <b>may open</b> a server. Each one is there for a good reason. Together they lead an attacker to the server. Remove one, and the chain breaks.</p>
@@ -227,6 +228,15 @@ ${row(SC, '0 to 24', '<b>Unknown</b>', 'One sign, or none', 'Judge by what else 
 <div data-w="explorer" data-d="graphs"></div>
 <p>To set one up, ask what you already know. Do you know both ends of the path, only the target, or neither? That decides the scenario and its input.</p>
 <div data-w="form" data-d="hunt"></div>
+<h3>More scenarios to know</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>Scenario</th><th>Input</th><th>Use it to</th></tr></thead><tbody>
+${row(SN, 'Access to key vaults', 'A key vault', 'See who could get at secrets after a break-in')}
+${row(SN, 'Users with access to sensitive data', 'A storage account', 'Check unusual access to confidential files')}
+${row(SN, 'OAuth applications with privileged access', 'None', 'Review risky apps')}
+${row(SN, 'Paths to domain admins', 'None', 'Find hidden ways to full control of Active Directory')}
+${row(SN, 'Kerberoast and AS-REP roast paths', 'None', 'Find weak accounts whose passwords can be cracked, and what they lead to')}
+</tbody></table></div>
+<p>Filters can also limit the <b>kind of edge</b>, such as "member of" or "has permissions to", and its direction.</p>
 <h3>What the marks mean</h3>
 <ul class="dense"><li>A <b>crown</b> is a critical asset.</li><li>A <b>red bug</b> is a weakness.</li><li>A <b>blue plus</b> means that more connections can be opened.</li></ul>
 <details class="deep"><summary>Who can use them</summary><div><ul class="dense">
@@ -256,7 +266,7 @@ ${row(WH, 'Query a published graph', '<b>Security data basics (read)</b>')}
   data,
   traps: [
     'Impacted means alerts exist. Exposed means it could happen. The first needs investigation, the second a repair.',
-    'No related incidents does not mean safe. Check Endpoints exposure as well.',
+    'No related incidents does not mean safe. Check Endpoints exposure as well. "Not available" there means that the report has no linked weakness, not that zero devices are exposed.',
     'A reputation of Unknown means that few or no bad signs were found. It is not a clean result.',
     'A blast radius shows possible paths. It is not proof that anything was reached.',
     'Blast radius starts from a node in an incident. Without an incident, use the hunting graph.',

@@ -71,17 +71,17 @@ const data = {
   },
   adv: {
     title: 'Advanced features worth knowing', layout: 'chips',
-    cmp: { cols: ['What it does when it is on', 'You need it when'], rows: [
-      ['Removes harmful items after a breach, even if another antivirus is the main one', 'Another antivirus missed something'],
-      ['Lets you allow or block a file by its fingerprint, everywhere', 'One bad file must not run'],
-      ['Makes address, website, and domain indicators work', 'One bad site must be blocked'],
-      ['Blocks whole categories of websites', 'No gambling sites at work'],
-      ['Stops people and malware from turning the antivirus off', 'Always'],
-      ['Opens a command line on a device from your desk', 'You must look at a device or repair it'],
-      ['Closes an alert when the investigation finds no threat, or repairs it', 'Fewer alerts to close by hand'],
-      ['Finds devices on your network that do not have Defender', 'You must know, or contain, unmanaged devices'],
-      ['Tells Intune how risky each device is', 'A risky device must lose access to email'],
-      ['Shows which cloud apps people use, and can block the ones you forbid', 'You must stop one cloud app'],
+    cmp: { cols: ['What it does when it is on', 'You need it when', 'Remember'], rows: [
+      ['Removes harmful items after a breach, even if another antivirus is the main one', 'Another antivirus missed something', 'Needs Plan 2 and cloud protection'],
+      ['Lets you allow or block a file by its fingerprint, everywhere', 'One bad file must not run', 'Defender Antivirus must be active, with cloud protection on'],
+      ['Makes address, website, and domain indicators work', 'One bad site must be blocked', 'Network protection must also be in block mode on the device'],
+      ['Blocks whole categories of websites', 'No gambling sites at work', 'The policies are on the Rules page'],
+      ['Stops people and malware from turning the antivirus off', 'Always', 'For a planned test, use troubleshooting mode. It ends after four hours'],
+      ['Opens a command line on a device from your desk', 'You must look at a device or repair it', 'Servers and unsigned scripts each have a switch of their own'],
+      ['Closes an alert when the investigation finds no threat, or repairs it', 'Fewer alerts to close by hand', 'Does not change a status that a person has set'],
+      ['Finds devices on your network that do not have Defender', 'You must know, or contain, unmanaged devices', 'Contain device needs Standard mode'],
+      ['Tells Intune how risky each device is', 'A risky device must lose access to email', 'Must be on in both portals, Defender and Intune'],
+      ['Shows which cloud apps people use, and can block the ones you forbid', 'You must stop one cloud app', 'Mark the app as unsanctioned in Defender for Cloud Apps'],
     ] },
     items: [
       { k: 'EDR in block mode', color: C.block, text: 'For devices where Defender Antivirus is <b>passive</b>, because another antivirus is installed. It needs cloud protection. It does <b>not</b> make attack surface reduction rules or indicators work there.' },
@@ -152,8 +152,8 @@ export default {
     { id: 'map', title: 'Switches, rules, and data', covers: [0, 1], html: `
 <p class="lede">Microsoft Defender for Endpoint protects laptops and servers. Its settings are in two main places: switches and rules. The switch makes something possible, and the rule says what exactly.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Page, under Settings &gt; Endpoints</th><th>What you find there</th><th>Example</th></tr></thead><tbody>
-${row(PG, 'General &gt; <b>Advanced features</b>', 'On and off switches for the whole company', 'Turn on live response')}
-${row(PG, '<b>Rules</b>', 'Lists of what to block, allow, skip, or collect', 'Block one website')}
+${row(PG, 'General &gt; <b>Advanced features</b>', 'On and off switches for the whole company. Select <b>Save preferences</b> after a change', 'Turn on live response')}
+${row(PG, '<b>Rules</b>', 'Indicators, web content filtering, automation uploads, automation folder exclusions, and custom data collection', 'Block one website')}
 </tbody></table></div>
 <p>On top of that, a part of Defender <b>on the device</b> must carry the order out. So one block depends on three places, and none of them checks the others.</p>
 <div data-w="steps" data-d="chain"></div>
@@ -178,7 +178,14 @@ ${row(AV, 'Cleans up after a breach', Y, N, Y)}
 <li><b>Settings &gt; Endpoints &gt; General &gt; Advanced features</b>. Select <b>Save preferences</b>, or nothing changes.</li>
 <li>You need Security Administrator, or a role with <b>Core security settings (manage)</b> or <b>System settings</b>. The older name of the permission is Manage portal system settings.</li>
 <li>Tamper protection is not set here if an Intune policy sets it. The policy wins.</li>
-<li><b>Download quarantined files</b> is on by default: a copy of each quarantined file is kept, so that you can study it.</li></ul></div></details>` },
+<li><b>Download quarantined files</b> is on by default: a copy of each quarantined file is kept, so that you can study it.</li></ul></div></details>
+<details class="deep"><summary>Other switches on the same page</summary><div><ul class="dense">
+<li><b>Restrict correlation to within scoped device groups</b>: splits an incident by device group. Microsoft does not recommend it in general.</li>
+<li><b>Share endpoint alerts with Microsoft Compliance Center</b>: gives the alerts to Microsoft Purview, for insider risk cases.</li>
+<li><b>Endpoint Attack Notifications</b>: Microsoft's own hunters tell you about an attack that they find.</li>
+<li><b>Authenticated telemetry</b>: stops faked data from reaching your portal.</li>
+<li><b>Isolation Exclusion Rules</b>: makes selective isolation possible.</li>
+<li><b>Preview features</b>: shows you new features early.</li></ul></div></details>` },
     { id: 'rules', title: 'Rules: block and allow', covers: [1], html: `
 <p class="lede">Indicators are for single things that you can name. Web content filtering is for whole kinds of websites.</p>
 <p>What can you do to each? You can only <b>remediate</b>, which means remove, something that lies on the device: a file, named by its hash or by the certificate that signed it. You cannot remove a website or an address, only refuse it.</p>
@@ -188,22 +195,28 @@ ${row(IN, 'IP address, one at a time', Y, Y, Y, N)}
 ${row(IN, 'URL or domain', Y, Y, Y, N)}
 ${row(IN, 'Certificate', Y, N, N, Y)}
 </tbody></table></div>
-<p><b>Audit</b> allows it and raises an alert. <b>Warn</b> stops the user, who may go on. When you choose the type, think of tomorrow: what will the attacker or the vendor change, and what stays the same?</p>
+<p><b>Audit</b> allows it and raises an alert, with the severity that you choose. <b>Warn</b> stops the user, who may go on. Warn and Block raise an informational alert, and <b>Allow</b> raises none. Older questions say "Alert only" for Audit, and "Alert and block" for Block and remediate.</p>
+<p>When you choose the type, think of tomorrow: what will the attacker or the vendor change, and what stays the same?</p>
 <div data-w="form" data-d="ind"></div>
 <div class="callout trap"><b>Exam trap</b> An indicator takes single addresses only. An answer with a range such as <code>10.0.0.0/24</code> is wrong.</div>
-<details class="deep"><summary>Indicators in detail</summary><div><ul class="dense">
-<li>There is room for 15,000 in one tenant. Microsoft does not raise this limit.</li>
+<h3>Rules for indicators</h3>
+<ul class="dense">
+<li>There is room for <b>15,000</b> in one tenant. Microsoft does not raise this limit. You can import them from a CSV file, up to 500 at a time.</li>
+<li>A domain includes its subdomains.</li>
+<li>An Allow indicator for a website is stronger than web content filtering.</li>
+<li>The log can show <code>ConnectionSuccess</code> for a blocked site, because the block comes just after the first contact.</li>
 <li>Files signed by Microsoft cannot be blocked.</li>
 <li>File and certificate indicators do not overrule an antivirus exclusion, and do not work while Defender Antivirus is passive.</li>
 <li>For a secure site (HTTPS), blocking one page of it works only in Microsoft Edge. Block the whole domain instead.</li>
 <li>To control which programs people may use at all, use App Control for Business. A list of hashes never ends.</li>
-<li>Permission: <b>Detection tuning (manage)</b>.</li></ul></div></details>
-<details class="deep"><summary>Web content filtering in detail</summary><div><ul class="dense">
+<li>Permission: <b>Detection tuning (manage)</b>.</li></ul>
+<h3>Rules for web content filtering</h3>
+<ul class="dense">
 <li>The main categories: Adult content, High bandwidth, Legal liability, Leisure, and Uncategorized. Uncategorized means new domains and parked domains, not "all the rest".</li>
 <li>A policy without a category only reports. A new policy can take up to 2 hours.</li>
 <li>Edge blocks by itself. For Chrome and other browsers, network protection must be in block mode.</li>
 <li>If several policies cover a device, the strictest one counts.</li>
-<li>Permission: <b>Response (manage)</b> for a policy.</li></ul></div></details>` },
+<li>Permission: <b>Response (manage)</b> for a policy.</li></ul>` },
     { id: 'exclude', title: 'Exclusions that sound alike', covers: [1], html: `
 <p class="lede">Each exclusion makes a different part of Defender look away. Tell the guard to let someone pass, and the camera still films them. So first find the part that causes the trouble, then choose its exclusion.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>You add</th><th>Who looks away</th><th>Who still looks</th></tr></thead><tbody>
@@ -212,9 +225,14 @@ ${row(['', 'Who looks away', 'Who still looks'], 'Attack surface reduction exclu
 ${row(['', 'Who looks away', 'Who still looks'], 'Automation folder exclusion', 'Automatic investigation', 'Antivirus')}
 ${row(['', 'Who looks away', 'Who still looks'], 'Allow indicator', 'All of Defender for Endpoint, for that one item', 'Nobody: no block and no alert')}
 ${row(['', 'Who looks away', 'Who still looks'], 'Isolation exclusion', 'Selective isolation of a device', 'Full isolation takes no notice of it')}
+${row(['', 'Who looks away', 'Who still looks'], 'Allowed app in controlled folder access', 'Controlled folder access, which keeps unknown programs from changing files in protected folders', 'Everything else')}
 </tbody></table></div>
 <div data-w="ask" data-d="askAllow"></div>
 <div data-w="sorter" data-d="sort"></div>
+<details class="deep"><summary>Isolation exclusions</summary><div><ul class="dense">
+<li>First turn on <b>Isolation Exclusion Rules</b> in advanced features. An exclusion names a program, a service, or an address that may still communicate.</li>
+<li>From then on, the built-in exceptions for Teams, Outlook, and Skype no longer apply. If you need them, add them yourself.</li>
+<li>A change counts only for devices that you isolate afterwards.</li></ul></div></details>
 <details class="deep"><summary>The two automation pages under Rules</summary><div><ul class="dense">
 <li><b>Automation folder exclusions</b>: the folder and a description are required. File names and extensions are optional. They count for the whole tenant.</li>
 <li><b>Automation uploads</b>: whether an automatic investigation may send files and email attachments to Microsoft for a closer look. You choose by extension.</li>
@@ -235,7 +253,10 @@ ${row(TL, 'Extra cost', 'No', 'Yes, for each row in Sentinel', 'Yes, for each ro
 <div class="callout note"><b>Older study material</b> may call this a preview with a limit of 25,000 events. It has been a normal feature since May 2026, with 75,000.</div>` },
     { id: 'setup', title: 'Set up a collection rule', covers: [2], html: `
 <p class="lede">Prepare the tag first. Then make the rule, try it on a few devices, and count.</p>
-<p>The five tables are named after what they hold: <code>DeviceCustom</code>, then Process, ImageLoad, File, Network, or Script, then <code>Events</code>. ImageLoad is about the libraries (DLL files) that a program loads.</p>
+<p>A rule fills one of five tables:</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>Question</th><th>Table</th></tr></thead><tbody>
+${[['Which programs started or stopped?', 'Process'], ['Which library (DLL) did a program load?', 'ImageLoad'], ['Who opened or changed a file?', 'File'], ['Which addresses and ports did a program use?', 'Network'], ['What did PowerShell run?', 'Script']].map(([q, t]) => row(['', 'Table'], q, `<code>DeviceCustom${t}Events</code>`)).join('')}
+</tbody></table></div>
 <h3>What you need, and the steps</h3>
 <ul class="dense">
 <li>Defender for Endpoint <b>Plan 2</b>, and <b>one</b> connected Microsoft Sentinel workspace.</li>
@@ -244,7 +265,7 @@ ${row(TL, 'Extra cost', 'No', 'Yes, for each row in Sentinel', 'Yes, for each ro
 <li>Make the dynamic tag: <b>Settings &gt; Microsoft Defender XDR &gt; Asset Rule Management</b>. It can take an hour before devices have it.</li>
 <li>Open <b>Settings &gt; Endpoints &gt; Rules &gt; Custom Data Collection</b>, and select the workspace at the top right. You must do this even if the workspace is connected already.</li>
 <li>Select <b>Create rule</b>. Give it a name, a table, an action, and conditions.</li>
-<li>Choose the devices, then submit. The rule reaches them in 20 minutes to 1 hour.</li></ol>
+<li>Choose the devices: all client devices, or those with the dynamic tag. Then submit. The rule reaches them in 20 minutes to 1 hour.</li></ol>
 <div class="callout trap"><b>Exam trap</b> A <b>data collection rule</b> is something else. It tells the Azure Monitor Agent what to send. Lesson 1.3b is about those.</div>
 <details class="deep"><summary>Count what each rule collects</summary><div>
 <p>Run this in advanced hunting, with the ID of one test device:</p>

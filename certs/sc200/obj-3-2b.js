@@ -67,8 +67,8 @@ const data = {
   },
   kinds: {
     title: 'Two kinds of Sentinel notebooks', layout: 'chips',
-    cmp: { cols: ['Where you work', 'Reads', 'Add packages?', 'Schedule', 'Main tools'], rows: [['Visual Studio Code, with the Microsoft Sentinel extension', 'Data lake tier', 'No', 'Yes, as a notebook job', 'PySpark, which is Python for many machines at once'], ['Browser, in an Azure Machine Learning workspace', 'Analytics tier, through queries', 'Yes, with pip, Python\'s installer', 'Not from Sentinel', 'MSTICPy']] },
-    items: [{ k: 'Data lake notebook', color: C.shape, text: 'Runs on a group of machines that Microsoft starts for you. It splits the work, so years of logs are possible.' }, { k: 'Azure Machine Learning notebook', color: C.cut, text: 'Runs on a machine that you create and pay for. <b>MSTICPy</b> is Microsoft\'s Python library for threat hunting. It can also ask outside services about an address.' }],
+    cmp: { cols: ['Where you work', 'Reads', 'Add packages?', 'Schedule', 'Main tools'], rows: [['Visual Studio Code, with the Microsoft Sentinel extension', 'Data lake tier', 'No', 'Yes, as a notebook job', 'PySpark, which is Python for many machines at once'], ['Browser, in an Azure Machine Learning workspace. Opened from Investigation & response > Notebooks', 'Analytics tier, through queries', 'Yes, with pip, Python\'s installer', 'Not from Sentinel', 'MSTICPy']] },
+    items: [{ k: 'Data lake notebook', color: C.shape, text: 'Runs on a group of machines that Microsoft starts for you. It splits the work, so years of logs are possible. In the code, <code>MicrosoftSentinelProvider</code> reads and saves tables.' }, { k: 'Azure Machine Learning notebook', color: C.cut, text: 'Runs on a machine that you create and pay for. <b>MSTICPy</b> is Microsoft\'s Python library for threat hunting. It can also ask outside services about an address.' }],
   },
   book: {
     title: 'A hunt for steady connections', cells: [
@@ -137,7 +137,7 @@ const data = {
 };
 
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
-const WH = ['', 'You need'], LM = ['', 'Notebook job', 'KQL job'];
+const LM = ['', 'Notebook job', 'KQL job'];
 
 export default {
   id: '3-2b', minutes: 50, widgets: { notebook, askmcp },
@@ -160,8 +160,9 @@ export default {
 <p class="lede">A data lake notebook runs on a <b>pool</b>, a group of machines. A larger pool is faster and costs more.</p>
 <p>While you write code, most runs are tests that fail or show a few rows. Nobody needs strong machines for that. Pay for power when the code works and the data is large.</p>
 <div data-w="form" data-d="form"></div>
+<p>There are three pools: <b>Small</b> for writing and testing, <b>Medium</b> for joins and training, and <b>Large</b> for the heaviest work.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Limit</th><th>Notebook job</th><th>KQL job</th></tr></thead><tbody>
-${row(LM, '<b>May run for</b>', '8 hours', '1 hour')}${row(LM, '<b>At once</b>', '3. More wait in a queue', '5. More are rejected')}${row(LM, '<b>Table in the lake</b>', 'ends in _SPRK', 'ends in _KQL')}${row(LM, '<b>Table in the analytics tier</b>', 'ends in _SPRK_CL', 'ends in _KQL_CL')}
+${row(LM, '<b>May run for</b>', '8 hours. A query that you run by hand in a notebook: 2 hours', '1 hour')}${row(LM, '<b>At once</b>', '3. More wait in a queue', '5. More are rejected')}${row(LM, '<b>Table in the lake</b>', 'ends in _SPRK', 'ends in _KQL')}${row(LM, '<b>Table in the analytics tier</b>', 'ends in _SPRK_CL', 'ends in _KQL_CL')}
 </tbody></table></div>
 <p>To read a table name, look at its end. <code>_SPRK</code> comes from a notebook, <code>_KQL</code> from a KQL job. If <code>_CL</code> follows, the table is in the analytics tier, and a rule can read it.</p>
 <details class="deep"><summary>Start your first data lake notebook</summary><div><ol class="dense">
@@ -169,11 +170,15 @@ ${row(LM, '<b>May run for</b>', '8 hours', '1 hour')}${row(LM, '<b>At once</b>',
 <li>Create a file that ends in <code>.ipynb</code>.</li>
 <li>Choose <b>Microsoft Sentinel</b> and a pool. The session needs a few minutes to start.</li>
 <li>Run the cells one after another.</li>
-<li>To repeat it, right-click the notebook and create a scheduled job.</li></ol></div></details>
-<details class="deep"><summary>Who may do what</summary><div><div class="scroll"><table class="t stk"><thead><tr><th>To do this</th><th>You need</th></tr></thead><tbody>
-${row(WH, 'Read all workspaces in a data lake notebook', 'An Entra ID role such as Security Reader')}${row(WH, 'Read one workspace only', 'An Azure role on that workspace')}${row(WH, 'Schedule a notebook job', 'Security Operator, Security Administrator, or Global Administrator')}${row(WH, 'Azure Machine Learning notebook', 'Microsoft Sentinel Contributor, and Contributor on the machine learning workspace')}
-</tbody></table></div></div></details>
-<details class="deep"><summary>Customers who joined after September 23, 2026</summary><div><p>Microsoft points them to notebooks in Microsoft Fabric, its data platform. These run in the browser and also use Spark.</p></div></details>` },
+<li>To repeat it, right-click the notebook and create a scheduled job. You can watch it in the Defender portal, under <b>Data lake exploration &gt; Jobs</b>.</li></ol></div></details>
+<h3>Who may do what</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>To do this</th><th>You need</th></tr></thead><tbody>
+<tr><td>Read all workspaces in a data lake notebook</td><td data-l="You need">An Entra ID role such as Security Reader</td></tr>
+<tr><td>Read one workspace only</td><td data-l="You need">An Azure role on that workspace</td></tr>
+<tr><td>Schedule a notebook job, or save a table</td><td data-l="You need">Security Operator, Security Administrator, or Global Administrator</td></tr>
+<tr><td>Use an Azure Machine Learning notebook</td><td data-l="You need">Microsoft Sentinel Contributor, and Contributor on the machine learning workspace</td></tr>
+</tbody></table></div>
+<details class="deep"><summary>Customers who joined after September 23, 2026</summary><div><p>Microsoft points them to notebooks in Microsoft Fabric, its data platform. These run in the browser and also use Spark. For the MCP server, they query the lake with the triage collection.</p></div></details>` },
     { id: 'mcp', title: 'Connect an AI assistant', covers: [0], html: `
 <p class="lede">An AI assistant alone can only write text. It has never seen your logs. MCP is a standard way to give it tools, and the Sentinel MCP server gives it tools for your security data.</p>
 <p>You sign in with your own account. Remember that when you read the steps: it decides what the assistant can see.</p>
@@ -186,15 +191,26 @@ ${row(WH, 'Read all workspaces in a data lake notebook', 'An Entra ID role such 
 <p>To find the collection, ask where the answer is kept. Incidents, alerts, and devices are in Defender: that is triage. Old logs are in the data lake: that is data exploration.</p>
 <div data-w="askmcp" data-d="ask"></div>
 <div data-w="ask" data-d="askSees"></div>
+<h3>The tools by name</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>Tool</th><th>Collection</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>search_tables</code></td><td data-l="Collection">Data exploration</td><td data-l="What it does">Finds the tables that fit a question</td></tr>
+<tr><td><code>query_lake</code></td><td data-l="Collection">Data exploration</td><td data-l="What it does">Runs KQL on the data lake</td></tr>
+<tr><td><code>list_sentinel_workspaces</code></td><td data-l="Collection">Data exploration</td><td data-l="What it does">Lists the workspaces you can use</td></tr>
+<tr><td><code>analyze_user_entity</code>, <code>analyze_url_entity</code></td><td data-l="Collection">Data exploration</td><td data-l="What it does">Gives a verdict on a user, or on a link or domain</td></tr>
+<tr><td><code>find_blastradius</code> (preview)</td><td data-l="Collection">Data exploration</td><td data-l="What it does">Shows what an attacker could reach</td></tr>
+<tr><td><code>ListIncidents</code>, <code>GetIncidentById</code></td><td data-l="Collection">Triage</td><td data-l="What it does">Lists incidents, or reads one</td></tr>
+<tr><td><code>RunAdvancedHuntingQuery</code></td><td data-l="Collection">Triage</td><td data-l="What it does">Runs KQL in advanced hunting</td></tr>
+<tr><td><code>GetDefenderFileInfo</code>, <code>GetDefenderMachine</code></td><td data-l="Collection">Triage</td><td data-l="What it does">Reads about one file or one device</td></tr>
+</tbody></table></div>
+<p>A verdict on a user or a link costs <b>Security Compute Units</b>, the capacity of Security Copilot. It needs the role <b>Security Copilot Contributor</b>, in addition to Security Reader. For a user, it covers seven days at most, and the user must be in Entra ID.</p>
 <h3>Check before you believe</h3>
 <div data-w="worked" data-d="example"></div>
 <p>Now you check one. Again, the query runs without an error.</p>
 <div data-w="kql" data-d="check"></div>
 <div data-w="ask" data-d="askSame"></div>
-<details class="deep"><summary>Make your own tool</summary><div><p>In advanced hunting, save a tested query with <b>Save as tool</b>. Parts that change go in braces, such as <code>{UserName}</code>. The assistant then runs your query and does not write its own. This needs Security Operator or higher.</p></div></details>
+<p><b>Make your own tool:</b> in advanced hunting, save a tested query with <b>Save as tool</b>. Parts that change go in braces, such as <code>{UserName}</code>. The assistant then runs your query and does not write its own. This needs Security Operator or higher.</p>
 <details class="deep"><summary>What it costs</summary><div><ul class="dense">
 <li>The server itself is free. Reading the data lake costs the same as any other lake query.</li>
-<li>A verdict on a user or link also uses <b>Security Compute Units</b>, the capacity that Security Copilot runs on.</li>
 <li>The triage tools have no extra cost.</li></ul></div></details>` },
   ],
   data,

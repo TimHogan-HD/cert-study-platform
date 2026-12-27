@@ -126,7 +126,7 @@ const data = {
   },
 };
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
-const F = ['', 'Looks back', 'Choose it for'], K = ['', 'Column', 'Why'], N = ['', 'What happens', 'When it fits'];
+const A = ['', 'Actions', 'Column'], F = ['', 'Looks back', 'Choose it for'], K = ['', 'Column', 'Why'], N = ['', 'What happens', 'When it fits'];
 
 export default {
   id: '1-4a', minutes: 50,
@@ -135,8 +135,9 @@ export default {
     { id: 'what', title: 'What a custom detection is', covers: [0], html: `
 <p class="lede">Hunting means that you ask a question once. A custom detection asks it for you, again and again, and reacts to the answer.</p>
 <div data-w="steps" data-d="chain"></div>
+<p>To make one, run the query in <b>Advanced hunting</b> and choose <b>Create detection rule</b>. You need the role <b>Security Administrator</b>, or a permission to manage security settings. For Sentinel data, you need <b>Microsoft Sentinel Contributor</b>.</p>
 <div class="callout note"><b>Which kind of rule?</b> Microsoft now recommends custom detections for new rules, on Defender and Sentinel data alike. Lesson <a href="#obj-1-4b">1.4b</a> compares them with analytics rules side by side.</div>
-<details class="deep"><summary>Who may create one</summary><div><ul class="dense">
+<details class="deep"><summary>More about who may create one</summary><div><ul class="dense">
 <li>The Microsoft Entra role <b>Security Administrator</b>, or the Defender permission <b>Security settings (manage)</b> or <b>Detection tuning (manage)</b>.</li>
 <li><b>Security Operator</b> is enough only while role-based access is off in Defender for Endpoint. If it is on, the person also needs the permission Manage security settings.</li>
 <li>For Sentinel data: <b>Microsoft Sentinel Contributor</b>.</li>
@@ -167,8 +168,12 @@ ${row(F, 'Custom, 5 minutes to 14 days', 'You choose', 'Only rules that use noth
 </tbody></table></div>
 <p>Compare the first two columns: each run looks back further than the time since the last one.</p>
 <div data-w="ask" data-d="askBack"></div>
+<p>Two things follow. Do <b>not</b> filter on <code>Timestamp</code> in the query, because Defender already sets the time range. And an event that is found twice does not make two alerts.</p>
 <p>Why not make every rule continuous? A continuous rule does not search a stored table. It tests events <b>while they stream in</b>. So it can use only one table and simple steps, and no column that is filled in later. One odd extra: a comment line in the query also blocks it.</p>
-<div data-w="triage" data-d="nrt"></div>` },
+<div data-w="triage" data-d="nrt"></div>
+<details class="deep"><summary>Tables that can run continuously</summary><div><ul class="dense">
+<li><b>Defender:</b> <code>AlertEvidence</code>, <code>CloudAppEvents</code>, nearly all Device tables, the Email tables, <code>UrlClickEvents</code>, and the Identity tables for logons, queries, and the directory.</li>
+<li><b>Sentinel:</b> <code>SigninLogs</code>, <code>AuditLogs</code>, <code>AzureActivity</code>, <code>OfficeActivity</code>, <code>SecurityEvent</code>, <code>CommonSecurityLog</code>, <code>AWSCloudTrail</code>, and some more.</li></ul></div></details>` },
     { id: 'wizard', title: 'Build the rule', covers: [0], html: `
 <p class="lede">A wrong alert costs you a minute. A wrong isolation stops somebody's work. So a rule with an action needs more care than one without.</p>
 <p>Remember also that a new rule starts with a first run over the past 30 days.</p>
@@ -179,14 +184,18 @@ ${row(F, 'Custom, 5 minutes to 14 days', 'You choose', 'Only rules that use noth
 <details class="deep"><summary>Alert text, details, and grouping</summary><div><ul class="dense">
 <li>The title and the description can hold values from the result: <code>Hidden PowerShell on {{DeviceName}}</code>. Up to three columns in each.</li>
 <li>Custom details show chosen columns in the alert: up to 20, and 4 KB in all. Above that, all of them are dropped.</li>
-<li>Grouping alerts into one incident is in preview, and off until you turn it on. The usual window is 5 hours.</li>
-<li>The scope covers devices only. It does not limit a rule about mailboxes or users.</li></ul></div></details>
-<details class="deep"><summary>All actions a rule can take</summary><div><ul class="dense">
-<li><b>Device:</b> isolate, collect an investigation package, run an antivirus scan, start an investigation, restrict which apps may run.</li>
-<li><b>File:</b> allow, block, or quarantine.</li>
-<li><b>User:</b> mark as compromised, disable, or reset the sign-in.</li>
-<li><b>Email:</b> move to a folder, or delete so that it can or cannot be restored.</li>
-<li><b>Protection (in preview):</b> attack disruption and shielding. The scope must then be all devices.</li></ul></div></details>` },
+<li>A rule can carry tactics and techniques of MITRE ATT&amp;CK, a public list of attack methods.</li>
+<li>Grouping alerts into one incident is in preview, and off until you turn it on. The usual window is 5 hours.</li></ul></div></details>
+<h3>All actions, and what each one needs</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>Target</th><th>Actions</th><th>Column in the result</th></tr></thead><tbody>
+${row(A, 'Device', 'Isolate device, collect investigation package, run antivirus scan, initiate investigation, restrict app execution', '<code>DeviceId</code>')}
+${row(A, 'File', 'Allow or block, quarantine', '<code>SHA1</code> or <code>SHA256</code>, also of the program that started it')}
+${row(A, 'User: mark as compromised', 'Sets the user risk to High in Microsoft Entra ID', '<code>AccountObjectId</code>')}
+${row(A, 'User: disable, or reset authentication', 'Stops sign-ins, or asks for a new password or sign-in', '<code>AccountSid</code>. For cloud accounts, <code>AccountObjectId</code>')}
+${row(A, 'Email', 'Move to Junk, Inbox, or Deleted Items. Soft delete or hard delete', '<code>NetworkMessageId</code> and <code>RecipientEmailAddress</code>')}
+${row(A, 'Protection (in preview)', 'Attack disruption, shielding', 'The affected device or user. The scope must be all devices')}
+</tbody></table></div>
+<p>The <b>scope</b> is all devices or chosen device groups. It does not limit a rule about mailboxes or users.</p>` },
     { id: 'manage', title: 'Run, change, and stop rules', covers: [1], html: `
 <p class="lede">A rule is never finished. Programs change, and what was rare last year can be normal today.</p>
 <p>You find your rules under <b>Investigation &amp; response &gt; Detection &gt; Custom detection rules</b>.</p>

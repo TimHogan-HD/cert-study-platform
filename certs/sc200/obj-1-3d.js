@@ -64,7 +64,7 @@ const data = {
     title: 'From a bad address to an alert', rows: [
       ['Source', 'Somebody finds a bad address', 'A sharing group, a company that sells lists, Microsoft, or you.', C.hand],
       ['Way in', 'It enters your workspace', 'Through a connector, a program, a file, or by hand.', C.list],
-      ['Table', 'It is stored as one indicator', 'In <code>ThreatIntelIndicators</code>. Records about attackers and their methods go to <code>ThreatIntelObjects</code>.', C.ms],
+      ['Table', 'It is stored as one indicator', 'In <code>ThreatIntelIndicators</code>. Threat actors, attack patterns, and the links between them go to <code>ThreatIntelObjects</code>.', C.ms],
       ['Rule', 'A rule compares it with your logs', 'Did any device talk to this address? Did mail come from this domain?', C.push],
       ['Alert', 'A match raises an alert', 'With no rule, nothing happens. <b>An indicator alone never raises an alert.</b>', C.bad],
     ],
@@ -72,24 +72,24 @@ const data = {
   ways: {
     title: 'Ways in for threat indicators', layout: 'chips',
     cmp: { cols: ['Who moves the data', 'What it accepts', 'Choose it when'], rows: [
-      ['Sentinel asks a server', 'Threat objects in STIX layout', 'You have the address of a TAXII server'],
+      ['Sentinel asks a server', 'Threat objects in STIX layout', 'You get an API root and a collection ID (a TAXII server)'],
       ['Your platform or script sends', 'Threat objects in STIX layout', 'A program of yours holds the list'],
       ['Sentinel, once you connect it', 'Indicators', 'You want the list of Microsoft'],
-      ['You, once', 'CSV: indicators. JSON: any object', 'The list comes one time'],
+      ['You, once', 'CSV up to 50 MB: indicators. JSON up to 250 MB: any object', 'The list comes one time'],
       ['You, by hand', 'Any object', 'You found one thing yourself'],
     ] },
     items: [
       { k: 'TAXII connector', color: C.list, text: 'You enter the API root (the address of the server), the collection ID (which list), the sign-in, and how often to ask. Works with TAXII 2.0 and 2.1.' },
       { k: 'Upload API', color: C.push, text: 'In preview. Needs no connector, only an app in Microsoft Entra ID with the role Microsoft Sentinel Contributor. Up to 100 objects in a request and 100 requests a minute.' },
       { k: 'Defender Threat Intelligence', color: C.ms, text: 'Standard: public lists, free. Premium: also what Microsoft\'s own researchers find. Premium needs the license called MDTI API Access.' },
-      { k: 'File import', color: C.hand, text: 'A CSV file up to 50 MB, or a JSON file up to 250 MB.' },
+      { k: 'File import', color: C.hand, text: 'For a list that comes once. A file does not update itself.' },
       { k: 'By hand', color: C.hand, text: 'In the Defender portal: <b>Threat intelligence &gt; Intel explorer</b>. Give it a date when it ends, because addresses change owner.' },
     ],
   },
   logs: {
     title: 'Ways in for your own logs', layout: 'chips',
     cmp: { cols: ['Who moves the data', 'You make', 'Choose it when'], rows: [
-      ['The agent on a server reads a text file', 'A table and a collection rule', 'A program writes a log file and cannot be changed'],
+      ['The agent on a server reads a text file', 'A table with TimeGenerated and RawData, and a collection rule', 'A program writes a log file and cannot be changed'],
       ['Your script or program sends', 'A table, a collection rule, and an app', 'Your code can call a web address'],
       ['Sentinel asks an online service', 'A connector definition', 'The service has an interface, and you want no server'],
     ] },
@@ -163,11 +163,12 @@ export default {
 <div data-w="worked" data-d="example"></div>
 <p>Now your turn, with eight sources. Ask the same questions in the same order.</p>
 <div data-w="intake" data-d="choose"></div>
-<details class="deep"><summary>Set up a connector for threat indicators</summary><div><ul class="dense">
-<li>In the Content hub, install the solution <b>Threat Intelligence</b>. It brings the connectors, the rule templates, and a workbook. A workbook is a page of charts.</li>
+<h3>Set up a connector for threat indicators</h3>
+<ol class="dense">
+<li>In the Content hub, install the solution <b>Threat Intelligence</b>. It brings the connectors, the rule templates, and a workbook. A workbook is a page of charts. You need Microsoft Sentinel Contributor on the resource group.</li>
 <li>Open <b>Microsoft Sentinel &gt; Configuration &gt; Data connectors</b>, choose the connector, and connect.</li>
-<li>To install from the Content hub, you need Microsoft Sentinel Contributor on the resource group.</li>
-<li><b>Ingestion rules</b> change or drop indicators as they arrive, such as old ones with low confidence. They work for data connectors only, not for the upload API or items made by hand.</li></ul></div></details>` },
+<li>If you want to filter, add <b>ingestion rules</b>. They change or drop indicators as they arrive, such as old ones with low confidence. They work for data connectors only, not for the upload API or items made by hand.</li>
+<li>See the result in the Defender portal under <b>Threat intelligence &gt; Intel explorer</b>.</li></ol>` },
     { id: 'match', title: 'Match them with your logs', covers: [0], html: `
 <p class="lede">The table is a diary, not a list. It keeps every state that an indicator ever had, so you must ask for the last one.</p>
 <p>There is a reason for the many rows. A rule can look back 14 days at most. An indicator that was written once would then drop out of view. So Sentinel writes all of them again every 7 to 10 days.</p>
@@ -184,7 +185,7 @@ ${row(M, 'How many', 'One for each pair of log and indicator type', 'One')}
 <p>Lesson <a href="#obj-1-4b">1.4b</a> shows how to set up and tune analytics rules.</p>` },
     { id: 'table', title: 'Make your own table', covers: [1], html: `
 <p class="lede">When no connector fits, you define a table and tell Azure how to fill it. That makes two parts, and both must agree.</p>
-<p>The <b>table</b> is the store, with a name and columns. The <b>data collection rule</b> is the door in front of it. It checks who may send, cleans each record, and lets through only the columns it knows.</p>
+<p>The <b>table</b> is the store, with a name and columns. The <b>data collection rule</b> is the door in front of it. It checks who may send, cleans each record, and lets through only the columns it knows. You make both in the Azure portal, in the Log Analytics workspace: <b>Tables &gt; Create &gt; New custom log (DCR based)</b>.</p>
 <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Detail</th></tr></thead><tbody>
 <tr><td>The name ends in <code>_CL</code></td><td>It stands for custom log. The portal adds it for you. With other tools, you write it yourself.</td></tr>
 <tr><td>There is a <code>TimeGenerated</code> column</td><td>Every table needs it. If your data has another name for the time, a transformation renames it.</td></tr>
@@ -200,8 +201,14 @@ ${row(M, 'How many', 'One for each pair of log and indicator type', 'One')}
 <li>Edit the transformation if you need to, then create the table.</li>
 <li>Register an app in Microsoft Entra ID and give it Monitoring Metrics Publisher on the collection rule.</li>
 <li>In the script, use the address, the ID of the rule, and the stream name <code>Custom-DockDoors_CL</code>.</li></ol>
-<p>To make the table you need Log Analytics Contributor. To make the collection rule you need Monitoring Contributor.</p></div></details>
-<div data-w="pick" data-d="reply"></div>` },
+<p>The address is an endpoint of the collection rule itself, if the rule has the kind Direct. If not, you make a separate <b>data collection endpoint (DCE)</b>.</p></div></details>
+<div data-w="pick" data-d="reply"></div>
+<h3>Three jobs, three roles</h3>
+<div class="scroll"><table class="t"><thead><tr><th>Job</th><th>Role</th></tr></thead><tbody>
+<tr><td>Make the table</td><td>Log Analytics Contributor</td></tr>
+<tr><td>Make the data collection rule</td><td>Monitoring Contributor</td></tr>
+<tr><td>Send records (the app)</td><td><b>Monitoring Metrics Publisher</b>, on the data collection rule</td></tr>
+</tbody></table></div>` },
     { id: 'old', title: 'Old names in study material', covers: [0, 1], html: `
 <p class="lede">Both topics changed recently. Many older questions still give the old answer.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Old: HTTP Data Collector API</th><th>New: Logs Ingestion API</th></tr></thead><tbody>

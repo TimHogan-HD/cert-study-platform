@@ -190,6 +190,7 @@ ${row(WH, 'Stops with a new password?', 'Not at once. Also revoke the sessions',
 <p class="lede">This log is off until you turn it on. If it was off during the attack, nothing can bring it back.</p>
 <p>To choose where the data goes, ask what you will do with it later: ask questions (a workspace), pass it on to another product (Event Hubs), or only keep it (storage).</p>
 <div data-w="form" data-d="setup"></div>
+<div class="callout note"><b>What you need</b> A license for <b>Entra ID P1 or P2</b>, an Azure subscription, and the role <b>Security Administrator</b>. The place is Entra admin center &gt; Monitoring &amp; health &gt; <b>Diagnostic settings</b>.</div>
 <p>Defender has a similar table of its own:</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Sentinel</th><th>Defender</th></tr></thead><tbody>
 ${row(TW, 'Table', '<code>MicrosoftGraphActivityLogs</code>', '<code>GraphAPIAuditEvents</code>')}
@@ -200,9 +201,7 @@ ${row(TW, 'User column', '<code>UserId</code>', '<code>AccountObjectId</code>')}
 ${row(TW, 'App column', '<code>AppId</code>', '<code>ApplicationId</code>')}
 </tbody></table></div>
 <div class="callout trap"><b>Exam trap</b> The diagnostic setting has no filter. To pay less, use a <b>workspace transformation</b>, which drops rows or columns before they are stored.</div>
-<details class="deep"><summary>License, delay, and size</summary><div><ul class="dense">
-<li>You need Entra ID P1 or P2, and an Azure subscription.</li>
-<li>Entra admin center &gt; Monitoring &amp; health &gt; <b>Diagnostic settings</b>.</li>
+<details class="deep"><summary>Delay, size, and limits</summary><div><ul class="dense">
 <li>Requests usually show up within 30 minutes, and sometimes after 2 hours.</li>
 <li>1,000 users make about 15 GiB of data in a month.</li>
 <li>Another way to save is the Basic plan for the table, which can do less.</li>
@@ -213,9 +212,9 @@ ${row(TW, 'App column', '<code>AppId</code>', '<code>ApplicationId</code>')}
     'Only the Graph activity log shows reading. The Entra audit log shows changes.',
     'The log is off by default, and never shows requests from before you turned it on.',
     'An empty UserId means that the app signed in as itself.',
-    'A password reset does not stop an app with its own secret. Disable the app.',
+    'A password reset does not stop an app with its own secret. Disable the app. A token it already has works until it runs out, normally 60 to 90 minutes after it was issued.',
     'A join on UserId never finds apps that work without a user.',
-    '403 means signed in, but not allowed. 401 means not signed in.',
+    '403 means signed in, but not allowed. 401 means not signed in. If many 403 results turn into a 200, the attacker may have gained the permission.',
     'The diagnostic setting can\'t filter. A workspace transformation can.',
     'A firewall in your office does not see calls from the thief\'s server to Microsoft.',
   ],

@@ -60,13 +60,13 @@ const data = {
   ] },
   chain: {
     title: 'From a firewall to a table', rows: [
-      ['Device', 'The firewall writes a message', 'It sends each message to the address of LOG-01, on <b>port 514</b>. It cannot run Microsoft\'s agent itself.', C.src],
-      ['Daemon', 'A program on LOG-01 receives it', 'Linux has a built-in log program, called the syslog daemon. It is <code>rsyslog</code> or <code>syslog-ng</code>. It hands the message on inside the same machine, on <b>port 28330</b>.', C.fwd],
-      ['Agent', 'The Azure Monitor Agent takes over', 'It sends logs to your workspace. It needs to be told which ones.', C.fwd],
+      ['Device', 'The firewall writes a message', 'It sends each message to the address of LOG-01, on <b>port 514</b> (TCP or UDP). It cannot run Microsoft\'s agent itself.', C.src],
+      ['Daemon', 'A program on LOG-01 receives it', 'Linux has a built-in log program, called the syslog daemon. It is <code>rsyslog</code> or <code>syslog-ng</code>. It hands the message on inside the same machine, on <b>port 28330</b>. An <b>installer script</b> from the connector page prepares it to listen for other machines.', C.fwd],
+      ['Agent', 'The Azure Monitor Agent takes over', 'It sends logs to your workspace. It needs to be told which ones. If LOG-01 is not a virtual machine in Azure, it needs <b>Azure Arc</b> first.', C.fwd],
       ['Rule', 'A data collection rule decides what to keep', 'It names the machine, the kinds of message, and how serious they must be. The rest is left behind.', C.rule],
       ['Table', 'The message becomes a row', 'In <code>CommonSecurityLog</code> or in <code>Syslog</code>. Allow up to 20 minutes the first time.', C.tab],
     ],
-    end: 'LOG-01 is a <b>log forwarder</b>: a Linux machine that receives logs from devices that cannot run an agent. A Linux server that reports only its own logs needs no forwarder.',
+    end: 'LOG-01 is a <b>log forwarder</b>: a Linux machine that receives logs from devices that cannot run an agent. A Linux server that reports only its own logs needs no forwarder and no script.',
   },
   two: {
     title: 'Two connectors, one path', layout: 'chips',
@@ -109,7 +109,7 @@ const data = {
   },
 };
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
-const P = ['', 'Value', 'Column in the table'], R = ['', 'Read it as', 'Kept with minimum LOG_ERR'];
+const P = ['', 'Value', 'Column in the table'], K = ['', 'Command', 'If it fails'], R = ['', 'Read it as', 'Kept with minimum LOG_ERR'];
 
 export default {
   id: '1-3c', minutes: 50,
@@ -157,22 +157,30 @@ ${row(R, '<code>LOG_DEBUG</code>', 'Details for developers', 'No')}
 <li>Select <b>+Create data collection rule</b>. Fill in the tabs Basic, Resources, and Collect.</li>
 <li>Copy the installer command from the connector page and run it on the forwarder.</li>
 <li>Point the devices at the address of the forwarder.</li></ol></div></details>
-<details class="deep"><summary>Who may do it, and what the forwarder needs</summary><div><ul class="dense">
-<li>To install the agent: Virtual Machine Contributor. For a machine connected with Azure Arc: Azure Connected Machine Resource Administrator.</li>
-<li>To create the rule: Monitoring Contributor.</li>
+<p><b>Who may:</b> creating the rule needs <b>Monitoring Contributor</b>. Installing the agent needs <b>Virtual Machine Contributor</b>, or <b>Azure Connected Machine Resource Administrator</b> for a machine in Azure Arc.</p>
+<details class="deep"><summary>What the forwarder needs</summary><div><ul class="dense">
 <li>On the forwarder: administrator rights (<code>sudo</code>), Linux, and Python 2.7 or 3.</li>
-<li>If the forwarder is not a virtual machine in Azure, connect it with Azure Arc first.</li></ul></div></details>` },
+<li>It understands both layouts of syslog, RFC 3164 and RFC 5424.</li></ul></div></details>` },
     { id: 'find', title: 'Find the broken step', covers: [0], html: `
 <p class="lede">When a table stays empty, find the last place where you can still see the message. The fault is just after it.</p>
 <div data-w="worked" data-d="example"></div>
 <div data-w="ask" data-d="askHalf"></div>
 <p>Now find six faults yourself.</p>
 <div data-w="logpath" data-d="path"></div>
+<h3>The checks, in order</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>Look at</th><th>Command</th><th>If it fails</th></tr></thead><tbody>
+${row(K, 'Messages reach the forwarder', '<code>tcpdump -i any port 514</code>', 'Wrong address on the device, or a firewall in between')}
+${row(K, 'The daemon listens', '<code>netstat -lnptv</code>', 'Run the installer script')}
+${row(K, 'The daemon hands over', '<code>tcpdump -i any port 28330</code>', 'Nothing there: the daemon. Refused: the agent')}
+${row(K, 'The agent runs', '<code>systemctl status azuremonitoragent.service</code>', 'Look at the disk. A full one stops the agent')}
+${row(K, 'The rule fits', 'Open the data collection rule', 'Wrong machine or facility, or a minimum level that is too high')}
+</tbody></table></div>
 <details class="deep"><summary>Send a test message yourself</summary><div><p>The <code>logger</code> command on the forwarder sends one message, so you do not have to wait for the firewall:</p><p><code>logger -p local4.warn -P 514 -n 127.0.0.1 --rfc3164 -t CEF "0|Mock-test|MOCK|common=event-format-test|end|TRAFFIC|rt=$common=event-formatted-receive_time"</code></p><p>Then search <code>CommonSecurityLog</code> for the product <code>MOCK</code>. It can take up to 20 minutes.</p></div></details>` },
     { id: 'read', title: 'Read what arrived', covers: [0], html: `
 <p class="lede">The proof that a connector works is a fresh row in the table.</p>
 <div data-w="kql" data-d="ask"></div>
-<div data-w="ask" data-d="askTime"></div>` },
+<div data-w="ask" data-d="askTime"></div>
+<div class="callout trap"><b>Exam trap</b> <code>EventTime</code> comes from the device and has no time zone. Use <code>TimeGenerated</code>, which is always in Coordinated Universal Time.</div>` },
     { id: 'plan', title: 'Plan it well', covers: [0], html: `
 <p class="lede">The forwarder is one machine for many devices. That saves work, and it means that one mistake there touches all of them. Each row below follows from this.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>You want to avoid</th><th>Do this</th><th>Why</th></tr></thead><tbody>
