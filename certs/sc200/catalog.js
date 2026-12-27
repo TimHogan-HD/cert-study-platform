@@ -4,7 +4,7 @@
 export default {
   key: 'sc200', code: 'SC-200', name: 'Microsoft Security Operations Analyst', short: 'SC-200',
   page: 'sc200.html', field: 'security operations',
-  status: 'first lesson ready',      // shown in the certification menu, and lets tools/check.js accept lessons that are not built
+  status: 'first three lessons ready',      // shown in the certification menu, and lets tools/check.js accept lessons that are not built
   exam: {
     vendor: 'Microsoft', questions: '40 to 60', of: 50, minutes: 100, minutesNote: '120 if the exam has labs', passing: 700, scale: [1, 1000], dateline: 'Skills updated January 19, 2027',
     unit: 'Lessons', count: '54 skills',
@@ -31,7 +31,7 @@ export default {
     ],
   },
   home: {
-    lead: 'Set up detection, respond to incidents, and hunt for threats with Microsoft Defender and Microsoft Sentinel. One finished lesson so far, with a query console that runs in your browser.',
+    lead: 'Set up detection, respond to incidents, and hunt for threats with Microsoft Defender and Microsoft Sentinel. Three finished lessons so far, one from each domain, with practice consoles that run in your browser.',
     lab: ['kql', 'Open the query console'],
     weights: 'Microsoft publishes a range for each domain. Setting up the tools is the largest.',
   },

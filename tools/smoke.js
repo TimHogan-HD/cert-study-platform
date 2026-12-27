@@ -279,6 +279,39 @@ const SCENARIOS = [
     while (await p.locator('.q .qn').count()) { await answer(p, true); await p.click('.fbk [data-a=next]'); }
     assert((await saved(p)).courses.sc200.done['3-1a'], 'completion not stored for SC-200');
   }],
+  ['sc200.html#obj-1-4b', 'the rule tuner misses the attack, then finds it once, and refuses a gap', async p => {
+    await p.waitForSelector('.rt [data-n=alerts]');
+    const set = (k, v) => p.click(`.rt [data-k=${k}][data-v="${v}"]`), n = k => p.textContent(`.rt [data-n=${k}]`);
+    assert(await n('alerts') === '0' && /missed/.test(await p.textContent('.rt .kq-msg')), 'the first settings should miss the attack');
+    await set('back', 864e5);
+    assert(await n('alerts') === '291', `the lesson says 291 alerts, the tuner says ${await n('alerts')}`);
+    await set('every', 36e5); await set('back', 36e5);
+    assert(await n('incidents') === '1' && /One alert, one incident/.test(await p.textContent('.rt .kq-msg')), 'an hourly rule should make one incident');
+    await set('back', 3e5);
+    assert(/refuses/.test(await p.textContent('.rt .kq-msg')), 'a look-back shorter than the interval was accepted');
+  }],
+  ['sc200.html#obj-1-4b', 'every query task accepts its own answer', async p => {
+    await p.waitForSelector('.kq-nav');
+    for (const b of await p.locator('.kq .kq-nav button').all()) {
+      await b.click(); await p.click('.kq [data-a=answer]'); await p.click('.kq [data-a=run]');
+      assert(/^Right/.test(await p.textContent('.kq .kq-msg')), `${await b.textContent()}: its own answer is not accepted`);
+    }
+  }],
+  ['sc200.html#obj-2-2b', 'live response refuses the basic role, then all six tasks can be done and are saved', async p => {
+    await p.waitForSelector('.lr .term input');
+    const msg = () => p.textContent('.lr .kq-msg'), show = async () => { await p.click('.lr [data-a=show]'); await p.press('.lr .term input', 'Enter'); };
+    for (let i = 0; i < 3; i++) await show();
+    await show();
+    assert(/Refused/.test(await msg()), 'the basic role could remediate');
+    await p.click('.lr [data-r="1"]');
+    for (let i = 0; i < 4; i++) await show();
+    assert(/All six done/.test(await msg()), `not finished: ${await msg()}`);
+    assert(Object.keys((await saved(p)).courses.sc200.labs).filter(k => k.startsWith('lr:')).length === 6, 'the tasks were not saved');
+    await p.click('.lr [data-a=reset]'); await p.click('.lr [data-r="1"]');
+    await p.fill('.lr .term input', 'remediate process 7312'); await p.press('.lr .term input', 'Enter');
+    await p.fill('.lr .term input', 'getfile C:\\Users\\sam.ortiz\\Downloads\\RemoteSupport.exe'); await p.press('.lr .term input', 'Enter');
+    assert(/no copy to download/.test(await p.textContent('.lr .term')), 'a deleted file could still be downloaded');
+  }],
   ['sc200.html#kql', 'the console joins two tables, and the table list adds a column', async p => {
     await p.waitForSelector('.kq textarea');
     await p.fill('.kq textarea', 'UrlClickEvents | join kind=inner EmailEvents on NetworkMessageId | where ThreatTypes == "Phish" | count');

@@ -36,6 +36,7 @@ Each course has its own page and shares every script: `index.html` is Network+, 
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
 | `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
+| `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`, `steps`. Loaded only by pages that use them |
 | `js/acro.js` | Spells out the first use of each acronym on lesson pages, from the course's `acronyms.js` |
 | `certs/index.js` | Certification registry |
 | `certs/netplus/` | `catalog.js` (domains, objectives, official bullets, exam facts, home page text, practice pages, study plan tasks), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
