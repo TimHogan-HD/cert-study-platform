@@ -1,6 +1,7 @@
 // Answer records and readiness. Every graded question keeps its latest result, and each
 // objective's readiness is worked out from those, so a score is always explainable.
 import { store } from './store.js';
+import { groups } from './course.js';
 
 export const READY = 85;            // the same bar the lesson quizzes use
 export const FLOOR = 70;            // no single objective below this when booking the exam
@@ -93,6 +94,6 @@ export function readyPage(cert) {
 ${started && R.next.length ? `<h2>Study next</h2><p class="rd-p">These would raise your overall score the most, given how much of the exam each one is worth.</p><div class="ex-weak">${R.next.slice(0, 5).map(r => `<a href="#obj-${r.id}"><b>${num(r.id)}</b> ${esc(r.o.title)}<span>${r.n ? `${r.score}%` : 'Not started'}</span></a>`).join('')}</div>` : ''}
 <h2>All ${R.objs.length} objectives</h2>
 <div class="rd-key"><span><i class="now"></i>Score now</span><span><i class="lost"></i>Lost to fading</span><span><i class="goal"></i>${READY}% goal</span></div>
-${R.domains.map(x => `<h3 class="rd-h"><span class="dot" style="background:var(--${x.d.color})"></span>${x.d.n}.0 ${esc(x.d.name)}<small>${share(x.d)} of the exam</small><b>${Math.round(x.score)}%</b></h3><div class="objlist">${x.objs.map(r => `<a class="rd" href="#obj-${r.id}"><span class="n">${num(r.id)}</span><span class="rd-t">${esc(r.o.title)}<small>${note(r)}</small></span>${bar(r)}<b>${r.n ? r.score + '%' : ''}</b><span class="rd-s ${r.state}">${LABEL[r.state]}</span></a>`).join('')}</div>`).join('')}
+${R.domains.map(x => `<h3 class="domh" style="--dc:var(--${x.d.color})"><span class="n">${x.d.n}.0</span><span>${esc(x.d.name)}</span><small>${share(x.d)} of the exam</small><b>${Math.round(x.score)}%</b></h3><div class="objlist">${groups(x.objs).map(([head, list]) => head + list.map(r => `<a class="rd" href="#obj-${r.id}"><span class="n">${num(r.id)}</span><span class="rd-t">${esc(r.o.title)}<small>${note(r)}</small></span>${bar(r)}<b>${r.n ? r.score + '%' : ''}</b><span class="rd-s ${r.state}">${LABEL[r.state]}</span></a>`).join('')).join('')}</div>`).join('')}
 <details class="deep" style="margin-top:28px"><summary>How the score works</summary><div><p>Each objective uses your latest answers to ${WINDOW} different questions, from lesson quizzes, Mixed review and practice exams. Right and sure counts in full, a lucky guess counts half, and wrong counts zero. Fewer than ${WINDOW} answers keeps the score low until you have shown more.</p><p>An answer holds its full value for a week. After that it loses half its value every ${HALF} days, so a perfect score drops below ${READY}% about three weeks after you last practiced. A few new right answers bring it back up.</p><p>The overall figure weights each domain the way the exam does. The ${READY}% and ${FLOOR}% marks are this guide's own targets, not ${cert.exam.vendor}'s. Performance-based questions, flashcards and reading do not count toward it.</p></div></details></div>`;
 }
