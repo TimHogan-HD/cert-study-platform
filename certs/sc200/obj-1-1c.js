@@ -1,0 +1,223 @@
+// Lesson 1.1c: endpoint security policies and attack surface reduction (ASR) rules.
+import { rollout } from './fig-1-1c.js';
+const C = { audit: '#3451d1', warn: '#d4890b', block: '#c8333b', off: '#5b6475', app: '#0e9f8e', net: '#8e4ec6' };
+const LS = 'Block credential stealing from the Windows local security authority subsystem', OF = 'Block all Office applications from creating child processes', EM = 'Block executable content from email client and webmail', PS = 'Block process creations originating from PSExec and WMI commands', OB = 'Block execution of potentially obfuscated scripts', US = 'Block untrusted and unsigned processes that run from USB';
+
+const data = {
+  way: {
+    title: 'How a policy reaches a laptop', rows: [
+      ['Write', 'You make an endpoint security policy', 'In the Defender portal or in the Intune portal. Both show the <b>same</b> policies.', C.audit],
+      ['Assign', 'You choose who gets it', 'With a group from Microsoft Entra ID, not with a Defender device group.', C.net],
+      ['Check in', 'The device asks for its policies', 'A device that Defender manages asks every 90 minutes. <b>Policy sync</b> on the device page brings that down to about 10 minutes.', C.off],
+      ['Apply', 'Windows follows the settings', 'If a Group Policy sets the same thing in another way, Group Policy wins, unless you change that.', C.block],
+      ['Watch', 'You read what the policy did', 'Reports, hunting, and the event log on the device show what was blocked.', C.app],
+    ],
+  },
+  modes: {
+    title: 'Modes of a rule', layout: 'chips',
+    cmp: { cols: ['The risky action', 'The user sees', 'You see', 'Number in scripts'], rows: [
+      ['Runs', 'Nothing', 'Nothing', '0'],
+      ['Runs', 'Nothing', 'An event', '2'],
+      ['Is stopped, but can be unblocked for 24 hours', 'A message with Unblock', 'An event', '6'],
+      ['Is stopped', 'A message, for most rules', 'An event, and for some rules an alert', '1'],
+    ] },
+    items: [
+      { k: 'Off', color: C.off, text: '<b>Not configured</b> (5) looks the same on a device, with one difference: it does not conflict with another policy. Off can.' },
+      { k: 'Audit', color: C.audit, text: 'A rehearsal. It answers one question: what would break if this rule blocked?' },
+      { k: 'Warn', color: C.warn, text: 'Since platform version 4.18.26060, an <b>administrator must approve</b> the unblock. Older material says that the user decides alone. Two rules have no Warn mode: the one about password theft, and the one about Office putting code into other programs.' },
+      { k: 'Block', color: C.block, text: 'The goal for every rule. The three <b>standard protection rules</b> may start here. Test the others in audit mode first.' },
+    ],
+  },
+  check: {
+    title: 'What would a rule about scripts touch?', tasks: [
+      { id: '11c-who', t: 'Who starts PowerShell', q: 'You are about to test a rule about scripts. First find out <b>which programs start PowerShell</b>. Count the starts and the devices for each starting program (<code>InitiatingProcessFileName</code>).', s: 'DeviceProcessEvents\n| where FileName =~ "powershell.exe"\n| summarize Starts = count() by InitiatingProcessFileName', a: 'DeviceProcessEvents\n| where FileName =~ "powershell.exe"\n| summarize Starts = count(), Devices = dcount(DeviceName) by InitiatingProcessFileName', need: ['Starts', 'Devices', 'InitiatingProcessFileName'], hint: 'Add <code>, Devices = dcount(DeviceName)</code> after <code>count()</code>.', note: 'taskeng.exe is the daily inventory, on 8 devices. BackupAgent.exe is the backup, on one. RemoteSupport.exe is the attack. The first two are the ones to protect with an exclusion, if a rule touches them.' },
+      { id: '11c-pilot', t: 'A pilot group', q: 'Start with a few devices. The finance laptops carry the manual tag <code>Finance</code>. <b>List their names, each once.</b>', s: 'DeviceInfo\n| where ', a: 'DeviceInfo\n| where DeviceManualTags has "Finance"\n| distinct DeviceName', hint: '<code>| where DeviceManualTags has "Finance"</code>, then <code>| distinct DeviceName</code>.', note: 'Four laptops. They use the payroll add-in, so if something breaks, it breaks here first and for few people.' },
+    ],
+  },
+  roll: {
+    title: 'Three weeks of audit are over. What may block now?',
+    rules: [
+      { t: LS, n: '4,120 events, 14 devices.', found: 'Nearly all come from the browser updater. It touches the memory where Windows keeps passwords, does not need to, and updates fine without it.', ex: 'the browser updater', attack: 'A tool copies passwords from memory', app: 'Browser updates', noWarn: true, breaks: false, opens: false, want: ['block', 'none'], why: { audit: 'This is a standard protection rule, and it is known to be noisy. The number looks bad, but nothing breaks when it blocks.', rule: 'Browser updates work without it. An exclusion you do not need is only a hole.', all: 'Browser updates work without it. This opens all 19 rules for the updater.' } },
+      { t: OF, n: '61 events, 4 devices.', found: 'All of them are Excel starting <code>PayExport.exe</code>, the payroll add-in of the finance team.', ex: 'PayExport.exe', attack: 'A Word macro starts PowerShell', app: 'The payroll run', breaks: true, opens: false, want: ['block', 'rule'], why: { audit: 'You know the one good program. Leave it out for this rule and block the rest. In audit mode, the macro still runs.', warn: 'The payroll team would need an administrator every 24 hours. A known program deserves an exclusion.', none: 'Payroll stops working. The audit told you so 61 times.', all: 'It works, but now none of the 19 rules watches PayExport.exe. If someone replaces that file, nothing stops it.' } },
+      { t: EM, n: '3 events, 3 devices.', found: 'Three people opened a script in a junk message. No business program appears.', ex: 'the attachment folder', attack: 'Someone opens a script from an email', app: 'Normal attachments, such as Word and PDF files', breaks: false, opens: true, want: ['block', 'none'], why: { audit: 'Three weeks without a single good program: nothing would break. In audit mode, those three scripts ran.', warn: 'Nobody needs to run a script from an email. There is no reason to offer a way around.', rule: 'This is the folder that the attack uses. The rule would protect nothing.', all: 'This is the folder that the attack uses. No rule would look at it any more.' } },
+      { t: PS, n: '2,900 events, 14 devices.', found: 'They come from the client of Configuration Manager, which installs updates on all computers. It works through WMI, the part of Windows for managing computers from a distance.', ex: 'its client folder', attack: 'svc-backup starts a program on FILE-01 from a distance', app: 'Software updates', breaks: true, opens: true, want: ['audit', 'none'], why: { warn: 'Updates run at night. Nobody is there to ask for an unblock, so they fail.', block: 'Microsoft says not to use this rule with Configuration Manager. Updates would stop on every computer.', rule: 'In audit mode nothing is stopped, so there is nothing to exclude. You would only lose the events of that folder.', all: 'That opens all 19 rules for a program that can install software everywhere.', 'block-rule': 'Microsoft says not to use this rule with Configuration Manager. Its client needs WMI in many places.' } },
+      { t: OB, n: '18 events, 1 device.', found: 'All of them are <code>C:\\Backup\\start.ps1</code> on FILE-01, the script of the backup program. The vendor hides its code on purpose.', ex: 'start.ps1', attack: 'RemoteSupport.exe runs a hidden command', app: 'The nightly backup', breaks: true, opens: false, want: ['block', 'rule'], why: { audit: 'One known script on one server is easy to leave out. Without Block, the hidden command on AP-LT-07 runs too.', warn: 'The backup starts at night. Nobody is there to ask for an unblock.', none: 'The backup stops. You will find out on the day you need it.', all: 'It works, but the script needs an exception from this rule only.' } },
+      { t: US, n: '27 events, 6 devices.', found: 'Service technicians run small tools from USB sticks: 11 different ones, new ones every week. They are needed, and there is no pattern to exclude.', ex: 'drive E:\\', attack: 'Someone plugs in a USB stick that they found', app: 'The technicians\' tools', breaks: true, opens: true, want: ['warn', 'none'], why: { audit: 'Audit stops nobody, so the found stick runs as well.', block: 'This stops the technicians, and you cannot name their tools in advance.', rule: 'Every stick can be drive E. This turns the rule off for the case it is made for.', all: 'Every stick can be drive E. This turns all rules off for it.' } },
+    ],
+    done: 'Five of six attacks are stopped, and nothing important breaks. The sixth rule stays in audit mode, so watch for remote program starts with a detection rule instead.',
+    end: 'The audit numbers are invented for this exercise. The rule names, and what the rules can and cannot do, are the real ones.',
+  },
+  match: {
+    title: 'Which rule stops it?', pairs: [
+      ['A Word macro starts PowerShell', 'Block all Office applications from creating child processes'],
+      ['A tool reads passwords from memory', 'Block credential stealing from the Windows local security authority subsystem'],
+      ['An attacker brings a driver with a known hole', 'Block abuse of exploited vulnerable signed drivers'],
+      ['A program starts on another server through PsExec', 'Block process creations originating from PSExec and WMI commands'],
+      ['A script on the Exchange server lets the attacker in', 'Block Webshell creation for Servers'],
+      ['The attacker restarts the computer without its security tools', 'Block rebooting machine in Safe Mode'],
+    ],
+  },
+  tool: {
+    title: 'Attack surface reduction rule, or something else?', items: [
+      { q: 'Unknown programs must not change files in the folder Documents.', o: ['Attack surface reduction rule', 'Controlled folder access', 'Device control'], a: 1, why: 'It protects folders. The rules look at risky actions, not at places.' },
+      { q: 'No program at all may contact an address that is known to be bad.', o: ['Web content filtering', 'App Control for Business', 'Network protection'], a: 2, why: 'It works for every program. Web content filtering is about categories of sites.' },
+      { q: 'Only programs on an approved list may run on the payment computers.', o: ['App Control for Business', 'Attack surface reduction rule', 'Controlled folder access'], a: 0, why: 'A list of what is allowed is the strictest way. The rules block certain behavior and let the rest run.' },
+      { q: 'USB storage must not work at all.', o: ['The rule about untrusted USB processes', 'Device control policy', 'A firewall rule'], a: 1, why: 'The rule only stops unsigned programs that run from a stick. Device control decides about the stick itself.' },
+      { q: 'Office may keep its macros, but a macro must not start other programs.', o: ['Attack surface reduction rule', 'Antivirus policy', 'App Control for Business'], a: 0, why: 'This is a behavior, and there is a rule for exactly this one.' },
+    ],
+  },
+  wiz: {
+    title: 'Make the policy', fields: [
+      { k: 'plat', t: 'Platform', o: [['win', 'Windows'], ['mac', 'macOS'], ['lin', 'Linux']] },
+      { k: 'tpl', t: 'Template', o: [['av', 'Defender Antivirus'], ['asr', 'Attack surface reduction rules'], ['edr', 'Endpoint detection and response'], ['dev', 'Device control']] },
+      { k: 'std', t: 'Three standard protection rules', o: [['audit', 'Audit'], ['block', 'Block'], ['off', 'Off']] },
+      { k: 'oth', t: 'All other rules', o: [['audit', 'Audit'], ['block', 'Block'], ['off', 'Off']] },
+      { k: 'to', t: 'Assign to', o: [['pilot', 'Entra group: Pilot, 12 laptops'], ['all', 'Entra group: All laptops'], ['mde', 'Defender device group: Pilot']] },
+      { k: 'old', t: 'Group Policy that sets the same rules', o: [['keep', 'Keep it, as a second safety'], ['gone', 'Remove those settings']] },
+    ],
+    tasks: [
+      { id: '11c-first', t: 'First step', q: 'Contoso Freight buys a small company. Its laptops do not use Configuration Manager and never used these rules, except for an old Group Policy that sets some of them to Off. <b>Make the first policy, as Microsoft recommends.</b>', start: { plat: 'win', tpl: 'av', std: 'audit', oth: 'block', to: 'mde', old: 'keep' }, want: { plat: 'win', tpl: 'asr', std: 'block', oth: 'audit', to: 'pilot', old: 'gone' }, why: { plat: 'The rules exist only for Windows.', tpl: 'The antivirus policy is about scans. The rules have a template of their own.', std: 'These three rarely break anything. Microsoft says they can block from the start.', oth: 'You do not know yet what would break. Collect events first, then block.', to: 'A policy goes to an Entra group, and the first ring should be small.', old: 'By default Group Policy wins, so those rules would stay off.' }, note: 'After a few weeks of audit events come the exclusions, and then Block, one group of devices after the other.' },
+    ],
+  },
+};
+const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
+const Y = 'Yes', N = '<b>No</b>', AL = ['', 'Helps against', 'Antivirus exclusions', 'Alert'], KP = ['', 'What it sets'], EV = ['', 'Means'], CF = ['', 'What happens'];
+
+export default {
+  id: '1-1c', minutes: 45, widgets: { rollout },
+  summary: 'Send protection settings to devices with a policy. Then roll out attack surface reduction rules that stop common attacks, without breaking the payroll.',
+  sections: [
+    { id: 'policies', title: 'Endpoint security policies', covers: [0], html: `
+<p class="lede">A policy is a set of protection settings that you write once and send to many devices.</p>
+<div data-w="steps" data-d="way"></div>
+<div class="scroll"><table class="t stk"><thead><tr><th>Policy</th><th>What it sets</th></tr></thead><tbody>
+${row(KP, 'Defender Antivirus, and antivirus exclusions', 'Scans, cloud protection, and what to skip')}
+${row(KP, '<b>Attack surface reduction rules</b>', 'Risky actions to stop. The rest of this lesson')}
+${row(KP, 'Endpoint detection and response', 'How the Defender sensor works')}
+${row(KP, 'Firewall, and firewall rules', 'Which network traffic may pass')}
+${row(KP, 'Device control', 'USB sticks and other devices. Only for devices that are enrolled in Intune')}
+${row(KP, 'Defender update controls', 'How fast devices get new versions')}
+</tbody></table></div>
+<details class="deep"><summary>Where it is, and who may</summary><div><ul class="dense">
+<li>In the Defender portal, open <b>Endpoint security policies</b>. In Intune, it is <b>Endpoint security</b>.</li>
+<li>You need <b>Core security settings (manage)</b>, or the Intune role Endpoint Security Manager, and access to all devices.</li>
+<li>Scope tags and filters can be set only in Intune.</li></ul></div></details>
+<details class="deep"><summary>Devices that are not in Intune</summary><div><ul class="dense">
+<li>Defender can bring the policies to them. This is called <b>security settings management</b>.</li>
+<li>Turn it on in two places. In Defender: <b>Settings &gt; Endpoints &gt; Configuration management &gt; Enforcement scope</b>. In Intune: allow Defender for Endpoint to enforce the security settings.</li>
+<li>For a first test, choose <b>On tagged devices</b> and give a few devices the tag <code>MDE-Management</code>.</li>
+<li>Domain controllers have a switch of their own.</li></ul></div></details>` },
+    { id: 'rules', title: 'What a rule does', covers: [0], html: `
+<p class="lede">Antivirus asks: is this file bad? An attack surface reduction (ASR) rule asks: should any program do <b>this</b>?</p>
+<p>Word is a good program. But Word has no reason to start PowerShell, so a rule can stop that, even if no virus is found.</p>
+<div data-w="explorer" data-d="modes"></div>
+<div class="callout trap"><b>Exam trap</b> The rules work only if Defender Antivirus is the <b>active</b> antivirus, with real-time protection on. With another antivirus, or with EDR in block mode alone, they do nothing. They exist for Windows only.</div>
+<div data-w="matcher" data-d="match"></div>` },
+    { id: 'audit', title: 'Read the audit events', covers: [0], html: `
+<p class="lede">Audit mode writes down what a rule would have stopped. Read it before you block.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>Event number on the device</th><th>Means</th></tr></thead><tbody>
+${row(EV, '<code>1121</code>', 'A rule blocked something')}
+${row(EV, '<code>1122</code>', 'A rule in audit mode <b>would have</b> blocked something')}
+${row(EV, '<code>1129</code>', 'A user went on after a warning')}
+${row(EV, '<code>5007</code>', 'A setting changed')}
+</tbody></table></div>
+<p>In advanced hunting, the same events are in the table <code>DeviceEvents</code>. Their action types start with <code>Asr</code> and end with <code>Audited</code> or <code>Blocked</code>, such as <code>AsrOfficeChildProcessAudited</code>.</p>
+<pre class="l11-q">DeviceEvents
+| where ActionType startswith "Asr" and ActionType endswith "Audited"
+| summarize Hits = count(), Devices = dcount(DeviceId)
+    by ActionType, InitiatingProcessFileName, FolderPath
+| order by Hits desc</pre>
+<p>The practice data has no such events, because it is from before Contoso Freight turned the rules on. But you can already look for the programs that a rule would touch.</p>
+<div data-w="kql" data-d="check"></div>
+<details class="deep"><summary>More about the events</summary><div><ul class="dense">
+<li>On the device: Event Viewer, log <b>Microsoft-Windows-Windows Defender/Operational</b>.</li>
+<li>Two neighbors in the same log: 1123 and 1124 are controlled folder access, 1125 and 1126 are network protection.</li>
+<li>The rules themselves need no special license. The report needs Defender for Endpoint Plan 2 or Defender for Business, and hunting needs Plan 2.</li>
+<li>The rule about web shells has no action type in hunting.</li>
+<li>An excluded program leaves <b>no</b> event at all.</li></ul></div></details>` },
+    { id: 'rollout', title: 'Roll out the rules', covers: [0], html: `
+<p class="lede">For each rule, read what the audit found. Then choose a mode, and an exclusion if one is needed.</p>
+<div data-w="rollout" data-d="roll"></div>
+<div class="callout note"><b>Which exclusion?</b> Every rule follows an exclusion for that rule, and a global one for all rules. An <b>antivirus</b> exclusion for a folder helps with some rules only. The table below says which.</div>` },
+    { id: 'all', title: 'All 19 rules', covers: [0], html: `
+<p class="lede">You do not have to learn the list by heart. Know the three standard rules, and what the others look at.</p>
+<div class="scroll"><table class="t stk l11c-all"><thead><tr><th>Rule</th><th>Helps against</th><th>Follows antivirus exclusions</th><th>Alert when it blocks</th></tr></thead><tbody>
+${[
+  ['<b>Standard:</b> Block abuse of exploited vulnerable signed drivers', 'Drivers with known holes', Y, N], ['<b>Standard:</b> ' + LS, 'Password theft', N, N], ['<b>Standard:</b> Block persistence through WMI event subscription', 'Hidden ways to come back', N, Y],
+  [OF, 'Macros', Y, N], ['Block Office applications from creating executable content', 'Macros', N, N], ['Block Office applications from injecting code into other processes', 'Macros', N, N], ['Block Win32 API calls from Office macros', 'Macros', Y, Y],
+  ['Block Office communication application from creating child processes', 'Attacks through Outlook', N, N], [EM, 'Attachments', Y, 'Yes *'], ['Block Adobe Reader from creating child processes', 'Bad PDF files', N, 'Yes *'],
+  [OB, 'Hidden scripts', Y, Y], ['Block JavaScript or VBScript from launching downloaded executable content', 'Downloads by scripts', Y, 'Yes *'], ['Block executable files from running unless they meet a prevalence, age, or trusted list criterion', 'Files that nobody knows', Y, N],
+  [US, 'USB sticks', Y, Y], [PS, 'Moving to other computers', N, N], ['Block use of copied or impersonated system tools', 'Fake Windows tools', Y, N],
+  ['Block rebooting machine in Safe Mode', 'Turning protection off', Y, N], ['Block Webshell creation for Servers', 'Back doors on Exchange servers', Y, N], ['Use advanced protection against ransomware', 'Ransomware', Y, Y],
+].map(r => row(AL, ...r)).join('')}
+</tbody></table></div>
+<p>* Only if the cloud protection level is High plus or Zero tolerance. Older lists with 15 or 16 rules are out of date.</p>
+<div data-w="pick" data-d="tool"></div>` },
+    { id: 'deploy', title: 'Send it out, and solve conflicts', covers: [0], html: `
+<p class="lede">Start small, and make sure that only one place sets the rules.</p>
+<div data-w="form" data-d="wiz"></div>
+<div class="scroll"><table class="t stk"><thead><tr><th>Two places set a rule</th><th>What happens</th></tr></thead><tbody>
+${row(CF, 'Group Policy and Intune', 'Group Policy wins. The setting <code>MDMWinsOverGP</code> = 1 turns that around')}
+${row(CF, 'Two Intune policies, different rules', 'They are added together')}
+${row(CF, 'Two Intune policies, the same rule in two modes', 'That setting is held back, until you repair it')}
+${row(CF, 'PowerShell on the device, and any policy', 'The policy wins')}
+</tbody></table></div>
+<details class="deep"><summary>With PowerShell, on one test computer</summary><div>
+<pre class="l11-q">Add-MpPreference
+  -AttackSurfaceReductionRules_Ids d4f940ab-401b-4efc-aadc-ad5f3c50688a
+  -AttackSurfaceReductionRules_Actions AuditMode</pre>
+<ul class="dense"><li>In real use, type it on one line. The long number is the ID of the rule, here the one about Office child processes.</li>
+<li><code>Add-MpPreference</code> adds a rule. <code>Set-MpPreference</code> <b>replaces the whole list</b>, so the other local rules are gone.</li>
+<li>An exclusion for a single rule cannot be set with PowerShell or Configuration Manager. Use Intune, the Defender portal, or Group Policy.</li>
+<li>An exclusion counts from the next start of the program.</li></ul></div></details>` },
+  ],
+  data,
+  traps: [
+    'Attack surface reduction rules need Defender Antivirus as the active antivirus. EDR in block mode is not enough.',
+    'Audit stops nothing, and the user sees nothing. Warn stops the action.',
+    'Policies go to Entra groups, not to Defender device groups.',
+    'Group Policy beats Intune by default.',
+    'Set-MpPreference replaces the whole list of rules. Add-MpPreference adds to it.',
+    'The rule about PsExec and WMI does not go together with Configuration Manager.',
+    'An exclusion for one rule is better than one for all rules.',
+    'An antivirus exclusion for a folder is ignored by several rules, such as the one about password theft.',
+  ],
+  cards: [
+    ['What does an attack surface reduction rule look at?', 'At what a program does, not at whether the file is known to be bad.'],
+    ['Which antivirus must be active for the rules to work?', 'Microsoft Defender Antivirus, with real-time protection on.'],
+    ['Name the modes of a rule.', 'Not configured, Off, Audit, Warn, and Block.'],
+    ['What does audit mode do?', 'The action runs, and an event says that the rule would have stopped it.'],
+    ['How long does an unblock in Warn mode last?', '24 hours. In new versions an administrator must approve it.'],
+    ['Which rules may go straight to Block?', 'The three standard protection rules.'],
+    ['Name the three standard protection rules.', 'Vulnerable signed drivers, credential stealing from the local security authority, and persistence through WMI.'],
+    ['Which event number means that a rule blocked something?', '1121'],
+    ['Which event number does audit mode write?', '1122'],
+    ['Which hunting table holds the events of these rules?', 'DeviceEvents, with action types that start with Asr.'],
+    ['Which rule stops a macro that starts PowerShell?', 'Block all Office applications from creating child processes.'],
+    ['Which rule should you avoid with Configuration Manager?', 'Block process creations originating from PSExec and WMI commands.'],
+    ['How many rules are there?', '19'],
+    ['One program breaks because of one rule. What do you add?', 'An exclusion for that rule only.'],
+    ['What event does an excluded program leave?', 'None.'],
+    ['Group Policy says Audit and Intune says Block. What does the device do?', 'Audit. Group Policy wins by default.'],
+    ['Which setting lets Intune win over Group Policy?', 'MDMWinsOverGP = 1'],
+    ['Where else do you see the policies of the Defender portal?', 'In Intune. They are the same policies.'],
+    ['How often does a device managed by Defender ask for its policies?', 'Every 90 minutes. Policy sync makes it about 10 minutes.'],
+    ['Which tag puts a device into a test of security settings management?', 'MDE-Management'],
+  ],
+  quiz: [
+    { q: 'You set all attack surface reduction rules to Block. On laptops with another company\'s antivirus, macros still start PowerShell. Why?', o: ['The rules need Defender Antivirus to be active', 'The rules need an exclusion for the other antivirus', 'The rules need EDR in block mode as well', 'The rules start to work after 24 hours of audit'], a: 0, why: 'The rules are a part of Defender Antivirus. In passive mode they do nothing, and EDR in block mode does not change that.' },
+    { q: 'An Excel add-in starts a helper program. After a rollout, the add-in fails. The team needs it today, with the smallest possible risk. What do you do?', o: ['Set the rule about Office child processes to Off', 'Exclude the helper program from all rules', 'Exclude the helper program from that one rule', 'Exclude the helper program from antivirus scans'], a: 2, why: 'All other rules still watch the program. Turning the rule off would let every macro start programs.' },
+    { q: 'You want to know what a rule would stop, without disturbing anyone. Which mode do you use, and which event do you look for?', o: ['Warn, and event 1129', 'Audit, and event 1122', 'Block, and event 1121', 'Audit, and event 1121'], a: 1, why: 'Audit lets everything run and writes 1122. Warn stops the action and shows a message.' },
+    { q: 'A company manages its computers with Configuration Manager. Which rule should stay out of Block mode?', o: ['Block executable content from email client and webmail', 'Block credential stealing from the Windows local security authority subsystem', 'Block process creations originating from PSExec and WMI commands', 'Block untrusted and unsigned processes that run from USB'], a: 2, why: 'The client of Configuration Manager works through WMI. Blocking it would stop software updates and more.' },
+    { q: 'Intune sets a rule to Block. The laptop shows Audit, and a new sync changes nothing. What is the most likely cause?', o: ['The laptop is not in the right device group', 'A Group Policy sets the rule to Audit', 'The rule must be in Warn mode first', 'The device has not restarted since the change'], a: 1, why: 'Group Policy wins by default. Remove the setting there, or set MDMWinsOverGP to 1.' },
+    { q: 'An administrator runs this on a test computer that had five local rules. What is the result?', x: 'Set-MpPreference\n -AttackSurfaceReductionRules_Ids <id>\n -AttackSurfaceReductionRules_Actions\n   Enabled', o: ['Six rules are set', 'Five rules are set, because the command fails', 'Six rules are set, but the new one is in audit mode', 'One rule is set'], a: 3, why: 'Set-MpPreference replaces the list. Add-MpPreference would have added a sixth rule.' },
+    { q: 'You plan the first rollout of the rules to 600 laptops. What does Microsoft recommend?', o: ['All rules in Block, for a small pilot group', 'Standard rules in Block, all others in Audit, for a pilot group', 'All rules in Warn, for all 600 laptops at once', 'Standard rules in Audit, all others in Block, for a pilot group'], a: 1, why: 'The three standard rules rarely break anything. The others need a look at the audit events first.' },
+    { q: 'You make a policy in the Defender portal. Where can you find it as well?', o: ['In Group Policy, as a new object', 'In Microsoft Sentinel, under Automation', 'In Intune, under Endpoint security', 'In Entra ID, under Conditional Access'], a: 2, why: 'Both portals show the same policies. A change in one is a change in the other.' },
+    { q: 'You want to send a policy to the devices of the finance team. What do you assign it to?', o: ['A group in Microsoft Entra ID', 'A device group in Defender for Endpoint', 'A dynamic tag in Asset Rule Management', 'A site in Active Directory'], a: 0, why: 'Policies use Entra groups. Defender device groups are for access, indicators, and automation levels.' },
+    { q: 'Technicians run new, unsigned tools from USB sticks every week. You must stop unknown programs from USB, but a technician must be able to go on after a check. Which mode fits the USB rule?', o: ['Audit', 'Block, with an exclusion for the USB drive', 'Warn', 'Not configured'], a: 2, why: 'Warn stops the program and offers an unblock, which an administrator approves in new versions. An exclusion for the drive would allow everything.' },
+    { q: 'Which two statements about exclusions are right? (Choose two.)', o: ['An exclusion for one rule can be set in Intune', 'An excluded program still writes an audit event', 'Every rule follows antivirus exclusions for folders', 'An exclusion counts from the next start of the program', 'An exclusion for one rule can be set with PowerShell'], a: [0, 3], why: 'Excluded programs leave no event. Several rules ignore antivirus folder exclusions, and PowerShell can only set exclusions for all rules.' },
+    { q: 'The rule about password theft wrote 4,000 audit events in a week, nearly all from a browser updater. What should you do?', o: ['Leave the rule in audit mode until the events stop', 'Set the rule to Block, because the noise is harmless', 'Exclude the browser from all rules, then set it to Block', 'Turn the rule off, and use web content filtering'], a: 1, why: 'Many programs touch that memory without needing it, and they work when it is blocked. This is a standard rule.' },
+    { q: 'Only programs from an approved list may run on 20 payment computers. Everything else must be blocked, also harmless programs. What do you use?', o: ['All 19 attack surface reduction rules in Block mode', 'Controlled folder access for the program folders', 'App Control for Business', 'File indicators with the action Block execution'], a: 2, why: 'It allows a list and blocks the rest. The other tools block what is risky or known, and allow everything else.' },
+    { q: 'Which query finds what the rules would have blocked during the test?', o: ['DeviceEvents, where ActionType starts with Asr and ends with Audited', 'DeviceProcessEvents, where ActionType is ProcessCreated and it failed', 'AlertInfo, where Title starts with Asr and Severity is Low', 'DeviceEvents, where ActionType starts with Asr and ends with Blocked'], a: 0, why: 'Audit events have action types such as AsrOfficeChildProcessAudited. Those that end with Blocked come from Block mode.' },
+  ],
+};

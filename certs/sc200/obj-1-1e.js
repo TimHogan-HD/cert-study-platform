@@ -1,0 +1,254 @@
+// Lesson 1.1e: automation rules and playbooks in Microsoft Sentinel.
+import { rulebuilder } from './fig-1-1e.js';
+const C = { inc: '#8e4ec6', rule: '#3451d1', play: '#0e9f8e', upd: '#d4890b', off: '#5b6475', bad: '#c8333b' };
+const PEN = '198.51.100.77', hi = i => i.sev === 'High';
+
+const data = {
+  flow: {
+    title: 'What happens to a new incident', rows: [
+      ['Incident', 'A new incident arrives', 'In the Defender portal it can take up to 5 minutes to reach Sentinel.', C.inc],
+      ['Rule 1', 'The rule with the lowest order number looks first', 'Are all its conditions true? Then its actions run, from top to bottom.', C.rule],
+      ['Rule 2', 'The next rule sees the changed incident', 'If rule 1 closed it, a rule that wants status New does nothing.', C.rule],
+      ['Playbook', 'A rule can start a playbook', 'The rule waits for it for up to 2 minutes, and then goes on. The playbook keeps running.', C.play],
+      ['Updates', 'Last come the rules for updates', 'If a rule changed the status, owner, or severity, the rules with the trigger "updated" get their turn.', C.upd],
+    ],
+    end: 'Rules never run at the same time. If two rules have the same number, their order is random, so give each its own.',
+  },
+  trig: {
+    title: 'Triggers', layout: 'chips',
+    cmp: { cols: ['Starts when', 'What it can do', 'Conditions'], rows: [
+      ['A new incident appears in the portal', 'Every action', 'Rule name, severity, status, entities, tags, and more'],
+      ['Status, owner, or severity changes, or something is added', 'Every action', 'The same, and also Changed, Changed from, Changed to, and Added'],
+      ['A Sentinel scheduled or NRT rule raises an alert', 'Only: run a playbook', 'Only the name of the analytics rule'],
+    ] },
+    items: [
+      { k: 'When incident is created', color: C.rule, text: 'The usual one. In the Defender portal it also starts for incidents from Defender, not only from Sentinel.' },
+      { k: 'When incident is updated', color: C.upd, text: 'Added can be an alert, a comment, a tag, or a tactic. This is also the place to react when somebody raises the severity.' },
+      { k: 'When alert is created', color: C.off, text: 'It does not see alerts from Defender products. For those, the Defender portal has the <b>Enhanced Alert Trigger</b>, with one action per rule, and no order or expiration.' },
+    ],
+  },
+  build: {
+    title: 'Build an automation rule',
+    goals: [
+      { id: '11e-pentest', t: 'Penetration test', q: 'A security company tests Contoso Freight <b>until December 23</b>, always from the address <code>198.51.100.77</code>. Its incidents must be <b>closed and tagged</b>, and nobody in Tier 2 (the senior analysts) should be bothered with them. Real attacks must still get through.', otherText: 'if the severity is High and the status is New, assign to Tier 2.', other: { name: 'rule 10', order: 10, trigger: 'created', cond: i => hi(i) && i.status === 'New', act: ['t2'] },
+        conds: [['ip', `IP address is ${PEN}`, i => i.ip === PEN], ['name', 'Analytic rule name is Password spray', i => i.rule === 'spray'], ['sev', 'Severity is High', hi]],
+        incidents: [
+          { title: 'Password spray', about: `December 15, High, from ${PEN}`, event: 'created', day: 15, sev: 'High', ip: PEN, rule: 'spray' },
+          { title: 'Network scan', about: `December 16, Medium, from ${PEN}`, event: 'created', day: 16, sev: 'Medium', ip: PEN, rule: 'scan' },
+          { title: 'Password spray', about: 'December 17, High, from 203.0.113.80', event: 'created', day: 17, sev: 'High', ip: '203.0.113.80', rule: 'spray' },
+          { title: 'Password spray', about: `January 4, High, from ${PEN}`, event: 'created', day: 35, sev: 'High', ip: PEN, rule: 'spray' },
+        ],
+        want: { trigger: 'created', cond: 'ip', act: ['close'], exp: 'yes', order: '1' },
+        why: { trigger: { updated: 'The incidents should be closed when they appear, not when somebody changes them later.', alert: 'With this trigger, a rule can only run a playbook. It cannot close or tag anything.' }, cond: { name: 'The attacker on December 17 set off the same analytics rule. This closes that incident too.', sev: 'This closes every high incident in the company.' }, act: { t2: 'Tier 2 must not get these incidents.', tasks: 'A closed incident needs no checklist.', play: 'Closing and tagging needs no playbook. The rule can do it.' }, exp: { no: 'The test ends on December 23. In January, the same address could be a real attacker.' }, order: { 20: 'Rule 10 comes first and gives the incident to Tier 2. Your rule closes it too late.' } },
+        note: 'The analytics rules stay on during the test, so a real attack is still found.' },
+      { id: '11e-spray', t: 'Checklist', q: 'Every <b>high severity</b> incident from the analytics rule <b>Password spray</b> must go to <b>Tier 2, with a checklist</b> of steps. Test accounts (their names begin with test-) must not reach Tier 2. This is for always.', otherText: 'if the account name starts with test-, set the severity to Low.', other: { name: 'rule 10', order: 10, trigger: 'created', cond: i => i.user.startsWith('test-'), act: [i => { i.sev = 'Low'; }] },
+        conds: [['title', 'Title contains "spray", severity is High', i => /spray/i.test(i.title) && hi(i)], ['name', 'Analytic rule name is Password spray, severity is High', i => i.rule === 'spray' && hi(i)], ['sev', 'Severity is High', hi]],
+        incidents: [
+          { title: 'Password spray', about: 'From the analytics rule Password spray. High, account priya.nair', event: 'created', day: 15, sev: 'High', user: 'priya.nair', rule: 'spray' },
+          { title: 'Multi-stage incident involving one user', about: 'January 7. Also from Password spray, but Defender gave it a new title. High, sam.ortiz', event: 'created', day: 38, sev: 'High', user: 'sam.ortiz', rule: 'spray' },
+          { title: 'Password spray', about: 'From Password spray. High, account test-07', event: 'created', day: 16, sev: 'High', user: 'test-07', rule: 'spray' },
+          { title: 'Suspicious PowerShell command line', about: 'From Defender for Endpoint. High, account hr.anna', event: 'created', day: 16, sev: 'High', user: 'hr.anna', rule: '' },
+        ],
+        want: { trigger: 'created', cond: 'name', act: ['t2', 'tasks'], exp: 'no', order: '20' },
+        why: { trigger: { updated: 'Tier 2 should get them at once, not after the first change.', alert: 'This trigger cannot assign or add tasks. It can only run a playbook.' }, cond: { title: 'Defender can rename an incident when it adds alerts. The name of the analytics rule stays.', sev: 'This also catches high incidents from Defender for Endpoint.' }, act: { close: 'These are possible attacks. Do not close them.', play: 'Assigning and a checklist need no playbook. A playbook costs money and upkeep.', any: 'Two things are asked for: Tier 2 and the checklist.' }, exp: { yes: 'This rule is for always.' }, order: { 1: 'Your rule would run before rule 10 has lowered the severity of the test accounts.' } },
+        note: 'One rule can have up to 20 actions. They run from top to bottom.' },
+      { id: '11e-raise', t: 'Raised to High', q: 'Sometimes an analyst looks at an incident and <b>raises its severity to High</b>. At that moment, a playbook must <b>ask the manager for approval and then turn off the account</b>. It must ask once for each raise, and never for other changes. Keep the rule for good.', otherText: 'for <b>new</b> incidents with severity High, run the approval playbook.', other: { name: 'rule 10', order: 10, trigger: 'created', cond: hi, act: ['play'] },
+        conds: [['is', 'Severity is High', hi], ['to', 'Severity, changed to, High', i => i.change === 'sev' && hi(i), 'updated'], ['any', 'Severity, changed', i => i.change === 'sev', 'updated']],
+        incidents: [
+          { title: 'Sign-in from two countries', about: 'January 8. An analyst raises it from Medium to High', event: 'updated', change: 'sev', day: 39, sev: 'High', user: 'priya.nair' },
+          { title: 'Stolen session cookie replay detected', about: 'New, and High from the start', event: 'created', day: 15, sev: 'High', user: 'priya.nair' },
+          { title: 'Password spray', about: 'Already High. Someone adds a comment', event: 'updated', change: 'comment', day: 16, sev: 'High', user: 'sam.ortiz' },
+          { title: 'Network scan', about: 'An analyst lowers it from High to Low', event: 'updated', change: 'sev', day: 16, sev: 'Low', user: 'svc-scanner' },
+        ],
+        want: { trigger: 'updated', cond: 'to', act: ['play'], exp: 'no' },
+        why: { trigger: { created: 'When the analyst raises it, the incident is not new any more. That is an update.', alert: 'A person changes the incident. No alert is created.' }, cond: { is: 'With this trigger, every comment on a high incident would ask the manager again.', any: 'This also asks when somebody lowers the severity.' }, act: { t2: 'Nobody asked for a new owner.', close: 'The incident is not finished.', tasks: 'A checklist tells a person what to do. It does not turn off an account.' }, exp: { yes: 'The rule should stay.' }, order: { any: 'Choose a number. Rules for updates have a queue of their own, so rule 10 is not in the way.' } },
+        note: 'Waiting for an answer and changing an account are work for a playbook. The rule only decides when to start it.' },
+    ],
+    end: 'You build each rule from the start. In the portal, conditions and actions are added one by one.',
+  },
+  what: {
+    title: 'Rule alone, or a playbook too?', buckets: ['Automation rule is enough', 'Needs a playbook'], items: [
+      ['Give every incident about a server to the server team', 'Automation rule is enough', 'Assign owner is a built-in action.'],
+      ['Look up an address in an outside reputation service', 'Needs a playbook', 'A rule cannot reach other services by itself.'],
+      ['Close incidents from a planned test until Friday', 'Automation rule is enough', 'Change status, with an expiration date.'],
+      ['Ask a manager in Teams, and wait for the answer', 'Needs a playbook', 'Waiting and deciding need a workflow.'],
+      ['Add a five-step checklist to phishing incidents', 'Automation rule is enough', 'Add task is a built-in action.'],
+      ['Turn off a user account', 'Needs a playbook', 'It changes something outside the incident.'],
+      ['Lower the severity for the test lab', 'Automation rule is enough', 'Change severity is a built-in action.'],
+      ['Open a ticket in the help desk system', 'Needs a playbook', 'That is another system, with a connector of its own.'],
+    ],
+  },
+  play: {
+    title: 'A playbook: approve, then turn off the account', rows: [
+      ['Trigger', 'Microsoft Sentinel incident', 'The playbook receives the incident, with its alerts and entities.', C.inc],
+      ['Read', 'Entities: get accounts', 'Takes the account names out of the incident.', C.rule],
+      ['Ask', 'Send a message to the manager, and wait', '"Turn off priya.nair? Approve or reject." This can take minutes or hours.', C.upd],
+      ['Decide', 'If the answer is Approve', 'A branch. Only a playbook can do this, not an automation rule.', C.play],
+      ['Act', 'Turn off the account in Microsoft Entra ID', 'For this, the playbook signs in to Entra ID with an identity of its own.', C.bad],
+      ['Report', 'Add comment to incident', 'The next analyst reads what was done, and who approved it.', C.inc],
+    ],
+    end: 'A playbook is built in Azure Logic Apps, as boxes that you connect. Each run can cost money.',
+  },
+  perm: {
+    title: 'Who is missing which right?', fields: [
+      { k: 'who', t: 'Who gets the role', o: [['me', 'The analyst'], ['sen', 'Sentinel\'s own service account'], ['pb', 'The identity of the playbook']] },
+      { k: 'role', t: 'Role', o: [['con', 'Microsoft Sentinel Contributor'], ['res', 'Microsoft Sentinel Responder'], ['auto', 'Microsoft Sentinel Automation Contributor'], ['op', 'Microsoft Sentinel Playbook Operator'], ['logic', 'Logic App Contributor']] },
+      { k: 'on', t: 'Where', o: [['pg', 'Resource group of the playbook'], ['ws', 'Sentinel workspace']] },
+    ],
+    tasks: [
+      { id: '11e-grey', t: 'Greyed out', q: 'You build an automation rule with <b>Run playbook</b>. The playbook is in the list, but it is <b>greyed out</b>. What is missing?', start: { who: 'me', role: 'logic', on: 'pg' }, want: { who: 'sen', role: 'auto', on: 'pg' }, why: { who: 'You see the playbook, so your access is fine. The rule runs later, without you, and then Sentinel itself starts the playbook.', role: 'There is one role made for this, and it is only for Sentinel\'s service account.', on: 'Sentinel needs access to the place where the playbook is.' }, note: 'In the wizard, <b>Manage playbook permissions</b> does this for you. You must be Owner or User Access Administrator there to give the role.' },
+      { id: '11e-comment', t: 'No comment', q: 'The playbook starts. It reads the incident, and then <b>fails at the step Add comment to incident</b>. What is missing?', start: { who: 'sen', role: 'auto', on: 'pg' }, want: { who: 'pb', role: ['res', 'con'], on: 'ws' }, why: { who: 'Sentinel could start it, so that side works. Now the playbook wants to write to the incident, with its own identity.', role: 'To change an incident or comment on it, the playbook needs Responder or Contributor. Reader is enough only for reading.', on: 'The incident is in the Sentinel workspace.' }, note: 'Responder is enough. Microsoft recommends a managed identity: an account that Azure keeps for the playbook, without a password.' },
+      { id: '11e-run', t: 'Run by hand', q: 'A Tier 1 analyst has the role Microsoft Sentinel Responder and can open incidents. They must be able to <b>run one playbook by hand</b>, but <b>not change it</b>. What do you add?', start: { who: 'pb', role: 'logic', on: 'ws' }, want: { who: 'me', role: 'op', on: 'pg' }, why: { who: 'This time a person starts the playbook.', role: 'Playbook Operator may list and run playbooks. Logic App Contributor could also change them, which is too much. Automation Contributor is never for a person.', on: 'One playbook is meant, not the whole workspace. Give access where the playbook is.' }, note: 'Playbook Operator to run it, Responder to reach the incident. The two go together.' },
+    ],
+  },
+};
+const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
+const VS = ['', 'Automation rule', 'Playbook'], PT = ['', 'It receives', 'Started by a rule', 'Started by hand'], LA = ['', 'Consumption', 'Standard'], DP = ['', 'In the Defender portal'], FP = ['', 'Is an alert made?', 'Good for'];
+
+export default {
+  id: '1-1e', minutes: 50, widgets: { rulebuilder },
+  summary: 'Let Microsoft Sentinel do the routine work: assign, tag, close, and add checklists. Know when a rule is enough, when you need a playbook, and which role is missing when it fails.',
+  sections: [
+    { id: 'idea', title: 'What an automation rule does', covers: [0], html: `
+<p class="lede">An automation rule says: when this happens to an incident, and these things are true, do that. You need no code.</p>
+<div data-w="steps" data-d="flow"></div>
+<div data-w="explorer" data-d="trig"></div>
+<div class="callout trap"><b>Exam trap</b> With the trigger <b>When alert is created</b>, a rule cannot assign, tag, or close. It can only run a playbook.</div>` },
+    { id: 'build', title: 'Build a rule', covers: [0], html: `
+<p class="lede">Three goals. Build the rule and see what it does to four incidents. Another rule is there already, so the order matters.</p>
+<div data-w="rulebuilder" data-d="build"></div>
+<details class="deep"><summary>Where to make one, and who may</summary><div><ul class="dense">
+<li>In the Defender portal: <b>Microsoft Sentinel &gt; Configuration &gt; Automation</b>, then <b>Create &gt; Automation rule</b>. A newer menu has <b>Automation</b> at the top level.</li>
+<li>You need the role Microsoft Sentinel Contributor.</li>
+<li>A workspace can have 512 rules. One rule can have 50 conditions and 20 actions.</li>
+<li>Actions: assign owner, change status, change severity, add tags, add task, and run playbook. To close an incident, you also give a reason.</li>
+<li>Conditions take no notice of capital letters.</li></ul></div></details>
+<details class="deep"><summary>Check what your rules did</summary><div>
+<pre class="l11-q">SecurityIncident
+| where ModifiedBy contains "Automation"
+| project TimeGenerated, IncidentNumber, Title, Status, Severity, ModifiedBy</pre>
+<p>Run it in your own workspace. The practice data has no incident table.</p></div></details>` },
+    { id: 'noise', title: 'Known false positives', covers: [0], html: `
+<p class="lede">An automation rule is one of several ways to deal with a harmless incident that keeps coming back.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>Way</th><th>Is an alert made?</th><th>Good for</th></tr></thead><tbody>
+${row(FP, 'Leave it out in the query of the analytics rule', 'No', 'Something permanent that you understand well')}
+${row(FP, 'A watchlist that the query reads', 'No', 'A list that changes often')}
+${row(FP, 'An automation rule that closes the incident', '<b>Yes</b>, and you keep a record', 'Something temporary, or several analytics rules at once')}
+${row(FP, 'Alert tuning (lesson 1.1a)', 'It depends on the action', 'Alerts from Defender products')}
+</tbody></table></div>` },
+    { id: 'when', title: 'When you need a playbook', covers: [0, 1], html: `
+<p class="lede">The automation rule is the dispatcher. The playbook is the worker who goes out and does the job.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th></th><th>Automation rule</th><th>Playbook</th></tr></thead><tbody>
+${row(VS, 'Made with', 'A form', 'Azure Logic Apps, a tool to draw workflows')}
+${row(VS, 'Can change', 'The incident, and its tasks', 'Anything with a connector: Teams, Entra ID, a ticket system')}
+${row(VS, 'Can wait, repeat, and decide', 'No', '<b>Yes</b>')}
+${row(VS, 'Extra cost', 'No', 'Yes, for Logic Apps')}
+${row(VS, 'Starts', 'By its trigger', 'From an automation rule, or by hand')}
+${row(VS, 'Role to make one', 'Microsoft Sentinel Contributor', 'Logic App Contributor')}
+</tbody></table></div>
+<div data-w="sorter" data-d="what"></div>
+<div data-w="steps" data-d="play"></div>` },
+    { id: 'playbook', title: 'Build a playbook', covers: [1], html: `
+<p class="lede">The first box of a playbook is its trigger. It must fit the trigger of the automation rule, or the rule does not offer the playbook.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>First box</th><th>It receives</th><th>Started by a rule</th><th>Started by hand</th></tr></thead><tbody>
+${row(PT, '<b>Microsoft Sentinel incident</b> (recommended)', 'The incident, with alerts and entities', 'Yes, by the two incident triggers', 'Yes')}
+${row(PT, 'Microsoft Sentinel alert', 'One alert', 'Yes, by the alert trigger', 'It depends on the portal')}
+${row(PT, 'Microsoft Sentinel entity', 'One account, address, device, URL, or file', '<b>No</b>', 'Yes, in the Azure portal')}
+</tbody></table></div>
+<h3>Consumption or Standard?</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>Kind of logic app</th><th>Consumption</th><th>Standard</th></tr></thead><tbody>
+${row(LA, 'You pay', 'For each run', 'A fixed price')}
+${row(LA, 'Ready-made Sentinel templates', 'Yes', '<b>No</b>')}
+${row(LA, 'Can reach a private network', 'No', '<b>Yes</b>, with an access restriction policy')}
+${row(LA, 'Workflows in one app', 'One', 'Many. Sentinel supports only <b>stateful</b> ones')}
+</tbody></table></div>
+<details class="deep"><summary>The steps</summary><div><ol class="dense">
+<li><b>Automation &gt; Create</b>, and choose a playbook with the incident trigger. Or start from <b>Playbook templates</b>. A template cannot run before you deploy it.</li>
+<li>Choose the subscription, resource group, and name. Choose <b>managed identity</b> for the connection.</li>
+<li>Give this identity a Sentinel role.</li>
+<li>Add the steps in the designer, and save. Do not rename the trigger: that breaks the link with Sentinel.</li>
+<li>Test it by hand from an incident.</li>
+<li>Choose it in an automation rule, under <b>Run playbook</b>.</li></ol></div></details>
+<details class="deep"><summary>If the playbook starts from an alert</summary><div><ul class="dense">
+<li>To update or comment on the incident, a step needs the ID of the incident. Add <b>Alert - Get Incident</b> first.</li>
+<li>Attaching a playbook directly to an analytics rule is the old way. Now an automation rule with the trigger <b>When alert is created</b> does it. One page of Microsoft's documentation says that rules cannot start alert playbooks. Several others show how.</li></ul></div></details>
+<details class="deep"><summary>Playbooks written by AI</summary><div><ul class="dense">
+<li>In the Defender portal you can also describe a playbook in words, and get one as Python code: <b>Generated playbook</b>. It does not use Logic Apps.</li>
+<li>It is saved turned off. You read it, test it, and turn it on.</li>
+<li>Each outside service needs an <b>integration profile</b>. One run can take 10 minutes at most, and a tenant can have 100 such playbooks.</li></ul></div></details>` },
+    { id: 'rights', title: 'Find the missing role', covers: [1], html: `
+<p class="lede">Three parties need access: the person, Sentinel, and the playbook. Most failures are a role that one of them does not have.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>Who</th><th>Wants to</th><th>Needs</th></tr></thead><tbody>
+${row(['', 'Wants to', 'Needs'], 'A person', 'Make or change a playbook', 'Logic App Contributor')}
+${row(['', 'Wants to', 'Needs'], 'A person', 'Put a playbook in an automation rule', 'Microsoft Sentinel Contributor')}
+${row(['', 'Wants to', 'Needs'], 'A person', 'Run a playbook by hand', 'Microsoft Sentinel Playbook Operator, and Responder for the incident')}
+${row(['', 'Wants to', 'Needs'], '<b>Sentinel</b>', 'Start a playbook from a rule', 'Microsoft Sentinel <b>Automation Contributor</b>, on the playbook\'s resource group')}
+${row(['', 'Wants to', 'Needs'], '<b>The playbook</b>', 'Read an incident, or change it', 'Microsoft Sentinel Reader to read, Responder to change')}
+</tbody></table></div>
+<div data-w="form" data-d="perm"></div>
+<div class="callout trap"><b>Exam trap</b> <b>Automation Contributor</b> is never the answer for a person. It is for Sentinel's own service account.</div>` },
+    { id: 'portal', title: 'After the move to the Defender portal', covers: [0, 1], html: `
+<p class="lede">Rules that were made in the Azure portal can behave differently in the Defender portal. Learn these cases.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>Before</th><th>In the Defender portal</th></tr></thead><tbody>
+${row(DP, 'A condition on <b>Incident provider</b>', 'It is gone. The rule now also runs for incidents from Defender. Use <b>Analytic rule name</b> to limit it to Sentinel')}
+${row(DP, 'A condition on the <b>description</b>', 'It does not work any more')}
+${row(DP, 'A condition on the <b>title</b>', 'Not safe. Defender may rename the incident. Use Analytic rule name')}
+${row(DP, 'A rule that runs at once', 'It can start up to 10 minutes later')}
+${row(DP, 'Two quick changes to one incident', 'They may arrive as one update, and the value in between is lost')}
+${row(DP, 'A playbook that adds alerts to incidents, or removes them', 'It does not work any more')}
+</tbody></table></div>
+<details class="deep"><summary>New actions without a playbook (preview)</summary><div><ul class="dense">
+<li><b>Simple Flows</b> add actions to the rule wizard, such as sending an email when a case is created or updated. The text of the email is fixed.</li>
+<li>There are also triggers for cases: <b>Case created</b> and <b>Case updated</b>.</li>
+<li>So "an automation rule can never send an email" is no longer true. Older questions may still say so.</li></ul></div></details>` },
+  ],
+  data,
+  traps: [
+    'Automation rules never run at the same time. The lowest order number goes first.',
+    'With the alert trigger, a rule can only run a playbook.',
+    'A later rule sees the incident as the earlier rules left it.',
+    'A playbook with the entity trigger cannot be started by a rule.',
+    'Automation Contributor is a role for Sentinel, never for a person.',
+    'A greyed-out playbook means that Sentinel has no access to its resource group.',
+    'Do not use the title as a condition. Use the analytic rule name.',
+    'Microsoft Sentinel Contributor cannot edit a playbook. That takes Logic App Contributor.',
+  ],
+  cards: [
+    ['What are the parts of an automation rule?', 'Trigger, conditions, actions, expiration, and order.'],
+    ['Which automation rule runs first?', 'The one with the lowest order number.'],
+    ['Two automation rules have the same order number. What happens?', 'They run one after another, in random order.'],
+    ['Which action is possible with the trigger When alert is created?', 'Only Run playbook.'],
+    ['Which trigger reacts when someone raises the severity?', 'When incident is updated, with the condition Changed to.'],
+    ['How do you close incidents during a planned penetration test?', 'With an automation rule for the tester\'s address, and an expiration date.'],
+    ['How long does a rule wait for a playbook before its next action?', 'Up to 2 minutes. The playbook goes on running.'],
+    ['How many automation rules can a workspace have?', '512'],
+    ['What is a playbook?', 'A workflow, usually built in Azure Logic Apps, that can act inside and outside Microsoft products.'],
+    ['Name three jobs that need a playbook.', 'Asking for approval, looking something up in an outside service, and turning off an account.'],
+    ['Which playbook trigger does Microsoft recommend?', 'Microsoft Sentinel incident.'],
+    ['Which playbook trigger can only be started by hand?', 'Microsoft Sentinel entity.'],
+    ['Which kind of logic app can reach a private network?', 'Standard.'],
+    ['Which kind of logic app do the Sentinel templates use?', 'Consumption.'],
+    ['Which role lets a person build a playbook?', 'Logic App Contributor.'],
+    ['Which role lets a person run a playbook by hand, but not edit it?', 'Microsoft Sentinel Playbook Operator.'],
+    ['Which role does Sentinel need to start a playbook from a rule?', 'Microsoft Sentinel Automation Contributor, on the playbook\'s resource group.'],
+    ['Which role does a playbook need to comment on an incident?', 'Microsoft Sentinel Responder.'],
+    ['Which condition replaces Incident provider in the Defender portal?', 'Analytic rule name.'],
+    ['Why is the incident title a bad condition?', 'Defender can rename the incident when it adds alerts.'],
+  ],
+  quiz: [
+    { q: 'A company is tested by a hired security team for two weeks, always from the same two addresses. The incidents should be closed with a tag, and real attacks must still be seen. What do you do?', o: ['Turn off the analytics rules for two weeks', 'Make an automation rule for the two addresses, with an expiration date', 'Make a playbook that closes all incidents, and stop it after two weeks', 'Set suppression to 24 hours in the analytics rules of the workspace'], a: 1, why: 'It touches only the testers\' incidents and ends by itself. The other answers also hide real attackers.' },
+    { q: 'These rules exist. A new incident has High severity and comes from the test lab. What is the result?', x: 'Order 10  If High: assign to Tier 2\nOrder 20  If from test lab: set Low\nOrder 30  If Low: close', o: ['Owner Tier 2, severity Low, closed', 'No owner, severity Low, closed', 'Owner Tier 2, severity High, still open', 'Owner Tier 2, severity Low, open'], a: 0, why: 'Rule 10 still sees High. Rule 20 changes it to Low, and rule 30 sees that change. To keep it away from Tier 2, rule 20 must come first.' },
+    { q: 'You make an automation rule with the trigger When alert is created. You cannot find the action Assign owner. Why?', o: ['You need the role Logic App Contributor', 'The analytics rule does not map any accounts', 'This trigger offers only Run playbook', 'The alert must come from Defender for Endpoint'], a: 2, why: 'An owner belongs to an incident. Use the trigger When incident is created.' },
+    { q: 'Each new phishing incident must go to Tier 2 and get a list of five steps to follow. What is the simplest way?', o: ['An automation rule with Assign owner and Add task', 'A playbook with the incident trigger', 'A playbook with the entity trigger', 'An analytics rule with event grouping and two tasks'], a: 0, why: 'Both are built-in actions of a rule. A playbook would work as well, but it costs money and upkeep.' },
+    { q: 'Before a user account is turned off, a manager must approve. This should start by itself for new incidents. What do you need?', o: ['An automation rule with two Change status actions', 'A playbook with the entity trigger, started by a rule', 'An automation rule with a five-minute expiration', 'An automation rule that runs a playbook with an approval step'], a: 3, why: 'Only a playbook can wait for an answer and change an account. A playbook with the entity trigger cannot be started by a rule.' },
+    { q: 'In the automation rule wizard, your playbook is greyed out. What fixes it?', o: ['Give yourself Logic App Contributor on the resource group', 'Give Sentinel access with Manage playbook permissions', 'Give the playbook the role Microsoft Sentinel Reader', 'Give the analysts the role Playbook Operator'], a: 1, why: 'Sentinel starts the playbook with its own service account, and that needs Automation Contributor on the playbook\'s resource group.' },
+    { q: 'A playbook starts and reads the incident. The step Add comment to incident fails with an access error. What do you do?', o: ['Give the playbook\'s identity the role Sentinel Responder', 'Give Sentinel the role Automation Contributor', 'Give the analyst the role Playbook Operator', 'Give the playbook\'s identity the role Logic App Operator'], a: 0, why: 'Reading works with Reader. To change or comment, the playbook needs Responder. Sentinel can start it already.' },
+    { q: 'Tier 1 must be able to run one playbook from an incident, and must not be able to change it. They already have Microsoft Sentinel Responder. Which role do you add?', o: ['Logic App Contributor', 'Microsoft Sentinel Automation Contributor', 'Microsoft Sentinel Playbook Operator', 'Microsoft Sentinel Contributor'], a: 2, why: 'It is made for running playbooks by hand. Logic App Contributor could change them, and Automation Contributor is not for people.' },
+    { q: 'After the move to the Defender portal, a rule that was meant for Sentinel also changes incidents from Defender for Office 365. How do you limit it?', o: ['Add a condition on Incident provider', 'Add a condition on Analytic rule name', 'Add a condition on the incident title', 'Give the rule a higher order number'], a: 1, why: 'Every incident now has the same provider, so that condition is gone. Titles can change.' },
+    { q: 'A playbook must query a server that can be reached only on the company\'s private network. What do you choose?', o: ['A Consumption logic app, from a Sentinel template', 'A Standard logic app with a stateless workflow', 'A Consumption logic app with the entity trigger', 'A Standard logic app with a stateful workflow'], a: 3, why: 'Only Standard connects to a private network, and Sentinel does not support stateless workflows.' },
+    { q: 'When an analyst raises an incident to High, a message must go out. A comment on an incident that is already High must not send one. Which trigger and condition do you use?', o: ['Incident is updated, severity changed to High', 'Incident is updated, severity equals High', 'Incident is created, severity equals High', 'Alert is created, analytic rule name is any'], a: 0, why: 'Equals High is also true when someone adds a comment. Changed to looks at the change itself.' },
+    { q: 'Which two jobs need a playbook? (Choose two.)', o: ['Add a tag to incidents about servers', 'Look up a file hash in an outside service', 'Change the severity for test accounts', 'Open a ticket in another company\'s system', 'Close incidents until a given date'], a: [1, 3], why: 'Both reach outside Sentinel. Tags, severity, and status are built-in actions of an automation rule.' },
+    { q: 'A rule has three actions: run playbook A, run playbook B, change status. Playbook A takes 20 minutes. What happens?', o: ['The rule stops with an error after 2 minutes', 'Playbook B and the status wait until A has finished its work', 'After 2 minutes the rule goes on, and A keeps running', 'All three actions start at the same moment'], a: 2, why: 'The rule waits for a playbook for up to 2 minutes. If B needs the result of A, put both jobs in one playbook.' },
+    { q: 'Which person can create an automation rule that runs an existing playbook, with the least rights?', o: ['One with Microsoft Sentinel Contributor', 'One with Logic App Contributor', 'One with Microsoft Sentinel Reader', 'One with Owner on the whole Azure subscription'], a: 0, why: 'Contributor can make automation rules and attach playbooks. Logic App Contributor builds playbooks but has no rights in Sentinel.' },
+  ],
+};

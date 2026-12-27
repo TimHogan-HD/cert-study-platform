@@ -111,7 +111,7 @@ function unbalanced(html) {
         if (bad) report(file, 'balance', `section "${s.id}": ${bad}`);
         for (const m of s.html.matchAll(/<div[^>]*data-w="([^"]+)"[^>]*>/g)) {
           const key = (m[0].match(/data-d="([^"]+)"/) || [])[1], scen = (m[0].match(/data-s="([^"]+)"/) || [])[1];
-          if (!widgets.has(m[1])) report(file, 'widget', `section "${s.id}" uses unknown widget "${m[1]}"`);
+          if (!widgets.has(m[1]) && !L.widgets?.[m[1]]) report(file, 'widget', `section "${s.id}" uses unknown widget "${m[1]}"`);
           if (key && !(L.data && key in L.data)) report(file, 'widget', `${m[1]} in "${s.id}" wants data "${key}", which is missing`);
           if (scen && !SCENARIOS.some(x => x.id === scen)) report(file, 'widget', `labscen in "${s.id}" wants scenario "${scen}", which is missing`);
         }

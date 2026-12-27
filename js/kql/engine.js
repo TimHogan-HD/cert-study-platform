@@ -96,16 +96,28 @@ const FN = {
   parse_json: ['a', 'dynamic', json], todynamic: ['a', 'dynamic', json],
   parse_url: ['s', 'dynamic', s => { try { const u = new URL(s); return { Scheme: u.protocol.slice(0, -1), Host: u.hostname, Port: u.port, Path: u.pathname, 'Query Parameters': Object.fromEntries(u.searchParams), Fragment: u.hash.slice(1) }; } catch { return { Scheme: '', Host: '', Port: '', Path: s, 'Query Parameters': {}, Fragment: '' }; } }],
   array_length: ['y', 'long', a => (Array.isArray(a) ? a.length : null)], set_has_element: ['y a', 'bool', (a, v) => (Array.isArray(a) ? a.includes(v) : null)],
-  bag_keys: ['y', 'dynamic', o => (o && typeof o === 'object' ? Object.keys(o) : null)], pack_array: ['a*', 'dynamic', (...a) => a],
+  bag_keys: ['y', 'dynamic', o => (o && typeof o === 'object' ? Object.keys(o) : null)],
   bin: ['a a', a => (isNum(a[0].t) ? wider(a[0].t, a[1].t) : a[0].t), floor], floor: ['a a', a => (isNum(a[0].t) ? wider(a[0].t, a[1].t) : a[0].t), floor],
   startofday: ['d', 'datetime', v => floor(v, 864e5)], hourofday: ['d', 'int', v => new Date(v).getUTCHours()], dayofweek: ['d', 'timespan', v => new Date(v).getUTCDay() * 864e5],
   datetime_diff: ['s d d', 'long', (p, a, b) => { const u = PART[p.toLowerCase()]; return u ? Math.floor(a / u) - Math.floor(b / u) : null; }],
+  datetime_part: ['s d', 'int', (p, v) => { const d = new Date(v); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), hour: d.getUTCHours(), minute: d.getUTCMinutes(), second: d.getUTCSeconds() }[p.toLowerCase()] ?? null; }],
   datetime_add: ['s n d', 'datetime', (p, n, d) => (PART[p.toLowerCase()] ? d + n * PART[p.toLowerCase()] : null)],
   format_datetime: ['d s', 'string', (v, f) => { const D = new Date(v), H = D.getUTCHours(); return f.replace(/yyyy|MM|dd|HH|hh|mm|ss|tt/g, k => ({ yyyy: D.getUTCFullYear(), MM: pad(D.getUTCMonth() + 1), dd: pad(D.getUTCDate()), HH: pad(H), hh: pad(H % 12 || 12), mm: pad(D.getUTCMinutes()), ss: pad(D.getUTCSeconds()), tt: H < 12 ? 'AM' : 'PM' }[k])); }],
   round: ['n n?', 'real', (v, d = 0) => Math.round(v * 10 ** d) / 10 ** d], abs: ['n', a => a[0].t, Math.abs],
   ipv4_is_private: ['s', 'bool', ip => (ip4(ip) === null ? null : ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'].some(r => inRange(ip, r)))],
-  ipv4_is_in_range: ['s s', 'bool', inRange],
+  ipv4_is_in_range: ['s s', 'bool', inRange], ipv4_is_in_any_range: ['s a*', 'bool', (ip, ...r) => (ip4(ip) === null ? null : r.flat().some(x => inRange(ip, x)))],
+  has_ipv4: ['s s', 'bool', (s, ip) => (s.match(/\d+(?:\.\d+){3}/g) || []).includes(ip)], has_any_ipv4: ['s a*', 'bool', (s, ...ips) => (s.match(/\d+(?:\.\d+){3}/g) || []).some(x => ips.flat().includes(x))],
+  extract_all: ['s s', 'dynamic', (r, s) => [...s.matchAll(regex(r, null, 'g'))].map(m => (m.length > 2 ? m.slice(1) : m[1] ?? m[0]))],
+  array_slice: ['y n n', 'dynamic', (a, i, j) => (Array.isArray(a) ? a.slice(i, j === -1 ? undefined : j + 1) : null)], array_index_of: ['y a', 'long', (a, v) => (Array.isArray(a) ? a.indexOf(v) : null)],
+  array_concat: ['y*', 'dynamic', (...a) => a.flat()], array_sum: ['y', 'real', a => (Array.isArray(a) ? total(a.filter(x => typeof x === 'number')) : null)],
+  array_sort_asc: ['y', 'dynamic', a => (Array.isArray(a) ? [...a].sort(compare) : null)], array_sort_desc: ['y', 'dynamic', a => (Array.isArray(a) ? [...a].sort((x, y) => compare(y, x)) : null)],
+  endofday: ['d', 'datetime', v => floor(v, 864e5) + 864e5 - 1], startofweek: ['d', 'datetime', v => floor(v, 864e5) - new Date(v).getUTCDay() * 864e5], startofmonth: ['d', 'datetime', v => { const d = new Date(v); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth()); }],
+  monthofyear: ['d', 'int', v => new Date(v).getUTCMonth() + 1], dayofmonth: ['d', 'int', v => new Date(v).getUTCDate()], unixtime_seconds_todatetime: ['n', 'datetime', v => v * 1e3],
+  sqrt: ['n', 'real', Math.sqrt], pow: ['n n', 'real', Math.pow],
+  geo_distance_2points: ['n n n n', 'real', (x1, y1, x2, y2) => { const R = Math.PI / 180, h = Math.sin((y2 - y1) * R / 2) ** 2 + Math.cos(y1 * R) * Math.cos(y2 * R) * Math.sin((x2 - x1) * R / 2) ** 2; return 2 * 6371008.8 * Math.asin(Math.sqrt(h)); }],
 };
+// Dates and time spans inside a dynamic value are kept as text, as in the real service.
+const boxed = (v, t) => (t === 'datetime' || t === 'timespan' ? text(v, t) : v ?? null);
 // These see nulls and argument types themselves: name: [min, max, result type, (values, args) => value].
 const FNT = {
   iff: [3, 3, a => same(a.slice(1)), v => (v[0] ? v[1] : v[2])], coalesce: [2, 64, same, v => v.find(x => !nil(x) && x !== '') ?? null],
@@ -117,9 +129,12 @@ const FNT = {
   toint: [1, 1, () => 'int', ([v], a) => { const n = toNum(v, a[0].t); return n === null ? null : Math.trunc(n); }], tolong: [1, 1, () => 'long', ([v], a) => { const n = toNum(v, a[0].t); return n === null ? null : Math.trunc(n); }],
   toreal: [1, 1, () => 'real', ([v], a) => toNum(v, a[0].t)], todouble: [1, 1, () => 'real', ([v], a) => toNum(v, a[0].t)],
   tobool: [1, 1, () => 'bool', ([v]) => (typeof v === 'boolean' ? v : typeof v === 'number' ? v !== 0 : /^(true|1)$/i.test(v) ? true : /^(false|0)$/i.test(v) ? false : null)],
+  min_of: [2, 64, a => (isNum(a[0].t) ? a.map(x => x.t).reduce(wider) : a[0].t), v => v.filter(x => !nil(x)).reduce((a, b) => (b < a ? b : a))], max_of: [2, 64, a => (isNum(a[0].t) ? a.map(x => x.t).reduce(wider) : a[0].t), v => v.filter(x => !nil(x)).reduce((a, b) => (b > a ? b : a))],
+  pack_array: [1, 64, () => 'dynamic', (v, a) => v.map((x, i) => boxed(x, a[i].t))],
+  bag_pack: [2, 64, () => 'dynamic', (v, a) => Object.fromEntries(v.flatMap((x, i) => (i % 2 ? [] : [[text(x), boxed(v[i + 1], a[i + 1]?.t)]])))], strcat_delim: [2, 64, () => 'string', ([d, ...v], a) => v.map((x, i) => text(x, a[i + 1].t)).join(d)],
   todatetime: [1, 1, () => 'datetime', ([v], a) => (a[0].t === 'datetime' ? v : nil(v) ? null : parseDate(v))],
 };
-FNT.iif = FNT.iff;
+FNT.iif = FNT.iff; FNT.pack = FNT.bag_pack;
 
 /* ---------- aggregates: [argument kinds, result type, default name, (rows, ...argument functions) => value] ---------- */
 const vals = (rows, f) => { const o = []; for (const r of rows) { const v = f(r); if (!nil(v)) o.push(v); } return o; };
@@ -138,16 +153,18 @@ const AGG = {
   stdev: ['n', 'real', 'stdev_', (r, f) => { const a = vals(r, f), m = avg(a); return a.length > 1 ? Math.sqrt(total(a.map(x => (x - m) ** 2)) / (a.length - 1)) : a.length ? 0 : null; }],
   make_set: ['a n?', 'dynamic', 'set_', (r, f, n) => uniq(vals(r, f)).slice(0, n?.() ?? undefined)], make_list: ['a n?', 'dynamic', 'list_', (r, f, n) => vals(r, f).slice(0, n?.() ?? undefined)],
   make_set_if: ['a b n?', 'dynamic', 'set_', (r, f, t, n) => uniq(vals(r.filter(x => t(x)), f)).slice(0, n?.() ?? undefined)],
+  make_bag: ['y n?', 'dynamic', 'bag_', (r, f) => Object.assign({}, ...vals(r, f).reverse())],
   take_any: ['a', first, '', (r, f) => vals(r, f)[0] ?? null], percentile: ['n n', first, 'percentile_', (r, f, p) => pct(vals(r, f), p())],
 };
 const KIND = { s: ['string'], n: ['int', 'long', 'real'], d: ['datetime'], t: ['timespan'], b: ['bool'], y: ['dynamic'] };
 const KNAME = { s: 'string', n: 'int, long or real', d: 'datetime', t: 'timespan', b: 'bool', y: 'dynamic' };
 
 // Real KQL that this console does not run. Naming it is kinder than calling it a mistake.
-const LATER = ['parse', 'parse-where', 'parse-kv', 'make-series', 'mv-apply', 'search', 'find', 'evaluate', 'serialize', 'scan', 'invoke', 'externaldata', 'top-nested', 'sample', 'sample-distinct', 'as', 'range', 'facet', 'partition', 'reduce', 'fork', 'consume', 'materialize', 'toscalar', 'prev', 'next', 'row_number', 'row_cumsum', 'series_decompose_anomalies', 'parse_user_agent', 'parse_command_line', 'parse_path', 'geo_info_from_ip_address', 'extract_all', 'column_ifexists', 'hash_sha256', 'percentiles', 'make_bag', 'bag_pack', 'pack', 'startofweek', 'endofday', 'strcat_delim', 'array_index_of', 'ipv4_is_in_any_range', 'parse_ipv4'];
-const OPERATORS = ['where', 'filter', 'project', 'project-away', 'project-keep', 'project-rename', 'project-reorder', 'extend', 'summarize', 'distinct', 'count', 'take', 'limit', 'top', 'sort', 'order', 'join', 'lookup', 'union', 'mv-expand', 'getschema', 'render'];
+const LATER = ['parse-kv', 'mv-apply', 'find', 'scan', 'invoke', 'externaldata', 'top-nested', 'sample', 'sample-distinct', 'as', 'facet', 'partition', 'reduce', 'fork', 'consume', 'series_fit_line', 'series_stats', 'series_decompose', 'parse_user_agent', 'parse_command_line', 'parse_path', 'geo_info_from_ip_address', 'column_ifexists', 'hash_sha256', 'parse_ipv4'];
+const OPERATORS = ['where', 'filter', 'project', 'project-away', 'project-keep', 'project-rename', 'project-reorder', 'extend', 'summarize', 'distinct', 'count', 'take', 'limit', 'top', 'sort', 'order', 'join', 'lookup', 'union', 'mv-expand', 'getschema', 'render', 'parse', 'parse-where', 'make-series', 'serialize', 'search', 'evaluate'];
+const WINDOW = ['prev', 'next', 'row_number', 'row_cumsum'];
 const COMPARE = ['==', '!=', '=~', '!~', '<', '>', '<=', '>=', 'has', 'has_cs', 'hasprefix', 'hasprefix_cs', 'hassuffix', 'hassuffix_cs', 'contains', 'contains_cs', 'startswith', 'startswith_cs', 'endswith', 'endswith_cs', 'in', 'in~', 'has_any', 'has_all', 'between', 'matches'];
-export const WORDS = { ops: new Set([...OPERATORS, ...LATER.slice(0, 22), 'let', 'by', 'on', 'kind', 'asc', 'desc', 'and', 'or', 'nulls', 'print', 'datatable', 'to', 'typeof', ...COMPARE]), fns: new Set([...Object.keys(FN), ...Object.keys(FNT), ...Object.keys(AGG), 'arg_max', 'arg_min', 'ago', 'now', 'datetime', 'dynamic', ...LATER.slice(22)]) };
+export const WORDS = { ops: new Set([...OPERATORS, ...LATER.slice(0, LATER.indexOf('series_fit_line')), 'let', 'by', 'on', 'kind', 'asc', 'desc', 'and', 'or', 'nulls', 'print', 'datatable', 'range', 'to', 'typeof', 'with', 'from', 'step', 'default', ...COMPARE]), fns: new Set([...Object.keys(FN), ...Object.keys(FNT), ...Object.keys(AGG), 'arg_max', 'arg_min', 'percentiles', 'series_decompose_anomalies', 'toscalar', 'materialize', ...WINDOW, 'ago', 'now', 'datetime', 'dynamic', ...LATER.slice(LATER.indexOf('series_fit_line'))]) };
 
 function near(name, list) {
   const n = name.toLowerCase(), hit = list.find(x => x.toLowerCase() === n);
@@ -163,11 +180,29 @@ function near(name, list) {
 }
 const didYou = (name, list) => { const n = near(name, list); return !n ? '' : n.toLowerCase() === name.toLowerCase() ? `Names are case-sensitive. Write ${n}.` : `Did you mean ${n}?`; };
 
+/* ---------- anomalies in a series ---------- */
+// A shorter form of the real function: the usual level is the average, plus a repeating daily or weekly shape when there is
+// one, and the score says how far a point sits outside the normal spread (Tukey's fence on the 10th to 90th percentile).
+function decompose(a, limit) {
+  if (!Array.isArray(a) || a.length < 3) return null;
+  const x = a.map(v => +v || 0), n = x.length, mid = v => pct(v, 50);
+  let shape = null, best = .5;
+  for (const k of [7, 24, 168]) {
+    if (n < 2 * k) continue;
+    const s = Array.from({ length: k }, (_, i) => mid(x.filter((_, j) => j % k === i))), m = avg(x), v0 = total(x.map(v => (v - m) ** 2)), v1 = total(x.map((v, j) => (v - s[j % k]) ** 2));
+    if (v0 && 1 - v1 / v0 > best) { best = 1 - v1 / v0; shape = j => s[j % k]; }
+  }
+  const level = mid(x), base = x.map((_, j) => (shape ? shape(j) : level)), rest = x.map((v, j) => v - base[j]), lo = pct(rest, 10), hi = pct(rest, 90), gap = Math.max(hi - lo, Math.abs(level) * .1, 1);
+  const score = rest.map(v => (v > hi ? (v - hi) / gap : v < lo ? (v - lo) / gap : 0));
+  return [score.map(v => (v >= limit ? 1 : v <= -limit ? -1 : 0)), score.map(v => Math.round(v * 100) / 100), base];
+}
+
 /* ---------- reading a query ---------- */
 export function run(src, db) {
   const T = lex(src).filter(t => t.k !== 'note'), end = { k: 'end', v: '', s: src.length, e: src.length };
-  let p = 0;
+  let p = 0, at = null;                  // at: { rows, i } is the row being worked on, for prev() and next()
   const lets = new Map();                // name -> { scalar } or { table }
+  const walk = (rows, f) => { const was = at, out = []; try { for (let i = 0; i < rows.length; i++) { at = { rows, i }; out.push(f(rows[i], i)); } } finally { at = was; } return out; };
   const peek = (n = 0) => T[p + n] || end, next = () => T[p++] || end;
   const is = (v, n = 0) => peek(n).k !== 'str' && peek(n).v === v, eat = v => is(v) && next();
   const want = (v, hint) => eat(v) || fail(`Expected: ${v}`, peek(), hint);
@@ -314,11 +349,13 @@ export function run(src, db) {
       const a = args(cx), x = a[0]; if (x && x.t !== 'timespan') fail('A value of type timespan expected.', x.tok || t, 'Write a length of time, such as ago(1d) or ago(12h).'); if (n === 'ago' && !x) fail("The function 'ago' expects 1 argument.", t, 'Write how far back to look, such as ago(1d).');
       return { t: 'datetime', f: r => db.now + (x ? (n === 'ago' ? -1 : 1) * x.f(r) : 0), tok: t };
     }
-    if (AGG[n] || n === 'arg_max' || n === 'arg_min') {
+    if (AGG[n] || n === 'arg_max' || n === 'arg_min' || n === 'percentiles') {
       if (!cx.agg) fail(`The aggregate function '${n}' is not allowed in this context.`, t, `${n}() works on many rows at once, so it belongs in summarize.`);
       const inner = { cols: cx.cols };
+      if (n === 'percentiles') { const [x, ...ps] = args(inner); if (!x || !ps.length) fail("The function 'percentiles' expects at least 2 arguments.", t); return { list: ps.map(q => ({ t: x.t === 'int' ? 'long' : x.t, name: `percentile_${x.name}_${q.lit}`, f: rows => pct(vals(rows, x.f), q.lit) })), tok: t }; }
       if (!AGG[n]) return best(t, inner);
       const [spec, type, name, f] = AGG[n], a = args(inner); check(n, spec, a, t);
+      if (/^make_(set|list)/.test(n) && /^(datetime|timespan)$/.test(a[0].t)) { const x = a[0]; a[0] = { ...x, f: r => { const v = x.f(r); return nil(v) ? null : text(v, x.t); } }; }
       return { t: typeof type === 'function' ? type(a) : type, f: rows => f(rows, ...a.map(x => x.f)), name: name.endsWith('_') && !['count_', 'countif_'].includes(name) ? (a[0].name ? name + a[0].name + (n === 'percentile' ? `_${a[1].lit}` : '') : name) : name || a[0].name, tok: t };
     }
     if (FNT[n]) {
@@ -326,6 +363,9 @@ export function run(src, db) {
       if ((n === 'iff' || n === 'iif' || n === 'case' || n === 'not') && a[0].t !== 'bool') fail('A value of type bool expected.', a[0].tok || t);
       return { t: type(a), f: r => f(a.map(x => x.f(r)), a), name: /^to/.test(n) ? a[0].name : null, tok: t };
     }
+    if (n === 'toscalar') { want('('); const q = query(); want(')'); return { t: q.cols[0].t, f: once(() => q.rows()[0]?.[0] ?? null), tok: t }; }
+    if (WINDOW.includes(n)) return windowed(t, args(cx), cx);
+    if (n === 'series_decompose_anomalies') { const a = args(cx); check(n, 'y n? n? s? n? s? n?', a, t); const base = `${n}_${a[0].name || ''}`, f = r => decompose(a[0].f(r), a[1]?.f(r) ?? 1.5); return { list: ['ad_flag', 'ad_score', 'baseline'].map((k, i) => ({ t: 'dynamic', name: `${base}_${k}`, f: r => f(r)?.[i] ?? null })), tok: t }; }
     if (n === 'strcat') { const a = args(cx); return { t: 'string', f: r => a.map(x => text(x.f(r), x.t)).join(''), tok: t }; }
     if (FN[n]) {
       const [spec, type, f] = FN[n], a = args(cx); check(n, spec, a, t);
@@ -334,6 +374,15 @@ export function run(src, db) {
     }
     if (LATER.includes(n)) fail(`${n}() is real KQL, but this practice console does not have it.`, t);
     return fail(`The name '${n}' does not refer to any known function.`, t, didYou(n, [...WORDS.fns]) || (COMPARE.includes(n) ? `Put the column first: Column ${n} "text".` : ''));
+  }
+  function windowed(t, a, cx) {
+    const n = t.v;
+    if (cx.sorted === false) fail(`Function '${n}' cannot be invoked in current context. Details: the row set must be serialized.`, t, `${n}() needs rows in a known order. Put sort by before this step.`);
+    if (n === 'prev' || n === 'next') { check(n, 'a n? a?', a, t); return { t: a[0].t, tok: t, f: r => { if (!at) return null; const z = at.rows[at.i + (n === 'prev' ? -1 : 1) * (a[1]?.f(r) ?? 1)]; return z ? a[0].f(z) : a[2]?.f(r) ?? (a[0].t === 'string' ? '' : null); } }; }
+    check(n, n === 'row_number' ? 'n? b?' : 'n b?', a, t);
+    let of = null, out = [];
+    const f = r => { if (!at) return null; if (of !== at.rows) { const { rows } = at; let v = null; out = walk(rows, x => { const again = v === null || a[1]?.f(x) === true; v = n === 'row_number' ? (again ? a[0]?.f(x) ?? 1 : v + 1) : (again ? 0 : v) + (a[0].f(x) ?? 0); return v; }); of = rows; } return out[at.i]; };
+    return { t: n === 'row_number' ? 'long' : a[0].t, f, tok: t };
   }
   // arg_max and arg_min keep a whole row, so they make several columns.
   function best(t, cx) {
@@ -348,11 +397,15 @@ export function run(src, db) {
   const named = (cx, used) => {           // "New = expression" or just an expression
     const t = peek(); let name = null;
     if (t.k === 'id' && is('=', 1)) { name = t.v; p += 2; }
+    let names = null, k = 1;
+    if (t.v === '(' && t.k === 'op') { while (peek(k).k === 'id' && is(',', k + 1)) k += 2; if (peek(k).k === 'id' && is(')', k + 1) && is('=', k + 2)) { names = T.slice(p + 1, p + k + 1).filter(x => x.k === 'id').map(x => x.v); p += k + 3; } }
     const e = expr(cx);
     if (is('=')) fail('Expected: ,', peek(), 'To name a column, put the new name first: New = Old.');
-    return { e, name, tok: t, used };
+    return { e, name, names, tok: t, used };
   };
   const listOf = f => { const a = [f()]; while (eat(',')) a.push(f()); const t = peek(); if (t.k === 'id' && !['by', 'on', 'to', 'step', 'with'].includes(t.v) && !OPERATORS.includes(t.v)) fail('Expected: ,', t, 'Put a comma between items, and by before the columns to group on.'); return a; };
+  // Some functions make several columns. (A, B, C) = names them all, and one name goes to the first.
+  const many = x => (!x.e.list ? [x] : x.e.list.map((e, i) => ({ ...x, e, name: x.names ? x.names[i] ?? null : i ? null : x.name })).slice(0, x.names?.length));
   const dup = (cols, n) => { let k = n, i = 0; while (cols.some(c => c.n === k)) k = n + ++i; return k; };
   const auto = items => { let i = 0; return items.map(x => x.name || x.e.name || `Column${++i}`); };
   const colAt = (cols, t) => { const i = cols.findIndex(c => c.n === t.v); if (i < 0) unknown(t, cols); return i; };
@@ -370,6 +423,12 @@ export function run(src, db) {
     const t = peek();
     if (t.v === '(' && t.k === 'op') { next(); const q = query(); want(')', 'Close the bracket.'); return q; }
     if (t.v === 'union' && t.k === 'id') { next(); return union(null); }
+    if (t.v === 'search') { next(); return search(null); }
+    if (t.v === 'materialize' && is('(', 1)) { p += 2; const q = query(); want(')'); return q; }
+    if (t.v === 'range' && t.k === 'id') {
+      next(); const n = ident('column name').v; want('from'); const a = expr({ cols: [] }); want('to'); const b = expr({ cols: [] }); want('step'); const s = expr({ cols: [] });
+      return { cols: [{ n, t: a.t }], sorted: true, rows: () => { const out = [], by = s.f([]), z = b.f([]); for (let v = a.f([]); by > 0 && v <= z && out.length < 1e5; v += by) out.push([v]); return out; } };
+    }
     if (t.v === 'print') { next(); const items = listOf(() => named({ cols: [] })); let i = 0; const cols = items.map(x => ({ n: x.name || x.e.name || `print_${i++}`, t: x.e.t })); return { cols, rows: () => [items.map(x => x.e.f([]))] }; }
     if (t.v === 'datatable') {
       next(); want('('); const cols = listOf(() => { const n = ident('column name').v; want(':'); return { n, t: next().v }; }); want(')'); want('[');
@@ -396,7 +455,7 @@ export function run(src, db) {
   }
 
   function step(q) {
-    const t = next(), { cols, rows } = q, cx = { cols }, o = t.v;
+    const t = next(), { cols, rows } = q, o = t.v, cx = { cols, sorted: !!q.sorted || o === 'serialize' };
     if (t.k === 'end') fail('Query operator expected.', t, 'Something must follow the pipe. Remove the last pipe or add a step.');
     if (t.k === 'str' || !OPERATORS.includes(o)) {
       if (LATER.includes(o)) fail(`${o} is real KQL, but this practice console does not have it.`, t);
@@ -408,23 +467,24 @@ export function run(src, db) {
         const e = expr(cx);
         if (is('=')) fail('The expression must have the type bool.', peek(), 'A single = gives something a name. To compare, use == or =~.');
         if (e.t !== 'bool' && e.t !== 'dynamic') fail('The expression must have the type bool.', e.tok || t, 'where needs a test that is true or false.');
-        return { cols, rows: () => rows().filter(r => e.f(r) === true) };
+        return { cols, rows: () => { const all = rows(), ok = walk(all, r => e.f(r) === true); return all.filter((_, i) => ok[i]); }, sorted: q.sorted };
       }
-      case 'project': case 'extend': {
-        const items = listOf(() => named(cx)), names = auto(items);
-        if (o === 'project') { const out = []; items.forEach((x, i) => { if (out.some(c => c.n === names[i]) && (x.name || cols.some(c => c.n === x.tok.v))) fail(`A column with the name '${names[i]}' is already declared.`, x.tok, 'Give one of them another name: New = Column.'); out.push({ n: dup(out, names[i]), t: x.e.t }); }); return { cols: out, rows: () => rows().map(r => items.map(x => x.e.f(r))) }; }
-        const out = [...cols], at = names.map((n, i) => { const c = { n, t: items[i].e.t }; let k = out.findIndex(z => z.n === n); if (k < 0) k = out.length; out[k] = c; return k; });
-        return { cols: out, rows: () => rows().map(r => { const z = [...r]; items.forEach((x, i) => { z[at[i]] = x.e.f(r); }); return z; }) };
+      case 'project': case 'extend': case 'serialize': {
+        if (o === 'serialize' && (is('|') || is(')') || is(';') || peek().k === 'end')) return { cols, rows, sorted: true };
+        const items = listOf(() => named(cx)).flatMap(many), names = auto(items);
+        if (o === 'project') { const out = []; items.forEach((x, i) => { if (out.some(c => c.n === names[i]) && (x.name || cols.some(c => c.n === x.tok.v))) fail(`A column with the name '${names[i]}' is already declared.`, x.tok, 'Give one of them another name: New = Column.'); out.push({ n: dup(out, names[i]), t: x.e.t }); }); return { cols: out, rows: () => walk(rows(), r => items.map(x => x.e.f(r))), sorted: q.sorted }; }
+        const out = [...cols], to = names.map((n, i) => { const c = { n, t: items[i].e.t }; let k = out.findIndex(z => z.n === n); if (k < 0) k = out.length; out[k] = c; return k; });
+        return { cols: out, rows: () => walk(rows(), r => { const z = [...r]; items.forEach((x, i) => { z[to[i]] = x.e.f(r); }); return z; }), sorted: q.sorted || o === 'serialize' };
       }
       case 'project-away': case 'project-keep': case 'project-reorder': {
         const hit = listOf(() => pattern(cols)).flat(), all = cols.map((_, i) => i);
         const ix = o === 'project-away' ? all.filter(i => !hit.includes(i)) : o === 'project-keep' ? all.filter(i => hit.includes(i)) : [...new Set([...hit, ...all])];
-        return { cols: ix.map(i => cols[i]), rows: () => rows().map(r => ix.map(i => r[i])) };
+        return { cols: ix.map(i => cols[i]), rows: () => rows().map(r => ix.map(i => r[i])), sorted: q.sorted };
       }
       case 'project-rename': {
         const out = cols.map(c => ({ ...c }));
         listOf(() => { const n = ident('new name').v; want('=', 'Write New = Old.'); out[colAt(cols, next())].n = n; });
-        return { cols: out, rows };
+        return { cols: out, rows, sorted: q.sorted };
       }
       case 'distinct': {
         if (eat('*')) return { cols, rows: () => group(rows(), r => r).map(g => g[0]) };
@@ -432,15 +492,19 @@ export function run(src, db) {
         return { cols: items.map((x, i) => ({ n: names[i], t: x.e.t })), rows: () => group(rows(), r => items.map(x => x.e.f(r))).map(g => g.key) };
       }
       case 'count': return { cols: [{ n: 'Count', t: 'long' }], rows: () => [[rows().length]] };
-      case 'take': case 'limit': { const n = whole(cx, o); return { cols, rows: () => rows().slice(0, n) }; }
-      case 'top': { const n = whole(cx, o); want('by', `Say what to rank by: top ${n} by Timestamp.`); const k = [order(cx)]; return { cols, rows: () => sorted(rows(), k).slice(0, n) }; }
-      case 'sort': case 'order': { want('by', 'Write sort by, then a column.'); const k = listOf(() => order(cx)); return { cols, rows: () => sorted(rows(), k) }; }
+      case 'take': case 'limit': { const n = whole(cx, o); return { cols, rows: () => rows().slice(0, n), sorted: q.sorted }; }
+      case 'top': { const n = whole(cx, o); want('by', `Say what to rank by: top ${n} by Timestamp.`); const k = [order(cx)]; return { cols, rows: () => sorted(rows(), k).slice(0, n), sorted: true }; }
+      case 'sort': case 'order': { want('by', 'Write sort by, then a column.'); const k = listOf(() => order(cx)); return { cols, rows: () => sorted(rows(), k), sorted: true }; }
       case 'getschema': return { cols: [{ n: 'ColumnName', t: 'string' }, { n: 'ColumnOrdinal', t: 'long' }, { n: 'DataType', t: 'string' }, { n: 'ColumnType', t: 'string' }], rows: () => cols.map((c, i) => [c.n, i, `System.${{ int: 'Int32', long: 'Int64', real: 'Double', bool: 'SByte', datetime: 'DateTime', timespan: 'TimeSpan', dynamic: 'Object' }[c.t] || 'String'}`, c.t]) };
       case 'summarize': return summarize(q, t);
       case 'join': case 'lookup': return join(q, o, t);
       case 'union': return union(q);
       case 'mv-expand': return expand(q);
-      default: { const k = ident('chart type').v; while (peek().k !== 'end' && !is(';') && !is(')') && !is('|')) next(); if (is('|')) fail('render must be the last step.', peek(), 'Move render to the end of the query.'); return { cols, rows, render: k }; }
+      case 'parse': case 'parse-where': return parse(q, o);
+      case 'make-series': return series(q);
+      case 'search': return search(q);
+      case 'evaluate': return evaluate(q);
+      default: { const k = ident('chart type').v; if (eat('with')) { want('('); while (peek().k !== 'end' && !is(')')) next(); want(')'); } else while (peek().k === 'id' && is('=', 1)) p += 3; if (is('|')) fail('render must be the last step.', peek(), 'Move render to the end of the query.'); return { cols, rows, render: k, sorted: q.sorted }; }
     }
   }
   const whole = (cx, o) => { const t = peek(), e = add({ cols: [] }); if (!isNum(e.t)) fail('A value of type long expected.', t, `Write how many rows: ${o} 10.`); return e.f([]); };
@@ -457,7 +521,7 @@ export function run(src, db) {
   function group(rows, key) { const m = new Map(); for (const r of rows) { const k = key(r), s = k.map(keyOf).join('\u0001'); let g = m.get(s); if (!g) { g = []; g.key = k; m.set(s, g); } g.push(r); } return [...m.values()]; }
 
   function summarize({ cols, rows }, t) {
-    const aggs = is('by') ? [] : listOf(() => named({ cols, agg: true }));
+    const aggs = is('by') ? [] : listOf(() => named({ cols, agg: true })).flatMap(many);
     const keys = eat('by') ? listOf(() => named({ cols })) : [];
     if (!aggs.length && !keys.length) fail('Missing expression', peek(), 'Say what to work out, such as summarize count() by DeviceName.');
     for (const k of keys) if (k.e.t === 'dynamic') fail("The value of type 'dynamic' is not allowed in this context.", k.e.tok || t, 'Wrap it in tostring() to group by it.');
@@ -537,11 +601,70 @@ export function run(src, db) {
     }) };
   }
 
+  // parse Column with "text" Name:type "text" *
+  function parse({ cols, rows, sorted }, o) {
+    const kind = option('kind') || 'simple'; option('flags'); const e = expr({ cols }); want('with', 'Write parse Column with, then the pattern.');
+    if (e.t !== 'string') fail('A value of type string expected.', e.tok, 'parse reads text. Wrap the column in tostring() first.');
+    let re = '', open = false; const got = [], esc = s => (kind === 'regex' ? s : s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    while (!is('|') && !is(')') && !is(';') && peek().k !== 'end') {
+      const t = next();
+      if (t.v === '*' && t.k === 'op') { re += '[\\s\\S]*?'; open = true; } else if (t.k === 'str') { re += esc(t.v); open = false; } else if (t.k === 'id') { let ty = 'string'; if (eat(':')) { ty = next().v; if (!TYPES.includes(ty)) fail('Expected: type name', peek(-1), `Use one of: ${TYPES.join(', ')}.`); } got.push({ n: t.v, t: ty, tok: t }); re += isNum(ty) ? '\\s*(-?[\\d.]+)' : '([\\s\\S]*?)'; open = false; } else fail('Expected: text in quotes, a column name, or *', t, 'A pattern is text and names in turn: "from " Sender " to " *.');
+    }
+    if (!got.length) fail('Expected: column name', peek(), 'The pattern needs at least one name for what to take out.');
+    const rx = regex(`^${re}${open ? '' : '$'}`, e.tok), out = [...cols], to = got.map(c => { let k = out.findIndex(z => z.n === c.n); if (k < 0) k = out.length; out[k] = { n: c.n, t: c.t }; return k; });
+    const cast = (v, t) => (t === 'string' ? v : t === 'datetime' ? parseDate(v) : t === 'dynamic' ? json(v) : toNum(v)), none = t => (t === 'string' ? '' : null);
+    return { cols: out, sorted, rows: () => rows().flatMap(r => { const m = text(e.f(r)).match(rx); if (!m && o === 'parse-where') return []; const z = [...r]; got.forEach((c, i) => { z[to[i]] = m ? cast(m[i + 1], c.t) : none(c.t); }); return [z]; }) };
+  }
+  // make-series fills every time slot, also the empty ones, and keeps each group on one row.
+  function series({ cols, rows }) {
+    const aggs = listOf2(() => { const x = named({ cols, agg: true }); if (x.e.many || x.e.list) fail('make-series needs a function that gives one value.', x.tok); let d = 0; if (eat('default')) { want('='); d = expr({ cols: [] }).f([]); } return { ...x, d }; });
+    want('on', 'Say which time column to use: on Timestamp.'); const ax = expr({ cols }), one = () => expr({ cols: [] });
+    let a = null, b = null, s; if (eat('from')) a = one(); if (eat('to')) b = one(); want('step', 'Say how wide each slot is: step 1h.'); s = one();
+    if (!(ax.t === 'datetime' ? s.t === 'timespan' : isNum(ax.t) && isNum(s.t))) fail(`The step does not fit a column of type ${ax.t}.`, s.tok, 'Give a length of time, such as step 1h.');
+    const keys = eat('by') ? listOf(() => named({ cols })) : [], kn = auto(keys);
+    const out = kn.map((n, i) => ({ n, t: keys[i].e.t })); let i = 0;
+    for (const x of aggs) out.push({ n: dup(out, x.name || x.e.name || `Column${++i}`), t: 'dynamic' });
+    out.push({ n: dup(out, ax.name || 'Column1'), t: 'dynamic' });
+    return { cols: out, rows: () => {
+      const all = rows().filter(r => !nil(ax.f(r))), v = all.map(r => ax.f(r)), w = s.f([]), lo = a ? a.f([]) : floor(Math.min(...v), w), hi = b ? b.f([]) : floor(Math.max(...v), w) + 1, n = all.length ? Math.max(0, Math.ceil((hi - lo) / w)) : 0;
+      if (n > 1e5) fail('Query stopped due to excessive resource consumption.', s.tok, 'There are too many time slots. Use a longer step.');
+      const inside = all.filter(r => { const x = ax.f(r); return x >= lo && x < hi; }), axis = Array.from({ length: n }, (_, k) => boxed(lo + k * w, ax.t));
+      return (keys.length ? group(inside, r => keys.map(k => k.e.f(r))) : [Object.assign(inside, { key: [] })]).map(g => { const slot = Array.from({ length: n }, () => []); g.forEach(r => slot[Math.floor((ax.f(r) - lo) / w)].push(r)); return [...g.key, ...aggs.map(x => slot.map(z => (z.length ? x.e.f(z) : x.d))), axis]; });
+    } };
+  }
+  const listOf2 = f => { const a = [f()]; while (eat(',')) a.push(f()); return a; };
+  // search looks in every column of every table, unless it is told which.
+  function search(q) {
+    option('kind'); let parts;
+    if (!q && eat('in')) { want('('); parts = listOf(() => { const t = ident('table name'); if (!Object.hasOwn(db.tables, t.v)) fail(`The name '${t.v}' does not refer to any known table, tabular variable or function.`, t, didYou(t.v, tableNames())); return t.v; }); want(')'); }
+    const from = q ? [['', q]] : (parts || Object.keys(db.tables)).map(n => [n, { cols: db.tables[n].cols.map(([a, b]) => ({ n: a, t: b })), rows: () => db.tables[n].rows }]);
+    const all = [{ n: '$table', t: 'string' }]; for (const [, x] of from) for (const c of x.cols) if (!all.some(z => z.n === c.n)) all.push(c);
+    const has = (v, w) => { const t = text(v).toLowerCase(); return w.includes('*') ? new RegExp(w.toLowerCase().split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')).test(t) : term(t, w.toLowerCase(), 1, 1); };
+    const cx = { cols: all }, any = () => { let a = both(); while (eat('or')) { const x = a, y = both(); a = r => x(r) || y(r); } return a; }, both = () => { let a = unit(); while (eat('and')) { const x = a, y = unit(); a = r => x(r) && y(r); } return a; };
+    const unit = () => {
+      const t = peek();
+      if (t.k === 'str' && (peek(1).k === 'end' || is('and', 1) || is('or', 1) || is(')', 1) || is('|', 1) || is(';', 1))) { next(); return r => r.some((v, i) => i && !nil(v) && v !== '' && has(v, t.v)); }
+      if (t.v === '(' && t.k === 'op') { next(); const e = any(); want(')'); return e; }
+      if (t.k === 'id' && is(':', 1)) { const i = colAt(all, t); p += 2; const w = next(); return r => has(r[i], text(w.v)); }
+      const e = cmp(cx); if (e.t !== 'bool') fail('The expression must have the type bool.', e.tok || t, 'Give text in quotes, or a test such as UrlCount > 0.'); return r => e.f(r) === true;
+    };
+    const test = any();
+    return { cols: all, rows: () => from.flatMap(([n, x]) => { const ix = all.map(c => x.cols.findIndex(z => z.n === c.n)); return x.rows().map(r => ix.map((i, j) => (!j ? n : i < 0 ? (all[j].t === 'string' ? '' : null) : r[i]))); }).filter(test) };
+  }
+  // Only the bag_unpack plugin: every key of an object becomes a column.
+  function evaluate({ cols, rows }) {
+    const t = ident('plugin name'); if (t.v !== 'bag_unpack') fail(`The plugin ${t.v} is real KQL, but this practice console does not have it.`, t, 'It runs bag_unpack(Column).');
+    want('('); const c = next(), i = colAt(cols, c); if (cols[i].t !== 'dynamic') fail('The expression must have the type dynamic.', c, 'Turn the text into an object first with parse_json().'); const pre = eat(',') ? next().v : ''; want(')');
+    const all = rows(), names = [...new Set(all.flatMap(r => (r[i] && typeof r[i] === 'object' && !Array.isArray(r[i]) ? Object.keys(r[i]) : [])))], rest = cols.map((_, k) => k).filter(k => k !== i);
+    const types = names.map(n => { const v = all.map(r => r[i]?.[n]).filter(x => !nil(x)); return v.every(x => typeof x === 'string') ? 'string' : v.every(x => typeof x === 'boolean') ? 'bool' : v.every(Number.isInteger) ? 'long' : v.every(x => typeof x === 'number') ? 'real' : 'dynamic'; });
+    return { cols: [...rest.map(k => cols[k]), ...names.map((n, k) => ({ n: pre + n, t: types[k] }))], rows: () => all.map(r => [...rest.map(k => r[k]), ...names.map((n, k) => r[i]?.[n] ?? (types[k] === 'string' ? '' : null))]) };
+  }
+
   /* ----- statements ----- */
   while (is('let')) {
     next(); const n = ident('name'); want('=');
     if (is('(') && (is(')', 1) || is(':', 2))) fail('Functions made with let are real KQL, but this practice console does not have them.', peek());
-    const t = peek(), tab = (t.k === 'id' && !is('(', 1) && (Object.hasOwn(db.tables, t.v) || lets.get(t.v)?.table)) || ['union', 'print', 'datatable'].includes(t.v);
+    const t = peek(), tab = (t.k === 'id' && !is('(', 1) && (Object.hasOwn(db.tables, t.v) || lets.get(t.v)?.table)) || ['union', 'print', 'datatable', 'range', 'search', 'materialize'].includes(t.v) && t.k === 'id';
     // A misspelled table followed by a pipe should be reported as a table, not as a value.
     if (tab || (t.k === 'id' && is('|', 1))) { const q = query(); lets.set(n.v, { table: q }); } else { const e = expr({ cols: [] }); lets.set(n.v, { scalar: { t: e.t, f: () => e.f([]), lit: e.lit } }); }
     want(';', 'A let line must end with a semicolon.');

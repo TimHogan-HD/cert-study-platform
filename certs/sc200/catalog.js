@@ -4,7 +4,7 @@
 export default {
   key: 'sc200', code: 'SC-200', name: 'Microsoft Security Operations Analyst', short: 'SC-200',
   page: 'sc200.html', field: 'security operations',
-  status: 'first three lessons ready',      // shown in the certification menu, and lets tools/check.js accept lessons that are not built
+  status: 'all lessons, exam practice to come',      // shown in the certification menu
   exam: {
     vendor: 'Microsoft', questions: '40 to 60', of: 50, minutes: 100, minutesNote: '120 if the exam has labs', passing: 700, scale: [1, 1000], dateline: 'Skills updated January 19, 2027',
     unit: 'Lessons', count: '54 skills',
@@ -31,7 +31,7 @@ export default {
     ],
   },
   home: {
-    lead: 'Set up detection, respond to incidents, and hunt for threats with Microsoft Defender and Microsoft Sentinel. Three finished lessons so far, one from each domain, with practice consoles that run in your browser.',
+    lead: 'Set up detection, respond to incidents, and hunt for threats with Microsoft Defender and Microsoft Sentinel. 32 lessons cover every official skill, and the practice consoles run in your browser.',
     lab: ['kql', 'Open the query console'],
     weights: 'Microsoft publishes a range for each domain. Setting up the tools is the largest.',
   },
@@ -43,8 +43,8 @@ export default {
     { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
     { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
     { id: 'labs', t: 'Portal labs', i: 'pbq', d: 'Set up rules, connectors, and responses', soon: 'Practice versions of the Defender and Sentinel screens the exam asks about. The query console is ready now.' },
-    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies', soon: '50 questions in 100 minutes, in the styles Microsoft uses, including case studies. It comes after the lessons.' },
-    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day', soon: 'A day-by-day plan to your exam date. It opens when there are enough lessons to plan.' },
+    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies', soon: '50 questions in 100 minutes, in the styles Microsoft uses, including case studies. It is still being written.' },
+    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day', soon: 'A day-by-day plan to your exam date. It opens together with the practice exam.' },
   ],
   domains: [
     { n: 1, name: 'Manage a security operations environment', weight: 42, range: '40-45%', color: 'd1' },
