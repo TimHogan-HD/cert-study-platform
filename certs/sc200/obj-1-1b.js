@@ -3,6 +3,7 @@ import { collector } from './fig-1-1b.js';
 const C = { on: '#3451d1', block: '#c8333b', auto: '#8e4ec6', data: '#0e9f8e', off: '#5b6475', warn: '#d4890b' };
 
 const data = {
+    collects: { q: 'search in (DeviceCustomFileEvents, DeviceCustomScriptEvents,\n    DeviceCustomNetworkEvents, DeviceCustomProcessEvents,\n    DeviceCustomImageLoadEvents) "your_device_id"\n| where DeviceId == "your_device_id"\n| summarize EventCount = count() by RuleName, $table' },
   start: {
     problem: 'A bad website is on your block list. The portal accepted the rule without a warning. The next day, a laptop opens the site as if nothing had happened. Nothing shows an error. Where do you look?',
     idea: 'Every setting is an order to one part of Defender. If that part is off, the order waits, and nobody tells you. So always ask: <b>which part does the work, and is it awake?</b> The same question tells you what an exclusion really hides, and why a rule collects nothing.',
@@ -247,11 +248,7 @@ ${row(TL, 'Extra cost', 'No', 'Yes, for each row in Sentinel', 'Yes, for each ro
 <div class="callout trap"><b>Exam trap</b> A <b>data collection rule</b> is something else. It tells the Azure Monitor Agent what to send. Lesson 1.3b is about those.</div>
 <details class="deep"><summary>Count what each rule collects</summary><div>
 <p>Run this in advanced hunting, with the ID of one test device:</p>
-<pre class="l11-q">search in (DeviceCustomFileEvents, DeviceCustomScriptEvents,
-  DeviceCustomNetworkEvents, DeviceCustomProcessEvents,
-  DeviceCustomImageLoadEvents) "your_device_id"
-| where DeviceId == "your_device_id"
-| summarize EventCount = count() by RuleName, $table</pre></div></details>
+<div data-w="kqlcode" data-d="collects"></div></div></details>
 <details class="deep"><summary>When no events arrive</summary><div><ul class="dense">
 <li>Wait up to an hour, then check that the device has the dynamic tag and that the tag rule has run.</li>
 <li>Check the version of Windows and of the client.</li>

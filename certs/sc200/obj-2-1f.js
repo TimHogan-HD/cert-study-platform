@@ -5,6 +5,8 @@ const C = { log: '#5b6475', rule: '#3451d1', join: '#8e4ec6', work: '#0e9f8e', b
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 
 const data = {
+    countRows: { q: 'SecurityIncident\n| count' },
+    countNewest: { q: 'SecurityIncident\n| summarize arg_max(TimeGenerated, *) by IncidentNumber\n| count' },
   start: {
     problem: 'It is Tuesday, 08:30. An alert from last evening says that FILE-01 sent far more data than usual. No Defender product has raised it, and nobody has looked at it. The server also sends out a backup in the night of every weekday. Is this a theft or a backup? And how do you make sure that the next shift does not start from zero?',
     idea: 'An alert is a <b>question</b>, not an answer. A rule knows only one log. You compare it with what is normal, connect it with the rest of the attack, and write down what you found. Every step should leave the story clearer for the next person.',
@@ -172,8 +174,8 @@ ${row(CT, 'To work with it you need', 'Security Data Manage', 'Alerts (manage), 
 ${[['Mon 18:05', 412, 'New', ''], ['Tue 08:31', 412, 'Active', 'You'], ['Tue 09:10', 412, 'Active', 'You'], ['Tue 17:20', 412, 'Closed', 'You']].map(r => row(['', 'Number', 'Status', 'Owner'], ...r)).join('')}
 </tbody></table></div>
 <div class="scroll l21f-w"><table class="t stk"><thead><tr><th>You write</th><th>You count</th></tr></thead><tbody>
-${row(['', 'You count'], '<code>SecurityIncident | count</code>', '4. These are updates.')}
-${row(['', 'You count'], '<code>SecurityIncident | summarize arg_max(TimeGenerated, *) by IncidentNumber | count</code>', '<b>1</b>. arg_max keeps the newest row of each incident.')}
+${row(['', 'You count'], '<div data-w="kqlcode" data-d="countRows"></div>', '4. These are updates.')}
+${row(['', 'You count'], '<div data-w="kqlcode" data-d="countNewest"></div>', '<b>1</b>. arg_max keeps the newest row of each incident.')}
 </tbody></table></div>
 <details class="deep"><summary>Measure how fast the team is</summary><div><p>The workbook <b>Security operations efficiency</b> shows the mean time to triage and to close. By query, take the newest row of each closed incident first, then the average of <code>ClosedTime - CreatedTime</code>.</p></div></details>` },
   ],

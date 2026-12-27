@@ -42,6 +42,7 @@ const data = {
       ['149 downloads by many people.', '"Anyone" means for each person. My first thought is to count by person and stop. Raj leads with 74. But a busy week of small downloads would give a high number too. "Unusual" means <b>many in a short time</b>, so the hour belongs in the group.', '<code>| summarize Files = count() by AccountDisplayName, bin(Timestamp, 1h)</code><br><b>80 rows</b>'],
       ['The largest number is 64. The next one is 2.', 'I choose the limit after I have seen what is normal, and not before. Here, anything well above 2 will do.', '<code>| where Files > 20</code><br><b>1 row</b>: Raj Patel, Friday at 21:00, 64 files'],
     ],
+    query: 'CloudAppEvents\n| where Timestamp > ago(7d)\n| where ActionType == "FileDownloaded"\n| summarize Files = count() by AccountDisplayName, bin(Timestamp, 1h)\n| where Files > 20',
     end: 'what happened is the table, "which ones" is a filter, "for each" goes after <code>by</code>, and "unusual" is a limit that you set after a look at the numbers. The row is a reason to ask Raj, and not yet proof.',
   },
   askBy: {
@@ -99,7 +100,7 @@ const data = {
     ],
   },
   words: {
-    title: 'What does each test catch?', words: ['powershell.exe', 'powershell', 'power', '-enc'],
+    title: 'What does each test catch?', query: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| where ProcessCommandLine has "{word}"', words: ['powershell.exe', 'powershell', 'power', '-enc'],
     values: ['powershell.exe', 'PowerShell.exe', 'PowerShell.exe -W Hidden -enc VAByAGE', 'powershell.exe -EncodedCommand UwB0AG', 'C:\\Windows\\WindowsPowerShell\\v1.0'],
     tests: ['==', '=~', 'has', 'contains', 'startswith'],
     end: '<code>has</code> looks for a whole word. A word ends at anything that is not a letter or a digit, so <code>PowerShell.exe</code> holds two words. <code>power</code> is only part of one.',

@@ -2,6 +2,8 @@
 const C = { ia: '#3451d1', ex: '#d4890b', pe: '#0e9f8e', ca: '#8e4ec6', im: '#c8333b', off: '#5b6475' };
 
 const data = {
+    byRule: { q: 'Anomalies\n| where RuleId contains "the ID"' },
+    byTemplate: { q: 'Anomalies\n| where AnomalyTemplateId contains "the ID"' },
   start: {
     problem: 'After the attack on Monday, the management of Contoso Freight asks: would we notice each step next time? You open the list of your rules. It shows everything you have. But the question is about what you do <b>not</b> have, and a list cannot show that. How do you find it?',
     idea: 'To see what is missing, you need something to compare with. For attacks, that is a public list of everything attackers do: put your rules next to it, and the gaps show. For behavior, it is what is normal here: put today next to it, and the unusual shows. Both only tell you <b>where to look</b>. A number on a grid is not protection, and an unusual event is not an attack.',
@@ -166,10 +168,10 @@ ${row(S, 'Looks at', 'One event', 'A pattern over many events')}
 <div data-w="anomaly" data-d="tune"></div>
 <details class="deep"><summary>The same steps in the portal</summary><div><ol class="dense">
 <li>Open <b>Microsoft Sentinel &gt; Configuration &gt; Analytics</b> and the tab <b>Anomalies</b>. Select the rule and copy its ID.</li>
-<li>Look at its results: <code>Anomalies | where RuleId contains "the ID"</code>. The column <code>AnomalyReasons</code> says why each one was raised.</li>
+<li>Look at its results. The column <code>AnomalyReasons</code> says why each one was raised.<div data-w="kqlcode" data-d="byRule"></div></li>
 <li>In the menu of the row, choose <b>Duplicate</b>. The name of the copy ends in <b>- Customized</b>.</li>
 <li>Edit the copy, change the threshold, and enable it.</li>
-<li>Compare both: <code>Anomalies | where AnomalyTemplateId contains "the ID"</code>. This ID is the same for the original and the copy.</li>
+<li>Compare both. This ID is the same for the original and the copy.<div data-w="kqlcode" data-d="byTemplate"></div></li>
 <li>Edit the copy again. On the tab General, choose <b>Production</b>.</li></ol></div></details>
 <details class="deep"><summary>Turn on behavior analytics</summary><div><ol class="dense">
 <li><b>System &gt; Settings &gt; Microsoft Sentinel</b>, tab <b>UEBA</b>, then turn it on.</li>

@@ -11,9 +11,11 @@ export function start(el, d) {
 }
 
 /* ---------- a worked example: how an experienced analyst thinks, step by step, all visible ---------- */
-// d: { title, q, rows: [[what you see, what it tells you, what you do or decide]], end }. All HTML except title.
+// d: { title, q, rows: [[what you see, what it tells you, what you do or decide]], query, end }. All HTML except title.
+// query: when the steps build a KQL query, the finished query, shown in one block as in the editor.
 export function worked(el, d) {
-  el.innerHTML = `${fig('tc-w', d.title, '<span class="hintx">Worked example</span>')}<p class="tc-q">${d.q}</p><ol>${d.rows.map(([see, think, act]) => `<li><div><b>You see</b><p>${see}</p></div><div><b>You think</b><p>${think}</p></div><div><b>So you</b><p>${act}</p></div></li>`).join('')}</ol><div class="cap"><b>The pattern:</b> ${d.end}</div></div>`;
+  el.innerHTML = `${fig('tc-w', d.title, '<span class="hintx">Worked example</span>')}<p class="tc-q">${d.q}</p><ol>${d.rows.map(([see, think, act]) => `<li><div><b>You see</b><p>${see}</p></div><div><b>You think</b><p>${think}</p></div><div><b>So you</b><p>${act}</p></div></li>`).join('')}</ol>${d.query ? '<div data-q></div>' : ''}<div class="cap"><b>The pattern:</b> ${d.end}</div></div>`;
+  if (d.query) return import('./kql/console.js').then(m => m.kqlcode(el.querySelector('[data-q]'), { q: d.query, title: 'Put together, as it looks in the editor' }));
 }
 
 /* ---------- one question right after an idea. Every answer explains the thinking behind it ---------- */

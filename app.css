@@ -1284,11 +1284,11 @@ table.stk td.num::before{white-space:normal}
 :is(.head:first-child,.hero,.ex-list,.rowk,.btn) .acx{color:inherit}
 
 /* ---------- KQL query console and its figures (js/kql/console.js) ---------- */
-.kq-ed pre,.kq-ed textarea,.kf pre,.kg pre{font:15px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
-:is(.kq-ed,.kf,.kg) pre i{font-style:normal}
-:is(.kq-ed,.kf,.kg) pre .o{color:light-dark(#2749bd,#a8c0ff)}:is(.kq-ed,.kf,.kg) pre .p{color:var(--mut)}
-:is(.kq-ed,.kf,.kg) pre .t{color:light-dark(#075f54,#7fdccb)}:is(.kq-ed,.kf,.kg) pre .f{color:light-dark(#6236ab,#cfb6fa)}
-:is(.kq-ed,.kf,.kg) pre .s{color:var(--key)}:is(.kq-ed,.kf,.kg) pre .d{color:light-dark(#8a3a06,#f4bd86)}:is(.kq-ed,.kf,.kg) pre .n{color:var(--mut)}
+.kq-ed pre,.kq-ed textarea,.kf pre,.kg pre,.kc{font:15px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+:is(.kq-ed pre,.kf pre,.kg pre,.kc) i{font-style:normal}
+:is(.kq-ed pre,.kf pre,.kg pre,.kc) .o{color:light-dark(#2749bd,#a8c0ff)}:is(.kq-ed pre,.kf pre,.kg pre,.kc) .p{color:var(--mut)}
+:is(.kq-ed pre,.kf pre,.kg pre,.kc) .t{color:light-dark(#075f54,#7fdccb)}:is(.kq-ed pre,.kf pre,.kg pre,.kc) .f{color:light-dark(#6236ab,#cfb6fa)}
+:is(.kq-ed pre,.kf pre,.kg pre,.kc) .s{color:var(--key)}:is(.kq-ed pre,.kf pre,.kg pre,.kc) .d{color:light-dark(#8a3a06,#f4bd86)}:is(.kq-ed pre,.kf pre,.kg pre,.kc) .n{color:var(--mut)}
 .kq-ed pre .e{text-decoration:underline wavy var(--bad) 1.5px;text-underline-offset:4px;background:var(--badbg)}
 .kq-ed{display:grid;height:calc(var(--rows)*1.6*15px + 28px);background:light-dark(var(--page),var(--bg))}
 .kq-ed>*{grid-area:1/1;padding:14px 16px;overflow-y:auto;scrollbar-gutter:stable;letter-spacing:0;tab-size:4}
@@ -1324,6 +1324,11 @@ table.stk td.num::before{white-space:normal}
 .kq-cl button{display:inline-flex;align-items:baseline;gap:7px;padding:4px 9px;border:1px solid var(--line2);border-radius:7px;background:var(--bg);cursor:pointer}
 .kq-cl button:hover{border-color:var(--ac)}.kq-cl code{background:none;border:0;padding:0;font-size:14px}.kq-cl small{font-size:12px;color:var(--mut)}.kq-cl .off code{color:var(--ink2)}
 .kq-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 14px}.kq-pick label{font-weight:600;color:var(--ink)}.kq-pick select{flex:0 1 460px;min-width:0;max-width:100%}
+/* A whole query as the editor shows it: line numbers, and a long line wraps under its own start. */
+.kc.kc{padding:10px 14px 12px 0;counter-reset:l;border-radius:8px;background:light-dark(var(--page),var(--bg))}
+.kc>span{display:block;position:relative;padding-left:calc(46px + var(--i)*1ch);text-indent:calc(var(--i)*-1ch);counter-increment:l}
+.kc>span::before{content:counter(l);position:absolute;left:0;width:30px;text-indent:0;text-align:right;color:var(--mut)}
+.kc-w{padding:12px 16px 14px}.kc-w h4,.kf-h{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--ink)}.kf-h{padding:4px 16px 0}.kf li small{font-size:13px;color:var(--ink2)}
 .kf ol{list-style:none;margin:0;padding:0}
 .kf li{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 112px;gap:18px;align-items:center;padding:12px 16px}
 .kf li:nth-child(even){background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}
@@ -1395,7 +1400,11 @@ table.stk td.num::before{white-space:normal}
 :is(.dom,.sgrp).open>button svg{transform:rotate(90deg)}
 .dom .items{display:none}
 :is(.dom,.sgrp).open>.items{display:block;padding-bottom:6px}.sgrp{border-top:1px solid var(--line)}.dom.open>.items:has(.sgrp){padding-bottom:0}
-.sgrp>button .num{color:inherit;font-weight:600}
+/* Three levels, three shades of the domain's color: domain strongest, skill group lighter, lessons set back. */
+.dom>button{background:light-dark(color-mix(in oklab,var(--page),var(--dc) 16%),color-mix(in oklab,var(--panel2),var(--dc) 9%))}
+.sgrp>button{background:color-mix(in oklab,light-dark(var(--page),var(--panel)),var(--dc) 7%)}
+.dom .items{background:light-dark(var(--panel),color-mix(in oklab,var(--side),var(--panel) 40%))}
+.sgrp>button .num{color:color-mix(in oklab,var(--dc),var(--tone) 45%);font-weight:600}
 .dom .chk{margin-top:2px}
 :root .dom .items a.on{background:var(--bar);color:var(--ink)}:root .dom .items a.on .num{color:inherit}
 .lgrp{display:grid;grid-template-columns:32px minmax(0,1fr);font-weight:600}
