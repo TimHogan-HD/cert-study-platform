@@ -346,6 +346,15 @@ const SCENARIOS = [
     await p.fill('.lr .term input', 'getfile C:\\Users\\sam.ortiz\\Downloads\\RemoteSupport.exe'); await p.press('.lr .term input', 'Enter');
     assert(/no copy to download/.test(await p.textContent('.lr .term')), 'a deleted file could still be downloaded');
   }],
+  ...['index.html#home', 'sc200.html#home'].map(r => [r, 'the menu keeps numbers, titles and marks in straight columns', async p => {
+    const bad = await p.evaluate(() => {
+      document.querySelectorAll('.dom').forEach(d => d.classList.add('open'));
+      const nums = [...document.querySelectorAll('.dom .num, .dom .lgrp .n')], left = nums.map(e => Math.round(e.nextElementSibling.getBoundingClientRect().left));
+      const marks = [...document.querySelectorAll('.dom .chk, .dom > button svg')].map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left + b.width / 2); });
+      return [new Set(left).size !== 1 && 'titles', new Set(marks).size !== 1 && 'marks', nums.some(e => e.scrollWidth > e.clientWidth + 1) && 'a number runs into its title'].filter(Boolean);
+    });
+    assert(!bad.length, `not lined up: ${bad.join(', ')}`);
+  }]),
   ['sc200.html#kql', 'the exercise list opens a lesson task that accepts its answer', async p => {
     await p.waitForSelector('#kqset optgroup:nth-of-type(3) option', { state: 'attached' });
     await p.selectOption('#kqset', '0');

@@ -50,7 +50,7 @@ Each course has its own page and shares every script: `index.html` is Network+, 
 2. Add `certs/<key>/catalog.js` (use SC-200's as the model) and `acronyms.js`, and an entry in `certs/index.js`. The certification menu fills itself in.
 3. While lessons are missing, set `status` in the catalog. `check.js` then accepts gaps. A practice page with a `soon` text is listed as not ready, and one with `page` loads its own module.
 
-Lesson ids are the objective number, with a letter when one objective needs several lessons (`3-1a`). Ids can repeat between courses: Network+ progress sits at the top level of the saved object, and every other course has its own copy of that shape under `courses.<key>`. `store.get` and `store.set` already point at the right one, and sync uses `store.all`. Tutor topics of other courses start with `<key>/`.
+Lesson ids are the objective number, with a letter when one objective needs several lessons (`3-1a`). Such a course gives each objective a short name in the catalog's `groups`, which heads the lessons in the menu and lists. Ids can repeat between courses: Network+ progress sits at the top level of the saved object, and every other course has its own copy of that shape under `courses.<key>`. `store.get` and `store.set` already point at the right one, and sync uses `store.all`. Tutor topics of other courses start with `<key>/`.
 
 ### Lessons
 

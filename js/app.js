@@ -1,6 +1,6 @@
 // App shell: hash router, sidebar, search, and the page views.
 import { COMING } from '../certs/index.js';
-import { cert } from './course.js';
+import { cert, groups } from './course.js';
 import { store } from './store.js';
 import { hydrate, portDrill, WIDGETS } from './widgets.js';
 import { quiz, flashcards } from './ui.js';
@@ -48,7 +48,7 @@ function sidebar(route) {
     const objs = cert.objectives.filter(o => o.d === d.n);
     const done = objs.filter(o => st.done[o.id]).length;
     const isOpen = open.has(d.n) || objs.some(o => route === 'obj-' + o.id);
-    return `<div class="dom${isOpen ? ' open' : ''}" data-d="${d.n}"><button aria-expanded="${isOpen}">${chev}<span class="dot" style="background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)}<span class="pct">${done}/${objs.length}</span></button><div class="items">${objs.map(o => `<a href="#obj-${o.id}" class="${route === 'obj-' + o.id ? 'on' : ''}"><span class="num">${o.id.replace('-', '.')}</span><span>${esc(o.title)}</span>${st.done[o.id] ? '<span class="chk done"></span>' : ready(o.id) ? '<span class="chk"></span>' : ''}</a>`).join('')}</div></div>`;
+    return `<div class="dom${isOpen ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><button aria-expanded="${isOpen}"><span class="num">${d.n}.0</span><span>${esc(d.name)}</span><span class="pct">${done}/${objs.length}</span>${chev}</button><div class="items">${groups(objs).map(([head, list]) => head + list.map(o => `<a href="#obj-${o.id}" class="${route === 'obj-' + o.id ? 'on' : ''}"><span class="num">${o.id.replace('-', '.')}</span><span>${esc(o.title)}</span>${st.done[o.id] ? '<span class="chk done"></span>' : ready(o.id) ? '<span class="chk"></span>' : ''}</a>`).join('')).join('')}</div></div>`;
   }).join('');
   $('.side').innerHTML = `
 <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b></div>
@@ -107,7 +107,7 @@ ${nextUp(st, R)}
 <h2 style="margin-top:8px">Practice</h2>
 <div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.soon ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
 <h2>All objectives</h2>
-${cert.domains.map(d => `<h3 style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--${d.color})"></span>${d.n}.0 ${esc(d.name)} <span style="font-weight:400;color:var(--mut);font-size:14px">${share(d)} of the exam</span></h3><div class="objlist">${cert.objectives.filter(o => o.d === d.n).map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}<small>${esc(o.verb)}</small></span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')}</div>`).join('')}
+${cert.domains.map(d => `<h3 class="domh" style="--dc:var(--${d.color})"><span class="n">${d.n}.0</span><span>${esc(d.name)}</span><small>${share(d)} of the exam</small></h3><div class="objlist">${groups(cert.objectives.filter(o => o.d === d.n)).map(([head, list]) => head + list.map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}${head ? '' : `<small>${esc(o.verb)}</small>`}</span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')).join('')}</div>`).join('')}
 </div>`;
 }
 
