@@ -5,7 +5,7 @@
 // Hidden when neither is available, and always hidden during a practice exam.
 // Other modules can open it with: window.dispatchEvent(new CustomEvent('tutor:ask',
 //   { detail: { text: 'question text', question: '<objective id>#<quiz index>' } })).
-import { CERTS } from '../certs/index.js';
+import { cert, FIRST } from './course.js';
 import { TUTOR_API, askSite } from './site.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,20 +25,21 @@ function md(t) {
 }
 
 const ASKS = { simpler: 'Explain this more simply', example: 'Give me a real-world example', quiz: 'Quiz me with one question', exam: 'How does this show up on the exam?' };
-const RULES = `You are a friendly CompTIA Network+ (N10-009) tutor inside a study app. The learner may be new to networking.
+const RULES = `You are a friendly ${cert.name} (${cert.code}) tutor inside a study app. The learner may be new to ${cert.field}.
 Rules:
 - Plain language first. Spell out every acronym the first time you use it, for example "ARP (Address Resolution Protocol)".
 - Keep answers short: usually 2 to 6 sentences or a short list. Offer to go deeper instead of writing long answers.
-- Be accurate to the N10-009 objectives. If something is not on the exam, say so briefly. If you are not sure, say so.
+- Be accurate to the ${cert.code} objectives. If something is not on the exam, say so briefly. If you are not sure, say so.
 - When asked to quiz, ask ONE multiple-choice question with four options and wait for the answer before explaining.
 - Use simple Markdown only: **bold**, \`code\`, and "-" bullets. No tables, no headings.
-- Do not help with anything unrelated to IT and networking study; steer back politely.`;
+- Do not help with anything unrelated to IT and ${cert.field} study; steer back politely.`;
 
+// Topics for the site's API carry the course, except on Network+ (tools/check.js writes the same names).
+const P = FIRST ? '' : `${cert.key}/`;
 let sample = null, chats = {}, ctxCache = {}, busy = null;
 
 async function context(route) {
   if (ctxCache[route]) return ctxCache[route];
-  const cert = CERTS[0];
   let c = `Page: ${route}.`;
   if (route.startsWith('obj-')) {
     const id = route.slice(4), o = cert.objectives.find(x => x.id === id);
@@ -106,10 +107,10 @@ export function initTutor() {
   fab.onclick = () => { pan.hidden = false; fab.hidden = true; paint(); ta.focus(); };
   pan.querySelector('[data-a=close]').onclick = () => { pan.hidden = true; sync(); };
   pan.querySelector('[data-a=new]').onclick = () => { if (busy) busy.abort(); chats[route()] = []; paint(); };
-  pan.querySelectorAll('.tu-chips .chip').forEach(b => b.onclick = () => ask(b.textContent, `${route()}|${b.dataset.ask}`));
+  pan.querySelectorAll('.tu-chips .chip').forEach(b => b.onclick = () => ask(b.textContent, `${P}${route()}|${b.dataset.ask}`));
   pan.querySelector('form').onsubmit = e => { e.preventDefault(); const t = ta.value; ta.value = ''; ask(t); };
   ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); pan.querySelector('form').requestSubmit(); } };
-  window.addEventListener('tutor:ask', e => { if (!(sample || TUTOR_API) || !allowed(route())) return; pan.hidden = false; fab.hidden = true; ask(e.detail.text, `why|${e.detail.question}`); });
+  window.addEventListener('tutor:ask', e => { if (!(sample || TUTOR_API) || !allowed(route())) return; pan.hidden = false; fab.hidden = true; ask(e.detail.text, `why|${P}${e.detail.question}`); });
   window.addEventListener('hashchange', () => { if (busy) { busy.abort(); busy = null; } sync(); if (!pan.hidden) paint(); });
   if (!TUTOR_API) (async () => {
     for (let i = 0; i < 40 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 250));

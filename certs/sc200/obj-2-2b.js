@@ -1,0 +1,197 @@
+// Lesson 2.2b: device actions, live response, and automatic attack disruption.
+// The practice console (js/soc.js) uses the same laptop, account, and file as the practice data in data.js.
+const C = { stop: '#c8333b', look: '#3451d1', fix: '#0e9f8e', auto: '#8e4ec6', off: '#5b6475', order: '#d4890b' };
+const yes = '<span class="kt-y">Works</span>', no = '<span class="cut">Blocked</span>';
+const cols = ['', 'Isolate the laptop', 'Contain the old printer', 'Contain user svc-backup', 'Disable user svc-backup'];
+const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
+
+const data = {
+  actions: {
+    title: 'What you can do to a device', layout: 'chips',
+    cmp: { cols: ['What it does', 'Use it when', 'How it ends'], rows: [
+      ['Cuts the device off from everything except Defender', 'A device that has Defender is under attack', 'You release it, or after 7 days'],
+      ['Tells all your other devices to refuse it', 'The bad device does not have Defender', 'You release it'],
+      ['Lets only files signed by Microsoft run', 'The device must stay online', 'You remove the restriction'],
+      ['Looks for harmful files', 'You want a check, not a wall', 'By itself'],
+      ['Collects the state of the device in a zip file', 'You want evidence to read later', 'Nothing to undo'],
+      ['Opens a command line on the device', 'You need one file, or an exact repair', 'You disconnect'],
+      ['Stops a file and removes it on every device that has it', 'One bad file on up to 1,000 devices', 'You restore the file'],
+      ['Stops a file from running anywhere', 'It must not run again, on any device', 'You remove the indicator'],
+    ] },
+    items: [
+      { k: 'Isolate device', color: C.stop, text: 'If the device is offline, Defender keeps trying for 3 days. <b>Selective isolation</b> does the same but lets through what you allow, for example Teams.' },
+      { k: 'Contain device', color: C.stop, text: 'It can take 5 minutes to reach every device. It follows the device if its address changes.' },
+      { k: 'Restrict app execution', color: C.stop, text: 'It slows an attacker down, and the network keeps working. It needs Microsoft Defender Antivirus.' },
+      { k: 'Run antivirus scan', color: C.look, text: 'Quick or full. It works even if another antivirus is the main one.' },
+      { k: 'Collect investigation package', color: C.look, text: 'You download it from the Action center. It has no copy of memory and no disk image.' },
+      { k: 'Live response', color: C.fix, text: 'It works on an isolated device too, because the link to Defender stays open.' },
+      { k: 'Stop and quarantine file', color: C.fix, text: 'It acts where the file was seen in the last 30 days. It refuses files signed by Microsoft or another trusted publisher.' },
+      { k: 'Add indicator', color: C.fix, text: 'It blocks a file by its fingerprint (hash). For more than 1,000 devices, this is the way.' },
+    ],
+  },
+  first: {
+    title: 'What do you do first?', items: [
+      { q: 'A laptop with Defender connects to an attacker every five minutes.', o: ['Isolate device', 'Contain device', 'Run antivirus scan'], a: 0, why: 'It has Defender, so it can cut itself off. Contain is for devices without it.' },
+      { q: 'An old printer without Defender is scanning your servers.', o: ['Isolate device', 'Contain device', 'Live response'], a: 1, why: 'Nothing on the printer can carry out your order, so all the other devices refuse it instead.' },
+      { q: 'A payment server runs unknown tools. It must stay online.', o: ['Isolate device', 'Restrict app execution', 'Collect investigation package'], a: 1, why: 'The tools stop, and the server keeps its network. Collecting evidence alone does not stop anything.' },
+      { q: 'The same bad file is on 5,000 devices.', o: ['Stop and quarantine file', 'Isolate all of them', 'Add an indicator that blocks it'], a: 2, why: 'Stop and quarantine reaches at most 1,000 devices.' },
+      { q: 'You need one log file from a user\'s disk.', o: ['Live response, with getfile', 'Collect investigation package', 'Offboard the device'], a: 0, why: 'The package has a fixed list of contents, and your file may not be on it.' },
+    ],
+  },
+  pack: {
+    title: 'Which part of the package answers it?', pairs: [
+      ['How does it survive a restart?', 'Autoruns'],
+      ['Which addresses was it talking to?', 'Network connections'],
+      ['What ran lately, even if it is deleted now?', 'Prefetch files'],
+      ['Who signed in?', 'Security event log'],
+      ['Were files copied to or from other computers?', 'SMB sessions'],
+      ['Who is an administrator on this device?', 'Users and groups'],
+    ],
+  },
+  live: { title: 'Live response: Priya\'s laptop' },
+  cmds: {
+    title: 'Commands to know', layout: 'chips',
+    cmp: { cols: ['What it does', 'Role', 'Works on'], rows: [
+      ['Lists running programs', 'Basic', 'Windows, macOS, Linux'],
+      ['Shows network connections', 'Basic', 'Windows'],
+      ['Shows everything that starts by itself', 'Basic', 'Windows'],
+      ['Shows facts about a file, or finds one', 'Basic', 'Windows, macOS, Linux'],
+      ['Downloads a file to you', 'Basic', 'Windows, macOS, Linux'],
+      ['Asks Defender for a verdict', 'Advanced', 'Windows'],
+      ['Runs a script from the library', 'Advanced', 'Windows, macOS, Linux'],
+      ['Stops or removes something', 'Advanced', 'Windows, macOS, Linux'],
+      ['Puts back what was removed', 'Advanced', 'Windows'],
+      ['Collects a package, or scans', 'Advanced', 'macOS and Linux only'],
+    ] },
+    items: [
+      { k: 'processes', color: C.look, text: '<code>processes -name powershell.exe</code>' },
+      { k: 'connections', color: C.look, text: '<code>connections -output json</code> shows more detail than the table.' },
+      { k: 'persistence', color: C.look, text: 'For one kind only, use <code>registry</code>, <code>scheduledtasks</code>, <code>services</code>, or <code>startupfolders</code>.' },
+      { k: 'fileinfo, findfile', color: C.look, text: '<code>fileinfo C:\\Windows\\notepad.exe</code>' },
+      { k: 'getfile', color: C.look, text: 'Up to 3 GB. Add <code>&amp;</code> at the end to download in the background.' },
+      { k: 'analyze', color: C.fix, text: '<code>analyze file C:\\Temp\\tool.exe</code>' },
+      { k: 'run', color: C.fix, text: 'The script must be in the library first. Unsigned scripts also need their own setting.' },
+      { k: 'remediate', color: C.fix, text: 'For a process it stops the program <b>and deletes its file</b>. For a registry value or a scheduled task it deletes that.' },
+      { k: 'undo', color: C.fix, text: '<code>undo file C:\\Temp\\tool.exe</code>' },
+      { k: 'collect, scan', color: C.off, text: 'On Windows, use the buttons on the device page instead.' },
+    ],
+  },
+  story: {
+    title: 'Monday evening, seen from the incident', rows: [
+      ['16:21', 'Attacker', 'Signs in to FILE-01 with the stolen account svc-backup.', C.stop],
+      ['18:02', 'Attacker', 'Deletes the backup copies that Windows keeps, then starts locking files.', C.stop],
+      ['Moments later', 'Defender, by itself', '<b>Contains user svc-backup</b> on every device with Defender, and <b>disables the account</b>.', C.auto],
+      ['18:10', 'You', 'Open the incident. It has the tag <b>Attack Disruption</b>. Read what was done, and to what.', C.look],
+      ['Next', 'You', 'Look for what was <b>not</b> contained: devices without Defender, and actions that failed.', C.look],
+      ['Last', 'You', 'Repair everything, and only then release.', C.fix],
+    ],
+    end: 'The attack is the one from the query lesson. The two automatic actions are an example of what Defender can do in such a case.',
+  },
+  order: {
+    title: 'Put your work in order', steps: ['Read what attack disruption did', 'Look for devices and accounts it missed', 'Save the evidence', 'Remove the attacker\'s programs and comebacks', 'Reset passwords and end open sessions', 'Release the devices and turn accounts on'],
+    notes: ['The Activities tab of the incident lists each action.', 'A device without Defender does not enforce anything.', 'Cleaning up destroys it, so this comes first.', 'Such as registry values and scheduled tasks.', 'Otherwise the attacker walks back in.', 'Releasing early lets the attack go on.'],
+  },
+};
+
+export default {
+  id: '2-2b', minutes: 45,
+  summary: 'Stop an attack on a laptop without destroying the evidence, clean it up from a command line, and finish what Defender started by itself.',
+  sections: [
+    { id: 'choose', title: 'Choose the right action', covers: [0], html: `
+<p class="lede">Some actions stop the damage. Others collect evidence or repair. Pick the lightest one that does the job.</p>
+<div data-w="explorer" data-d="actions"></div>
+<div data-w="pick" data-d="first"></div>` },
+    { id: 'contain', title: 'Isolate, contain, or disable', covers: [0, 1], html: `
+<p class="lede">These sound alike and cut different things. The laptop and FILE-01 have Defender. The printer and the old storage box do not.</p>
+<div class="fig"><div class="bar"><b>What still works after each action?</b></div><div class="scroll"><table class="t stk cutt"><thead><tr>${cols.map(c => `<th>${c || 'Traffic'}</th>`).join('')}</tr></thead><tbody>
+${row(cols, 'Laptop opens files on FILE-01', no, yes, yes, yes)}
+${row(cols, 'Laptop talks to Defender', yes, yes, yes, yes)}
+${row(cols, 'Old printer connects to FILE-01', yes, no, yes, yes)}
+${row(cols, 'svc-backup opens files on FILE-01', yes, yes, no, no)}
+${row(cols, 'svc-backup signs in to the old storage box', yes, yes, yes, no)}
+${row(cols, 'svc-backup signs in to Microsoft 365', yes, yes, yes, no)}
+</tbody></table></div><div class="cap">In the svc-backup rows, the account is used from some other computer and signs in again. The account exists in Active Directory and in Microsoft Entra ID, so disabling it covers both.</div></div>
+<div class="callout trap"><b>Exam trap</b> <b>Contain user</b> works only on devices that have Defender. The account itself stays on. To stop it everywhere, disable it, and end its open sessions too.</div>
+<details class="deep"><summary>When isolation causes trouble</summary><div><ul class="dense">
+<li>A laptop that sends all its traffic through a virtual private network (VPN) loses Defender too once it is isolated. Let Defender traffic go around the VPN.</li>
+<li>Isolating a server that runs virtual machines cuts off all of them.</li>
+<li>If a Windows device is stuck, download the force-release script. It works for that one device, for 3 days.</li>
+<li>A very important server can be set up so that these actions are refused. That cannot be changed from the portal: remove it from Defender, then add it again.</li></ul></div></details>` },
+    { id: 'evidence', title: 'Collect evidence first', covers: [0], html: `
+<p class="lede">An investigation package is a snapshot of the device. Take it before you clean up.</p>
+<div data-w="matcher" data-d="pack"></div>
+<div class="callout note"><b>Three ways to look:</b> the package for the state of the whole device, <code>getfile</code> for one file, and deep analysis to see what a program does in a safe test machine.</div>` },
+    { id: 'live', title: 'Live response', covers: [0], html: `
+<p class="lede">It is Monday, 13:20. Sam ran a fake support tool on Priya's laptop 15 minutes ago. You have isolated the laptop. Now clean it.</p>
+<div data-w="liveresp" data-d="live"></div>
+<div data-w="explorer" data-d="cmds"></div>
+<div class="callout trap"><b>Exam trap</b> The <b>basic</b> role can look and download. Only the <b>advanced</b> role can run scripts, remediate, or undo.</div>
+<details class="deep"><summary>Turn it on, and its limits</summary><div><ul class="dense">
+<li>In Settings &gt; Endpoints &gt; Advanced features, turn on <b>Live response</b>. Servers have a second switch, and so do unsigned scripts.</li>
+<li>You can have 5 sessions open, your organization 50, and a device only 1.</li>
+<li>A session closes after 30 idle minutes. Most commands stop after 10 minutes. <code>getfile</code>, <code>findfile</code>, and <code>run</code> get 30.</li>
+<li>Ctrl + C cancels a command in the portal only. A <code>remediate</code> may still finish on the device.</li></ul></div></details>` },
+    { id: 'disrupt', title: 'When Defender acts by itself', covers: [1], html: `
+<p class="lede">When Defender is almost certain that an attack is under way, it contains the attacker without asking. This is automatic attack disruption.</p>
+<div data-w="steps" data-d="story"></div>
+<div data-w="order" data-d="order"></div>
+<div class="callout trap"><b>Exam trap</b> Somebody wants a disabled account back because work has stopped. Check the evidence and change its password <b>before</b> you turn it on.</div>
+<details class="deep"><summary>What it can do, and how to leave something out</summary><div><ul class="dense">
+<li>It can contain a user, a device, or an address, disable an account, and end its sessions. Isolating a device by itself is in preview, for workstations and not servers.</li>
+<li>You cannot contain a user or an address by hand. Only Defender does that.</li>
+<li>It does not wait for approval, even where a device group's automation level is Semi.</li>
+<li>To leave out accounts, device groups, or addresses, go to Settings &gt; Microsoft Defender XDR &gt; Automated response.</li>
+<li>On domain controllers and similar servers it blocks only some traffic, so that the service keeps running.</li>
+<li>In the incident, open <b>Activities</b> and filter <b>Performed by</b> to AttackDisruption.</li></ul></div></details>
+<details class="deep"><summary>Changed in 2026: automated investigation</summary><div><p>Until September 1, 2026, you could start an automated investigation on a device by hand. For Defender for Endpoint that has ended: the work is now part of its antivirus protection. For a check on demand, Microsoft says to run a full antivirus scan. Older questions may still offer the old button.</p></div></details>` },
+  ],
+  data,
+  traps: [
+    'Isolate is for a device with Defender. Contain is for a device without it.',
+    'An isolated device can still talk to Defender, so live response still works.',
+    'Isolation does not remove anything. The program is still on the disk.',
+    'Contain user leaves the account on. Disable user turns it off.',
+    'remediate process also deletes the program\'s file. Download it first.',
+    'Basic live response looks and downloads. Advanced changes things.',
+    'collect and scan are for macOS and Linux. On Windows, use the device page.',
+    'Release devices and accounts last, after the repair.',
+  ],
+  cards: [
+    ['What can an isolated device still reach?', 'The Defender service, and nothing else.'],
+    ['Isolate or contain: a device without Defender?', 'Contain. The other devices refuse it.'],
+    ['When does isolation end by itself?', 'After 7 days.'],
+    ['How long does Defender keep trying to isolate a device that is offline?', '3 days. After that, isolate it again.'],
+    ['What does Restrict app execution allow to run?', 'Only files signed by a Microsoft-issued certificate.'],
+    ['How many devices can Stop and quarantine file reach?', 'Up to 1,000. For more, add an indicator that blocks the file.'],
+    ['Where do you download an investigation package?', 'In the Action center.'],
+    ['Which part of the package shows programs that ran, even if they were deleted?', 'Prefetch files.'],
+    ['Which live response command shows everything that starts by itself?', 'persistence'],
+    ['Which command downloads a file from the device?', 'getfile'],
+    ['Which live response role can run remediate?', 'Advanced.'],
+    ['What does remediate do to a process?', 'It stops it and deletes its file.'],
+    ['What must you do before you can run a script in live response?', 'Put it in the library.'],
+    ['How many people can have a live response session on one device?', 'One at a time.'],
+    ['What does Contain user do?', 'Devices with Defender refuse that account. The account itself stays on.'],
+    ['Can you contain a user by hand?', 'No. Attack disruption does it automatically.'],
+    ['How do you recognize an incident that Defender disrupted?', 'By the tag Attack Disruption.'],
+    ['Does attack disruption wait for approval?', 'No. It acts at once, and you can undo its actions.'],
+    ['What comes last after an attack?', 'Releasing devices and turning accounts on.'],
+    ['What is selective isolation?', 'Isolation that lets through the traffic you allow.'],
+  ],
+  quiz: [
+    { q: 'A laptop with Defender for Endpoint sends data to an attacker. You need to cut it off now and still look at it from your desk. What do you do?', o: ['Contain device, then ask the user to bring it in', 'Isolate device, then start live response', 'Offboard the device', 'Tell the user to turn it off'], a: 1, why: 'An isolated device keeps its link to Defender, so live response works. Turning it off loses what is in memory, and offboarding stops the reporting.' },
+    { q: 'A network camera that cannot run Defender is attacking your servers, which all have Defender. Which action helps at once?', o: ['Isolate device on the camera', 'Restrict app execution on the camera', 'Contain device for the camera', 'Live response to the camera'], a: 2, why: 'The camera cannot carry out orders. Contain device makes every device that has Defender refuse its traffic.' },
+    { q: 'A server that takes customer payments runs unknown programs. The business does not allow it to go offline. What is the best first action?', o: ['Restrict app execution', 'Isolate device', 'Collect investigation package', 'Stop and quarantine every file on it'], a: 0, why: 'Only files signed by Microsoft can run, and the network stays up. A package is useful, but it stops nothing.' },
+    { q: 'An analyst runs this and is refused. What do they need?', x: 'C:\\> remediate process 7312', o: ['A second analyst to approve it', 'The advanced live response permission', 'A signed script in the library', 'To release the device from isolation first'], a: 1, why: 'remediate changes the device, so it is an advanced command. Basic live response can look at things and download files.' },
+    { q: 'You are about to remediate a process in live response, and the malware team needs a sample. What should you do first?', o: ['Run getfile on the program', 'Run undo afterward to get a copy', 'Take the sample from the investigation package later', 'Run remediate with -auto, which also saves the sample to the library'], a: 0, why: 'Remediating a process also deletes its file. Take the copy before that. The package does not promise to hold the program.' },
+    { q: 'You submit isolation for a laptop that is offline. It comes back online five days later. What is true?', o: ['It is isolated as soon as it connects', 'It is not isolated, so submit the action again', 'It was isolated by the other devices in the meantime', 'It can no longer be isolated because the alert is too old'], a: 1, why: 'Defender keeps trying for 3 days. After that the action has expired.' },
+    { q: 'A harmful file was found on 4,000 devices. You must stop it from running on all of them. What do you use?', o: ['Stop and quarantine file', 'Live response on each device', 'An indicator that blocks the file', 'Deep analysis'], a: 2, why: 'Stop and quarantine is limited to 1,000 devices. An indicator blocks the file by its hash everywhere.' },
+    { q: 'Attack disruption contained the user svc-backup. An old storage server without Defender still accepts the account. Why?', o: ['Containment takes up to 7 days to start', 'Only devices with Defender enforce it', 'Contain user covers web sign-ins only', 'A user must be contained by hand on each server'], a: 1, why: 'Contain user is carried out by the devices themselves. Disable the account to stop it everywhere.' },
+    { q: 'Attack disruption disabled a payroll service account at 02:10. At 08:00 the payroll team wants it back. What should you do?', o: ['Turn it on now, and look into it after payroll is done', 'Check the evidence, change its password, then turn it on', 'Turn off attack disruption for the whole organization', 'Release every contained device first'], a: 1, why: 'If the attacker has the old password, turning the account on gives them the way back in. Check and change it first.' },
+    { q: 'Which question does the Prefetch part of an investigation package answer?', o: ['Which programs ran lately, even if since deleted?', 'Which users are administrators?', 'Which addresses are open in the firewall?', 'Which updates are missing on the device?'], a: 0, why: 'Windows keeps prefetch files about programs that ran. They can remain after the program itself is gone.' },
+    { q: 'You want to run a cleanup script on a Windows server with live response. What must be in place? (Choose two.)', o: ['Live response is turned on for servers', 'The script is in the live response library', 'The server is isolated', 'You are signed in on the server itself'], a: [0, 1], why: 'Servers have their own switch, and run takes scripts only from the library. Isolation is allowed but not needed.' },
+    { q: 'You remove a bad registry value on a laptop, and the program is back after a restart. What did you most likely miss?', o: ['A second comeback, such as a scheduled task', 'The seven-day limit on isolation', 'The antivirus scan, which must always come first', 'The Attack Disruption tag'], a: 0, why: 'Attackers often leave more than one way back. Run persistence before and after the cleanup.' },
+    { q: 'You need a forensic package from a Windows laptop. You type collect in live response, and it fails. Why?', o: ['collect needs the basic role only', 'collect works on macOS and Linux only', 'The laptop is isolated', 'The package is larger than 3 GB'], a: 1, why: 'On Windows, use Collect investigation package on the device page.' },
+    { q: 'What is the right order after an attack was disrupted?', o: ['Release devices, reset passwords, remove programs', 'Remove programs, save evidence, release devices', 'Save evidence, remove programs, reset passwords, release devices', 'Reset passwords, release devices, save evidence'], a: 2, why: 'Evidence first, because cleaning destroys it. Release last, because an early release lets the attack go on.' },
+  ],
+};

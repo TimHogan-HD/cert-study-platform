@@ -29,7 +29,7 @@ async function call(method, code, body) {
 
 // Take in the server's copy. Returns whether it changed anything here.
 function absorb({ version, data }) {
-  const mine = store.get(), next = merge(link.base, mine, data), changed = !same(next, mine);
+  const mine = store.all(), next = merge(link.base, mine, data), changed = !same(next, mine);
   link.version = version; link.base = copy(data); // a copy, or later edits would change base too
   store.replace(next);
   return changed;
@@ -49,15 +49,15 @@ async function sync(pull) {
       if (r.status === 200) fresh = absorb(r);
       else { link.version = 0; link.base = null; } // expired on the server: this device puts it back
     }
-    for (let i = 0; i < 5 && !same(store.get(), link.base); i++) {
-      const sent = copy(store.get()), r = await call('PUT', at.code, { version: link.version, data: sent });
+    for (let i = 0; i < 5 && !same(store.all(), link.base); i++) {
+      const sent = copy(store.all()), r = await call('PUT', at.code, { version: link.version, data: sent });
       if (link !== at) return;
       if (r.status === 200) { link.version = r.version; link.base = sent; }
       else if (r.status === 409) fresh = absorb(r) || fresh;
       else { link.version = 0; link.base = null; }
     }
     link.at = Date.now(); problem = '';
-    store.replace(store.get());
+    store.replace(store.all());
   } catch (e) {
     if (link === at) problem = e.status === 413 ? 'Your saved progress is too large to sync.' : 'Can’t reach sync right now. Your progress is safe in this browser and will sync later.';
   } finally {
@@ -73,11 +73,11 @@ function connect(code, version, base) {
   problem = ''; store.synced = true;
 }
 async function create() {
-  const code = newCode(), sent = copy(store.get());
+  const code = newCode(), sent = copy(store.all());
   const { status, version } = await call('PUT', code, { version: 0, data: sent });
   if (status !== 200) throw new Error('sync failed');
   connect(code, version, sent);
-  store.replace(store.get()); repaint(false); sync();
+  store.replace(store.all()); repaint(false); sync();
 }
 async function join(code) {
   const r = await call('GET', code);

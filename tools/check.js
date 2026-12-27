@@ -15,7 +15,6 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
-const { routes } = require('./pw');
 
 const ROOT = path.resolve(__dirname, '..');
 const FIX = process.argv.includes('--fix');
@@ -59,7 +58,7 @@ function unbalanced(html) {
       if (!exists(target)) report(f, 'import', `imports ${m[1]}, but ${target} does not exist`);
     }
   }
-  const html = ['index.html', ...walk('pages').filter(f => f.endsWith('.html'))];
+  const html = [...fs.readdirSync(ROOT).filter(f => f.endsWith('.html')), ...walk('pages').filter(f => f.endsWith('.html'))];
   for (const f of html) {
     const src = read(f);
     for (const m of src.matchAll(/(?:href|src)="(?!https?:|data:|#|mailto:)([^"#]+)(?:#[^"]*)?"/g)) {
@@ -81,8 +80,9 @@ function unbalanced(html) {
   }));
   const { SCENARIOS } = await load('js/net/model.js');
   const { CERTS } = await load('certs/index.js');
-  const pageRoutes = new Set((await routes(ROOT)).filter(r => !r.startsWith('pages/')));
-  const linksResolve = (file, text) => {
+  const routesOf = c => new Set(['home', 'overview', ...c.objectives.map(o => `obj-${o.id}`), ...c.practice.map(p => p.id)]);
+  const pageRoutes = routesOf(CERTS[0]);
+  const linksResolve = (file, text, pageRoutes = routesOf(CERTS[0])) => {
     for (const m of text.matchAll(/href=\\?"#([\w-]+)\\?"/g)) if (!pageRoutes.has(m[1])) report(file, 'route', `link to #${m[1]}, which is not a page`);
   };
   const question = (file, name, q) => {
@@ -94,10 +94,13 @@ function unbalanced(html) {
 
   const LESSONS = {}, QUESTIONS = {};
   for (const cert of CERTS) {
-    const dir = `certs/${cert.key}`;
+    // Everything but Network+ carries its course in the topic name, as js/tutor.js asks for it.
+    const dir = `certs/${cert.key}`, P = cert === CERTS[0] ? '' : `${cert.key}/`;
+    if (!exists(cert.page)) report('certs/index.js', 'course', `${cert.key} has no page ${cert.page}`);
+    else if (cert !== CERTS[0] && !read(cert.page).includes(`<meta name="course" content="${cert.key}">`)) report(cert.page, 'course', `needs <meta name="course" content="${cert.key}">`);
     for (const o of cert.objectives) {
       const file = `${dir}/obj-${o.id}.js`;
-      if (!cert.lessons[o.id]) { report('certs/index.js', 'lesson', `objective ${o.id} has no lesson`); continue; }
+      if (!cert.lessons[o.id]) { if (!cert.status) report('certs/index.js', 'lesson', `objective ${o.id} has no lesson`); continue; }
       const L = (await cert.lessons[o.id]()).default;
       if (L.id !== o.id) report(file, 'lesson', `id is "${L.id}", expected "${o.id}"`);
       const covered = new Set(L.sections.flatMap(s => s.covers));
@@ -113,19 +116,19 @@ function unbalanced(html) {
           if (scen && !SCENARIOS.some(x => x.id === scen)) report(file, 'widget', `labscen in "${s.id}" wants scenario "${scen}", which is missing`);
         }
       }
-      linksResolve(file, read(file));
+      linksResolve(file, read(file), routesOf(cert));
       L.quiz.forEach((q, i) => question(file, `quiz question ${i + 1}`, q));
 
-      LESSONS[`obj-${o.id}`] = [
-        `Objective ${o.id.replace('-', '.')}: ${o.title}. ${o.verb}`,
+      LESSONS[`${P}obj-${o.id}`] = [
+        `${P ? `${cert.code} o` : 'O'}bjective ${o.id.replace('-', '.')}: ${o.title}. ${o.verb}`,
         `Official bullets: ${o.bullets.join('; ')}`,
         `Lesson sections: ${L.sections.map(s => `${s.title}: ${strip(s.html).slice(0, 200)}`).join(' | ')}`,
         `Common exam traps: ${L.traps.map(strip).join(' | ')}`,
       ].join('\n').slice(0, 5000);
-      L.quiz.forEach((q, i) => { QUESTIONS[`${o.id}#${i}`] = `Question: ${q.q}\nOptions: ${q.o.join(' | ')}\nCorrect answer: ${[].concat(q.a).map(k => q.o[k]).join(', ')}\nExplanation shown: ${q.why}`; });
+      L.quiz.forEach((q, i) => { QUESTIONS[`${P}${o.id}#${i}`] = `Question: ${q.q}\nOptions: ${q.o.join(' | ')}\nCorrect answer: ${[].concat(q.a).map(k => q.o[k]).join(', ')}\nExplanation shown: ${q.why}`; });
     }
     for (const id of Object.keys(cert.lessons)) if (!cert.objectives.some(o => o.id === id)) report('certs/index.js', 'lesson', `lesson ${id} is not in the catalog`);
-    const bank = await cert.bank();
+    const bank = cert.bank ? await cert.bank() : {};
     for (const [id, qs] of Object.entries(bank)) {
       if (!cert.objectives.some(o => o.id === id)) report(`${dir}/bank.js`, 'quiz', `"${id}" is not an objective`);
       qs.forEach((q, i) => question(`${dir}/bank.js`, `${id} question ${i + 1}`, q));

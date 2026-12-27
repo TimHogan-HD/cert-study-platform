@@ -58,7 +58,7 @@ async function probe(page, selector) {
   const server = await serve(ROOT);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
-  const slug = route.replace(/\//g, '-');
+  const slug = route.replace(/[/#]/g, '-');
   const written = [];
   let missing = false;
 

@@ -102,7 +102,7 @@ function mountLab(el, q, opts) {
 
 // ---------- PBQ lab page ----------
 export async function pbqPage(el, cert) {
-  const { PBQS } = await import('../certs/netplus/pbq.js');
+  const PBQS = await cert.pbqs();
   function list() {
     const st = store.get().pbq || {};
     const card = q => { const s = st[q.id]; return `<button class="pbq-card" data-id="${q.id}"><span class="pbq-k"><i style="background:light-dark(var(--t${q.obj[0]}),var(--n${q.obj[0]}))">${q.obj.replace('-', '.')}</i>${q.type === 'lab' ? 'Deep lab' : q.type === 'sim' ? 'Simulation' : q.dnd ? 'Drag and drop' : 'Exhibit and answer grid'} · about ${q.mins} min</span><b>${esc(q.title)}</b><span class="pbq-best">${s ? `Best ${s.best}%` : 'Not attempted'}</span></button>`; };
