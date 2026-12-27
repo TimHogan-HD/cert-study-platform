@@ -15,6 +15,7 @@
 
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { loadPlaywright, serve, open, ready, routes } = require('./pw');
@@ -32,6 +33,34 @@ async function run(p, scope, cmd) {
   await input.press('Enter');
   await p.waitForFunction(s => { const i = document.querySelector(`${s} .term .inl input`); return i && !i.disabled && !i.value; }, scope, { timeout: 20000 });
   return p.locator(`${scope} .term`).textContent();
+}
+
+/* Every query task, settings screen and row picker of an SC-200 lesson must accept the answer it shows. */
+async function exercises(p, id) {
+  await p.waitForFunction(() => [...document.querySelectorAll('[data-w]')].every(x => x.firstElementChild));
+  const right = async (box, name) => assert(/^(Right|All of them)/.test(await box.locator('.kq-msg').textContent()), `${name}: its own answer is not accepted: ${await box.locator('.kq-msg').textContent()}`);
+  for (const [sel, show, go] of [['.kq', 'answer', 'run'], ['.fm', 'show', 'check']]) for (const box of await p.locator(sel).all()) {
+    if (!await box.locator(`[data-a=${show}]`).count()) continue;
+    const tabs = await box.locator('.kq-nav button').all();
+    for (const b of tabs.length ? tabs : [null]) { await b?.click(); await box.locator(`[data-a=${show}]`).click(); await box.locator(`[data-a=${go}]`).click(); await right(box, b ? await b.textContent() : sel); }
+  }
+  // A lesson's own figures: with a Show answer button, every step must end in the green message.
+  const own = await p.evaluate(async i => Object.keys((await import(`/certs/sc200/obj-${i}.js`)).default.widgets || {}), id);
+  for (const w of own) for (const box of await p.locator(`[data-w="${w}"]`).all()) {
+    if (!await box.locator('[data-a=show]').count()) continue;
+    const tabs = await box.locator('.kq-nav button').all(), msg = box.locator('.kq-msg').first(), ok = async () => /\bok\b/.test(await msg.getAttribute('class'));
+    for (const b of tabs.length ? tabs : [null]) {
+      await b?.click(); await box.locator('[data-a=show]').click();
+      if (w === 'workbook' && b === tabs[0]) await box.locator('[data-t="2"]').click();   // the answer is a tile that the reader taps
+      if (!await ok()) await box.locator('[data-a=check],[data-a=make],[data-a=run]').first().click();
+      assert(await ok(), `${w}${b ? ` ${await b.textContent()}` : ''}: its own answer is not accepted: ${await msg.textContent()}`);
+    }
+  }
+  for (const el of await p.locator('[data-w=triage]').all()) {
+    const hits = await p.evaluate(async ([id, d]) => (await import(`/certs/sc200/obj-${id}.js`)).default.data[d].rows.map(r => r.hit), [id, await el.getAttribute('data-d')]);
+    for (let i = 0; i < hits.length; i++) if (hits[i]) await el.locator(`[data-r="${i}"]`).click();
+    await el.locator('[data-a=check]').click(); await right(el, 'triage');
+  }
 }
 
 /* Answer the quiz question on screen, right or wrong, using the lesson's own data. */
@@ -267,12 +296,24 @@ const SCENARIOS = [
     await p.waitForSelector('.kq-nav');
     assert(await p.locator('.kq').nth(1).locator('.kq-nav .done').count() === 1, 'the finished task was not remembered');
   }],
-  ['sc200.html#obj-3-1a', 'every task on the page accepts its own answer', async p => {
-    await p.waitForSelector('.kq-nav');
-    for (const box of await p.locator('.kq').all()) for (const b of await box.locator('.kq-nav button').all()) {
-      await b.click(); await box.locator('[data-a=answer]').click(); await box.locator('[data-a=run]').click();
-      assert(/^Right/.test(await box.locator('.kq-msg').textContent()), `${await b.textContent()}: its own answer is not accepted`);
-    }
+  ...[...fs.readFileSync(path.join(ROOT, 'certs/index.js'), 'utf8').matchAll(/'\.\/sc200\/obj-([\w-]+)\.js'/g)].map(m => [`sc200.html#obj-${m[1]}`, 'every exercise accepts its own answer', p => exercises(p, m[1])]),
+  ['sc200.html#obj-2-1f', 'the case explains a wrong step, then closes when all are right', async p => {
+    await p.waitForSelector('.l21f');
+    const steps = await p.evaluate(async () => (await import('/certs/sc200/fig-2-1f.js')).STEPS.map(s => ({ kind: s.kind, o: (s.o || []).map(o => [o[1], o[2]]) })));
+    const step = async (i, good) => {
+      const q = steps[i], P = p.locator(`.l21f [data-s="${i}"]`);
+      await p.click(`.l21f [data-i="${i}"]`);
+      if (q.kind === 'one') return P.locator(`.l21f-o [data-k="${q.o.findIndex(o => o[0] === good)}"]`).click();
+      for (let k = 0; k < q.o.length; k++) {
+        if (q.kind === 'sort') await P.locator(`[data-k="${k}"][data-n="${good ? q.o[k][1] : 0}"]`).click();
+        else if (good ? q.o[k][0] : k < 2) await P.locator(`[data-k="${k}"]`).click();
+      }
+      await P.locator('[data-a=check]').click();
+    };
+    await step(0, false);
+    assert(await p.locator('.l21f .done').count() === 0, 'a wrong step was accepted');
+    for (let i = 0; i < steps.length; i++) await step(i, true);
+    assert(await p.locator('.l21f .done').count() >= steps.length, 'the case did not close');
   }],
   ['sc200.html#obj-3-1a', 'the SC-200 quiz scores and completes the lesson', async p => {
     await p.click('.tabs [data-t=quiz]');
@@ -290,13 +331,6 @@ const SCENARIOS = [
     await set('back', 3e5);
     assert(/refuses/.test(await p.textContent('.rt .kq-msg')), 'a look-back shorter than the interval was accepted');
   }],
-  ['sc200.html#obj-1-4b', 'every query task accepts its own answer', async p => {
-    await p.waitForSelector('.kq-nav');
-    for (const b of await p.locator('.kq .kq-nav button').all()) {
-      await b.click(); await p.click('.kq [data-a=answer]'); await p.click('.kq [data-a=run]');
-      assert(/^Right/.test(await p.textContent('.kq .kq-msg')), `${await b.textContent()}: its own answer is not accepted`);
-    }
-  }],
   ['sc200.html#obj-2-2b', 'live response refuses the basic role, then all six tasks can be done and are saved', async p => {
     await p.waitForSelector('.lr .term input');
     const msg = () => p.textContent('.lr .kq-msg'), show = async () => { await p.click('.lr [data-a=show]'); await p.press('.lr .term input', 'Enter'); };
@@ -311,6 +345,12 @@ const SCENARIOS = [
     await p.fill('.lr .term input', 'remediate process 7312'); await p.press('.lr .term input', 'Enter');
     await p.fill('.lr .term input', 'getfile C:\\Users\\sam.ortiz\\Downloads\\RemoteSupport.exe'); await p.press('.lr .term input', 'Enter');
     assert(/no copy to download/.test(await p.textContent('.lr .term')), 'a deleted file could still be downloaded');
+  }],
+  ['sc200.html#kql', 'the exercise list opens a lesson task that accepts its answer', async p => {
+    await p.waitForSelector('#kqset optgroup:nth-of-type(3) option', { state: 'attached' });
+    await p.selectOption('#kqset', '0');
+    await p.click('.kq [data-a=answer]'); await p.click('.kq [data-a=run]');
+    assert(/^Right/.test(await p.textContent('.kq-msg')), 'the task did not accept its answer');
   }],
   ['sc200.html#kql', 'the console joins two tables, and the table list adds a column', async p => {
     await p.waitForSelector('.kq textarea');

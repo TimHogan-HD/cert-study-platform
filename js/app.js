@@ -130,7 +130,7 @@ async function reviewPage() {
   return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Mixed review</h1><p class="lead">Up to fifteen questions. The ones you missed or guessed come back first, then a mix from the objectives you have studied, weakest first. Mixed topics feel harder than drilling one lesson, and that is how the exam asks them.</p></div><p id="rvinfo" class="rvinfo"></p><div id="rvw"></div></div>`;
 }
 async function afterReview() {
-  const ids = Object.keys(cert.lessons); for (const id of ids) await loadLesson(id);
+  const ids = Object.keys(cert.lessons); await Promise.all(ids.map(loadLesson));
   const extra = cert.bank ? await cert.bank() : {};
   const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const title = id => { const o = cert.objectives.find(x => x.id === id); return `${id.replace('-', '.')} ${esc(o.title)}`; };
@@ -208,11 +208,11 @@ function pager(id) {
 function afterObjective(id) {
   if (!ready(id)) return;
   const L = lessonCache[id]; const pane = $('#pane'); const learnHtml = pane.innerHTML;
-  hydrate(pane, L.data);
+  hydrate(pane, L.data, L.widgets);
   const setTab = t => {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     $('.rail').style.visibility = t === 'learn' ? 'visible' : 'hidden';
-    if (t === 'learn') { pane.innerHTML = learnHtml; hydrate(pane, L.data); bindLearn(); }
+    if (t === 'learn') { pane.innerHTML = learnHtml; hydrate(pane, L.data, L.widgets); bindLearn(); }
     else { pane.innerHTML = '<div id="w"></div>'; t === 'quiz' ? quiz($('#w'), L.quiz, id, { onDone: pct => { if (pct >= 85 && !store.get().done[id]) { store.set(s => { s.done[id] = Date.now(); }); toast('85% or better. Objective marked complete.'); sidebar('obj-' + id); paintDone(); } } }) : flashcards($('#w'), L.cards, id); $('#w').focus?.(); }
     window.scrollTo({ top: 0 });
   };
@@ -301,7 +301,7 @@ function afterPorts() {
 async function cards() {
   crumb(`${esc(cert.short)} <span>/</span> <b>Flashcards</b>`);
   const ids = Object.keys(cert.lessons);
-  for (const id of ids) await loadLesson(id);
+  await Promise.all(ids.map(loadLesson));
   return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Flashcards</h1><p class="lead">Spaced review across every finished lesson. Cards you rate Good come back in days, cards you miss come back today.</p></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><select id="deck"><option value="all">All finished lessons</option>${ids.map(id => `<option value="${id}">${id.replace('-', '.')} ${esc(cert.objectives.find(o => o.id === id).title)}</option>`).join('')}</select></div><div id="fcw"></div></div>`;
 }

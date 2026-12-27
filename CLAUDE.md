@@ -35,12 +35,13 @@ Each course has its own page and shares every script: `index.html` is Network+, 
 | `js/diagram-layout.js`, `js/sim-map.js` | Layout for `diagram()` and for the simulation maps. Both draw at full size for the width they get, so text is never scaled down |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
-| `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
-| `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`, `steps`. Loaded only by pages that use them |
+| `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `chart.js` draws their `render` step, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
+| `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `form` (a portal screen to fill in), `triage` (pick the rows that matter), `windows`, `steps`. Loaded only by pages that use them |
 | `js/acro.js` | Spells out the first use of each acronym on lesson pages, from the course's `acronyms.js` |
 | `certs/index.js` | Certification registry |
 | `certs/netplus/` | `catalog.js` (domains, objectives, official bullets, exam facts, home page text, practice pages, study plan tasks), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
-| `certs/sc200/` | The same, plus `data.js` and `schema.js`: the query console's practice company. Lessons quote its row counts, so changing the data can make a lesson wrong |
+| `certs/sc200/` | The same, plus `data.js` and `schema.js`: the query console's practice company, 23 tables around one attack on December 14, 2026. Lessons quote its row counts, so changing the data can make a lesson wrong. `fig-X-Y.js` holds the figures only one lesson uses |
+| `sc200.css` | Styles only SC-200 uses, linked by `sc200.html`. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
 | `pages/` | Standalone pages kept from the previous site: the AZ-900 cram and Security+ facts, with their own `pages.css` and `pages.js` |
 
 ### Adding a course
@@ -55,7 +56,9 @@ Lesson ids are the objective number, with a letter when one objective needs seve
 
 A lesson module exports `sections` (each with `covers`, the indexes of the official bullets it satisfies), `data`, `traps`, `cards` and `quiz`. `check.js` fails if a bullet is not covered. A figure is `<div data-w="explorer" data-d="key"></div>`, with its data in the lesson's `data.key`.
 
-To add a widget, write the function, add it to the exported map in its file, and add a scenario to `tools/smoke.js`.
+A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
+
+To add a shared widget, write the function, add it to the exported map in its file, and add a scenario to `tools/smoke.js`.
 
 ### The tutor and the API key
 

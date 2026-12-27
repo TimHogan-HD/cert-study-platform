@@ -4,6 +4,7 @@ import { DB, COLS } from '../../certs/sc200/data.js';
 import { TABLES } from '../../certs/sc200/schema.js';
 import { ctable } from '../components.js';
 import { store } from '../store.js';
+import { chart } from './chart.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const many = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 const LIMIT = 100;
@@ -65,8 +66,8 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
     }
     draw();
     const g = grid(r), t = tasks[cur], ok = t && matches(r, t);
-    out.innerHTML = r.rows.length ? g.html : ''; out.scrollTop = out.scrollLeft = 0;
-    const size = `${many(r.rows.length, 'row')}${r.rows.length > LIMIT ? `, first ${LIMIT} shown` : ''}${g.hidden ? `. ${many(g.hidden, 'empty column')} hidden` : ''}${r.render ? '. The portal would draw this as a chart' : ''}`;
+    out.innerHTML = r.rows.length ? (r.render && r.render !== 'table' ? chart(r, r.render) : '') + g.html : ''; out.scrollTop = out.scrollLeft = 0;
+    const size = `${many(r.rows.length, 'row')}${r.rows.length > LIMIT ? `, first ${LIMIT} shown` : ''}${g.hidden ? `. ${many(g.hidden, 'empty column')} hidden` : ''}`;
     if (ok) { if (!done(t.id)) store.set(s => { s.labs['kql:' + t.id] = Date.now(); }); nav(); say('ok', `Right. ${size}`, t.note || ''); }
     else say('', size, !r.rows.length ? 'No rows. Check the time range, then upper and lower case, then whether this table holds that kind of event.' : t ? 'This does not answer the task yet.' : '');
   }
@@ -120,13 +121,15 @@ export function kqlgroup(el, d) {
 
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function kqlPage(v, cert) {
-  const sets = [];
-  for (const [id, load] of Object.entries(cert.lessons)) { const L = (await load()).default; for (const x of Object.values(L.data)) if (x?.tasks?.[0]?.a) sets.push([id, L, x]); }
   const name = ([id, L, x]) => `${id.replace('-', '.')} ${x.title}`;
   v.innerHTML = `<div class="wrap"><div class="head"><h1>Query console</h1><p class="lead">Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p></div>
-<div class="kq-pick"><button class="btn" data-s="free">Write your own</button>${sets.map((x, i) => `<button class="btn" data-s="${i}">${esc(name(x))}</button>`).join('')}</div><div id="kqbox"></div>
-<details class="deep"><summary>What this console does, and what it leaves out</summary><div><p>It runs the steps the lessons teach: where, project, extend, summarize, distinct, count, take, top, sort, join, lookup, union, mv-expand, let, and the common functions. Table and column names match Microsoft Learn. Rarer steps, such as make-series, are named as real but not run.</p><p>The people, addresses and events are invented. In the portal you search up to 30 days of your own data, results show in your time zone, and render draws a chart.</p></div></details></div>`;
-  const box = v.querySelector('#kqbox'), pick = s => { v.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('pri', b.dataset.s === s); b.setAttribute('aria-pressed', b.dataset.s === s); }); s === 'free' ? kql(box, { start: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc' }) : kql(box, sets[s][2]); };
-  v.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => pick(b.dataset.s); });
-  pick('free');
+<div class="kq-pick"><label for="kqset">Exercises</label><select id="kqset"><option value="free">Write your own query</option></select></div><div id="kqbox"></div>
+<details class="deep"><summary>What this console does, and what it leaves out</summary><div><p>It runs the steps the lessons teach: where, project, extend, summarize, distinct, count, take, top, sort, join, lookup, union, mv-expand, let, and the common functions. Table and column names match Microsoft Learn. It also runs parse, make-series, prev and next, search, and render. <code>series_decompose_anomalies()</code> uses a shorter method than the real one, so its scores differ. Rarer steps, such as scan, are named as real but not run.</p><p>The people, addresses and events are invented. In the portal you search up to 30 days of your own data, and results show in your time zone.</p></div></details></div>`;
+  const box = v.querySelector('#kqbox'), sel = v.querySelector('#kqset'), sets = [];
+  const pick = () => (sel.value === 'free' ? kql(box, { start: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc' }) : kql(box, sets[sel.value][2]));
+  sel.onchange = pick; pick();
+  // The console is usable at once; the exercises of every lesson join the list when they have loaded.
+  const all = await Promise.all(Object.entries(cert.lessons).map(async ([id, load]) => [id, (await load()).default]));
+  sets.push(...all.flatMap(([id, L]) => Object.values(L.data).filter(x => x?.tasks?.[0]?.a).map(x => [id, L, x])));
+  for (const d of cert.domains) sel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(`${d.n}.0 ${d.name}`)}">${sets.map((x, i) => (x[0][0] === String(d.n) ? `<option value="${i}">${esc(name(x))}</option>` : '')).join('')}</optgroup>`);
 }
