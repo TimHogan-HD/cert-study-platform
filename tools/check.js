@@ -116,7 +116,7 @@ function unbalanced(html) {
           if (scen && !SCENARIOS.some(x => x.id === scen)) report(file, 'widget', `labscen in "${s.id}" wants scenario "${scen}", which is missing`);
         }
       }
-      if (cert.teach) {
+      if (cert.teach || L.data?.start) {
         const used = [...L.sections.map(s => s.html).join('').matchAll(/data-w="(ask|worked)" data-d="([^"]+)"/g)].map(m => [m[1], m[2], L.data[m[2]]]), n = w => used.filter(u => u[0] === w).length;
         const { start, recall } = L.data;
         if (!start?.problem || !start.idea || !(start.know?.length > 2)) report(file, 'teaching', 'data.start needs a problem, an idea, and three or more things to know');
