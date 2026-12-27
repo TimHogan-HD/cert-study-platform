@@ -41,7 +41,7 @@ const data = {
     q: 'The attacker\'s sign-in says <b>MFA: satisfied</b>. A colleague wants to close the alert because of that. Why is this wrong?',
     o: [
       ['The attacker has guessed the MFA code', false, 'Nobody had to guess anything. Go back to step 1 of the figure. Who approved the sign-in on the phone?'],
-      ['Priya passed MFA, and the session carries that proof', true, 'The proof belongs to the session, and the thief has a copy of it. So MFA does <b>not</b> clear the risk of these detections: Anomalous token, Attacker in the middle, Verified threat actor IP, Token issuer anomaly, and Microsoft Entra threat intelligence. Older material says otherwise.'],
+      ['Priya passed MFA, and the session carries that proof', true, 'The proof belongs to the session, and the thief has a copy of it. So "MFA: satisfied" says how the session began, and not who is using it now.'],
       ['The log must be wrong, because an attacker cannot pass MFA', false, 'The log is right. But it says that MFA was passed for this session. Does it say who is using the session now?'],
     ],
   },
@@ -76,19 +76,22 @@ const data = {
       ['2', 'Microsoft hands out a session', 'The sign-in was correct, so the browser gets a session. The fake page keeps a copy.', C.sign],
       ['3', 'The attacker uses the copy', 'No password and no phone are needed now. The session says: this person has already proved who they are.', C.stop],
       ['4', 'The session renews itself', 'A short-lived <b>access token</b> opens the mailbox, for about an hour. A long-lived <b>refresh token</b> gets the next one.', C.warn],
-      ['5', 'You revoke the sessions', 'The refresh token stops working. When the last access token runs out, this stolen session is over.', C.fix],
+      ['5', 'You revoke the sessions', 'The refresh token stops working. When the last access token runs out, this stolen session is over. Apps with <b>continuous access evaluation</b> react much sooner.', C.fix],
     ],
-    end: 'This attack is called <b>attacker in the middle</b>. A token is a digital pass. The page and the attacker\'s browser look normal to the user, so the alert is often the first sign.',
+    end: 'This attack is called <b>attacker in the middle</b>, or adversary in the middle (AiTM). A token is a digital pass. The page and the attacker\'s browser look normal to the user, so the alert is often the first sign.',
   },
   detect: {
     title: 'Detections you should recognize', layout: 'chips',
     cmp: { cols: ['Kind of risk', 'When it is found', 'What it means'], rows: [
-      ['User', 'Later', 'A correct name and password were found outside. Always High'],
+      ['User', 'Later', 'A correct name and password were found outside. Always High. Synced accounts need password hash sync'],
       ['User', 'Later', 'The session went through a phishing page'],
       ['Sign-in', 'During the sign-in, or later', 'A session has odd properties, and may be stolen'],
       ['Sign-in', 'During the sign-in, or later', 'Many accounts were tried, and this password worked'],
       ['Sign-in', 'During the sign-in', 'A new device, place, or network for this user'],
       ['Sign-in', 'During the sign-in', 'The address hides where the person is'],
+      ['Sign-in', 'During the sign-in', 'Two sign-ins from places far apart, and one is unusual for this user'],
+      ['Sign-in', 'Later', 'Two actions so far apart that nobody could travel that fast'],
+      ['Sign-in', 'During the sign-in', 'The address belongs to a known attacker group'],
       ['User', 'Later', 'The user got a prompt they did not start, and reported it'],
     ] },
     items: [
@@ -98,6 +101,9 @@ const data = {
       { k: 'Password spray', color: C.sign, text: 'It appears only if the attack <b>found a valid password</b>. A wrong password puts no account at risk, so failed tries alone do not cause it.' },
       { k: 'Unfamiliar sign-in properties', color: C.sign, text: 'It first learns for at least 5 days what is normal for a user. Travel often sets it off.' },
       { k: 'Anonymous IP address', color: C.sign, text: 'For example the Tor network. You see this one without a premium license too.' },
+      { k: 'Atypical travel', color: C.sign, text: 'It compares the time between the sign-ins with the time a journey would take, and with the habits of this user.' },
+      { k: 'Impossible travel', color: C.sign, text: 'Reported by Defender for Cloud Apps. Like Atypical travel, it can mean that two people use one account.' },
+      { k: 'Verified threat actor IP', color: C.sign, text: 'Microsoft links the address to a state or to a crime group.' },
       { k: 'User reported suspicious activity', color: C.user, text: 'The feature must be turned on. A prompt nobody asked for means that somebody typed the right password.' },
     ],
   },
@@ -210,33 +216,36 @@ ${row(RT, 'What a policy can ask for', 'Multifactor authentication (MFA), a seco
 <p>You can work out the kind of risk in the next table. Ask what Microsoft saw. If the sign-in itself was odd, it is a sign-in risk. If the sign came from somewhere else, such as a list of stolen passwords or a report from another product, it is a user risk, and it is usually found later.</p>
 <div data-w="explorer" data-d="detect"></div>
 <div data-w="ask" data-d="askLate"></div>
-<details class="deep"><summary>Licenses, and what reaches Defender</summary><div><ul class="dense">
-<li>Most detections need Microsoft Entra ID P2. Without it, you see only the title <b>Additional risk detected</b>.</li>
+<p>Microsoft calls the two kinds <b>real-time</b> and <b>offline</b> detections. Only a real-time one can stop the sign-in itself.</p>
+<p>The details of most detections need <b>Microsoft Entra ID P2</b>. Without it, you see only the title <b>Additional risk detected</b>.</p>
+<details class="deep"><summary>What reaches Defender</summary><div><ul class="dense">
 <li>In the Defender portal these alerts have the product name <b>AAD Identity Protection</b>.</li>
-<li>Since December 11, 2025, the default is to bring in <b>high-risk detections only</b>. You can choose more under Settings &gt; Microsoft Defender XDR &gt; Alert service settings.</li>
-<li>In Entra, look at <b>ID Protection</b>: Risky users, Risky sign-ins, and Risk detections.</li></ul></div></details>` },
+<li>Since December 11, 2025, the default is to bring in <b>high-risk detections only</b>. You can choose more under Settings &gt; Microsoft Defender XDR &gt; Alert service settings.</li></ul></div></details>` },
     { id: 'hunt', title: 'Check the evidence', covers: [0], html: `
 <p class="lede">A risk level is a guess. People travel and buy new laptops, so look for several odd facts about one sign-in, and for what happened next.</p>
+<p>In the Microsoft Entra admin center, <b>ID Protection</b> has three reports: Risky users, Risky sign-ins, and Risk detections. The queries below look at the same case in the logs.</p>
 <div data-w="kql" data-d="hunt"></div>
 <div class="callout note"><b>Look at five things after a bad sign-in:</b> inbox rules, new sign-in methods, access given to apps, role changes, and sign-ins to other accounts from the same address. Attackers use them to hide, or to come back after you have changed the password.</div>` },
     { id: 'token', title: 'Why a new password is not enough', covers: [0], html: `
 <p class="lede">After you sign in, something else proves that it is you. Whoever has that proof needs no password.</p>
 <p>Think of a festival. At the gate you show your ticket and your ID, and you get a wristband. Inside, people look only at the wristband. If a thief copies it, a new ticket for you changes nothing. The festival must declare the old wristbands invalid. In Microsoft 365 the wristband is the <b>session</b>.</p>
 <div data-w="steps" data-d="token"></div>
-<div data-w="ask" data-d="askMfa"></div>` },
+<div data-w="ask" data-d="askMfa"></div>
+<div class="callout trap"><b>Exam trap</b> Passing MFA closes many sign-in risks, but <b>not</b> these: Anomalous token, Attacker in the middle, Verified threat actor IP, Token issuer anomaly, and Microsoft Entra threat intelligence. Older material says otherwise.</div>` },
     { id: 'steps', title: 'What each step really does', covers: [0], html: `
 <p class="lede">Each button does one thing. Most mistakes come from expecting it to do two.</p>
 <p>A reset changes what the attacker <b>knows</b>. Revoking ends what is already <b>open</b>. Blocking closes the entrance for everybody. The other buttons only change the risk that Entra ID sees.</p>
 <div class="fig"><div class="bar"><b>Compare the responses</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Step</th><th>Changes the password</th><th>Ends sessions</th><th>What happens to the risk</th></tr></thead><tbody>
 ${[['Reset the password', 'Yes', 'Not for sure', 'Closed, when an administrator does it in Entra'], ['Revoke sessions', 'No', '<b>Yes</b>', 'No change'], ['Block sign-in', 'No', 'Stops new ones only', 'No change'], ['Confirm user compromised', 'No', 'No', 'Set to High'], ['Confirm user safe', 'No', 'No', 'Removed, and Entra learns'], ['Dismiss user risk', 'No', 'No', 'Closed'], ['User passes MFA', 'No', 'No', 'Closes a sign-in risk only']].map(r => row(['', 'Changes the password', 'Ends sessions', 'Risk'], ...r)).join('\n')}
 </tbody></table></div><div class="cap">A password reset ends many sessions, but not all of them. It depends on how the person signed in, and on the page where you reset it. So always revoke as well.</div></div>
+<p>None of these steps touches an <b>app</b> that was given access. It has its own key, so you must disable the app itself. Lesson <a href="#obj-2-1d">2.1d</a> deals with such apps.</p>
 <div data-w="ask" data-d="askGap"></div>
 <div data-w="pick" data-d="which"></div>
 <details class="deep"><summary>How fast is "revoked"?</summary><div><ul class="dense">
 <li>Revoking stops every <b>refresh token</b> at once. An <b>access token</b> that was already handed out lasts for 1 hour by default.</li>
 <li>Apps with <b>continuous access evaluation</b> react much sooner, almost at once.</li>
 <li>Some apps keep a session of their own. Entra cannot end that. You must sign the user out in the app itself.</li>
-<li>In PowerShell the command is <code>Revoke-MgUserSignInSession</code>.</li></ul></div></details>` },
+<li>In PowerShell, <code>Revoke-MgUserSignInSession</code> ends the sessions, and <code>Update-MgUser</code> with <code>-AccountEnabled:$false</code> blocks the account.</li></ul></div></details>` },
     { id: 'desk', title: 'Your turn: five users', covers: [0], html: `
 <p class="lede">Do not learn one fixed list of steps. Ask which ways in this attacker has, and close exactly those.</p>
 <div data-w="worked" data-d="example"></div>
@@ -257,8 +266,9 @@ ${row(RL, 'Change a Conditional Access policy', 'Conditional Access Administrato
 ${row(RL, 'Disable an administrator\'s account', 'Privileged Authentication Administrator')}
 ${row(RL, 'Disable a device', 'Cloud Device Administrator')}
 </tbody></table></div>
+<p><b>Apps and services</b> also have identities, called <b>workload identities</b>, and these can be risky too. There is no user to ask and no MFA: replace their secret or certificate.</p>
 <details class="deep"><summary>Special cases</summary><div><ul class="dense">
-<li><b>Apps and services</b> also have identities, called workload identities, and these can be risky too. There is no password to reset: replace their secret or certificate. Full details need Workload Identities Premium, and managed identities are not covered.</li>
+<li>Full details about risky workload identities need Workload Identities Premium. Managed identities are not covered.</li>
 <li>A password change in the office clears the cloud risk only if <b>Allow on-premises password change to reset user risk</b> is on, and password hash sync runs.</li>
 <li>Error 50053 can mean that Entra blocked a sign-in because it was almost certainly an attack.</li>
 <li>You cannot dismiss the risk of a user who was deleted.</li></ul></div></details>` },

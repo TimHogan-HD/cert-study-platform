@@ -71,7 +71,7 @@ const data = {
   systems: {
     title: 'Three places that hand out access', layout: 'chips',
     cmp: { cols: ['Controls', 'Where you set it', 'Typical role'], rows: [
-      ['The workspace, incidents, rules, workbooks, playbooks', 'Azure portal, on the resource group', 'Microsoft Sentinel Responder'],
+      ['The workspace, incidents, rules, workbooks, playbooks', 'Azure portal, Access control (IAM) on the resource group', 'Microsoft Sentinel Responder'],
       ['The whole data lake, and jobs that run in it', 'Microsoft Entra admin center', 'Security Operator'],
       ['Incidents, detections, and data across the Defender portal', 'Defender portal, Permissions', 'A custom role you build'],
     ] },
@@ -185,11 +185,17 @@ ${row(T, 'Reader and Workbook Contributor', Y, N, N, Y, N, N)}
 </tbody></table></div><div class="cap">The first four have <b>Microsoft Sentinel</b> in front of their full name.</div></div>
 <div data-w="worked" data-d="example"></div>
 <p>Now do the same for nine others. The exercise also shows what a role gives away.</p>
-<div data-w="rolefit" data-d="fit"></div>` },
+<div data-w="rolefit" data-d="fit"></div>
+<h3>What Microsoft recommends</h3>
+<ul class="dense"><li><b>Security analyst:</b> Microsoft Sentinel Responder and Playbook Operator.</li>
+<li><b>Security engineer:</b> Microsoft Sentinel Contributor and Logic App Contributor.</li>
+<li><b>Service principal</b>, the account of a program that manages Sentinel: Microsoft Sentinel Contributor.</li></ul>
+<div class="callout trap"><b>Exam trap</b> The general Azure roles Owner, Contributor, and Reader, and the Log Analytics roles, also open the workspace. Someone may see more than their Sentinel role suggests.</div>` },
     { id: 'service', title: 'When Sentinel runs the playbook', covers: [0], html: `
 <p class="lede">If a person starts a playbook, that person needs a role. If a rule starts it, Sentinel itself needs one.</p>
 <div data-w="steps" data-d="auto"></div>
 <div data-w="ask" data-d="askRule"></div>
+<p>The role that Sentinel gets for this is <b>Microsoft Sentinel Automation Contributor</b>. It is only for the service, <b>never for a person</b>.</p>
 <details class="deep"><summary>Where to give this permission</summary><div><ul class="dense">
 <li>In the Defender portal, open the Sentinel settings and find the playbook permissions, or use the link in the automation rule when a playbook is gray.</li>
 <li>Choose the resource group that holds the playbooks. It can be a different one from the workspace.</li>
@@ -226,6 +232,7 @@ ${row(M, 'No Sentinel role', 'Data (manage): retention, tiers, and connectors fo
 </tbody></table></div>
 <p>After you activate a workspace, change its permissions in the Defender portal.</p>
 <div data-w="ask" data-d="askBoth"></div>
+<div class="callout trap"><b>Exam trap</b> Azure roles <b>still count</b> after activation. A person with more rights in Azure can do more than the unified role shows.</div>
 <details class="deep"><summary>Create one, and activate a workspace</summary><div><ul class="dense">
 <li><b>System &gt; Permissions &gt; Microsoft Defender XDR &gt; Roles &gt; Create custom role</b>. Choose the permissions, then the people, then the data source, which is the workspace.</li>
 <li>To activate a workspace you need Security Administrator in Microsoft Entra ID, <b>and</b> either Owner, or User Access Administrator together with Microsoft Sentinel Contributor.</li>
@@ -236,9 +243,11 @@ ${row(M, 'No Sentinel role', 'Data (manage): retention, tiers, and connectors fo
 ${row(J, 'Install solutions from the Content hub', 'Microsoft Sentinel Contributor', 'Azure, on the resource group')}
 ${row(J, 'Connect a data source', 'Write access to the workspace, plus what the connector page asks for', 'Azure, sometimes Entra too')}
 ${row(J, 'Create a data collection rule', 'Monitoring Contributor', 'Azure')}
+${row(J, 'See the settings of a table', 'Log Analytics Reader, or Security data basics (read)', 'Azure, or Defender')}
 ${row(J, 'Change the tier or retention of a table', 'Log Analytics Contributor, or Data (manage)', 'Azure, or Defender')}
 ${row(J, 'Change the pricing tier', 'Contributor or Owner on the workspace', 'Azure')}
-${row(J, 'Assign incidents as a guest', 'Directory Reader and Microsoft Sentinel Responder', 'Entra and Azure')}
+${row(J, 'Assign incidents as a guest', 'Directory Reader and Microsoft Sentinel Responder. Members can already look up people', 'Entra and Azure')}
+${row(J, 'Read one workspace in the data lake', 'Microsoft Sentinel Reader or Log Analytics Reader', 'Azure')}
 ${row(J, 'Read all workspaces in the data lake', 'Security Reader', 'Entra')}
 ${row(J, 'Create and manage jobs in the data lake', 'Security Operator', 'Entra')}
 </tbody></table></div>

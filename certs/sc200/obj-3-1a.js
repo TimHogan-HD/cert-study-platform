@@ -66,8 +66,8 @@ const data = {
     q: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| where FileName =~ "powershell.exe"\n| project Timestamp, DeviceName, AccountName, ProcessCommandLine\n| sort by Timestamp desc',
     notes: [
       'Start with a table. This one has a row for every program that started.',
-      'Keep the last day. Always cut by time first.',
-      'Keep PowerShell, a command tool that attackers like to use.',
+      'Keep the last day. Always cut by time first. Defender tables call this column Timestamp, and Sentinel tables call it TimeGenerated.',
+      'Keep PowerShell, a command tool that attackers like to use. After time, use the test that removes the most rows.',
       'Keep four columns out of 69. The rows stay the same.',
       'Put the newest row on top.',
     ],
@@ -152,15 +152,17 @@ const data = {
       ['A list of the different values', 'set_ and the column', 'Which accounts?'],
       ['The earliest and the latest', 'min_, max_ and the column', 'When did it start and stop?'],
       ['The whole newest row', 'The column names', 'What is the latest state?'],
+      ['The total or the average of a number', 'sum_, avg_ and the column', 'How many bytes were sent?'],
       ['A time rounded down, used after by', 'The column name', 'In which hour?'],
     ] },
     items: [
       { k: 'count()', color: C.group, text: '<code>summarize Tries = count() by AccountName</code>' },
       { k: 'countif()', color: C.group, text: '<code>summarize Failed = countif(ResultType != "0"), All = count() by IPAddress</code>' },
       { k: 'dcount()', color: C.group, text: '<code>summarize Accounts = dcount(UserPrincipalName) by IPAddress</code><br>It is quick because it estimates. For small numbers the estimate is exact.' },
-      { k: 'make_set()', color: C.shape, text: '<code>summarize Who = make_set(AccountName, 20) by DeviceName</code><br>The number is the most items to keep.' },
+      { k: 'make_set()', color: C.shape, text: '<code>summarize Who = make_set(AccountName, 20) by DeviceName</code><br>The number is the most items to keep. <code>make_list()</code> keeps repeats too.' },
       { k: 'min(), max()', color: C.order, text: '<code>summarize First = min(Timestamp), Last = max(Timestamp) by DeviceName</code>' },
-      { k: 'arg_max()', color: C.order, text: '<code>summarize arg_max(Timestamp, *) by DeviceName</code><br>The star means "bring every column of that newest row".' },
+      { k: 'arg_max()', color: C.order, text: '<code>summarize arg_max(Timestamp, *) by DeviceName</code><br>The star means "bring every column of that newest row". <code>arg_min()</code> gives the oldest row.' },
+      { k: 'sum(), avg()', color: C.order, text: '<code>summarize Bytes = sum(SentBytes) by SourceIP</code>' },
       { k: 'bin()', color: C.cut, text: '<code>summarize count() by bin(Timestamp, 1h)</code><br>08:59 becomes 08:00. Hours with no rows do not appear.' },
     ],
   },
@@ -245,19 +247,27 @@ export default {
 <li>Names of tables, columns, and functions are case-sensitive. <code>filename</code> is not <code>FileName</code>.</li>
 <li>Text goes in quotes. Numbers, and lengths of time such as <code>7d</code>, <code>12h</code>, or <code>30m</code>, do not. There is no unit for weeks.</li>
 <li>Times are in Coordinated Universal Time (UTC). Write a fixed time as <code>datetime(2026-12-14 08:30)</code>.</li>
-<li>Defender tables call the time column <code>Timestamp</code>. Sentinel tables call it <code>TimeGenerated</code>.</li>
-<li>Everything after <code>//</code> on a line is a note to yourself.</li></ul></div></details>` },
+<li>Everything after <code>//</code> on a line is a note to yourself.</li></ul></div></details>
+<details class="deep"><summary>More steps to recognize in an exam query</summary><div><ul class="dense">
+<li><code>project-away</code> drops the columns you name and keeps the rest. <code>project-rename</code> only changes a name.</li>
+<li><code>iff(test, a, b)</code> gives one of two values. <code>case()</code> does the same for more than two.</li>
+<li><code>getschema</code> lists the columns of a table and their types.</li>
+<li><code>externaldata</code> reads a file from a web address, such as a list of bad addresses.</li>
+<li><code>ipv4_is_private()</code> tells an inside address from an outside one. <code>ipv4_is_in_range()</code> tests an address against a range.</li></ul></div></details>` },
     { id: 'filter', title: 'Filter: find the right rows', covers: [0], html: `
 <p class="lede">Two questions choose the test for you. Must the <b>whole</b> value match, one <b>word</b> in it, or only a <b>piece</b>? And can the capitals differ?</p>
 <div data-w="kqltests" data-d="words"></div>
 <div data-w="explorer" data-d="tests"></div>
 <div data-w="ask" data-d="askWord"></div>
+<div class="callout trap"><b>Exam trap</b> <code>has</code> is not a shorter <code>contains</code>. <code>"KustoExplorerQueryRun" has "Explorer"</code> is false, and with <code>contains</code> it is true. If both would find the rows, choose <code>has</code>, because it is faster. Its index covers words of three or more characters.</div>
+<p>Attackers add spaces, quotes, and other signs to a command. So test <code>FileName</code> for the program, and <code>ProcessCommandLine</code> for a few small words. Do not test for one exact line.</p>
 <div data-w="kql" data-d="first"></div>
 <details class="deep"><summary>Combining tests, and empty values</summary><div><ul class="dense">
 <li><code>and</code> is read before <code>or</code>. Use brackets: <code>where (A or B) and C</code>.</li>
 <li>A range includes both ends: <code>where Timestamp between (ago(2d) .. ago(1d))</code>.</li>
 <li>Missing text is empty, not null. Test it with <code>isempty()</code> or <code>isnotempty()</code>. For numbers and dates, use <code>isnull()</code>.</li>
-<li><code>where RemotePort != 443</code> also keeps rows with no port at all.</li></ul></div></details>` },
+<li><code>where RemotePort != 443</code> also keeps rows with no port at all.</li>
+<li><code>has_cs</code> and <code>contains_cs</code> are the versions that care about upper and lower case.</li></ul></div></details>` },
     { id: 'group', title: 'Summarize: from rows to an answer', covers: [0], html: `
 <p class="lede">Sort the forms into piles, and then write one line about each pile. What you put after <code>by</code> says what the piles are.</p>
 <div data-w="kqlgroup" data-d="group"></div>
@@ -271,7 +281,8 @@ export default {
 <div data-w="explorer" data-d="patterns"></div>
 <div data-w="kqlflow" data-d="spray"></div>
 <div data-w="ask" data-d="askBy"></div>
-<div data-w="pick" data-d="match"></div>` },
+<div data-w="pick" data-d="match"></div>
+<div class="callout trap"><b>Exam trap</b> A password spray is <b>one source, many accounts</b>: count the accounts <code>by IPAddress</code>. Brute force is <b>many tries, one account</b>: count the tries <code>by UserPrincipalName</code>.</div>` },
     { id: 'fix', title: 'When a query fails', covers: [0], html: `
 <p class="lede">An error is the easy case, because it tells you that something is wrong. An empty result is worse: it looks like good news.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>You wrote</th><th>Message</th><th>What to change</th></tr></thead><tbody>

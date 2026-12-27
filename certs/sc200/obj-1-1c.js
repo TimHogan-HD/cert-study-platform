@@ -75,7 +75,7 @@ const data = {
     cmp: { cols: ['The risky action', 'The user sees', 'You see', 'Number in scripts'], rows: [
       ['Runs', 'Nothing', 'Nothing', '0'],
       ['Runs', 'Nothing', 'An event', '2'],
-      ['Is stopped, but can be unblocked for 24 hours', 'A message with Unblock', 'An event', '6'],
+      ['Is stopped, but can be unblocked for 24 hours. In new versions, an administrator must approve', 'A message with Unblock', 'An event', '6'],
       ['Is stopped', 'A message, for most rules', 'An event, and for some rules an alert', '1'],
     ] },
     items: [
@@ -154,15 +154,17 @@ ${row(KP, '<b>Attack surface reduction rules</b>', 'Risky actions to stop. The r
 ${row(KP, 'Endpoint detection and response', 'How the Defender sensor works')}
 ${row(KP, 'Firewall, and firewall rules', 'Which network traffic may pass')}
 ${row(KP, 'Device control', 'USB sticks and other devices. Only for devices that are enrolled in Intune')}
+${row(KP, 'Windows Security experience', 'Tamper protection, and what users see in the Windows Security app')}
 ${row(KP, 'Defender update controls', 'How fast devices get new versions')}
 </tbody></table></div>
-<details class="deep"><summary>Where it is, and who may</summary><div><ul class="dense">
+<h3>Where it is, and who may</h3>
+<ul class="dense">
 <li>In the Defender portal, open <b>Endpoint security policies</b>. In Intune, it is <b>Endpoint security</b>.</li>
 <li>You need <b>Core security settings (manage)</b>, or the Intune role Endpoint Security Manager, and access to all devices.</li>
-<li>Scope tags and filters can be set only in Intune.</li></ul></div></details>
-<details class="deep"><summary>Devices that are not in Intune</summary><div><ul class="dense">
-<li>Defender can bring the policies to them. This is called <b>security settings management</b>.</li>
-<li>Turn it on in two places. In Defender: <b>Settings &gt; Endpoints &gt; Configuration management &gt; Enforcement scope</b>. In Intune: allow Defender for Endpoint to enforce the security settings.</li>
+<li>Scope tags and filters can be set only in Intune.</li>
+<li>A device that is <b>not in Intune</b> can get the policies too, through <b>security settings management</b>. You must turn it on in <b>both</b> portals.</li></ul>
+<details class="deep"><summary>Set up security settings management</summary><div><ul class="dense">
+<li>In Defender: <b>Settings &gt; Endpoints &gt; Configuration management &gt; Enforcement scope</b>. In Intune: allow Defender for Endpoint to enforce the security settings.</li>
 <li>For a first test, choose <b>On tagged devices</b> and give a few devices the tag <code>MDE-Management</code>.</li>
 <li>Domain controllers have a switch of their own.</li></ul></div></details>` },
     { id: 'rules', title: 'What a rule does', covers: [0], html: `
@@ -170,6 +172,7 @@ ${row(KP, 'Defender update controls', 'How fast devices get new versions')}
 <p>Word is a good program. But Word has no reason to start PowerShell, so a rule can stop that, even if no virus is found. It is like a back door in a shop: "Nobody goes out this way" stops a thief, without knowing the thief's face.</p>
 <p>But first you want to know who uses that door every day. So a rule has modes. You can only watch the door (<b>audit</b>), let someone through who asks (<b>warn</b>), or lock it (<b>block</b>).</p>
 <div data-w="explorer" data-d="modes"></div>
+<p><b>Not configured</b> (number 5) works like Off, but it does not conflict with another policy. Two rules have <b>no Warn mode</b>: the one about password theft, and the one about Office putting code into other programs. Windows versions before Windows 10 1809 treat Warn as Block.</p>
 <div data-w="ask" data-d="askAudit"></div>
 <p>The rules exist for Windows only, and Defender Antivirus carries them out. It must be the active antivirus, with real-time protection on.</p>
 <div data-w="ask" data-d="askPassive"></div>
@@ -182,7 +185,7 @@ ${row(EV, '<code>1122</code>', 'A rule in audit mode <b>would have</b> blocked s
 ${row(EV, '<code>1129</code>', 'A user went on after a warning')}
 ${row(EV, '<code>5007</code>', 'A setting changed')}
 </tbody></table></div>
-<p>In advanced hunting, the same events are in the table <code>DeviceEvents</code>. Their action types start with <code>Asr</code> and end with <code>Audited</code> or <code>Blocked</code>, such as <code>AsrOfficeChildProcessAudited</code>.</p>
+<p>In advanced hunting, the same events are in the table <code>DeviceEvents</code>. Their action types start with <code>Asr</code> and end with <code>Audited</code>, <code>Blocked</code>, or <code>WarnBypassed</code>, such as <code>AsrOfficeChildProcessAudited</code>. Without a query, open <b>Reports &gt; Endpoints &gt; Attack surface reduction rules</b>. It shows the detections, and the mode of each rule on each device.</p>
 <div data-w="kqlcode" data-d="audited"></div>
 <p>The query groups by program, because the total says little. This is how an analyst reads such a list:</p>
 <div data-w="worked" data-d="example"></div>
@@ -214,6 +217,9 @@ ${[
 ].map(r => row(AL, ...r)).join('')}
 </tbody></table></div>
 <p>* Only if the cloud protection level is High plus or Zero tolerance. Older lists with 15 or 16 rules are out of date.</p>
+<ul class="dense">
+<li>Three rules also need <b>cloud protection</b>: prevalence, age, or trusted list; obfuscated scripts; and ransomware.</li>
+<li>Do not block with the rule about <b>PSExec and WMI commands</b> where Configuration Manager is used, because its client works through WMI. Be careful there with the rule about WMI event subscription too.</li></ul>
 <div data-w="pick" data-d="tool"></div>` },
     { id: 'deploy', title: 'Send it out, and solve conflicts', covers: [0], html: `
 <p class="lede">Start small, so that a mistake disturbs twelve people and not 600. And let only one place set the rules, because two places can disagree.</p>
@@ -225,13 +231,15 @@ ${row(CF, 'Two Intune policies, the same rule in two modes', 'That setting is he
 ${row(CF, 'PowerShell on the device, and any policy', 'The policy wins')}
 </tbody></table></div>
 <div data-w="ask" data-d="askConflict"></div>
+<p>Microsoft recommends an Intune policy. Configuration Manager, Group Policy, and PowerShell work too, with two limits:</p>
+<ul class="dense">
+<li><code>Add-MpPreference</code> adds a rule. <code>Set-MpPreference</code> <b>replaces the whole list</b>, so the other local rules are gone.</li>
+<li>An exclusion for a single rule cannot be set with PowerShell or Configuration Manager. Use Intune, the Defender portal, or Group Policy.</li></ul>
 <details class="deep"><summary>With PowerShell, on one test computer</summary><div>
 <pre class="l11-q">Add-MpPreference
   -AttackSurfaceReductionRules_Ids d4f940ab-401b-4efc-aadc-ad5f3c50688a
   -AttackSurfaceReductionRules_Actions AuditMode</pre>
 <ul class="dense"><li>In real use, type it on one line. The long number is the ID of the rule, here the one about Office child processes.</li>
-<li><code>Add-MpPreference</code> adds a rule. <code>Set-MpPreference</code> <b>replaces the whole list</b>, so the other local rules are gone.</li>
-<li>An exclusion for a single rule cannot be set with PowerShell or Configuration Manager. Use Intune, the Defender portal, or Group Policy.</li>
 <li>An exclusion counts from the next start of the program.</li></ul></div></details>` },
   ],
   data,

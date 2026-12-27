@@ -144,20 +144,25 @@ export default {
 <h3>What still works in each tier</h3>
 <p>You can <b>ask</b> the data lake something, and you pay for each question. It does not <b>keep watch</b> for you, so an analytics rule cannot read a table that is only there. Most rows of this table follow from that. Learn only the last two separately.</p>
 <div class="scroll"><table class="t stk">${head(['Feature', ...F.slice(1)])}<tbody>
-${row(F, 'Analytics rules and alerts', Y, N)}
+${row(F, 'Analytics rules, alerts, and custom detections on Sentinel tables', Y, N)}
 ${row(F, 'Workbooks (dashboards)', Y, 'Yes, with the data lake as source')}
 ${row(F, 'Search jobs: one long search that saves its result', Y, Y)}
 ${row(F, 'Summary rules: small totals made from big logs', Y, 'Yes, on one table at a time')}
 ${row(F, 'KQL jobs and notebooks', 'They can write results here', Y)}
 ${row(F, 'Restore: bring old data back to the fast tier', Y, 'No. Use a KQL job')}
 ${row(F, 'Export to another service', Y, N)}
-</tbody></table></div>` },
+</tbody></table></div>
+<p>In the data lake you pay for four things: bringing data in, storage, each gigabyte that a search reads, and computing time for notebooks. Storage is billed as if compressed <b>6 to 1</b>, so 600 GB counts as 100 GB.</p>` },
     { id: 'time', title: 'Two numbers: analytics and total', covers: [0], html: `
 <p class="lede"><b>Total retention</b> is the whole life of the data. <b>Analytics retention</b> is the fast part of that life. One lies inside the other, so you never add them.</p>
 <div data-w="steps" data-d="line"></div>
 <div data-w="ask" data-d="askInside"></div>
 <div data-w="keyfacts" data-d="facts"></div>
 <div class="callout note"><b>30 or 90 days?</b> Microsoft's pages give both as the default for Sentinel tables. What is certain: <b>the first 90 days are free</b>. Look at the value of each table, and raise it to 90 if it is lower.</div>
+<h3>When you change a number</h3>
+<ul class="dense"><li><b>Shorter total retention:</b> Microsoft waits <b>30 days</b> before it deletes the data, so you can undo it.</li>
+<li><b>Longer total retention:</b> counts for all data that is still there.</li>
+<li><b>Analytics retention:</b> a change takes effect at once.</li></ul>
 <details class="deep"><summary>Older names you may meet</summary><div><ul class="dense">
 <li><b>Archive</b> is the old name for the time after analytics retention. With the data lake, that part is now lake retention.</li>
 <li><b>Interactive retention</b> means analytics retention.</li>
@@ -177,6 +182,7 @@ ${row(P, '180 days and 1 year', 'Bringing it in, 90 days in the fast tier, and 1
 ${row(P, 'Data lake only, 5 years', 'Bringing it into the lake, and 5 years of lake storage. Hunting keeps its 30 days')}
 </tbody></table></div>
 <div data-w="ask" data-d="askCopy"></div>
+<div class="callout trap"><b>Exam trap</b> Setting a Defender table back to 30 and 30 days <b>stops</b> the copy to Sentinel. Analytics rules that read that copy go silent.</div>
 <h3>With Microsoft 365 E5</h3>
 <p>Since <b>November 15, 2026</b>, customers with Microsoft 365 E5, E7, or the Defender Suite get <b>90 days</b> included for most Defender tables. Microsoft calls this experience the Integrated Security Operations Center.</p>
 <ul class="dense"><li>More than 90 days starts at <b>180 days</b>, for new data only.</li>
@@ -199,10 +205,11 @@ ${row(L, 'Use it for', 'Firewall: blocked traffic fast, allowed traffic cheap', 
     { id: 'do', title: 'Change it, and what follows', covers: [0], html: `
 <p class="lede">Before you change a table, ask who reads it today. A rule that has lost its data finds nothing, and that looks just like a quiet day.</p>
 <div data-w="sorter" data-d="sort"></div>
+<p>Microsoft calls the logs you detect with <b>primary</b> security data, and the bulky logs for looking back <b>secondary</b> security data.</p>
 <div data-w="pick" data-d="which"></div>
-<details class="deep"><summary>Where to set it, and who may</summary><div><ul class="dense">
+<div class="callout note"><b>Where, and who</b> You set both numbers and the tier on the <b>Tables</b> page of the Defender portal: choose the table, then the <b>Retention</b> tab. You need <b>Log Analytics Contributor</b> on the workspace, or <b>Data (manage)</b> in the Defender unified roles.</div>
+<details class="deep"><summary>The full path, and what must be ready</summary><div><ul class="dense">
 <li>In the Defender portal: <b>Setup &amp; Configuration &gt; Data management &gt; Data &amp; connectors &gt; Tables</b>. Choose a table, then the <b>Retention</b> tab. The page is in preview. Older pages show it under <b>Microsoft Sentinel &gt; Configuration &gt; Tables</b>.</li>
-<li>To change it you need <b>Data (manage)</b> in the Defender unified roles, or <b>Log Analytics Contributor</b> on the workspace.</li>
 <li>The workspace must be connected to the Defender portal and be in a region that has the data lake.</li>
 <li>Split and filter rules are on the same page, and work only on tables that support data collection rules.</li></ul></div></details>
 <details class="deep"><summary>Can advanced hunting read the lake?</summary><div><p>Microsoft announced in September 2026 that it can, without restoring data first. Its list of known issues still says that for a table with longer lake retention, advanced hunting reaches only the analytics period, and that older data needs a search job. Expect this to change.</p></div></details>` },

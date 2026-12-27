@@ -227,15 +227,20 @@ ${table('Alert, and first step', ['Plan', 'An alert to recognize', 'First step']
     ['Key Vault', 'Suspicious secret listing and query in a key vault', 'Find the source, limit the firewall'],
     ['Databases', 'Potential SQL injection', 'Block the address, repair the query'],
     ['Containers', 'A program that was not part of the image (binary drift)', 'Stop the container, repair the image'],
-    ['Resource Manager', 'Azure managed from a suspicious address', 'Treat it as a stolen identity']], 'Read the alert\'s <b>Take action</b> tab too. It has steps for that very alert.')}
+    ['Resource Manager', 'Azure managed from a suspicious address', 'Treat it as a stolen identity'],
+    ['AI services', 'A jailbreak attempt was detected (somebody tries to talk an AI app out of its rules)', 'Block the user or address, check what the app can reach']], 'The alert\'s <b>Take action</b> tab has steps for that very alert. There you can also trigger an automated response, or suppress similar alerts.')}
+<p>The severity says how sure Microsoft is. <b>High</b>: probably compromised, look now. <b>Medium</b>: suspicious, often unusual activity. <b>Low</b>: may be harmless, or a blocked attack. <b>Informational</b>: useful only together with other alerts.</p>
 <div data-w="ask" data-d="askRm"></div>
 <p>For servers there are two plans. Plan 1 puts Defender for Endpoint on the server, much as on a laptop. The extra tools around it need Plan 2.</p>
 ${table('Defender for Servers: Plan 1 or Plan 2?', ['Feature', 'Plan 1', 'Plan 2'], [
-    ['Defender for Endpoint on the server', 'Yes', 'Yes'], ['Just-in-time access to ports', '<b>No</b>', 'Yes'], ['Watching files for changes', '<b>No</b>', 'Yes'], ['Scans without an agent', '<b>No</b>', 'Yes']])}
-<details class="deep"><summary>Who may do what, and what syncs</summary><div><ul class="dense">
-<li>A Security Reader sees alerts. A <b>Security Admin</b> can dismiss them and turn plans on, but cannot use <b>Fix</b> on a resource. That takes the Contributor or Owner of the subscription.</li>
+    ['Defender for Endpoint on the server', 'Yes', 'Yes'], ['Just-in-time access to ports', '<b>No</b>', 'Yes'], ['File integrity monitoring: reports changed files and registry keys. Off until you turn it on', '<b>No</b>', 'Yes'], ['Agentless scanning for weak spots, malware, and secrets', '<b>No</b>', 'Yes'], ['Free log ingestion, 500 MB a day for each server', '<b>No</b>', 'Yes']])}
+${table('Who may do what in Defender for Cloud', ['Role', 'See alerts', 'Dismiss alerts, turn plans on', 'Use Fix on a resource'], [
+    ['Security Reader', 'Yes', 'No', 'No'], ['Security Admin', 'Yes', 'Yes', '<b>No</b>'], ['Contributor or Owner of the subscription', 'Yes', 'Yes', 'Yes']], '<b>Fix</b> applies a recommendation, so it changes the resource.')}
+<div class="callout trap"><b>Exam trap</b> The status of a Defender for Cloud alert syncs both ways with the Defender portal. A Defender for <b>Endpoint</b> alert on a cloud server does <b>not</b>: close it in both portals.</div>
+<details class="deep"><summary>What arrives where, suppression, and malware scans</summary><div><ul class="dense">
 <li>All alerts except Informational ones also show in the Defender portal.</li>
-<li>The status of a Defender for Cloud alert syncs both ways. A Defender for <b>Endpoint</b> alert on a cloud server does not: close it in both portals.</li>
+<li>Defender for Cloud keeps an alert for 90 days, even if the resource is deleted.</li>
+<li>Changes to Azure itself are in the hunting table <code>CloudAuditEvents</code>.</li>
 <li>A <b>suppression rule</b> dismisses matching alerts on its own. The alert must have fired once before.</li>
 <li>Defender for Storage can scan new files for malware, up to 50 GB each. It can also delete the bad ones so that you can still restore them (soft delete).</li></ul></div></details>` },
     { id: 'cloud', title: 'Respond: cloud workloads', covers: [0], html: `
@@ -243,15 +248,21 @@ ${table('Defender for Servers: Plan 1 or Plan 2?', ['Feature', 'Plan 1', 'Plan 2
 <div data-w="worked" data-d="example"></div>
 <p>Now your turn. Wrong steps are allowed, and you see what they cost.</p>
 <div data-w="respond" data-d="cloud"></div>
-<div class="callout trap"><b>Exam trap</b> <b>Trigger automated response</b> on a Defender for Cloud alert starts a <b>logic app</b> (a workflow that you built). It is not the automated investigation of Defender XDR.</div>` },
+<p>Two things from these cases are worth remembering:</p>
+<ul class="dense">
+<li><b>Key vault alert:</b> find the source, limit access, find out which secrets were read, then replace them.</li>
+<li><b>Just-in-time access:</b> it blocks the management ports (22, 3389, 5985, 5986) in the network security group, and opens one on request, for a set address and time. When the time is up, a connection that is already open is <b>not</b> cut.</li></ul>
+<div class="callout trap"><b>Exam trap</b> <b>Trigger automated response</b> on a Defender for Cloud alert starts a <b>logic app</b> (a workflow that you built). It is not the automated investigation of Defender XDR. To start a logic app automatically, set up <b>workflow automation</b>. It reacts to alerts, recommendations, and changes in regulatory compliance.</div>` },
     { id: 'oauth', title: 'Apps that keep reading', covers: [1], html: `
 <p class="lede">Defender for Cloud Apps finds strange behavior of accounts, and risky apps that somebody has let in.</p>
 <p>An app is like a cleaning company that has its own key to your office. A new key for you does not stop them. You must take back theirs.</p>
 <div data-w="steps" data-d="why"></div>
 <div data-w="ask" data-d="askApp"></div>
+<div class="callout trap"><b>Exam trap</b> A password reset, revoked sessions, and MFA do <b>not</b> stop an OAuth app. Act on the app.</div>
+<p><b>App governance</b>, a part of Defender for Cloud Apps, watches such OAuth apps in Entra ID, Google, and Salesforce. It has its own policies and alerts. An app deserves a closer look if it has <b>high permissions</b> but is <b>rarely used</b> by other organizations, if few users allowed it, or if its name or publisher imitates a known one.</p>
 <p>There are two things to stop: the access that the app has today, and the next time somebody lets it in. Many actions do only one of them.</p>
 ${table('Actions on an app', ['Action', 'Access it has today', 'Access tomorrow'], [
-    ['Remove its permissions', 'Taken away', '<b>A user can agree again</b>'],
+    ['Remove its permissions, or revoke it (Google, Salesforce)', 'Taken away', '<b>A user can agree again</b>'],
     ['Ban it (Google, Salesforce)', 'Taken away', 'Blocked'],
     ['Ban it (Microsoft 365)', '<b>Stays</b>', 'Blocked'],
     ['Disable it in Entra ID', 'Ends with its last token', 'Blocked']], 'In Microsoft 365, a ban alone is not enough. Disable the app in Entra ID: Enterprise apps &gt; the app &gt; Properties.')}` },
@@ -263,10 +274,12 @@ ${table('Actions on an account', ['Action', 'What it does', 'Watch out'], [
     ['Confirm user compromised', 'Sets the user risk to High', 'Blocks nothing without a policy that reacts to risk']])}
 <p>Now three cases: one app, one user, and one false alarm.</p>
 <div data-w="respond" data-d="apps"></div>
+<p>Every action, by a person or a policy, is recorded under <b>Cloud apps &gt; Governance log</b>. You can undo some of them there.</p>
 <details class="deep"><summary>Names that have changed</summary><div><p>Since June 2025, Microsoft has replaced many old policies with detections that it maintains itself. Older study material uses the names on the left.</p><ul class="dense">
 <li>Activity from anonymous IP addresses: now <b>Activity from a TOR IP address</b>, and <b>Anonymous proxy activity</b>.</li>
 <li>Activity performed by terminated user: now <b>Activity by a deprovisioned user</b>.</li>
-<li>Impossible travel still exists as a policy with a sensitivity setting. It compares countries, and neighboring countries do not count.</li>
+<li>Impossible travel still exists as a policy with a sensitivity setting. It compares countries, and neighboring countries do not count. If both addresses are tagged as your own, it stays quiet, unless the sensitivity is High.</li>
+<li>Unusual behavior is judged after a learning period of 7 days.</li>
 <li>File policies end for SharePoint and OneDrive on January 6, 2027. Microsoft Purview takes over. See lesson 2.1e.</li></ul></div></details>` },
     { id: 'session', title: 'Limit a session', covers: [1], html: `
 <p class="lede">Sometimes the user is fine and the device is the risk. Then you let them in, and limit what they can do.</p>

@@ -71,7 +71,7 @@ const data = {
       ['Connectors in Microsoft Sentinel', 'Entra ID, Azure, firewalls, servers, and more', 'TimeGenerated'],
     ] },
     items: [
-      { k: 'Device', color: C.cut, text: 'One table for each kind of event. Most have <code>InitiatingProcess</code> columns, which name the program that did it. That often saves a join.' },
+      { k: 'Device', color: C.cut, text: 'One table for each kind of event. Most have <code>InitiatingProcess</code> columns, which name the program that did it. That often saves a join. Event rows arrive almost at once.' },
       { k: 'DeviceTvm', color: C.cut, text: 'TVM stands for threat and vulnerability management. A name that ends in <code>KB</code> (knowledge base) describes something in general and never names your devices.' },
       { k: 'Email, UrlClick', color: C.shape, text: '<code>EmailEvents</code>, <code>EmailUrlInfo</code>, <code>EmailAttachmentInfo</code>, <code>EmailPostDeliveryEvents</code>, and <code>UrlClickEvents</code>. Join them on <code>NetworkMessageId</code>. For Teams there are matching <code>Message</code> tables.' },
       { k: 'Identity', color: C.group, text: 'Active Directory is the company\'s own directory of users and computers. These tables see it from the servers that run it.' },
@@ -165,6 +165,7 @@ export default {
     { id: 'families', title: 'Where the answers live', covers: [0], html: `
 <p class="lede">The first word of a table name tells you which product fills it, and so where the witness stood: on the device, in the mail system, or beside the directory.</p>
 <div data-w="explorer" data-d="families"></div>
+<p>To connect the tables of one family, use the ID they share: <code>NetworkMessageId</code> for email, <code>AlertId</code> for alerts, <code>DeviceId</code> for devices. Events arrive almost at once. Tables about users and devices, such as <code>DeviceInfo</code>, are refreshed each hour.</p>
 <div data-w="ask" data-d="askEmpty"></div>` },
     { id: 'choose', title: 'Choose the table', covers: [0], html: `
 <p class="lede">Ask what the answer must contain. Then look for the table that has a column for each part. First watch, then do it yourself.</p>
@@ -173,6 +174,31 @@ export default {
 <div data-w="ask" data-d="askPhone"></div>
 <p>Some names differ by one word. Here, <b>Info</b> describes something: a link, an alert, an adapter. <b>Events</b> says that something happened. So <code>EmailUrlInfo</code> knows the link, and <code>UrlClickEvents</code> knows the click.</p>
 <div data-w="matcher" data-d="pairs"></div>
+<h3>More tables that questions ask about</h3>
+<div class="scroll"><table class="t stk"><thead><tr><th>Question</th><th>Table</th><th>Easy to confuse with</th></tr></thead><tbody>
+<tr><td>Which library file (DLL) did a program load?</td><td data-l="Table"><code>DeviceImageLoadEvents</code></td><td data-l="Easy to confuse with"><code>DeviceFileEvents</code>: a file was created or changed</td></tr>
+<tr><td>What was changed in the registry, for example to start a program at sign-in?</td><td data-l="Table"><code>DeviceRegistryEvents</code></td><td data-l="Easy to confuse with"><code>DeviceEvents</code>: antivirus and other mixed events</td></tr>
+<tr><td>Who signed this file?</td><td data-l="Table"><code>DeviceFileCertificateInfo</code></td><td data-l="Easy to confuse with"><code>DeviceFileEvents</code></td></tr>
+<tr><td>Which software is installed on a device?</td><td data-l="Table"><code>DeviceTvmSoftwareInventory</code></td><td data-l="Easy to confuse with"><code>DeviceTvmSoftwareVulnerabilities</code>: its weaknesses</td></tr>
+<tr><td>What did an app or a managed identity sign in to?</td><td data-l="Table"><code>EntraIdSpnSignInEvents</code></td><td data-l="Easy to confuse with"><code>EntraIdSignInEvents</code>: people</td></tr>
+<tr><td>Which calls were made to Microsoft Graph?</td><td data-l="Table"><code>GraphAPIAuditEvents</code></td><td data-l="Easy to confuse with"><code>CloudAppEvents</code></td></tr>
+<tr><td>Which department is a user in?</td><td data-l="Table"><code>IdentityInfo</code></td><td data-l="Easy to confuse with"><code>IdentityLogonEvents</code>: sign-ins</td></tr>
+<tr><td>What was sent in Teams?</td><td data-l="Table"><code>MessageEvents</code>, <code>MessageUrlInfo</code></td><td data-l="Easy to confuse with">The <code>Email</code> tables</td></tr>
+<tr><td>Do messages belong to one campaign?</td><td data-l="Table"><code>CampaignInfo</code> (preview)</td><td data-l="Easy to confuse with"><code>EmailEvents</code></td></tr>
+<tr><td>What did attack disruption block?</td><td data-l="Table"><code>DisruptionAndResponseEvents</code> (preview)</td><td data-l="Easy to confuse with"><code>AlertInfo</code></td></tr>
+<tr><td>How are devices and accounts connected for an attacker?</td><td data-l="Table"><code>ExposureGraphNodes</code>, <code>ExposureGraphEdges</code></td><td data-l="Easy to confuse with"><code>DeviceInfo</code></td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="t stk"><thead><tr><th>Question</th><th>Table in Sentinel</th></tr></thead><tbody>
+<tr><td>Who changed a user, a role, or an app in Entra ID?</td><td data-l="Table in Sentinel"><code>AuditLogs</code></td></tr>
+<tr><td>Who created or deleted something in an Azure subscription?</td><td data-l="Table in Sentinel"><code>AzureActivity</code></td></tr>
+<tr><td>What did people do in Exchange, SharePoint, and Teams?</td><td data-l="Table in Sentinel"><code>OfficeActivity</code></td></tr>
+<tr><td>What does the Windows security log say, such as event 4625 (failed sign-in)?</td><td data-l="Table in Sentinel"><code>SecurityEvent</code></td></tr>
+<tr><td>What did a Linux server log?</td><td data-l="Table in Sentinel"><code>Syslog</code></td></tr>
+<tr><td>What did a firewall log?</td><td data-l="Table in Sentinel"><code>CommonSecurityLog</code></td></tr>
+<tr><td>Which addresses and files are known to be bad?</td><td data-l="Table in Sentinel"><code>ThreatIntelIndicators</code></td></tr>
+<tr><td>Which alerts and incidents does Sentinel have?</td><td data-l="Table in Sentinel"><code>SecurityAlert</code>, <code>SecurityIncident</code></td></tr>
+<tr><td>Does an agent still send data?</td><td data-l="Table in Sentinel"><code>Heartbeat</code></td></tr>
+</tbody></table></div>
 <div data-w="kql" data-d="find"></div>
 <details class="deep"><summary>Names that changed</summary><div><ul class="dense">
 <li><code>AADSignInEventsBeta</code> is now <code>EntraIdSignInEvents</code>, and <code>AADSpnSignInEventsBeta</code> is now <code>EntraIdSpnSignInEvents</code>. Older study material uses the old names.</li>
@@ -182,6 +208,7 @@ export default {
 <p class="lede">The page follows the way you work: find the table, ask, read, act, and keep what was useful.</p>
 <div data-w="steps" data-d="page"></div>
 <div data-w="explorer" data-d="modes"></div>
+<p>Microsoft Security Copilot can also write the KQL for you from a question in plain words.</p>
 <h3>Limits to remember</h3>
 <p>Everyone in the company shares the same computing power. The limits stop one heavy query from slowing down all others.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Limit</th><th>Value</th><th>What it means</th></tr></thead><tbody>
@@ -189,38 +216,49 @@ ${row(LIM, 'How far back, Defender data', '<b>30 days</b>', 'Up to 90 days with 
 ${row(LIM, 'How far back, Sentinel data', 'What the table keeps', 'The retention of its analytics tier')}
 ${row(LIM, 'Rows in a result', '<b>100,000</b>', 'And 64 MB in size. Beyond that you see a part')}
 ${row(LIM, 'Run time', '<b>10 minutes</b>', 'After that, the query is stopped')}
-${row(LIM, 'Processing', 'A share for the whole company', 'Counted in 15-minute blocks. At 100%, queries are blocked until the next one')}
+${row(LIM, 'Processing', 'A share for the whole company', 'Counted in 15-minute blocks. You get a warning above 10%. At 100%, queries are blocked until the next block')}
 </tbody></table></div>
-<details class="deep"><summary>Who may hunt, and who used up the share</summary><div><ul class="dense">
-<li>Security Reader is enough to read all Defender data. In Defender's own roles, email needs <b>Email &amp; collaboration metadata (read)</b>, and alerts need <b>Security data basics (read)</b>.</li>
-<li>For Sentinel tables you need at least Microsoft Sentinel Reader on the workspace.</li>
+<p><b>Who may hunt?</b> <b>Security Reader</b> is enough to read all Defender data. For Sentinel tables you need at least <b>Microsoft Sentinel Reader</b> on the workspace. The <b>query resources report</b> shows who ran what in the last 30 days, and rates each query Low, Medium, or High.</p>
+<details class="deep"><summary>More about rights, time, and results</summary><div><ul class="dense">
+<li>In Defender's own roles, email needs <b>Email &amp; collaboration metadata (read)</b>, and alerts need <b>Security data basics (read)</b>.</li>
 <li>If you may see only some device groups, you get rows for those devices only.</li>
-<li>The <b>query resources report</b> shows who ran what in the last 30 days, and rates each query Low, Medium, or High.</li>
+<li>Times in a query are UTC. The result shows them in the time zone you chose.</li>
+<li>You can export a table to Excel. <b>Visualize as graph</b> (preview) draws up to 2,000 rows.</li>
+<li><b>Go hunt</b> looks one hour before and after, or 30 minutes for a single event.</li>
 <li>If a Defender table is also sent to Sentinel, set the time in the menu. A time in the query can switch you to the copy in Sentinel, which may hold fewer rows.</li></ul></div></details>` },
     { id: 'act', title: 'Act on what you find', covers: [1], html: `
 <p class="lede">Select rows, then <b>Take actions</b>. A name is for people. An action needs the <b>ID</b> of the thing it changes, so the ID must be in the result.</p>
 <p>You can work out the columns yourself: what exactly should change, and where? For a file, that is <b>which file</b> and <b>on which device</b>. For an email, <b>which message</b> and <b>in whose mailbox</b>.</p>
 <div data-w="takeaction" data-d="take"></div>
 <div data-w="ask" data-d="askGray"></div>
+<p>If an action is gray, check three things: the columns, the source of the rows, and your role. <b>Take actions works on Defender data only</b>, not on rows from Sentinel tables.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>Action</th><th>Columns in the result</th><th>Permission in Defender</th></tr></thead><tbody>
+<tr><td>Isolate a device, scan it, restrict apps, collect a package</td><td data-l="Columns in the result"><code>DeviceId</code></td><td data-l="Permission">Response (manage)</td></tr>
+<tr><td>Quarantine a file</td><td data-l="Columns in the result"><code>DeviceId</code>, and <code>SHA1</code> or <code>SHA256</code></td><td data-l="Permission">Response (manage)</td></tr>
+<tr><td>Disable a user</td><td data-l="Columns in the result"><code>AccountObjectId</code> in Entra ID, or an SID column such as <code>AccountSid</code> in Active Directory</td><td data-l="Permission">Response (manage)</td></tr>
+<tr><td>Move an email</td><td data-l="Columns in the result"><code>NetworkMessageId</code>, <code>RecipientEmailAddress</code></td><td data-l="Permission">Response (manage), and Email &amp; collaboration advanced actions (manage)</td></tr>
+<tr><td>Delete an email</td><td data-l="Columns in the result">The same two, and <code>EmailDirection</code>, <code>SenderFromAddress</code></td><td data-l="Permission">The same as for moving</td></tr>
+</tbody></table></div>
+<p>Each action is listed in the <b>Action center</b>, under History.</p>
 <h3>Link to incident</h3>
 <p>This saves the rows you select as an alert, in a new incident or an existing one.</p>
 <ol class="dense"><li>Select the rows, then <b>Link to incident</b>.</li><li>Give the alert a title, severity, category, and description.</li><li>Say which columns are <b>impacted assets</b> (devices, accounts, mailboxes) and which are <b>related evidence</b> (files, addresses, links). Defender data is filled in for you. For Sentinel data, you do it by hand.</li><li>Select <b>Done</b>. To find these alerts later, filter on the detection source <b>Manual</b>.</li></ol>
-<div class="callout note"><b>Older material</b> In the Defender portal, Link to incident does the job of <b>bookmarks</b>. You can no longer add a bookmark there.</div>
-<details class="deep"><summary>Roles for actions</summary><div><ul class="dense">
-<li>Devices and files: <b>Response (manage)</b>.</li><li>Email: <b>Email &amp; collaboration advanced actions (manage)</b>.</li><li>Every action is listed in the Action center, under History.</li></ul></div></details>` },
+<div class="callout note"><b>Older material</b> In the Defender portal, Link to incident does the job of <b>bookmarks</b>. You can no longer add a bookmark there.</div>` },
     { id: 'keep', title: 'Keep the query', covers: [1], html: `
 <p class="lede">Two questions decide where a query goes. Must it run <b>without you</b>? And should it raise an <b>alert</b>? If both are true, you need a rule.</p>
 <div data-w="explorer" data-d="keep"></div>
 <div data-w="pick" data-d="next"></div>` },
     { id: 'errors', title: 'When it does not run', covers: [0, 1], html: `
-<p class="lede">The message tells you where to look. The first two are about what you <b>wrote</b>. The other three are about how much the query had to <b>read</b>.</p>
+<p class="lede">The message tells you where to look. The first two are about what you <b>wrote</b>. The others are about how much the query had to <b>read</b>.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Message in the portal</th><th>What happened</th><th>What to do</th></tr></thead><tbody>
 ${row(ERR, 'A recognition error occurred.', 'A word or sign was not understood', 'Check spelling, quotes, and pipes')}
 ${row(ERR, "Failed to resolve scalar expression named 'x'", 'The column does not exist at this step', 'Check the schema, and any earlier project or summarize')}
 ${row(ERR, 'Query exceeded the timeout period.', 'It ran for more than 10 minutes', 'Filter earlier, on a shorter time')}
+${row(ERR, 'Query stopped due to excessive resource consumption.', 'This one query was too heavy', 'Give the join or summarize fewer rows')}
 ${row(ERR, 'The query cannot run because it exceeds the allowed size limit when processed.', 'A search or union over everything', 'Name the tables')}
 ${row(ERR, 'You have exceeded processing resources allocated to this tenant.', 'The company used up its share', 'Wait for the next block, then find the heavy query in the report')}
 </tbody></table></div>
+<div class="callout trap"><b>Exam trap</b> A table without rows gives no message at all. If the company does not use Defender for Identity, the <code>IdentityQueryEvents</code> table stays empty, and nothing tells you why.</div>
 <div data-w="ask" data-d="askTake"></div>
 <div data-w="kql" data-d="fix"></div>` },
   ],

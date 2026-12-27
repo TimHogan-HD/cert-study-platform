@@ -172,18 +172,19 @@ export default {
 <p>Old logs often sit in the data lake, the cheap long-term storage. A tile that reads the lake differs in three ways. Every run costs money, relative times such as <code>ago()</code> reach back only 90 days, and you must choose the visualization yourself.</p>
 <div data-w="form" data-d="make"></div>
 <div class="scroll"><table class="t stk">${head(['You do this', ...T.slice(1)])}<tbody>
-${row(T, 'Save a template', 'Makes your own copy, as a resource in Azure', 'You cannot delete the template, only your copy')}
+${row(T, 'Save a template', 'Makes your own copy, as a resource in Azure', 'First check its <b>Required data types</b>. You cannot delete the template, only your copy')}
 ${row(T, 'Edit, then Done editing', 'Changes your copy', 'Save as makes a second copy')}
 ${row(T, 'Turn on auto refresh', 'Runs all queries again every 5 minutes to 1 day', 'Off by default. It turns off again when you close the workbook')}
 ${row(T, 'Print, or save as PDF', 'Works only in the Azure portal', 'Use <b>Open in Azure</b> in the Defender portal')}
 ${row(T, 'Delete', 'Removes your copy for good', 'This cannot be undone')}
+${row(T, 'Read the data lake', 'Choose <b>Sentinel data lake</b> as data source', 'Beyond 90 days, write exact dates. The visualization <b>Set by query</b> does not work')}
 </tbody></table></div>
+<p><b>Who may:</b> to open workbooks, <b>Workbook Reader</b>. To create or delete them, <b>Microsoft Sentinel Contributor</b>, or a smaller Sentinel role together with <b>Workbook Contributor</b>.</p>
 <div data-w="ask" data-d="askWall"></div>
-<details class="deep"><summary>Where to find it, and who may</summary><div><ul class="dense">
+<details class="deep"><summary>Where to find it, and good templates</summary><div><ul class="dense">
 <li>In the Defender portal: <b>Microsoft Sentinel &gt; Threat management &gt; Workbooks</b>. With the Integrated Security Operations Center: <b>Dashboards &amp; Reports &gt; Workbooks</b>.</li>
 <li>From a template: <b>Templates</b>, choose one, check <b>Required data types</b>, then <b>Save</b> and <b>View saved workbook</b>.</li>
 <li>New: <b>Add workbook &gt; Edit</b>, then add queries, text, and parameters. For a query, choose <b>Logs</b> as data source and <b>Log Analytics</b> as resource type.</li>
-<li>To open workbooks you need <b>Workbook Reader</b>. To create and delete them you need <b>Microsoft Sentinel Contributor</b>, or a smaller Sentinel role with <b>Workbook Contributor</b>.</li>
 <li>Microsoft recommends that queries read a common format called the Advanced Security Information Model (ASIM). The workbook then works with the logs of any vendor.</li>
 <li>Good ones to start with: Microsoft Entra sign-ins, Microsoft Entra audit logs, and Data collection health monitoring.</li></ul></div></details>` },
     { id: 'soc', title: 'SOC optimization: the advice page', covers: [1], html: `
@@ -198,15 +199,17 @@ ${row(T, 'Delete', 'Removes your copy for good', 'This cannot be undone')}
 <div data-w="worked" data-d="exampleCard"></div>
 <p>Now settle seven cards yourself.</p>
 <div data-w="soccards" data-d="cards"></div>
-<details class="deep"><summary>Working with the page</summary><div><ul class="dense">
+<h3>Working with the page</h3>
+<ul class="dense">
 <li>Select <b>SOC optimization</b> in the Defender portal, then <b>View details</b> on a card. At the bottom is a link to the place where you can act, such as the Content hub or <b>Change plan</b>.</li>
 <li>Recommendations are calculated every 24 hours. A card you reactivate can take up to an hour.</li>
 <li>Status: Active, In progress, Completed, or Dismissed. Most cards complete themselves when your environment changes. <b>Lower Defender data costs never does</b>: set it yourself.</li>
-<li>Dismiss removes a card from the list. It fixes nothing.</li></ul></div></details>` },
+<li>Dismiss removes a card from the list. It fixes nothing.</li></ul>` },
     { id: 'cost', title: 'More ways to spend less', covers: [1], html: `
 <p class="lede">The bill follows the amount of data that arrives. So there are three ways to save: <b>send less</b>, pay less <b>for each gigabyte</b>, or store it <b>somewhere cheaper</b>.</p>
 <div class="scroll"><table class="t stk">${head(['Method', ...K.slice(1)])}<tbody>
-${row(K, 'Commitment tier', 'A lower price if you promise an amount, from 100 GB a day (a 50 GB tier is in preview)', 'Raise it any time. Lower it only after 31 days')}
+${row(K, 'Commitment tier', 'A lower price if you promise an amount, from 100 GB a day (a 50 GB tier is in preview)', 'Data above the amount gets the same lower price. Raise it any time. Lower it only after 31 days')}
+${row(K, 'Dedicated cluster', 'Workspaces in one region share a commitment tier', 'Together they need 100 GB a day')}
 ${row(K, 'Pre-purchase plan', 'You buy units in advance, at a discount', 'Use them within 1 year')}
 ${row(K, 'Separate workspace', 'Logs that are not about security do not pay the Sentinel price', 'Move performance logs out')}
 ${row(K, 'Data lake', 'Bulk logs at a low price', 'Rules cannot read them there')}

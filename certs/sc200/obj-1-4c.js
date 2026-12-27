@@ -73,7 +73,7 @@ const data = {
       ['Rules and data that Microsoft suggests', 'What should we do next?'],
     ] },
     items: [
-      { k: 'Active rules', color: C.ia, text: 'The view you see first. A rule counts only if it is turned on and has a technique.' },
+      { k: 'Active rules', color: C.ia, text: 'The view you see first. A rule counts only if it is turned on and has a technique. You set the technique in the rule, on the screen <b>General</b>.' },
       { k: 'Simulated rules', color: C.ca, text: 'Adds the detections that are available and not set up. It shows what is <b>possible</b>. It protects nobody.' },
       { k: 'Threat scenario', color: C.ex, text: 'A switch in the Defender portal: <b>View MITRE by threat scenario</b>. Choose the kind of attack from the list.' },
       { k: 'SOC optimization', color: C.pe, text: 'Another page in Sentinel, with cards that you can work through. A security operations center (SOC) uses it to choose its next steps.' },
@@ -124,10 +124,11 @@ export default {
 <p class="lede">Sentinel draws this grid for you and counts your rules in each cell. Before you trust a number, ask what was counted.</p>
 <div data-w="explorer" data-d="views"></div>
 <div data-w="ask" data-d="askCell"></div>
-<details class="deep"><summary>Where to find it, and who may see it</summary><div><ul class="dense">
-<li>In the Defender portal: <b>Microsoft Sentinel &gt; Threat management &gt; MITRE ATT&amp;CK</b>. In the newer menu: <b>Threat intelligence &gt; MITRE ATT&amp;CK</b>. The page is in preview.</li>
+<p>So a colored cell means "a rule exists". It does not mean that the rule works, or that its logs arrive. You find the page in the Defender portal under <b>Threat intelligence &gt; MITRE ATT&amp;CK</b>. To look at it, the role Microsoft Sentinel Reader is enough.</p>
+<details class="deep"><summary>More about the page</summary><div><ul class="dense">
+<li>In the older menu it is under <b>Microsoft Sentinel &gt; Threat management &gt; MITRE ATT&amp;CK</b>. The page is in preview.</li>
 <li>Select a technique to see its rules and hunting queries, and how many of the recommended detections you use.</li>
-<li>To look, you need the Microsoft Sentinel Reader role. To turn on or change rules, Microsoft Sentinel Contributor.</li>
+<li>To turn on or change rules, you need Microsoft Sentinel Contributor.</li>
 <li>The page follows version 18 of ATT&amp;CK.</li>
 <li>The technique of a rule is copied to its alerts, and from there to the incident.</li></ul></div></details>` },
     { id: 'gap', title: 'Find the gap that matters', covers: [0], html: `
@@ -141,7 +142,7 @@ export default {
 <div data-w="kql" data-d="proof"></div>` },
     { id: 'anom', title: 'What an anomaly is', covers: [1], html: `
 <p class="lede">For some attacks you cannot write a rule, because you can only say "this is not like usual". So Sentinel first learns what is usual.</p>
-<p>What differs from that is an anomaly. It becomes a row in the table <code>Anomalies</code>, and <b>raises no alert</b>.</p>
+<p>What differs from that is an anomaly. It becomes a row in the table <code>Anomalies</code>, and <b>raises no alert</b>. The column <code>AnomalyReasons</code> says why the row is there.</p>
 <div data-w="ask" data-d="askHint"></div>
 <p>There are two ways to learn what is usual: from the person, or from the traffic. The first three rows follow from that.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Behavior analytics (UEBA)</th><th>Machine learning rules</th></tr></thead><tbody>
@@ -149,7 +150,8 @@ ${row(U, 'The question', '<b>Who</b> acts in an unusual way?', '<b>What</b> acti
 ${row(U, 'Learns from', 'The past of this user, of similar users, and of the whole company', 'A training time, usually 7 to 21 days')}
 ${row(U, 'Example', 'An unusual sign-in, or a right that was given', 'Password guessing, beaconing, very large downloads')}
 ${row(U, 'You can change', 'Only on or off', 'The threshold and other values, in a copy')}
-${row(U, 'At the start', 'Off. You turn it on', 'On')}
+${row(U, 'Role you need', 'Security Administrator in Microsoft Entra ID, and an Azure role such as Contributor on the resource group', 'Microsoft Sentinel Contributor')}
+${row(U, 'At the start', 'Off. It takes two switches: UEBA, and then <b>Detect Anomalies</b> for the workspace', 'On')}
 ${row(U, 'After January 1, 2027', 'Goes on', 'Deprecated')}
 </tbody></table></div>
 <div class="callout note"><b>A change in January 2027</b> Microsoft says that all machine learning anomalies are deprecated on January 1, 2027. The exam outline of January 19 still lists anomalies. So learn how to tune these rules for the exam, and expect behavior analytics at work.</div>
@@ -166,6 +168,7 @@ ${row(S, 'Looks at', 'One event', 'A pattern over many events')}
 <p>So never change it blindly. You cannot edit a rule from Microsoft anyway. You copy it, and test the copy.</p>
 <div data-w="ask" data-d="askSwap"></div>
 <div data-w="anomaly" data-d="tune"></div>
+<p>Too many results usually mean that the threshold is <b>too low</b>. Raise it in the copy, and do not turn off the rule. There is one copy for each rule. It starts disabled and in Flighting. When you set it to Production, the original changes to Flighting.</p>
 <details class="deep"><summary>The same steps in the portal</summary><div><ol class="dense">
 <li>Open <b>Microsoft Sentinel &gt; Configuration &gt; Analytics</b> and the tab <b>Anomalies</b>. Select the rule and copy its ID.</li>
 <li>Look at its results. The column <code>AnomalyReasons</code> says why each one was raised.<div data-w="kqlcode" data-d="byRule"></div></li>
@@ -177,7 +180,7 @@ ${row(S, 'Looks at', 'One event', 'A pattern over many events')}
 <li><b>System &gt; Settings &gt; Microsoft Sentinel</b>, tab <b>UEBA</b>, then turn it on.</li>
 <li>Choose the directories and the logs. For on-premises Active Directory you need Defender for Identity.</li>
 <li>In the settings of the workspace, under <b>Anomalies</b>, turn on <b>Detect Anomalies</b>.</li></ol>
-<p>You need the Security Administrator role in Microsoft Entra ID, and an Azure role such as Owner or Contributor on the resource group. The workspace must have no locks. There is no license fee, but the tables it writes are billed.</p></div></details>
+<p>The workspace must have no locks. There is no license fee, but the tables it writes are billed.</p></div></details>
 <div data-w="pick" data-d="which"></div>` },
   ],
   data, widgets: { coverage: (el, d) => import('./fig-1-4c.js').then(m => m.coverage(el, d)), anomaly: (el, d) => import('./fig-1-4c.js').then(m => m.anomaly(el, d)) },

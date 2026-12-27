@@ -72,7 +72,7 @@ const data = {
     ] },
     items: [
       { k: 'Data loss prevention', color: C.dlp, text: 'Short: <b>DLP</b>. It looks at content, such as card numbers in a file or a mail. Part of Microsoft Purview.' },
-      { k: 'Insider risk management', color: C.irm, text: 'It looks at people: somebody who resigned, then downloads, renames, and copies files. Part of Microsoft Purview. Names are replaced by codes, to protect the innocent.' },
+      { k: 'Insider risk management', color: C.irm, text: 'It looks at people: somebody who resigned, then downloads, renames, and copies files. Part of Microsoft Purview. Names are replaced by codes (<b>pseudonymized</b>), to protect the innocent.' },
       { k: 'Defender for Cloud Apps', color: C.app, text: 'It looks at accounts and apps in cloud services. See lesson 2.1d.' },
     ],
   },
@@ -205,12 +205,13 @@ export default {
 <div data-w="ask" data-d="askSilent"></div>
 <p>Insider risk is a different matter. It is about colleagues, so nothing leaves Purview until somebody turns on data sharing, and an ordinary security role is not enough.</p>
 <div data-w="signals" data-d="sig"></div>
-<details class="deep"><summary>Roles, times, and automation</summary><div><ul class="dense">
-<li>Security Administrator alone is <b>not</b> enough for insider risk alerts in Defender. You need Security Operator or Security Reader, plus an insider risk role group.</li>
-<li>To see the content that matched a DLP policy, you also need the role <b>Data classification content viewer</b>.</li>
+<div class="callout trap"><b>Exam trap</b> Older material says that DLP alerts always reach the incident queue. Since early October 2026, a built-in rule stores them as behaviors, in <code>BehaviorInfo</code> and <code>BehaviorEntities</code>. To get the alerts back, turn the rule off: <b>Settings &gt; Microsoft Defender XDR &gt; Alert tuning</b>.</div>
+<div class="callout trap"><b>Exam trap</b> For insider risk alerts in Defender, <b>Security Administrator alone is not enough</b>. You need Security Operator or Security Reader, <b>plus</b> an insider risk role group.</div>
+<details class="deep"><summary>Tables, times, and automation</summary><div><ul class="dense">
+<li>With data sharing on, you can hunt insider risk in <code>DataSecurityBehaviors</code> and <code>DataSecurityEvents</code>.</li>
 <li>The Purview list of DLP alerts goes back 30 days. The Defender portal keeps incidents for 6 months.</li>
 <li>In Sentinel, automation on insider risk incidents can fail, because they arrive without alerts. Use the data connector for insider risk instead.</li>
-<li>When you classify an insider risk alert in Defender, Purview follows. True positive becomes <b>Confirmed</b>. Benign or false positive becomes <b>Dismissed</b>.</li></ul></div></details>` },
+<li>When you classify an insider risk alert in Defender, Purview follows. True positive becomes <b>Confirmed</b>. Benign or false positive becomes <b>Dismissed</b>. New and in progress are <b>Needs review</b>. This takes up to 30 minutes.</li></ul></div></details>` },
     { id: 'raj', title: 'A Friday evening', covers: [0], html: `
 <p class="lede">Raj Patel works in sales. On Friday evening, the account downloads a lot of files. A number means nothing until you know what is usual for this person. So compare Raj with Raj, and then with the others.</p>
 <div data-w="kql" data-d="hunt"></div>
@@ -226,22 +227,26 @@ ${table('What you can do from a DLP alert', ['About', 'Action', 'Use it when'], 
     ['The file', 'Delete', 'The file should not be there at all'],
     ['A mail', 'Download the mail', 'You need to read what was sent'],
     ['The user', 'Actions on the account', 'The account looks stolen'],
-    ['The device', 'Actions on the device', 'The copy was made on a computer']], 'File actions are for SharePoint and OneDrive.')}` },
+    ['The device', 'Actions on the device', 'The copy was made on a computer']], 'File actions are for SharePoint and OneDrive. To see the text that matched the policy, you also need the role <b>Data classification content viewer</b>.')}` },
     { id: 'irm', title: 'Work on an insider risk case', covers: [0], html: `
 <p class="lede">Insider risk management looks for a story: several actions that make sense only together.</p>
 <div data-w="steps" data-d="seq"></div>
 <div data-w="ask" data-d="askHide"></div>
-<p>When the story is serious, you escalate the case. That opens a case in <b>eDiscovery</b>, the tool that keeps content unchanged and exports it for legal use.</p>
+<p>When you confirm an alert, you open a case about this <b>one</b> person. From there you choose what happens next.</p>
+${table('What you can do with an insider risk case', ['Action', 'What it does'], [
+    ['Send an email notice', 'Reminds the person of the rules. The case stays <b>open</b>'],
+    ['Open a team, or run a flow', 'Brings people together in Teams, or starts a Power Automate flow'],
+    ['Escalate for investigation', 'Opens a case in <b>eDiscovery</b>, the tool that keeps content unchanged and exports it for legal use'],
+    ['Resolve the case', 'Closes it as <b>Benign</b> or as <b>Confirmed policy violation</b>']])}
 ${table('Two scales that get mixed up', ['', 'Alert severity', 'Insider risk level'], [
     ['Values', 'High, Medium, Low', 'Elevated, Moderate, Minor'],
     ['Belongs to', 'One alert', 'One person'],
-    ['Used for', 'Which alert to open first', 'Stricter rules for that person, set automatically']], 'The automatic part is named <b>Adaptive Protection</b>. It can tighten DLP rules for people with a high risk level.')}
+    ['Used for', 'Which alert to open first', 'Stricter rules for that person, set automatically']], 'The automatic part is named <b>Adaptive Protection</b>. It passes the risk level to DLP, Conditional Access, and data lifecycle management.')}
 <details class="deep"><summary>Facts about cases</summary><div><ul class="dense">
-<li>A case is about <b>one</b> person. It is Active or Closed.</li>
-<li>Sending an email notice does not close the case.</li>
-<li>You close a case as <b>Benign</b> or as <b>Confirmed policy violation</b>.</li>
+<li>A case is Active or Closed.</li>
 <li>Notes in a case cannot be changed or deleted.</li>
 <li>Policies have templates, such as <b>Data theft by departing users</b>. That one learns about resignations from a connector to the HR system, or from the deleted account in Entra ID.</li>
+<li>Other templates are <b>Data leaks</b>, <b>Risky AI usage</b>, and <b>Security policy violations</b>. The last one needs alerts from Defender for Endpoint.</li>
 <li>A DLP policy can start an insider risk policy. For that, it must create alerts with <b>High</b> severity.</li></ul></div></details>` },
     { id: 'act', title: 'Decide what to do', covers: [0], html: `
 <p class="lede">An alert about data can mean a careless user, a thief, or a stolen account. A reminder, a legal case, or a new password: each answer fits only one of them.</p>

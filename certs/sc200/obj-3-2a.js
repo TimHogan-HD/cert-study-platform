@@ -22,8 +22,8 @@ const data = {
     title: 'A supplier was hacked in May', q: 'This case is made up. It is December. A supplier asks: "Did anybody use our network to sign in to your accounts <b>since May</b>? Which accounts, and how often?" Your sign-in logs stay in fast storage for 90 days. Older ones are only in the data lake.',
     rows: [
       ['Since May. That is longer than 90 days.', 'A hunting query would run and show some rows. That is the danger: it finds September to December and <b>looks complete</b>. No error says that May is missing.', 'Read from the data lake.'],
-      ['Which accounts, and how often.', 'A search job reaches back to May too. But it brings back rows. It cannot count them for each account.', 'You need full KQL on old data: a KQL job, or restore.'],
-      ['One question, asked once.', 'Restore makes seven months fast again, and you pay for all of it. That is worth it for many different questions, not for one.', 'Run a <b>KQL job, one time</b>.'],
+      ['Which accounts, and how often.', 'A search job reaches back to May too. But it brings back rows. It cannot count them for each account.', 'You need full KQL on old data.'],
+      ['One question, asked once.', 'Restore allows full KQL too, but not for logs that are only in the data lake. And you pay for the whole period, which is worth it for many different questions, not for one.', 'Run a <b>KQL job, one time</b>.'],
       ['The result will have one row for each account.', 'The heavy reading happens once. What is left is tiny, so fast storage for it costs little.', 'Let the job save it in the analytics tier, and ask the next questions there.'],
     ],
     end: 'where is the data, what must come back, how often? Each answer removes tools from the list. Also ask what a quick query would leave out <b>without telling you</b>.',
@@ -73,11 +73,11 @@ const data = {
   find: {
     title: 'Which search fits?', tasks: [
       { id: '32a-f1', t: 'An idea', a: 'hunt', set: { w: 'now', n: 'look', r: 'once' }, q: 'You have a new idea about <b>last week\'s sign-ins</b>. It may turn out to be nothing. You want to join two tables and look.', note: 'Recent data, one look, full KQL. Nothing is faster or cheaper.' },
-      { id: '32a-f2', t: 'One address', a: 'search', set: { w: 'old', n: 'rows', r: 'once' }, q: 'The police ask about one address. You need <b>each firewall row with it from ten months ago</b>. The table is huge.', note: 'One table, one simple filter, a very large scan. The rows land in a table that ends in _SRCH.' },
-      { id: '32a-f3', t: 'Each night', a: 'job', set: { w: 'old', n: 'look', r: 'again' }, q: 'Firewall logs are kept <b>only in the data lake</b>. Each night they must be <b>matched with the list of bad addresses</b>.', note: 'A join, on the lake, on a schedule. Save the matches to the analytics tier, and an analytics rule can raise the alert.' },
+      { id: '32a-f2', t: 'One address', a: 'search', set: { w: 'old', n: 'rows', r: 'once' }, q: 'The police ask about one address. You need <b>each firewall row with it from ten months ago</b>. The analytics table is huge.', note: 'One table, one simple filter, a very large scan. The rows land in a table that ends in _SRCH.' },
+      { id: '32a-f3', t: 'Each night', a: 'job', set: { w: 'lake', n: 'look', r: 'again' }, q: 'Firewall logs are kept <b>only in the data lake</b>. Each night they must be <b>matched with the list of bad addresses</b>.', note: 'A join, on the lake, on a schedule. Save the matches to the analytics tier, and an analytics rule can raise the alert.' },
       { id: '32a-f4', t: 'Next year', a: 'sum', set: { w: 'next', n: 'totals', r: 'again' }, q: 'In a year, management wants a chart of <b>refused connections per day</b>. Keeping all rows for a year costs too much. Start today.', note: 'The rule saves a few rows each day. The full log can be deleted much earlier.' },
-      { id: '32a-f5', t: 'Audit', a: 'restore', set: { w: 'old', n: 'many', r: 'once' }, q: 'Five investigators must work through <b>two weeks from last spring</b>. They will run <b>many different queries</b> for days.', note: 'Once the two weeks are back, all KQL works at full speed. Remove it when the work is done, because the cost runs until then.' },
-      { id: '32a-f6', t: 'Last half year', a: 'job', set: { w: 'old', n: 'totals', r: 'once' }, q: 'The same chart of refused connections, but for <b>the past six months</b>. One time. The rows are in the data lake.', note: 'A summary rule starts today and cannot fill in the past. For both, use a job for the past and a rule from now on.' },
+      { id: '32a-f5', t: 'Audit', a: 'restore', set: { w: 'old', n: 'many', r: 'once' }, q: 'Five investigators must work through <b>two weeks from last spring</b>, from a table in the analytics tier with long-term retention. They will run <b>many different queries</b> for days.', note: 'Once the two weeks are back, all KQL works at full speed. Remove it when the work is done, because the cost runs until then. For logs that are only in the data lake, restore does not work: use a KQL job.' },
+      { id: '32a-f6', t: 'Last half year', a: 'job', set: { w: 'lake', n: 'totals', r: 'once' }, q: 'The same chart of refused connections, but for <b>the past six months</b>. One time. The rows are <b>only in the data lake</b>.', note: 'A summary rule starts today and cannot fill in the past. For both, use a job for the past and a rule from now on.' },
     ],
   },
   queue: {
@@ -175,14 +175,14 @@ const data = {
     title: 'All five side by side', layout: 'chips',
     cmp: { cols: ['Reads', 'Runs', 'KQL', 'Result table', 'You pay for'], rows: [
       ['Analytics tier', 'When you select it', 'Full', 'None', 'Nothing extra'], ['Data lake, up to 12 years', 'Once or on a schedule', 'Nearly full, with joins', '_KQL_CL or _KQL', 'Data read, and saving to the analytics tier'],
-      ['New rows only', 'Always on a schedule', 'Most, one workspace', '_CL', 'Saving the results'], ['One table, also old data', 'Once, up to 24 hours', 'Simple filters', '_SRCH', 'Old data read, and saving the results'], ['One table, old data', 'Once', 'Full, when it is ready', '_RST', 'Size and days, at least 2 TB and 12 hours'],
+      ['New rows only', 'Always on a schedule', 'Most, one workspace', '_CL', 'Saving the results'], ['One table, also old data', 'Once, up to 24 hours', 'Simple filters', '_SRCH', 'Old data read, and saving the results'], ['One analytics table, old data. Not the data lake', 'Once', 'Full, when it is ready', '_RST', 'Size and days, at least 2 TB and 12 hours'],
     ] },
     items: [
-      { k: 'Hunting query', color: C.cut, text: 'A query may run for up to 10 minutes.' },
-      { k: 'KQL job', color: C.shape, text: 'Up to 1 hour. Five run at once in a tenant. A sixth is <b>rejected</b>, it does not wait, so spread the start times. At most 100 enabled jobs.' },
-      { k: 'Summary rule', color: C.order, text: 'Up to 100 active rules in a workspace. When the source has the cheap Basic or Auxiliary plan, you also pay for the data read.' },
-      { k: 'Search job', color: C.group, text: 'Ten at once, 200 a day, and 100 million rows in a result. It allows <code>where</code>, <code>extend</code>, <code>project</code>, and <code>parse</code>, but not <code>summarize</code>, <code>join</code>, or <code>contains</code>. Use <code>has</code>.' },
-      { k: 'Restore', color: C.bad, text: 'Two at once, up to 60 TB, and four a week for one table. It costs money until you remove it.' },
+      { k: 'Hunting query', color: C.cut, text: 'The first choice for recent data. It answers at once.' },
+      { k: 'KQL job', color: C.shape, text: 'Old data with joins, once or on repeat. In the data lake, you pay for each gigabyte that is read, so always filter on time.' },
+      { k: 'Summary rule', color: C.order, text: 'Long trends from noisy logs. When the source has the cheap Basic or Auxiliary plan, you also pay for the data read.' },
+      { k: 'Search job', color: C.group, text: 'Each row with one value, from one table. It allows <code>where</code>, <code>extend</code>, <code>project</code>, and <code>parse</code>, but not <code>summarize</code>, <code>join</code>, or <code>contains</code>. Use <code>has</code>.' },
+      { k: 'Restore', color: C.bad, text: 'Many questions about one old period. It works for the Analytics and Basic plans, not for a table that is only in the data lake. It costs money until you remove it.' },
     ],
   },
   errors: {
@@ -193,7 +193,7 @@ const data = {
 };
 
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
-const QL = ['', 'Results', 'Results delta', 'Source'], WH = ['', 'You need'];
+const QL = ['', 'Results', 'Results delta', 'Source'];
 
 export default {
   id: '3-2a', minutes: 55, widgets: { finder, jobwindow, sumrule },
@@ -216,6 +216,12 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <div data-w="pick" data-d="queue"></div>
 <div data-w="kql" data-d="delta"></div>
 <div data-w="ask" data-d="askDelta"></div>
+<ul class="dense">
+<li><b>N/A</b> means that the data source is missing. <b>0</b> means that the query looked and found nothing.</li>
+<li>Queries come with solutions from the <b>Content hub</b>, or you write your own. You can edit only those with the source <b>Custom</b>. <b>Clone</b> any other one, and edit the copy.</li>
+<li>A new query has a name, KQL, mapped entities, and MITRE ATT&amp;CK tactics and techniques.</li>
+<li>A query marked as a <b>favorite</b> runs each time the page opens. It still raises no alert.</li>
+<li>To monitor hunting as a whole, watch for N/A, jumps in the delta, and hunts that nobody closes.</li></ul>
 <p>A hunting query may be noisy, because a person reads the result. Once a rule raises an alert for each row, the noise becomes work for the whole team. That is the difference between these three:</p>
 <div data-w="explorer" data-d="purpose"></div>
 <h3>Keep the work together: hunts <span class="tag">preview</span></h3>
@@ -223,9 +229,9 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <div class="callout note"><b>Older material</b> <b>Livestream</b> no longer exists. Use an analytics rule or a KQL job. <b>Bookmarks</b> can be created only in the Azure portal. In the Defender portal, use <b>Link to incident</b> in advanced hunting.</div>
 <details class="deep"><summary>Where it is, and who may do it</summary><div><ul class="dense">
 <li>In the Defender portal: <b>Investigation &amp; response &gt; Hunts</b>, then the <b>Queries</b> tab.</li>
+<li>The older menu says <b>Microsoft Sentinel &gt; Threat management &gt; Hunting</b>.</li>
 <li>Creating queries and hunts needs <b>Microsoft Sentinel Contributor</b>. Reader can look.</li>
-<li>A new query has a name, KQL, mapped entities, and MITRE ATT&amp;CK techniques.</li>
-<li>To monitor hunting as a whole, watch for N/A, jumps in the delta, and hunts that nobody closes.</li></ul></div></details>` },
+<li>Old bookmarks are in the table <code>HuntingBookmark</code>.</li></ul></div></details>` },
     { id: 'jobs', title: 'KQL jobs in the data lake', covers: [1], html: `
 <p class="lede">The data lake keeps logs for years at a low price, but the rules that raise alerts cannot read it. A KQL job closes that gap: it reads the lake and saves the useful rows in a table.</p>
 <div data-w="explorer" data-d="tiers"></div>
@@ -237,13 +243,20 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <div data-w="ask" data-d="askLate"></div>
 <div data-w="kql" data-d="jobs"></div>
 <div data-w="form" data-d="form"></div>
-<details class="deep"><summary>Manage jobs, and the small rules</summary><div><ul class="dense">
-<li>Create: <b>Microsoft Sentinel &gt; Data lake exploration &gt; KQL queries</b>, test the query, then <b>Create job</b>.</li>
-<li>Watch, edit, disable, or run it: <b>Data lake exploration &gt; Jobs</b>. Disabling does not stop a run that has started.</li>
-<li>Needs Security Operator, Security Administrator, or Global Administrator. For a new analytics table, the lake's own identity also needs <b>Log Analytics Contributor</b> on the workspace.</li>
+<div class="scroll"><table class="t stk"><thead><tr><th>About a KQL job</th><th>What to know</th></tr></thead><tbody>
+<tr><td><b>Create it</b></td><td>Microsoft Sentinel &gt; Data lake exploration &gt; KQL queries, then <b>Create job</b></td></tr>
+<tr><td><b>Manage it</b></td><td>Data lake exploration &gt; <b>Jobs</b>: see its history, edit, disable, run, or delete it</td></tr>
+<tr><td><b>Schedule</b></td><td>Once, or by minute, hour, day, week, or month. The first run is at least 30 minutes after you create it</td></tr>
+<tr><td><b>Role</b></td><td>Security Operator, Security Administrator, or Global Administrator</td></tr>
+<tr><td><b>New table in the analytics tier</b></td><td>The managed identity of the lake also needs <b>Log Analytics Contributor</b> on the workspace</td></tr>
+<tr><td><b>At once</b></td><td>Five in a tenant. A sixth is <b>rejected</b> and does not wait, so spread the start times</td></tr>
+<tr><td><b>Old events</b></td><td>If <code>TimeGenerated</code> is more than two days old, it is replaced with the load time. Save the real time in another column, such as <code>EventTime = TimeGenerated</code></td></tr>
+</tbody></table></div>
+<details class="deep"><summary>Small rules for jobs</summary><div><ul class="dense">
+<li>Disabling or deleting a job does not stop a run that has started.</li>
+<li>If a job runs out of time, a part of the result may still be saved.</li>
 <li>No <code>#</code> or <code>-</code> in the name. You cannot change the output columns later.</li>
-<li><code>externaldata()</code>, <code>ingestion_time()</code>, and your own saved functions do not work.</li>
-<li>If <code>TimeGenerated</code> is more than two days old, it is replaced. Save the real time in another column, such as <code>EventTime = TimeGenerated</code>.</li></ul></div></details>
+<li><code>externaldata()</code>, <code>ingestion_time()</code>, and your own saved functions do not work.</li></ul></div></details>
 <details class="deep"><summary>Customers who joined after September 23, 2026</summary><div><p>They turn the lake on in <b>Table management</b> and query it directly in advanced hunting. For heavy work on the lake, Microsoft points them to Microsoft Fabric, its data platform. The exam still names KQL jobs.</p></div></details>` },
     { id: 'summary', title: 'Summary rules', covers: [2], html: `
 <p class="lede">A summary rule counts new rows on a schedule and saves only the totals. The totals stay small, so you can keep them for years.</p>
@@ -252,20 +265,33 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <div data-w="ask" data-d="askGone"></div>
 <p>Because the rule sets the slice of time by itself, most repairs are about time.</p>
 <div data-w="pick" data-d="sumform"></div>
-<details class="deep"><summary>Create and monitor a rule</summary><div><ul class="dense">
-<li><b>Investigation &amp; response &gt; Summary rules &gt; Create</b>. It needs <b>Microsoft Sentinel Contributor</b>.</li>
-<li>Bin sizes: 20, 30, 60, 120, 180, 360, 720, or 1,440 minutes. The result is an analytics table that ends in <code>_CL</code>.</li>
-<li>A failed bin is tried again up to ten times in eight hours, and then skipped.</li>
-<li>Do not use <code>workspace()</code>, <code>union *</code>, or your own saved functions. From a Basic table, use <code>lookup</code> to add details.</li>
-<li>To see each run, turn on the diagnostic setting for summary logs and query <code>LASummaryLogs</code>.</li></ul></div></details>` },
+<div class="scroll"><table class="t stk"><thead><tr><th>About a summary rule</th><th>What to know</th></tr></thead><tbody>
+<tr><td><b>Create it</b></td><td>Investigation &amp; response &gt; Summary rules &gt; <b>Create</b>. Role: <b>Microsoft Sentinel Contributor</b></td></tr>
+<tr><td><b>Time</b></td><td>Write <b>no time filter</b>. The rule sets the window</td></tr>
+<tr><td><b>Bin size</b></td><td>20, 30, 60, 120, 180, 360, 720, or 1,440 minutes (20 minutes to 1 day)</td></tr>
+<tr><td><b>Late logs</b></td><td>Set a <b>delay</b>, up to 1,440 minutes</td></tr>
+<tr><td><b>Past data</b></td><td>Not possible. For the past, run a one-time KQL job</td></tr>
+<tr><td><b>Result</b></td><td>An analytics table that ends in <code>_CL</code>. An analytics rule can read it</td></tr>
+<tr><td><b>Failures</b></td><td>A bin is tried up to 10 times in 8 hours, and then skipped. After 8 failed bins in a row, the rule is suspended</td></tr>
+<tr><td><b>Monitor</b></td><td>Turn on the diagnostic setting for summary logs, and query <code>LASummaryLogs</code></td></tr>
+</tbody></table></div>
+<details class="deep"><summary>Small rules for the query</summary><div><ul class="dense">
+<li>Each result row also gets <code>_RuleName</code>, <code>_RuleLastModifiedTime</code>, and <code>_BinSize</code>.</li>
+<li>The older menu says <b>Microsoft Sentinel &gt; Configuration &gt; Summary rules</b>. Templates are in the Content hub (preview).</li>
+<li>Do not use <code>workspace()</code>, <code>union *</code>, or your own saved functions. From a Basic table, use <code>lookup</code> to add details.</li></ul></div></details>` },
     { id: 'five', title: 'The whole picture', covers: [0, 1, 2], html: `
 <p class="lede">You have now seen why each tool exists. Now compare what they read and what you pay for.</p>
 <p>The ending of a table name tells you which tool made it. For KQL jobs, <code>_CL</code> at the very end means that the table is in the analytics tier, so a rule can read it.</p>
 <div data-w="explorer" data-d="five"></div>
-<div data-w="matcher" data-d="errors"></div>
-<details class="deep"><summary>Who may do what</summary><div><div class="scroll"><table class="t stk"><thead><tr><th>To do this</th><th>You need</th></tr></thead><tbody>
-${row(WH, 'Hunting query, hunt, or summary rule', 'Microsoft Sentinel Contributor')}${row(WH, 'KQL job', 'Security Operator, Security Administrator, or Global Administrator')}${row(WH, 'Search job', 'Log Analytics Contributor, for example')}
-</tbody></table></div></div></details>` },
+<div class="scroll"><table class="t stk"><thead><tr><th>Tool</th><th>May run for</th><th>Limits</th><th>Role</th></tr></thead><tbody>
+<tr><td><b>Hunting query</b></td><td data-l="May run for">10 minutes</td><td data-l="Limits">No fixed number</td><td data-l="Role">Microsoft Sentinel Contributor to create, Reader to look</td></tr>
+<tr><td><b>KQL job</b></td><td data-l="May run for">1 hour</td><td data-l="Limits">5 at once in a tenant. A sixth is <b>rejected</b> and does not wait. 100 enabled</td><td data-l="Role">Security Operator, Security Administrator, or Global Administrator</td></tr>
+<tr><td><b>Summary rule</b></td><td data-l="May run for">10 minutes for each bin</td><td data-l="Limits">100 active rules in a workspace</td><td data-l="Role">Microsoft Sentinel Contributor</td></tr>
+<tr><td><b>Search job</b></td><td data-l="May run for">24 hours</td><td data-l="Limits">10 at once, 200 a day, 100 million rows in a result</td><td data-l="Role">Log Analytics Contributor, for example</td></tr>
+<tr><td><b>Restore</b></td><td data-l="May run for">Until you remove it</td><td data-l="Limits">2 at once, 4 a week for one table, 60 TB. At least 2 days of data</td><td data-l="Role">Log Analytics Contributor, for example</td></tr>
+</tbody></table></div>
+<p>A search job allows no <code>join</code>, no <code>summarize</code>, and no <code>contains</code>. Search jobs and restore start on the page <b>Microsoft Sentinel &gt; Search</b>. None of these five tools raises an alert. For that, you need an analytics rule.</p>
+<div data-w="matcher" data-d="errors"></div>` },
   ],
   data,
   traps: [
@@ -313,7 +339,7 @@ ${row(WH, 'Hunting query, hunt, or summary rule', 'Microsoft Sentinel Contributo
     { q: 'What is wrong with this summary rule? Its bin size is 360 minutes.', x: 'CommonSecurityLog\n| where TimeGenerated > ago(1h)\n| summarize count() by SourceIP', o: ['CommonSecurityLog cannot be a source', 'The bin must be 60 minutes or less', 'It needs a project line', 'The time filter drops most of the bin'], a: 3, why: 'The rule sets the window itself. With this filter, five of six hours are not counted. 360 minutes is an allowed bin size.' },
     { q: 'You need every row with one address from a very large table, eight months back. You will do this once. What fits best?', o: ['Restore of the eight months', 'A summary rule', 'A search job', 'A hunting query with a longer time range'], a: 2, why: 'A search job scans one large table for up to 24 hours. Restore pays for the whole volume, and a hunting query reads recent data.' },
     { q: 'A search job is refused. What must change?', x: 'CommonSecurityLog\n| where Message contains "198.51.100.77"\n| project TimeGenerated, SourceIP, Message', o: ['Replace contains with has', 'Remove the project line', 'Add summarize at the end', 'Join it with a second table'], a: 0, why: 'contains is blocked in search jobs because it is slow. project is allowed. summarize and join are not.' },
-    { q: 'A team needs to run many complex queries, for a week, on ten days of old logs. What do you use?', o: ['One search job for each query', 'One KQL job for each query', 'A summary rule', 'Restore'], a: 3, why: 'Restore makes the ten days fast again for any query. With jobs, each question scans the data again. Remove the restored table afterwards.' },
+    { q: 'A team needs to run many complex queries, for a week, on ten days of old logs from an analytics table. What do you use?', o: ['One search job for each query', 'One KQL job for each query', 'A summary rule', 'Restore'], a: 3, why: 'Restore makes the ten days fast again for any query. With jobs, each question scans the data again. Remove the restored table afterwards.' },
     { q: 'Which two statements about hunts and hunting queries are true? (Choose two.)', o: ['A query in a hunt is a copy', 'A hunting query opens an incident when it finds a row', 'A hunt ends as validated or invalidated', 'Queries from solutions can be edited directly'], a: [0, 2], why: 'Changing the copy leaves the original alone, and both results are useful. Queries open nothing by themselves, and those from solutions must be cloned first.' },
   ],
 };
