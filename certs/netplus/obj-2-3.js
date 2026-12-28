@@ -2,12 +2,87 @@
 const C = { ap: '#3451d1', wlc: '#8e4ec6', cl: '#5b6475', sw: '#0e9f8e', mesh: '#d4890b', rad: '#c8333b' };
 
 const data = {
+  start: {
+    problem: 'A clinic has full Wi-Fi signal at every desk. Still, calls break up each morning when everybody arrives. A colleague wants to add another access point (AP). Would that help?',
+    idea: 'The air is one cable that everybody shares. Every device in range <b>uses up time</b> on it, and every device in range can <b>listen</b>. That leaves you two jobs:',
+    points: ['<b>Share the air well:</b> channels, bands, antennas, mesh', '<b>Decide who gets in, and hide what is sent:</b> encryption, authentication, guest networks'],
+    know: ['Plan channels and widths, so that APs do not disturb each other', 'Tell SSID, BSSID, and ESSID apart', 'Choose between WPA2 and WPA3, and between a shared password and Enterprise', 'Set up Wi-Fi for guests', 'Choose the antenna and the type of access point'],
+  },
+  chancase: {
+    title: 'Fix a channel plan', q: 'Three APs stand in a row along a hallway, all on 2.4 GHz. People near AP-2 say that Wi-Fi is slow. (A made-up case.)',
+    rows: [
+      ['AP-1 is on channel 1, AP-2 on 4, AP-3 on 11. The signal near AP-2 is strong.', 'More power for AP-2? No: the signal is already strong, and its neighbors would hear it even louder.', 'Compare the channels.'],
+      ['Channels 1 and 4 are 3 steps of 5 MHz apart: 15 MHz.', 'Each signal is 20 to 22 MHz wide. So the two overlap.', 'Move AP-2 to <b>6</b>. That is 25 MHz from both 1 and 11.'],
+      ['A fourth AP goes at the end of the hallway, after AP-3.', 'Channel 8, because nobody uses it? No: it overlaps both 6 and 11.', 'Use <b>1</b> again. AP-1 is the farthest away.'],
+      ['Most laptops also support 5 GHz.', 'It reaches less far, but has far more channels. So neighbors need not share.', 'Turn on 5 GHz at 40 MHz, and band steering.'],
+    ],
+    end: 'strong signal but slow: suspect the channels, not the coverage. Use only clear channels, and repeat one as far away as you can.',
+  },
+  askWidth: {
+    q: 'An open office has 14 APs on 5 GHz. A colleague sets them all to 160 MHz, "because wider is faster". What happens?',
+    o: [
+      ['Every AP gets faster, because each one carries more data', false, 'That is true for one AP on its own. How many separate channels are left for the other 13?'],
+      ['Older laptops can no longer connect', false, 'They still connect, and use only a part of the width. What do the APs run out of?'],
+      ['Most APs have to share a channel and wait for each other', true, 'Only 2 channels of 160 MHz fit, but 12 of 40 MHz. For 14 APs, narrow channels give more speed in total.'],
+      ['The APs move to 2.4 GHz', false, 'An AP radio stays in its band. Count how many wide channels fit into 5 GHz.'],
+    ],
+  },
+  askRoam: {
+    q: 'Three APs share the SSID "Corp". To tell them apart, somebody renames one to "Corp-2". What do people notice when they walk past it with a laptop?',
+    o: [
+      ['The laptop does not move over to it by itself', true, 'A laptop roams only inside one SSID. Another name is another network. To tell APs apart, use the BSSID, which is different on every radio.'],
+      ['Nothing, because the password is still the same', false, 'The laptop does not compare passwords. How does it know that two APs belong together?'],
+      ['The laptop sees two APs with the same address', false, 'Each radio keeps its own MAC address. What did the rename change for the laptop?'],
+    ],
+  },
+  askPsk: {
+    q: 'An employee leaves, and you disable their user account. The office Wi-Fi uses <b>WPA3-Personal</b>. Can they still connect from the parking lot?',
+    o: [
+      ['No, WPA3 blocks people who left', false, 'WPA3 protects the password against guessing. Does this person need to guess?'],
+      ['No, their account is disabled', false, 'Does Personal mode ask for an account at all?'],
+      ['Only if they recorded a login before they left', false, 'They need no recording. What do they still know?'],
+      ['Yes, they still know the password', true, 'Personal mode checks one shared password, and knows nothing about accounts. Change it on every device, or use Enterprise mode, where one disabled account is enough.'],
+    ],
+  },
+  askGuest: {
+    q: 'A guest SSID has a captive portal with rules to accept. But it is in the <b>same VLAN</b> as the staff. What is wrong with that?',
+    o: [
+      ['Nothing. Whoever does not accept stays out', false, 'And whoever accepts? Which devices can that visitor reach then?'],
+      ['A visitor who accepts is inside the staff network', true, 'The portal is only a door. The VLAN and the firewall decide where the door leads. Guests need their own VLAN, with Internet only.'],
+      ['The portal does not work without its own channel', false, 'Portals and channels have nothing to do with each other. Think about what comes after the portal.'],
+    ],
+  },
+  askAnt: {
+    q: 'An omnidirectional AP hangs on the outer wall of an office. The desks on the far side have a weak signal, but the parking lot has a strong one. Why?',
+    o: [
+      ['The AP is on a crowded channel', false, 'Then it would be slow, not weak. Look at where the signal is strong.'],
+      ['Omnidirectional antennas are too weak for an office', false, 'They suit a room well. Where should this one hang for that?'],
+      ['It sends the same signal in every direction, and half of them lead outside', true, 'Move it to the middle of the room. Or use a directional patch antenna on the wall that points inward. Then fewer strangers can listen, too.'],
+    ],
+  },
+  setupcase: {
+    title: 'Plan the Wi-Fi for an office', q: 'Two floors, twelve APs, 60 employees, and many visitors. (A made-up case.)',
+    rows: [
+      ['Somebody leaves almost every month.', 'One shared password would have to change every time, on every device.', 'SSID <b>Staff</b>: Enterprise mode, 802.1X with a RADIUS server.'],
+      ['Some laptops do not support WPA3.', 'WPA3 only? That locks them out. WPA2 with AES is still acceptable.', 'Allow WPA2 and WPA3. On 6 GHz, only WPA3 is possible.'],
+      ['Visitors need the Internet, and nothing else.', 'Accounts for visitors are too much work. But they must not reach the staff network.', 'SSID <b>Guest</b>: its own VLAN, a captive portal, client isolation.'],
+      ['Twelve APs need the same settings.', 'By hand, one forgotten AP keeps old settings, and nobody coordinates the channels.', 'Lightweight APs with a <b>controller</b>.'],
+    ],
+    end: 'ask who connects, what their devices support, and what they may reach. Then ask who maintains it all.',
+  },
+  recall: { id: 'n23', items: [
+    ['Why are 1, 6, and 11 the channels to use on 2.4 GHz?', 'Channels are 5 MHz apart, but a signal is 20 to 22 MHz wide. Five steps, 25 MHz, keep two signals clear of each other.'],
+    ['The signal is strong, but Wi-Fi is slow. When does another AP help?', 'Only on a clear channel, where it takes over some of the people. On a channel in use, it shares the same air.'],
+    ['What does WPA3-Personal do better than WPA2-Personal?', 'Its handshake, SAE, gives an attacker nothing to test guesses on offline. Each guess needs a new try at the AP.'],
+    ['Why does a company use Enterprise mode instead of one password?', ['Each person has their own login, checked by a RADIUS server.', 'Block one person without changing anything for the others.', 'See who connected.']],
+    ['Eighty APs need a new SSID. How does the type of AP matter?', 'Autonomous: change 80 devices one by one. Lightweight: change it once on the controller, which sends it to every AP.'],
+  ] },
   ch: { title: 'Channel planner' },
   bands: {
     title: 'Frequency bands', layout: 'chips',
     cmp: { cols: ['Range', 'Speed', 'Non-overlapping channels (US)', 'Standards', 'Watch for'], rows: [
-      ['Longest, best through walls', 'Lowest', '3 (1, 6, 11) at 20 MHz', '802.11b/g/n/ax', 'Crowded: microwaves, Bluetooth, neighbors'],
-      ['Medium', 'High', 'Up to 25 at 20 MHz (incl. DFS)', '802.11a/n/ac/ax', 'DFS channels may move for radar'],
+      ['Longest, best through walls', 'Lowest', '3 (1, 6, 11) at 20 MHz', '802.11b/g/n/ax/be', 'Crowded: microwaves, Bluetooth, neighbors'],
+      ['Medium', 'High', 'Up to 25 at 20 MHz (incl. DFS)', '802.11a/n/ac/ax/be', 'DFS channels may move for radar'],
       ['Shortest', 'Highest', '59 at 20 MHz, 7 at 160 MHz', '802.11ax (Wi-Fi 6E) and 802.11be (Wi-Fi 7)', 'Needs new clients; WPA3 required'],
     ] },
     items: [
@@ -114,30 +189,59 @@ const data = {
 
 export default {
   id: '2-3',
-  minutes: 40,
+  minutes: 47,
   summary: 'Pick bands and channels, name and secure wireless networks, and choose the right antennas and AP architecture.',
   data,
   sections: [
     { id: 'ch', title: 'Channels and bands', covers: [0, 1], html: `
 <p class="lede">Overlapping channels interfere. Tap channels on 2.4 GHz, then switch to 5 GHz and change the width.</p>
+<div class="fig"><div class="bar"><b>Two APs that can hear each other</b></div><div class="scroll"><table class="t"><thead><tr><th>Their channels</th><th>What happens</th></tr></thead><tbody>
+<tr><td>The same</td><td>They take turns. Slower, but in order.</td></tr>
+<tr><td>Overlapping</td><td>Each hears the other as noise. Frames are damaged and sent again.</td></tr>
+<tr><td>Clear of each other</td><td>Both send at the same time.</td></tr>
+</tbody></table></div></div>
+<div data-w="worked" data-d="chancase"></div>
 <div data-w="channels" data-d="ch"></div>
+<div data-w="ask" data-d="askWidth"></div>
+<p><b>Choose a band by this rule:</b> a higher frequency reaches less far, but has room for more and wider channels.</p>
 <div data-w="explorer" data-d="bands"></div>
+<ul class="dense">
+<li><b>Why are there rules?</b> Radar uses parts of the 5 GHz band too. So an AP must listen for it, and leave the channel.</li>
+<li><b>Why set the country?</b> The legal channels and power are different in each one.</li></ul>
 <div data-w="keyfacts" data-d="regs"></div>` },
     { id: 'ids', title: 'SSIDs and network types', covers: [2, 3], html: `
-<p class="lede">One name, many radios. Click an AP, then trace a roam.</p>
+<p class="lede">One name, many radios. Select an AP, then trace a roam.</p>
 <div data-w="diagram" data-d="ids"></div>
+<div data-w="ask" data-d="askRoam"></div>
+<p><b>Which type fits?</b> Ask what has a cable: the APs, only some of them, or nothing at all.</p>
 <div data-w="explorer" data-d="types"></div>` },
     { id: 'sec', title: 'Encryption and authentication', covers: [4, 6], html: `
 <p class="lede">WPA2 is the minimum, WPA3 the target. Enterprise mode gives every user their own key.</p>
+<ul class="dense">
+<li><b>Encryption</b> answers: can a stranger in range read what is sent?</li>
+<li><b>Authentication</b> answers: who may join?</li></ul>
 <div data-w="explorer" data-d="sec"></div>
-<div data-w="ladder" data-d="auth"></div>` },
+<div class="fig"><div class="bar"><b>Why WPA3-Personal is safer</b></div><div class="scroll"><table class="t"><thead><tr><th>An attacker</th><th>WPA2-Personal</th><th>WPA3-Personal</th></tr></thead><tbody>
+<tr><td>Records a login</td><td>Tests millions of passwords at home</td><td>Must ask the AP for every guess</td></tr>
+<tr><td>Learns the password later</td><td>Can read what was recorded with that login</td><td>Old recordings stay secret (forward secrecy)</td></tr>
+</tbody></table></div></div>
+<p>Both still have one password for everybody. Compare that with Enterprise mode:</p>
+<div data-w="ladder" data-d="auth"></div>
+<div data-w="ask" data-d="askPsk"></div>` },
     { id: 'guest', title: 'Guest networks', covers: [5], html: `
 <p class="lede">Keep visitors on their own SSID and VLAN, and show them a portal first.</p>
-<div data-w="keyfacts" data-d="guest"></div>` },
+<div data-w="keyfacts" data-d="guest"></div>
+<div data-w="ask" data-d="askGuest"></div>` },
     { id: 'hw', title: 'Antennas and access points', covers: [7, 8], html: `
 <p class="lede">Shape the signal with the antenna. Scale management with a controller.</p>
+<ul class="dense">
+<li><b>An antenna adds no power.</b> It only decides where the power goes, like a bare bulb compared with a flashlight.</li>
+<li><b>Gain</b> says how strongly it focuses. More gain reaches farther, but covers a narrower area.</li></ul>
 <div data-w="compare" data-d="ant"></div>
+<div data-w="ask" data-d="askAnt"></div>
+<p><b>Who holds the settings?</b> Each AP on its own, or one controller for all of them.</p>
 <div data-w="diagram" data-d="aps"></div>
+<div data-w="worked" data-d="setupcase"></div>
 <div data-w="pick" data-d="which"></div>` },
   ],
   traps: [

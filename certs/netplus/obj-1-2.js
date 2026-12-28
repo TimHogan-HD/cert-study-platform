@@ -1,6 +1,71 @@
 // Objective 1.2: networking appliances, applications, and functions.
 const C = { rt: '#3451d1', sw: '#0e9f8e', fw: '#c8333b', sec: '#d4890b', lb: '#8e4ec6', st: '#b0568a', wl: '#2b8ac6', ext: '#5b6475' };
 const data = {
+  start: {
+    problem: 'The website is slow at noon. An attack got through last week. Calls to the branch sound broken. A vendor offers one box for each. Which box solves which problem?',
+    idea: 'Ask two things about every device: <b>where does it sit</b>, and <b>what does it read</b>? The answers tell you what it can do, and what it cannot.',
+    points: ['<b>In the path:</b> it can stop or change traffic, and it can also break it', '<b>Beside the path:</b> it sees a copy, so it can only report'],
+    know: ['Choose the right appliance for a need, and say why the others do not fit', 'Tell apart IDS and IPS, NAS and SAN, forward and reverse proxy', 'Explain what a CDN speeds up, and what it does not', 'Say when QoS helps', 'Read a TTL value'],
+  },
+  askLb: {
+    q: 'Four web servers stand behind a load balancer. One of them crashes at noon. Visitors notice almost nothing. Why?',
+    o: [
+      ['The crashed server hands its visitors to the others', false, 'A crashed server cannot do anything. Who else knows about the four servers?'],
+      ['The load balancer keeps a copy of the website and answers itself', false, 'It passes requests on. The pages come from the servers. How could it find out that one is down?'],
+      ['Health checks fail, so the others get the requests', true, 'Visitors only know the virtual IP (VIP), and that address stays up. Who answers behind it can change at any time.'],
+      ['The router finds another way to the crashed server', false, 'The way is fine, and the server is down. Which address do visitors connect to?'],
+    ],
+  },
+  askIps: {
+    q: 'A new signature is wrong: it matches normal orders in the web shop. What is the difference between having it on the IDS and on the IPS?',
+    o: [
+      ['None, because both use the same detection', false, 'They see the same thing. But what can each one do about it, given where it sits?'],
+      ['On the IPS, customers cannot order. On the IDS, there are only false alerts.', true, 'The IPS is inline, so its mistakes stop real traffic. The IDS has only a copy. So new signatures often run in alert mode first.'],
+      ['On the IDS, customers cannot order. On the IPS, there are only false alerts.', false, 'Look at the two figures again. Through which one does the traffic itself pass?'],
+    ],
+  },
+  askCdn: {
+    q: 'A shop in Denver uses a CDN. In Tokyo, product pictures now load fast, but the shopping cart is as slow as before. Why?',
+    o: [
+      ['Every cart is different, so it still comes from Denver', true, 'An edge server can only repeat what is the same for everybody. A personal page is made at the origin, the server of the shop.'],
+      ['The edge server in Tokyo is too small to hold pictures and carts', false, 'Size is not the point. What must be true of a file before a copy can serve many people?'],
+      ['A CDN works only for customers near Denver', false, 'It is the other way around: distance is what a CDN removes. Which parts of the shop can it store?'],
+    ],
+  },
+  askQos: {
+    q: 'Calls over a WAN link are choppy. The link is never more than 20% full. Someone turns on QoS for voice, and nothing improves. Why?',
+    o: [
+      ['QoS makes a link faster only after a restart', false, 'QoS never makes a link faster. What does it decide?'],
+      ['Voice must be marked CS0 to get priority', false, 'In the figure, the file transfers carry CS0 and wait. But first ask whether anything waits on this link.'],
+      ['QoS needs a load balancer at both ends', false, 'It works in the queues of routers and switches. When does such a queue fill up?'],
+      ['QoS orders a queue, and here nothing waits', true, 'Priority matters only when packets wait. On a nearly empty link, look for another cause, such as packet loss.'],
+    ],
+  },
+  askTtl: {
+    q: 'Yesterday, ping replies from a Windows server showed <b>TTL=125</b>. Today they show <b>TTL=122</b>. What changed?',
+    o: [
+      ['The server answers 3 milliseconds later', false, 'TTL counts something else than time. What subtracts 1 from it?'],
+      ['The replies now cross three more routers', true, 'It starts at 128. Yesterday: 128 - 125 = 3 routers. Today: 128 - 122 = 6. The path is longer, so the usual one may be down.'],
+      ['Three of the replies were lost', false, 'Lost replies do not appear at all. What does each router do to a packet it forwards?'],
+    ],
+  },
+  choosecase: {
+    title: 'Four requests, four choices', q: 'A small design firm sends you its wish list. (A made-up case.)',
+    rows: [
+      ['Forty people open the same drawings from shared folders.', 'A SAN sounds better. But it gives a <b>server</b> a disk, and people need <b>files</b>.', '<b>NAS</b>, over SMB'],
+      ['Internet users must never reach the web server directly.', 'A proxy. A <b>forward</b> proxy speaks for our clients going out. Here, strangers come in.', '<b>Reverse proxy</b>'],
+      ['A branch needs the head office all day: PCs, printers, phones.', 'A VPN client on each device? Printers cannot run one. So the gateways should do the work.', '<b>Site-to-site VPN</b>'],
+      ['A test lab needs its own firewall today, for two weeks.', 'A physical one is faster under heavy load. But a lab has little traffic, and shipping takes days.', '<b>Virtual firewall</b>'],
+    ],
+    end: 'who starts the traffic, what do they need to reach, and must the device act or only watch?',
+  },
+  recall: { id: 'n12', items: [
+    ['Why can an IPS block an attack, when an IDS only reports it?', 'The IPS is in the path, so every packet passes through it. The IDS gets a copy, and the original is already on its way.'],
+    ['NAS or SAN: how do you decide?', ['Ask who needs the storage.', '<b>People or programs that share files:</b> NAS', '<b>Servers that need a disk of their own:</b> SAN']],
+    ['Forward or reverse proxy: how do you tell which one it is?', 'Ask whom it speaks for. A forward proxy acts for clients that go out. A reverse proxy stands in front of servers.'],
+    ['When does QoS help, and when not?', 'It helps on a full link, because it decides who waits. It adds no bandwidth, and it does nothing on an empty link.'],
+    ['Why does an IP packet carry a TTL?', 'So that a routing loop cannot keep it alive forever. Each router subtracts 1. At 0, the packet is dropped, and ICMP type 11 goes back.'],
+  ] },
   map: {
     title: 'Where each appliance sits',
     views: [{
@@ -101,28 +166,57 @@ const data = {
 
 export default {
   id: '1-2',
-  minutes: 30,
+  minutes: 38,
   summary: 'What each network appliance does and where it sits, plus CDNs, VPNs, QoS, and TTL.',
   data,
   sections: [
     { id: 'map', title: 'Appliances in place', covers: [0], html: `
 <p class="lede">Every appliance on the exam, in one network. Each can be a physical box or a virtual appliance.</p>
 <div data-w="diagram" data-d="map"></div>
-<div data-w="explorer" data-d="appl"></div>` },
+<p><b>Why so many boxes?</b> Each one reads a different part of the same packet:</p>
+<div class="fig"><div class="bar"><b>What it reads decides what it can ask</b></div><div class="scroll"><table class="t"><thead><tr><th>Appliance</th><th>Reads</th><th>So it can ask</th></tr></thead><tbody>
+<tr><td>Switch</td><td>MAC address</td><td>Which port is this device on?</td></tr>
+<tr><td>Router</td><td>IP address</td><td>Which way is that network?</td></tr>
+<tr><td>Firewall</td><td>Addresses, ports, connections</td><td>Is this conversation allowed?</td></tr>
+<tr><td>Proxy, IPS, NGFW</td><td>Content</td><td>Is this page or file allowed?</td></tr>
+</tbody></table></div></div>
+<div data-w="explorer" data-d="appl"></div>
+<div data-w="ask" data-d="askLb"></div>
+<p><b>NAS or SAN?</b> Ask who looks after the files:</p>
+<ul class="dense">
+<li><b>NAS:</b> the box does. Clients ask for a <b>file</b>, and many can share it.</li>
+<li><b>SAN:</b> the server does. It gets an empty disk, formats it, and reads and writes <b>blocks</b>.</li></ul>` },
     { id: 'idsips', title: 'Security appliances', covers: [0], html: `
 <p class="lede">IDS and IPS use the same detection. The difference is placement.</p>
 <div data-w="diagram" data-d="idsips"></div>
+<div data-w="ask" data-d="askIps"></div>
+<p>A <b>proxy</b> speaks for somebody else. Its name depends on whom it speaks for:</p>
 <div data-w="diagram" data-d="proxy"></div>` },
     { id: 'cdn', title: 'Content delivery network', covers: [1], html: `
 <p class="lede">A CDN answers from a cache near the user. Trace "Cached image via CDN" in the map above to compare.</p>
-<div data-w="keyfacts" data-d="cdnfacts"></div>` },
+<ul class="dense">
+<li><b>Without a CDN,</b> every picture travels from your site to every visitor, however far away.</li>
+<li><b>With a CDN,</b> a server near the visitors keeps a copy. One fetch from your site serves many people.</li></ul>
+<div data-w="keyfacts" data-d="cdnfacts"></div>
+<div data-w="ask" data-d="askCdn"></div>` },
     { id: 'functions', title: 'VPN, QoS, and TTL', covers: [2], html: `
+<p class="lede">Three functions, three questions: who can get in, who goes first, and when does a packet give up?</p>
 <div data-w="explorer" data-d="vpn"></div>
+<ul class="dense">
+<li><b>Full tunnel:</b> all traffic passes the filters at HQ, but it also uses the HQ link twice.</li>
+<li><b>Split tunnel:</b> web traffic goes straight out. That saves bandwidth, but skips those filters.</li></ul>
+<h3>QoS</h3>
+<p>QoS does not make a link faster. It decides <b>who waits</b> when the link is full.</p>
 <div data-w="compare" data-d="qos"></div>
+<div data-w="ask" data-d="askQos"></div>
+<h3>TTL</h3>
+<p>A lost packet must end somewhere. So each packet carries a counter, and every router subtracts 1.</p>
 <div data-w="diagram" data-d="ttl"></div>
+<div data-w="ask" data-d="askTtl"></div>
 <div data-w="keyfacts" data-d="ttlnote"></div>
 <div class="callout trap"><b>Exam trap</b> "TTL" can mean the IP hop counter or the DNS cache lifetime. Read the context.</div>` },
-    { id: 'check', title: 'Check yourself', covers: [], html: `<div data-w="pick" data-d="which"></div>` },
+    { id: 'check', title: 'Check yourself', covers: [], html: `<div data-w="worked" data-d="choosecase"></div>
+<div data-w="pick" data-d="which"></div>` },
   ],
   traps: [
     'IDS is passive and out of band; IPS is inline and can block.',

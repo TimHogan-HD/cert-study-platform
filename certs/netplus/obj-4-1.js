@@ -1,5 +1,80 @@
 // Objective 4.1: basic network security concepts.
 const data = {
+  start: {
+    problem: 'An old office camera still has its default password. Nobody thinks a camera matters. Three weeks later, ransomware locks the payroll server. How does one lead to the other?',
+    idea: 'Every single protection fails some day. So put several in a row, and make sure that one weak spot opens only <b>a small part</b> of the network.',
+    points: ['<b>Prove who it is:</b> authentication, certificates', '<b>Limit what they may do:</b> least privilege, segments, locks', '<b>Make stolen data useless:</b> encryption', '<b>Notice it:</b> accounting, cameras, honeypots'],
+    know: ['Sort a control under confidentiality, integrity, or availability', 'Judge which of two weaknesses to fix first', 'Explain what a certificate adds to encryption', 'Choose between RADIUS, TACACS+, LDAP, and SAML', 'Explain why IoT, OT, and guests get their own segments'],
+  },
+  riskwork: {
+    title: 'Two flaws, time for one', q: 'A scan finds a flaw in the VPN gateway, and one in a lab server. Your team can fix one today. Which one? (A made-up case.)',
+    rows: [
+      ['The VPN gateway has an unpatched flaw. It faces the Internet.', 'The flaw is the <b>vulnerability</b>. The <b>threat</b> is anyone on the Internet who looks for it.', 'Likelihood: high.'],
+      ['Working attack code for it is public.', 'That code is the <b>exploit</b>. Nobody has used it on us, but that says nothing about tomorrow.', 'Likelihood: higher still.'],
+      ['Behind the gateway is the whole company network.', '<b>Impact</b> is what we lose if it happens.', 'Impact: high.'],
+      ['The flaw in the lab server has a worse score. The server has no network cable.', 'The higher score first? No: a score rates the flaw, not our case. Almost nobody can reach it.', '<b>Gateway today.</b> The lab server stays offline until it is patched.'],
+    ],
+    end: 'risk is likelihood times impact. A bad flaw that nobody can reach can wait.',
+  },
+  askRest: {
+    q: 'A file server has full-disk encryption. An attacker signs in over the network with a stolen password, and copies files. What does the disk encryption do?',
+    o: [
+      ['Nothing. The files open as usual', true, 'The running server decrypts them for every signed-in user. Encryption at rest protects a disk that somebody carries away. Against a stolen password use MFA and least privilege.'],
+      ['It makes the copied files unreadable', false, 'That is true for a stolen disk. Who reads the disk here: the thief, or the server itself?'],
+      ['It blocks the copy, because the password is not the key', false, 'The disk was unlocked when the server started. What does a signed-in user see after that?'],
+    ],
+  },
+  askCert: {
+    q: 'The admin page of a switch shows a certificate warning. A colleague says: "It is encrypted anyway, so just go on." What is the risk?',
+    o: [
+      ['The connection is not really encrypted', false, 'It is encrypted, warning or not. But encrypted to whom?'],
+      ['The certificate slows the switch down', false, 'The warning is not about speed. Which question could the browser not answer?'],
+      ['The page may belong to an attacker', true, 'Encryption hides the data on the way. It does not say who receives it. An attacker can make a certificate too, and it causes the same warning.'],
+      ['The switch will soon stop working', false, 'An expired certificate also gives a warning, but the device runs on. What does a certificate prove?'],
+    ],
+  },
+  askMfa: {
+    q: 'A sign-in asks for a password, and then for a PIN. One fake sign-in page gets both. Why did the second step not help?',
+    o: [
+      ['The PIN was too short', false, 'A long PIN would be typed into the same page. What do a password and a PIN have in common?'],
+      ['Both are something you know, so one trick gets both', true, 'MFA helps because <b>different</b> categories need different attacks. A fingerprint or a FIDO2 key cannot be typed into a page. Two steps of one kind are not MFA.'],
+      ['The two steps must be on different days', false, 'Time between them changes nothing. What matters is the kind of proof. Which kinds were asked for?'],
+    ],
+  },
+  aaawork: {
+    title: 'Which protocol does this job?', q: 'A company has its accounts in Active Directory. Four systems need sign-in. (A made-up case.)',
+    rows: [
+      ['Staff join the Wi-Fi with their own account.', 'An access point lets people on the <b>network</b>. It only has to ask: yes or no?', '<b>RADIUS</b> between the access points and the server.'],
+      ['The RADIUS server must check the account.', 'Does it need its own user list? No, the directory has one. It must be able to <b>look things up</b> there.', '<b>LDAP</b> to Active Directory, as LDAPS on port 636.'],
+      ['Juniors may use "show" on routers, but not "configure".', 'RADIUS can sign them in too. But it gives rights once, at sign-in. Here, <b>each command</b> must be checked.', '<b>TACACS+</b>'],
+      ['The HR app runs at a cloud provider.', 'Give the provider our passwords? No. The app should trust a signed statement from us.', '<b>SAML</b>, with our identity provider.'],
+    ],
+    end: 'getting on the network: RADIUS. Commands on devices: TACACS+. Looking up users: LDAP. Web apps: SAML.',
+  },
+  askHoney: {
+    q: 'At night, your honeypot reports one connection from a PC in accounting. The firewall logs thousands of blocked packets every hour. Why does the one matter more?',
+    o: [
+      ['The honeypot holds the most valuable data', false, 'It only looks valuable. Who has a reason to connect to a system that nobody uses?'],
+      ['The firewall cannot see traffic at night', false, 'It works all day. But how many of its entries are worth a look?'],
+      ['A honeypot blocks attacks, and a firewall only logs them', false, 'It is the other way round: a honeypot lets the attacker in on purpose. What do you learn from that?'],
+      ['Nobody has a normal reason to touch it', true, 'So there is almost no noise: one connection is a finding. The PC in accounting is probably taken over, and somebody is looking around from there.'],
+    ],
+  },
+  askOt: {
+    q: 'A controller in a factory has a known flaw, and a patch is out. The plant team does not install it today, but isolates the controller first. Why is that sensible?',
+    o: [
+      ['Industrial systems are not attacked', false, 'They are, and some attacks stopped whole plants. So what is the reason to wait?'],
+      ['An untested change could stop a machine', true, 'It could even hurt someone: in OT, safety and availability come first. So they test the patch, and install it at a planned stop. Until then, the segment protects it.'],
+      ['Confidentiality matters most in a factory', false, 'Which part of the CIA triad does a running machine depend on?'],
+    ],
+  },
+  recall: { id: 'n41', items: [
+    ['What is the difference between a vulnerability, a threat, an exploit, and risk?', ['One story:', 'vulnerability: the window does not close', 'threat: a burglar in the area', 'exploit: climbing in', 'risk: how likely that is, times what you would lose']],
+    ['Why is a self-signed certificate not enough, although it encrypts?', 'Nobody you trust confirms who made it. You could have an encrypted connection to an attacker.'],
+    ['Why are a password and a security question not MFA?', 'Both are something you know. One trick can get both. A second factor must be of a different kind.'],
+    ['Why does a network team often use RADIUS and TACACS+ side by side?', 'RADIUS decides who gets on the network. TACACS+ controls what each admin may do on a device, command by command, and logs it.'],
+    ['How does segmentation help with a hacked camera, and with a PCI DSS audit?', 'The attacker stays in the camera segment. And the audit covers the segment with card data, not the whole network.'],
+  ] },
   cia: {
     title: 'Which part of the CIA triad?', buckets: ['Confidentiality', 'Integrity', 'Availability'], items: [
       ['Encrypting a laptop drive', 'Confidentiality', 'Only authorized people can read it.'], ['A file hash matches the published hash', 'Integrity', 'Proves it was not altered.'], ['Redundant ISP links', 'Availability', ''], ['TLS on the intranet site', 'Confidentiality', 'TLS also gives integrity, but keeping it secret is the headline.'], ['Digital signature on a firmware image', 'Integrity', ''], ['DDoS mitigation service', 'Availability', ''], ['Role-based access to HR files', 'Confidentiality', ''], ['UPS and generator', 'Availability', ''],
@@ -110,31 +185,51 @@ const data = {
 
 export default {
   id: '4-1',
-  minutes: 40,
+  minutes: 48,
   summary: 'The vocabulary of security: CIA, encryption, certificates, identity and access, physical and deception controls, compliance, and segmentation.',
   data,
   sections: [
     { id: 'cia', title: 'CIA and risk terms', covers: [6], html: `
 <p class="lede">Every control protects confidentiality, integrity, or availability. Sort them, then pin down the risk vocabulary.</p>
+<ul class="dense">
+<li><b>Confidentiality:</b> what if the wrong person <b>reads</b> it?</li>
+<li><b>Integrity:</b> what if somebody <b>changes</b> it?</li>
+<li><b>Availability:</b> what if nobody can <b>reach</b> it?</li></ul>
 <div data-w="sorter" data-d="cia"></div>
+<div data-w="worked" data-d="riskwork"></div>
 <div data-w="matcher" data-d="terms"></div>` },
     { id: 'enc', title: 'Encryption and certificates', covers: [0, 1], html: `
 <p class="lede">Encrypt data moving and data sitting still. Certificates prove who is on the other end.</p>
 <div data-w="compare" data-d="enc"></div>
-<div data-w="layers" data-d="pki"></div>` },
+<div data-w="ask" data-d="askRest"></div>
+<p><b>Encryption does not say who is at the other end.</b> A certificate does. But anybody can make one, so somebody you trust has to sign it.</p>
+<div data-w="layers" data-d="pki"></div>
+<div data-w="ask" data-d="askCert"></div>` },
     { id: 'iam', title: 'Identity and access management', covers: [2], html: `
 <p class="lede">Authenticate, authorize, account. Then know which protocol does which job.</p>
 <div data-w="keyfacts" data-d="aaa"></div>
 <div data-w="explorer" data-d="factors"></div>
+<div data-w="ask" data-d="askMfa"></div>
 <div data-w="explorer" data-d="aaaproto"></div>
-<div data-w="ladder" data-d="saml"></div>` },
+<div data-w="ladder" data-d="saml"></div>
+<div data-w="worked" data-d="aaawork"></div>` },
     { id: 'phys', title: 'Physical, location, and deception', covers: [3, 4, 5], html: `
 <p class="lede">Locks and cameras protect the gear; geofences add location; honeypots catch the curious.</p>
-<div data-w="explorer" data-d="phys"></div>` },
+<ul class="dense">
+<li><b>Why physical security?</b> Whoever can touch a switch can unplug it, or use its console port.</li>
+<li><b>Why deception?</b> Locks and firewalls try to keep attackers out. A decoy shows you that one got in.</li></ul>
+<div data-w="explorer" data-d="phys"></div>
+<div data-w="ask" data-d="askHoney"></div>` },
     { id: 'comp', title: 'Compliance and segmentation', covers: [7, 8], html: `
 <p class="lede">Regulations decide what must be protected; segmentation keeps it contained. Trace a compromised camera.</p>
 <div data-w="explorer" data-d="comp"></div>
+<div class="fig"><div class="bar"><b>What separate segments change</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>One flat network</th><th>Segments</th></tr></thead><tbody>
+<tr><td>A hacked camera reaches</td><td>Every PC and server</td><td>Only what the firewall allows</td></tr>
+<tr><td>PCI DSS audit covers</td><td>The whole network</td><td>The segment with card data</td></tr>
+<tr><td>Guests and private devices</td><td>Next to payroll</td><td>Internet, or a few apps</td></tr>
+</tbody></table></div></div>
 <div data-w="diagram" data-d="seg"></div>
+<div data-w="ask" data-d="askOt"></div>
 <div data-w="pick" data-d="which"></div>` },
   ],
   traps: [

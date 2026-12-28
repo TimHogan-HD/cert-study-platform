@@ -2,6 +2,73 @@
 const C = { mgr: '#8e4ec6', dev: '#0e9f8e', rt: '#3451d1', log: '#d4890b', siem: '#c8333b', pc: '#5b6475' };
 
 const data = {
+  start: {
+    problem: 'On Monday, the night shift reports that the Internet was very slow from 2 to 4 a.m. Now it is fast again. How can you find out what happened, hours later?',
+    idea: 'You can only look back at what something <b>recorded</b>. Each method records another level of detail. So start from the question you need answered:',
+    points: ['<b>How much?</b> Counters, read with SNMP', '<b>Who talked to whom?</b> Flow data', '<b>What exactly was said?</b> Packet capture', '<b>What did a device notice?</b> Logs'],
+    know: ['Choose the method that answers a question', 'Calculate how busy a link was from two SNMP readings', 'Explain why SNMPv3 replaces community strings', 'Explain why anomaly alerts need a baseline', 'Read syslog levels, and say what a SIEM adds'],
+  },
+  pollcase: {
+    title: 'From two readings to "40% busy"', q: 'The NMS (network management system) reads the bytes received on a <b>100 Mbps</b> Internet link, five minutes apart. (Made-up numbers.)',
+    rows: [
+      ['09:00: 3,912,447,102 bytes.<br>09:05: 5,412,447,102 bytes.', 'Is that a lot? One reading does not say. The counter only counts up.', 'Subtract: 1,500,000,000 bytes in 300 seconds.'],
+      ['5,000,000 bytes each second.', '5 Mbps? No: links are rated in <b>bits</b>, and a byte has 8 bits.', '5,000,000 x 8 = 40,000,000 bits per second: <b>40 Mbps</b>.'],
+      ['40 Mbps on a 100 Mbps link.', 'This is an average over five minutes. A short burst to 100% would not show.', 'Utilization: <b>40%</b>. Compare it with the usual value at 9 a.m.'],
+      ['An old SNMPv1 tool shows 1,117,479,806 at 09:05, less than before.', 'Did bytes disappear? No: a 32-bit counter starts again at 0 after 4,294,967,295.', 'Read the <b>64-bit</b> counter. That needs SNMPv2c or v3.'],
+    ],
+    end: 'second reading minus first, times 8, divided by the seconds. Then compare with the speed of the link.',
+  },
+  askTrap: {
+    q: 'A switch at a branch office sends traps, but nobody set up polling. Then the switch loses power at once. What does the NMS get from it?',
+    o: [
+      ['A trap that says "power lost"', false, 'The switch would have to send it. What does it need for that?'],
+      ['An SNMP error when the next poll fails', false, 'That would help. But read the question again: who polls this switch?'],
+      ['Most likely nothing', true, 'Without power, most devices cannot send anything. Traps are fast, and polls notice silence. So use both.'],
+    ],
+  },
+  askFlow: {
+    q: 'A flow record says: 10.10.20.37 to 203.0.113.77, TCP port 22, 210 MB, start 03:02:40. Which question can it <b>not</b> answer?',
+    o: [
+      ['Which files were sent', true, 'A flow record has no payload. Port 22 is SSH, which is encrypted, so even a capture would hide the files. Look at the logs on 10.10.20.37 next.'],
+      ['Which computer sent it', false, 'The source address is in the record. Which part of the traffic is not kept?'],
+      ['When it started', false, 'The start time is in the record. What does a flow record leave out?'],
+      ['Where it went', false, 'The destination address is in the record. Think of a phone bill: what does it never show?'],
+    ],
+  },
+  askBase: {
+    q: 'A team turns on baseline alerts, and lets the tool learn "normal" in the last week of December, while the office is empty. What happens in January?',
+    o: [
+      ['Nothing, because the tool now knows the network', false, 'It knows one week. Was that a normal one?'],
+      ['The normal workday raises alarm after alarm', true, 'The tool compares with what it learned: an empty office. Learn from typical weeks, and learn again when the network changes.'],
+      ['The tool misses attacks, because every limit is too high', false, 'Think about the direction. Was there more or less traffic in that week?'],
+    ],
+  },
+  askSev: {
+    q: 'A switch sends messages to the collector at level <b>4</b>. Somebody changes its configuration, and the switch logs <code>%SYS-5-CONFIG_I</code>. The 5 is the severity. Does the collector get it?',
+    o: [
+      ['Yes, because 5 is higher than 4', false, 'Is a higher number more severe, or less?'],
+      ['Yes, because configuration changes are always sent', false, 'The level decides, not the subject. Which levels does "4" include?'],
+      ['No, only messages with exactly level 4 are sent', false, 'A setting of 4 covers several levels. In which direction?'],
+      ['No, because 5 is less severe than 4', true, 'Level 4 sends 0 to 4. To see configuration changes in one place, set at least level 5. Every step up also sends more messages.'],
+    ],
+  },
+  nightcase: {
+    title: 'Why was the Internet slow last night?', q: 'Back to the first question: slow from 2 to 4 a.m., fast again now. (A made-up case.)',
+    rows: [
+      ['SNMP graph: the Internet link was at 96% from 02:00 to 04:00. The baseline says 5%.', 'So the link was full. But a counter does not know <b>who</b> filled it.', 'Open the flow data for that time.'],
+      ['Flow data: file server 10.10.10.40 sent 80 GB to 198.51.100.40, TCP 443.', 'Stolen data? Possible. But a flow shows only that it happened, not why.', 'Read the logs of that server from 02:00.'],
+      ['Log, 02:00: "Cloud backup started, <b>full</b>". Other nights: "incremental".', 'A backup, so no attack. But why full? Something changed.', 'Check the configuration monitoring.'],
+      ['The backup job was edited on Friday, without a change request.', 'Capture packets now? It would show nothing. The traffic is over.', 'Set the job back. Add a baseline alert for the link.'],
+    ],
+    end: 'counters say <b>how much</b>, flows say <b>who</b>, logs say <b>why</b>. Each answer gives you the next question.',
+  },
+  recall: { id: 'n32', items: [
+    ['Why does an NMS use both polls and traps?', 'Polls give a steady history and notice a silent device. Traps report an event at once, without waiting for the next poll.'],
+    ['Why not simply use a long community string in SNMPv2c?', 'It is sent in plain text. Whoever captures one packet can read it. SNMPv3 with authPriv authenticates the user and encrypts the data.'],
+    ['When is flow data enough, and when do you need a packet capture?', 'Flow data: who, how much, and when, for months. Capture: the exact exchange, for example a failing handshake.'],
+    ['Why can a fixed limit of 80% miss an attack at night?', 'At night, 41% may be far too much, but it stays below 80%. A baseline knows what is normal for each hour.'],
+    ['Logs are already on every device. Why send them to a collector?', ['Three reasons:', 'A dead or attacked device can lose its own logs.', 'You search one place.', 'A SIEM can connect events from several devices.']],
+  ] },
   snmp: {
     title: 'SNMP: polls and traps', intro: 'A monitoring server (the manager) watches a switch (the agent). It can ask for a value (poll), the switch can report a problem on its own (trap), or the manager can change a setting (set).', lanes: ['NMS (manager)', 'SW1 (agent)'],
     scen: [
@@ -109,29 +176,48 @@ const data = {
 
 export default {
   id: '3-2',
-  minutes: 40,
+  minutes: 47,
   summary: 'Collect the right data (SNMP, flows, packets, logs), know what normal looks like, and get alerted when it changes.',
   data,
   sections: [
     { id: 'snmp', title: 'SNMP', covers: [0], html: `
 <p class="lede">Managers poll agents on UDP 161; agents send traps to UDP 162. Step through each.</p>
+<ul class="dense">
+<li><b>Manager (NMS):</b> the server that asks and collects.</li>
+<li><b>Agent:</b> the software on the switch that answers.</li>
+<li><b>OID:</b> the number of one value, such as "bytes received on port 7". The <b>MIB</b> lists all of them.</li></ul>
 <div data-w="ladder" data-d="snmp"></div>
 <div data-w="explorer" data-d="snmpv"></div>
-<div data-w="keyfacts" data-d="mib"></div>` },
+<div data-w="keyfacts" data-d="mib"></div>
+<div data-w="ask" data-d="askTrap"></div>
+<div data-w="worked" data-d="pollcase"></div>` },
     { id: 'data', title: 'Flows, packets, and mirroring', covers: [1, 3], html: `
 <p class="lede">Flow data tells you who talked; a packet capture tells you what they said.</p>
+<ul class="dense">
+<li><b>Flow data is like a phone bill:</b> who called whom, when, and for how long.</li>
+<li><b>A capture is like a recording</b> of the call. But if the traffic is encrypted, the recording is too.</li></ul>
 <div data-w="compare" data-d="cap"></div>
+<div data-w="ask" data-d="askFlow"></div>
+<p><b>Why mirror a port?</b> A switch sends a frame only to the port that needs it. An analyzer on another port sees almost nothing.</p>
 <div data-w="diagram" data-d="mirror"></div>` },
     { id: 'base', title: 'Baselines and anomaly alerts', covers: [1], html: `
 <p class="lede">A fixed threshold cannot tell busy from wrong. Switch between the two methods.</p>
-<div data-w="baseline" data-d="bl"></div>` },
+<div data-w="baseline" data-d="bl"></div>
+<div data-w="ask" data-d="askBase"></div>` },
     { id: 'logs', title: 'Log aggregation', covers: [2], html: `
 <p class="lede">Ship logs to one place with accurate time, then let a SIEM find the story.</p>
+<div class="fig"><div class="bar"><b>Where the logs are</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>On each device</th><th>On a collector</th></tr></thead><tbody>
+<tr><td>The device dies</td><td>Its logs can be lost</td><td>A copy is safe</td></tr>
+<tr><td>An attacker gets in</td><td>Can delete the traces</td><td>Has to break into a second system</td></tr>
+<tr><td>You compare five devices</td><td>Five logins</td><td>One search, if all clocks agree (NTP)</td></tr>
+</tbody></table></div></div>
 <div data-w="diagram" data-d="logs"></div>
-<div data-w="flipgrid" data-d="sev"></div>` },
+<div data-w="flipgrid" data-d="sev"></div>
+<div data-w="ask" data-d="askSev"></div>` },
     { id: 'tools', title: 'Monitoring solutions', covers: [3, 4], html: `
 <p class="lede">Different questions, different tools.</p>
-<div data-w="explorer" data-d="tools"></div>` },
+<div data-w="explorer" data-d="tools"></div>
+<div data-w="worked" data-d="nightcase"></div>` },
     { id: 'live', title: 'Watch it live', covers: [1, 2], html: `
 <p class="lede">Capture a few packets on LNX1, then read SW1's log buffer.</p>
 <div data-w="term" data-dev="LNX1" data-cmds='["sudo tcpdump -c 8","sudo tcpdump -c 4 port 53","ss -tunp"]'></div>

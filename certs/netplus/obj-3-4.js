@@ -1,5 +1,82 @@
 // Objective 3.4: IPv4 and IPv6 network services.
 const data = {
+  start: {
+    problem: 'A new VLAN 40 is ready. Every PC in it shows an address that starts with 169.254, and nothing works. The DHCP server is up, and other VLANs are fine. What is missing?',
+    idea: 'A device that starts knows nothing, so it <b>asks</b>: for an address, for names, for the time. For each service, find out who answers, and whether the question gets there.',
+    points: ['<b>Does it arrive?</b> A broadcast stops at the router.', '<b>Who knows the answer?</b> A DHCP scope, a DNS zone, a clock.', '<b>Can you trust the answer?</b> DNSSEC and NTS prove that it is genuine.'],
+    know: ['Plan a DHCP scope with exclusions, reservations, options, and a relay', 'Explain how an IPv6 host gets an address without a DHCP server', 'Choose the right DNS record, and explain why an old answer stays around', 'Tell apart what DNSSEC, DoT, and DoH protect', 'Say what breaks when a clock is wrong'],
+  },
+  askScope: {
+    q: 'You add <code>ip helper-address</code> in VLAN 40 (10.10.40.0/24). The DHCP server has scopes for 10.10.20.0/24 and 10.10.30.0/24 only. What does a PC in VLAN 40 get?',
+    o: [
+      ['A free address from one of the two scopes', false, 'That address would be useless in VLAN 40. What does giaddr tell the server?'],
+      ['An address that the router picks for it', false, 'A relay only passes messages on. Who holds the list of free addresses?'],
+      ['No offer, so it ends up with 169.254', true, 'The request arrives with giaddr 10.10.40.1. No scope fits that subnet, so the server has nothing to offer. A new VLAN needs a relay <b>and</b> a scope.'],
+    ],
+  },
+  scopework: {
+    title: 'Plan DHCP for a new VLAN', q: 'VLAN 30 is 10.10.30.0/24, with 120 laptops, four printers, and one badge reader. The DHCP server is 10.10.10.10. (A made-up case.)',
+    rows: [
+      ['120 laptops. The gateway is 10.10.30.1.', 'The whole subnet? No: the server could hand out the address of the gateway.', '<b>Scope:</b> 10.10.30.20 to .199. That is 180 addresses.'],
+      ['The printers are set by hand to .50 to .53.', 'A reservation? No: these printers never ask DHCP. The server only has to skip them.', '<b>Exclusion:</b> .50 to .53. That leaves 176.'],
+      ['The badge reader uses DHCP, but must always be .60.', 'It asks like a laptop does. So the server must recognize it.', '<b>Reservation:</b> its MAC address gets .60.'],
+      ['You copy the options from the scope of VLAN 20.', 'DNS is the same server. But the gateway there is 10.10.20.1, which VLAN 30 cannot reach.', '<b>Options:</b> 3 is 10.10.30.1, and 6 is 10.10.10.10.'],
+      ['The server is in another VLAN.', 'A Discover is a broadcast. It stops at the router.', '<b>Relay:</b> <code>ip helper-address 10.10.10.10</code> on the VLAN 30 gateway.'],
+    ],
+    end: 'range, then what to skip, then what to fix to one device, then the options, then the way to the server.',
+  },
+  askSlaac: {
+    q: 'The router of an IPv6-only network is down. A PC starts and gets no Router Advertisement. What address does it have?',
+    o: [
+      ['Only a link-local address, fe80::', true, 'It builds that one without help. A global address needs the prefix, and only the router announces it. So it can talk to its own link, and no further.'],
+      ['No address, because there is no DHCP server', false, 'Look at the first step of the figure again. Did the PC need anybody for it?'],
+      ['A global address, built from its MAC address', false, 'The MAC address can give the second half. Where does the first half come from?'],
+      ['An address that starts with 169.254', false, 'That is what IPv4 does when nobody answers. What does IPv6 build first?'],
+    ],
+  },
+  askTtl: {
+    q: 'You move a website, and change its A record at 9:00. The record has a TTL of 3600 seconds. At 9:30, some users still reach the old server. Why?',
+    o: [
+      ['The change has not reached the root servers yet', false, 'Root servers only know who runs .com and the like. Who gave these users their answer?'],
+      ['Their resolver still has the old answer in its cache', true, 'It looked the name up before 9:00, and may reuse the answer for up to an hour. So lower the TTL well <b>before</b> a planned move.'],
+      ['Their PCs need a new DHCP lease', false, 'DHCP tells a PC which DNS server to use. That did not change. What did change?'],
+    ],
+  },
+  recwork: {
+    title: 'Which records does a new domain need?', q: 'A company sets up its domain example.com. Go through the wishes one by one. (A made-up case.)',
+    rows: [
+      ['www must open the web server at 203.0.113.80.', 'I have a name, and I need an IPv4 address.', '<b>A</b> record. If the server also has IPv6, an <b>AAAA</b> record too.'],
+      ['shop is run by a provider. They gave you a name, not an address.', 'I could look up the address and use an A record. But when they change it, the shop is gone.', '<b>CNAME</b> to the name of the provider.'],
+      ['Mail for the domain goes to a mail service.', 'An A record is not enough: a sending server asks which host takes the <b>mail</b>.', '<b>MX</b> record, with a priority and the <b>name</b> of the mail server.'],
+      ['The mail service wants proof that the domain is yours.', 'Only the owner can change the zone. So a text in the zone is the proof.', '<b>TXT</b> record with their code. SPF goes in another TXT record.'],
+      ['Logs should show a name for 203.0.113.80.', 'The other direction: I have an address, and I need a name.', '<b>PTR</b> record in the reverse zone.'],
+    ],
+    end: 'ask what you have, and what you need. That pair names the record.',
+  },
+  askSec: {
+    q: 'Your domain is signed with DNSSEC. A user on hotel Wi-Fi looks up a name in it. The user\'s laptop uses plain DNS. Can the hotel see which name?',
+    o: [
+      ['No, because the records are signed', false, 'A signature shows who wrote something. Does it stop anybody from reading it?'],
+      ['No, because DNSSEC uses its own port', false, 'DNSSEC uses the normal port 53. What would make the question unreadable?'],
+      ['Only if the hotel has the public key', false, 'The public key checks a signature. Is there anything here to decrypt?'],
+      ['Yes, the question travels in plain text', true, 'DNSSEC proves that the <b>answer</b> is genuine. To hide the <b>question</b>, use DoT or DoH. They solve different problems, so you can use both.'],
+    ],
+  },
+  askTime: {
+    q: 'An attacker can send false time to a server that uses NTP. What could the attacker gain by setting its clock <b>back</b>?',
+    o: [
+      ['Nothing, because time is not secret', false, 'Right, it is not secret. But what does the server decide by looking at the clock?'],
+      ['The server would accept an expired certificate', true, 'It checks the validity dates against its own clock. Logs would show wrong times too. So the time source must be trusted, and NTS proves who sent the time.'],
+      ['They could read the encrypted traffic of the server', false, 'The keys do not change with the clock. What on the server has a start and an end date?'],
+    ],
+  },
+  recall: { id: 'n34', items: [
+    ['A new VLAN gets only 169.254 addresses, and the DHCP server is in another VLAN. What two things do you check?', ['The way there, and the answer:', 'the relay on the gateway of the VLAN', 'a scope on the server for that subnet']],
+    ['When do you use an exclusion, and when a reservation?', 'Exclusion: the device has an address set by hand, so DHCP must skip it. Reservation: the device asks DHCP, and must always get the same address.'],
+    ['How does an IPv6 host get a global address without a DHCP server?', 'The router announces the prefix. The host adds its own interface ID, and checks that nobody else uses the address.'],
+    ['Is a non-authoritative answer wrong?', 'No. It comes from a server that does not host the zone, usually from its cache. It can be out of date until the TTL ends.'],
+    ['What is the difference between DNSSEC and DNS over HTTPS?', 'DNSSEC signs the answer, so nobody can forge it. DNS over HTTPS encrypts question and answer, so nobody on the way can read them.'],
+  ] },
   dora: {
     title: 'DHCP, step by step',
     scen: [
@@ -124,29 +201,60 @@ const data = {
 
 export default {
   id: '3-4',
-  minutes: 45,
+  minutes: 52,
   summary: 'Hand out addresses with DHCP and SLAAC, resolve names with DNS and keep it trustworthy, and keep every clock in sync.',
   data,
   sections: [
     { id: 'dhcp', title: 'DHCP', covers: [0], html: `
 <p class="lede">Four messages get a host an address: Discover, Offer, Request, Acknowledge. Then see what a relay adds.</p>
+<ul class="dense">
+<li><b>Why a broadcast?</b> The PC has no address, and does not know where the server is.</li>
+<li><b>Why four messages, not two?</b> Several servers may answer. The PC picks one offer, and tells all of them which.</li></ul>
 <div data-w="ladder" data-d="dora"></div>
+<div data-w="ask" data-d="askScope"></div>
 <div data-w="explorer" data-d="dhcp"></div>
+<div data-w="worked" data-d="scopework"></div>
 <div data-w="sorter" data-d="dhcpfail"></div>` },
     { id: 'slaac', title: 'SLAAC', covers: [1], html: `
 <p class="lede">IPv6 hosts can build their own global address from the router's advertisement.</p>
-<div data-w="ladder" data-d="slaac"></div>` },
+<div class="fig"><div class="bar"><b>Who tells the host what</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>IPv4 with DHCP</th><th>IPv6 with SLAAC</th></tr></thead><tbody>
+<tr><td>Address</td><td>The server leases one</td><td>The host builds its own</td></tr>
+<tr><td>Gateway</td><td>Option 3</td><td>The router announces itself</td></tr>
+<tr><td>DNS server</td><td>Option 6</td><td>Router Advertisement, or stateless DHCPv6</td></tr>
+<tr><td>List of who has what</td><td>The lease table</td><td>None. That is what <b>stateless</b> means</td></tr>
+</tbody></table></div></div>
+<div data-w="ladder" data-d="slaac"></div>
+<div data-w="ask" data-d="askSlaac"></div>` },
     { id: 'dns', title: 'DNS', covers: [2, 3], html: `
 <p class="lede">Follow one lookup from the PC to the authoritative server, then learn the records and zones.</p>
+<ul class="dense">
+<li><b>Why so many servers?</b> No server knows every name. Each level only knows who runs the next one.</li>
+<li><b>Recursive question:</b> "Bring me the final answer."</li>
+<li><b>Iterative question:</b> "Tell me what you know, or whom to ask next."</li></ul>
 <div data-w="ladder" data-d="dnsres"></div>
+<div data-w="ask" data-d="askTtl"></div>
 <div data-w="flipgrid" data-d="rr"></div>
+<div data-w="worked" data-d="recwork"></div>
 <div data-w="pick" data-d="rrpick"></div>
+<ul class="dense">
+<li><b>Authoritative or not</b> is about who answers: a server that hosts the zone, or a cache.</li>
+<li><b>Primary or secondary</b> is about where changes are made. Both host the zone, so <b>both are authoritative</b>.</li></ul>
 <div data-w="explorer" data-d="zones"></div>
+<ul class="dense">
+<li><b>Is the answer genuine?</b> Plain DNS cannot tell. DNSSEC can.</li>
+<li><b>Who can read the question?</b> With plain DNS, everybody on the way. DoT and DoH hide it.</li></ul>
 <div data-w="explorer" data-d="dnssec"></div>
+<div data-w="ask" data-d="askSec"></div>
+<p><b>Only one PC reaches the wrong server?</b> Check its hosts file. <code>nslookup</code> asks the DNS server directly, so it does not show such an entry.</p>
 <div data-w="keyfacts" data-d="hosts"></div>` },
     { id: 'time', title: 'Time protocols', covers: [4], html: `
 <p class="lede">Logs, certificates, and Kerberos all depend on accurate, trustworthy time.</p>
-<div data-w="explorer" data-d="time"></div>` },
+<ul class="dense">
+<li><b>Logs:</b> you can put events from two devices in order only if their clocks agree.</li>
+<li><b>Certificates:</b> each has a start and an end date.</li>
+<li><b>Kerberos</b> (Windows domain sign-in): requests carry the time, so that a recorded one cannot be sent again later.</li></ul>
+<div data-w="explorer" data-d="time"></div>
+<div data-w="ask" data-d="askTime"></div>` },
     { id: 'live', title: 'Try it', covers: [0, 2], html: `
 <p class="lede">Check PC1's lease and DNS settings, then look up records from PowerShell and Linux.</p>
 <div data-w="term" data-dev="PC1" data-cmds='["ipconfig /all","Resolve-DnsName intranet.corp.example.com","Resolve-DnsName 10.10.10.20","nslookup -type=mx corp.example.com","ipconfig /displaydns"]'></div>

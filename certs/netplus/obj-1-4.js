@@ -9,6 +9,81 @@ const C = { icmp: '#d4890b', tcp: '#3451d1', udp: '#0e9f8e', gre: '#c8333b', esp
 const known = {}; PORTS.forEach(p => p[0].split('/').forEach(n => { if (/^\d+$/.test(n)) known[+n] = (known[+n] ? known[+n] + ', ' : '') + p[1]; }));
 
 const data = {
+  start: {
+    problem: 'Users can open the web page of a server, but remote desktop to the same server times out. Same server, same cable, same address. How can one work and the other not?',
+    idea: 'An IP address brings a packet to a <b>machine</b>. The protocol and the port bring it to a <b>program</b>. A firewall can allow or block each program separately.',
+    points: ['<b>Destination address:</b> one host, a group, all, or the nearest', '<b>Protocol number:</b> what is inside the packet', '<b>Port:</b> which program gets it'],
+    know: ['Name the port of each protocol on the official list', 'Work out which ports a firewall must allow, and in which direction', 'Say when TCP fits and when UDP does', 'Tell apart GRE, ESP, AH, and IKE', 'Tell a closed port from a filtered one'],
+  },
+  askApps: {
+    q: 'Edge and Chrome on one PC open the same website: 203.0.113.10, TCP port 443. How does the PC know which reply belongs to which browser?',
+    o: [
+      ['The website puts the name of the browser into each reply', false, 'The PC sorts replies before it reads any content. Which of the five values can differ here?'],
+      ['Each browser gets an IP address of its own', false, 'The PC has one address, and both browsers use it. What else does the PC choose for each connection?'],
+      ['The replies come back in the same order as the requests', false, 'Order is not reliable between two connections. Compare the five values: four are the same.'],
+      ['Each connection has a different source port', true, 'The PC picks a free port for each one, such as 50133 and 50134. Replies go to that port, so they reach the right browser.'],
+    ],
+  },
+  askUdp: {
+    q: 'A packet of a phone call gets lost. TCP would send it again. Why is it better here that UDP does not?',
+    o: [
+      ['The packet would arrive too late to be played', true, 'The call has moved on. A tiny gap is better than waiting. A file is the opposite: every byte counts, and a short wait does not matter.'],
+      ['Sending it again would use too much bandwidth', false, 'One small packet costs almost nothing. What does the listener need: every packet, or packets on time?'],
+      ['UDP notices the loss and repairs the sound itself', false, 'UDP has no acknowledgments, so it does not notice. What would happen to the call while it waits?'],
+    ],
+  },
+  askAh: {
+    q: 'A packet protected by AH passes a NAT router, and the receiver throws it away. Why?',
+    o: [
+      ['NAT cannot forward encrypted packets', false, 'AH does not encrypt. What does it do to the header that NAT works on?'],
+      ['AH uses UDP 500, and NAT blocks that port', false, 'That port belongs to IKE. AH has no port. What does NAT change in a packet?'],
+      ['NAT changed an address that AH had signed', true, 'The receiver checks the signature, and it no longer fits. AH cannot tell NAT from an attacker: both change the packet on the way.'],
+      ['The packet became too large', false, 'NAT replaces an address, so the size stays the same. What does AH promise about the packet?'],
+    ],
+  },
+  askSftp: {
+    q: 'A firewall lets a partner reach only TCP port 22 on your server. <b>SFTP</b> works, but <b>FTPS</b> does not. Why?',
+    o: [
+      ['FTPS is not encrypted, so the firewall refuses it', false, 'The S in FTPS stands for encryption too. What does the firewall look at?'],
+      ['SFTP travels inside SSH, and FTPS is FTP with ports of its own', true, 'SFTP is a part of SSH, so it needs only port 22. FTPS uses 989 and 990. The names are similar, but the protocols are not.'],
+      ['SFTP uses UDP, which firewalls do not check', false, 'Firewalls check UDP too, and SFTP does not use it. Which other protocol lives on port 22?'],
+    ],
+  },
+  askDhcp: {
+    q: 'The DHCP server moves to another VLAN. Now new laptops get no address, although a router connects both VLANs. Why?',
+    o: [
+      ['The server listens on another port after the move', false, 'It is still UDP 67. How does a laptop without an address look for the server?'],
+      ['The laptops still have the old IP address of the server', false, 'A new laptop knows no server address at all. So where does it send its first message?'],
+      ['The laptops ask with a broadcast, and a router does not forward it', true, 'The request stays in the VLAN of the laptop. A DHCP relay on the router fixes this: it passes the request to the server as unicast.'],
+    ],
+  },
+  rulecase: {
+    title: 'Which ports does the branch need?', q: 'A new branch firewall blocks everything. The servers are at head office. Which ports do you allow? (A made-up case.)',
+    rows: [
+      ['Mail programs send mail through the mail server.', 'Mail is SMTP, so 25? That is for mail between <b>servers</b>. Users sign in and submit.', 'Allow TCP <b>587</b> to the mail server.'],
+      ['PCs look up names.', 'DNS is UDP 53. But large replies switch to TCP.', 'Allow UDP <b>and</b> TCP <b>53</b> to the DNS server.'],
+      ['Branch switches report faults to the monitoring server.', 'SNMP is 161? There, the manager asks the switch. A <b>trap</b> goes the other way.', 'Allow UDP <b>162</b> to the monitoring server.'],
+      ['Switches save their configuration with TFTP.', 'Opening UDP 69 would work. But TFTP has no login and no encryption, and these files hold secrets.', 'Use SFTP: allow TCP <b>22</b>.'],
+    ],
+    end: 'who starts, and on which port does the <b>other side listen</b>? That port goes into the rule.',
+  },
+  rdpcase: {
+    title: 'The page opens, but remote desktop does not', q: 'The case from the start of this lesson. The server is called app1. (Made up.)',
+    rows: [
+      ['<code>https://app1</code> opens.', 'Name, address, and path work, and the server is on. So the fault concerns one <b>port</b>.', 'Test it: <code>tnc app1 -Port 3389</code>'],
+      ['<code>TcpTestSucceeded : False</code>, after a long wait.', 'A closed port refuses with RST, and the test fails sooner. <b>Silence</b> means a firewall drops it, on the way or on the server.', 'Read the rules of both.'],
+      ['The network firewall has one rule for app1: allow TCP 443.', 'Allowing everything to app1 would work, and open services nobody asked for.', 'Allow TCP 3389, only from the network of the admins.'],
+      ['<code>TcpTestSucceeded : True</code>', 'The port is open. A refused password now would be a different problem.', 'Sign in to confirm.'],
+    ],
+    end: '<b>refused</b> means that you reached the host, and nothing listens. <b>Silence</b> means that a firewall drops it.',
+  },
+  recall: { id: 'n14', items: [
+    ['A web page on a server opens, but remote desktop to it times out. What does that tell you?', 'The path and the server work. A firewall probably drops TCP 3389, on the way or on the server. A closed port would answer with RST.'],
+    ['How do you choose between TCP and UDP?', ['Ask what is worse: a gap or a delay.', '<b>A gap is worse</b> (files, web, mail): TCP', '<b>A delay is worse</b> (voice, video): UDP']],
+    ['Someone asks for "port 50" to be opened for a VPN. What do you say?', 'ESP has no port. It is IP protocol 50. The VPN also needs IKE: UDP 500, and UDP 4500 with NAT.'],
+    ['Why do SNMP and DHCP each have two ports?', ['Each side has its own.', '<b>SNMP:</b> the device listens on 161, and the manager gets traps on 162', '<b>DHCP:</b> the server uses 67, and the client uses 68']],
+    ['Why does a broadcast not reach another VLAN, but an anycast packet crosses the world?', 'Routers stop broadcasts. An anycast address is routed like any other, and leads to the nearest server that has it.'],
+  ] },
   ranges: {
     title: 'Where does a port number fall?', label: 'Port', min: 0, max: 65535, start: 443,
     presets: [[443, 'HTTPS 443'], [3389, 'RDP 3389'], [50133, 'client 50133'], [123, 'NTP 123'], [1433, 'SQL 1433'], [33000, 'Linux client 33000']],
@@ -96,7 +171,7 @@ const data = {
 
 export default {
   id: '1-4',
-  minutes: 35,
+  minutes: 43,
   summary: 'Which service listens where, how TCP, UDP, ICMP, GRE and IPSec carry data, and who receives a packet.',
   data,
   sections: [
@@ -105,6 +180,8 @@ export default {
       html: `
 <p class="lede">Five values keep every conversation apart: source IP, destination IP, protocol, source port, destination port.</p>
 <div data-w="socket"></div>
+<div data-w="ask" data-d="askApps"></div>
+<p><b>The two ends choose ports differently.</b> A server waits on a known number, so clients can find it. A client takes any free one.</p>
 <div data-w="rangebar" data-d="ranges"></div>
 <details class="deep"><summary>Beyond the objective: ephemeral ranges by OS</summary><div><p>Windows uses 49152 to 65535, matching IANA. Linux defaults to 32768 to 60999 (<code>cat /proc/sys/net/ipv4/ip_local_port_range</code>). It matters when you write return-traffic rules on a stateless ACL.</p></div></details>`
     },
@@ -114,21 +191,42 @@ export default {
 <p class="lede">The IP header's Protocol field says what is inside. Only TCP and UDP use ports; the rest are identified by number.</p>
 <div data-w="explorer" data-d="proto"></div>
 <h3>TCP vs. UDP</h3>
+<p>Every network loses packets sometimes. The question is what should happen then:</p>
+<div class="fig"><div class="bar"><b>A packet is lost</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>TCP</th><th>UDP</th></tr></thead><tbody>
+<tr><td>Does the sender notice?</td><td>Yes, no ACK arrives</td><td>No</td></tr>
+<tr><td>What happens?</td><td>It is sent again, and later data waits</td><td>The rest carries on</td></tr>
+<tr><td>Price</td><td>Setup and waiting</td><td>Gaps, unless the application handles them</td></tr>
+</tbody></table></div></div>
 <div data-w="race"></div>
+<div data-w="ask" data-d="askUdp"></div>
 <div data-w="tcp"></div>
 <div data-w="explorer" data-d="flags"></div>
 <h3>ICMP</h3>
+<p>IP itself never says why a packet failed. ICMP brings that message back, so read <b>who</b> sent it and <b>why</b>.</p>
 <div data-w="explorer" data-d="icmp"></div>
-<details class="deep"><summary>Beyond the objective: why tracert and traceroute disagree</summary><div><p>Windows <code>tracert</code> sends ICMP echo requests. Linux <code>traceroute</code> sends UDP to ports 33434 and up. A firewall that permits ICMP but blocks high UDP ports breaks one and not the other.</p></div></details>
+<details class="deep"><summary>Beyond the objective: why tracert and traceroute disagree</summary><div><ul class="dense"><li>Windows <code>tracert</code> sends ICMP echo requests.</li><li>Linux <code>traceroute</code> sends UDP to ports 33434 and up.</li><li>A firewall that permits ICMP but blocks high UDP ports breaks one and not the other.</li></ul></div></details>
 <h3>GRE and IPSec</h3>
+<p>A tunnel has up to three jobs, and each protocol does its own:</p>
+<ul class="dense">
+<li><b>Carry</b> a packet inside another one: GRE.</li>
+<li><b>Protect</b> it: ESP encrypts and signs. AH only signs.</li>
+<li><b>Agree on the keys</b> first: IKE.</li></ul>
 <div data-w="ipsec"></div>
+<div data-w="ask" data-d="askAh"></div>
 <div data-w="pick" data-d="ipsecpick"></div>`
     },
     {
       id: 'ports', title: 'Ports and protocols you must know', covers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
       html: `
 <p class="lede">Learn the tiles, then prove it with the three games below. Turn on <b>Test me</b> to hide the names.</p>
+<h3>Three rules that save memorizing</h3>
+<ul class="dense">
+<li><b>TLS usually gets a port of its own:</b> HTTP moves from 80 to 443, LDAP from 389 to 636, and SIP from 5060 to 5061.</li>
+<li><b>What runs inside SSH uses 22:</b> that is why SFTP has the same port.</li>
+<li><b>Two ports mean two roles:</b> FTP 21 commands, 20 data. DHCP 67 server, 68 client. SNMP 161 questions, 162 alerts.</li></ul>
 <div data-w="flipgrid" data-d="ports"></div>
+<div data-w="ask" data-d="askSftp"></div>
+<div data-w="worked" data-d="rulecase"></div>
 <div data-w="matcher" data-d="upgrade"></div>
 <div class="callout note"><b>Wording note</b> CompTIA lists 587 as SMTPS, so answer 587. In the field 587 is submission with STARTTLS and implicit TLS is 465.</div>
 <div data-w="sorter" data-d="transport"></div>
@@ -141,12 +239,20 @@ export default {
       html: `
 <p class="lede">The destination address decides who receives a packet. Pick a mode and send one.</p>
 <div data-w="cast"></div>
+<p><b>Why not always unicast?</b> Suppose 100 screens in one VLAN show the same 5 Mbps video:</p>
+<div class="fig"><div class="bar"><b>One video, 100 screens</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>The server sends</th><th>Who gets it</th></tr></thead><tbody>
+<tr><td>Unicast</td><td>100 copies, 500 Mbps</td><td>The screens</td></tr>
+<tr><td>Broadcast</td><td>1 copy, 5 Mbps</td><td>The screens, and every PC too</td></tr>
+<tr><td>Multicast</td><td>1 copy, 5 Mbps</td><td>Only the screens that joined</td></tr>
+</tbody></table></div></div>
 <div data-w="explorer" data-d="casts"></div>
+<div data-w="ask" data-d="askDhcp"></div>
 <div data-w="pick" data-d="castpick"></div>`
     },
     {
       id: 'lab', title: 'See it on a live system', covers: [],
       html: `
+<div data-w="worked" data-d="rdpcase"></div>
 <p class="lede">PC1 in the lab network. Compare what is listening, what is connected, and what a port test says.</p>
 <div data-w="term" data-dev="PC1" data-mode="ps" data-cmds='["Get-NetTCPConnection -State Listen | Sort-Object LocalPort","netstat -ano","tnc web1 -Port 443","tnc srv1 -Port 3389","Resolve-DnsName _ldap._tcp.corp.example.com -Type SRV","Get-NetUDPEndpoint | Sort-Object LocalPort"]'></div>
 <p class="lede">Now scan from the Linux box, the way an auditor would.</p>

@@ -2,6 +2,73 @@
 const C = { fw: '#c8333b', in: '#3451d1', dmz: '#d4890b', net: '#5b6475', ok: '#1a7f4b', nac: '#0e9f8e', id: '#8e4ec6' };
 
 const data = {
+  start: {
+    problem: 'A visitor plugs a laptop into a free wall jack in the lobby. A minute later, the laptop has an address and sees the file server. Which settings should have stopped that?',
+    idea: '<b>Allow what is needed, and refuse everything else.</b> Each feature in this lesson does that in a different place. If one fails, the next one still stands.',
+    points: ['<b>The port:</b> unused ports off, port security', '<b>The user or device:</b> 802.1X, posture', '<b>The packet:</b> ACLs, URL and content filters', '<b>The zone:</b> a screened subnet for public servers'],
+    know: ['Harden a new switch before it goes into use', 'Choose between port security, 802.1X, and MAC filtering', 'Bring back a port that port security shut down', 'Find the line in an ACL that blocks too much', 'Explain why a public server gets its own zone'],
+  },
+  askUnused: {
+    q: 'An unused port is shut down. Why put it in the unused VLAN 999 as well?',
+    o: [
+      ['A port that is shut down still passes broadcasts', false, 'It passes nothing at all. But will it stay shut down forever?'],
+      ['The shutdown command works only in VLAN 999', false, 'It works in every VLAN. What if somebody turns the wrong port on?'],
+      ['If somebody turns it on by mistake, it leads nowhere', true, 'VLAN 999 has no gateway and no servers. So one mistake is not enough to get in. That is the idea of layers: each one expects the other to fail.'],
+    ],
+  },
+  portwork: {
+    title: 'A port that turned itself off', q: 'A desk has no network since this morning. The port is Gi1/0/7. (A made-up case.)',
+    rows: [
+      ['<code>show interfaces status</code>: <b>err-disabled</b>', 'A bad cable? Then it would say notconnect. Err-disabled means the <b>switch</b> turned it off.', 'Ask why: <code>show port-security interface gi1/0/7</code>'],
+      ['Port Status: Secure-shutdown. Maximum MAC Addresses: 1. Security Violation Count: 1.', 'A second MAC address showed up. An attack? Possible, but look at the desk first.', 'Go there.'],
+      ['A small switch under the desk, with two PCs.', 'Raise the maximum to 10? Then the port accepts almost anything.', 'Remove the small switch. Order a second wall jack.'],
+      ['Only one PC is left. The port is still off.', 'It does not come back by itself, unless automatic recovery is set up.', '<code>shutdown</code>, then <code>no shutdown</code> on the port.'],
+    ],
+    end: 'find out who shut the port, remove the cause, then turn the port on. In that order, or it shuts down again.',
+  },
+  askDot1x: {
+    q: 'All wired ports use 802.1X. The only RADIUS server is down. Nothing special is set up for that case. A user plugs in a laptop. What happens?',
+    o: [
+      ['The switch checks the password itself', false, 'In the figure, the switch only passes messages on. Who decides?'],
+      ['The port stays closed for normal traffic', true, 'Nobody can say yes, so nobody gets in. So plan for it: a second RADIUS server, or a fallback VLAN for exactly this case.'],
+      ['The port opens, because nobody said no', false, 'What was the state of the port before anybody answered?'],
+      ['The laptop gets an address, but no Internet', false, 'DHCP is normal traffic too. What may pass before sign-in has succeeded?'],
+    ],
+  },
+  aclwork: {
+    title: 'The ACL blocks too much', q: 'Staff may reach only the intranet (10.10.10.20, HTTPS) in the server network, and the whole Internet. But the intranet does not load. (A made-up case.)',
+    rows: [
+      ['Line 20 permits HTTPS to the intranet.', 'So the ACL is fine? No. Read it <b>from the top</b>, as the router does.', 'Take one packet: 10.10.20.115 to 10.10.10.20, TCP 443.'],
+      ['Line 10 denies everything to 10.10.10.0/24.', 'It matches. The router stops there, and never reads line 20.', 'Move the permit <b>above</b> the deny.'],
+      ['The intranet loads by address, but not by name.', 'Names need the DNS server, 10.10.10.10. It is in the denied network too.', 'Above the deny, also permit UDP and TCP 53 to 10.10.10.10.'],
+      ['Line 30: permit ip any any.', 'Remove it to be strict? Then the <b>implicit deny</b> blocks the Internet as well.', 'Keep it, as the last line.'],
+    ],
+    end: 'exceptions first, then the general rule. Then test what must work, and what must not.',
+  },
+  askUrl: {
+    q: 'A URL filter without TLS inspection can block all of video.example.com. It cannot block only video.example.com/games. Why?',
+    o: [
+      ['The page name travels encrypted', true, 'The name of the site is visible when the connection starts. The rest of the address is encrypted. To see it, the filter must decrypt the traffic (TLS inspection).'],
+      ['A URL filter knows only IP addresses', false, 'That would be an ACL. This one sees the name of the site. What does it not see?'],
+      ['The page uses a different port', false, 'Same site, same port 443. Which part of the address is hidden from the filter?'],
+    ],
+  },
+  askZone: {
+    q: 'A web server stands in the staff network. The firewall lets in only TCP 443 to it. An attacker takes over the server through a flaw in the website. What protects the staff PCs?',
+    o: [
+      ['The firewall, because it allows only port 443', false, 'That rule is for traffic from the Internet. What lies between the server and the PCs?'],
+      ['The implicit deny at the end of the ACL', false, 'An ACL checks packets that pass the firewall. Do packets inside one network pass it?'],
+      ['TLS, because the connection is encrypted', false, 'The attack came through that connection. Who controls the server now?'],
+      ['Nothing, their traffic never passes the firewall', true, 'The server and the PCs share one network, so no rule applies between them. In a <b>screened subnet</b>, the firewall stands between them.'],
+    ],
+  },
+  recall: { id: 'n43', items: [
+    ['Why is it not enough to change the default password on a new switch?', 'Unused ports, unused services, and cleartext management are ways in too. Hardening closes each one that you do not need.'],
+    ['Why is MAC filtering weak, and what does 802.1X do better?', 'A MAC address is sent openly, and anybody can copy it. 802.1X asks for credentials that a RADIUS server checks.'],
+    ['An ACL has only one line, and it denies Telnet. Why does nothing work any more?', 'After the last line comes an invisible deny for everything. An ACL needs a permit for what should pass.'],
+    ['Why put a public web server in a screened subnet?', 'Strangers can reach it, so it may be taken over. Then the firewall still stands between it and the inside.'],
+    ['An admin leaves the company. What do you do with the keys they could read, and why?', 'Replace them. You cannot know whether a copy exists. After the change, an old copy no longer opens anything new.'],
+  ] },
   harden: {
     title: 'Hardening: harden or leave alone?', buckets: ['Do it', 'Avoid'], items: [
       ['Shut down unused switch ports and put them in an unused VLAN', 'Do it', ''],
@@ -126,28 +193,64 @@ username tim privilege 15 secret &lt;strong&gt;</pre>`, caption: 'Only SSH and H
 
 export default {
   id: '4-3',
-  minutes: 40,
+  minutes: 48,
   summary: 'Apply the defenses: harden devices, control who gets on the network, filter traffic with rules, and separate zones.',
   data,
   sections: [
     { id: 'hard', title: 'Device hardening', covers: [0], html: `
 <p class="lede">Shrink the attack surface: unused ports off, defaults changed, cleartext gone.</p>
+<ul class="dense">
+<li><b>Unused port:</b> a way in that nobody watches.</li>
+<li><b>Default password:</b> it is in the manual, so everybody can read it.</li>
+<li><b>Unused service:</b> it can have flaws, and you get nothing for the risk.</li>
+<li><b>Cleartext management:</b> whoever sees the traffic has the password.</li></ul>
 <div data-w="sorter" data-d="harden"></div>
-<div data-w="compare" data-d="hcfg"></div>` },
+<div data-w="compare" data-d="hcfg"></div>
+<div data-w="ask" data-d="askUnused"></div>` },
     { id: 'nac', title: 'Network access control', covers: [1], html: `
 <p class="lede">Decide who may plug in. Compare the options, then watch 802.1X open a port.</p>
+<ul class="dense">
+<li><b>MAC address:</b> a name tag. Quick to read, easy to copy.</li>
+<li><b>802.1X:</b> an ID check. Somebody else confirms who it is.</li>
+<li><b>Posture:</b> a health check, after the ID check.</li></ul>
 <div data-w="explorer" data-d="nac"></div>
-<div data-w="ladder" data-d="dot1x"></div>` },
+<div data-w="worked" data-d="portwork"></div>
+<div data-w="ladder" data-d="dot1x"></div>
+<div data-w="ask" data-d="askDot1x"></div>` },
     { id: 'keys', title: 'Key management', covers: [2], html: `
 <p class="lede">Encryption is only as good as the handling of its keys.</p>
+<div class="fig"><div class="bar"><b>Why each step matters</b></div><div class="scroll"><table class="t"><thead><tr><th>Step</th><th>Without it</th></tr></thead><tbody>
+<tr><td>Generate</td><td>A weak key can be guessed</td></tr>
+<tr><td>Store</td><td>A key in a script is copied with the script</td></tr>
+<tr><td>Rotate</td><td>A leaked key works forever</td></tr>
+<tr><td>Revoke</td><td>A stolen certificate is still trusted</td></tr>
+<tr><td>Backup</td><td>Key lost means data lost</td></tr>
+</tbody></table></div></div>
 <div data-w="keyfacts" data-d="keys"></div>` },
     { id: 'rules', title: 'ACLs and filtering', covers: [3], html: `
 <p class="lede">Top down, first match wins, implicit deny last. Find the deciding line for each packet.</p>
+<div class="fig"><div class="bar"><b>The first try: STAFF_IN, inbound on the staff VLAN</b></div><div class="scroll"><table class="t"><thead><tr><th>Line</th><th>Rule</th></tr></thead><tbody>
+<tr><td>10</td><td><code style="white-space:normal">deny ip 10.10.20.0 0.0.0.255 10.10.10.0 0.0.0.255</code></td></tr>
+<tr><td>20</td><td><code style="white-space:normal">permit tcp 10.10.20.0 0.0.0.255 host 10.10.10.20 eq 443</code></td></tr>
+<tr><td>30</td><td><code style="white-space:normal">permit ip any any</code></td></tr>
+</tbody></table></div><div class="cap"><b>Wildcard mask:</b> the reverse of a subnet mask. 0 means "must match", and 255 means "any value". So 0.0.0.255 stands for a /24.</div></div>
+<div data-w="worked" data-d="aclwork"></div>
+<p><b>Your turn,</b> with another ACL. Read from the top, and stop at the first match.</p>
 <div data-w="aclsim" data-d="acl"></div>
-<div data-w="explorer" data-d="filt"></div>` },
+<ul class="dense">
+<li><b>ACL:</b> reads the address on the envelope.</li>
+<li><b>URL filter:</b> looks at which site you want to visit.</li>
+<li><b>Content filter:</b> opens the envelope.</li></ul>
+<div data-w="explorer" data-d="filt"></div>
+<div data-w="ask" data-d="askUrl"></div>` },
     { id: 'zones', title: 'Trusted, untrusted, and the screened subnet', covers: [4], html: `
 <p class="lede">Public servers go in between. Trace who may talk to whom.</p>
+<ul class="dense">
+<li><b>Untrusted:</b> you do not control it, such as the Internet.</li>
+<li><b>Trusted:</b> your own PCs and servers.</li>
+<li><b>In between:</b> a server that strangers may reach. It is yours, but it is the first to be attacked.</li></ul>
 <div data-w="diagram" data-d="zones"></div>
+<div data-w="ask" data-d="askZone"></div>
 <div data-w="pick" data-d="which"></div>` },
   ],
   traps: [

@@ -284,18 +284,6 @@ export default {
 <div data-w="term" data-dev="SW1" data-cmds='["show vlan brief","show interfaces trunk","show interfaces status","show spanning-tree","show mac address-table"]'></div>
 <div data-w="pick" data-d="which"></div>` },
   ],
-  compare: { old: () => import('./obj-2-2-old.js'), rows: [
-    ['Opening', 'None', 'A problem (one cable stops an office), and the idea that solves it', ''],
-    ['VLANs and SVIs', 'Facts table, then routing', 'What VLANs change, a question, routing, then the same facts table', 'vlan'],
-    ['Interface configuration', 'The tag, port types, sorting', 'Adds why a tag is needed, and a question on native VLANs', 'ports'],
-    ['Bundles, speed, duplex', 'LACP and duplex tables', 'Adds two cables with and without a bundle, a question, and a slow link solved step by step', 'lag'],
-    ['Spanning tree', 'Diagram, election rules, port states', 'Adds an election worked out with real numbers, a timeline, and a question', 'stp'],
-    ['MTU and jumbo frames', 'The comparison', 'Adds the reason, the risk, and a question', 'mtu'],
-    ['See it on SW1', 'Terminal and quick check', 'The same', 'live'],
-    ['End', 'Exam traps', 'Five questions from memory, then the same traps', 'traps'],
-    ['Flashcards and quiz', '21 cards, 12 questions', 'The same', ''],
-    ['Reading time', '45 minutes', '50 minutes', ''],
-  ] },
   traps: [
     'Native VLAN frames cross a trunk untagged. A mismatch leaks traffic between VLANs.',
     'An 802.1Q tag is 4 bytes with a 12-bit VLAN ID: 4094 usable VLANs.',
