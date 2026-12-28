@@ -74,6 +74,28 @@ function teaching(file, sections, data, { prose = true, where = '' } = {}) {
   }
 }
 
+/* Portal labs (js/labs.js): the parts exist, no task is done at the start, and the steps of "Show me how" name things that are there. */
+function portalLabs(file, labs, cert) {
+  const seen = new Set();
+  for (const lab of labs) {
+    const no = msg => report(file, 'lab', `${lab.id}: ${msg}`), pages = lab.nav.flatMap(g => g[1].map(p => p[0]));
+    if (seen.has(lab.id)) no('id is used twice'); seen.add(lab.id);
+    for (const p of [lab.start, ...pages]) if (!lab.pages[p]) no(`page "${p}" is missing`);
+    for (const [id, p] of Object.entries(lab.pages)) {
+      for (const a of [...p.acts || [], ...p.row?.acts || []]) if (a.blade ? !lab.blades[a.blade] : !a.do) no(`"${a.l}" on page "${id}" does nothing`);
+      if (p.form && !lab.blades[p.form]?.bind) no(`page "${id}" needs a form with bind`);
+      if (p.list && !Array.isArray(lab.state[p.list.from])) no(`list "${p.list.from}" is not in the state`);
+    }
+    for (const k of lab.keep || []) if (!k.test(structuredClone(lab.state))) no(`"${k.t}" is already broken at the start`);
+    for (const [i, t] of lab.tasks.entries()) {
+      if (!t.why || !t.hint || !t.how?.length || !cert.objectives.some(o => o.id === t.obj)) no(`task ${i + 1} needs why, hint, how, and a lesson`);
+      if (t.test(structuredClone(lab.state))) no(`task ${i + 1} is done before the reader starts`);
+      const fields = Object.values(lab.blades || {}).flatMap(b => b.steps.flatMap(s => s.f));
+      for (const [op, a] of t.how || []) if (op === 'go' ? !pages.includes(a) : op === 'set' ? !fields.some(f => f.k === a) : !['row', 'act', 'save'].includes(op)) no(`task ${i + 1}: step ${op} "${a}" leads nowhere`);
+    }
+  }
+}
+
 (async () => {
   /* ── 1. Every module parses, and every relative import and asset exists ── */
   const scripts = [...walk('js'), ...walk('certs'), ...walk('api'), ...walk('pages')].filter(f => f.endsWith('.js'));
@@ -159,6 +181,8 @@ function teaching(file, sections, data, { prose = true, where = '' } = {}) {
       L.quiz.forEach((q, i) => { QUESTIONS[`${P}${o.id}#${i}`] = `Question: ${q.q}\nOptions: ${q.o.join(' | ')}\nCorrect answer: ${[].concat(q.a).map(k => q.o[k]).join(', ')}\nExplanation shown: ${q.why}`; });
     }
     for (const id of Object.keys(cert.lessons)) if (!cert.objectives.some(o => o.id === id)) report('certs/index.js', 'lesson', `lesson ${id} is not in the catalog`);
+    if (cert.labs) portalLabs(`${dir}/labs.js`, await cert.labs(), cert);
+    for (const [id, , , , link] of cert.plan ? [...Object.values(cert.plan.after).flat(), ...cert.plan.practice, ...cert.plan.finish] : []) if (!routesOf(cert).has(link.slice(1))) report(`${dir}/catalog.js`, 'plan', `task ${id} links to ${link}, which is not a page`);
     const bank = cert.bank ? await cert.bank() : {};
     for (const [id, qs] of Object.entries(bank)) {
       if (!cert.objectives.some(o => o.id === id)) report(`${dir}/bank.js`, 'quiz', `"${id}" is not an objective`);

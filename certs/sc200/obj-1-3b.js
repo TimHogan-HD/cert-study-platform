@@ -7,7 +7,7 @@ const EVENTS = [
   ev('4624', 4624, 'Sign-in worked', 12000, 2), ev('4625', 4625, 'Sign-in failed', 300, 2), ev('4634', 4634, 'Sign-out', 11000, 1), ev('4648', 4648, 'Sign-in with a typed password of another account', 600, 1),
   ev('4672', 4672, 'Someone signed in with administrator rights', 5000, 1), ev('who', 4688, 'Program started: whoami.exe', 5, 2, { data: { NewProcessName: 'C:\\Windows\\System32\\whoami.exe' } }), ev('prog', 4688, 'Program started: any other', 20000, 2, { data: { NewProcessName: 'C:\\Windows\\System32\\svchost.exe' } }), ev('4697', 4697, 'Service installed', 10, 1),
   ev('4720', 4720, 'User created', 5, 2), ev('4728', 4728, 'Member added to a domain group', 5, 2, { dc: true }), ev('4740', 4740, 'Account locked', 10, 2, { dc: true }), ev('1102', 1102, 'Security log cleared', 1, 2),
-  ev('4768', 4768, 'Kerberos: ticket at sign-in', 3000, 1, { dc: true }), ev('4769', 4769, 'Kerberos: ticket for a service', 9000, 0, { dc: true }), ev('4776', 4776, 'NTLM password check', 2000, 0, { dc: true }), ev('rest', 'Other', 'All other events, such as file access', 32000, 0),
+  ev('4768', 4768, 'Kerberos: ticket at sign-in', 3000, 1, { dc: true }), ev('4769', 4769, 'Kerberos: ticket for a service', 9000, 0, { dc: true }), ev('4776', 4776, 'NTLM password check', 2000, 0, { dc: true }), ev('rest', 'Other', 'All other events, such as allowed network connections', 32000, 0),
 ];
 const keys = f => EVENTS.filter(f).map(e => e.k);
 

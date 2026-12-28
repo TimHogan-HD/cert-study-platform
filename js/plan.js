@@ -1,6 +1,6 @@
 // Study plan: pick an exam date and weekly hours; get a week-by-week schedule.
 // Order: learn every objective (domain order, with review and drills between domains),
-// then practice (PBQs, short exams, weak objectives), then two full exams with review.
+// then practice (labs or PBQs, short exams, weak objectives), then two full exams with review.
 // Weak spots come from lesson quiz scores and the latest practice exam.
 import { store } from './store.js';
 import { share } from './ready.js';
@@ -57,7 +57,7 @@ export async function planPage(el, cert) {
     const form = `<div class="pl-form"><label><span>Exam date</span><input type="date" data-k="date" value="${esc(P.date || '')}" min="${iso(new Date(+start + DAY))}"></label><label><span>Study time per week</span><select data-k="hours">${[2, 3, 4, 5, 6, 8, 10, 12, 15, 20].map(h => `<option value="${h}" ${h === hours ? 'selected' : ''}>${h} hours</option>`).join('')}</select></label>${P.date ? '<button class="btn sm" data-a="clear">Clear plan</button>' : ''}</div>`;
     let body = '';
     if (!end || end <= start) {
-      body = `<div class="pl-empty"><p>Pick your exam date and how much time you can study each week. The plan covers every objective in exam order, adds reviews between domains, and finishes with PBQ practice and two timed full exams. It moves your weak objectives into the schedule as you take quizzes and practice exams.</p><p class="pl-mut">No date yet? Most people book the exam about 6 to 10 weeks out.</p></div>`;
+      body = `<div class="pl-empty"><p>Pick your exam date and how much time you can study each week. The plan covers every objective in exam order, adds reviews between domains, and finishes with hands-on practice and two timed full exams. It moves your weak objectives into the schedule as you take quizzes and practice exams.</p><p class="pl-mut">No date yet? Most people book the exam about 6 to 10 weeks out.</p></div>`;
     } else {
       const { T, weak } = tasks(cert, mins, st);
       const done = id => !!(P.done || {})[id] || (id.startsWith('L-') && st.done[id.slice(2)]);
@@ -75,7 +75,7 @@ export async function planPage(el, cert) {
         ${S.over ? `<div class="callout trap"><b>This won't fit.</b>At ${hours} hours a week you'd need about ${S.need} hours a week to finish by ${fmtD(end)}. Raise the weekly hours or move the date. The weeks below are packed past your limit.</div>` : ''}
         ${weak.size ? `<p class="pl-mut">Weak spots added from your scores: ${[...weak].sort().map(w => `<a href="#obj-${w}">${w.replace('-', '.')}</a>`).join(', ')}.</p>` : ''}
         <div class="pl-weeks">${S.weeks.map(w => { const left = w.items.filter(t => !done(t.id)).reduce((a, t) => a + t.m, 0); return `<section class="pl-week${w.i === 0 ? ' now' : ''}"><header><b>${w.i === 0 ? 'This week' : `Week ${w.i + 1}`}</b><span>${fmtD(w.from)} – ${fmtD(w.to)}</span><span class="pl-m">${w.items.length ? (left ? `${hm(left)} left` : 'Done') : 'Buffer'}</span></header>
-          ${w.items.length ? `<ul>${w.items.map(t => `<li class="${done(t.id) ? 'done' : ''}"><label class="pl-ck"><input type="checkbox" data-t="${t.id}" ${done(t.id) ? 'checked' : ''} ${t.id.startsWith('L-') && st.done[t.id.slice(2)] ? 'disabled title="Finished in the lesson"' : ''}><span class="sr">Mark done</span></label><span class="pl-k ${t.kind}">${{ learn: 'Learn', drill: 'Drill', review: 'Review', pbq: 'PBQ', exam: 'Exam', weak: 'Weak spot' }[t.kind]}</span><a href="${t.href}">${esc(t.title)}</a><span class="pl-t">${hm(t.m)}</span>${t.why ? `<small>${esc(t.why)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="pl-mut">Nothing scheduled. Use it to catch up or rest.</p>'}</section>`; }).join('')}
+          ${w.items.length ? `<ul>${w.items.map(t => `<li class="${done(t.id) ? 'done' : ''}"><label class="pl-ck"><input type="checkbox" data-t="${t.id}" ${done(t.id) ? 'checked' : ''} ${t.id.startsWith('L-') && st.done[t.id.slice(2)] ? 'disabled title="Finished in the lesson"' : ''}><span class="sr">Mark done</span></label><span class="pl-k ${t.kind}">${{ learn: 'Learn', drill: 'Drill', review: 'Review', pbq: 'PBQ', lab: 'Lab', exam: 'Exam', weak: 'Weak spot' }[t.kind]}</span><a href="${t.href}">${esc(t.title)}</a><span class="pl-t">${hm(t.m)}</span>${t.why ? `<small>${esc(t.why)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="pl-mut">Nothing scheduled. Use it to catch up or rest.</p>'}</section>`; }).join('')}
           <section class="pl-week exam"><header><b>Exam day</b><span>${end.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</span></header><p class="pl-mut">${esc(cert.plan.examDay)}</p></section></div>`;
     }
     el.innerHTML = `<div class="wrap" style="max-width:980px"><div class="head"><h1>Study plan</h1><p class="lead">A week-by-week schedule from today to exam day, built from the official objectives and adjusted to your scores.</p></div>${form}${body}</div>`;

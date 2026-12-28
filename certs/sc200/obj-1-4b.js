@@ -234,7 +234,8 @@ export default {
 ${row(VS, 'Read Defender tables without sending them to Sentinel', 'No', '<b>Yes</b>')}
 ${row(VS, 'Isolate the device as part of the rule', 'No', '<b>Yes</b>')}
 ${row(VS, 'Start an automation rule', '<b>Yes</b>', 'Planned')}
-${row(VS, 'Set your own alert grouping or suppression', '<b>Yes</b>', 'No')}
+${row(VS, 'Set your own alert grouping', '<b>Yes</b>', 'In preview')}
+${row(VS, 'Pause the rule after an alert (suppression)', '<b>Yes</b>', 'No')}
 ${row(VS, 'Raise alerts without incidents', '<b>Yes</b>', 'No')}
 ${row(VS, 'Search several workspaces in one rule', '<b>Yes</b>', 'Planned')}
 ${row(VS, 'Install it from the Content hub', '<b>Yes</b>', 'Planned')}
