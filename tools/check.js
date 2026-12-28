@@ -208,6 +208,18 @@ function portalLabs(file, labs, cert) {
       for (const c of [...Object.values(CMDS).map(c => c.name), ...(await load('js/teams/ps.js')).COMMANDS]) if (!names.includes(c.toLowerCase())) report(`${dir}/commands.js`, 'command', `${c} has no explanation`);
       names.forEach((n, i) => { if (names.indexOf(n) !== i) report(`${dir}/commands.js`, 'command', `${n} is listed twice`); });
     }
+    // The search for commands: every job uses explained commands, and what people type finds the right job first.
+    if (cert.jobs) {
+      const m = await cert.jobs(), c = await cert.commands(), file = `${dir}/jobs.js`, names = new Set(c.COMMANDS.flatMap(([, l]) => l).map(x => x[0].toLowerCase()));
+      const search = (await load('js/cmdsearch.js')).makeSearch({ ...m, COMMANDS: c.COMMANDS });
+      m.JOBS.forEach(([title, words, script], i) => {
+        if (!title || !words || !script) report(file, 'job', `job ${i + 1} is not complete`);
+        if (m.JOBS.findIndex(j => j[0] === title) !== i) report(file, 'job', `"${title}" is listed twice`);
+        for (const [n] of (script || '').matchAll(/\b[A-Z][a-z]+-[A-Z]\w+/g)) if (!names.has(n.toLowerCase())) report(file, 'job', `"${title}": ${n} has no explanation`);
+        if (!search(title || '').jobs.some(j => j[0] === title)) report(file, 'job', `searching for "${title}" does not find it`);
+      });
+      for (const [q, want] of m.TESTS) { const got = search(q).jobs[0]?.[0]; if (got !== want) report(file, 'job', `"${q}" finds "${got}" first, not "${want}"`); }
+    }
     for (const g of cert.pbqs ? await cert.pbqs() : []) {
       if (!cert.objectives.some(o => o.id === g.obj)) report(`${dir}`, 'exam', `answer grid "${g.id}": "${g.obj}" is not an objective`);
       if (g.type === 'grid') for (const c of g.rows.flatMap(r => r.cells || [])) if (c.opts && !(c.a >= 0 && c.a < c.opts.length)) report(`${dir}`, 'exam', `answer grid "${g.id}" has an answer that is not an option`);

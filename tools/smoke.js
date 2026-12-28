@@ -618,6 +618,22 @@ const SCENARIOS = [
     const b = await p.locator('.kq-ed pre i.o').first().boundingBox();
     await p.mouse.move(b.x + 5, b.y + 5); await tip('Get-TeamUser');
   }],
+  ['ms700.html#pwsh', 'the search turns a goal into commands, and Try it runs them', async p => {
+    await p.waitForSelector('#fbq');
+    await p.fill('#fbq', 'stop people from recording');
+    assert(await p.textContent('.fb-j h3') === 'Stop people from recording meetings', 'the wrong job comes first');
+    assert(await p.isHidden('#pslist') && await p.locator('.fb-c dt').count() > 0, 'the results do not take the place of the list');
+    await p.locator('[data-try]').first().click();
+    assert((await p.inputValue('.kq-ed textarea')).includes('AllowCloudRecording'), 'Try it does not fill the console');
+    await p.click('.kq [data-a=run], .ps [data-a=run]');
+    assert(!await p.locator('.ps-o .e').count(), 'the script fails in the console');
+    await p.fill('#fbq', 'qwertz');
+    assert(/Nothing found/.test(await p.textContent('.fb-n')) && !await p.locator('.fb-j').count(), 'no answer when nothing fits');
+    await p.click('.fb-in .btn');
+    assert(await p.isVisible('#pslist') && await p.inputValue('#fbq') === '', 'Clear does not bring the list back');
+    await p.locator('.fb-eg button').nth(1).click();
+    assert(await p.locator('.fb-j').count() > 0, 'an example does not search');
+  }],
   ...['ms700', 'sc200'].flatMap(c => [
   [`${c}.html#exam`, 'a Microsoft-style exam closes each part, and case answers stay out of Mixed review', async p => {
     p.on('dialog', d => d.accept());
