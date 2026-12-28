@@ -194,8 +194,11 @@ const SCENARIOS = [
   ['home', 'certification menu leads to the AZ-900 page and back', async p => {
     await p.click('.certsel');
     await p.click('.certmenu a[href="pages/az900.html"]');
-    await p.waitForSelector('.cram-day-tabs');
-    await p.click('.page-bar a');
+    await p.waitForSelector('.az-go');
+    await p.click('.certsel');
+    assert(new URL(await p.locator('.certmenu a', { hasText: 'SC-200' }).evaluate(a => a.href)).pathname === '/sc200.html', 'the menu on a page in pages/ points to the wrong folder');
+    await p.keyboard.press('Escape');
+    await p.click('.side .brand');
     await p.waitForURL(/index\.html$/); await ready(p);
     assert(await p.locator('.pk-card').count() > 1, 'did not return to the list of certifications');
   }],
@@ -214,7 +217,7 @@ const SCENARIOS = [
       await ready(p);
     }
     await p.evaluate(() => { location.hash = '#/az104/az900-cram'; });
-    await p.waitForSelector('.cram-day-tabs');
+    await p.waitForSelector('.az-go');
   }],
   ['obj-1-1', 'mark complete persists across a reload', async p => {
     await p.locator('.lend [data-a=done]').click();
@@ -556,22 +559,28 @@ const SCENARIOS = [
     await p.click('.acr-bar [data-m=quiz]');
     assert(await p.locator('#acr button').count() > 1, 'quiz mode did not start');
   }],
-  ['pages/az900.html', 'day tabs, accordions and toggles switch', async p => {
-    await p.locator('.cram-day-btn').nth(4).click();
-    assert(await p.locator('.cram-day-panel.active').count() === 1, 'more than one day shows');
-    const states = await p.evaluate(() => {
-      const h = document.querySelector('.accordion-header'), b = [...document.querySelectorAll('.toggle-btn')].find(x => !x.classList.contains('active'));
-      h.click(); b.click();
-      return [h.nextElementSibling.classList.contains('open'), document.getElementById(b.dataset.target).classList.contains('active')];
-    });
-    assert(states[0], 'accordion did not open');
-    assert(states[1], 'toggle did not switch its panel');
+  ['pages/az900.html', 'days, sections and topics open from the menu and by address', async p => {
+    const shown = () => p.locator('#view > article:visible').evaluateAll(a => a.map(x => x.id).join());
+    assert(await shown() === 'home', 'does not start at home');
+    await p.click('.dom[data-p=day-3] > button');
+    await p.click('.dom[data-p=day-3] a[href="#d3-4"]');
+    await p.waitForFunction(() => scrollY > 500);
+    assert(await shown() === 'day-3', 'a section link did not open its day');
+    await p.click('#day-3 .pager .next');
+    await p.waitForFunction(() => scrollY === 0);
+    assert(await shown() === 'day-4', 'the pager did not open the next day');
+    await p.evaluate(() => { location.hash = 'topic-5'; });
+    await p.waitForFunction(() => document.querySelector('#topic-5').open && !document.querySelector('#day-6').hidden);
   }],
   ['pages/az900.html', 'checklist ticks persist under the existing keys', async p => {
-    const key = await p.evaluate(() => { const l = document.querySelector('.checklist'); l.querySelector('.check-item').click(); return l.dataset.store; });
-    assert(key.startsWith('az900v2-'), 'checklist key changed, which would lose saved ticks');
+    // Ticks saved before the page was redesigned still show, by position under the same key.
+    await p.evaluate(() => { localStorage.setItem('az900v2-cloud', '{"c1":true}'); location.hash = 'd5-6'; });
     await p.reload();
-    await p.waitForFunction(() => document.querySelector('.checklist .check-item').classList.contains('checked'));
+    const box = p.locator('[data-store="az900v2-cloud"] input');
+    assert(await box.nth(1).isChecked() && !await box.nth(0).isChecked(), 'saved ticks were lost');
+    await box.nth(0).click();
+    await p.reload();
+    assert(await box.nth(0).isChecked(), 'a new tick did not persist');
   }],
   ['pages/az900.html', 'Explain differently gets an answer', async p => {
     await p.evaluate(() => document.querySelector('.ai-explain-btn').click());
