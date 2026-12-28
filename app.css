@@ -1511,7 +1511,7 @@ table.stk td.num::before{white-space:normal}
 .po-f{display:grid;gap:5px;margin:0 0 15px}.po-f>label{font-size:15px;font-weight:600}.po-f small{font-size:14px;font-weight:400;color:var(--ink2);line-height:1.4}.po-f>.btn{justify-self:start}
 .po-f>input,.po-f>select,.po-f>textarea,.po-nav select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}.po-f>textarea{font:14px/1.55 "Geist Mono",ui-monospace,monospace;resize:vertical}
 .po-many{display:grid;gap:2px}.po-many label,.po-tog{display:flex;gap:9px;align-items:flex-start;min-height:34px;padding:5px 0;font-size:15px;font-weight:400;cursor:pointer}.po-many input,.po-tog input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:var(--ac)}.po-out p{margin:4px 0 8px}.po-out .bad{color:var(--bad)}.po-out .scroll{max-height:320px;overflow:auto}
-.po [hidden]{display:none!important}
+.po .btn{white-space:normal;text-align:left;padding-block:6px}.po [hidden]{display:none!important}
 @media (max-width:1180px){.po{grid-template:"top top" auto "tasks tasks" auto "nav main" 1fr/190px minmax(0,1fr)}.po-tasks{border-left:0;border-bottom:1px solid var(--line)}}
 @media (max-width:700px){.po{grid-template:"top" auto "tasks" auto "nav" auto "main" auto/minmax(0,1fr)}.po-menu{display:none}.po-nav{padding:12px 16px}.po-nav label{display:grid;gap:5px;font-size:14px;font-weight:600}.po-main{padding:16px}.po-f>textarea{font-size:16px}}
 .po-main .t{font-size:14px}.po-main .t :is(td,th){padding:8px 7px;overflow-wrap:break-word}.po-main .t th{white-space:normal}

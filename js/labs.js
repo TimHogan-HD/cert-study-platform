@@ -144,7 +144,7 @@ ${p.kql != null ? `<div class="po-f"><label for="po-q">Query</label><textarea id
 
 /* ---------- the page that lists them ---------- */
 export async function labsPage(v, cert) {
-  const LABS = await cert.labs(), page = cert.practice.find(p => p.id === 'labs');
+  const LABS = (await cert.labs()).slice().sort((a, b) => a.obj.localeCompare(b.obj)), page = cert.practice.find(p => p.id === 'labs');
   function all() {
     const st = store.get().pbq || {};
     const card = q => `<button class="pbq-card" data-id="${q.id}"><span class="pbq-k"><i style="background:light-dark(var(--t${q.obj[0]}),var(--n${q.obj[0]}))">${dot(q.obj)}</i>${q.tasks.length} tasks, about ${q.mins} min</span><b>${esc(q.title)}</b><span class="pbq-best">${st[q.id] ? `Best ${st[q.id].best}%` : 'Not started'}</span></button>`;

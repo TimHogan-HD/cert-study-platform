@@ -37,6 +37,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `js/teach.js` | Figures that teach: `start` (the problem and the one idea), `worked` (an example with the thinking shown), `ask` (a question after an idea, with a reason for every answer), `recall` (answer from memory) |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
+| `js/labs.js` | Portal labs for any course: draws a practice admin portal from data and checks the tasks against its state. The format is at the top of the file |
 | `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `chart.js` draws their `render` step, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
 | `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`. Loaded only by pages that use them |
 | `js/forms.js` | Figures any course can use that need no practice data: `form` (a portal screen to fill in), `triage` (pick the rows that matter), `steps` |
@@ -66,6 +67,10 @@ A lesson module exports `sections` (each with `covers`, the indexes of the offic
 **Lessons teach, they don't only inform.** A reader should be able to explain why, and solve a case they have not seen. So open with a real problem and the idea that solves it, give the reason before the table, show a worked example before the exercise, ask "why" after each idea, and end with recall. Teaching never replaces exam facts: every fact the exam can ask for stays in the lesson, where a reader sees it. A course with `teach: true` in its catalog must have all of this, and `check.js` enforces it: `data.start`, `data.recall`, three or more `ask` figures and a `worked` one. In a course without it, `check.js` asks the same of any lesson that has `data.start`. The page places `start` and `recall` itself. `obj-2-1c.js` of SC-200 is the model. The reason on a wrong answer explains the mistake without naming the right one.
 
 A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
+
+**Portal labs** are data in `certs/<key>/labs*.js`, switched on by `labs` in `certs/index.js`. A task's `test` looks at the result, never at the way there, and `how` gives the steps that `smoke.js` replays through the page, so "Show me how" is always right. `check.js` checks that nothing is solved at the start.
+
+**Exam questions** beyond the quizzes are in `certs/sc200/bank-*.js` (questions, grids and yes or no sets) and `case-*.js`. Append only, because progress is saved by position. Before you add some, have someone answer them without the key.
 
 To add a shared widget, write the function, add it to the exported map in its file, and add a scenario to `tools/smoke.js`.
 
