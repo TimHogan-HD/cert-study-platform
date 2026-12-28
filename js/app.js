@@ -11,7 +11,7 @@ import { PORTS } from '../certs/netplus/ports.js';
 import { initAcronyms } from './acro.js';
 initAcronyms();
 import { initTutor } from './tutor.js'; initTutor();
-import { BRAND, SITE, SYNC_API, certMenu, oldRoute, themeButton } from './site.js';
+import { BRAND, MENU_BUTTON, SITE, SYNC_API, certMenu, oldRoute, openDrawer, themeButton, wireMenu } from './site.js';
 import { startSync, syncButton } from './sync.js';
 
 {
@@ -79,8 +79,7 @@ ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${
 }
 
 // ---------- views ----------
-function crumb(html, actions = '') { $('.top').innerHTML = `<button class="menu" aria-label="Open navigation" data-a="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="crumb">${html}</div><span class="sp"></span>${actions}`; $('.top [data-a=menu]').onclick = () => nav(!$('.side').classList.contains('open')); }
-function nav(on) { $('.side').classList.toggle('open', on); document.body.classList.toggle('nav-open', on); }
+function crumb(html, actions = '') { $('.top').innerHTML = `${MENU_BUTTON}<div class="crumb">${html}</div><span class="sp"></span>${actions}`; wireMenu(); }
 
 function home() {
   crumb(`<b>${NAME}</b>`);
@@ -410,7 +409,7 @@ async function route() {
   if (moved) return location.replace(moved);
   const h = (location.hash || '#home').slice(1) || 'home';
   if (window.__off) { window.__off(); window.__off = null; }
-  nav(false);
+  openDrawer(false);
   sidebar(h);
   $('.side a.on')?.scrollIntoView({ block: 'nearest' });
   document.body.dataset.page = h.startsWith('obj-') ? 'lesson' : h;
@@ -459,10 +458,10 @@ addEventListener('hashchange', route);
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
   else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input,textarea,select,[contenteditable]')) { e.preventDefault(); openSearch(); }
-  else if (e.key === 'Escape' && $('.side').classList.contains('open')) nav(false);
+  else if (e.key === 'Escape' && $('.side').classList.contains('open')) openDrawer(false);
 });
 document.body.insertAdjacentHTML('beforeend', `<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics${has('ports') ? ', ports' : ''}" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>`);
-$('.scrim').onclick = () => nav(false);
+$('.scrim').onclick = () => openDrawer(false);
 route();
 const here = () => (location.hash || '#home').slice(1) || 'home';
 if (SITE) {

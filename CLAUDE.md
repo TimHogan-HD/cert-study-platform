@@ -27,7 +27,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `netplus.html`, `app.css` | App shell and all Network+ styles |
 | `js/course.js` | Which course the page shows (`cert`), read from the `course` tag |
 | `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
-| `js/site.js` | Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
+| `js/site.js` | The lesson menu's show and hide button. Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
 | `js/ui.js` | Quiz and flashcards |
@@ -82,7 +82,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 
 ### Storage keys
 
-`certstudy.progress.v1` holds progress, `certstudy.sync.v1` the sync code and last agreed copy, `csp-theme` the theme, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
+`certstudy.progress.v1` holds progress, `certstudy.sync.v1` the sync code and last agreed copy, `csp-theme` the theme, `csp-menu` whether the reader hid the lesson menu, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
 
 ## Design and content rules
 
