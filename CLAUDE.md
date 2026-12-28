@@ -63,6 +63,8 @@ A lesson module exports `sections` (each with `covers`, the indexes of the offic
 
 A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
 
+To let readers compare a reworked lesson with its earlier version, keep the old module as `obj-X-Y-old.js` and give the lesson `compare` (see `obj-2-2.js`). The Learn tab then has a New, Compare, Old switch. It is there to judge a rework: delete the old file and `compare` once that is decided.
+
 To add a shared widget, write the function, add it to the exported map in its file, and add a scenario to `tools/smoke.js`.
 
 ### The tutor and the API key
