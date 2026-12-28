@@ -4,6 +4,7 @@
 export default {
   key: 'sc200', code: 'SC-200', name: 'Microsoft Security Operations Analyst', short: 'SC-200',
   page: 'sc200.html', field: 'security operations',
+  blurb: 'Set up detection, respond to incidents and hunt for threats in Microsoft Defender and Sentinel, with a live query console.',
   status: 'all lessons, exam practice to come',      // shown in the certification menu
   exam: {
     vendor: 'Microsoft', questions: '40 to 60', of: 50, minutes: 100, minutesNote: '120 if the exam has labs', passing: 700, scale: [1, 1000], dateline: 'Skills updated January 19, 2027',
