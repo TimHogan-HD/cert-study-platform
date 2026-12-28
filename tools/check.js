@@ -188,6 +188,23 @@ function portalLabs(file, labs, cert) {
       if (!cert.objectives.some(o => o.id === id)) report(`${dir}/bank.js`, 'quiz', `"${id}" is not an objective`);
       qs.forEach((q, i) => question(`${dir}/bank.js`, `${id} question ${i + 1}`, q));
     }
+    // Case studies and yes or no sets. A result is saved under the lesson, the id and the position.
+    if (cert.cases) {
+      const { CASES, SETS } = await cert.cases(), file = `${dir}/cases.js`, known = id => cert.objectives.some(o => o.id === id);
+      const M = cert.exam.modes, sizes = { cases: CASES[0].qs.length, sets: SETS[0].items.length };
+      for (const c of CASES) {
+        if (c.qs.length !== sizes.cases) report(file, 'exam', `case "${c.id}" has ${c.qs.length} questions, the others have ${sizes.cases}`);
+        c.qs.forEach((q, i) => { question(file, `case "${c.id}" question ${i + 1}`, q); if (!known(q.obj)) report(file, 'exam', `case "${c.id}": "${q.obj}" is not an objective`); });
+        for (const [t, h] of c.tabs) { const b = unbalanced(h); if (b) report(file, 'balance', `case "${c.id}", ${t}: ${b}`); }
+      }
+      for (const s of SETS) if (!known(s.obj) || !s.stem || !s.goal || s.items.length !== sizes.sets || s.items.some(x => !x.s || !x.why || typeof x.ok !== 'boolean')) report(file, 'exam', `set "${s.id}" is not complete`);
+      for (const l of [CASES, SETS]) if (new Set(l.map(x => x.id)).size !== l.length) report(file, 'exam', 'two cases or two sets share an id');
+      for (const [k, m] of Object.entries(M)) if (m.of !== m.mcq + (m.pbq || 0) + (m.cases || 0) * sizes.cases + (m.sets || 0) * sizes.sets) report(`${dir}/catalog.js`, 'exam', `exam mode "${k}" says ${m.of} questions, but its parts add up to another number`);
+    }
+    for (const g of cert.pbqs ? await cert.pbqs() : []) {
+      if (!cert.objectives.some(o => o.id === g.obj)) report(`${dir}`, 'exam', `answer grid "${g.id}": "${g.obj}" is not an objective`);
+      if (g.type === 'grid') for (const c of g.rows.flatMap(r => r.cells || [])) if (c.opts && !(c.a >= 0 && c.a < c.opts.length)) report(`${dir}`, 'exam', `answer grid "${g.id}" has an answer that is not an option`);
+    }
   }
   LESSONS.subnet = 'The learner is on the subnetting page: every type of IPv4 subnetting question on Network+ (network and broadcast addresses, usable hosts, CIDR to mask, which subnet a host is in, splitting a block, VLSM), with a method for each.';
 

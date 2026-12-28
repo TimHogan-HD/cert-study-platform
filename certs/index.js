@@ -40,7 +40,7 @@ export const CERTS = [
     '3-2a': () => import('./sc200/obj-3-2a.js'),
     '3-2b': () => import('./sc200/obj-3-2b.js'),
   } },
-  { ...ms700, acronyms: () => import('./ms700/acronyms.js').then(m => m.ACRONYMS), lessons: {
+  { ...ms700, acronyms: () => import('./ms700/acronyms.js').then(m => m.ACRONYMS), pbqs: () => import('./ms700/bank.js').then(m => m.GRIDS), bank: () => import('./ms700/bank.js').then(m => m.BANK), cases: () => import('./ms700/cases.js'), lessons: {
     '1-1a': () => import('./ms700/obj-1-1a.js'),
     '1-1b': () => import('./ms700/obj-1-1b.js'),
     '1-2a': () => import('./ms700/obj-1-2a.js'),

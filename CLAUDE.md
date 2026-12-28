@@ -36,8 +36,9 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `js/diagram-layout.js`, `js/sim-map.js` | Layout for `diagram()` and for the simulation maps. Both draw at full size for the width they get, so text is never scaled down |
 | `js/teach.js` | Figures that teach: `start` (the problem and the one idea), `worked` (an example with the thinking shown), `ask` (a question after an idea, with a reason for every answer), `recall` (answer from memory) |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
-| `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
 | `js/labs.js` | Portal labs for any course: draws a practice admin portal from data and checks the tasks against its state. The format is at the top of the file |
+| `js/pbq.js`, `js/sim.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, study plan, tutor |
+| `js/exam.js` | Practice exam. A course whose entry in `certs/index.js` has `cases` gets the Microsoft style: a case study, single questions with answer grids, and a yes or no set, where a finished part stays closed. The sizes are the catalog's `exam.modes` |
 | `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `chart.js` draws their `render` step, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
 | `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`. Loaded only by pages that use them |
 | `js/forms.js` | Figures any course can use that need no practice data: `form` (a portal screen to fill in), `triage` (pick the rows that matter), `steps` |
@@ -46,7 +47,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `certs/index.js` | Certification registry |
 | `certs/netplus/` | `catalog.js` (domains, objectives, official bullets, exam facts, home page text, practice pages, study plan tasks), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
 | `certs/sc200/` | The same, plus `data.js` and `schema.js`: the query console's practice company, 23 tables around one attack on December 14, 2026. Lessons quote its row counts, so changing the data can make a lesson wrong. `fig-X-Y.js` holds the figures only one lesson uses |
-| `certs/ms700/` | The same as `sc200/`, with `tenant.js` as the console's practice company. Lessons quote its people, teams and policies |
+| `certs/ms700/` | The same as `sc200/`, with `tenant.js` as the console's practice company. Lessons quote its people, teams and policies. `bank-*.js` hold the extra exam questions, answer grids (`GRIDS`) and yes or no sets (`SETS`), and `cases-*.js` the case studies. All are append only |
 | `sc200.css`, `ms700.css` | Styles only that course uses, linked by its page. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
 | `pages/az900.html` | The AZ-900 6-day cram, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900-teach.js` holds what the teaching figures of days 1 to 5 say (`check.js` asks the same of them as of a lesson); `az900.css` holds what `app.css` lacks |
 | `pages/secplus.html` | Security+ exam facts, still in the previous site's look, with `pages.css` and `pages.js` |

@@ -5,11 +5,13 @@ export default {
   key: 'ms700', code: 'MS-700', name: 'Microsoft Teams Administrator', short: 'MS-700',
   page: 'ms700.html', field: 'running Microsoft Teams',
   blurb: 'Plan, secure and run Microsoft Teams: networks, policies, guests, devices, meetings and calling, with a practice PowerShell console.',
-  status: 'all lessons, exam practice to come',      // shown in the certification menu
+  status: 'all lessons and the practice exam, labs to come',      // shown in the certification menu
   exam: {
     vendor: 'Microsoft', questions: '40 to 60', of: 50, minutes: 100, minutesNote: '120 if the exam has labs', passing: 700, scale: [1, 1000], dateline: 'Skills updated October 27, 2026',
     unit: 'Lessons', count: '97 skills',
     countNote: 'Question counts are an estimate from the middle of each range. Microsoft gives ranges for the weights and says most of its exams have 40 to 60 questions.',
+    // `of` is the whole exam: the case study's six questions and the yes or no set's three count in it.
+    modes: { full: { name: 'Full exam', of: 50, mcq: 37, pbq: 4, cases: 1, sets: 1, mins: 100 }, short: { name: 'Quick 20', of: 20, mcq: 18, pbq: 2, mins: 40 }, case: { name: 'Case study and set', of: 9, mcq: 0, pbq: 0, cases: 1, sets: 1, mins: 25 } },
     types: [
       ['Single questions', 'Multiple choice, drag and drop, build a list, and pick from a screen. Microsoft does not say which kinds each exam uses.'],
       ['Case studies', 'A longer description of a company, followed by several questions about it.'],
@@ -44,7 +46,7 @@ export default {
     { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
     { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
     { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Whole jobs in practice admin centers', soon: 'Practice versions of the admin center jobs the exam asks about. The PowerShell console is ready now.' },
-    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies', soon: '50 questions in 100 minutes, in the styles Microsoft uses, including case studies. It is still being written.' },
+    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
     { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day', soon: 'A day-by-day plan to your exam date. It opens together with the practice exam.' },
   ],
   teach: true,      // every lesson has an opening problem, a worked example, questions and recall (js/teach.js)

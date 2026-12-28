@@ -175,8 +175,8 @@ ${table(WY, ['<b>On the device</b>', 'The account and its password', 'One device
     { id: 'profile', title: 'The same settings on many devices', covers: [2], html: `
 <p class="lede">A settings template is a saved set of device settings. You apply it to many devices, instead of walking to each one.</p>
 <ul><li><b>One type:</b> a template for phones does not fit a room.</li>
-<li><b>One at a time:</b> a device has one template. In the old admin center it was called a <b>configuration profile</b>.</li>
-<li><b>Live:</b> edit it, and it is applied again to every device that has it.</li>
+<li><b>The older tool</b> is the <b>configuration profile</b> of the Teams admin center. A device has one profile, and an edited profile reaches its devices by itself.</li>
+<li><b>An edited template</b> does not. Select <b>Apply</b> again to send it to its devices.</li>
 <li><b>Only what you include</b> is changed.</li></ul>
 <div data-w="form" data-d="template"></div>
 <div class="callout trap"><b>Three days</b> The portal reaches only devices that are signed in, one command at a time. A command that waits longer than <b>3 days</b> is dropped. Bring the phone online, then run it again.</div>
@@ -197,7 +197,7 @@ ${table(TG, ['<b>Sticks to</b>', '<b>The account</b> on the device', '<b>The dev
 <ul><li><b>A tag</b> has up to <b>25 characters</b>. It can be on phones, rooms and panels, but each device page lists only its own type.</li>
 <li><b>Filter</b> with <b>Match all</b> or <b>Match any</b>.</li>
 <li><b>Bring tags over</b> with <b>Settings &gt; Groups &gt; Import from Teams admin center</b>.</li></ul>
-<div class="callout trap"><b>Not every device role</b> A Teams Device Administrator could manage tags, but <b>cannot create groups</b>. That takes a Teams or Global Administrator.</div>
+<div class="callout trap"><b>Not every device role</b> A Teams Device Administrator could manage tags, but <b>cannot create groups</b>. That takes a Teams Administrator, a Global Administrator, or the portal role Teams Rooms Pro Manager.</div>
 <details class="deep"><summary>Where tags were</summary><div><ul class="dense">
 <li>Make: <b>Teams devices</b>, any device page, <b>Actions &gt; All device tags &gt; Add</b>.</li>
 <li>Use: select devices, then <b>Manage tags &gt; Apply</b>. Take away with <b>Untag devices</b>.</li></ul></div></details>` },
@@ -224,7 +224,7 @@ ${table(UP, ['<b>Phone, panel, or room on Android</b>', 'Rings', 'Rings'], ['<b>
 <li>One device can also be set by hand: its <b>Settings</b> tab, then <b>Apply now</b> or <b>Schedule later</b>.</li>
 <li>Rooms: on by default are front row, meeting chat, people count, capacity notice, Bluetooth beacon, and joining by QR code.</li>
 <li>Rooms: off by default are noise suppression, leaving by itself, sharing by itself, HDMI sound, and two screens.</li>
-<li>Portal roles Teams Rooms Pro Manager and Site Lead can do this. A Site Technician can do less.</li></ul></div></details>` },
+<li>The portal role Teams Rooms Pro Manager can manage rings and updates. Site Lead and Site Technician cannot.</li></ul></div></details>` },
   ],
   data,
   traps: [
@@ -259,7 +259,7 @@ ${table(UP, ['<b>Phone, panel, or room on Android</b>', 'Rings', 'Rings'], ['<b>
     ['When does the portal drop a waiting command?', 'After 3 days.'],
     ['Hotline needs which other setting?', 'Advanced calling off.'],
     ['How long can a device tag be?', '25 characters.'],
-    ['Who can create device groups in the portal?', 'Teams Administrator or Global Administrator. Not Teams Device Administrator.'],
+    ['Who can create device groups in the portal?', 'Teams Administrator, Global Administrator, or the portal role Teams Rooms Pro Manager. Not Teams Device Administrator.'],
     ['Names of the three default update rings?', 'Staging, General, Executive.'],
     ['How long does a pause of all updates last?', '2 weeks, then updates resume by themselves.'],
   ],
@@ -277,7 +277,7 @@ ${table(UP, ['<b>Phone, panel, or room on Android</b>', 'Rings', 'Rings'], ['<b>
     { q: 'You apply a settings template to 50 phones. Three days later, 44 are done and 6 have failed. The 6 phones were in a closed shop without power. What should you do?', o: ['Create the template again with fewer settings', 'Move the 6 phones to the ring Staging', 'Bring the 6 phones online and apply it again', 'Reset the 6 phones to factory settings'], a: 2, why: 'The portal only reaches signed-in devices and drops a command after 3 days. The template itself is fine, as 44 phones show.' },
     { q: 'All common area phones need the same admin PIN. Their languages differ and must not change. What should you create?', o: ['A Teams IP phone policy with the PIN for all accounts', 'A settings template that holds only the admin PIN', 'A settings template copied from one of the phones', 'A calling policy for the common area phone accounts'], a: 1, why: 'A template changes only what it includes. A full copy would overwrite the languages. The IP phone policy decides the screen, not the PIN.' },
     { q: 'In the Pro Management portal, a broken phone in the group Warehouse is replaced. The new phone signs in with the same account. It does not get the settings of the group. What should you do?', o: ['Add the new phone to the group Warehouse', 'Assign the group again to the account', 'Import the tags from the Teams admin center', 'Wait until the group follows the account'], a: 0, why: 'A group holds devices. Only the old tags in the Teams admin center stayed with the account.' },
-    { q: 'A technician with the role Teams Device Administrator can open the Pro Management portal but cannot create a device group. The solution must use the least privilege. What should happen?', o: ['A Global Administrator role for the technician', 'A Teams Administrator creates the group', 'An Exchange Administrator creates the group', 'A Site Lead role for the technician'], a: 1, why: 'Only Teams and Global Administrators create groups. Handing out Global Administrator for one group is far too much.' },
+    { q: 'A technician with the role Teams Device Administrator can open the Pro Management portal but cannot create a device group. The solution must use the least privilege. What should happen?', o: ['A Global Administrator role for the technician', 'A Teams Administrator creates the group', 'An Exchange Administrator creates the group', 'A Site Lead role for the technician'], a: 1, why: 'Teams Administrators can create groups, and a Site Lead cannot. Handing out Global Administrator for one group is far too much.' },
     { q: 'On its third day, new firmware breaks the headsets on the test phones in the ring Staging. General starts in four days. Security fixes must still reach all phones. What should you do?', o: ['Pause all updates for the company', 'Move the test phones to Executive', 'Pause this one update', 'Force the update on all phones'], a: 2, why: 'It stays paused until you resume it, and other updates continue. A pause of everything also holds back security fixes and ends after 2 weeks.' },
     { q: 'Read the ring list. The boardroom phone got a new release 9 days after it came out. The directors want to be among the last. What should you do?', x: 'Ring       Days      Devices\n---------  --------  ------------------\nStaging    0 to 6    IT-01, IT-02\nGeneral    7 to 13   Shops, Boardroom\nExecutive  14 to 20  (none)', o: ['Set a maintenance window for the boardroom', 'Move the boardroom phone to Executive', 'Move the boardroom phone to Staging', 'Pause all updates for two weeks'], a: 1, why: 'Day 9 is the ring General. Executive starts on day 14. The night hours for Android updates are fixed, so there is no window to set.' },
   ],
