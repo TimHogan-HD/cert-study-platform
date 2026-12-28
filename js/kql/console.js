@@ -9,10 +9,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const many = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 const LIMIT = 100;
 
-// Colours a query. `bad` marks the part an error points at.
+// Colours a query. `bad` marks the part an error points at. Class kw has no colour: it only lets js/cmdtips.js find the word.
+const PLAIN = /^([=!]=|[=!]~|[<>]=?|inner|innerunique|(left|right|full)outer|left(anti|semi))$/;
 export function paint(src, bad) {
   let out = '', at = 0;
-  const cls = t => (t.k === 'note' ? 'n' : t.k === 'str' ? 's' : t.k === 'num' || t.k === 'span' ? 'd' : t.k === 'id' && TABLES[t.v] ? 't' : t.k === 'id' && WORDS.ops.has(t.v) && !(t.v === 'count' && src[t.e] === '(') ? 'o' : t.k === 'op' && /^!\w/.test(t.v) ? 'o' : t.k === 'id' && WORDS.fns.has(t.v) && src[t.e] === '(' ? 'f' : t.v === '|' ? 'p' : '');
+  const cls = t => (t.k === 'note' ? 'n' : t.k === 'str' ? 's' : t.k === 'num' || t.k === 'span' ? 'd' : t.k === 'id' && TABLES[t.v] ? 't' : t.k === 'id' && WORDS.ops.has(t.v) && !(t.v === 'count' && src[t.e] === '(') ? 'o' : t.k === 'op' && /^!\w/.test(t.v) ? 'o' : t.k === 'id' && WORDS.fns.has(t.v) && src[t.e] === '(' ? 'f' : t.v === '|' ? 'p' : t.k !== 'str' && PLAIN.test(t.v) ? 'kw' : '');
   for (const t of lex(src)) {
     const c = [cls(t), bad && t.s < Math.max(bad.end, bad.at + 1) && t.e > bad.at ? 'e' : ''].filter(Boolean).join(' ');
     out += esc(src.slice(at, t.s)) + (c ? `<i class="${c}">${esc(src.slice(t.s, t.e))}</i>` : esc(src.slice(t.s, t.e))); at = t.e;
@@ -136,9 +137,12 @@ export function kqlgroup(el, d) {
 
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function kqlPage(v, cert) {
+  const { COMMANDS: LIST, moduleOf } = await cert.commands(), runs = c => (moduleOf(c) === 'Table' ? !!TABLES[c] : !WORDS.later.includes(c.replace('()', '')));
   const name = ([id, L, x]) => `${id.replace('-', '.')} ${x.title}`;
   v.innerHTML = `<div class="wrap"><div class="head"><h1>Query console</h1><p class="lead">Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p></div>
 <div class="kq-pick"><label for="kqset">Exercises</label><select id="kqset"><option value="free">Write your own query</option></select></div><div id="kqbox"></div>
+<h2>The words of KQL, by what they are for</h2><p class="ps-kl">Point at a word, or tap it, to see what it does and an example. This works in the editor and in the lessons too. Outlined ones are real, but this console can't run them.</p>
+<div class="ps-ks">${LIST.map(([g, a]) => `<section><h3>${esc(g)}</h3><div class="ps-k">${a.map(([c]) => `<code${runs(c) ? '' : ' class="no"'}>${esc(c)}</code>`).join('')}</div></section>`).join('')}</div>
 <details class="deep"><summary>What this console does, and what it leaves out</summary><div><p>It runs the steps the lessons teach: where, project, extend, summarize, distinct, count, take, top, sort, join, lookup, union, mv-expand, let, and the common functions. Table and column names match Microsoft Learn. It also runs parse, make-series, prev and next, search, and render. <code>series_decompose_anomalies()</code> uses a shorter method than the real one, so its scores differ. Rarer steps, such as scan, are named as real but not run.</p><p>The people, addresses and events are invented. In the portal you search up to 30 days of your own data, and results show in your time zone.</p></div></details></div>`;
   const box = v.querySelector('#kqbox'), sel = v.querySelector('#kqset'), sets = [];
   const pick = () => (sel.value === 'free' ? kql(box, { start: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc' }) : kql(box, sets[sel.value][2]));

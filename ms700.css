@@ -9,10 +9,6 @@
 .kc-w .kc:has(+.ps-o){border-radius:8px 8px 0 0}.kc-w .ps-o{border-radius:0 0 8px 8px}
 .ps-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;padding:0 16px 14px}.ps-t h4{margin:10px 0 4px;font-size:14px;font-weight:600;color:var(--lab)}
 .ps-t ul{margin:0;padding:0;list-style:none}.ps-t li{margin:0;padding:3px 0;font-size:14px;line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}.ps-t b{color:var(--ink)}
-.ps-kl{margin:0 0 14px}.ps-ks{display:grid;gap:14px;margin-bottom:18px}.ps-ks section{padding:14px 16px 16px;border-radius:12px;background:var(--panel)}.ps-ks h3{margin:0 0 10px;font-size:17px}
-.ps-k{display:flex;flex-wrap:wrap;gap:8px}.ps-k code{max-width:100%;padding:5px 9px;overflow-wrap:anywhere;white-space:normal}.ps-k .no{background:none;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2)}
-[data-cmd="1"]{cursor:help;text-decoration:underline dotted color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:4px}[data-cmd="1"]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.cmd-tip b{overflow-wrap:anywhere}.cmd-tip p{color:var(--ink)}.cmd-tip p span{font-weight:400;white-space:nowrap}.cmd-tip small{font-size:13px;color:var(--mut)}
 @media (min-width:601px){.kc.ps-c .o{white-space:nowrap}}
 @media (max-width:600px){.ps-t{grid-template-columns:minmax(0,1fr)}}
 

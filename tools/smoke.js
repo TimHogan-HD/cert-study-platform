@@ -618,6 +618,18 @@ const SCENARIOS = [
     const b = await p.locator('.kq-ed pre i.o').first().boundingBox();
     await p.mouse.move(b.x + 5, b.y + 5); await tip('Get-TeamUser');
   }],
+  ['sc200.html#kql', 'a word of KQL explains itself in the list, in the editor, and in a lesson, but not in a quiz', async p => {
+    const tip = what => p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 });
+    await p.waitForSelector('.ps-ks section');
+    await p.hover('.ps-k code:text-is("arg_max()")'); await tip('arg_max()');
+    await p.fill('.kq-ed textarea', 'AlertInfo | summarize count()');
+    const b = await p.locator('.kq-ed pre i.f').first().boundingBox();
+    await p.mouse.move(b.x + 5, b.y + 5); await tip('count()');
+    await go(p, '#obj-3-1a');
+    await p.locator('.view pre i.t[data-cmd="1"]').first().hover(); await tip('DeviceProcessEvents');
+    await p.locator('.view code i[data-cmd]:text-is("summarize")').first().focus(); await tip('summarize');
+    assert(!await p.locator('.q [data-cmd="1"]').count(), 'a quiz question explains its own words');
+  }],
   ...['ms700', 'sc200'].flatMap(c => [
   [`${c}.html#exam`, 'a Microsoft-style exam closes each part, and case answers stay out of Mixed review', async p => {
     p.on('dialog', d => d.accept());
