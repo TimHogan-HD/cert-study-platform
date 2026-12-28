@@ -70,13 +70,13 @@ const data = {
   cli: {
     title: 'Command-line tools', layout: 'lines',
     cmp: { cols: ['Answers', 'Windows', 'Linux / macOS'], rows: [
-      ['Can I reach it? How long does it take?', 'ping', 'ping'],
-      ['Where along the path does it fail or slow down?', 'tracert, pathping', 'traceroute, tracepath, mtr'],
-      ['What does this name resolve to?', 'nslookup, Resolve-DnsName', 'dig, nslookup, host'],
-      ['What is my IP, mask, gateway, DNS?', 'ipconfig /all, Get-NetIPConfiguration', 'ip a, ip route, ifconfig (legacy)'],
-      ['Which IP maps to which MAC on my subnet?', 'arp -a, Get-NetNeighbor', 'ip neigh, arp -n'],
-      ['Which ports are listening or connected?', 'netstat -ano, Get-NetTCPConnection', 'ss -tulpn, netstat'],
-      ['What exactly is on the wire?', 'pktmon, Wireshark', 'tcpdump'],
+      ['Can I reach it? How long does it take?', '`ping`', '`ping`'],
+      ['Where along the path does it fail or slow down?', '`tracert`, `pathping`', '`traceroute`, `tracepath`, `mtr`'],
+      ['What does this name resolve to?', '`nslookup`, `Resolve-DnsName`', '`dig`, `nslookup`, `host`'],
+      ['What is my IP, mask, gateway, DNS?', '`ipconfig /all`, `Get-NetIPConfiguration`', '`ip a`, `ip route`, `ifconfig` (legacy)'],
+      ['Which IP maps to which MAC on my subnet?', '`arp -a`, `Get-NetNeighbor`', '`ip neigh`, `arp -n`'],
+      ['Which ports are listening or connected?', '`netstat -ano`, `Get-NetTCPConnection`', '`ss -tulpn`, `netstat`'],
+      ['What exactly is on the wire?', '`pktmon`, Wireshark', '`tcpdump`'],
     ] },
     items: [
       { k: 'ping', color: C.cli, text: 'ICMP echo. Tests reachability and round-trip time. A failed ping is not proof: firewalls often block ICMP.' },
@@ -92,9 +92,9 @@ const data = {
     title: 'Other software tools', layout: 'chips',
     cmp: { cols: ['Use it to', 'Example'], rows: [
       ['Capture and decode packets to see what really happened', 'Wireshark: filter dns, follow a TCP stream, spot retransmissions'],
-      ['Discover hosts, open ports, and services', 'nmap -sn 10.10.20.0/24; nmap -p 22,443 web1'],
-      ['Learn which device and port is on the other end of a cable', 'show cdp neighbors; show lldp neighbors'],
-      ['Measure real throughput, latency, and jitter', 'iperf3 between two hosts; an Internet speed test'],
+      ['Discover hosts, open ports, and services', '`nmap -sn 10.10.20.0/24`, `nmap -p 22,443 web1`'],
+      ['Learn which device and port is on the other end of a cable', '`show cdp neighbors`, `show lldp neighbors`'],
+      ['Measure real throughput, latency, and jitter', '`iperf3` between two hosts; an Internet speed test'],
     ] },
     items: [
       { k: 'Protocol analyzer', color: C.bad, text: 'Wireshark and similar. Needs to see the traffic: run it on the host, or capture from a SPAN port or a tap.' },

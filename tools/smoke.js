@@ -656,6 +656,35 @@ const SCENARIOS = [
     await p.locator('.cfind-eg button').nth(1).click();
     assert(await p.locator('.cfind-j').count() > 0, 'an example does not search');
   }],
+  ['netplus.html#lab', 'the command search finds a goal, and Run types it in the right console', async p => {
+    await p.waitForSelector('#cfindq');
+    await p.fill('#cfindq', 'move a pc to another vlan');
+    assert(await p.textContent('.cfind-j h3') === 'Put a port in a VLAN', 'the wrong job comes first');
+    await p.locator('.cfind-j [data-run]').first().click();
+    await p.waitForFunction(() => /access vlan 20[\s\S]*end[\s\S]*SW1#\s*$/.test(document.querySelector('.term').textContent));
+    assert(!await p.locator('.term .e').count(), 'a line fails on the switch');
+    await p.fill('#cfindq', 'what is my ip');
+    // PowerShell first, then cmd: each Run starts the right shell on the PC.
+    for (const [i, want] of [[1, /PS C:[^>]*>Get-NetIPAddress/], [0, /system32>ipconfig\n[\s\S]*Default Gateway/]]) {
+      await p.locator('.cfind-j').first().locator('[data-run]').nth(i).click();
+      await p.waitForFunction(r => new RegExp(r).test(document.querySelector('.term').textContent.replace(/> /g, '>')), want.source);
+    }
+    await p.fill('#cfindq', 'block traffic with an access list');
+    assert(!await p.locator('.cfind-j').first().locator('[data-run]').count(), 'a job that the lab can\'t do has a Run button');
+  }],
+  ['netplus.html#lab', 'a command explains itself in the console and in the list', async p => {
+    await p.waitForSelector('#lablist [data-cmd="1"]');
+    const tip = async name => { await p.waitForSelector('#cmdtip.on'); assert((await p.textContent('#cmdtip b')) === name, `the tip is not about ${name}`); };
+    await p.locator('#lablist code', { hasText: 'show ip interface brief' }).hover(); await tip('show ip interface brief');
+    await p.click('.termtabs [data-d=R1]'); await p.fill('.term .inl input', 'sh ip int br'); await p.keyboard.press('Enter');
+    await p.waitForSelector('.term .c'); await p.locator('.term .c').first().hover(); await tip('show ip interface brief');
+  }],
+  ['netplus.html#obj-4-3', 'commands explain themselves in a configuration, but not in a question', async p => {
+    await p.waitForSelector('pre .cm[data-cmd="1"]');
+    const c = p.locator('pre .cm', { hasText: 'switchport mode access' }).first(); await c.scrollIntoViewIfNeeded(); await c.hover();
+    await p.waitForSelector('#cmdtip.on'); assert((await p.textContent('#cmdtip b')) === 'switchport mode access', 'the wrong explanation');
+    assert(!await p.locator('.q [data-cmd="1"], .opt [data-cmd="1"], .tc-a [data-cmd="1"]').count(), 'a question explains its commands');
+  }],
   ...['ms700', 'sc200'].flatMap(c => [
   [`${c}.html#exam`, 'a Microsoft-style exam closes each part, and case answers stay out of Mixed review', async p => {
     p.on('dialog', d => d.accept());

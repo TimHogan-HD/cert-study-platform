@@ -292,7 +292,7 @@ import { SCENARIOS } from './net/model.js';
 export function labscen(el) {
   const id = el.dataset.s, scen = SCENARIOS.find(s => s.id === id); if (!scen) return;
   let hintN = 0, solved = false;
-  el.innerHTML = `<div class="fig labscen"><div class="bar"><b>Lab: ${esc(scen.title)}</b><span class="tag">${esc(scen.level)}</span></div><div class="ls-brief"><p>${esc(scen.brief)}</p><div class="ls-st"></div><div class="ls-hints"></div><div class="ls-btns"><button class="btn sm" data-a="hint">Hint</button><button class="btn sm" data-a="reset">Reset lab</button></div></div><div class="ls-con"></div></div>`;
+  el.innerHTML = `<div class="fig labscen"><div class="bar"><b>Lab: ${esc(scen.title)}</b><span class="tag">${esc(scen.level)}</span></div><div class="ls-brief"><div class="task">${esc(scen.brief)}</div><div class="ls-st"></div><div class="ls-hints"></div><div class="ls-btns"><button class="btn sm" data-a="hint">Hint</button><button class="btn sm" data-a="reset">Reset lab</button></div></div><div class="ls-con"></div></div>`;
   const st = el.querySelector('.ls-st'), hb = el.querySelector('.ls-hints'), con = el.querySelector('.ls-con');
   let lb;
   function status() {

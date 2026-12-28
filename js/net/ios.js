@@ -103,7 +103,7 @@ export function makeIos(E, dev) {
         if (n.startsWith('Vlan')) { const s = d.svi[n.slice(4)]; B.push(` ip address ${s.ip} ${mask2ip(s.prefix)}`); if (s.shut) B.push(' shutdown'); return B; }
         const p = d.ports[n]; if (p.desc) B.push(` description ${p.desc}`);
         if (p.mode === 'trunk') { if (p.native !== 1) B.push(` switchport trunk native vlan ${p.native}`); if (p.allowed.length < 4094) B.push(` switchport trunk allowed vlan ${vlist(p.allowed)}`); B.push(' switchport mode trunk'); }
-        else { if (p.vlan !== 1) B.push(` switchport access vlan ${p.vlan}`); B.push(' switchport mode access'); if (p.voice) B.push(` switchport voice vlan ${p.voice}`); if (p.portfast) B.push(' spanning-tree portfast'); }
+        else { if (p.vlan !== 1) B.push(` switchport access vlan ${p.vlan}`); B.push(' switchport mode access'); if (p.voice) B.push(` switchport voice vlan ${p.voice}`); if (p.sec) B.push(' switchport port-security'); if (p.portfast) B.push(' spanning-tree portfast'); }
         if (p.shut) B.push(' shutdown');
       } else {
         const i = d.ifs[n]; if (i.desc) B.push(` description ${i.desc}`); if (i.dot1q) B.push(` encapsulation dot1Q ${i.dot1q}`);
@@ -283,6 +283,8 @@ export function makeIos(E, dev) {
     ['ip domain name <word>', () => ''],
     ['ip domain-name <word>', () => ''],
     ['service password-encryption', () => ''],
+    ['ip ssh version <n>', () => ''],
+    ['ip http server', () => ''], ['no ip http server', () => ''], ['ip http secure-server', () => ''], ['no ip http secure-server', () => ''],
     ['enable secret <rest>', () => ''],
     ['username <rest>', a => { (D().extra = D().extra || []).push('username ' + a[0].replace(/(secret|password)\s+\S+/, '$1 9 $9$hidden')); return ''; }],
     ['ntp server <ip>', a => { (D().extra = D().extra || []).push('ntp server ' + a[0]); return ''; }],
@@ -314,6 +316,9 @@ export function makeIos(E, dev) {
     ['switchport trunk encapsulation dot1q', swOnly(() => '')],
     ['switchport voice vlan <n>', swOnly(a => each(n => { D().ports[n].voice = +a[0]; }))],
     ['no switchport voice vlan', swOnly(() => each(n => { D().ports[n].voice = 0; }))],
+    ['switchport nonegotiate', swOnly(() => '')],
+    ['switchport port-security', swOnly(() => each(n => { D().ports[n].sec = true; }))],
+    ['no switchport port-security', swOnly(() => each(n => { D().ports[n].sec = false; }))],
     ['spanning-tree portfast', swOnly(() => { each(n => { D().ports[n].portfast = true; }); return '%Warning: portfast should only be enabled on ports connected to a single\n host. Connecting hubs, concentrators, switches, bridges, etc... to this\n interface  when portfast is enabled, can cause temporary bridging loops.\n Use with CAUTION'; })],
     ['spanning-tree bpduguard enable', swOnly(() => '')],
     ['speed <word>', () => ''], ['duplex <word>', () => ''],
@@ -406,7 +411,9 @@ export function makeIos(E, dev) {
     t.forEach(([p]) => { const ps = p.split(' '); if (ps.length <= i) return; if (pre.every((x, k) => ps[k].startsWith('<') || ps[k].toLowerCase().startsWith(x))) { const tk = ps[i]; if (!tk.startsWith('<') && tk.toLowerCase().startsWith(last)) opts.add(tk); } });
     return [...opts];
   }
-  return { run, prompt, complete, setPriv: v => { priv = v; } };
+  // Every command, for tools/check.js: words in < > stand for a value.
+  const commands = [...EXEC, ...GLOBAL, ...IFC, ...VLANC, ...LINEC].map(c => c[0]);
+  return { run, prompt, complete, commands, setPriv: v => { priv = v; } };
 }
 
 export const IOS_HELP = `IOS quick reference (abbreviations work: sh ip int br, conf t, int gi1/0/7)

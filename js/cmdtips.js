@@ -3,14 +3,17 @@
 // COMMANDS is [[group, [[name, text, example?], ...]], ...] and moduleOf(name) gives the small line below the text.
 // PowerShell needs nothing else. Another language also gives LANG: `words` finds its words in a code block, `nameOf(el)`
 // says which command an element is, and `split(text)` cuts code in a sentence into [piece, name or null] parts.
+// It can also give `more` (a selector for places that are neither code nor a block, such as a terminal), `quiet` (places
+// where an explanation would give an answer away), and `prepare(pre)`, which puts its words in elements first.
 let MAP = null, moduleOf, tip, at = 0;
 const NAME = /^[A-Z][A-Za-z]+-[A-Za-z]\w*/;
 let L = { words: 'i.o', nameOf: el => (el.textContent.trim().match(NAME) || [''])[0] };
 // Where the reader is tested, an explanation would give the answer away.
 const TEST = '.q, .opt, .tc-a', BUSY = 'button, a, label, summary';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const entry = el => (el.closest(TEST) ? null : MAP.get(L.nameOf(el).toLowerCase()));
-const CODE = () => `code, ${L.words.split(',').map(w => `pre ${w}`)}, code i[data-cmd]`;
+const quiet = el => el.closest(L.quiet ? `${TEST}, ${L.quiet}` : TEST);
+const entry = el => (quiet(el) ? null : MAP.get(L.nameOf(el).toLowerCase()));
+const CODE = () => `code, ${L.words.split(',').map(w => `pre ${w}`)}, code i[data-cmd]${L.more ? `, ${L.more}` : ''}`;
 
 // The editor is a text box over its coloured copy, so a command there is found by where the pointer is.
 function under({ target: t, clientX: x, clientY: y }) {
@@ -35,13 +38,14 @@ const hide = () => tip?.classList.remove('on');
 // Commands get a dotted line, so that a reader sees there is something to find. Tab stops at each command once per block.
 function mark() {
   for (const el of document.querySelectorAll('.view code:not([data-cmd])')) {
-    const known = entry(el), parts = !known && L.split && !el.closest(TEST) && !el.children.length && L.split(el.textContent);
+    const known = entry(el), parts = !known && L.split && !quiet(el) && !el.children.length && L.split(el.textContent);
     el.dataset.cmd = known ? 1 : 0;
     if (parts) el.innerHTML = parts.map(([t, n]) => (n ? `<i data-cmd="1">${esc(t)}</i>` : esc(t))).join('');
     for (const x of known ? [el] : el.querySelectorAll('i[data-cmd]')) reach(x);
   }
   for (const pre of document.querySelectorAll('.view pre:not([data-cmds], .kq-ed pre)')) {
-    pre.dataset.cmds = 1; const seen = new Set();
+    pre.dataset.cmds = 1; if (L.prepare && !quiet(pre)) L.prepare(pre);
+    const seen = new Set();
     for (const el of pre.querySelectorAll(L.words)) {
       const c = entry(el); if (!c) continue;
       el.dataset.cmd = 1; if (!seen.has(c)) reach(el); seen.add(c);

@@ -116,7 +116,7 @@ export function mountConsole(el, opt) {
   }
   async function exec(line) {
     const sh = shellFor(lab, cur, opt.mode); const dev = cur;
-    append(`<span class="pr">${esc(sh.prompt())}</span><span class="c">${esc(line)}</span>\n`);
+    append(`<span class="pr">${esc(sh.prompt())}</span>${line.split(/( \| )/).map(x => `<span class="c">${esc(x)}</span>`).join('')}\n`);
     if (line.trim()) { hist[dev].push(line); hidx = hist[dev].length; }
     let out; try { out = sh.run(line); } catch (e) { out = '\u0001' + (e.message || String(e)); }
     busy = true; abort = false; input().disabled = true;
@@ -154,5 +154,5 @@ export function mountConsole(el, opt) {
   el.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { if (busy) return; exec(b.dataset.c); }));
   term.addEventListener('mouseup', () => { if (!window.getSelection().toString() && !busy) input()?.focus({ preventScroll: true }); });
   draw();
-  return { switchTo(d) { if (!busy && devs.includes(d)) { cur = d; draw(); input().focus({ preventScroll: true }); opt.onSwitch && opt.onSwitch(d); } }, run: l => !busy && exec(l), refresh: () => { if (!busy) draw(); }, reset() { Object.keys(screens).forEach(k => delete screens[k]); draw(); } };
+  return { switchTo(d) { if (!busy && devs.includes(d)) { cur = d; draw(); input().focus({ preventScroll: true }); opt.onSwitch && opt.onSwitch(d); } }, run: l => !busy && exec(l), label: () => shellFor(lab, cur, opt.mode).label(), prompt: () => shellFor(lab, cur, opt.mode).prompt(), refresh: () => { if (!busy) draw(); }, reset() { Object.keys(screens).forEach(k => delete screens[k]); draw(); } };
 }

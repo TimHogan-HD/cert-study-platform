@@ -246,7 +246,7 @@ function lab() {
 <div class="brief" id="brief"></div></div>
 <div class="topo"><svg id="topo" role="img" aria-label="Lab topology with live link status"></svg></div></div>
 <div id="console"></div>
-<details class="deep"><summary>What the lab models, and what it does not</summary><div><p>Modeled: interface and port state, VLAN membership, 802.1Q trunks and allowed VLANs, router-on-a-stick subinterfaces, connected and static routes, ARP, ICMP replies and TTL, TCP port state (open, closed, filtered by host firewall), NAT overload to the internet, DNS with suffix search, CNAMEs, SRV and MX records, forwarding, and DHCP DORA through an IP helper with APIPA fallback.</p><p style="margin:0">Not modeled yet: spanning tree changes, ACLs, wireless, IPv6 routing, OSPF. Those arrive with their objectives in later checkpoints.</p></div></details></div>`;
+<details class="deep"><summary>What the lab models, and what it does not</summary><div><p>Modeled: interface and port state, VLAN membership, 802.1Q trunks and allowed VLANs, router-on-a-stick subinterfaces, connected and static routes, ARP, ICMP replies and TTL, TCP port state (open, closed, filtered by host firewall), NAT overload to the internet, DNS with suffix search, CNAMEs, SRV and MX records, forwarding, and DHCP DORA through an IP helper with APIPA fallback.</p><p style="margin:0">Not modeled yet: spanning tree changes, ACLs, wireless, IPv6 routing, OSPF. Those arrive with their objectives in later checkpoints.</p></div></details><div id="cmdhelp"></div></div>`;
 }
 function afterLab() {
   let consoleApi = null, scen = SCENARIOS[0], hintN = 0;
@@ -276,7 +276,7 @@ function afterLab() {
     const solved = store.get().labs[scen.id];
     const lb = getLab('lab'); const ok = scen.check ? scen.check(lb.net, lb.E) : null;
     if (ok && !solved && scen.check) { store.set(s => { s.labs[scen.id] = Date.now(); }); toast('Fault fixed. Scenario solved.'); }
-    $('#brief').innerHTML = `<div style="font-weight:600;margin-bottom:4px">${esc(scen.title)}</div><div style="color:var(--ink2)">${esc(scen.brief)}</div>` +
+    $('#brief').innerHTML = `<div style="font-weight:600;margin-bottom:4px">${esc(scen.title)}</div>${scen.check ? `<div class="task">${esc(scen.brief)}</div>` : `<div style="color:var(--ink2)">${esc(scen.brief)}</div>`}` +
       (scen.check ? `<div class="st ${ok ? 'ok' : ''}"><i></i>${ok ? 'Fixed. The check passes.' : 'Fault still present'}${solved && !ok ? ' (solved before)' : ''}</div>` : '') +
       `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${scen.hint ? `<button class="btn sm" data-a="hint" ${hintN >= scen.hint.length ? 'disabled' : ''}>${hintN ? 'Next hint' : 'Hint'}</button>` : ''}<button class="btn sm" data-a="reset">Reset network</button></div><div class="hints">${(scen.hint || []).slice(0, hintN).map((h, i) => `<div><b>Hint ${i + 1}.</b> ${esc(h)}</div>`).join('')}</div>`;
     const h = $('#brief [data-a=hint]'); if (h) h.onclick = () => { hintN++; brief(); };
@@ -291,6 +291,16 @@ function afterLab() {
   $('#scn').onchange = e => load(e.target.value);
   new ResizeObserver(topo).observe($('#topo'));
   load('free');
+  if (cert.commands && cert.jobs) import('./cmdlab.js').then(m => $('#cmdhelp') && m.commandHelp($('#cmdhelp'), cert, async (at, lines) => {
+    const api = consoleApi; box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    api.switchTo({ w: 'PC1', p: 'PC1', l: 'LNX1', s: 'SW1', r: 'R1' }[at]);
+    // Start from the right place: cmd or PowerShell on the PC, and not inside a setting on a Cisco device.
+    if (at === 'w' && api.label() !== 'cmd') await api.run('exit');
+    if (at === 'p' && api.label() === 'nslookup') await api.run('exit');
+    if (at === 'p' && api.label() !== 'PowerShell') await api.run('powershell');
+    if ('sr'.includes(at) && api.prompt().includes('(config')) await api.run('end');
+    for (const l of lines) await api.run(l);
+  }));
 }
 
 function ports() {
