@@ -1,4 +1,4 @@
-/* The AZ-900 crash course. The look comes from app.css; this holds only what this page adds. */
+/* The AZ-900 6-day cram. The look comes from app.css; this holds only what this page adds. */
 .view{--in:light-dark(var(--page),var(--bg))} /* a box inside a figure */
 .view>[hidden]{display:none}
 /* the browser jumps to the address's id by itself: keep that clear of the sticky top bar */

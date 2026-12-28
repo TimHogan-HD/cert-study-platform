@@ -1,4 +1,4 @@
-// What the teaching figures on the AZ-900 crash course say, by day. js/teach.js draws them:
+// What the teaching figures on the AZ-900 6-day cram say, by day. js/teach.js draws them:
 // start (the problem and the idea), worked (an example with the thinking shown), ask (why, or what if) and recall.
 export const TEACH = {
   'day-1': {
