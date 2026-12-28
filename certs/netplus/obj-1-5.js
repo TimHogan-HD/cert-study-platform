@@ -99,7 +99,7 @@ const data = {
       { k: 'Cat 5e', color: '#0e9f8e', facts: [['Speed', '1 Gbps'], ['Bandwidth', '100 MHz'], ['Distance', '100 m']], text: 'Enhanced: less crosstalk. Minimum for gigabit.' },
       { k: 'Cat 6', color: '#3451d1', facts: [['Speed', '1 Gbps (10G to 55 m)'], ['Bandwidth', '250 MHz'], ['Distance', '100 m']], text: 'Common for new installs. 10GBASE-T only over short runs.' },
       { k: 'Cat 6a', color: '#8e4ec6', facts: [['Speed', '10 Gbps'], ['Bandwidth', '500 MHz'], ['Distance', '100 m']], text: 'Augmented: full 10 Gbps at 100 m. Thicker cable.' },
-      { k: 'Cat 7', color: '#b0568a', facts: [['Speed', '10 Gbps'], ['Bandwidth', '600 MHz'], ['Shielding', 'S/FTP']], text: 'Fully shielded. Not a TIA standard, and uses GG45 or TERA connectors in its pure form.' },
+      { k: 'Cat 7', color: '#b0568a', facts: [['Speed', '10 Gbps'], ['Bandwidth', '600 MHz'], ['Distance', '100 m'], ['Shielding', 'S/FTP']], text: 'Fully shielded. Not a TIA standard, and uses GG45 or TERA connectors in its pure form.' },
       { k: 'Cat 8', color: '#c8333b', facts: [['Speed', '25 or 40 Gbps'], ['Bandwidth', '2000 MHz'], ['Distance', '30 m']], text: 'Short data center runs, switch to server.', trap: 'Cat 8 reaches only 30 m. Every other category is rated for 100 m.' },
     ],
   },

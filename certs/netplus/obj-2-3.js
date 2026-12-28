@@ -81,8 +81,8 @@ const data = {
   bands: {
     title: 'Frequency bands', layout: 'chips',
     cmp: { cols: ['Range', 'Speed', 'Non-overlapping channels (US)', 'Standards', 'Watch for'], rows: [
-      ['Longest, best through walls', 'Lowest', '3 (1, 6, 11) at 20 MHz', '802.11b/g/n/ax', 'Crowded: microwaves, Bluetooth, neighbors'],
-      ['Medium', 'High', 'Up to 25 at 20 MHz (incl. DFS)', '802.11a/n/ac/ax', 'DFS channels may move for radar'],
+      ['Longest, best through walls', 'Lowest', '3 (1, 6, 11) at 20 MHz', '802.11b/g/n/ax/be', 'Crowded: microwaves, Bluetooth, neighbors'],
+      ['Medium', 'High', 'Up to 25 at 20 MHz (incl. DFS)', '802.11a/n/ac/ax/be', 'DFS channels may move for radar'],
       ['Shortest', 'Highest', '59 at 20 MHz, 7 at 160 MHz', '802.11ax (Wi-Fi 6E) and 802.11be (Wi-Fi 7)', 'Needs new clients; WPA3 required'],
     ] },
     items: [

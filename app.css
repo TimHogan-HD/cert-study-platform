@@ -672,7 +672,7 @@ table.ct{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;lin
 .poe-bar span{position:relative;display:block;text-align:center;line-height:28px;font:600 14px "Geist Mono",monospace}
 .poe-list{display:grid;gap:6px}
 .poe-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.poe-row span{display:grid;gap:1px}.poe-row small{color:var(--mut);font-size:13px}
+.poe-row>span{display:grid;gap:1px}.poe-row small{color:var(--mut);font-size:13px}
 .poe-ctl{display:flex;align-items:center;gap:8px}.poe-ctl b{min-width:20px;text-align:center}
 .labscen .ls-brief{padding:12px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
 .labscen .ls-brief p{margin:0;font-size:15px}
