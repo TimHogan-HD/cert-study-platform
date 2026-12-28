@@ -13,7 +13,7 @@ python3 -m http.server 8080
 
 **API function** (`api/explain.js`) runs as a Vercel serverless function. For local testing it requires the `ANTHROPIC_API_KEY` environment variable and the Vercel CLI (`npx vercel dev`).
 
-**`tools/`** holds the dev utilities. `check.js` checks modules, lessons, quizzes, links and the API topic list; `smoke.js` opens every page at two widths and clicks through every interactive feature; `shot.js` screenshots one page in dark, light, and mobile; `snap.js` screenshots every page and compares two snapshot sets pixel by pixel. CI runs `check.js` and `smoke.js` on every PR (`.github/workflows/check.yml`). Nothing under `tools/` is part of the site. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
+**`tools/`** holds the dev utilities. `check.js` checks modules, lessons, quizzes, links and the API topic list; `smoke.js` opens every page at two widths and clicks through every interactive feature; `shot.js` screenshots one page in dark, light, and mobile; `snap.js` screenshots every page and compares two snapshot sets pixel by pixel. `fit.js` finds components that fall out of their boxes: it opens every page at five widths, clicks through every figure, and measures boxes and text after each click. CI runs `check.js`, `smoke.js` and `fit.js` on every PR (`.github/workflows/check.yml`). Nothing under `tools/` is part of the site. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
 
 ## Architecture
 
@@ -93,6 +93,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Sequences are static.** Message flows (TCP, DHCP, …) show every step and its explanation top to bottom. Don't turn them into click-to-advance steppers.
 - **Show a query whole, the way the editor shows it.** A figure that takes a query apart (`kqlflow`, a `worked` example with `query`) also shows it in one block with line numbers. For a query on its own, use `kqlcode`, not one line of inline code.
 - **Traffic diagrams show the reply too.** Flows loop the request, then the return path; a one-way flow says why.
+- **Everything stays inside its box.** A port, badge or label belongs wholly inside the box it describes or wholly outside it, never across the edge. `fit.js` fails on it.
 - **Nothing changes height when a reader selects or steps.** Put varying captions in `.dstk`, which sizes to the tallest.
 - **Write for beginners,** and spell out acronyms.
 - **Colours come from the tokens** at the top of `app.css`, which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels.
@@ -141,9 +142,9 @@ Ordinary content and component work merges automatically. Hold and ask first onl
 
 ## Verification
 
-There is no build step, and CI only runs `check.js` and `smoke.js`. Rendering problems are still yours to catch. Before committing:
+There is no build step, and CI only runs `check.js`, `smoke.js` and `fit.js`. Rendering problems are still yours to catch. Before committing:
 
-- **Run `node tools/check.js` and `node tools/smoke.js`.** CI runs both; running them first saves a round trip. `smoke.js <text>` runs only the scenarios whose name contains the text.
+- **Run `node tools/check.js`, `node tools/smoke.js` and `node tools/fit.js`.** CI runs all three; running them first saves a round trip. `fit.js <route>` checks one page in seconds, and `--shots <dir>` saves a picture of each problem. `smoke.js <text>` runs only the scenarios whose name contains the text.
 - **Render the page; do not review by diff alone.** Layout bugs do not appear in a text diff:
 
   ```bash

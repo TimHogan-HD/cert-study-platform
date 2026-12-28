@@ -15,12 +15,16 @@ function socket(el) {
   el.innerHTML = `<div class="fig"><div class="bar"><b>One TCP connection, seen as a 5-tuple</b></div><div style="position:relative;height:210px"><svg width="100%" height="210" style="display:block" role="img" aria-label="Client 10.10.20.115 port 50133 connects to server 10.10.10.20 port 443 over TCP"></svg></div><div class="cap">Source IP <code>10.10.20.115</code>, source port <code>50133</code>, protocol <code>TCP</code>, destination IP <code>10.10.10.20</code>, destination port <code>443</code>. Change any one of the five and it is a different conversation.</div></div>`;
   const s = el.querySelector('svg');
   const draw = () => {
-    const W = s.clientWidth, H = 210, bw = Math.min(200, W * .32), y = 40, bh = 120;
-    const box = (x, t, ip, port, side) => `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="12" fill="var(--bg)" stroke="var(--line2)"/><text x="${x + 14}" y="${y + 26}" font-size="13" fill="var(--mut)">${t}</text><text x="${x + 14}" y="${y + 52}" font-size="${W < 520 ? 13 : 15}" font-weight="600" fill="var(--ink)" font-family="Geist Mono,monospace">${ip}</text><rect x="${side === 'r' ? x - 8 : x + bw - 58}" y="${y + 70}" width="66" height="30" rx="7" fill="var(--acbg)" stroke="var(--ac)"/><text x="${side === 'r' ? x + 25 : x + bw - 25}" y="${y + 90}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)" font-family="Geist Mono,monospace">:${port}</text>`;
-    const x1 = 8, x2 = W - bw - 8, a = x1 + bw + 8, b = x2 - 8;
-    s.innerHTML = box(x1, W < 480 ? 'Client' : 'Client (ephemeral port)', '10.10.20.115', '50133', 'l') + box(x2, W < 480 ? 'Server' : 'Server (well-known port)', '10.10.10.20', '443', 'r') +
-      `<line x1="${a}" y1="${y + 85}" x2="${b}" y2="${y + 85}" stroke="var(--ac)" stroke-width="2" stroke-dasharray="5 5"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="1s" repeatCount="${RM ? 0 : 'indefinite'}"/></line>` +
-      `<text x="${W < 520 ? W / 2 : (a + b) / 2}" y="${W < 520 ? y + bh + 30 : y + 74}" text-anchor="middle" font-size="12.5" fill="var(--mut)">TCP (IP protocol 6)</text>`;
+    // Each port is a plate inside its host's box, against the edge that the connection leaves from.
+    const W = s.clientWidth, slim = W < 520, bw = Math.min(210, Math.floor(W * .36)), bh = 122, y = 30, mid = y + 92, pw = 72;
+    const box = (x, t, ip, port, side) => {
+      const px = side === 'r' ? x + 10 : x + bw - 10 - pw;
+      return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="12" fill="var(--bg)" stroke="var(--line2)"/><text x="${x + 12}" y="${y + 26}" font-size="13" fill="var(--mut)">${t}</text><text x="${x + 12}" y="${y + 52}" font-size="${slim ? 13 : 15}" font-weight="600" fill="var(--ink)" font-family="Geist Mono,monospace">${ip}</text><rect x="${px}" y="${mid - 16}" width="${pw}" height="32" rx="7" fill="var(--acbg)" stroke="var(--ac)"/><text x="${px + pw / 2}" y="${mid + 5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)" font-family="Geist Mono,monospace">:${port}</text>`;
+    };
+    const x1 = 8.5, x2 = W - bw - 8.5, a = x1 + bw, b = x2;
+    const link = `<line x1="${a - 10}" y1="${mid}" x2="${b + 10}" y2="${mid}" stroke="var(--ac)" stroke-width="2" stroke-dasharray="5 5"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="1s" repeatCount="${RM ? 0 : 'indefinite'}"/></line>`;
+    s.innerHTML = box(x1, slim ? 'Client' : 'Client (ephemeral port)', '10.10.20.115', '50133', 'l') + box(x2, slim ? 'Server' : 'Server (well-known port)', '10.10.10.20', '443', 'r') + link +
+      `<text x="${W / 2}" y="${slim ? y + bh + 30 : mid - 12}" text-anchor="middle" font-size="13" fill="var(--mut)">TCP (IP protocol 6)</text>`;
   };
   new ResizeObserver(draw).observe(s);
 }
@@ -77,7 +81,7 @@ function cast(el) {
     hosts.forEach(h => g += ln(h, sw, h.role === 'src' || (p > .5 && recv(h))));
     g += ln(sw, rt, p > .5 && (m === 'mul' || m === 'any'));
     far.forEach(h => g += ln(rt, h, p > .8 && recv(h)));
-    const dot = (a, b2, f) => `<circle cx="${a.x + (b2.x - a.x) * f}" cy="${a.y + (b2.y - a.y) * f}" r="6" fill="var(--ac)"/>`;
+    const dot = (a, b2, f) => `<circle data-fit="ok" cx="${a.x + (b2.x - a.x) * f}" cy="${a.y + (b2.y - a.y) * f}" r="6" fill="var(--ac)"/>`;
     const src = hosts[0];
     if (p < .5) g += dot(src, sw, p * 2);
     else {
@@ -95,8 +99,9 @@ function cast(el) {
     };
     if (m === 'any') { far[1].role = 'any'; }
     g += [sw, rt, ...hosts, ...far].map(node).join('');
-    // The router sits on the other subnet's edge, since it belongs to both.
-    g = `<rect x="${rt.x}" y="8.5" width="${W - rt.x - 4}" height="283" rx="12" fill="none" stroke="var(--line2)" stroke-dasharray="5 4"/>` + g + note(rt.x + (W - rt.x - 4) / 2, 28, 'Other subnet');
+    // The other subnet starts just past the router, which joins the two.
+    const ox = Math.round(rt.x + 32) + .5;
+    g = `<rect x="${ox}" y="8.5" width="${W - ox - 4}" height="283" rx="12" fill="none" stroke="var(--line2)" stroke-dasharray="5 4"/>` + g + note(ox + (W - ox - 4) / 2, 28, 'Other subnet');
     s.innerHTML = g;
   }
   function run() { cancelAnimationFrame(raf); t = RM ? 1 : 0; const st = performance.now(); const tick = now => { t = (now - st) / 1600; draw(); if (t < 1.2) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); cap.innerHTML = `<div class="dstk">${Object.entries(M).map(([key, v]) => `<div class="${key === m ? 'on' : ''}"><b>${v[0]}.</b> ${v[1]}</div>`).join('')}</div>`; el.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); }
