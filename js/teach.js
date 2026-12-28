@@ -5,9 +5,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fig = (cls, title, extra = '') => `<div class="fig ${cls}"><div class="bar"><b>${esc(title)}</b>${extra}</div>`;
 
 /* ---------- start here: why this lesson exists, and the one idea to hold on to ---------- */
-// d: { problem, idea, know: [what the reader can do afterwards] }. problem and idea are HTML, know is plain text.
+// d: { problem, idea, points, know: [what the reader can do afterwards] }. All HTML except know. points is an optional list under the idea.
 export function start(el, d) {
-  el.innerHTML = `<div class="tc-start"><h3>The problem</h3><p>${d.problem}</p><h3>The idea that solves it</h3><p>${d.idea}</p><h3>By the end you can</h3><ul>${d.know.map(k => `<li>${esc(k)}</li>`).join('')}</ul></div>`;
+  el.innerHTML = `<div class="tc-start"><h3>The problem</h3><p>${d.problem}</p><h3>The idea that solves it</h3><p>${d.idea}</p>${d.points ? `<ul>${d.points.map(k => `<li>${k}</li>`).join('')}</ul>` : ''}<h3>By the end you can</h3><ul>${d.know.map(k => `<li>${esc(k)}</li>`).join('')}</ul></div>`;
 }
 
 /* ---------- a worked example: how an experienced analyst thinks, step by step, all visible ---------- */
