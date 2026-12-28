@@ -1,5 +1,5 @@
 // The AZ-900 crash course: shows one day at a time, and builds the menu, the page rail and the pager from its headings.
-import { TUTOR_API, askSite, certMenu, themeButton } from '../js/site.js';
+import { BRAND, TUTOR_API, askSite, certMenu, themeButton } from '../js/site.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,7 +16,7 @@ const nameOf = p => (p.n ? `Day ${p.n}: ${p.title}` : p.title);
 // ---------- menu ----------
 const side = $('.side');
 side.innerHTML = `
-<a class="brand" href="../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b></a>
+<a class="brand" href="../index.html" title="All certifications">${BRAND}</a>
 <button class="certsel" aria-haspopup="true"><b>Azure Fundamentals <span>AZ-900</span></b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
 <nav class="nav">
 <a href="#home">${icon('<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>')}Home</a>

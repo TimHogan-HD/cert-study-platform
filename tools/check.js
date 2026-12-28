@@ -97,7 +97,7 @@ function unbalanced(html) {
     // Everything but Network+ carries its course in the topic name, as js/tutor.js asks for it.
     const dir = `certs/${cert.key}`, P = cert === CERTS[0] ? '' : `${cert.key}/`;
     if (!exists(cert.page)) report('certs/index.js', 'course', `${cert.key} has no page ${cert.page}`);
-    else if (cert !== CERTS[0] && !read(cert.page).includes(`<meta name="course" content="${cert.key}">`)) report(cert.page, 'course', `needs <meta name="course" content="${cert.key}">`);
+    else if (!read(cert.page).includes(`<meta name="course" content="${cert.key}">`)) report(cert.page, 'course', `needs <meta name="course" content="${cert.key}">`);
     for (const o of cert.objectives) {
       const file = `${dir}/obj-${o.id}.js`;
       if (!cert.lessons[o.id]) { if (!cert.status) report('certs/index.js', 'lesson', `objective ${o.id} has no lesson`); continue; }

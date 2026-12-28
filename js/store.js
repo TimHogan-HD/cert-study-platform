@@ -3,6 +3,7 @@
 // Network+ keeps its progress at the top level. Every other course has the same shape under courses.<key>.
 import { merge } from './merge.js';
 import { cert, FIRST } from './course.js';
+import { CERTS } from '../certs/index.js';
 const KEY = 'certstudy.progress.v1';
 const fresh = () => ({ done: {}, quiz: {}, cards: {}, drill: {}, labs: {}, pbq: {}, exams: [], plan: null, miss: {}, ans: {}, last: null });
 const blank = () => ({ ...fresh(), v: 1 });
@@ -10,7 +11,9 @@ let state = blank(), db = null, docRef = null, timer = null, writing = false, pe
 const subs = new Set();
 try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(blank(), JSON.parse(raw)); } catch (e) { }
 
-// This course's part of the progress.
+// A course's part of the progress, only to read: empty if the reader has not opened it.
+const of = c => (c === CERTS[0] ? state : state.courses?.[c.key]) || {};
+// This page's course, ready to change.
 function mine() {
   if (FIRST) return state;
   const all = state.courses = state.courses || {}, c = all[cert.key] = all[cert.key] || {};
@@ -31,6 +34,7 @@ async function flush() {
 }
 export const store = {
   get: mine,
+  of,
   all: () => state,
   set(fn) { fn(mine()); local(); subs.forEach(f => f(mine())); clearTimeout(timer); timer = setTimeout(flush, 1200); sync?.changed(); },
   on(f) { subs.add(f); return () => subs.delete(f); },

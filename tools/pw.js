@@ -82,8 +82,8 @@ function serve(root) {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-/* Where a route lives: "home", "obj-1-7", "lab" are hash routes of index.html; "sc200.html#home" and "pages/az900.html" name their file. */
-const urlFor = route => (route.includes('.html') ? `/${route}` : `/index.html#${route}`);
+/* Where a route lives: "home", "obj-1-7", "lab" are hash routes of netplus.html; "sc200.html#home" and "pages/az900.html" name their file. */
+const urlFor = route => (route.includes('.html') ? `/${route}` : `/netplus.html#${route}`);
 
 async function open(browser, base, route, theme, viewport, initScript, onError) {
   const page = await browser.newPage({ viewport });
@@ -114,7 +114,7 @@ const ready = page => page.waitForFunction(() => {
 async function routes(root) {
   const { CERTS } = await import(pathToFileURL(path.join(root, 'certs/index.js')).href);
   const pages = fs.readdirSync(path.join(root, 'pages')).filter(f => f.endsWith('.html')).map(f => `pages/${f}`);
-  return [...CERTS.flatMap(c => {
+  return ['index.html', ...CERTS.flatMap(c => {
     // Lessons that are not built share one placeholder page, so one of them is enough.
     const built = c.objectives.filter(o => c.lessons[o.id]), next = c.objectives.find(o => !c.lessons[o.id]);
     const list = [...built, ...(next ? [next] : [])].map(o => `obj-${o.id}`);

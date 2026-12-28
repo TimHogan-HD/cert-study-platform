@@ -17,13 +17,14 @@ python3 -m http.server 8080
 
 ## Architecture
 
-The guide is a set of ES modules that started as a claude.ai artifact for Network+, and the same files still run in both places. `index.html` is the one file that differs: its `<meta name="tutor-api">` tag tells `js/site.js` that this is the public site.
+The guide is a set of ES modules that started as a claude.ai artifact for Network+, and the same files still run in both places. `netplus.html` is the one file that differs (it is the artifact's `index.html`): its `<meta name="tutor-api">` tag tells `js/site.js` that this is the public site.
 
-Each course has its own page and shares every script: `index.html` is Network+, and `sc200.html` is SC-200, marked with `<meta name="course" content="sc200">`.
+Each course has its own page and shares every script: `netplus.html` is Network+ and `sc200.html` is SC-200, marked with `<meta name="course" content="sc200">`. `index.html` is the home page, where a reader picks a course. Network+ used to live there, so it sends any link with a hash (`index.html#obj-2-2`) on to `netplus.html`. Keep that redirect, or old bookmarks break.
 
 | Path | What it holds |
 |---|---|
-| `index.html`, `app.css` | App shell and all Network+ styles |
+| `index.html`, `js/home.js` | Home page: a card per course in `certs/index.js` with the reader's progress, and the `PAGES` list in `js/site.js` below them |
+| `netplus.html`, `app.css` | App shell and all Network+ styles |
 | `js/course.js` | Which course the page shows (`cert`), read from the `course` tag |
 | `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
 | `js/site.js` | Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
@@ -49,7 +50,7 @@ Each course has its own page and shares every script: `index.html` is Network+, 
 ### Adding a course
 
 1. Copy `sc200.html`, and change its title, description, headings and `course` tag.
-2. Add `certs/<key>/catalog.js` (use SC-200's as the model) and `acronyms.js`, and an entry in `certs/index.js`. The certification menu fills itself in.
+2. Add `certs/<key>/catalog.js` (use SC-200's as the model; `blurb` is its text on the home page) and `acronyms.js`, and an entry in `certs/index.js`. The certification menu and the home page fill themselves in.
 3. Set `teach: true` in the catalog, so that `check.js` asks for the teaching figures in every lesson.
 4. While lessons are missing, set `status` in the catalog. `check.js` then accepts gaps. A practice page with a `soon` text is listed as not ready, and one with `page` loads its own module.
 
@@ -71,13 +72,13 @@ To add a shared widget, write the function, add it to the exported map in its fi
 
 `api/explain.js` answers only what the site can ask: the four starters on each lesson, "why" for a known quiz question, and the `.ai-explain-btn` topics in `pages/`. It builds the prompt itself from `api/_topics.js` (underscore so Vercel does not deploy it as a second function), so the key can't be used as a general-purpose model. After changing a lesson or a topic, run `node tools/check.js --fix` to regenerate that file; CI fails until you do. In an artifact the tutor takes free-text questions instead, because there it runs on the reader's own Claude account.
 
-**The tutor is currently switched off** because Vercel has no `ANTHROPIC_API_KEY`. An empty `content` on the `tutor-api` tag hides every tutor and "Explain differently" button. To switch it on, add the key in Vercel, then set `content="/api/explain"` in `index.html` and `pages/*.html`.
+**The tutor is currently switched off** because Vercel has no `ANTHROPIC_API_KEY`. An empty `content` on the `tutor-api` tag hides every tutor and "Explain differently" button. To switch it on, add the key in Vercel, then set `content="/api/explain"` in `netplus.html`, `sc200.html` and `pages/*.html`.
 
 ### Progress sync
 
 A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/progress.js` keeps one JSON object per code and refuses a save made against an old version, and the device then merges and retries. `js/merge.js` names no progress fields, so new ones sync without changes: give a record a numeric `t` (its time) and the newer copy wins, with `best`, `runs` and `n` never going down. The limit is 256 KB for the whole object. Change progress only through `store.set`, and read it fresh inside, because a sync can replace the object.
 
-**Sync is currently switched off** until Vercel has a Redis database. An empty `content` on the `sync-api` tag in `index.html` hides it. To switch it on, connect Upstash Redis to the Vercel project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`), redeploy, then set `content="/api/progress"`. A bare GET of `/api/progress` answers 503 without the database and 401 with it.
+**Sync is currently switched off** until Vercel has a Redis database. An empty `content` on the `sync-api` tag in `index.html`, `netplus.html` and `sc200.html` hides it. To switch it on, connect Upstash Redis to the Vercel project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`), redeploy, then set `content="/api/progress"`. A bare GET of `/api/progress` answers 503 without the database and 401 with it.
 
 ### Storage keys
 

@@ -1,5 +1,5 @@
 import { CERTS } from '../certs/index.js';
-// What the public site needs and a claude.ai artifact does not. index.html marks the site with
+// What the public site needs and a claude.ai artifact does not. Every page of the site has
 // <meta name="tutor-api">; without that tag this module only answers "not the site". The tag's
 // content is the tutor's endpoint, and an empty one hides the tutor.
 const tag = document.querySelector('meta[name="tutor-api"]');
@@ -24,10 +24,13 @@ export function themeButton() {
   return b;
 }
 
+export const BRAND = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b>';
+
 // ---------- certification menu ----------
-const PAGES = [
-  { href: 'pages/az900.html', name: 'Azure Fundamentals', note: 'AZ-900, six-day cram' },
-  { href: 'pages/secplus.html', name: 'Security+', note: 'SY0-701, exam facts only for now' },
+// The certifications without a course of their own. js/home.js lists them too.
+export const PAGES = [
+  { href: 'pages/az900.html', name: 'Azure Fundamentals', code: 'AZ-900', note: 'AZ-900, six-day crash course', blurb: 'A six-day crash course with comparison tables, exam traps and a pre-exam checklist.' },
+  { href: 'pages/secplus.html', name: 'Security+', code: 'SY0-701', note: 'SY0-701, exam facts only for now', blurb: 'Exam facts and domain weights only for now. Lessons are still to come.' },
 ];
 export function certMenu(button, cert) {
   const old = document.querySelector('.certmenu');
@@ -35,7 +38,8 @@ export function certMenu(button, cert) {
   const m = document.createElement('nav');
   m.className = 'certmenu'; m.setAttribute('aria-label', 'Certifications');
   m.innerHTML = CERTS.map(c => `<a href="${c === cert ? '#home' : c.page}"${c === cert ? ' aria-current="page"' : ''}>${c.short}<small>${c.code}, ${c.status || 'full study guide'}</small></a>`).join('')
-    + PAGES.map(p => `<a href="${p.href}">${p.name}<small>${p.note}</small></a>`).join('');
+    + PAGES.map(p => `<a href="${p.href}">${p.name}<small>${p.note}</small></a>`).join('')
+    + '<a class="all" href="index.html">All certifications</a>';
   m.style.top = `${button.offsetTop + button.offsetHeight + 4}px`;
   m.style.left = `${button.offsetLeft}px`;
   m.style.width = `${button.offsetWidth}px`;
