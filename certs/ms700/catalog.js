@@ -33,8 +33,8 @@ export default {
     ],
   },
   home: {
-    lead: 'Plan, secure, run, and fix Microsoft Teams. 28 lessons cover every official skill, and the practice screens and PowerShell console run in your browser.',
-    lab: ['pwsh', 'Open the PowerShell console'],
+    lead: 'Plan, secure, run, and fix Microsoft Teams. 28 lessons cover every official skill, and the admin labs, PowerShell console and practice exam run in your browser.',
+    lab: ['labs', 'Open the admin labs'],
     weights: 'Microsoft publishes a range for each domain. Setting up the environment is the largest by far.',
   },
   acronymsLead: n => `The ${n} acronyms this course uses, spelled out, with what each one means in practice. Microsoft does not publish an official list.`,

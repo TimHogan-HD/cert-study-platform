@@ -610,6 +610,7 @@ const SCENARIOS = [
   }],
   ['ms700.html#pwsh', 'a command explains itself on hover, on tap, and in the editor', async p => {
     const tip = async what => { await p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 }); };
+    await p.waitForSelector('.ps-ks section');
     assert(await p.locator('.ps-ks section').count() > 10, 'the commands are not grouped by job');
     await p.hover('.ps-k code:text-is("Get-Team")'); await tip('Get-Team');
     await p.click('.ps-k code:text-is("New-CsCallQueue")'); await tip('New-CsCallQueue');

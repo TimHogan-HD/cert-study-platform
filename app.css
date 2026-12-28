@@ -781,14 +781,14 @@ abbr.acr,.acw,.acx{display:inline}
 .pbq-fix ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}.pbq-fix li span{color:var(--ink2)}
 .pbq-con .termbox{margin:0}
 .pbq-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.pbq-card{display:grid;gap:6px;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.pbq-card{display:grid;gap:6px;align-content:start;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
 .pbq-card:hover{border-color:var(--ac)}.pbq-card b{font-size:16px}
 .pbq-k,.pbq-best{font-size:13px;color:var(--mut)}
 @media (max-width:700px){.pbq-hd{display:none}.pbq-row{grid-template-columns:1fr;gap:6px}.pbq-row.one .pbq-c{grid-column:auto}.pbq-lb{font-weight:600}.pbq-c[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut);margin-bottom:3px}}
 .ex-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0 14px}
 .ex-mode{display:grid;gap:4px;text-align:left;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
 .ex-mode:hover{border-color:var(--ac)}.ex-mode b{font-size:18px}.ex-mode span{font-size:14px;color:var(--ink2)}
-.ex-note{font-size:14px;color:var(--ink2)}
+.ex-note{font-size:14px;color:var(--ink2)}.pbq-cards+.ex-note{margin-top:22px}
 .ex-hist{display:grid;gap:6px}.ex-hist div{display:flex;gap:12px;align-items:baseline}.ex-hist b{font:650 18px "Geist Mono",monospace}.ex-hist b.ok{color:var(--ok)}.ex-hist b.bad{color:var(--bad)}.ex-hist span{font-size:14px;color:var(--ink2)}
 .ex-shell{max-width:1040px;margin:0 auto;padding:0 max(2vw,12px) 40px}
 .ex-top{position:sticky;top:56px;z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;background:var(--page);border-bottom:1px solid var(--line);margin-bottom:16px}
