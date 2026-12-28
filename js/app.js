@@ -184,15 +184,6 @@ ${x.tips.map(t => `<li>${t}</li>`).join('\n')}
 </div>`;
 }
 
-// What the Learn tab shows of a lesson.
-const learnBody = (L, o) => `${L.data?.start ? '<div data-w="start" data-d="start"></div>' : ''}${L.sections.map(s => `<section id="s-${s.id}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join('')}
-${L.data?.recall ? '<h2 id="s-recall">Can you explain it?</h2><div data-w="recall" data-d="recall"></div>' : ''}<h2 id="s-traps">Exam traps for ${o.id.replace('-', '.')}</h2><ul class="dense">${L.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-<div class="lend"><button class="btn pri" data-go="quiz">Take the ${L.quiz.length}-question quiz</button><button class="btn" data-go="cards">Review ${L.cards.length} flashcards</button><span class="sp"></span><button class="btn" data-a="done">Mark complete</button></div>
-${pager(o.id)}`;
-// A lesson with `compare` can be read in its version before a rework too: { old: () => import(), rows: [[part, before, now, section id]] }.
-const versionBar = '<div class="ver"><div class="seg" aria-label="Version of this lesson"><button data-ver="new">New</button><button data-ver="diff">Compare</button><button data-ver="old">Old</button></div></div>';
-const diffBody = L => `<p class="lede">Open a part in either version. The buttons above stay with you, and keep your place when you switch.</p>
-<div class="fig"><div class="scroll"><table class="t stk"><thead><tr><th>Part</th><th>Old</th><th>New</th><th>Open it</th></tr></thead><tbody>${L.compare.rows.map(([part, was, now, sec]) => `<tr><td><b>${esc(part)}</b></td><td data-l="Old">${esc(was)}</td><td data-l="New"${sec ? '' : ' colspan="2"'}>${esc(now)}</td>${sec ? `<td data-l="Open it" class="ver-see"><button class="btn sm" data-see="old" data-sec="s-${sec}">Old</button> <button class="btn sm" data-see="new" data-sec="s-${sec}">New</button></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
 async function objective(id) {
   const o = cert.objectives.find(x => x.id === id);
   if (!o) return notFound();
@@ -209,8 +200,11 @@ async function objective(id) {
   const covered = new Set(L.sections.flatMap(s => s.covers));
   return `<div class="wrap">${headHtml(`<span>${L.minutes} min read</span>`)}<p class="lead">${esc(L.summary)}</p></div>
 <div class="tabs" role="tablist"><button data-t="learn" class="on">Learn</button><button data-t="cards">Flashcards <span>${L.cards.length}</span></button><button data-t="quiz">Quiz <span>${L.quiz.length}</span></button></div>
-${L.compare ? versionBar : ''}<div class="lesson"><div class="prose" id="pane">
-${learnBody(L, o)}
+<div class="lesson"><div class="prose" id="pane">
+${L.data?.start ? '<div data-w="start" data-d="start"></div>' : ''}${L.sections.map(s => `<section id="s-${s.id}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join('')}
+${L.data?.recall ? '<h2 id="s-recall">Can you explain it?</h2><div data-w="recall" data-d="recall"></div>' : ''}<h2 id="s-traps">Exam traps for ${o.id.replace('-', '.')}</h2><ul class="dense">${L.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+<div class="lend"><button class="btn pri" data-go="quiz">Take the ${L.quiz.length}-question quiz</button><button class="btn" data-go="cards">Review ${L.cards.length} flashcards</button><span class="sp"></span><button class="btn" data-a="done">Mark complete</button></div>
+${pager(id)}
 </div>
 <aside class="rail"><div><h4>On this page</h4>${L.sections.map(s => `<a href="#obj-${id}" data-s="s-${s.id}">${esc(s.title)}</a>`).join('')}${L.data?.recall ? `<a href="#obj-${id}" data-s="s-recall">Can you explain it?</a>` : ''}<a href="#obj-${id}" data-s="s-traps">Exam traps</a></div>
 <div><h4>Official coverage</h4><div class="cov">${o.bullets.map((b, i) => `<div>${covered.has(i) ? check : '<span style="width:14px"></span>'}<span>${esc(b)}</span></div>`).join('')}</div></div></aside></div>`;
@@ -222,44 +216,25 @@ function pager(id) {
 }
 function afterObjective(id) {
   if (!ready(id)) return;
-  const L = lessonCache[id]; const pane = $('#pane'), o = cert.objectives.find(x => x.id === id);
-  let ver = 'new', old = null;
+  const L = lessonCache[id]; const pane = $('#pane'); const learnHtml = pane.innerHTML;
   hydrate(pane, L.data, L.widgets);
   const setTab = t => {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     $('.rail').style.visibility = t === 'learn' ? 'visible' : 'hidden';
-    if ($('.ver')) $('.ver').hidden = t !== 'learn';
-    if (t === 'learn') paintLearn();
+    if (t === 'learn') { pane.innerHTML = learnHtml; hydrate(pane, L.data, L.widgets); bindLearn(); }
     else { pane.innerHTML = '<div id="w"></div>'; t === 'quiz' ? quiz($('#w'), L.quiz, id, { onDone: pct => { if (pct >= 85 && !store.get().done[id]) { store.set(s => { s.done[id] = Date.now(); }); toast('85% or better. Objective marked complete.'); sidebar('obj-' + id); paintDone(); } } }) : flashcards($('#w'), L.cards, id); $('#w').focus?.(); }
     window.scrollTo({ top: 0 });
-  };
-  const paintLearn = () => {
-    const X = ver === 'old' ? old : L;
-    pane.innerHTML = ver === 'diff' ? diffBody(L) : learnBody(X, o);
-    if (ver !== 'diff') hydrate(pane, X.data, X.widgets);
-    bindLearn();
-  };
-  // Switching versions keeps the reader at the same section, or goes to `sec`.
-  const setVer = async (v, sec) => {
-    if (v === 'old' && !old) old = (await L.compare.old()).default;
-    if (!pane.isConnected) return;
-    const at = [...pane.querySelectorAll('section[id],h2[id]')].filter(x => x.getBoundingClientRect().top < 180).pop()?.id;
-    ver = v; paintLearn();
-    const to = v !== 'diff' && document.getElementById(sec || at);
-    if (to) to.scrollIntoView(); else window.scrollTo({ top: 0 });
   };
   const paintDone = () => document.querySelectorAll('[data-a=done]').forEach(b => { const d = !!store.get().done[id]; b.innerHTML = d ? check + ' Completed' : 'Mark complete'; b.classList.toggle('ok', d); b.setAttribute('aria-pressed', d); });
   const toggleDone = () => { store.set(s => { if (s.done[id]) delete s.done[id]; else s.done[id] = Date.now(); }); paintDone(); sidebar('obj-' + id); };
   window.__off = store.on(paintDone);
-  const links = [...document.querySelectorAll('.rail a[data-s]')];
-  const spy = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.dataset.s === e.target.id)); }); }, { rootMargin: '-80px 0px -70% 0px' });
-  const bindLearn = () => { pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go)); document.querySelectorAll('[data-a=done]').forEach(b => b.onclick = toggleDone); paintDone();
-    document.querySelectorAll('[data-ver]').forEach(b => { const on = b.dataset.ver === ver; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.onclick = () => setVer(b.dataset.ver); });
-    pane.querySelectorAll('[data-see]').forEach(b => b.onclick = () => setVer(b.dataset.see, b.dataset.sec));
-    pane.querySelectorAll('section[id],h2[id]').forEach(s => spy.observe(s)); };
+  const bindLearn = () => { pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go)); document.querySelectorAll('[data-a=done]').forEach(b => b.onclick = toggleDone); paintDone(); };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.t));
   bindLearn();
-  document.querySelectorAll('.rail a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); if (!$('#' + a.dataset.s)) { ver = 'new'; setTab('learn'); } $('#' + a.dataset.s)?.scrollIntoView({ behavior: 'smooth' }); });
+  document.querySelectorAll('.rail a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); if (!$('#' + a.dataset.s)) setTab('learn'); $('#' + a.dataset.s)?.scrollIntoView({ behavior: 'smooth' }); });
+  const links = [...document.querySelectorAll('.rail a[data-s]')];
+  const spy = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.dataset.s === e.target.id)); }); }, { rootMargin: '-80px 0px -70% 0px' });
+  pane.querySelectorAll('section[id],h2[id]').forEach(s => spy.observe(s));
 }
 
 // ---------- terminal lab ----------

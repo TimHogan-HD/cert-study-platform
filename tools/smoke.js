@@ -222,22 +222,6 @@ const SCENARIOS = [
     await p.reload(); await ready(p);
     assert(/Completed/.test(await p.locator('.lend [data-a=done]').textContent()), 'completion lost on reload');
   }],
-  ['obj-2-2', 'the old version, the new one and what changed can be switched, and the place is kept', async p => {
-    const has = n => p.locator(`#pane ${n}`).count();
-    assert(await has('[data-w=ask]') > 2, 'the lesson does not open in its new version');
-    await p.click('[data-ver=old]');
-    await p.waitForFunction(() => !document.querySelector('#pane [data-w=ask]'));
-    assert(await has('#s-stp svg'), 'the old version has no figures');
-    await p.click('[data-ver=diff]');
-    await p.click('[data-see=new][data-sec=s-stp]');
-    assert(await has('[data-w=ask]') > 2, 'the new version did not come back');
-    await p.click('[data-ver=old]');
-    await p.waitForFunction(() => !document.querySelector('#pane [data-w=ask]'));
-    const y = await p.locator('#s-stp').evaluate(x => x.getBoundingClientRect().top);
-    assert(y > 60 && y < 260, `switching lost the place: spanning tree is at ${Math.round(y)}`);
-    await p.click('.tabs [data-t=quiz]');
-    assert(!await p.locator('.ver').isVisible(), 'the version switch shows on the quiz');
-  }],
   ['obj-1-1', 'flashcard flips and a rating is stored', async p => {
     await p.click('.tabs [data-t=cards]');
     await p.click('.fcbar [data-a=flip]');
