@@ -224,3 +224,132 @@
 @media (min-width:601px){.l41a .kq-msg{min-height:88px}}
 @media (max-width:600px){.l41a .kq-msg{min-height:132px}.l41a-v{margin-inline:10px}.l41a-v>div{padding:10px}.l41a-v :is(th,td){padding-right:6px}}
 @media (max-width:380px){.l41a-v table{font-size:14px;letter-spacing:-.01em}.l41a-v :is(th,td):first-child{width:29%}}
+
+/* ---------- 2.2a: plan a channel, and three levels of settings (certs/ms700/fig-2-2a.js) ---------- */
+.l22a h4{margin:0 0 7px;font-size:15px;font-weight:600;color:var(--ink)}.l22a .seg+h4,.l22a [data-m]+h4{margin-top:14px}.l22a .seg{flex-wrap:wrap}.l22a button:disabled{color:var(--mut);cursor:default}.l22a .seg button:disabled{background:none;box-shadow:none;text-decoration:none;color:var(--mut)}
+.l22a-in,.l22a-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:4px 16px 14px}
+.l22a-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.l22a-w button{min-height:56px;padding:7px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);font-size:14px;line-height:1.35;text-align:left;color:var(--ink2);cursor:pointer}.l22a-w button b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.l22a-w button.on{background:var(--acbg);border-color:var(--ac)}.l22a-w button:last-child{grid-column:1/-1}.l22a-w button:disabled{border-color:transparent;background:none}.l22a-w button:disabled b{font-weight:500;color:var(--mut)}
+.l22a-r>div{padding:12px 14px;border-radius:10px;background:light-dark(var(--page),var(--bg))}.l22a-r ul{margin:0;padding:0;list-style:none}
+.l22a-r li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;margin:0 0 6px;padding:2px 0 2px 12px;border-left:4px solid var(--line2);font-size:15px}.l22a-r li b{font-weight:600;color:var(--ink)}.l22a-r li span{font-size:14px;color:var(--ink2)}.l22a-r li small{grid-column:1/-1;font-size:14px;color:var(--ink2)}
+.l22a-r li.ok{border-left-color:var(--ok)}.l22a-r li.ok span{font-weight:600;color:var(--ok)}
+.l22a-r dl{margin:0;font-size:15px}.l22a-r dt{font-size:14px;color:var(--lab)}.l22a-r dd{margin:0 0 9px;color:var(--ink)}
+.l22a-l ol{margin:0;padding:6px 16px 16px;list-style:none;counter-reset:none}.l22a-l li{margin:0 0 8px calc(var(--i)*34px);padding:11px 16px;border-left:4px solid var(--c);border-radius:8px;background:light-dark(var(--page),var(--bg))}.l22a-l li:last-child{margin-bottom:0}
+.l22a-l h4{margin:0;font-size:16px;font-weight:600;color:var(--ink)}.l22a-l p{margin:0 0 6px;font-size:15px;color:var(--ink2)}.l22a-l dl{display:grid;grid-template-columns:180px minmax(0,1fr);gap:3px 14px;margin:0;font-size:15px}.l22a-l dt{color:var(--lab);font-size:14px}.l22a-l dd{margin:0;color:var(--ink)}
+@media (max-width:760px){.l22a-in,.l22a-r{grid-template-columns:minmax(0,1fr)}.l22a-l li{margin-left:calc(var(--i)*12px)}.l22a-l dl{grid-template-columns:minmax(0,1fr);gap:0}.l22a-l dd{margin-bottom:5px}}
+@media (max-width:600px){.l22a .kq-msg{min-height:132px}}
+
+/* ---------- 2.3a: the gates of an app, and the store page (certs/ms700/fig-2-3a.js) ---------- */
+.l23a-f{padding:4px 16px 10px}.l23a-f>div{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 16px;align-items:center;padding:9px 0}.l23a-f>div+div{border-top:1px solid var(--line)}
+.l23a-f b{font-size:15px;font-weight:600;color:var(--ink)}.l23a-f small{display:block;font-size:13px;color:var(--lab)}.l23a-c{display:flex;flex-wrap:wrap;gap:8px 12px}.l23a .seg button:disabled{text-decoration:none}.l23a .seg button.on:disabled{color:var(--acink)}
+.l23a-r{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 16px 14px}.l23a-r>div{padding:10px 14px;border-left:4px solid var(--bad);border-radius:8px;background:light-dark(var(--page),var(--bg))}.l23a-r>div.ok{border-left-color:var(--ok)}
+.l23a-r h4 small{display:block;font-size:13px;font-weight:400;color:var(--lab)}.l23a-r ol{margin:0;padding:0;list-style:none}.l23a-r li{min-height:62px;margin:0;font-size:14px;line-height:1.4;color:var(--ink2)}.l23a-r li b{display:block;font-weight:600;color:var(--ok)}.l23a-r li.bad b{color:var(--bad)}
+.l23a-r p{margin:0;padding-top:8px;border-top:1px solid var(--line);font-size:15px;font-weight:600;color:var(--bad)}.l23a-r .ok p{color:var(--ok)}
+.l23a-o{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:10px 28px;padding:10px 16px 14px}.l23a-o b{display:block;margin-bottom:5px;font-size:14px;font-weight:600;color:var(--ink2)}
+.l23a-p{margin:0 16px 14px;overflow:hidden;border-radius:10px;background:light-dark(var(--page),var(--bg))}.l23a-p>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:76px;padding:0 20px;font-size:20px;font-weight:600}
+.l23a-p i{padding:5px 12px;border-radius:6px;background:#fff;font-size:15px;font-style:normal;letter-spacing:.08em;color:#8a2f1d}.l23a-p ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:14px 20px 16px;list-style:none}.l23a-p li{margin:0;font-size:14px;color:var(--ink2)}.l23a-p li b{display:block;font-size:15px;color:var(--ink)}
+@media (max-width:760px){.l23a-f>div{grid-template-columns:minmax(0,1fr)}.l23a-r{grid-template-columns:minmax(0,1fr)}.l23a-r li{min-height:42px}.l23a-o{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.l23a .kq-msg{min-height:134px}.l23a-p>div{padding:0 14px;font-size:17px}.l23a-p i{font-size:13px}}
+
+/* ---------- 3.2a: the phone desk (certs/ms700/fig-3-2a.js) ---------- */
+.l32a h4{margin:12px 16px 8px;font-size:15px;font-weight:600;color:var(--ink)}
+.l32a-in>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 16px;align-items:center;padding:8px 16px}.l32a-in>div:nth-child(odd){background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}
+.l32a-in b{font-size:15px;font-weight:600;color:var(--ink)}.l32a-in small{display:block;font-size:13px;color:var(--ink2)}
+.l32a-o{display:flex;flex-wrap:wrap;gap:7px}.l32a-o .chip{font:500 14px/1.35 Geist,system-ui,sans-serif;text-align:left;white-space:normal}.l32a-o .chip.on{border-color:var(--ac);background:var(--acbg);box-shadow:inset 0 0 0 1px var(--ac)}
+.l32a-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0 16px 8px;list-style:none}
+.l32a-c li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-content:start;min-height:112px;margin:0;padding:10px 13px;border-left:4px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.45}
+.l32a-c b{font-size:15px;font-weight:600;color:var(--ink)}.l32a-c em{font-style:normal;font-weight:600;color:var(--ink2)}.l32a-c span{grid-column:1/-1;min-height:41px;color:var(--ink2)}.l32a-c i{grid-column:1/-1;font-style:normal;color:var(--mut)}
+.l32a-c .ok{border-left-color:var(--ok)}.l32a-c .ok i{color:var(--ok)}.l32a-c .bad{border-left-color:var(--bad)}.l32a-c .bad i{color:var(--bad)}
+.l32a .kq-msg{min-height:88px}.l32a .kq-msg span b{display:inline;color:inherit}
+@media (max-width:600px){.l32a-in>div,.l32a-c{grid-template-columns:minmax(0,1fr)}.l32a-c span{min-height:61px}.l32a .kq-msg{min-height:134px}}
+/* ---------- 4.1b, 4.2a, 4.2b: report desk, help desk, meeting faults (certs/ms700/fig-4-1b.js, fig-4-2a.js, fig-4-2b.js) ---------- */
+.mon-s{padding:4px 16px 13px}.mon-s h4{margin:0 0 7px;font-size:15px;font-weight:600;color:var(--ink)}.mon-s [role=radiogroup]{display:flex;flex-wrap:wrap;gap:7px;align-content:start}
+.mon-s button{min-height:36px;padding:6px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.35;text-align:left;color:var(--ink);cursor:pointer}.mon-s button.on{background:var(--acbg);border-color:var(--ac)}.mon-s button small{display:block;font-size:13px;color:var(--ink2)}
+.mon-v{margin:0 16px 14px;border-radius:10px;background:var(--panel2)}.mon-v>div{padding:10px 14px}.mon-v p{margin:9px 0 2px;font-size:14px;color:var(--ink2)}.mon-v .mon-no{margin:0;font-size:15px;color:var(--ink)}
+.mon-v table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.4}.mon-v :is(th,td){padding:6px 8px 6px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line2);font-variant-numeric:tabular-nums}
+.mon-v thead th{font-weight:600;color:var(--lab)}.mon-v tbody th{font-weight:500;color:var(--ink)}.mon-v td{color:var(--ink)}
+.mon .kq-msg{min-height:88px}.mon .kq-msg span b{display:inline;color:inherit}
+.l41b .l41b-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:800px){.l41b .l41b-r{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.mon .kq-msg{min-height:132px}.mon-s button{padding-inline:10px}.mon-v{margin-inline:10px}.mon-v>div{padding:10px}.mon-v :is(th,td){padding-right:6px}}
+@media (max-width:380px){.mon-v :is(th,td){padding-right:4px;letter-spacing:-.02em}.mon-v thead~tbody th{overflow-wrap:anywhere}.mon-v :is(th,td):first-child{width:28%}}
+
+/* Lesson 2-1a: what a new team is made from, and one team made with four tools */
+.l21a [data-body]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 20px;padding:14px 16px}
+.l21a-h,.l21a-w{min-width:0}.l21a-h dl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px;line-height:1.45}.l21a-h dt{color:var(--lab)}.l21a-h dd{margin:0;color:var(--ink)}
+.l21a-w>.dstk{margin-top:12px;font-size:14px;color:var(--ink2)}.l21a-w .dstk b{display:block;margin-bottom:6px;color:var(--ink)}.l21a-w .dstk p{margin:0;font-size:14px}
+.l21a-p{display:flex;flex-wrap:wrap;gap:8px}.l21a-p button{padding:7px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}.l21a-p button.on{border-color:var(--ac);background:var(--acbg);color:var(--ink);font-weight:600}
+.l21a-r{grid-column:1/-1}.l21a-r>p{min-height:22px;margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.l21a-r ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.l21a-r li{min-height:106px;margin:0;padding:9px 12px;border-top:4px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--bg));font-size:14px;line-height:1.4;color:var(--ink2)}
+.l21a-r li small{display:block;font-size:13px;color:var(--lab)}.l21a-r li b{display:block;color:var(--ink)}
+.l21a-r li.keep{border-top-color:var(--ok)}.l21a-r li.lost{border-top-color:var(--warn)}.l21a-r li.fresh{border-top-color:var(--ac)}
+.l21a-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 16px}.l21a-t>div{min-width:0;padding:12px 14px;border-radius:9px;background:light-dark(var(--page),var(--bg))}
+.l21a-t h4{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--ink)}.l21a-t p{margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--ink2)}.l21a-t ol{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--ink)}.l21a-t pre{margin:0;padding:0;background:none;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.l21a-e{margin:0 16px 16px;padding:12px 14px;border-radius:9px;background:var(--acbg);font-size:14px;line-height:1.5;color:var(--ink2)}.l21a-e b{display:block;color:var(--ink)}
+.l21a-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.l21a-c>div{padding:11px 14px;border-top:4px solid var(--ok);border-radius:9px;background:var(--panel);font-size:15px;color:var(--ink2)}.l21a-c>div+div{border-top-color:var(--warn)}.l21a-c b{color:var(--ink)}.l21a-c ul{margin:4px 0 0;padding-left:20px}
+@media (max-width:760px){.l21a [data-body]{grid-template-columns:minmax(0,1fr)}.l21a-r ul{grid-template-columns:repeat(2,minmax(0,1fr))}.l21a-r li{min-height:112px}.l21a-r>p{min-height:44px}}
+@media (max-width:560px){.l21a-t,.l21a-c{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 3.1a: who decides about a meeting (certs/ms700/fig-3-1a.js) ---------- */
+.l31a-l{padding:0 16px 14px}.l31a-l>div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px 20px;padding:12px 0;border-bottom:1px solid var(--line)}.l31a-l>div:last-child{border-bottom:0}
+.l31a-l>div>div:first-child b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.l31a-l>div>div:first-child span,.l31a-l p{margin:0;font-size:14px;line-height:1.4;color:var(--ink2)}.l31a-l p{align-self:center}
+.l31a-f{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 14px;align-items:center;font-size:14px;color:var(--ink2)}.l31a-f+.l31a-f{margin-top:8px}
+.l31a-m{margin:0 16px 14px;padding:12px 14px;border-radius:10px;background:var(--bg)}.l31a-m h4{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--ink)}.l31a-m dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin:0}
+.l31a-m dl>div{min-height:112px;padding-left:11px;border-left:4px solid var(--line2)}.l31a-m .yes{border-color:var(--ok)}.l31a-m .no{border-color:var(--bad)}.l31a-m dt,.l31a-m dd{margin:0;font-size:14px;line-height:1.4;color:var(--ink2)}.l31a-m dt+dd{font-size:15px;font-weight:600;color:var(--bad)}.l31a-m [class=""] dt+dd{color:var(--ink)}.l31a-m .yes dt+dd{color:var(--ok)}.l31a-m dd b{font-weight:600;color:var(--ink)}
+@media (max-width:900px){.l31a-m dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.l31a-l>div,.l31a-f{grid-template-columns:minmax(0,1fr)}.l31a-m{margin-inline:10px;padding:12px}.l31a-m dl{gap:12px}.l31a-m dl>div{min-height:138px}.l31a .kq-msg{min-height:134px}.l31a .kq-nav{flex-wrap:nowrap}.l31a .kq-nav button{flex:1;min-width:0;justify-content:center}.l31a .kq-nav button.on span{display:none}}
+
+/* ---------- 2.2b: a chat window and the messaging policy (certs/ms700/fig-2-2b.js) ---------- */
+.l22b h4{margin:0 0 7px;font-size:15px;font-weight:600;color:var(--ink)}.l22b .seg{flex-wrap:wrap}.l22b-top{display:flex;flex-wrap:wrap;gap:12px 28px;padding:2px 16px 14px}
+.l22b-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:0 16px 14px}.l22b-in>div{padding:12px 14px;border-radius:10px;background:light-dark(var(--page),var(--bg))}
+.l22b-p h4:nth-of-type(2){margin-top:14px}.l22b-p [data-f]>div,.l22b-p>div:last-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:42px;font-size:14px;line-height:1.35;color:var(--ink2)}
+.l22b-p [data-f]>div:nth-child(n+6){display:block;padding:5px 0}.l22b-p [data-f]>div:nth-child(n+6) span{display:block;margin-bottom:5px}
+.l22b-c h4 small{margin-left:9px;font-size:14px;font-weight:400;color:var(--ink2)}
+.l22b-m{padding:10px;border-radius:9px;background:var(--panel2)}.l22b-m>div{width:80%;margin:0 0 8px;padding:7px 11px;border-radius:9px;background:var(--bg);font-size:14px}.l22b-m>.me{margin-left:20%;background:var(--acbg)}.l22b-m>.box{width:auto;margin:0;border:1px solid var(--line2)}
+.l22b-m b{font-size:13px;font-weight:600;color:var(--ink2)}.l22b-m p{margin:0 0 5px;font-size:15px;color:var(--ink)}.l22b-m .box p{color:var(--mut)}.l22b-m>div>div{display:flex;flex-wrap:wrap;gap:6px}
+.l22b-m i{padding:2px 9px;border-radius:7px;background:var(--panel);font-size:14px;font-style:normal;font-weight:550;color:var(--ink)}.l22b-m i.no{background:none;box-shadow:inset 0 0 0 1px var(--line2);font-weight:400;text-decoration:line-through;color:var(--ink2)}
+.l22b-c ul{margin:12px 0 0;padding:0;list-style:none}.l22b-c li{margin:0 0 5px;padding:1px 0 1px 11px;border-left:4px solid var(--line2);font-size:14px;line-height:1.4}.l22b-c li b{display:block;font-weight:600;color:var(--ink)}.l22b-c li span{color:var(--ink2)}.l22b-c li.ok{border-left-color:var(--ok)}
+@media (max-width:760px){.l22b-in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.l22b .kq-msg{min-height:132px}.l22b-in{padding-inline:10px}}
+
+/* ---------- 2.3b: a drawing of Teams with its extensions (certs/ms700/fig-2-3b.js; the upload figure uses .l23a-) ---------- */
+.l23b-w{display:grid;grid-template-columns:150px minmax(0,1fr) 170px;gap:10px;margin:4px 16px 0;padding:12px;border:6px solid var(--panel2);border-radius:12px;background:light-dark(var(--page),var(--bg))}.l23b-w>div{display:grid;gap:10px}
+.l23b-m :is(.l23b-w,.l23b-x) button{display:block;width:100%;min-height:62px;padding:9px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);font-size:14px;line-height:1.4;text-align:left;color:var(--ink2);cursor:pointer}
+.l23b-m :is(.l23b-w,.l23b-x) button b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.l23b-m :is(.l23b-w,.l23b-x) button:hover{border-color:var(--ac)}.l23b-m :is(.l23b-w,.l23b-x) button.on{border-color:var(--ac);background:var(--acbg);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ink)}
+.l23b-x{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:12px 16px 14px}.l23b-x h4{grid-column:1/-1;margin:0!important}
+.l23b-u .l23a-r>div{border-left:0}.l23b-u .l23a-r li:last-child{min-height:0}.l23b-t{margin-top:0}
+@media (max-width:760px){.l23b-w,.l23b-x{grid-template-columns:minmax(0,1fr)}.l23b-m :is(.l23b-w,.l23b-x) button{min-height:54px}.l23b-u .l23a-r li:last-child{min-height:42px}}
+@media (max-width:600px){.l23b-m .kq-nav button.on span{display:none}}
+/* 4.2a: the tests of the help desk */
+.l42a ul.l42a-t{list-style:none;margin:0;padding:0;display:grid;gap:7px}.l42a .l42a-t li{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:center;margin:0}.l42a-t p{margin:0;font-size:15px;line-height:1.4;color:var(--ink);align-self:center}.l42a-t p[data-f=""]{color:var(--ink2)}
+@media (max-width:700px){.l42a .l42a-t li{grid-template-columns:minmax(0,1fr);gap:4px;padding-bottom:4px}.l42a-t p{align-self:start;padding-left:2px}}
+@media (min-width:901px){.l31b .l31a-m dl{grid-template-columns:repeat(5,minmax(0,1fr))}}.l31b .chip:disabled{opacity:.65;cursor:default}   /* 3.1b: the event planner (certs/ms700/fig-3-1b.js) uses the styles of 3.1a */
+
+/* Lesson 2-1b: five places to repair a team, and the frontline teams */
+.l21b [data-body]{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px 20px;padding:14px 16px}
+.l21b-p,.l21b-v{min-width:0}.l21b-p>.dstk{margin-top:12px}.l21b-p p{margin:0 0 6px;font-size:14px;color:var(--lab)}
+.l21b-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:6px 0;font-size:14px;color:var(--ink)}
+.l21b-v{padding:12px 14px;border-radius:9px;background:light-dark(var(--page),var(--bg))}.l21b-v dl{margin:0}
+.l21b-v dl>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;padding:5px 8px;border-left:4px solid transparent;font-size:14px;line-height:1.4}.l21b-v .new{border-left-color:var(--ac);background:var(--acbg)}
+.l21b-v dt{color:var(--ink2)}.l21b-v dd{margin:0;font-weight:600;color:var(--ink)}
+.l21b-s [data-body]{padding:6px 16px 14px}.l21b-s .t small{display:block;font-size:13px;color:var(--lab)}.l21b-s td button{min-width:88px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}.l21b-s td button.on{border-color:var(--ac);background:var(--acbg);color:var(--ink);font-weight:600}
+@media (max-width:760px){.l21b [data-body]{grid-template-columns:minmax(0,1fr)}.l21b-v dl>div{min-height:50px}}
+@media (max-width:560px){.l21b-s [data-body]{padding:6px 8px 14px}.l21b-s .t th,.l21b-s .t td{padding:8px 5px;font-size:14px}.l21b-s td button{min-width:0;width:100%;padding:8px 4px}}
+
+/* ---------- 3.2b: the phone menu and who rings (certs/ms700/fig-3-2b.js) ---------- */
+.l32b .l32a-in>div{grid-template-columns:220px minmax(0,1fr)}.l32b .l32a-c li{min-height:168px;grid-template-rows:auto auto auto auto 1fr}.l32b .l32a-c i{align-self:end}.l32b .l32a-c small{grid-column:1/-1;font-size:14px;color:var(--ink2)}
+.l32b-p{display:flex;flex-wrap:wrap;gap:4px 6px;grid-column:1/-1;margin:3px 0}.l32b-p u{padding:1px 8px;border-radius:6px;background:var(--panel2);font-size:14px;text-decoration:none;color:var(--ink)}.l32b-p u+u::before{content:"\2192";margin-right:6px;color:var(--ink2)}
+.l32w-s{display:flex;flex-wrap:wrap;gap:12px 28px;padding:14px 16px 6px}.l32w-s b{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--ink)}.l32w .seg{flex-wrap:wrap}.l32w .seg button{font-size:14px}.l32w .seg button:disabled{color:var(--mut);cursor:default}
+.l32w ol{display:grid;gap:8px;margin:0;padding:8px 16px 14px;list-style:none}.l32w li{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:6px 16px;align-items:center;margin:0;padding:9px 13px;border-left:4px solid var(--line2);border-radius:8px;background:var(--bg)}
+.l32w li b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.l32w li small{display:block;min-height:22px;font-size:14px;color:var(--ink2)}.l32w li em{white-space:nowrap;font-size:14px;font-style:normal;font-weight:600;text-align:right;color:var(--mut)}.l32w li.now{border-left-color:var(--ok);background:var(--okbg)}.l32w li.now em{color:var(--ok)}
+@media (min-width:601px){.l32w .kq-msg{min-height:88px}}
+@media (max-width:1300px){.l32b .l32a-c li{min-height:206px}}@media (max-width:700px){.l32b .l32a-c li{min-height:252px}}@media (max-width:600px){.l32b .l32a-c li{min-height:206px}}@media (max-width:380px){.l32b .l32a-c li{min-height:228px}.l32w li{min-height:168px}}@media (min-width:601px) and (max-width:640px){.l32w li{min-height:112px}}
+@media (max-width:760px){.l32b .l32a-in>div{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.l32w li{grid-template-columns:minmax(0,1fr) auto}.l32w li .seg{grid-column:1/-1;grid-row:2;justify-self:start}.l32w .kq-msg{min-height:134px}.l32b .kq-msg{min-height:134px}}
+/* 4.2b: who gets what, and the layers */
+.l42b-w dl{margin:0 16px 12px;padding:4px 14px;border-radius:10px;background:var(--panel2)}.l42b-w dl>div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--line2)}.l42b-w dl>div:last-child{border-bottom:0}
+.l42b-w dt{font-size:14px;color:var(--ink2)}.l42b-w dd{margin:0;font-size:15px;font-weight:600;color:var(--ink)}.l42b-w dd::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%;background:var(--mut)}.l42b-w dd.ok::before{background:var(--ok)}.l42b-w dd.bad::before{background:var(--bad)}.l42b-w dd.wait::before{background:var(--warn)}
+.l42b-f>div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0}.l42b-f b{display:block;font-size:15px;font-weight:600;color:var(--ink)}.l42b-f small{display:block;font-size:14px;color:var(--ink2)}.l42b-f button:disabled:not(.on){background:none;border-color:var(--line);color:var(--ink2);cursor:default}.l42b-f button:disabled.on{cursor:default}
+@media (max-width:700px){.l42b-w dl{margin-inline:10px;padding-inline:12px}.l42b-w dl>div{grid-template-columns:minmax(0,1fr);gap:1px;min-height:66px}.l42b-f>div{grid-template-columns:minmax(0,1fr);gap:7px}.l42b-f small{display:inline}.l42b-f b{display:block}}
+@media (max-width:380px){.l42b-w dd{font-size:14px;letter-spacing:-.02em}.l42b-w dd::before{margin-right:6px}}

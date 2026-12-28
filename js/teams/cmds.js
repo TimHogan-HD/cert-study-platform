@@ -141,7 +141,7 @@ export function addConfigs(types) {
   Object.assign(CONFIG, types);
   for (const type of Object.keys(types)) add('teams', {
     [`Get-Cs${type}`]: [['Identity'], (a, i, { t }) => [{ __type: type, __id: type, __list: 1, Identity: 'Global', ...CONFIG[type][0], ...t.config[type] }]],
-    [`Set-Cs${type}`]: [['Identity', ...Object.keys(CONFIG[type][0])], (a, i, { t }) => { const s = settings(a, CONFIG[type]); if (!Object.keys(s).length) throw new PsError('Nothing to change.', 'Name at least one setting and its new value.'); t.config[type] = { ...t.config[type], ...s }; }],
+    [`Set-Cs${type}`]: [['Identity', ...Object.keys(CONFIG[type][0])], (a, i, { t }) => { if (a.Identity !== undefined && low(a.Identity) !== 'global') throw new PsError(`There is no configuration named "${show(a.Identity)}".`, 'It exists once for the whole organization, as Global.'); const s = settings(a, CONFIG[type]); if (!Object.keys(s).length) throw new PsError('Nothing to change.', 'Name at least one setting and its new value.'); t.config[type] = { ...t.config[type], ...s }; }],
   });
 }
 addConfigs({
