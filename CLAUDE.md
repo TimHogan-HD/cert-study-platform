@@ -19,7 +19,7 @@ python3 -m http.server 8080
 
 The guide is a set of ES modules that started as a claude.ai artifact for Network+, and the same files still run in both places. `netplus.html` is the one file that differs (it is the artifact's `index.html`): its `<meta name="tutor-api">` tag tells `js/site.js` that this is the public site.
 
-Each course has its own page and shares every script: `netplus.html` is Network+ and `sc200.html` is SC-200, marked with `<meta name="course" content="sc200">`. `index.html` is the home page, where a reader picks a course. Network+ used to live there, so it sends any link with a hash (`index.html#obj-2-2`) on to `netplus.html`. Keep that redirect, or old bookmarks break.
+Each course has its own page and shares every script: `netplus.html` is Network+, `sc200.html` is SC-200 and `ms700.html` is MS-700, marked with `<meta name="course" content="sc200">`. `index.html` is the home page, where a reader picks a course. Network+ used to live there, so it sends any link with a hash (`index.html#obj-2-2`) on to `netplus.html`. Keep that redirect, or old bookmarks break.
 
 | Path | What it holds |
 |---|---|
@@ -38,12 +38,15 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/pbq.js`, `js/sim.js`, `js/exam.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, practice exam, study plan, tutor |
 | `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `chart.js` draws their `render` step, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
-| `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `form` (a portal screen to fill in), `triage` (pick the rows that matter), `windows`, `steps`. Loaded only by pages that use them |
+| `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`. Loaded only by pages that use them |
+| `js/forms.js` | Figures any course can use that need no practice data: `form` (a portal screen to fill in), `triage` (pick the rows that matter), `steps` |
+| `js/teams/` | The PowerShell console of MS-700: `ps.js` is a small PowerShell that knows no Teams cmdlets, `cmds.js` holds those, `console.js` draws the console (`pwsh`) and code blocks (`pscode`) |
 | `js/acro.js` | Spells out the first use of each acronym on lesson pages, from the course's `acronyms.js` |
 | `certs/index.js` | Certification registry |
 | `certs/netplus/` | `catalog.js` (domains, objectives, official bullets, exam facts, home page text, practice pages, study plan tasks), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
 | `certs/sc200/` | The same, plus `data.js` and `schema.js`: the query console's practice company, 23 tables around one attack on December 14, 2026. Lessons quote its row counts, so changing the data can make a lesson wrong. `fig-X-Y.js` holds the figures only one lesson uses |
-| `sc200.css` | Styles only SC-200 uses, linked by `sc200.html`. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
+| `certs/ms700/` | The same as `sc200/`, with `tenant.js` as the console's practice company. Lessons quote its people, teams and policies |
+| `sc200.css`, `ms700.css` | Styles only that course uses, linked by its page. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
 | `pages/az900.html` | The AZ-900 crash course, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900.css` holds what `app.css` lacks |
 | `pages/secplus.html` | Security+ exam facts, still in the previous site's look, with `pages.css` and `pages.js` |
 
@@ -72,13 +75,13 @@ To add a shared widget, write the function, add it to the exported map in its fi
 
 `api/explain.js` answers only what the site can ask: the four starters on each lesson, "why" for a known quiz question, and the `.ai-explain-btn` topics in `pages/`. It builds the prompt itself from `api/_topics.js` (underscore so Vercel does not deploy it as a second function), so the key can't be used as a general-purpose model. After changing a lesson or a topic, run `node tools/check.js --fix` to regenerate that file; CI fails until you do. In an artifact the tutor takes free-text questions instead, because there it runs on the reader's own Claude account.
 
-**The tutor is currently switched off** because Vercel has no `ANTHROPIC_API_KEY`. An empty `content` on the `tutor-api` tag hides every tutor and "Explain differently" button. To switch it on, add the key in Vercel, then set `content="/api/explain"` in `netplus.html`, `sc200.html` and `pages/*.html`.
+**The tutor is currently switched off** because Vercel has no `ANTHROPIC_API_KEY`. An empty `content` on the `tutor-api` tag hides every tutor and "Explain differently" button. To switch it on, add the key in Vercel, then set `content="/api/explain"` in `netplus.html`, `sc200.html`, `ms700.html` and `pages/*.html`.
 
 ### Progress sync
 
 A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/progress.js` keeps one JSON object per code and refuses a save made against an old version, and the device then merges and retries. `js/merge.js` names no progress fields, so new ones sync without changes: give a record a numeric `t` (its time) and the newer copy wins, with `best`, `runs` and `n` never going down. The limit is 256 KB for the whole object. Change progress only through `store.set`, and read it fresh inside, because a sync can replace the object.
 
-**Sync is currently switched off** until Vercel has a Redis database. An empty `content` on the `sync-api` tag in `index.html`, `netplus.html` and `sc200.html` hides it. To switch it on, connect Upstash Redis to the Vercel project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`), redeploy, then set `content="/api/progress"`. A bare GET of `/api/progress` answers 503 without the database and 401 with it.
+**Sync is currently switched off** until Vercel has a Redis database. An empty `content` on the `sync-api` tag in `index.html`, `netplus.html`, `sc200.html` and `ms700.html` hides it. To switch it on, connect Upstash Redis to the Vercel project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`), redeploy, then set `content="/api/progress"`. A bare GET of `/api/progress` answers 503 without the database and 401 with it.
 
 ### Storage keys
 

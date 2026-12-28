@@ -35,8 +35,8 @@ async function run(p, scope, cmd) {
   return p.locator(`${scope} .term`).textContent();
 }
 
-/* Every query task, settings screen and row picker of an SC-200 lesson must accept the answer it shows. */
-async function exercises(p, id) {
+/* Every query task, settings screen and row picker of a lesson must accept the answer it shows. */
+async function exercises(p, id, course = 'sc200') {
   await p.waitForFunction(() => [...document.querySelectorAll('[data-w]')].every(x => x.firstElementChild));
   const right = async (box, name) => assert(/^(Right|All of them)/.test(await box.locator('.kq-msg').textContent()), `${name}: its own answer is not accepted: ${await box.locator('.kq-msg').textContent()}`);
   for (const [sel, show, go] of [['.kq', 'answer', 'run'], ['.fm', 'show', 'check']]) for (const box of await p.locator(sel).all()) {
@@ -45,7 +45,7 @@ async function exercises(p, id) {
     for (const b of tabs.length ? tabs : [null]) { await b?.click(); await box.locator(`[data-a=${show}]`).click(); await box.locator(`[data-a=${go}]`).click(); await right(box, b ? await b.textContent() : sel); }
   }
   // A lesson's own figures: with a Show answer button, every step must end in the green message.
-  const own = await p.evaluate(async i => Object.keys((await import(`/certs/sc200/obj-${i}.js`)).default.widgets || {}), id);
+  const own = await p.evaluate(async ([c, i]) => Object.keys((await import(`/certs/${c}/obj-${i}.js`)).default.widgets || {}), [course, id]);
   for (const w of own) for (const box of await p.locator(`[data-w="${w}"]`).all()) {
     if (!await box.locator('[data-a=show]').count()) continue;
     const tabs = await box.locator('.kq-nav button').all(), msg = box.locator('.kq-msg').first(), ok = async () => /\bok\b/.test(await msg.getAttribute('class'));
@@ -70,7 +70,7 @@ async function exercises(p, id) {
   const rec = p.locator('[data-w=recall]');
   if (await rec.count()) { await rec.locator('[data-v=yes]').first().click(); assert(/^1 of/.test(await rec.locator('.hintx').textContent()), 'recall: the count did not change'); }
   for (const el of await p.locator('[data-w=triage]').all()) {
-    const hits = await p.evaluate(async ([id, d]) => (await import(`/certs/sc200/obj-${id}.js`)).default.data[d].rows.map(r => r.hit), [id, await el.getAttribute('data-d')]);
+    const hits = await p.evaluate(async ([c, id, d]) => (await import(`/certs/${c}/obj-${id}.js`)).default.data[d].rows.map(r => r.hit), [course, id, await el.getAttribute('data-d')]);
     for (let i = 0; i < hits.length; i++) if (hits[i]) await el.locator(`[data-r="${i}"]`).click();
     await el.locator('[data-a=check]').click(); await right(el, 'triage');
   }
@@ -349,7 +349,15 @@ const SCENARIOS = [
     await p.waitForSelector('.kq-nav');
     assert(await p.locator('.kq').nth(1).locator('.kq-nav .done').count() === 1, 'the finished task was not remembered');
   }],
-  ...[...fs.readFileSync(path.join(ROOT, 'certs/index.js'), 'utf8').matchAll(/'\.\/sc200\/obj-([\w-]+)\.js'/g)].map(m => [`sc200.html#obj-${m[1]}`, 'every exercise accepts its own answer', p => exercises(p, m[1])]),
+  ...[...fs.readFileSync(path.join(ROOT, 'certs/index.js'), 'utf8').matchAll(/'\.\/(sc200|ms700)\/obj-([\w-]+)\.js'/g)].map(m => [`${m[1]}.html#obj-${m[2]}`, 'every exercise accepts its own answer', p => exercises(p, m[2], m[1])]),
+  ['ms700.html#obj-1-3b', 'the PowerShell console explains a mistake, keeps changes, and accepts another way to the goal', async p => {
+    await p.waitForSelector('.ps .kq-nav');
+    const box = p.locator('.ps'), msg = box.locator('.kq-msg'), ta = box.locator('textarea'), go = async q => { await ta.fill(q); await ta.press('Control+Enter'); return msg.textContent(); };
+    assert(/Did you mean New-CsTeamsUpdateManagementPolicy/.test(await go('New-CsTeamsUpdateManagmentPolicy -Identity x')), 'no help with a misspelled command');
+    assert(/^It ran/.test(await go('Get-Team')), 'a command beside the goal was accepted');
+    await go('$name = "Preview Testers"\nNew-CsTeamsUpdateManagementPolicy -Identity $name');
+    assert(/^Right/.test(await go('Set-CsTeamsUpdateManagementPolicy "Preview Testers" -AllowPublicPreview Enabled')), 'New and then Set should reach the goal too');
+  }],
   ['sc200.html#obj-2-1f', 'the case explains a wrong step, then closes when all are right', async p => {
     await p.waitForSelector('.l21f');
     const steps = await p.evaluate(async () => (await import('/certs/sc200/fig-2-1f.js')).STEPS.map(s => ({ kind: s.kind, o: (s.o || []).map(o => [o[1], o[2]]) })));
