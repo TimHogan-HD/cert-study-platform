@@ -5,8 +5,9 @@ const C = { see: '#3451d1', act: '#0e9f8e', cost: '#d4890b', risk: '#c8333b', ai
 
 const data = {
   start: {
-    problem: 'Every Monday, the manager asks: "Do we have more failed sign-ins than last week?" An analyst runs the queries again and copies the numbers into slides. On Tuesday, the manager wants the same for one user, and the work starts over. And nobody can say which logs the company pays for without using them. How do you answer such questions once, and not every week?',
-    idea: 'Save the <b>question</b>, not the answer. A workbook keeps the queries and asks them again each time somebody opens it, and the reader can change the question with a list. SOC optimization does the same for Sentinel itself: every day it asks what you collect, what you use, and what is missing. Both only <b>show</b>. A person still has to look, and to decide.',
+    problem: 'Every Monday, the manager asks: "Do we have more failed sign-ins than last week?" An analyst runs the queries and copies the numbers into slides. On Tuesday, the same for one user. How do you answer this once?',
+    idea: 'Save the <b>question</b>, not the answer. Two tools ask it again for you. Both only <b>show</b>: a person still has to look, and to decide.',
+    points: ['<b>Workbook:</b> asks its queries at each opening. The reader can change the question with a list.', '<b>SOC optimization:</b> asks every day what you collect, what you use, and what is missing.'],
     know: ['Choose between a workbook, a rule, and a query', 'Build a tile that follows the choice of the reader', 'Explain why a tile is empty, or does not change', 'Decide whether to follow a recommendation, and say why'],
   },
   askMonday: {
@@ -14,13 +15,13 @@ const data = {
     o: [
       ['Those from Monday, because you saved it then', false, 'What exactly did you save? Look at the note under the figure: are there any numbers in that file?'],
       ['None, because the data of Monday is no longer there', false, 'The logs are still in the workspace. But the workbook does not look for Monday at all. What does "last 24 hours" mean on Friday?'],
-      ['Those up to Friday', true, 'You saved the question, and opening the workbook asks it again. That is what you want for a shift overview. If you need the numbers of one moment, as proof or for a meeting, save the page as a PDF.'],
+      ['Those up to Friday', true, 'You saved the question, and each opening asks it again. For the numbers of one moment, as proof or for a meeting, save the page as a PDF.'],
     ],
   },
   askQuotes: {
     q: 'A tile has the line <code>| where UserPrincipalName == {User}</code>, <b>without quotes</b>. The reader chooses Priya Nair. What happens?',
     o: [
-      ['The query fails', true, 'The workbook only swaps text. It makes the line <code>== priya.nair@contoso.com</code>, and in KQL, text without quotes is not a value. Write <code>"{User}"</code>. When a tile fails, imagine the finished line, with the value in its place, and read that.'],
+      ['The query fails', true, 'The workbook only swaps text. The line becomes <code>== priya.nair@contoso.com</code>, and KQL needs quotes around text: <code>"{User}"</code>. When a tile fails, imagine the finished line.'],
       ['It works, because the workbook knows that a name is text', false, 'The workbook knows nothing about KQL. It puts the value into the line, and no more. Write down the line that comes out. Is it correct KQL?'],
       ['The tile shows all users', false, 'That would need a condition that lets everybody through. Here there is only one. How does it read after the value is filled in?'],
     ],
@@ -28,9 +29,9 @@ const data = {
   exampleTile: {
     title: 'From a question to a tile', q: 'A new mail filter was switched on. The manager asks: "<b>Does it help?</b>" This case is made up.',
     rows: [
-      ['The question: does it help?', 'A table with all blocked messages contains everything, so it seems the safest choice. But nobody sees a change in 4,000 rows, and the question is about change.', 'Count the messages for each day, and draw a line over time.'],
+      ['The question: does it help?', ['A table with all blocked messages contains everything, so it seems the safest choice.', 'But nobody sees a change in 4,000 rows, and the question is about change'], 'Count the messages for each day, and draw a line over time.'],
       ['Tomorrow, others will ask for a week, or a month', 'Three tiles would do it. But then every correction must be made three times.', 'Make one tile, and let the reader choose the time with a <b>parameter</b>.'],
-      ['The line falls from Saturday on', 'It helps! Or does it? People get less mail on a weekend anyway. A picture shows <b>that</b> something changed, not why.', 'Compare the same weekdays of two weeks, and write that next to the chart.'],
+      ['The line falls from Saturday on', ['It helps! Or does it? People get less mail on a weekend anyway.', 'A picture shows <b>that</b> something changed, not why'], 'Compare the same weekdays of two weeks, and write that next to the chart.'],
     ],
     end: 'first name the question, then choose the picture that answers it, let the reader change what will vary, and ask what else could explain the result.',
   },
@@ -38,7 +39,7 @@ const data = {
     q: 'A tile reads the <b>data lake</b>. The team puts this workbook on a wall screen and sets auto refresh to 5 minutes, day and night. What is the problem?',
     o: [
       ['The lake is too slow for a chart', false, 'It is slower, but the chart does appear. What happens again every 5 minutes, and is it free on the lake?'],
-      ['Each refresh is a paid search', true, 'Each refresh runs the query again, 288 times a day, and on the lake you pay for the data that each run reads. In the analytics tier, searches are included. For a wall screen, let the tile read a small table of totals, for example from a summary rule.'],
+      ['Each refresh is a paid search', true, 'Each refresh runs the query: 288 paid reads a day. In the analytics tier, searches are included. Better: read a small table of totals, for example from a summary rule.'],
       ['The numbers on the screen never change', false, 'Auto refresh runs the queries again, so they do change. That is also where the problem comes from. What does one run on the lake cost?'],
       ['The workbook can no longer raise alerts', false, 'It never could. A workbook only shows. Look at the other side of this: what does each refresh do in the background?'],
     ],
@@ -49,7 +50,7 @@ const data = {
       ['Ransomware would now be found', false, 'That is what everybody hopes. But coverage counts only one thing. Does it look at whether the tables behind the rules hold any data?'],
       ['There was an attack that nobody saw', false, 'The score says nothing about past attacks. What did the team change that afternoon, and what does the score count?'],
       ['The rules work, or the score would not rise', false, 'A rule that is on raises the score, even if its table is empty. So what is still to be checked?'],
-      ['Only that the rules are turned on', true, 'Coverage is the share of recommended rules that are on. A rule can be on and read an empty table. So the score shows where you have <b>no</b> detection. Whether you have a good one, you must test: does the data arrive, and does the rule react?'],
+      ['Only that the rules are turned on', true, 'Coverage is the share of recommended rules that are on. A rule can be on and read an empty table. So test: does data arrive, and does the rule react?'],
     ],
   },
   exampleCard: {
@@ -63,9 +64,9 @@ const data = {
   },
   recall: { id: '12c', items: [
     ['Why does a saved workbook always show current data?', 'It holds only the queries. The logs stay in the workspace, and every opening asks again.'],
-    ['The reader chooses a user, and one tile does not change. Where do you look?', 'In the query of that tile. A parameter is only text that is put in. If its name is not in the query, the tile knows nothing about the choice.'],
-    ['Why is a workbook with auto refresh no replacement for a rule?', 'It tells only somebody who is looking at it, and refreshing stops when it is closed. A rule runs day and night and raises an alert.'],
-    ['Coverage of an attack is High. Why is that no proof?', 'It counts recommended rules that are on. It does not check whether they get data or find anything.'],
+    ['The reader chooses a user, and one tile does not change. Where do you look?', ['In the query of that tile.', 'A parameter is only text that is put in. If its name is not in the query, the tile knows nothing about the choice']],
+    ['Why is a workbook with auto refresh no replacement for a rule?', ['Compare who is watching:', '<b>Workbook:</b> tells only somebody who looks at it, and refreshing stops when it is closed', '<b>Rule:</b> runs day and night and raises an alert']],
+    ['Coverage of an attack is High. Why is that no proof?', ['It counts recommended rules that are on, not whether they get data or find anything.', 'So it shows where you have <b>no</b> detection, not whether you have a good one']],
     ['A card says that nobody uses a table and suggests stopping it. What do you ask first?', 'Why the table is there. The page sees how a table is used, but not that a law or another team needs it.'],
   ] },
   tools: {
@@ -150,8 +151,9 @@ export default {
   summary: 'Build a dashboard from live queries that a whole team can steer. Then read what Sentinel recommends, and decide which advice to follow.',
   sections: [
     { id: 'what', title: 'What a workbook is for', covers: [0], html: `
-<p class="lede">A <b>workbook</b> is an interactive page of charts and tables. Behind each one is a query in Kusto Query Language (KQL). It works only while <b>somebody looks at it</b>.</p>
-<p>So ask first: who starts it, a person or a clock? If something must be noticed while nobody is looking, you need a rule, never a workbook.</p>
+<p class="lede">A <b>workbook</b> is an interactive page of charts and tables. Behind each one is a query in Kusto Query Language (KQL). It works only while <b>somebody looks</b>.</p>
+<ul><li><b>A person starts it:</b> a workbook fits.</li>
+<li><b>A clock must start it,</b> because something must be noticed while nobody is looking: you need a rule, never a workbook.</li></ul>
 <div data-w="explorer" data-d="tools"></div>
 <h3>How a tile gets its numbers</h3>
 <div data-w="steps" data-d="flow"></div>
@@ -160,16 +162,22 @@ export default {
 <p class="lede">A parameter is only <b>text that is put into the query</b>. If you can imagine the finished line, you can repair almost any tile.</p>
 <div data-w="ask" data-d="askQuotes"></div>
 <div data-w="worked" data-d="exampleTile"></div>
-<p>Now work with a real one. It has two parameters and four tiles. The first two tiles are linked correctly, so you can copy from them.</p>
+<p><b>Your turn.</b> This workbook has two parameters and four tiles. The first two tiles are linked correctly, so you can copy from them.</p>
 <div data-w="workbook" data-d="wb"></div>
 <details class="deep"><summary>The two parameter lines, explained</summary><div><ul class="dense">
-<li><code>| where TimeGenerated {TimeRange}</code>: a time range turns into a whole test, such as <code>&gt; ago(1d)</code>. That is why there is no <code>&gt;</code> in front of it.</li>
-<li><code>| where "{User}" == "All" or UserPrincipalName == "{User}"</code>: a list turns into plain text, so it needs quotes. The first half lets every row through when the reader chooses All.</li>
+<li><code>| where TimeGenerated {TimeRange}</code>: a time range turns into a whole test, such as <code>&gt; ago(1d)</code>. So there is no <code>&gt;</code> in front of it.</li>
+<li><code>| where "{User}" == "All" or UserPrincipalName == "{User}"</code>: a list turns into plain text, so it needs quotes.</li>
+<li>The first half of that line lets every row through when the reader chooses All.</li>
 <li>Names of parameters are case-sensitive. <code>{timerange}</code> is not <code>{TimeRange}</code>.</li>
 <li>You can also leave the time out of the query and choose <b>TimeRange</b> in the Time Range list of the tile.</li></ul></div></details>` },
     { id: 'make', title: 'Make, save, and share it', covers: [0], html: `
-<p class="lede">You seldom start from nothing. Templates come from the Content hub, the store for ready-made Sentinel content. A template brings the <b>questions, not the data</b>. If its tiles stay empty, a source is usually not connected.</p>
-<p>Old logs often sit in the data lake, the cheap long-term storage. A tile that reads the lake differs in three ways. Every run costs money, relative times such as <code>ago()</code> reach back only 90 days, and you must choose the visualization yourself.</p>
+<p class="lede">You seldom start from nothing. The Content hub, the store for ready-made Sentinel content, has templates. A template brings the <b>questions, not the data</b>.</p>
+<div class="callout tip"><b>The tiles stay empty?</b> Then a source is usually not connected.</div>
+<h3>When a tile reads the data lake</h3>
+<p>Old logs often sit in the data lake, the cheap long-term storage. A tile that reads it differs in three ways:</p>
+<ul><li>Every run <b>costs money</b>.</li>
+<li>Relative times such as <code>ago()</code> reach back only <b>90 days</b>.</li>
+<li>You must choose the <b>visualization</b> yourself.</li></ul>
 <div data-w="form" data-d="make"></div>
 <div class="scroll"><table class="t stk">${head(['You do this', ...T.slice(1)])}<tbody>
 ${row(T, 'Save a template', 'Makes your own copy, as a resource in Azure', 'First check its <b>Required data types</b>. You cannot delete the template, only your copy')}
@@ -179,7 +187,9 @@ ${row(T, 'Print, or save as PDF', 'Works only in the Azure portal', 'Use <b>Open
 ${row(T, 'Delete', 'Removes your copy for good', 'This cannot be undone')}
 ${row(T, 'Read the data lake', 'Choose <b>Sentinel data lake</b> as data source', 'Beyond 90 days, write exact dates. The visualization <b>Set by query</b> does not work')}
 </tbody></table></div>
-<p><b>Who may:</b> to open workbooks, <b>Workbook Reader</b>. To create or delete them, <b>Microsoft Sentinel Contributor</b>, or a smaller Sentinel role together with <b>Workbook Contributor</b>.</p>
+<p>Which role you need:</p>
+<ul><li><b>To open workbooks:</b> Workbook Reader.</li>
+<li><b>To create or delete them:</b> Microsoft Sentinel Contributor, or a smaller Sentinel role together with Workbook Contributor.</li></ul>
 <div data-w="ask" data-d="askWall"></div>
 <details class="deep"><summary>Where to find it, and good templates</summary><div><ul class="dense">
 <li>In the Defender portal: <b>Microsoft Sentinel &gt; Threat management &gt; Workbooks</b>. With the Integrated Security Operations Center: <b>Dashboards &amp; Reports &gt; Workbooks</b>.</li>
@@ -188,8 +198,9 @@ ${row(T, 'Read the data lake', 'Choose <b>Sentinel data lake</b> as data source'
 <li>Microsoft recommends that queries read a common format called the Advanced Security Information Model (ASIM). The workbook then works with the logs of any vendor.</li>
 <li>Good ones to start with: Microsoft Entra sign-ins, Microsoft Entra audit logs, and Data collection health monitoring.</li></ul></div></details>` },
     { id: 'soc', title: 'SOC optimization: the advice page', covers: [1], html: `
-<p class="lede">A SOC is a security operations center, the team that watches for attacks. <b>SOC optimization</b> compares three lists: what you <b>collect</b>, what your rules <b>use</b>, and what attacks <b>need</b>.</p>
-<p>A card appears where two lists do not match. Collected but not used costs money. Needed but not used, or not collected, leaves a gap.</p>
+<p class="lede">A security operations center (SOC) watches for attacks. <b>SOC optimization</b> compares what you <b>collect</b>, what your rules <b>use</b>, and what attacks <b>need</b>.</p>
+<ul><li><b>Collected, but not used?</b> A card appears, because this costs money.</li>
+<li><b>Needed, but not used or not collected?</b> A card appears, because this leaves a gap.</li></ul>
 <div data-w="explorer" data-d="types"></div>
 <h3>Coverage: how much is turned on</h3>
 <div data-w="keyfacts" data-d="cover"></div>
@@ -197,16 +208,21 @@ ${row(T, 'Read the data lake', 'Choose <b>Sentinel data lake</b> as data source'
     { id: 'cards', title: 'Read the cards and decide', covers: [1], html: `
 <p class="lede">Each recommendation is a card. Ask: what is missing, the <b>rule</b>, the <b>data</b>, or the <b>reason to keep it</b>?</p>
 <div data-w="worked" data-d="exampleCard"></div>
-<p>Now settle seven cards yourself.</p>
+<p><b>Your turn,</b> with seven cards.</p>
 <div data-w="soccards" data-d="cards"></div>
 <h3>Working with the page</h3>
 <ul class="dense">
-<li>Select <b>SOC optimization</b> in the Defender portal, then <b>View details</b> on a card. At the bottom is a link to the place where you can act, such as the Content hub or <b>Change plan</b>.</li>
+<li>Select <b>SOC optimization</b> in the Defender portal, then <b>View details</b> on a card.</li>
+<li>At the bottom of the card is a link to the place where you can act, such as the Content hub or <b>Change plan</b>.</li>
 <li>Recommendations are calculated every 24 hours. A card you reactivate can take up to an hour.</li>
-<li>Status: Active, In progress, Completed, or Dismissed. Most cards complete themselves when your environment changes. <b>Lower Defender data costs never does</b>: set it yourself.</li>
+<li><b>Status:</b> Active, In progress, Completed, or Dismissed.</li>
+<li>Most cards complete themselves when your environment changes. <b>Lower Defender data costs never does</b>: set it yourself.</li>
 <li>Dismiss removes a card from the list. It fixes nothing.</li></ul>` },
     { id: 'cost', title: 'More ways to spend less', covers: [1], html: `
-<p class="lede">The bill follows the amount of data that arrives. So there are three ways to save: <b>send less</b>, pay less <b>for each gigabyte</b>, or store it <b>somewhere cheaper</b>.</p>
+<p class="lede">The bill follows the amount of data that arrives. So there are three ways to save:</p>
+<ul><li><b>send less</b></li>
+<li>pay less <b>for each gigabyte</b></li>
+<li>store it <b>somewhere cheaper</b></li></ul>
 <div class="scroll"><table class="t stk">${head(['Method', ...K.slice(1)])}<tbody>
 ${row(K, 'Commitment tier', 'A lower price if you promise an amount, from 100 GB a day (a 50 GB tier is in preview)', 'Data above the amount gets the same lower price. Raise it any time. Lower it only after 31 days')}
 ${row(K, 'Dedicated cluster', 'Workspaces in one region share a commitment tier', 'Together they need 100 GB a day')}
@@ -217,7 +233,7 @@ ${row(K, 'Filter at the source', 'Unwanted Windows events are never sent', 'Less
 ${row(K, 'Defender for Servers Plan 2', '500 MB a day for each server is free, for security tables such as <code>SecurityEvent</code>', 'The amounts of all servers are added together')}
 </tbody></table></div>
 <div class="callout note"><b>Free to bring in</b> <code>AzureActivity</code>, <code>OfficeActivity</code>, <code>SentinelHealth</code>, and alerts and incidents from Defender. Raw Defender and Entra ID logs are <b>not</b> free.</div>
-<p>One gap the page does not close for you: the Tables page shows that a source went quiet, but it cannot alert anybody. For that, write a scheduled rule on <code>SentinelHealth</code>.</p>` },
+<p>One gap stays open: the Tables page shows that a source went quiet, but it cannot alert anybody. For that, write a scheduled rule on <code>SentinelHealth</code>.</p>` },
   ],
   data,
   traps: [

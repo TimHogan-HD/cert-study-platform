@@ -4,6 +4,9 @@ import { store } from './store.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fig = (cls, title, extra = '') => `<div class="fig ${cls}"><div class="bar"><b>${esc(title)}</b>${extra}</div>`;
 
+// In worked and recall, text is a string, or a list: the first entry is the point, the others are bullets under it.
+const txt = v => Array.isArray(v) ? `<p>${v[0]}</p><ul>${v.slice(1).map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${v}</p>`;
+
 /* ---------- start here: why this lesson exists, and the one idea to hold on to ---------- */
 // d: { problem, idea, points, know: [what the reader can do afterwards] }. All HTML except know. points is an optional list under the idea.
 export function start(el, d) {
@@ -11,10 +14,10 @@ export function start(el, d) {
 }
 
 /* ---------- a worked example: how an experienced analyst thinks, step by step, all visible ---------- */
-// d: { title, q, rows: [[what you see, what it tells you, what you do or decide]], query, end }. All HTML except title.
+// d: { title, q, rows: [[what you see, what it tells you, what you do or decide]], query, end }. All HTML except title. The three cells are text (see txt).
 // query: when the steps build a KQL query, the finished query, shown in one block as in the editor.
 export function worked(el, d) {
-  el.innerHTML = `${fig('tc-w', d.title, '<span class="hintx">Worked example</span>')}<p class="tc-q">${d.q}</p><ol>${d.rows.map(([see, think, act]) => `<li><div><b>You see</b><p>${see}</p></div><div><b>You think</b><p>${think}</p></div><div><b>So you</b><p>${act}</p></div></li>`).join('')}</ol>${d.query ? '<div data-q></div>' : ''}<div class="cap"><b>The pattern:</b> ${d.end}</div></div>`;
+  el.innerHTML = `${fig('tc-w', d.title, '<span class="hintx">Worked example</span>')}<p class="tc-q">${d.q}</p><ol>${d.rows.map(([see, think, act]) => `<li><div><b>You see</b>${txt(see)}</div><div><b>You think</b>${txt(think)}</div><div><b>So you</b>${txt(act)}</div></li>`).join('')}</ol>${d.query ? '<div data-q></div>' : ''}<div class="cap"><b>The pattern:</b> ${d.end}</div></div>`;
   if (d.query) return import('./kql/console.js').then(m => m.kqlcode(el.querySelector('[data-q]'), { q: d.query, title: 'Put together, as it looks in the editor' }));
 }
 
@@ -30,16 +33,16 @@ export function ask(el, d) {
 }
 
 /* ---------- recall: answer from memory, then compare ---------- */
-// d: { id, items: [[question, model answer (HTML)]] }. The reader says whether they had it; that is saved.
+// d: { id, items: [[question, model answer (text, see txt)]] }. The reader says whether they had it; that is saved.
 export function recall(el, d) {
   const key = i => `rc:${d.id}:${i}`, got = i => store.get().labs[key(i)];
-  el.innerHTML = `${fig('tc-r', 'From memory', '<span class="hintx"></span>')}<p class="tc-q">Say each answer aloud, as if to a new colleague. Then compare.</p><ol>${d.items.map(([q, a], i) => `<li data-i="${i}"><b>${esc(q)}</b><div class="tc-c"><p>${a}</p><button data-a="see">Show the answer</button></div><div class="seg" aria-label="How did it go?"><button data-v="yes">I had it</button><button data-v="no">Not yet</button></div></li>`).join('')}</ol></div>`;
+  el.innerHTML = `${fig('tc-r', 'From memory', '<span class="hintx"></span>')}<p class="tc-q">Say each answer aloud, as if to a new colleague. Then compare.</p><ol>${d.items.map(([q, a], i) => `<li data-i="${i}"><b>${esc(q)}</b><div class="tc-c"><div class="tc-m">${txt(a)}</div><button data-a="see">Show the answer</button></div><div class="seg" aria-label="How did it go?"><button data-v="yes">I had it</button><button data-v="no">Not yet</button></div></li>`).join('')}</ol></div>`;
   const mark = () => {
     let n = 0;
     d.items.forEach((x, i) => { const li = el.querySelector(`[data-i="${i}"]`), g = got(i); if (g?.ok) n++; li.querySelectorAll('[data-v]').forEach(b => { const on = !!g && g.ok === (b.dataset.v === 'yes'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
     el.querySelector('.hintx').textContent = `${n} of ${d.items.length}`;
   };
-  el.querySelectorAll('li').forEach(li => {
+  el.querySelectorAll('ol>li').forEach(li => {
     li.querySelector('[data-a=see]').onclick = () => li.classList.add('seen');
     li.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { li.classList.add('seen'); store.set(s => { s.labs[key(li.dataset.i)] = { ok: b.dataset.v === 'yes', t: Date.now() }; }); mark(); }; });
   });

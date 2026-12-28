@@ -6,8 +6,9 @@ const LS = 'Block credential stealing from the Windows local security authority 
 const data = {
     audited: { q: 'DeviceEvents\n| where ActionType startswith "Asr" and ActionType endswith "Audited"\n| summarize Hits = count(), Devices = dcount(DeviceId)\n    by ActionType, InitiatingProcessFileName, FolderPath\n| order by Hits desc' },
   start: {
-    problem: 'Attackers send Word files that start PowerShell. One rule in Defender stops that on all 600 laptops. You could turn it on today. But somewhere in the company, a good program may do the same thing, and tomorrow is payday. How do you stop the attack without stopping the payroll?',
-    idea: 'An attack surface reduction rule judges an <b>action</b>, not a program. Good programs sometimes do the same action as bad ones. So let the rule <b>watch first</b>, without stopping anything. It shows you who does this for a good reason. Then block, and leave out only those.',
+    problem: 'Attackers send Word files that start PowerShell. One Defender rule stops that on all 600 laptops. But a good program may do the same, and tomorrow is payday. How do you stop the attack, but not the payroll?',
+    idea: 'An attack surface reduction rule judges an <b>action</b>, not a program. Good programs sometimes do the same action as bad ones. So let the rule <b>watch first</b>, and block later.',
+    points: ['Watching stops nothing. It shows who does this for a good reason.', 'Then block, and leave out only those.'],
     know: ['Explain why a rule can stop an attack that no antivirus knows', 'Read audit events and decide what a block would break', 'Choose a mode and the smallest exclusion for each rule', 'Find out why a policy did not reach a device'],
   },
   askAudit: {
@@ -22,16 +23,16 @@ const data = {
   askPassive: {
     q: 'A laptop has another company\'s antivirus, and EDR in block mode is on. The policy arrived, with the Office rule set to Block. A macro still starts PowerShell. Why?',
     o: [
-      ['The part that enforces the rules is not active', true, 'The rules are carried out by Defender Antivirus. It is passive here, because another antivirus has taken its place. The policy is on the laptop, and nobody acts on it. EDR in block mode cleans up after a breach, but it does not enforce these rules.'],
+      ['The part that enforces the rules is not active', true, 'Defender Antivirus carries out the rules. Here it is passive, because another antivirus took its place. EDR in block mode cleans up after a breach, but does not enforce them.'],
       ['The rule needs a virus in the file to act', false, 'Then it would be an ordinary antivirus scan. What does the rule look at instead: the file, or the action?'],
       ['The other antivirus has its own list of exclusions', false, 'It has, but the rules do not read that list. Which product has to carry them out?'],
     ],
   },
   example: {
-    title: 'A rule about PDF files', q: 'The rule <b>Block Adobe Reader from creating child processes</b> stops the PDF reader from starting other programs. It has been in audit mode for three weeks: 350 events on 9 devices. The case is made up. Read how an analyst decides.',
+    title: 'A rule about PDF files', q: 'The rule <b>Block Adobe Reader from creating child processes</b> stops the PDF reader from starting other programs. Three weeks in audit mode gave 350 events on 9 devices. This case is made up.',
     rows: [
       ['350 events.', 'Tempting: "So many! This rule is not for us." But the number says only how <b>often</b> it happens, not whether anyone needs it.', 'Group the events by the program that was started.'],
-      ['349 times it was <code>SignPad.exe</code>. The legal team signs contracts with it.', 'One program and one good reason. Must the whole rule stay off for that? And leaving it out of <b>all</b> rules would give it more freedom than it needs.', 'Exclude SignPad.exe, for this rule only.'],
+      ['349 times it was <code>SignPad.exe</code>. The legal team signs contracts with it.', 'One program, one good reason. The rule need not stay off for that. An exclusion from <b>all</b> rules would give more freedom than needed.', 'Exclude SignPad.exe, for this rule only.'],
       ['Once, the reader started PowerShell, on a laptop in sales.', 'A rare event is easy to miss below 349 others. No PDF needs PowerShell. And audit stopped nothing, so it <b>ran</b>.', 'Investigate that laptop today, before you go on with the rollout.'],
       ['Nothing else is in the list.', 'You now know what a block would break: only something that you have excluded.', 'Set the rule to Block for the first group of devices.'],
     ],
@@ -42,7 +43,7 @@ const data = {
     o: [
       ['Yes, the exclusion changed how the program works', false, 'An exclusion is a note for the rule, not for the program. Who behaves differently now?'],
       ['No, the events are only delayed until the program restarts', false, 'A restart is when an exclusion begins to count. Which events do you expect after that?'],
-      ['No, the rule has stopped looking at it', true, 'The program does the same as before. But an excluded program leaves no event at all, neither audited nor blocked. If an attacker replaces that file, this rule stays silent too. That is why each exclusion must be small, and must have a reason.'],
+      ['No, the rule has stopped looking at it', true, 'The program acts as before, but leaves no event, audited or blocked. If an attacker replaces that file, the rule stays silent. Keep each exclusion small, and have a reason.'],
     ],
   },
   askConflict: {
@@ -51,7 +52,7 @@ const data = {
       ['It uses Block, because the stricter one is safer', false, 'That sounds sensible, but Intune does not know if you wanted safety or a test. What does it do when it cannot know?'],
       ['It uses the policy that arrived last', false, 'Then the result would change by chance. Look at the table: what happens to a setting that two Intune policies disagree about?'],
       ['It drops both policies completely', false, 'That was so in the past. Today, the parts that agree are still applied. What about the one that does not?'],
-      ['It gets neither value for this rule', true, 'Intune does not guess. It holds back this one setting and applies the rest. So the rule may be missing although two policies mention it. Let only one policy set each rule.'],
+      ['It gets neither value for this rule', true, 'Intune does not guess. It holds back this one setting and applies the rest, so the rule may be missing. Let only one policy set each rule.'],
     ],
   },
   recall: { id: '11c', items: [
@@ -59,7 +60,7 @@ const data = {
     ['Why do you begin with audit mode, and why must it end?', 'It shows which good programs a block would stop. But it stops no attack either, so it protects nobody.'],
     ['An audit shows 4,000 events for a rule. How do you decide?', 'Not by the number. Group by program, and ask for each one what breaks if it is stopped. If nothing breaks, block, even if it is noisy.'],
     ['Why is an exclusion for one rule better than one for all rules?', 'The program needs one exception. With an exclusion for all rules, an attacker who takes over that program is free of all 19.'],
-    ['A policy says Block, and the device does not block. What do you check?', 'If Defender Antivirus is the active antivirus, if a Group Policy sets something else, and if two Intune policies disagree.'],
+    ['A policy says Block, and the device does not block. What do you check?', ['Three things:', 'Is Defender Antivirus the active antivirus?', 'Does a Group Policy set something else?', 'Do two Intune policies disagree?']],
   ] },
   way: {
     title: 'How a policy reaches a laptop', rows: [
@@ -69,6 +70,7 @@ const data = {
       ['Apply', 'Windows follows the settings', 'If a Group Policy sets the same thing in another way, Group Policy wins, unless you change that.', C.block],
       ['Watch', 'You read what the policy did', 'Reports, hunting, and the event log on the device show what was blocked.', C.app],
     ],
+    end: 'So a change takes time, and it can fail at several points.',
   },
   modes: {
     title: 'Modes of a rule', layout: 'chips',
@@ -145,7 +147,7 @@ export default {
   summary: 'Send protection settings to devices with a policy. Then roll out attack surface reduction rules that stop common attacks, without breaking the payroll.',
   sections: [
     { id: 'policies', title: 'Endpoint security policies', covers: [0], html: `
-<p class="lede">A policy is a set of protection settings that you write once and send to many devices. You do not push it: each device comes and asks. That is why a change takes time, and why it can fail at several points.</p>
+<p class="lede">A policy is a set of protection settings that you write once for many devices. You do not push it: each device comes and asks.</p>
 <div data-w="steps" data-d="way"></div>
 <p>There is one kind of policy for each part of the protection:</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Policy</th><th>What it sets</th></tr></thead><tbody>
@@ -169,10 +171,16 @@ ${row(KP, 'Defender update controls', 'How fast devices get new versions')}
 <li>Domain controllers have a switch of their own.</li></ul></div></details>` },
     { id: 'rules', title: 'What a rule does', covers: [0], html: `
 <p class="lede">Antivirus asks: is this file bad? An attack surface reduction (ASR) rule asks: should any program do <b>this</b>?</p>
-<p>Word is a good program. But Word has no reason to start PowerShell, so a rule can stop that, even if no virus is found. It is like a back door in a shop: "Nobody goes out this way" stops a thief, without knowing the thief's face.</p>
-<p>But first you want to know who uses that door every day. So a rule has modes. You can only watch the door (<b>audit</b>), let someone through who asks (<b>warn</b>), or lock it (<b>block</b>).</p>
+<ul><li><b>Example:</b> Word is a good program, but it has no reason to start PowerShell. A rule can stop that, even if no virus is found.</li>
+<li><b>Like a back door in a shop:</b> "Nobody goes out this way" stops a thief, without knowing the thief's face.</li></ul>
+<p>But first you want to know who uses that door every day. So a rule has modes:</p>
+<ul><li><b>Audit:</b> only watch the door.</li>
+<li><b>Warn:</b> let someone through who asks.</li>
+<li><b>Block:</b> lock it.</li></ul>
 <div data-w="explorer" data-d="modes"></div>
-<p><b>Not configured</b> (number 5) works like Off, but it does not conflict with another policy. Two rules have <b>no Warn mode</b>: the one about password theft, and the one about Office putting code into other programs. Windows versions before Windows 10 1809 treat Warn as Block.</p>
+<ul><li><b>Not configured</b> (number 5) works like Off, but it does not conflict with another policy.</li>
+<li><b>No Warn mode:</b> the rule about password theft, and the one about Office putting code into other programs.</li>
+<li><b>Older Windows:</b> versions before Windows 10 1809 treat Warn as Block.</li></ul>
 <div data-w="ask" data-d="askAudit"></div>
 <p>The rules exist for Windows only, and Defender Antivirus carries them out. It must be the active antivirus, with real-time protection on.</p>
 <div data-w="ask" data-d="askPassive"></div>
@@ -185,11 +193,14 @@ ${row(EV, '<code>1122</code>', 'A rule in audit mode <b>would have</b> blocked s
 ${row(EV, '<code>1129</code>', 'A user went on after a warning')}
 ${row(EV, '<code>5007</code>', 'A setting changed')}
 </tbody></table></div>
-<p>In advanced hunting, the same events are in the table <code>DeviceEvents</code>. Their action types start with <code>Asr</code> and end with <code>Audited</code>, <code>Blocked</code>, or <code>WarnBypassed</code>, such as <code>AsrOfficeChildProcessAudited</code>. Without a query, open <b>Reports &gt; Endpoints &gt; Attack surface reduction rules</b>. It shows the detections, and the mode of each rule on each device.</p>
+<p>You can read the same events in the Defender portal:</p>
+<ul><li><b>Advanced hunting:</b> they are in the table <code>DeviceEvents</code>.</li>
+<li><b>Action types</b> start with <code>Asr</code> and end with <code>Audited</code>, <code>Blocked</code>, or <code>WarnBypassed</code>, such as <code>AsrOfficeChildProcessAudited</code>.</li>
+<li><b>Without a query:</b> <b>Reports &gt; Endpoints &gt; Attack surface reduction rules</b> shows the detections, and the mode of each rule on each device.</li></ul>
 <div data-w="kqlcode" data-d="audited"></div>
 <p>The query groups by program, because the total says little. This is how an analyst reads such a list:</p>
 <div data-w="worked" data-d="example"></div>
-<p>The practice data has no such events, because it is from before Contoso Freight turned the rules on. But you can already look for the programs that a rule would touch.</p>
+<p>The practice data is from before Contoso Freight turned the rules on, so it has no such events. You can still find programs that a rule would touch.</p>
 <div data-w="kql" data-d="check"></div>
 <details class="deep"><summary>More about the events</summary><div><ul class="dense">
 <li>On the device: Event Viewer, log <b>Microsoft-Windows-Windows Defender/Operational</b>.</li>
@@ -199,13 +210,20 @@ ${row(EV, '<code>5007</code>', 'A setting changed')}
 <li>An excluded program leaves <b>no</b> event at all.</li></ul></div></details>` },
     { id: 'rollout', title: 'Roll out the rules', covers: [0], html: `
 <p class="lede">For each rule, ask two questions. What breaks if it blocks? What gets through if it does not?</p>
-<p>An exclusion is a key to one locked door. Give it to the baker who comes through there each morning, and do not add the keys to all the other doors. If anyone could use the key, such as a whole folder for downloads, do not make one.</p>
+<ul><li><b>An exclusion is a key to one locked door.</b> Give it to the baker who comes through there each morning.</li>
+<li><b>Do not add the keys to all the other doors.</b></li>
+<li><b>If anyone could use the key,</b> do not make one. An example is a whole folder for downloads.</li></ul>
 <div data-w="ask" data-d="askGone"></div>
 <div data-w="rollout" data-d="roll"></div>
 <div class="callout note"><b>Which exclusion?</b> Every rule follows an exclusion for that rule, and a global one for all rules. An <b>antivirus</b> exclusion for a folder helps with some rules only. The table below says which.</div>` },
     { id: 'all', title: 'All 19 rules', covers: [0], html: `
 <p class="lede">You do not have to learn the list by heart. Read it as the path of an attacker, and ask which step each rule takes away.</p>
-<p>They get in by email, document, script, or USB stick. They steal a password, move to other computers, make sure that they can come back, and turn the protection off. The three <b>standard</b> rules rarely break anything, so they may block at once.</p>
+<ol><li><b>Get in</b> by email, document, script, or USB stick.</li>
+<li><b>Steal</b> a password.</li>
+<li><b>Move</b> to other computers.</li>
+<li><b>Stay:</b> make sure that they can come back.</li>
+<li><b>Turn off</b> the protection.</li></ol>
+<p>The three <b>standard</b> rules rarely break anything, so they may block at once.</p>
 <div class="scroll"><table class="t stk l11c-all"><thead><tr><th>Rule</th><th>Helps against</th><th>Follows antivirus exclusions</th><th>Alert when it blocks</th></tr></thead><tbody>
 ${[
   ['<b>Standard:</b> Block abuse of exploited vulnerable signed drivers', 'Drivers with known holes', Y, N], ['<b>Standard:</b> ' + LS, 'Password theft', N, N], ['<b>Standard:</b> Block persistence through WMI event subscription', 'Hidden ways to come back', N, Y],
@@ -219,7 +237,8 @@ ${[
 <p>* Only if the cloud protection level is High plus or Zero tolerance. Older lists with 15 or 16 rules are out of date.</p>
 <ul class="dense">
 <li>Three rules also need <b>cloud protection</b>: prevalence, age, or trusted list; obfuscated scripts; and ransomware.</li>
-<li>Do not block with the rule about <b>PSExec and WMI commands</b> where Configuration Manager is used, because its client works through WMI. Be careful there with the rule about WMI event subscription too.</li></ul>
+<li>Do not block with the rule about <b>PSExec and WMI commands</b> where Configuration Manager is used, because its client works through WMI.</li>
+<li>Be careful there with the rule about <b>WMI event subscription</b> too.</li></ul>
 <div data-w="pick" data-d="tool"></div>` },
     { id: 'deploy', title: 'Send it out, and solve conflicts', covers: [0], html: `
 <p class="lede">Start small, so that a mistake disturbs twelve people and not 600. And let only one place set the rules, because two places can disagree.</p>

@@ -4,8 +4,9 @@ const C = { cut: '#3451d1', shape: '#0e9f8e', group: '#8e4ec6', order: '#d4890b'
 
 const data = {
   start: {
-    problem: 'You want to know if Priya opened a bad link. You search the table of network connections on Priya\'s laptop, and find nothing. You are about to write "no click". But Priya read that email on a phone. How could you have known that you were asking in the wrong place?',
-    idea: 'Think of each table as the notebook of <b>one witness</b>. The camera at the front door sees who comes in, but not what they do upstairs. So ask first: who stood where it happened? And if a notebook is empty, ask whether that witness could have seen it at all.',
+    problem: 'Did Priya open a bad link? You search the network connections of Priya\'s laptop and find nothing. But Priya read that email on a phone. How could you have known that this was the wrong place?',
+    idea: 'Think of each table as the notebook of <b>one witness</b>. The camera at the front door sees who comes in, but not what they do upstairs. So ask:',
+    points: ['Who stood where it happened?', 'If a notebook is empty: could that witness have seen it at all?'],
     know: ['Choose the table that can answer a question, and say why the others cannot', 'Explain what an empty result does and does not prove', 'Build a result that you can act on', 'Decide whether a query should be saved, shared, or turned into a rule', 'Find out why a query is slow or stopped'],
   },
   askEmpty: {
@@ -13,14 +14,14 @@ const data = {
     o: [
       ['Nobody looked them up', false, 'That would be true if someone had been watching. Which product fills the tables that begin with Identity?'],
       ['The query is wrong, because it should have shown an error', false, 'An empty table is no error. The query ran well. Think about who writes into this table.'],
-      ['Nothing yet, because nobody was watching', true, 'The table exists, but the product that fills it is missing. It looks just like "nothing happened", and no error warns you. So find out if a table gets any rows at all, for example with <code>take 10</code>, before you trust an empty result.'],
+      ['Nothing yet, because nobody was watching', true, 'The product that fills the table is missing, and no error warns you. Before you trust an empty result, check with <code>take 10</code> that the table gets any rows.'],
     ],
   },
   example: {
     title: 'Which program talks to this address?', q: 'The firewall team reports 20 connections to <b>203.0.113.80</b>, a known bad address. You must find the <b>program</b> behind them. The numbers come from the practice data.',
     rows: [
-      ['<code>CommonSecurityLog</code>, the firewall log: 20 rows, all from 10.20.2.154.', 'The rows are here, so I would like to stay here. But the firewall stands at the edge of the network. It sees addresses pass by, and not which program sent them.', 'Write down what the answer must contain: the <b>device</b>, the <b>program</b>, and the <b>address</b>.'],
-      ['<code>DeviceProcessEvents</code> lists programs.', '"Program" sounds right. But this witness writes down that a program <b>started</b>. It has no column for the address that the program talks to.', 'Drop it. It has two of the three parts.'],
+      ['<code>CommonSecurityLog</code>, the firewall log: 20 rows, all from 10.20.2.154.', ['The rows are here, so I would like to stay here. But the firewall stands at the edge of the network:', 'It sees addresses pass by', 'It does not see which program sent them'], 'Write down what the answer must contain: the <b>device</b>, the <b>program</b>, and the <b>address</b>.'],
+      ['<code>DeviceProcessEvents</code> lists programs.', '"Program" sounds right. But this witness writes down that a program <b>started</b>. It has no column for the address it talks to.', 'Drop it. It has two of the three parts.'],
       ['<code>DeviceNetworkEvents</code> has <code>DeviceName</code>, <code>InitiatingProcessFileName</code>, and <code>RemoteIP</code>.', 'This witness sits on the laptop, where a program opens a connection. It can see all three parts at once.', 'Filter on the address: <b>59 rows</b>, all from AP-LT-07 and RemoteSupport.exe.'],
       ['59 rows here, but only 20 at the firewall.', 'Is one of them wrong? No. They write at different times: the laptop about every 5 minutes, and this firewall every 15.', 'Report the program and the device, and name both sources.'],
     ],
@@ -29,7 +30,7 @@ const data = {
   askPhone: {
     q: 'Someone opens a link from an email in Outlook on their own phone. <code>UrlClickEvents</code> has a row, and <code>DeviceNetworkEvents</code> has none. Why?',
     o: [
-      ['Only the email protection could see it', true, 'Safe Links, a part of the email protection, checks each link when it is opened, on any device. <code>DeviceNetworkEvents</code> is written by Defender for Endpoint on the device, and this phone does not have it. One event, and only one witness.'],
+      ['Only the email protection could see it', true, 'Safe Links, a part of the email protection, checks each link when it is opened, on any device. <code>DeviceNetworkEvents</code> needs Defender for Endpoint, and this phone does not have it.'],
       ['The phone made no network connection', false, 'It did, or the page could not open. But who would have written it down?'],
       ['A click is recorded only if it was blocked', false, '<code>ActionType</code> also shows clicks that were allowed. Think about where each table gets its rows from.'],
       ['The row needs more time to arrive', false, 'Waiting does not help if nobody writes. Which product fills the tables that begin with Device, and where does it run?'],
@@ -41,14 +42,14 @@ const data = {
       ['Your role, because isolating is a strong action', false, 'It does need a role, and that can be the cause. But something in the query is easier to check. What does the action need to know about each device?'],
       ['The number of devices, because 14 are too many for one action', false, 'You can select many rows. Look at the columns of the result. Which ones are left after the summarize?'],
       ['Whether the devices are switched on', false, 'That would matter later, when the action is carried out. Here you cannot even select it. What is missing in your rows?'],
-      ['Whether DeviceId is among the columns', true, 'The action is carried out on an ID, and not on a name. The summarize kept only the name and the count, so the page cannot tell which device you mean. Write <code>by DeviceId, DeviceName</code>.'],
+      ['Whether DeviceId is among the columns', true, 'The action is carried out on an ID, and not on a name. The summarize kept only the name and the count. Write <code>by DeviceId, DeviceName</code>.'],
     ],
   },
   askTake: {
     q: 'A query sorts a year of firewall logs and stops at the limit of 10 minutes. You add <code>| take 100</code> as the last line. What happens?',
     o: [
       ['It is fast now, because only 100 rows are needed', false, 'Only 100 rows are <b>shown</b>. How many must be read before the sort can say which rows come first?'],
-      ['It stops again', true, 'The lines work from top to bottom. The whole year is read and sorted before <code>take</code> sees one row. To help, make the pile smaller <b>at the start</b>: a shorter time first, and then the filter that removes the most.'],
+      ['It stops again', true, 'The whole year is read and sorted before <code>take</code> sees one row. Cut <b>at the start</b>: a shorter time first, then the filter that removes the most.'],
       ['It returns the first 100 rows that it found before it stopped', false, 'A query that runs out of time ends with an error. Which line causes the long work, and does it run before or after the new one?'],
     ],
   },
@@ -163,16 +164,22 @@ export default {
   summary: 'Choose the table that can answer the question, and see why the others cannot. Then use the advanced hunting page: its limits, its actions, and its error messages.',
   sections: [
     { id: 'families', title: 'Where the answers live', covers: [0], html: `
-<p class="lede">The first word of a table name tells you which product fills it, and so where the witness stood: on the device, in the mail system, or beside the directory.</p>
+<p class="lede">The first word of a table name tells you which product fills it, and where the witness stood: on the device, in the mail, or at the directory.</p>
 <div data-w="explorer" data-d="families"></div>
-<p>To connect the tables of one family, use the ID they share: <code>NetworkMessageId</code> for email, <code>AlertId</code> for alerts, <code>DeviceId</code> for devices. Events arrive almost at once. Tables about users and devices, such as <code>DeviceInfo</code>, are refreshed each hour.</p>
+<p>To connect the tables of one family, use the ID they share:</p>
+<ul><li><b>Email:</b> <code>NetworkMessageId</code></li>
+<li><b>Alerts:</b> <code>AlertId</code></li>
+<li><b>Devices:</b> <code>DeviceId</code></li></ul>
+<p>Events arrive almost at once. Tables about users and devices, such as <code>DeviceInfo</code>, are refreshed each hour.</p>
 <div data-w="ask" data-d="askEmpty"></div>` },
     { id: 'choose', title: 'Choose the table', covers: [0], html: `
 <p class="lede">Ask what the answer must contain. Then look for the table that has a column for each part. First watch, then do it yourself.</p>
 <div data-w="worked" data-d="example"></div>
 <div data-w="tablepick" data-d="tables"></div>
 <div data-w="ask" data-d="askPhone"></div>
-<p>Some names differ by one word. Here, <b>Info</b> describes something: a link, an alert, an adapter. <b>Events</b> says that something happened. So <code>EmailUrlInfo</code> knows the link, and <code>UrlClickEvents</code> knows the click.</p>
+<p>Some names differ by one word:</p>
+<ul><li><b>Info</b> describes something: a link, an alert, an adapter. <code>EmailUrlInfo</code> knows the link.</li>
+<li><b>Events</b> says that something happened. <code>UrlClickEvents</code> knows the click.</li></ul>
 <div data-w="matcher" data-d="pairs"></div>
 <h3>More tables that questions ask about</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th>Question</th><th>Table</th><th>Easy to confuse with</th></tr></thead><tbody>
@@ -218,20 +225,27 @@ ${row(LIM, 'Rows in a result', '<b>100,000</b>', 'And 64 MB in size. Beyond that
 ${row(LIM, 'Run time', '<b>10 minutes</b>', 'After that, the query is stopped')}
 ${row(LIM, 'Processing', 'A share for the whole company', 'Counted in 15-minute blocks. You get a warning above 10%. At 100%, queries are blocked until the next block')}
 </tbody></table></div>
-<p><b>Who may hunt?</b> <b>Security Reader</b> is enough to read all Defender data. For Sentinel tables you need at least <b>Microsoft Sentinel Reader</b> on the workspace. The <b>query resources report</b> shows who ran what in the last 30 days, and rates each query Low, Medium, or High.</p>
+<p>The <b>query resources report</b> shows who ran what in the last 30 days, and rates each query Low, Medium, or High.</p>
+<h3>Who may hunt</h3>
+<ul><li><b>All Defender data:</b> Security Reader is enough.</li>
+<li><b>Sentinel tables:</b> at least Microsoft Sentinel Reader on the workspace.</li></ul>
 <details class="deep"><summary>More about rights, time, and results</summary><div><ul class="dense">
 <li>In Defender's own roles, email needs <b>Email &amp; collaboration metadata (read)</b>, and alerts need <b>Security data basics (read)</b>.</li>
 <li>If you may see only some device groups, you get rows for those devices only.</li>
 <li>Times in a query are UTC. The result shows them in the time zone you chose.</li>
 <li>You can export a table to Excel. <b>Visualize as graph</b> (preview) draws up to 2,000 rows.</li>
 <li><b>Go hunt</b> looks one hour before and after, or 30 minutes for a single event.</li>
-<li>If a Defender table is also sent to Sentinel, set the time in the menu. A time in the query can switch you to the copy in Sentinel, which may hold fewer rows.</li></ul></div></details>` },
+<li>For a Defender table also sent to Sentinel, use the time menu. A time in the query can switch you to Sentinel's copy, which may hold fewer.</li></ul></div></details>` },
     { id: 'act', title: 'Act on what you find', covers: [1], html: `
-<p class="lede">Select rows, then <b>Take actions</b>. A name is for people. An action needs the <b>ID</b> of the thing it changes, so the ID must be in the result.</p>
-<p>You can work out the columns yourself: what exactly should change, and where? For a file, that is <b>which file</b> and <b>on which device</b>. For an email, <b>which message</b> and <b>in whose mailbox</b>.</p>
+<p class="lede">Select rows, then <b>Take actions</b>. The result must hold the <b>ID</b> of the thing to change, not only its name. What exactly should change, and where?</p>
+<ul><li><b>A file:</b> which file, and on which device</li>
+<li><b>An email:</b> which message, and in whose mailbox</li></ul>
 <div data-w="takeaction" data-d="take"></div>
 <div data-w="ask" data-d="askGray"></div>
-<p>If an action is gray, check three things: the columns, the source of the rows, and your role. <b>Take actions works on Defender data only</b>, not on rows from Sentinel tables.</p>
+<p>If an action is gray, check three things:</p>
+<ol><li><b>The columns:</b> is the ID there?</li>
+<li><b>The source of the rows:</b> Take actions works on <b>Defender data only</b>, not on rows from Sentinel tables.</li>
+<li><b>Your role:</b> the table below shows the permission.</li></ol>
 <div class="scroll"><table class="t stk"><thead><tr><th>Action</th><th>Columns in the result</th><th>Permission in Defender</th></tr></thead><tbody>
 <tr><td>Isolate a device, scan it, restrict apps, collect a package</td><td data-l="Columns in the result"><code>DeviceId</code></td><td data-l="Permission">Response (manage)</td></tr>
 <tr><td>Quarantine a file</td><td data-l="Columns in the result"><code>DeviceId</code>, and <code>SHA1</code> or <code>SHA256</code></td><td data-l="Permission">Response (manage)</td></tr>
@@ -242,7 +256,7 @@ ${row(LIM, 'Processing', 'A share for the whole company', 'Counted in 15-minute 
 <p>Each action is listed in the <b>Action center</b>, under History.</p>
 <h3>Link to incident</h3>
 <p>This saves the rows you select as an alert, in a new incident or an existing one.</p>
-<ol class="dense"><li>Select the rows, then <b>Link to incident</b>.</li><li>Give the alert a title, severity, category, and description.</li><li>Say which columns are <b>impacted assets</b> (devices, accounts, mailboxes) and which are <b>related evidence</b> (files, addresses, links). Defender data is filled in for you. For Sentinel data, you do it by hand.</li><li>Select <b>Done</b>. To find these alerts later, filter on the detection source <b>Manual</b>.</li></ol>
+<ol class="dense"><li>Select the rows, then <b>Link to incident</b>.</li><li>Give the alert a title, severity, category, and description.</li><li>Say which columns are <b>impacted assets</b> (devices, accounts, mailboxes) and which are <b>related evidence</b> (files, addresses, links).<br>Filled in for Defender data. By hand for Sentinel data.</li><li>Select <b>Done</b>. To find these alerts later, filter on the detection source <b>Manual</b>.</li></ol>
 <div class="callout note"><b>Older material</b> In the Defender portal, Link to incident does the job of <b>bookmarks</b>. You can no longer add a bookmark there.</div>` },
     { id: 'keep', title: 'Keep the query', covers: [1], html: `
 <p class="lede">Two questions decide where a query goes. Must it run <b>without you</b>? And should it raise an <b>alert</b>? If both are true, you need a rule.</p>

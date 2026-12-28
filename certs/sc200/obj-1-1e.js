@@ -6,25 +6,26 @@ const PEN = '198.51.100.77', hi = i => i.sev === 'High';
 const data = {
     changed: { q: 'SecurityIncident\n| where ModifiedBy contains "Automation"\n| project TimeGenerated, IncidentNumber, Title, Status, Severity, ModifiedBy' },
   start: {
-    problem: 'At 03:00, a new incident arrives at Contoso Freight. It is a harmless one, from a planned security test. Somebody still has to open it, close it, and write down why. The next one is a real attack, and it waits behind the harmless one until the morning. Which of this work can Sentinel do alone, and what does it need for that?',
-    idea: 'Think of a dispatcher at a desk. An <b>automation rule</b> looks at the incident as it is <b>at that moment</b>, and it can change only what lies on the desk: the incident. For everything else it sends out a worker, the <b>playbook</b>, and the worker needs a key of their own. So always ask two questions. What does the incident look like right now? And whose key is used?',
+    problem: 'At 03:00, a harmless incident from a planned security test arrives. Somebody must open it, close it, and write down why. A real attack waits behind it until the morning. What can Sentinel do alone?',
+    idea: 'Think of a dispatcher at a desk. An <b>automation rule</b> changes only what lies on the desk: the incident. For everything else it sends a worker, the <b>playbook</b>. Always ask:',
+    points: ['<b>What does the incident look like right now?</b> A rule sees it as it is at that moment.', '<b>Whose key is used?</b> The playbook needs a key of its own.'],
     know: ['Predict what several rules do to the same incident', 'Choose conditions that catch the right incidents and no others', 'Decide when a rule is enough, and when you need a playbook', 'Find out who is missing a role when a playbook does not run'],
   },
   askOrder: {
-    q: 'Rule 10 closes incidents from the test lab. Rule 20 gives every incident with the status New to Tier 2, the senior analysts. This works well. Then somebody <b>swaps the two numbers</b>. What happens to the next incident from the test lab?',
+    q: 'Rule 10 closes incidents from the test lab. Rule 20 gives every incident with the status New to Tier 2, the senior analysts. Then somebody <b>swaps the two numbers</b>. What happens to the next incident from the test lab?',
     o: [
       ['The same as before, because the same two rules run', false, 'The rules are the same, but each one looks at the incident only when its turn comes. What is the status when the Tier 2 rule looks now?'],
       ['Tier 2 gets it, and it stays open', false, 'The first half is right. Now read the condition of the closing rule again. Does it care who the owner is?'],
-      ['Tier 2 gets it, and then it is closed', true, 'The Tier 2 rule now looks first, and the status is still New. Then the other rule closes the incident. So senior analysts are called for something that is already over. When two rules touch the same incident, the one that <b>sorts out</b> must come before the one that <b>hands out</b>.'],
+      ['Tier 2 gets it, and then it is closed', true, 'The Tier 2 rule looks first, and the status is still New. Then the other rule closes it. What <b>sorts out</b> must come before what <b>hands out</b>.'],
       ['The two rules block each other, and nothing happens', false, 'Rules never run at the same time, so they cannot get in each other\'s way. Go through them one by one: what does the first one see?'],
     ],
   },
   example: {
     title: 'From a wish to a rule', q: 'The server team asks: "Please give us <b>every new incident about the server FILE-01</b>." Rule 10 already closes the incidents that the nightly backup test sets off. This case is made up.',
     rows: [
-      ['"Every <b>new</b> incident"', 'Giving it to a team changes the incident, so "When incident is updated" sounds right. But the trigger is about what <b>starts</b> the rule, not about what the rule does.', 'Choose <b>When incident is created</b>.'],
-      ['"About the server <b>FILE-01</b>"', 'You could choose the analytics rule that found the last one. But the next incident may come from another rule. What do all the wanted incidents share, and no others? The server.', 'Set the condition: <b>Host name</b> is FILE-01.'],
-      ['Rule 10 closes some of the same incidents', 'If my rule looks first, the team gets work that is closed a moment later. If it looks second, it can see that the incident is closed.', 'Give it number 20, and add the condition: status is New.'],
+      ['"Every <b>new</b> incident"', ['"When incident is updated" sounds right, because giving it to a team is a change.', 'But the trigger is what <b>starts</b> the rule, not what the rule does'], 'Choose <b>When incident is created</b>.'],
+      ['"About the server <b>FILE-01</b>"', ['The analytics rule that found the last one? The next incident may come from another rule.', 'What all the wanted incidents share, and no others: the server'], 'Set the condition: <b>Host name</b> is FILE-01.'],
+      ['Rule 10 closes some of the same incidents', ['Which rule must look first?', '<b>Mine:</b> the team gets work that is closed a moment later', '<b>Rule 10:</b> then my rule can see that the incident is closed'], 'Give it number 20, and add the condition: status is New.'],
       ['No end date in the wish', 'An expiration date is for something that ends. Here, the rule would stop one day, and the team would wonder why nothing arrives.', 'Leave the expiration empty.'],
     ],
     end: 'ask what starts it, what all the wanted incidents share, which rule must come first, and when it ends.',
@@ -35,22 +36,22 @@ const data = {
       ['An open incident, because the rule waits for the answer', false, 'A rule does wait for a playbook, but not for long. Look at the row "Playbook" in the first figure. How long?'],
       ['A failed playbook, because its time ran out', false, 'It is not the playbook that stops waiting. Who else was waiting here, and what does it do next?'],
       ['A playbook that never started, because the rule must finish first', false, 'Actions run from top to bottom, so the playbook starts first. What does the rule do while the playbook waits for the manager?'],
-      ['A closed incident, although nothing is decided yet', true, 'After 2 minutes the rule goes on to its next action and closes the incident. The playbook is still waiting. So everything that depends on the answer belongs <b>inside the playbook</b>, after the step that waits.'],
+      ['A closed incident, although nothing is decided yet', true, 'After 2 minutes the rule goes on and closes the incident. The playbook still waits. So what depends on the answer belongs <b>inside the playbook</b>, after the waiting step.'],
     ],
   },
   askLeft: {
-    q: 'A colleague built a playbook and the rule that starts it. The playbook uses a <b>managed identity</b>, an account that Azure keeps for the playbook itself. The colleague leaves, and their account is deleted. What happens with the next incident?',
+    q: 'A colleague built a playbook and the rule that starts it. The playbook uses a <b>managed identity</b>, an account that Azure keeps for it. The colleague leaves, and their account is deleted. What happens with the next incident?',
     o: [
-      ['Everything runs as before', true, 'Go through the keys. Sentinel starts the playbook with its own service account. The playbook writes to the incident with its own identity. No step uses the key of the colleague. This is why you do not connect a playbook with somebody\'s personal account.'],
+      ['Everything runs as before', true, 'Sentinel starts it with its own service account, and the playbook writes with its own identity. No step uses the colleague\'s key. So never connect a personal account.'],
       ['The rule does not run, because its author is gone', false, 'The author only wrote the rule. Think of 03:00, when nobody is signed in. Whose account starts the playbook then?'],
       ['The playbook starts, but cannot comment on the incident', false, 'That would be so if it wrote with the account of the colleague. Whose identity does it use here?'],
     ],
   },
   recall: { id: '11e', items: [
-    ['Why does the order of automation rules matter?', 'They run one after another, and each sees the incident as the earlier ones left it. A rule that closes or sorts out must come before a rule that hands out work.'],
+    ['Why does the order of automation rules matter?', ['They run one after another, and each sees the incident as the earlier ones left it.', 'So a rule that closes or sorts out must come before a rule that hands out work']],
     ['How do you choose a good condition for a rule?', 'Ask what all the wanted incidents share, and no others. The title is a bad choice, because Defender can change it.'],
-    ['When is an automation rule not enough?', 'When something outside the incident must change, or when somebody has to wait, look something up, or decide. That takes a playbook.'],
-    ['Why does giving an analyst more roles not repair a greyed-out playbook?', 'Because the rule runs later, without the analyst. Sentinel\'s own service account starts the playbook, so that account needs access to the resource group of the playbook.'],
+    ['When is an automation rule not enough?', ['When the job needs a playbook, because:', 'something outside the incident must change, or', 'somebody has to wait, look something up, or decide']],
+    ['Why does giving an analyst more roles not repair a greyed-out playbook?', ['The rule runs later, without the analyst.', 'Sentinel\'s own service account starts the playbook, so that account needs access to the resource group of the playbook']],
     ['Why close test incidents with a rule, and not turn off the analytics rules?', 'The analytics rules keep running, so a real attack is still found. The rule touches only the address of the testers, and its expiration date ends it.'],
   ] },
   flow: {
@@ -147,18 +148,19 @@ export default {
   summary: 'Let Microsoft Sentinel do the routine work: assign, tag, close, and add checklists. Know when a rule is enough, when you need a playbook, and which role is missing when it fails.',
   sections: [
     { id: 'idea', title: 'What an automation rule does', covers: [0], html: `
-<p class="lede">An automation rule says: when this happens to an incident, and these things are true, do that. The rules stand in a line, and <b>each one sees what the one before it left behind</b>.</p>
+<p class="lede">An automation rule says: when this happens to an incident, and this is true, do that. <b>Each rule sees what the one before it left behind.</b></p>
 <div data-w="steps" data-d="flow"></div>
 <div data-w="ask" data-d="askOrder"></div>
 <h3>What starts a rule</h3>
-<p>An incident is a case file that people work on: it has an owner, tags, and tasks. An alert is one piece of evidence. So a rule that starts from an alert has no case file to change, and only one action is left: <b>run a playbook</b>.</p>
+<ul><li><b>An incident</b> is a case file that people work on. It has an owner, tags, and tasks.</li>
+<li><b>An alert</b> is one piece of evidence. There is no case file to change, so only one action is left: <b>run a playbook</b>.</li></ul>
 <div data-w="explorer" data-d="trig"></div>
-<p>With an incident trigger, a rule has <b>six actions</b>: assign owner, change status, change severity, add tags, add task, and run playbook. To close an incident, you also give a reason.</p>
-<p>For alerts from Defender products, the Defender portal has the <b>Enhanced Alert Trigger</b>. Such a rule has one action, and no order or expiration.</p>` },
+<ul><li><b>Incident triggers have six actions:</b> assign owner, change status, change severity, add tags, add task, and run playbook. To close an incident, you also give a reason.</li>
+<li><b>Enhanced Alert Trigger:</b> for alerts from Defender products, in the Defender portal. Such a rule has one action, and no order or expiration.</li></ul>` },
     { id: 'build', title: 'Build a rule', covers: [0], html: `
 <p class="lede">A rule that catches too little is annoying. A rule that closes too much hides an attack. So test each condition on incidents that it must <b>not</b> touch.</p>
 <div data-w="worked" data-d="example"></div>
-<p>Now your turn, with three other goals. Build each rule and see what it does to four incidents. Another rule is there already, so the order matters.</p>
+<p><b>Your turn.</b> Build three rules, and see what each one does to four incidents. Another rule is there already, so the order matters.</p>
 <div data-w="rulebuilder" data-d="build"></div>
 <h3>Where to make one, and who may</h3>
 <ul class="dense">
@@ -170,7 +172,9 @@ export default {
 <div data-w="kqlcode" data-d="changed"></div>
 <p>Run it in your own workspace. The practice data has no incident table.</p></div></details>` },
     { id: 'noise', title: 'Known false positives', covers: [0], html: `
-<p class="lede">You can silence something harmless <b>before</b> the alert is made or <b>after</b> it. Before is cleaner. After leaves a record, which helps if the "harmless" thing turns out to be an attack.</p>
+<p class="lede">You can silence something harmless at two moments:</p>
+<ul><li><b>Before the alert is made.</b> This is cleaner.</li>
+<li><b>After it.</b> This leaves a record, which helps if the "harmless" thing turns out to be an attack.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>Way</th><th>Is an alert made?</th><th>Good for</th></tr></thead><tbody>
 ${row(FP, 'Leave it out in the query of the analytics rule', 'No', 'Something permanent that you understand well')}
 ${row(FP, 'A watchlist that the query reads', 'No', 'A list that changes often')}
@@ -178,7 +182,9 @@ ${row(FP, 'An automation rule that closes the incident', '<b>Yes</b>, and you ke
 ${row(FP, 'Alert tuning (lesson 1.1a)', 'It depends on the action', 'Alerts from Defender products')}
 </tbody></table></div>` },
     { id: 'when', title: 'When you need a playbook', covers: [0, 1], html: `
-<p class="lede">The dispatcher never leaves the desk. As soon as a job touches something <b>outside the incident</b>, or has to <b>wait for an answer</b>, it needs the worker.</p>
+<p class="lede">The dispatcher never leaves the desk. Send the worker as soon as a job:</p>
+<ul><li>touches something <b>outside the incident</b>, or</li>
+<li>has to <b>wait for an answer</b>.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Automation rule</th><th>Playbook</th></tr></thead><tbody>
 ${row(VS, 'Made with', 'A form', 'Azure Logic Apps, a tool to draw workflows')}
 ${row(VS, 'Can change', 'The incident, and its tasks', 'Anything with a connector: Teams, Entra ID, a ticket system')}
@@ -191,16 +197,18 @@ ${row(VS, 'Role to make one', 'Microsoft Sentinel Contributor', 'Logic App Contr
 <div data-w="steps" data-d="play"></div>
 <div data-w="ask" data-d="askWait"></div>` },
     { id: 'playbook', title: 'Build a playbook', covers: [1], html: `
-<p class="lede">The first box of a playbook is its trigger. It says what the playbook expects to be handed: an incident, an alert, or one entity, such as an address.</p>
-<p>A rule can hand over only what started it, and that is an incident or an alert. If the two do not fit, the rule does not offer the playbook. A rule never starts from a single entity, so a playbook for entities is always started by hand.</p>
+<p class="lede">The first box of a playbook is its trigger. It says what the playbook expects: an incident, an alert, or one entity, such as an address.</p>
+<ul><li><b>A rule hands over only what started it:</b> an incident or an alert. If the two do not fit, the rule does not offer the playbook.</li>
+<li><b>A rule never starts from a single entity.</b> So a playbook for entities is always started by hand.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>First box</th><th>It receives</th><th>Started by a rule</th><th>Started by hand</th></tr></thead><tbody>
 ${row(PT, '<b>Microsoft Sentinel incident</b> (recommended)', 'The incident, with alerts and entities', 'Yes, by the two incident triggers', 'Yes')}
 ${row(PT, 'Microsoft Sentinel alert', 'One alert', 'Yes, by the alert trigger', 'It depends on the portal')}
 ${row(PT, 'Microsoft Sentinel entity', 'One account, address, device, URL, or file', '<b>No</b>', 'Yes, in the Azure portal')}
 </tbody></table></div>
 <h3>Consumption or Standard?</h3>
-<p>Consumption runs on machines that Azure shares among many customers, and you pay by use. Standard runs in an environment of your own, for a fixed price, and that environment can be connected to your private network.</p>
+<p>The difference: whose machines do the work?</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Kind of logic app</th><th>Consumption</th><th>Standard</th></tr></thead><tbody>
+${row(LA, 'Runs on', 'Machines that Azure shares among many customers', 'An environment of your own')}
 ${row(LA, 'You pay', 'For each run', 'A fixed price')}
 ${row(LA, 'Ready-made Sentinel templates', 'Yes', '<b>No</b>')}
 ${row(LA, 'Can reach a private network', 'No', '<b>Yes</b>, with an access restriction policy')}
@@ -215,14 +223,15 @@ ${row(LA, 'Workflows in one app', 'One', 'Many. Sentinel supports only <b>statef
 <li>Choose it in an automation rule, under <b>Run playbook</b>.</li></ol></div></details>
 <details class="deep"><summary>If the playbook starts from an alert</summary><div><ul class="dense">
 <li>To update or comment on the incident, a step needs the ID of the incident. Add <b>Alert - Get Incident</b> first.</li>
-<li>Attaching a playbook directly to an analytics rule is the old way. Now an automation rule with the trigger <b>When alert is created</b> does it. One page of Microsoft's documentation says that rules cannot start alert playbooks. Several others show how.</li>
+<li><b>The old way</b> was to attach a playbook directly to an analytics rule. Now an automation rule with the trigger <b>When alert is created</b> does it.</li>
+<li><b>Microsoft's pages disagree here.</b> One says that rules cannot start alert playbooks. Several others show how.</li>
 <li>In the Defender portal, the three Sentinel triggers are marked Legacy. The newer connector <b>Microsoft Defender SOC</b> has triggers for alerts and cases.</li></ul></div></details>
 <details class="deep"><summary>Playbooks written by AI</summary><div><ul class="dense">
 <li>In the Defender portal you can also describe a playbook in words, and get one as Python code: <b>Generated playbook</b>. It does not use Logic Apps.</li>
 <li>It is saved turned off. You read it, test it, and turn it on.</li>
 <li>Each outside service needs an <b>integration profile</b>. One run can take 10 minutes at most, and a tenant can have 100 such playbooks.</li></ul></div></details>` },
     { id: 'rights', title: 'Find the missing role', covers: [1], html: `
-<p class="lede">Three parties act, each with its own key: the person, Sentinel, and the playbook. Follow the run step by step. <b>Whoever acts at the step that fails</b> is the one who lacks a role.</p>
+<p class="lede">Three parties act, each with its own key: the person, Sentinel, and the playbook. Follow the run: <b>whoever acts at the step that fails</b> lacks a role.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Who</th><th>Wants to</th><th>Needs</th></tr></thead><tbody>
 ${row(['', 'Wants to', 'Needs'], 'A person', 'Make or change a playbook', 'Logic App Contributor')}
 ${row(['', 'Wants to', 'Needs'], 'A person', 'Read a playbook, or turn it on and off, but not change it', 'Logic App Operator')}
@@ -234,9 +243,10 @@ ${row(['', 'Wants to', 'Needs'], '<b>The playbook</b>', 'Read an incident, or ch
 </tbody></table></div>
 <div data-w="form" data-d="perm"></div>
 <div data-w="ask" data-d="askLeft"></div>
-<p>In the wizard, <b>Manage playbook permissions</b> gives Sentinel its role. Playbook Operator and Automation Contributor are Azure roles. The unified roles of the Defender portal do not include them.</p>` },
+<ul><li><b>Manage playbook permissions</b>, in the wizard, gives Sentinel its role.</li>
+<li><b>Playbook Operator and Automation Contributor</b> are Azure roles. The unified roles of the Defender portal do not include them.</li></ul>` },
     { id: 'portal', title: 'After the move to the Defender portal', covers: [0, 1], html: `
-<p class="lede">In the Azure portal, Sentinel made its own incidents. In the Defender portal, <b>Defender makes them</b>: it groups alerts, gives the incident a name, and passes it on to Sentinel. Most of these changes follow from that.</p>
+<p class="lede">In the Azure portal, Sentinel made its own incidents. Now <b>Defender</b> groups the alerts, names the incident, and passes it on. Most of these changes follow from that.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Before</th><th>In the Defender portal</th></tr></thead><tbody>
 ${row(DP, 'A condition on <b>Incident provider</b>', 'It is gone. The rule now also runs for incidents from Defender. Use <b>Analytic rule name</b> to limit it to Sentinel')}
 ${row(DP, 'A condition on the <b>description</b>', 'It does not work any more')}

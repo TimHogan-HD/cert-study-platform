@@ -6,8 +6,9 @@ const TE = ['', 'Real-time detections', 'Threat Explorer'], TL = ['', 'Tool'], Z
 
 const data = {
   start: {
-    problem: 'On Monday at 08:12, 14 people at Contoso Freight get the same harmful email. At 08:42 an alert says that it was <b>removed after delivery</b>. The severity is Informational, the lowest one. It looks as if the system has done its job, and you could close the alert. What would you overlook?',
-    idea: 'A harmful email leaves three problems behind: the <b>copies</b> that are still there, the <b>next one</b> that is already on its way, and the <b>people</b> who have used the link. Each needs its own answer. Deleting blocks nothing, blocking deletes nothing, and neither helps somebody who has given away a password.',
+    problem: 'On Monday at 08:12, 14 people get the same harmful email. At 08:42 an alert says it was <b>removed after delivery</b>. The severity is Informational, the lowest one. If you close it now, what do you overlook?',
+    idea: 'A harmful email leaves three problems behind. Each needs its own answer, because deleting blocks nothing, and blocking deletes nothing.',
+    points: ['<b>The copies</b> that are still there: delete them.', '<b>The next one</b>, already on its way: block it.', '<b>The people</b> who used the link: neither helps somebody who has given away a password.'],
     know: ['Explain what an automatic cleanup cannot undo', 'Find every copy of a message, even when the sender changes', 'Choose between soft delete, hard delete, block, and a proposal', 'Explain why a stolen session survives multifactor authentication', 'Read from an email alert whether the danger is over'],
   },
   askUndo: {
@@ -16,14 +17,14 @@ const data = {
       ['The copies that somebody had already read', false, 'It takes these too, because this is phishing. The table above shows it. So the messages are gone. What else could have happened in half an hour?'],
       ['Nothing, these 11 are finished', false, 'The mailboxes are clean. But a harmful email does its damage through what people do with it. What could they have done before 08:41?'],
       ['The copies that arrived before the link was known', false, 'These are exactly the ones it is made for: it goes back to mail that was already delivered. Think of the people, and not of the messages.'],
-      ['What people did with the message before 08:41', true, 'For about half an hour the link was there to be selected. If someone signed in on the fake page, the attacker has that sign-in, with or without the email. So "removed" answers the question about the copies, and not the one about the people.'],
+      ['What people did with the message before 08:41', true, 'For about half an hour, the link could be selected. If someone signed in on the fake page, the attacker has that sign-in. "Removed" speaks of copies, not of people.'],
     ],
   },
   askLatest: {
     q: 'You want the list of copies to delete. By mistake you filter on <code>DeliveryLocation</code>, and not on <code>LatestDeliveryLocation</code>. The value is <code>"Inbox/folder"</code>. What do you get?',
     o: [
       ['The 3 that are left, because both columns say the same', false, 'They say the same only for a message that nobody has moved. How many of the 14 were moved?'],
-      ['All 14, because each of them first landed in an inbox', true, 'The first location is history and does not change when a message is moved. It answers "who could have seen it?". The latest location answers "where is there still work to do?". You need both questions, but at different moments.'],
+      ['All 14, because each of them first landed in an inbox', true, 'The first location is history and never changes. It answers "who could have seen it?". The latest location answers "where is work left?". You need both in turn.'],
       ['The 11 that were moved to quarantine', false, 'Quarantine is where these are now. The column without "Latest" speaks of an earlier moment. Where were they then?'],
       ['No rows, because the messages were removed', false, 'The log keeps its row, even when the message is gone from the mailbox. What does that row say about the moment of arrival?'],
     ],
@@ -31,9 +32,9 @@ const data = {
   example: {
     title: 'A parcel notice', q: 'A user reports an email: "Your parcel is waiting". This case is made up. Watch how one report becomes a complete cleanup.',
     rows: [
-      ['One report, one mailbox. The severity is Low.', 'Delete it and close? An attacker who writes to one person usually writes to more. The report tells me that <b>somebody noticed</b>, and not how many got it.', 'Search all mailboxes before you delete anything.'],
-      ['The sender\'s address leads to 6 copies. The link leads to 31, from three senders.', 'A new sender address costs the attacker nothing. But all of the messages must lead to the fake page. So the link is the better thread to follow.', 'Work with the list of 31.'],
-      ['22 copies are in inboxes, and 9 in junk folders.', 'Junk sounds safe. But users can open that folder, and the link still works.', 'Remove all 31, in a way that users could undo if you are wrong. Then block the link and the three senders.'],
+      ['One report, one mailbox. The severity is Low.', ['Delete it and close? No:', 'an attacker who writes to one person usually writes to more', 'the report tells me that <b>somebody noticed</b>, not how many got it'], 'Search all mailboxes before you delete anything.'],
+      ['The sender\'s address leads to 6 copies. The link leads to 31, from three senders.', ['The link is the better thread to follow:', 'a new sender address costs the attacker nothing', 'all of the messages must lead to the fake page'], 'Work with the list of 31.'],
+      ['22 copies are in inboxes, and 9 in junk folders.', 'Junk sounds safe. But users can open that folder, and the link still works.', ['Remove, then block:', 'remove all 31, in a way that users could undo if you are wrong', 'block the link and the three senders']],
       ['Two people selected the link yesterday.', 'For these two, my cleanup comes too late. The email is no longer the problem. Their accounts may be.', 'Look at their sign-ins since then.'],
     ],
     end: 'find all copies by the part that the attacker cannot easily change. Remove them, stop the next one, and then look after the people.',
@@ -41,7 +42,7 @@ const data = {
   askBlock: {
     q: 'You know that three copies are still in inboxes. You add block entries for the sender\'s domain and the link, and go home. What about the three copies?',
     o: [
-      ['They stay where they are', true, 'A block entry is checked when a message arrives or a link is selected. It does not go through the mailboxes to clean up. That is why you always do two things: remove what is there, and block what comes next.'],
+      ['They stay where they are', true, 'A block entry is checked when a message arrives or a link is selected. It never cleans mailboxes. So do both: remove what is there, and block what comes next.'],
       ['They move to quarantine because of the new entry', false, 'That would be a cleanup of the past. A block entry is like a new lock on the front door. What does it do about someone already inside?'],
       ['The automatic purge takes them tonight', false, 'It has already gone through these mailboxes and missed the three. If it fails, it is up to you. So which action works on delivered mail?'],
       ['They are deleted when the entry expires', false, 'The end of a block only means that such mail can arrive again. Does any part of a block entry touch mail that was delivered?'],
@@ -52,16 +53,16 @@ const data = {
     o: [
       ['The attacker guessed the code of the second factor', false, 'Nothing had to be guessed. Priya did everything right, on the wrong page. Where did that page send what Priya entered?'],
       ['The second factor is only asked for on new devices', false, 'Here it was asked for, and Priya answered it. Think about what Microsoft gives out <b>after</b> a successful sign-in.'],
-      ['The attacker copied the session that the sign-in produced', true, 'The fake page passed everything on to the real one, so the sign-in was real. The attacker kept a copy of the session, and whoever shows it is not asked again. So a new password alone is not enough. You must end the sessions.'],
+      ['The attacker copied the session that the sign-in produced', true, 'The fake page passed everything on, so the sign-in was real. Whoever shows the copied session is not asked again. A new password is not enough: end the sessions.'],
       ['Priya\'s password was too weak', false, 'A strong password would have been passed on in the same way. What does the attacker hold that needs no password at all?'],
     ],
   },
   recall: { id: '21a', items: [
-    ['An alert says that harmful email was removed. Why is your work not finished?', 'Some copies may have been missed, the sender can try again, and people may have used the link before the removal.'],
+    ['An alert says that harmful email was removed. Why is your work not finished?', ['Three things can be left:', 'copies that were missed', 'a sender who can try again', 'people who used the link before the removal']],
     ['Why do you search by the link, and not only by the sender?', 'A sender address is easy to change. The messages of one attack still have to lead to the same page.'],
-    ['Why do you need both a delete and a block?', 'A delete works on mail that has arrived. A block works on future mail and clicks. Neither does the job of the other.'],
-    ['How do you choose between a soft and a hard delete?', 'Ask who may get the message back. After a soft delete, the user can. After a hard delete, only an administrator, and the calendar entry of an invitation is gone too.'],
-    ['Why does multifactor authentication not help against a fake page that passes the sign-in on?', 'The sign-in is real, and the attacker copies the session that comes out of it. A session is not asked for a second factor again, so you must end it.'],
+    ['Why do you need both a delete and a block?', ['Neither does the job of the other.', '<b>Delete:</b> works on mail that has arrived', '<b>Block:</b> works on future mail and clicks']],
+    ['How do you choose between a soft and a hard delete?', ['Ask who may get the message back.', '<b>Soft:</b> the user can', '<b>Hard:</b> only an administrator can, and the calendar entry of an invitation is gone too']],
+    ['Why does multifactor authentication not help against a fake page that passes the sign-in on?', ['The sign-in is real, and the attacker copies the session that comes out of it.', 'A session is not asked for a second factor again, so you must end it']],
   ] },
   story: {
     title: 'Monday morning at Contoso Freight', rows: [
@@ -106,7 +107,7 @@ const data = {
       ['The hidden folder, after approval', 'The user or an administrator', 'Yes, by another person'],
     ] },
     items: [
-      { k: 'ZAP', color: C.auto, text: 'Users are not told. They can only <b>ask</b> for the release of malware and high confidence phishing, and an administrator decides. In Threat Explorer, filter <b>Additional action</b> to ZAP to see its work.' },
+      { k: 'ZAP', color: C.auto, text: 'Users are not told. They can only <b>ask</b> for the release of malware and high confidence phishing, and an administrator decides. In Threat Explorer, filter <b>Additional action</b> to ZAP.' },
       { k: 'Move', color: C.off, text: 'Fine for spam. For a harmful link it is weak, because the message is still easy to open.' },
       { k: 'Soft delete', color: C.fix, text: 'The normal choice for phishing. The folder is called Recoverable Items\\Deletions. If the sender is a colleague, <b>Delete sender\'s copy</b> also cleans their Sent Items.' },
       { k: 'Hard delete', color: C.miss, text: 'For mail that users must never open again. With the newer unified permissions you also need Email &amp; collaboration content (read).' },
@@ -138,7 +139,9 @@ export default {
     { id: 'story', title: 'One phish, 14 mailboxes', covers: [0], html: `
 <p class="lede">Microsoft Defender for Office 365 checks email, links, attachments, and Teams messages. But a link can look harmless on arrival, and turn out to be bad later.</p>
 <div data-w="steps" data-d="story"></div>
-<p>ZAP looks back <b>48 hours</b> after delivery, and works only on mailboxes in Exchange Online. What it does depends on how sure and how serious the verdict is. The two worst go to quarantine in any case. For the others, your own policy decides.</p>
+<ul><li><b>How far back:</b> ZAP looks back <b>48 hours</b> after delivery.</li>
+<li><b>Where:</b> only mailboxes in Exchange Online.</li>
+<li><b>What it does</b> depends on the verdict. The two worst always go to quarantine. For the others, your own policy decides.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>Verdict on the message</th><th>What ZAP does</th><th>Already read?</th></tr></thead><tbody>
 ${row(ZP, 'Malware', 'Moves it to quarantine', 'Still removed')}
 ${row(ZP, 'High confidence phishing', 'Moves it to quarantine', 'Still removed')}
@@ -154,17 +157,19 @@ ${row(ZP, 'Spam, and high confidence spam', 'Follows your anti-spam policy', '<b
     { id: 'hunt', title: 'Find every copy', covers: [0], html: `
 <p class="lede">If you clean one mailbox, you have solved one report. First find out how far the message went.</p>
 <div data-w="worked" data-d="example"></div>
-<p>In the logs, no single table has the whole story. A message is sent once, but it can hold many links, move several times, and be used by many people. So each of these has its own table.</p>
+<p>One message can hold many links, move several times, and be used by many people. So each of these has its own table in the logs.</p>
 <div class="fig"><div class="bar"><b>Four tables tell the story of an email</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Table</th><th>It answers</th></tr></thead><tbody>
 ${row(['', 'It answers'], '<code>EmailEvents</code>', 'Who sent it, who got it, and where is it now?')}
 ${row(['', 'It answers'], '<code>EmailUrlInfo</code>', 'Which links were inside?')}
 ${row(['', 'It answers'], '<code>EmailPostDeliveryEvents</code>', 'What was done to it after delivery, and by whom or what?')}
 ${row(['', 'It answers'], '<code>UrlClickEvents</code>', 'Who selected a link, and were they let through?')}
-</tbody></table></div><div class="cap">The first three share <code>NetworkMessageId</code>, a number that identifies the message. If a message has several recipients, each of them has a row. Clicks usually have the number too.</div></div>
+</tbody></table></div><div class="cap">The first three share <code>NetworkMessageId</code>, the number of the message. Clicks usually have it too. A message with several recipients has a row for each of them.</div></div>
 <div data-w="kql" data-d="hunt"></div>
 <div data-w="ask" data-d="askLatest"></div>
 <h3>The same search without a query</h3>
-<p>Open <b>Email &amp; collaboration &gt; Explorer &gt; All email</b>, and filter by sender, subject, link, or Network Message ID. Which tool you see there depends on your plan of Defender for Office 365:</p>
+<ul><li><b>Open</b> Email &amp; collaboration &gt; Explorer &gt; All email.</li>
+<li><b>Filter</b> by sender, subject, link, or Network Message ID.</li>
+<li><b>Which tool</b> you see there depends on your plan of Defender for Office 365.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Real-time detections</th><th>Threat Explorer</th></tr></thead><tbody>
 ${row(TE, 'License', 'Plan 1', '<b>Plan 2</b>')}
 ${row(TE, 'Views', 'Malware, phishing, and similar', 'Also All email, Campaigns, and URL clicks')}
@@ -173,8 +178,9 @@ ${row(TE, 'Data', '30 days', '30 days')}
 </tbody></table></div>
 <p>If you start from an incident, act on the tab <b>Evidence and response</b>. Microsoft recommends that place.</p>` },
     { id: 'remove', title: 'Remove and block', covers: [0], html: `
-<p class="lede">You have the list. Three copies are left. Decide what happens to them, and to the next one.</p>
-<p>The ways to delete differ in one point above all: <b>who can bring the message back</b>. If you could be wrong, leave the user a way back. If nobody may ever open it again, do not.</p>
+<p class="lede">Three copies are left. The ways to delete them differ in one point above all: <b>who can bring the message back</b>.</p>
+<ul><li><b>You could be wrong?</b> Leave the user a way back.</li>
+<li><b>Nobody may ever open it again?</b> Leave the user none.</li></ul>
 <div data-w="explorer" data-d="remove"></div>
 <div data-w="ask" data-d="askBlock"></div>
 <div data-w="form" data-d="act"></div>
@@ -192,17 +198,20 @@ ${row(TL, 'Let a phishing simulation through', 'Advanced delivery policy')}
 <li>Microsoft recommends batches of 50,000 or fewer. An organization can have 50 remediations running.</li>
 <li>By default, only the role groups Data Investigator and Organization Management have Search and Purge.</li>
 <li>You cannot remove mail that was hard deleted already, that is outside your company, or that is on your own mail server.</li>
-<li>A block for a domain, address, file, or link can last up to 90 days, or never end. Blocks for spoofed senders and IP addresses never end. A block also stops your own people from writing to that address.</li>
+<li>A block for a domain, address, file, or link can last up to 90 days, or never end.</li>
+<li>Blocks for spoofed senders and IP addresses never end.</li>
+<li>A block also stops your own people from writing to that address.</li>
 <li>Your action raises an alert of its own, named Administrative action submitted by an Administrator.</li></ul></div></details>` },
     { id: 'click', title: 'Who selected the link?', covers: [0], html: `
-<p class="lede">Deleting the email does nothing for somebody who has already signed in on the fake page. A sign-in creates a <b>session</b>, the proof that this person was checked. From then on, the account is the problem.</p>
-<p>So follow the trail: who selected the link, who got through, and what did their accounts do next?</p>
+<p class="lede">Deleting the email does not help somebody who has already signed in on the fake page. From then on, the <b>account</b> is the problem.</p>
+<ul><li><b>Why:</b> a sign-in creates a <b>session</b>, the proof that this person was checked.</li>
+<li><b>The trail to follow:</b> who selected the link, who got through, and what did their accounts do next?</li></ul>
 <div data-w="kql" data-d="who"></div>
 <div data-w="ask" data-d="askMfa"></div>
-<p>This attack is called <b>adversary in the middle (AiTM)</b>, or attacker in the middle. Treat such an account as stolen. Lesson <a href="#obj-2-1b">2.1b</a> shows how.</p>
+<ul><li><b>The name of this attack:</b> adversary in the middle (AiTM), or attacker in the middle.</li>
+<li><b>What to do:</b> treat such an account as stolen. Lesson <a href="#obj-2-1b">2.1b</a> shows how.</li></ul>
 <details class="deep"><summary>Clean up a stolen mailbox, in order</summary><div>
-<ol class="dense"><li>Disable the account, or reset its password. Reset it twice if the account comes from Active Directory in your office.</li><li>End its open sessions.</li><li>Remove multifactor authentication methods and devices that the user does not know.</li><li>Remove apps that the attacker was given access to.</li><li>Remove administrator roles that should not be there.</li><li>Remove forwarding and inbox rules, hidden ones too.</li></ol>
-<p>Then read the logs, turn the account on again, and check the page <b>Restricted entities</b>. An account that sent a lot of bad mail stays blocked there until you remove it.</p></div></details>` },
+<ol class="dense"><li>Disable the account, or reset its password. Reset it twice if the account comes from Active Directory in your office.</li><li>End its open sessions.</li><li>Remove multifactor authentication methods and devices that the user does not know.</li><li>Remove apps that the attacker was given access to.</li><li>Remove administrator roles that should not be there.</li><li>Remove forwarding and inbox rules, hidden ones too.</li><li>Read the logs, then turn the account on again.</li><li>Check the page <b>Restricted entities</b>. An account that sent a lot of bad mail stays blocked there until you remove it.</li></ol></div></details>` },
     { id: 'alerts', title: 'Read the alert', covers: [0], html: `
 <p class="lede">Ask two questions about each alert: is the message still there, and has a person already done something with it? The name usually tells you.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Alert</th><th>Severity</th><th>Do this first</th></tr></thead><tbody>
@@ -217,12 +226,17 @@ ${row(AL, 'Suspicious email forwarding activity', 'High', 'Look at inbox rules a
 ${row(AL, 'Email reported by user as malware or phish', 'Low', 'Decide whether it is one, then look for more copies')}
 </tbody></table></div>
 <div class="callout note"><b>Severity is not urgency.</b> The Informational alert in our story was the only one about 14 mailboxes, and three of them still held the phish.</div>
-<p>With <b>Plan 2</b>, many of these alerts start an <b>automated investigation and response (AIR)</b>. It finds similar messages and proposes to delete them. By default it <b>waits for your approval</b> in the Action center.</p>
+<p>With <b>Plan 2</b>, many of these alerts start an <b>automated investigation and response (AIR)</b>:</p>
+<ol><li>It finds similar messages.</li><li>It proposes to delete them.</li><li>By default it <b>waits for your approval</b> in the Action center.</li></ol>
 <details class="deep"><summary>Let it delete without approval</summary><div><ul class="dense">
-<li>You can let it soft delete by itself for similar files, similar links, or several similar attributes. Go to <b>Settings &gt; Email &amp; collaboration &gt; MDO automation settings</b>. A group of more than 10,000 messages still waits.</li>
+<li><b>What:</b> it can soft delete by itself for similar files, similar links, or several similar attributes.</li>
+<li><b>Where:</b> Settings &gt; Email &amp; collaboration &gt; MDO automation settings.</li>
+<li><b>Limit:</b> a group of more than 10,000 messages still waits.</li>
 <li>In queries, such an action has the trigger Automation.</li></ul></div></details>` },
     { id: 'disrupt', title: 'When Defender steps in', covers: [0], html: `
-<p class="lede">Automatic attack disruption stops an attacker without asking you, when Defender is almost certain. The purge goes after the message. Disruption goes after the attacker, who by then no longer needs the message.</p>
+<p class="lede">When Defender is almost certain, <b>automatic attack disruption</b> stops an attacker without asking you.</p>
+<ul><li><b>The purge</b> goes after the message.</li>
+<li><b>Disruption</b> goes after the attacker, who by then no longer needs the message.</li></ul>
 <div class="fig"><div class="bar"><b>Two kinds of automatic help</b></div><div class="scroll"><table class="t stk"><thead><tr><th></th><th>Zero-hour auto purge</th><th>Attack disruption</th></tr></thead><tbody>
 ${row(['', 'Zero-hour auto purge', 'Attack disruption'], 'It looks at', 'One message and its verdict', 'The whole incident: email, sign-ins, apps, and devices')}
 ${row(['', 'Zero-hour auto purge', 'Attack disruption'], 'It acts on', 'The email', 'The attacker\'s account, sessions, and app')}

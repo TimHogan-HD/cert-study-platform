@@ -5,8 +5,9 @@ const C = { hot: '#d4890b', lake: '#3451d1', xdr: '#8e4ec6', off: '#5b6475', bad
 
 const data = {
   start: {
-    problem: 'The firewall at Contoso Freight writes more log lines than all other sources together, and the bill grows each month. "Move all logs to the cheap storage," says the manager, and somebody does. The bill shrinks, and so does the number of alerts: detection rules had been reading some of those tables. How do you save money and still detect attacks?',
-    idea: 'Fast storage is like your desk, and cheap storage like the archive in the basement. What you use all day must lie on the desk. What you need once a year can wait downstairs, however important it is. So do not ask "How important is this log?" Ask <b>who reads it, how often, and how far back</b>.',
+    problem: 'The log bill grows each month. "Move everything to cheap storage," says the manager. The bill shrinks, and so do the alerts: rules were reading some of those tables. How do you save money and still detect attacks?',
+    idea: 'Fast storage is your desk, cheap storage the archive in the basement. What you use all day belongs on the desk. So do not ask "How important is this log?" Ask:',
+    points: ['<b>Who reads it?</b>', '<b>How often?</b> What you need once a year can wait downstairs, however important it is.', '<b>How far back?</b>'],
     know: ['Choose a tier for a table, and give the reason', 'Work out how long data is fast, cheap, and gone', 'Explain why a rule stops working after a change of storage', 'Decide which rows to keep fast, keep cheap, or throw away'],
   },
   askImportant: {
@@ -14,24 +15,24 @@ const data = {
     o: [
       ['Nothing, important data belongs in the fast tier', false, 'Think of the desk and the basement. Who opens a sign-in from four years ago, and how often?'],
       ['Sign-ins are too big for the fast tier', false, 'Rules need them there, so at least the newest part has to be fast. Which part does nobody read in a hurry?'],
-      ['Importance does not say how fast it must be read', true, 'Rules read the last hours, and analysts the last weeks. That part has to be fast. The older years are important too, but only an auditor asks for them, and an auditor can wait. The fast tier would not even allow five years: it ends at two.'],
+      ['Importance does not say how fast it must be read', true, 'Rules read the last hours, analysts the last weeks. That part must be fast. An auditor of the older years can wait. And the fast tier ends at two years.'],
       ['Sign-ins should be only in the data lake', false, 'That is cheap for all five years. But which reader needs them within minutes, and cannot read the lake?'],
     ],
   },
   askInside: {
     q: 'A table has 90 days of analytics retention and 180 days of total retention. You raise <b>analytics</b> retention to 180 days, and leave the total as it is. What changes?',
     o: [
-      ['Everything is fast for longer, and deleted on the same day', true, 'Total retention counts from day 0 and says when the data dies. Analytics retention only says how much of that life is fast. Now all of it is, so no part is left that sits only in the lake. You pay for 90 more days of fast storage, and the data does not live one day longer.'],
+      ['Everything is fast for longer, and deleted on the same day', true, 'Total retention says when the data dies, counted from day 0. Analytics retention is only the fast part of it. You pay for 90 more days of fast storage.'],
       ['The data is kept for 270 days', false, 'That adds the two numbers. From which day does total retention count?'],
       ['Nothing, until you raise the total as well', false, 'Look at day 100 in the figure. Before the change, it was in the lake only. Where is it now?'],
     ],
   },
   example: {
-    title: 'Three questions for one table', q: 'Contoso also collects the log of its <b>door badges</b>, a small table. A rule raises an alert when somebody signs in at an office PC without having opened the door. This case is made up.',
+    title: 'Three questions for one table', q: 'Contoso also collects its <b>door badge</b> log, a small table. A rule raises an alert when somebody signs in at an office PC without opening the door. This case is made up.',
     rows: [
-      ['A detection rule reads the table', 'It is small, and about doors, not computers. You could call it unimportant and send it to the lake. But a rule reads it all day, and a rule cannot go down to the basement.', 'Choose the <b>analytics tier</b>.'],
+      ['A detection rule reads the table', ['It is small, and about doors, not computers. So send it to the lake?', 'No: a rule reads it all day, and a rule cannot go down to the basement'], 'Choose the <b>analytics tier</b>.'],
       ['The rule looks back one day, analysts up to 30 days', 'So 30 days would be enough. But fast storage is free up to day 90. A shorter time saves nothing.', 'Set analytics retention to <b>90 days</b>.'],
-      ['Staff were promised: "deleted after 180 days"', 'A year, to be safe? No. This time the number is an upper limit. And it counts from day 0, so there is nothing to add or subtract.', 'Set total retention to <b>180 days</b>. The last 90 are in the lake only.'],
+      ['Staff were promised: "deleted after 180 days"', ['A year, to be safe? No: this time the number is an upper limit.', 'It counts from day 0, so there is nothing to add or subtract'], 'Set total retention to <b>180 days</b>. The last 90 are in the lake only.'],
     ],
     end: 'does a rule read it, how far back must it be fast, and when is it deleted? Answer them in this order.',
   },
@@ -40,7 +41,7 @@ const data = {
     o: [
       ['The custom detection looks back over fewer days', false, 'Time is not the reason: even the newest events are missing for the rule. Where does each of the two read?'],
       ['The rule needs a day to get used to the change', false, 'Waiting does not help here. What exactly did you switch off when you went back to the default?'],
-      ['The two were reading different copies', true, 'Defender always keeps its own copy, and custom detections read that one. The analytics rule reads the copy in Sentinel, the one you pay for. Going back to the default <b>stops that copy</b>. So before you save here, look for rules and workbooks that use it.'],
+      ['The two were reading different copies', true, 'Custom detections read Defender\'s own copy. The analytics rule reads the paid copy in Sentinel, and the default <b>stops that copy</b>. First look for rules and workbooks using it.'],
       ['Defender tables cannot feed an analytics rule', false, 'This rule worked until yesterday. What did the table have then that it does not have now?'],
     ],
   },
@@ -48,17 +49,17 @@ const data = {
     q: 'A rule needs the <b>blocked</b> connections. You want only those in the fast tier, so you write a condition that matches them. By mistake you save it as a <b>filter rule</b> and not as a split rule. What happens?',
     o: [
       ['Blocked connections go only to the lake', false, 'A filter rule moves nothing to another tier. What does it do with the rows that match?'],
-      ['Blocked connections are thrown away', true, 'The same condition means the opposite. A split rule asks "what stays fast?", a filter rule asks "what is thrown away?" The rows that your rule needs are lost for good from then on, and the noise is kept. That is why you first run the condition as a search and look at the rows.'],
+      ['Blocked connections are thrown away', true, 'A split rule asks "what stays fast?", a filter rule "what is thrown away?" The rows you need are lost for good. So first run the condition as a search.'],
       ['Allowed connections are thrown away', false, 'That is what you would get if the filter kept the matching rows. Look at the first row of the table: what does its condition describe?'],
       ['Nothing changes, because the condition is the same', false, 'The condition is the same, but it answers another question. Which question does each kind of rule ask?'],
     ],
   },
   recall: { id: '12b', items: [
-    ['How do you choose the tier of a table?', 'By who reads it, how often, and how far back, not by how important it is. A table that an analytics rule reads must be in the analytics tier.'],
+    ['How do you choose the tier of a table?', ['By who reads it, how often, and how far back. Not by how important it is.', 'A table that an analytics rule reads must be in the analytics tier']],
     ['Why is 90 days in the analytics tier usually better than 30?', 'For Sentinel tables, storage there is free for the first 90 days. A shorter time saves nothing and makes searches slower sooner.'],
-    ['Analytics 90 days, total 180 days. Explain what happens on day 91 and on day 181.', 'On day 91 the row leaves the fast tier and stays in the lake. On day 181 it is gone. Total retention counts from day 0.'],
+    ['Analytics 90 days, total 180 days. Explain what happens on day 91 and on day 181.', ['Total retention counts from day 0.', '<b>Day 91:</b> the row leaves the fast tier and stays in the lake', '<b>Day 181:</b> it is gone']],
     ['What do you check before you set a Defender table back to its default?', 'Whether analytics rules or workbooks read the copy in Sentinel. The change stops that copy.'],
-    ['Why is a filter rule more dangerous than a split rule?', 'A split rule sends the other rows to the lake, where you can still search them. What a filter rule matches is gone for good.'],
+    ['Why is a filter rule more dangerous than a split rule?', ['Look at what you can still get back:', '<b>Split:</b> the other rows go to the lake, where you can search them', '<b>Filter:</b> what the rule matches is gone for good']],
   ] },
   tiers: {
     title: 'The three tiers', layout: 'chips',
@@ -138,11 +139,13 @@ export default {
   summary: 'Decide for each table where it lives and how long it is kept, so that detections work, auditors are happy, and the bill stays small.',
   sections: [
     { id: 'tiers', title: 'Fast, cheap, or already there', covers: [0], html: `
-<p class="lede">Every kind of log has its own table. A <b>tier</b> is the storage a table sits in. You pay for speed, so give it only to the tables that need it.</p>
+<p class="lede">Every kind of log has its own table. Its <b>tier</b> is the storage it sits in. Speed costs money, so give it only to tables that need it.</p>
 <div data-w="explorer" data-d="tiers"></div>
 <div data-w="ask" data-d="askImportant"></div>
 <h3>What still works in each tier</h3>
-<p>You can <b>ask</b> the data lake something, and you pay for each question. It does not <b>keep watch</b> for you, so an analytics rule cannot read a table that is only there. Most rows of this table follow from that. Learn only the last two separately.</p>
+<ul><li><b>You can ask the data lake something,</b> and you pay for each question.</li>
+<li><b>It does not keep watch for you.</b> So an analytics rule cannot read a table that is only there.</li>
+<li><b>Most rows of this table follow from that.</b> Learn only the last two separately.</li></ul>
 <div class="scroll"><table class="t stk">${head(['Feature', ...F.slice(1)])}<tbody>
 ${row(F, 'Analytics rules, alerts, and custom detections on Sentinel tables', Y, N)}
 ${row(F, 'Workbooks (dashboards)', Y, 'Yes, with the data lake as source')}
@@ -152,13 +155,17 @@ ${row(F, 'KQL jobs and notebooks', 'They can write results here', Y)}
 ${row(F, 'Restore: bring old data back to the fast tier', Y, 'No. Use a KQL job')}
 ${row(F, 'Export to another service', Y, N)}
 </tbody></table></div>
-<p>In the data lake you pay for four things: bringing data in, storage, each gigabyte that a search reads, and computing time for notebooks. Storage is billed as if compressed <b>6 to 1</b>, so 600 GB counts as 100 GB.</p>` },
+<p>In the data lake you pay for four things:</p>
+<ul><li>bringing data in</li>
+<li>storage, billed as if compressed <b>6 to 1</b>: 600 GB counts as 100 GB</li>
+<li>each gigabyte that a search reads</li>
+<li>computing time for notebooks</li></ul>` },
     { id: 'time', title: 'Two numbers: analytics and total', covers: [0], html: `
 <p class="lede"><b>Total retention</b> is the whole life of the data. <b>Analytics retention</b> is the fast part of that life. One lies inside the other, so you never add them.</p>
 <div data-w="steps" data-d="line"></div>
 <div data-w="ask" data-d="askInside"></div>
 <div data-w="keyfacts" data-d="facts"></div>
-<div class="callout note"><b>30 or 90 days?</b> Microsoft's pages give both as the default for Sentinel tables. What is certain: <b>the first 90 days are free</b>. Look at the value of each table, and raise it to 90 if it is lower.</div>
+<div class="callout note"><b>30 or 90 days?</b> Microsoft's pages give both as the default for Sentinel tables. Certain: <b>the first 90 days are free</b>. Check each table, and raise it to 90 if it is lower.</div>
 <h3>When you change a number</h3>
 <ul class="dense"><li><b>Shorter total retention:</b> Microsoft waits <b>30 days</b> before it deletes the data, so you can undo it.</li>
 <li><b>Longer total retention:</b> counts for all data that is still there.</li>
@@ -168,12 +175,15 @@ ${row(F, 'Export to another service', Y, N)}
 <li><b>Interactive retention</b> means analytics retention.</li>
 <li><b>Basic logs</b> is an older cheap plan. The Defender portal shows such tables, but you can only change them in the Log Analytics workspace.</li></ul></div></details>` },
     { id: 'plan', title: 'Plan it: seven tables', covers: [0], html: `
-<p class="lede">Ask three questions for each table. Does a rule read it? How far back must a search be fast? When may it be deleted? First watch how it is done.</p>
+<p class="lede">Ask three questions for each table:</p>
+<ol><li>Does a rule read it?</li>
+<li>How far back must a search be fast?</li>
+<li>When may it be deleted?</li></ol>
 <div data-w="worked" data-d="example"></div>
-<p>Now plan seven others. If two plans both work, take the cheaper one.</p>
+<p><b>Your turn,</b> with seven others. If two plans both work, take the cheaper one.</p>
 <div data-w="retain" data-d="plan"></div>` },
     { id: 'xdr', title: 'Defender tables and their cost', covers: [0], html: `
-<p class="lede">Defender keeps its own tables for 30 days, and the license pays for that. If you ask for more, Sentinel makes a <b>second copy</b>, and you pay to bring it in.</p>
+<p class="lede">Defender keeps its tables for 30 days, included in the license. For more, Sentinel makes a <b>second copy</b>, and you pay to bring it in.</p>
 <div class="scroll"><table class="t stk">${head(['Analytics and total retention', 'You pay for'])}<tbody>
 ${row(P, '30 and 30 days (the default)', 'Nothing extra')}
 ${row(P, '90 and 90 days', 'Bringing the data into Sentinel. Storage is free')}
@@ -184,15 +194,17 @@ ${row(P, 'Data lake only, 5 years', 'Bringing it into the lake, and 5 years of l
 <div data-w="ask" data-d="askCopy"></div>
 <div class="callout trap"><b>Exam trap</b> Setting a Defender table back to 30 and 30 days <b>stops</b> the copy to Sentinel. Analytics rules that read that copy go silent.</div>
 <h3>With Microsoft 365 E5</h3>
-<p>Since <b>November 15, 2026</b>, customers with Microsoft 365 E5, E7, or the Defender Suite get <b>90 days</b> included for most Defender tables. Microsoft calls this experience the Integrated Security Operations Center.</p>
-<ul class="dense"><li>More than 90 days starts at <b>180 days</b>, for new data only.</li>
-<li>If a table is still copied to Sentinel, you pay for data you already have. Turn it off with <b>Stop streaming to Log Analytics</b> on the Retention tab. There is no button to turn it on again: you raise the analytics retention instead.</li></ul>
+<p>Since <b>November 15, 2026</b>, some licenses include <b>90 days</b> for most Defender tables.</p>
+<ul class="dense"><li><b>Who gets it:</b> customers with Microsoft 365 E5, E7, or the Defender Suite. Microsoft calls this experience the Integrated Security Operations Center.</li>
+<li><b>More than 90 days</b> starts at <b>180 days</b>, for new data only.</li>
+<li><b>A table still copied to Sentinel:</b> you pay for data you already have. Turn it off with <b>Stop streaming to Log Analytics</b> on the Retention tab.</li>
+<li><b>To turn the copy on again,</b> there is no button. You raise the analytics retention instead.</li></ul>
 <details class="deep"><summary>Tables that do not follow the rule</summary><div><ul class="dense">
 <li><code>IdentityInfo</code> can be viewed on the Tables page, but not changed.</li>
 <li><code>AgentsInfo</code> and <code>IdentityAccountInfo</code> stay at 30 days, even with E5.</li>
 <li>Some tables must stay in the analytics tier, because Microsoft's own detections read them.</li></ul></div></details>` },
     { id: 'split', title: 'Split or filter the rows', covers: [0], html: `
-<p class="lede">A tier is a choice for a whole table. But often a rule needs only a few of its rows, and the rest makes the bill. So sort the rows as they arrive.</p>
+<p class="lede">A tier counts for a whole table. Often a rule needs only a few rows, and the rest makes the bill. So sort them as they arrive.</p>
 <div data-w="steps" data-d="path"></div>
 <div class="scroll"><table class="t stk">${head(['', ...L.slice(1)])}<tbody>
 ${row(L, 'The condition describes', 'What stays <b>fast</b>', 'What is <b>thrown away</b>')}
@@ -205,14 +217,21 @@ ${row(L, 'Use it for', 'Firewall: blocked traffic fast, allowed traffic cheap', 
     { id: 'do', title: 'Change it, and what follows', covers: [0], html: `
 <p class="lede">Before you change a table, ask who reads it today. A rule that has lost its data finds nothing, and that looks just like a quiet day.</p>
 <div data-w="sorter" data-d="sort"></div>
-<p>Microsoft calls the logs you detect with <b>primary</b> security data, and the bulky logs for looking back <b>secondary</b> security data.</p>
+<p>Microsoft has a name for each group:</p>
+<ul><li><b>Primary security data:</b> the logs you detect with.</li>
+<li><b>Secondary security data:</b> the bulky logs for looking back.</li></ul>
 <div data-w="pick" data-d="which"></div>
-<div class="callout note"><b>Where, and who</b> You set both numbers and the tier on the <b>Tables</b> page of the Defender portal: choose the table, then the <b>Retention</b> tab. You need <b>Log Analytics Contributor</b> on the workspace, or <b>Data (manage)</b> in the Defender unified roles.</div>
+<div class="callout note"><b>Where, and who</b><ul>
+<li><b>Where:</b> the <b>Tables</b> page of the Defender portal. Choose the table, then the <b>Retention</b> tab. You set both numbers and the tier there.</li>
+<li><b>Who:</b> you need <b>Log Analytics Contributor</b> on the workspace, or <b>Data (manage)</b> in the Defender unified roles.</li></ul></div>
 <details class="deep"><summary>The full path, and what must be ready</summary><div><ul class="dense">
-<li>In the Defender portal: <b>Setup &amp; Configuration &gt; Data management &gt; Data &amp; connectors &gt; Tables</b>. Choose a table, then the <b>Retention</b> tab. The page is in preview. Older pages show it under <b>Microsoft Sentinel &gt; Configuration &gt; Tables</b>.</li>
+<li>In the Defender portal: <b>Setup &amp; Configuration &gt; Data management &gt; Data &amp; connectors &gt; Tables</b>. Choose a table, then the <b>Retention</b> tab.</li>
+<li>The page is in preview. Older pages show it under <b>Microsoft Sentinel &gt; Configuration &gt; Tables</b>.</li>
 <li>The workspace must be connected to the Defender portal and be in a region that has the data lake.</li>
 <li>Split and filter rules are on the same page, and work only on tables that support data collection rules.</li></ul></div></details>
-<details class="deep"><summary>Can advanced hunting read the lake?</summary><div><p>Microsoft announced in September 2026 that it can, without restoring data first. Its list of known issues still says that for a table with longer lake retention, advanced hunting reaches only the analytics period, and that older data needs a search job. Expect this to change.</p></div></details>` },
+<details class="deep"><summary>Can advanced hunting read the lake?</summary><div><ul class="dense"><li><b>Announced in September 2026:</b> it can, without restoring data first.</li>
+<li><b>Microsoft's list of known issues still says:</b> for a table with longer lake retention, it reaches only the analytics period. Older data needs a search job.</li>
+<li>Expect this to change.</li></ul></div></details>` },
   ],
   data,
   traps: [

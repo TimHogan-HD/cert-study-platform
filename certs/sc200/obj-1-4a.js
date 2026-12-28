@@ -3,15 +3,16 @@ const C = { q: '#3451d1', run: '#d4890b', al: '#c8333b', act: '#8e4ec6', ok: '#1
 
 const data = {
   start: {
-    problem: 'On Monday at 18:02:14, an attacker deletes the backup copies on the file server FILE-01. 46 seconds later, the first file is locked. Nobody can read an alert, think, and act in 46 seconds. How do you prepare the answer before the attack comes?',
-    idea: 'You write down the question and the reaction in advance, and Defender carries them out. It does not judge: <b>it treats every match the same way, and it knows only what your query returns</b>. So the query decides everything. It must bring the columns that the reaction needs, and it must not match normal work.',
+    problem: 'On Monday at 18:02:14, an attacker deletes the backup copies on the file server FILE-01. 46 seconds later, the first file is locked. Nobody can react that fast. How do you prepare the answer in advance?',
+    idea: 'You write down the question and the reaction in advance, and Defender carries them out. It does not judge: <b>it treats every match the same way</b>. So the query decides everything:',
+    points: ['It must bring the columns that the reaction needs. Defender knows only what your query returns', 'It must not match normal work'],
     know: ['Work out which columns a rule needs for the action you want', 'Choose how often a rule runs, and say what stops it from running continuously', 'Check a rule before it does harm, and repair the query and not the symptom', 'Find out why a rule went silent, or why it is too loud'],
   },
   askCols: {
     q: 'Your rule worked well. Then you add <code>| summarize Hits = count() by DeviceId</code>. Now its alerts no longer lead to the event. Why?',
     o: [
       ['The query finds fewer events than before', false, 'The same events are read as before. Look at what comes out: how many events stand behind one row now?'],
-      ['A row now stands for many events, and names none of them', true, 'A count has no time and no event number of its own. Defender uses exactly these two to find the event. So ask for them: <code>arg_max</code> picks the newest event of each group and keeps its number.'],
+      ['A row now stands for many events, and names none of them', true, 'A count has no time and no event number, and Defender finds the event by exactly these two. Ask for them: <code>arg_max</code> picks the newest event of each group.'],
       ['Alerts cannot show results that were counted', false, 'They can, and Microsoft\'s own example does it. Which columns did the result have before the change, and which does it have now?'],
       ['DeviceId is the wrong column to count by', false, 'DeviceId is right, and an isolation still works with it. What else does Defender need, to point at <b>one</b> event on that device?'],
     ],
@@ -22,23 +23,23 @@ const data = {
       ['The rule would find it after three runs', false, 'That would be so if the rule kept a total. Each run stands alone. How many tries does one run see?'],
       ['Nothing, because the last hour has everything new', false, 'Every try is seen once, that is true. But the rule asks for more than 20 in one result. How many are in the last hour?'],
       ['The same match would be reported four times', false, 'It is the other way round: a longer look-back finds a match again, and Defender merges the doubles. What do you get in return?'],
-      ['The rule would never find the attack', true, 'Each run would see 8 tries and start again from zero. Four hours hold 32, so the slow pattern shows. The price is that runs overlap and find the same events again, but Defender merges these doubles. It also sets the time range, so you need no time filter of your own.'],
+      ['The rule would never find the attack', true, 'Each run would see 8 tries and start again from zero. Four hours hold 32, so the slow pattern shows. The price: runs overlap and find the same events again.'],
     ],
   },
   askFirst: {
     q: 'Three weeks ago, the network team tested a scanning tool on one of its computers, and then removed it. Today you save a rule that isolates every device on which this tool starts. What happens to that computer?',
     o: [
-      ['It is isolated, a few moments after you save', true, 'The first run goes through the past 30 days, and the action runs for every match, however old. The rule does not know that the test is over. So run the query yourself first, and look at what it would touch.'],
+      ['It is isolated, a few moments after you save', true, 'The first run goes through the past 30 days, and the action runs for every match, however old. So run the query yourself first, and see what it would touch.'],
       ['Nothing, because the rule watches from now on', false, 'Many people expect that. But the rule has a first run. How far back does it look?'],
       ['It raises an alert, but old events cause no action', false, 'The rule makes no such difference. What did you tell it to do with <b>every</b> match?'],
       ['Nothing, because the tool is gone', false, 'The rule does not look at the computer. It looks at the log. Is the start of the tool still in there?'],
     ],
   },
   example: {
-    title: 'A rule for a scanning tool', q: 'The security team wants a rule that finds a <b>network scanner</b> and isolates the device. Attackers use such tools, and so do administrators. This case is made up. Watch what happens before the rule is saved.',
+    title: 'A rule for a scanning tool', q: 'The security team wants a rule that finds a <b>network scanner</b> and isolates the device. Attackers use such tools, and so do administrators. This made-up case shows what happens before the rule is saved.',
     rows: [
-      ['Run by hand over 30 days, the query finds 14 matches on two computers.', 'The tool is dangerous, so each match is an attack? No. The query finds <b>programs</b>, not intentions. With the action on, both computers would go offline now.', 'Leave the action off, and look at who started the tool.'],
-      ['12 of them come from one account of the network team, on one computer, every Friday.', 'I could take that computer out of the scope. But then nobody would notice an attacker on it. The harmless thing is not the computer. It is <b>this account on this computer</b>.', 'Leave out exactly this combination in the query.'],
+      ['Run by hand over 30 days, the query finds 14 matches on two computers.', 'A dangerous tool, so each match is an attack? No. The query finds <b>programs</b>, not intentions. The action would take both computers offline.', 'Leave the action off, and look at who started the tool.'],
+      ['12 of them come from one account of the network team, on one computer, every Friday.', 'Take that computer out of the scope? Then nobody would notice an attacker on it. Only <b>this account on this computer</b> is harmless.', 'Leave out exactly this combination in the query.'],
       ['Two matches are left, on a laptop in sales. Nobody there can explain them.', 'That is what the rule is for. But the result has only <code>DeviceName</code>, and the isolation is greyed out.', 'Return <code>DeviceId</code> for the action, and <code>Timestamp</code> and <code>ReportId</code> for the alert.'],
       ['The query reads one table and has no comment.', 'If this happens again, would an hour matter? A scan is often the step before the attacker moves on. Yes.', 'Choose Continuous, turn the action on, and save.'],
     ],
@@ -49,14 +50,14 @@ const data = {
     o: [
       ['Nothing, because the match is now ignored', false, 'The tuning rule works on the alert. Which comes first: the match, or the alert? And what else does a match start?'],
       ['The alert is hidden, and the server stays online', false, 'The first half is right. Ask yourself who isolates the server: the alert, or the detection rule?'],
-      ['The server is isolated, and no alert tells you why', true, 'The query still matches, so the action still runs. Only the alert is gone, and that makes it worse: now somebody has to guess why the server is offline. Repair the place where the mistake is made, which is the query.'],
+      ['The server is isolated, and no alert tells you why', true, 'The query still matches, so the action still runs. Only the alert is gone, and now somebody must guess the reason. Repair the query, where the mistake is made.'],
       ['The detection rule is turned off by the tuning rule', false, 'A tuning rule cannot do that. The two know nothing of each other. So what does the detection rule go on doing?'],
     ],
   },
   recall: { id: '14a', items: [
     ['Why does the query decide which actions are possible?', 'An action knows only what the query returns. To isolate, it needs a <code>DeviceId</code>. To delete an email, it needs the message and the mailbox.'],
     ['Why do you run the query by hand before you save a rule with an action?', 'The first run goes back 30 days and acts on every match, old and harmless ones too. By hand, you see them first.'],
-    ['A rule matches harmless work. Why is a change to the query better than a tuning rule or a smaller scope?', 'The query removes exactly the harmless pattern. A tuning rule only hides the alert, and the action still runs. A smaller scope also stops looking for real attacks there.'],
+    ['A rule matches harmless work. Why is a change to the query better than a tuning rule or a smaller scope?', ['The query removes exactly the harmless pattern. The other two do not:', '<b>Tuning rule:</b> hides only the alert. The action still runs', '<b>Smaller scope:</b> also stops looking for real attacks there']],
     ['Your query joins two tables. How often can it run, and why?', 'Every hour at best. A continuous rule tests the events of one table as they stream in, and cannot fetch a second one.'],
     ['Why is a rule with exactly 150 alerts in each run a problem?', '150 is the limit for one run. The rest of the matches is cut off, and the real attack may be among them.'],
   ] },
@@ -135,7 +136,9 @@ export default {
     { id: 'what', title: 'What a custom detection is', covers: [0], html: `
 <p class="lede">Hunting means that you ask a question once. A custom detection asks it for you, again and again, and reacts to the answer.</p>
 <div data-w="steps" data-d="chain"></div>
-<p>To make one, run the query in <b>Advanced hunting</b> and choose <b>Create detection rule</b>. You need the role <b>Security Administrator</b>, or a permission to manage security settings. For Sentinel data, you need <b>Microsoft Sentinel Contributor</b>.</p>
+<p>To make one, run the query in <b>Advanced hunting</b> and choose <b>Create detection rule</b>. What you need:</p>
+<ul><li><b>For Defender data:</b> the role <b>Security Administrator</b>, or a permission to manage security settings.</li>
+<li><b>For Sentinel data:</b> <b>Microsoft Sentinel Contributor</b>.</li></ul>
 <div class="callout note"><b>Which kind of rule?</b> Microsoft now recommends custom detections for new rules, on Defender and Sentinel data alike. Lesson <a href="#obj-1-4b">1.4b</a> compares them with analytics rules side by side.</div>
 <details class="deep"><summary>More about who may create one</summary><div><ul class="dense">
 <li>The Microsoft Entra role <b>Security Administrator</b>, or the Defender permission <b>Security settings (manage)</b> or <b>Detection tuning (manage)</b>.</li>
@@ -143,14 +146,15 @@ export default {
 <li>For Sentinel data: <b>Microsoft Sentinel Contributor</b>.</li>
 <li>In every case: access to all device groups in the scope of the rule.</li></ul></div></details>` },
     { id: 'columns', title: 'Return the right columns', covers: [0], html: `
-<p class="lede">The alert and the action see nothing but the result of your query. What is not in there does not exist for them.</p>
-<p>So work backwards. First ask what the rule must do, then what it must know for that.</p>
+<p class="lede">The alert and the action see only the result of your query. So work backwards: what must the rule do, and what must it know for that?</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>What the rule needs</th><th>Column</th><th>Why</th></tr></thead><tbody>
 ${row(K, 'When it happened', '<code>Timestamp</code>, or <code>TimeGenerated</code> for Sentinel tables', 'Sets the time of the alert')}
 ${row(K, 'Which event it was', '<code>DeviceId</code> and <code>ReportId</code> for device tables. <code>Timestamp</code> and <code>ReportId</code> for the others', 'Leads from the alert back to the event')}
 ${row(K, 'Who or what is affected', 'A device, mailbox, or account column, such as <code>DeviceId</code>, <code>RecipientEmailAddress</code>, or <code>AccountUpn</code>', 'Joins the alert with others in one incident')}
 </tbody></table></div>
-<p>The same thinking gives you the columns for actions. Ask: which <b>one</b> thing will be changed, and how does its own system name it? One copy of an email, for example, is one message in one mailbox. That takes two columns. A user has a security ID (SID) in Active Directory, and an object ID in the cloud.</p>
+<p>For an action, ask: which <b>one</b> thing will be changed, and how does its own system name it?</p>
+<ul><li><b>One copy of an email</b> is one message in one mailbox. That takes two columns.</li>
+<li><b>A user</b> has a security ID (SID) in Active Directory, and an object ID in the cloud.</li></ul>
 <div data-w="matcher" data-d="cols"></div>
 <p><code>project</code> and <code>summarize</code> drop every column that you do not name. If an action is greyed out, look there first.</p>
 <div data-w="ask" data-d="askCols"></div>
@@ -168,18 +172,24 @@ ${row(F, 'Custom, 5 minutes to 14 days', 'You choose', 'Only rules that use noth
 </tbody></table></div>
 <p>Compare the first two columns: each run looks back further than the time since the last one.</p>
 <div data-w="ask" data-d="askBack"></div>
-<p>Two things follow. Do <b>not</b> filter on <code>Timestamp</code> in the query, because Defender already sets the time range. And an event that is found twice does not make two alerts.</p>
-<p>Why not make every rule continuous? A continuous rule does not search a stored table. It tests events <b>while they stream in</b>. So it can use only one table and simple steps, and no column that is filled in later. One odd extra: a comment line in the query also blocks it.</p>
+<p>Two things follow:</p>
+<ul><li><b>No time filter of your own:</b> do not filter on <code>Timestamp</code> in the query, because Defender already sets the time range.</li>
+<li><b>No double alerts:</b> an event that is found twice does not make two alerts. Defender merges the doubles.</li></ul>
+<h3>Why not make every rule continuous?</h3>
+<p>A continuous rule does not search a stored table. It tests events <b>while they stream in</b>. So the query has limits:</p>
+<ul><li><b>One table,</b> and simple steps.</li>
+<li><b>No column that is filled in later.</b></li>
+<li><b>No comment line.</b> This one is odd, but a comment also blocks it.</li></ul>
 <div data-w="triage" data-d="nrt"></div>
 <details class="deep"><summary>Tables that can run continuously</summary><div><ul class="dense">
 <li><b>Defender:</b> <code>AlertEvidence</code>, <code>CloudAppEvents</code>, nearly all Device tables, the Email tables, <code>UrlClickEvents</code>, and the Identity tables for logons, queries, and the directory.</li>
 <li><b>Sentinel:</b> <code>SigninLogs</code>, <code>AuditLogs</code>, <code>AzureActivity</code>, <code>OfficeActivity</code>, <code>SecurityEvent</code>, <code>CommonSecurityLog</code>, <code>AWSCloudTrail</code>, and some more.</li></ul></div></details>` },
     { id: 'wizard', title: 'Build the rule', covers: [0], html: `
 <p class="lede">A wrong alert costs you a minute. A wrong isolation stops somebody's work. So a rule with an action needs more care than one without.</p>
-<p>Remember also that a new rule starts with a first run over the past 30 days.</p>
+<div class="callout note"><b>The first run</b> A new rule starts with a run over the past 30 days.</div>
 <div data-w="ask" data-d="askFirst"></div>
 <div data-w="worked" data-d="example"></div>
-<p>Now build your own. This is a practice company, so here you may create the rule early, read what it did, and improve it.</p>
+<p><b>Your turn.</b> This is a practice company, so here you may create the rule early, read what it did, and improve it.</p>
 <div data-w="detect" data-d="wizard"></div>
 <details class="deep"><summary>Alert text, details, and grouping</summary><div><ul class="dense">
 <li>The title and the description can hold values from the result: <code>Hidden PowerShell on {{DeviceName}}</code>. Up to three columns in each.</li>
@@ -198,8 +208,8 @@ ${row(A, 'Protection (in preview)', 'Attack disruption, shielding', 'The affecte
 <p>The <b>scope</b> is all devices or chosen device groups. It does not limit a rule about mailboxes or users.</p>` },
     { id: 'manage', title: 'Run, change, and stop rules', covers: [1], html: `
 <p class="lede">A rule is never finished. Programs change, and what was rare last year can be normal today.</p>
-<p>You find your rules under <b>Investigation &amp; response &gt; Detection &gt; Custom detection rules</b>.</p>
 <div data-w="explorer" data-d="acts"></div>
+<p>You find your rules under <b>Investigation &amp; response &gt; Detection &gt; Custom detection rules</b>.</p>
 <h3>A rule went silent</h3>
 <p>Silence can mean that nothing happened, or that the rule is broken. From outside, both look the same. So check the rule first, then its results:</p>
 <ol class="dense">

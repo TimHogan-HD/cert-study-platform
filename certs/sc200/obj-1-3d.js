@@ -4,8 +4,9 @@ const BAD = 'let Bad = ThreatIntelIndicators\n| summarize arg_max(TimeGenerated,
 
 const data = {
   start: {
-    problem: 'Three requests reach you in one morning. A partner shares a list of bad addresses that changes every day. The police send a spreadsheet once. And the script that watches the dock doors should store its records in Sentinel. There are eight ways in. How do you choose without learning them by heart?',
-    idea: 'Ask two questions. <b>What is it?</b> A list of threats goes into the table that threat rules read, and an ordinary log goes into a table of its own. Then: <b>who can start the transfer?</b> Either Sentinel asks, or the other side sends, or a person does it once. A list of threats finds nothing by itself. A rule must compare it with your logs.',
+    problem: 'Three requests in one morning. A partner shares a list of bad addresses that changes daily. The police send a spreadsheet once. Your dock door script has records to store. Which of the eight ways in fits each?',
+    idea: 'Do not learn the ways by heart. Ask two questions, and remember: a list of threats finds nothing by itself. A rule must compare it with your logs.',
+    points: ['<b>What is it?</b> Threats go into the table that threat rules read, an ordinary log into its own', '<b>Who can start the transfer?</b> Sentinel asks, the other side sends, or a person does it once'],
     know: ['Choose the way in from what the data is and who can start the transfer', 'Explain why an indicator raises no alert by itself, and why it needs an end date', 'Match indicators with logs without counting old or cleared ones', 'Set up a table of your own that a scheduled rule can search', 'Tell from an error message where the setup is wrong'],
   },
   askEnd: {
@@ -27,19 +28,19 @@ const data = {
     ],
   },
   example: {
-    title: 'A list from the insurance company', q: 'This case is made up. Contoso\'s insurer keeps a list of <b>file hashes</b> of known malware. A hash is a fingerprint of a file. The list changes every hour. You get a web address that returns it in the insurer\'s own JSON layout. JSON is a common text layout for data.',
+    title: 'A list from the insurance company', q: 'Made-up case: Contoso\'s insurer lists <b>file hashes</b> (fingerprints of files) of known malware. The list changes hourly. A web address returns it in the insurer\'s own layout of JSON, a common text format.',
     rows: [
-      ['A list of bad files, from an online service.', 'An online service sounds like a codeless connector. But that fills a table of my own, and the rules for threat indicators do not look there. The question is what the data <b>is</b>: threats.', 'Leave out all ways in for ordinary logs.'],
+      ['A list of bad files, from an online service.', ['An online service sounds like a codeless connector. But:', 'that fills a table of my own, where the rules for threat indicators do not look', 'the question is what the data <b>is</b>: threats'], 'Leave out all ways in for ordinary logs.'],
       ['A web address, but no API root and no collection ID.', 'It is not a TAXII server, so Sentinel cannot ask it. A file import would work, but the list is old after an hour.', 'Let something of yours fetch the list and send it: the upload API.'],
       ['The list has the insurer\'s own layout.', 'The upload API takes only the STIX layout. Nobody translates it for me.', 'Write a small script that fetches, translates, and sends, up to 100 objects in a request.'],
-      ['The script must sign in.', 'Nobody types a password for a script, so it needs an identity of its own. It adds threat objects to Sentinel, so its right must be on the workspace. Reading would not be enough.', 'Register an app, with the role <b>Microsoft Sentinel Contributor</b> on the workspace.'],
+      ['The script must sign in.', ['Nobody types a password for a script, so it needs an identity of its own. The right it needs:', 'on the workspace, because it adds threat objects to Sentinel', 'more than reading'], 'Register an app, with the role <b>Microsoft Sentinel Contributor</b> on the workspace.'],
     ],
     end: 'threats or log, then who starts, then which layout, and only at the end which right.',
   },
   askOrder: {
     q: 'A colleague puts the lines in another order: first <code>where IsActive</code>, then <code>summarize arg_max(...) by Id</code>. What goes wrong?',
     o: [
-      ['The address that was cleared comes back', true, 'Its newest row says "not active". That row is thrown away first. Then the older row, which still says "active", is the newest one <b>left</b>. So: first find the latest state of each indicator, and only then ask what that state is.'],
+      ['The address that was cleared comes back', true, 'Its newest row, "not active", is thrown away first. The older row, still "active", is then the newest one <b>left</b>. So find the latest state first, then test it.'],
       ['Nothing, the order of the two lines does not matter', false, 'Follow the cleared address. It has an old row that says active, and a new row that says not active. Which of the two reaches the second line?'],
       ['Every indicator is counted twice', false, 'The second line still leaves one row for each Id. But which row does it have to choose from?'],
       ['The query stops with an error', false, 'It runs, and that is the danger: the result looks right. Think of an address with one active and one inactive row.'],
@@ -51,12 +52,12 @@ const data = {
       ['The old key can read every log in the workspace', false, 'The question here is about sending. The table says what somebody with the key may do. What could a stranger do to your logs with it?'],
       ['The old script can send larger calls', false, 'It can, but size is not the danger. Who can check which person or program is using the key?'],
       ['The old key works only from inside the company', false, 'Nothing ties the key to a place, which makes things worse. What does the service know about the sender?'],
-      ['Whoever has the key can send made-up records', true, 'A key says nothing about who uses it, and it covers the whole workspace. An app is <b>one</b> known sender. It may send only through the collection rules on which it has a role, and you can take that role away.'],
+      ['Whoever has the key can send made-up records', true, 'A key says nothing about who uses it, and covers the whole workspace. An app is <b>one</b> sender, with a role on chosen collection rules that you can take away.'],
     ],
   },
   recall: { id: '13d', items: [
-    ['A new source is waiting. Which two questions do you ask first, and what does each answer decide?', 'What is it: threats or an ordinary log? That decides the table. Who can start the transfer: Sentinel, the other side, or a person once? That decides the way in.'],
-    ['Why does one indicator have several rows, and how do you deal with it?', 'Rules look back 14 days at most, so Sentinel writes all indicators again every 7 to 10 days to keep them in view. Take the newest row for each Id first, and then keep the active ones.'],
+    ['A new source is waiting. Which two questions do you ask first, and what does each answer decide?', ['Two questions:', '<b>What is it,</b> threats or an ordinary log? That decides the table', '<b>Who can start the transfer:</b> Sentinel, the other side, or a person once? That decides the way in']],
+    ['Why does one indicator have several rows, and how do you deal with it?', ['Rules look back 14 days at most, so Sentinel writes all indicators again every 7 to 10 days to keep them in view.', '<b>First</b> take the newest row for each Id', '<b>Then</b> keep the active ones']],
     ['A script signs in and gets error 403. Why does a stronger role on the workspace not help?', 'Records go in through the data collection rule, and the right to send is checked there. The app needs Monitoring Metrics Publisher on that rule.'],
     ['You added a column to a custom table, and it stays empty. Why?', 'The collection rule has its own list of columns and drops what it does not know. The table and the rule must both be changed.'],
   ] },
@@ -80,7 +81,7 @@ const data = {
     ] },
     items: [
       { k: 'TAXII connector', color: C.list, text: 'You enter the API root (the address of the server), the collection ID (which list), the sign-in, and how often to ask. Works with TAXII 2.0 and 2.1.' },
-      { k: 'Upload API', color: C.push, text: 'In preview. Needs no connector, only an app in Microsoft Entra ID with the role Microsoft Sentinel Contributor. Up to 100 objects in a request and 100 requests a minute.' },
+      { k: 'Upload API', color: C.push, text: 'Needs no connector, only an app in Microsoft Entra ID with the role Microsoft Sentinel Contributor.', facts: [['Status', 'In preview'], ['Objects in a request', 'Up to 100'], ['Requests a minute', 'Up to 100']] },
       { k: 'Defender Threat Intelligence', color: C.ms, text: 'Standard: public lists, free. Premium: also what Microsoft\'s own researchers find. Premium needs the license called MDTI API Access.' },
       { k: 'File import', color: C.hand, text: 'For a list that comes once. A file does not update itself.' },
       { k: 'By hand', color: C.hand, text: 'In the Defender portal: <b>Threat intelligence &gt; Intel explorer</b>. Give it a date when it ends, because addresses change owner.' },
@@ -151,27 +152,32 @@ export default {
 <p class="lede">A threat indicator is a known bad address, domain, link, or file. Somebody else was attacked first and tells you what to look for.</p>
 <div data-w="steps" data-d="chain"></div>
 <div data-w="ask" data-d="askEnd"></div>
-<div class="callout note"><b>Two names to know</b> <b>STIX</b> is the common layout for a record about a threat. <b>TAXII</b> is the common way to hand such records from one server to another.</div>` },
+<div class="callout note"><b>Two names to know</b><ul>
+<li><b>STIX:</b> the common layout for a record about a threat.</li>
+<li><b>TAXII:</b> the common way to hand such records from one server to another.</li></ul></div>` },
     { id: 'ways', title: 'The ways in', covers: [0, 1], html: `
-<p class="lede">First ask: is it a list of threats, or an ordinary log? The first table is for threats, the second for logs. Then read down the first column: who moves the data?</p>
-<p>You do not have to learn the rows. The ways differ in who starts the transfer. If Sentinel asks, it needs an address to go to. If your side sends, it needs an identity, so that not everybody can send.</p>
+<p class="lede">First ask: is it a list of threats (first table), or an ordinary log (second table)? Then read down the first column: who moves the data?</p>
+<ul><li><b>Sentinel asks:</b> it needs an address to go to.</li>
+<li><b>Your side sends:</b> it needs an identity, so that not everybody can send.</li></ul>
 <div data-w="explorer" data-d="ways"></div>
 <div data-w="explorer" data-d="logs"></div>
 <div data-w="ask" data-d="askStart"></div>` },
     { id: 'choose', title: 'Choose for each source', covers: [0, 1], html: `
 <p class="lede">The best way needs the least work of yours and still brings each change.</p>
 <div data-w="worked" data-d="example"></div>
-<p>Now your turn, with eight sources. Ask the same questions in the same order.</p>
+<p><b>Your turn,</b> with eight sources. Ask the same questions in the same order.</p>
 <div data-w="intake" data-d="choose"></div>
 <h3>Set up a connector for threat indicators</h3>
 <ol class="dense">
-<li>In the Content hub, install the solution <b>Threat Intelligence</b>. It brings the connectors, the rule templates, and a workbook. A workbook is a page of charts. You need Microsoft Sentinel Contributor on the resource group.</li>
+<li>In the Content hub, install the solution <b>Threat Intelligence</b>: connectors, rule templates, and a workbook (a page of charts). Role: Microsoft Sentinel Contributor on the resource group.</li>
 <li>Open <b>Microsoft Sentinel &gt; Configuration &gt; Data connectors</b>, choose the connector, and connect.</li>
-<li>If you want to filter, add <b>ingestion rules</b>. They change or drop indicators as they arrive, such as old ones with low confidence. They work for data connectors only, not for the upload API or items made by hand.</li>
-<li>See the result in the Defender portal under <b>Threat intelligence &gt; Intel explorer</b>.</li></ol>` },
+<li>If you want to filter, add <b>ingestion rules</b>. They change or drop indicators as they arrive, such as old ones with low confidence.</li>
+<li>See the result in the Defender portal under <b>Threat intelligence &gt; Intel explorer</b>.</li></ol>
+<div class="callout trap"><b>Exam trap</b> Ingestion rules work for data connectors only, not for the upload API or items made by hand.</div>` },
     { id: 'match', title: 'Match them with your logs', covers: [0], html: `
 <p class="lede">The table is a diary, not a list. It keeps every state that an indicator ever had, so you must ask for the last one.</p>
-<p>There is a reason for the many rows. A rule can look back 14 days at most. An indicator that was written once would then drop out of view. So Sentinel writes all of them again every 7 to 10 days.</p>
+<ul><li><b>Why so many rows?</b> A rule can look back 14 days at most. An indicator that was written once would then drop out of view.</li>
+<li><b>So</b> Sentinel writes all of them again every 7 to 10 days.</li></ul>
 <div data-w="kqlflow" data-d="newest"></div>
 <div data-w="ask" data-d="askOrder"></div>
 <div data-w="kql" data-d="hunt"></div>
@@ -185,7 +191,9 @@ ${row(M, 'How many', 'One for each pair of log and indicator type', 'One')}
 <p>Lesson <a href="#obj-1-4b">1.4b</a> shows how to set up and tune analytics rules.</p>` },
     { id: 'table', title: 'Make your own table', covers: [1], html: `
 <p class="lede">When no connector fits, you define a table and tell Azure how to fill it. That makes two parts, and both must agree.</p>
-<p>The <b>table</b> is the store, with a name and columns. The <b>data collection rule</b> is the door in front of it. It checks who may send, cleans each record, and lets through only the columns it knows. You make both in the Azure portal, in the Log Analytics workspace: <b>Tables &gt; Create &gt; New custom log (DCR based)</b>.</p>
+<ul><li><b>The table</b> is the store, with a name and columns.</li>
+<li><b>The data collection rule</b> is the door in front of it. It checks who may send, cleans each record, and lets through only the columns it knows.</li>
+<li><b>Where to make both:</b> in the Azure portal, in the Log Analytics workspace, under <b>Tables &gt; Create &gt; New custom log (DCR based)</b>.</li></ul>
 <div class="scroll"><table class="t"><thead><tr><th>Rule</th><th>Detail</th></tr></thead><tbody>
 <tr><td>The name ends in <code>_CL</code></td><td>It stands for custom log. The portal adds it for you. With other tools, you write it yourself.</td></tr>
 <tr><td>There is a <code>TimeGenerated</code> column</td><td>Every table needs it. If your data has another name for the time, a transformation renames it.</td></tr>
@@ -228,7 +236,8 @@ ${row(O, 'Support', 'Ended September 14, 2026', 'Current')}
 <li>If you add a column to a built-in table, its name ends in <code>_CF</code>.</li>
 <li>The Logs Ingestion API takes 2 GB and 12,000 calls a minute for each collection rule.</li>
 <li>On indicators from a partner you can change only the tags, the end date, the confidence, and whether they are revoked.</li></ul></div></details>
-<details class="deep"><summary>Who may see an indicator: the traffic light</summary><div><p>Shared records carry a color of the Traffic Light Protocol. White may be public. Green stays inside the community. Amber stays inside your organization. Red stays with the people who were told.</p></div></details>` },
+<details class="deep"><summary>Who may see an indicator: the traffic light</summary><div><p>Shared records carry a color of the Traffic Light Protocol:</p>
+<ul class="dense"><li><b>White</b> may be public.</li><li><b>Green</b> stays inside the community.</li><li><b>Amber</b> stays inside your organization.</li><li><b>Red</b> stays with the people who were told.</li></ul></div></details>` },
   ],
   data, widgets: { intake: (el, d) => import('./fig-1-3d.js').then(m => m.intake(el, d)) },
   traps: [

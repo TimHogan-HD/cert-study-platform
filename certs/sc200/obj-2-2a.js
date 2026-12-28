@@ -7,17 +7,18 @@ const SHA = '2d3773b71d62bb26e58b728038c52c49a2f82977bd385932333b369001348c05';
 
 const data = {
   start: {
-    problem: 'On Monday at 13:07, an alert reports a hidden PowerShell command on the laptop AP-LT-07. It is one line among more than a hundred events on this laptop. Deleting something would be easy. But where did the command come from, what has it done, and is it still only this laptop?',
-    idea: 'On a computer, nothing starts by itself. A program is started by another program, and a file is written by one. So every event has a <b>cause before it</b> and <b>effects after it</b>, like footprints in snow. Find one, and you can follow them in both directions, also to the next device.',
+    problem: 'On Monday at 13:07, an alert reports a hidden PowerShell command on the laptop AP-LT-07, one of over a hundred events there. What caused it, what has it done, and is it still only this laptop?',
+    idea: 'On a computer, nothing starts by itself. Every event has a <b>cause before it</b> and <b>effects after it</b>, like footprints in snow. Find one, and you can follow them:',
+    points: ['<b>Back:</b> which program started this one, or wrote this file?', '<b>Forward:</b> what did it start, change, or connect to?', '<b>Further:</b> does the trail lead to another device?'],
     know: ['Follow an alert back to its cause and forward to its effects', 'Say why a normal program in an odd place is a clue', 'Choose what to search for on other devices, and why', 'Tell a harmful file from a clean one that was misused'],
   },
   example: {
-    title: 'A program that nobody installed', q: 'At 15:20, an alert says that <code>sysupd.exe</code> on a sales laptop connects to a rare address. This case is made up. Read how an analyst follows the trail back.',
+    title: 'A program that nobody installed', q: 'At 15:20, an alert says that <code>sysupd.exe</code> on a sales laptop connects to a rare address. This case is made up.',
     rows: [
       ['The program runs, and it has no signer.', 'Delete it and close? Then I never learn <b>what put it there</b>, and that can put it back.', 'Set the timeline to the time before 15:20, and search for the file name.'],
-      ['The task scheduler of Windows started it.', 'The scheduler is part of Windows, so all is fine? No, it only carries out orders. Someone made this task.', 'Search further back: which program made the task?'],
-      ['PowerShell made the task, two days earlier. Word had started PowerShell.', 'Word writes letters. It has no reason to start PowerShell. And with a search of the last hour only, I would have missed this.', 'Find out which document was open in Word.'],
-      ['The document came by email, one minute before Word opened it.', 'This is the start: before it, there is only a person reading mail. Now I can turn around. What went to others?', 'Take the hash of the document, the rare address, and the account, and search all devices.'],
+      ['The task scheduler of Windows started it.', 'The scheduler is part of Windows, so all is fine? No, it only carries out orders. <b>Someone made this task.</b>', 'Search further back: which program made the task?'],
+      ['PowerShell made the task, two days earlier. Word had started PowerShell.', ['Word writes letters. It has no reason to start PowerShell.', 'With a search of the last hour only, I would have missed this'], 'Find out which document was open in Word.'],
+      ['The document came by email, one minute before Word opened it.', ['This is the start: before it, there is only a person reading mail.', 'Now I can turn around. What went to others?'], ['Search all devices for:', 'the hash of the document', 'the rare address', 'the account']],
     ],
     end: 'ask "who started this?" until the answer comes <b>from outside</b>, such as an email. Then turn around, and follow what you found to other devices.',
   },
@@ -26,21 +27,21 @@ const data = {
     o: [
       ['The connections to the attacker', false, 'They go on every five minutes, so your colleague sees plenty of them. What happened only once, and early?'],
       ['Nothing, because earlier events raised no alert', false, 'No alert means that Defender had not decided yet. Look at your flags: how many of them are older than 13:07?'],
-      ['How the attacker got in', true, 'Outlook saved the file at 13:04, and Sam opened it a minute later. The alert came only when something looked wrong enough. Without the cause, nobody removes the email or asks who else got it.'],
+      ['How the attacker got in', true, 'Outlook saved the file at 13:04, and Sam opened it a minute later. Without this cause, nobody removes the email or asks who else got it.'],
     ],
   },
   askParent: {
     q: 'PowerShell is a normal part of Windows. Why is it a clue when <b>Word</b> starts it?',
     o: [
-      ['Word gives it administrator rights', false, 'A program that Word starts runs as the same user, with that user\'s rights. So the rights are not the point. Is starting programs part of what Word does all day?'],
-      ['Word does not need it for its work', true, 'The file is clean, but the <b>combination</b> is odd. Most likely a document gave the order. This works for other pairs too: ask what the parent is for, and whether that explains the child.'],
+      ['Word gives it administrator rights', false, 'A program that Word starts runs as the same user, so it gets no extra rights. Is starting programs part of what Word does all day?'],
+      ['Word does not need it for its work', true, 'The file is clean, but the <b>combination</b> is odd. Most likely a document gave the order. For other pairs, ask: does the work of the parent explain the child?'],
       ['PowerShell is a tool for attackers', false, 'Then every administrator would raise an alert each morning. The program is the same in both cases. So what is different?'],
     ],
   },
   askHash: {
     q: 'A search for the hash of a harmful program finds one laptop. A colleague says: "So the attack is only on this laptop." What is the mistake?',
     o: [
-      ['The attacker can go on without this program', true, 'The hash answers "where is this <b>file</b>?", not "where is the <b>attacker</b>?". With a stolen account, an attacker signs in to the next device and leaves no copy. So also search for sign-ins that came from this laptop.'],
+      ['The attacker can go on without this program', true, 'The hash answers "where is this <b>file</b>?", not "where is the <b>attacker</b>?". With a stolen account, an attacker leaves no copy. Search for sign-ins from this laptop, too.'],
       ['The file may have another name elsewhere', false, 'A hash is made from the content, so a new name does not hide the file. What could the attacker use that is not a file?'],
       ['The search covers only devices with an alert', false, 'Hunting covers every device that reports to Defender. The answer about the file is right. Is it the right question?'],
     ],
@@ -55,8 +56,8 @@ const data = {
   },
   recall: { id: '22a', items: [
     ['Why do you start to read before the time of the alert?', 'The alert is a result. Its cause, such as an email or a file, came earlier and often raised no alert.'],
-    ['How can a clean, signed program be part of an attack?', 'The verdict is about the file, not about its use. Look at who started it, which program was its parent, and what the command was.'],
-    ['Why search for a hash, and why is that not enough?', 'The hash finds the file under any name. But an attacker can go on with a stolen account and no file, so also follow sign-ins and addresses.'],
+    ['How can a clean, signed program be part of an attack?', ['The verdict is about the file, not about its use. Look at:', 'who started it', 'which program was its parent', 'what the command was']],
+    ['Why search for a hash, and why is that not enough?', ['The hash finds the file under any name.', '<b>Not enough:</b> an attacker can go on with a stolen account and no file. So also follow sign-ins and addresses']],
     ['When are you done with following a trail?', 'When the way back ends at something from outside, and no search finds a new device.'],
     ['An alert names only an internal address, from two days ago. Why not isolate the device that has it now?', 'Internal addresses move from device to device. Find out first who had it at that time.'],
   ] },
@@ -114,9 +115,9 @@ const data = {
       ['Sender checks, links, and attachments', 'Who else got it?', 'Delete it from all mailboxes'],
     ] },
     items: [
-      { k: 'File', color: C.file, text: 'How common a file is, is called its <b>prevalence</b>. Rare in the world and new here is a warning sign. Two analysts can see different device counts, because each sees only the devices in their scope. <b>Deep analysis</b> takes only programs, such as .exe and .dll files.' },
+      { k: 'File', color: C.file, facts: [['Prevalence', 'How common a file is. Rare in the world and new here is a warning sign'], ['Device count', 'Can differ between two analysts: each sees only the devices in their scope'], ['Deep analysis', 'Takes only programs, such as .exe and .dll files']] },
       { k: 'IP address', color: C.net, text: 'If your devices go out through a proxy, you see the address of the proxy. <b>Network protection</b> shows the real target. Which device had an internal address at a given time is in the table <code>DeviceNetworkInfo</code>.' },
-      { k: 'URL or domain', color: C.net, text: 'The page of a URL counts only that URL. The page of the <b>domain</b> adds up all URLs under exactly that name. In hunting, the clicks are in <code>UrlClickEvents</code>.' },
+      { k: 'URL or domain', color: C.net, facts: [['Page of a URL', 'Counts only that URL'], ['Page of the domain', 'Adds up all URLs under exactly that name'], ['Clicks', 'In hunting, they are in UrlClickEvents']] },
       { k: 'User', color: C.id, text: 'You can search from one day up to 6 months.' },
       { k: 'Device', color: C.proc, text: 'The card of signed-in users covers 30 days.' },
       { k: 'Email', color: C.off, text: 'It also shows what happened to the email after delivery.' },
@@ -143,44 +144,54 @@ export default {
   sections: [
     { id: 'where', title: 'Where to look', covers: [0], html: `
 <p class="lede">An alert is one footprint. The <b>device timeline</b> shows the whole trail: everything that Defender for Endpoint recorded on one device, in order.</p>
-<p>That includes programs, connections, files, registry changes, sign-ins, and alerts. You read it in two directions, back to the cause and forward to the effects.</p>
+<ul><li><b>It includes</b> programs, connections, files, registry changes, sign-ins, and alerts.</li>
+<li><b>You read it in two directions:</b> back to the cause and forward to the effects.</li></ul>
 <div data-w="steps" data-d="order"></div>
 <p>The timeline knows one device and its past. For other questions there are other places. Choose by the question: what happened, where else, or what is there now?</p>
 <div data-w="explorer" data-d="where"></div>` },
     { id: 'line', title: 'Read the timeline', covers: [0], html: `
 <p class="lede">Most events are normal work. The ones that matter are linked to each other: one made or started the next.</p>
 <div data-w="worked" data-d="example"></div>
-<p>Now do it yourself on AP-LT-07. For each event ask who did it, and which program started it.</p>
+<p><b>Your turn.</b> Read the timeline of AP-LT-07. For each event ask who did it, and which program started it.</p>
 <div data-w="devicetimeline" data-d="line"></div>
 <div data-w="ask" data-d="askBefore"></div>
-<div class="callout note"><b>In the real portal</b> The filters look different, but work the same way. The button <b>Hunt for related events</b> opens a ready query for what happened around the same time on that device. Known attack methods show up as extra lines in bold, called <b>techniques</b>.</div>
+<div class="callout note"><b>In the real portal</b><ul>
+<li>The filters look different, but work the same way.</li>
+<li><b>Hunt for related events</b> opens a ready query for what happened around the same time on that device.</li>
+<li><b>Techniques</b> are known attack methods. They show up as extra lines in bold.</li></ul></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>Timeline</th><th>Limit</th></tr></thead><tbody>
 ${row(LM, 'Shown when you open it', 'The last <b>30 days</b>')}
 ${row(LM, 'Kept by default', '<b>90 days</b>, or longer in a connected Sentinel workspace')}
 ${row(LM, 'In one export', 'Up to <b>7 days</b>. For 20 days you need three exports')}
 </tbody></table></div>
 <details class="deep"><summary>When the timeline has a gap</summary><div><ul class="dense">
-<li>If a device is short of memory or processor time, the Defender sensor goes into <b>Critical mode</b> and stops recording new events for a while. An event in the timeline says so. Look for it before you suspect an attacker.</li>
+<li>If a device is short of memory or processor time, the Defender sensor goes into <b>Critical mode</b> and stops recording new events for a while.</li>
+<li>An event in the timeline says so. Look for it before you suspect an attacker.</li>
 <li>Firewall events, such as a blocked connection, show up only if the audit policy <b>Audit Filtering Platform connection</b> is on.</li>
 <li>To read a timeline you need Security data basics (read), and the device must be in a device group that you may see.</li></ul></div></details>` },
     { id: 'tree', title: 'Read the process tree', covers: [0], html: `
 <p class="lede">The program that starts another one is its <b>parent</b>. Attackers like to use clean programs, but the parent often gives them away.</p>
-<p>In a chain such as <code>outlook.exe &gt; winword.exe</code>, the program on the left started the one to its right. Do not learn chains by heart. Ask of each pair: does the first program need the second for its work?</p>
+<ul><li><b>Read a chain from the left.</b> In <code>outlook.exe &gt; winword.exe</code>, the program on the left started the one to its right.</li>
+<li><b>Do not learn chains by heart.</b> Ask of each pair: does the first program need the second for its work?</li></ul>
 <div data-w="matcher" data-d="trees"></div>
 <div data-w="ask" data-d="askParent"></div>` },
     { id: 'pivot', title: 'Follow it to other devices', covers: [0, 1], html: `
 <p class="lede">Take one fact from the timeline and search for it on all devices. This is called a pivot.</p>
-<p>A file name is only a label, and anyone can change it. A <b>hash</b> is a fingerprint of the content, so it stays the same under any name.</p>
+<ul><li>A <b>file name</b> is only a label, and anyone can change it.</li>
+<li>A <b>hash</b> is a fingerprint of the content, so it stays the same under any name.</li></ul>
 <p>The timeline cannot search other devices. To find <b>every device that has a file</b>, open the page of the file, or use advanced hunting.</p>
 <div data-w="kql" data-d="hunt"></div>
 <div data-w="ask" data-d="askHash"></div>` },
     { id: 'entity', title: 'Entity pages', covers: [1], html: `
 <p class="lede">Files, addresses, users, and devices named in an alert are <b>entities</b>. Each has its own page, and all these pages help with the same three questions.</p>
-<p>Is it bad? Where else is it? Who had to do with it? The first two columns of the table show where each page answers them.</p>
+<ol><li>Is it bad?</li><li>Where else is it?</li><li>Who had to do with it?</li></ol>
+<p>The first two columns of the table show where each page answers them.</p>
 <div data-w="explorer" data-d="pages"></div>` },
     { id: 'evidence', title: 'Judge the evidence', covers: [1], html: `
-<p class="lede">An incident lists its evidence with a verdict. The verdict is about the thing itself. A kitchen knife is a clean object, even at the scene of a crime.</p>
-<p>So ask two separate questions. Is the <b>thing</b> harmful? Then block it. Was it only <b>used</b> for harm? Then look for who used it. If you cannot answer one of them, get more facts before you act.</p>
+<p class="lede">An incident lists its evidence with a verdict on the thing itself. A kitchen knife is a clean object, even at the scene of a crime.</p>
+<ul><li><b>Is the thing harmful?</b> Then block it.</li>
+<li><b>Was it only used for harm?</b> Then look for who used it.</li>
+<li><b>You cannot answer one of them?</b> Get more facts before you act.</li></ul>
 <div data-w="sorter" data-d="judge"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>The incident shows</th><th>What it means</th><th>What you do</th></tr></thead><tbody>
 ${row(ST, 'Malicious', 'Defender is sure that it is harmful', 'Check that it was removed, on every device')}
