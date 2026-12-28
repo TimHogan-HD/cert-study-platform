@@ -2,6 +2,62 @@
 const C = { isp: '#5b6475', mdf: '#c8333b', idf: '#d4890b', desk: '#3451d1', cold: '#2b8ac6', hot: '#c8333b', rack: '#5b6475' };
 
 const data = {
+  start: {
+    problem: 'On a hot Friday afternoon, the whole third floor goes offline. Nobody changed a setting. The wiring closet is at 41 °C (106 °F), and the switch has shut itself down. How do you prevent that?',
+    idea: 'Every cable, fan, circuit, and room has a <b>limit</b>. No setting on a switch can change it. So find each limit, and plan to stay well below it:',
+    points: ['<b>Distance:</b> copper ends at 100 m', '<b>Air:</b> cool air in, hot air out, never mixed', '<b>Power:</b> at most 80% of a circuit', '<b>Room:</b> locked, not too dry or damp, and safe from fire'],
+    know: ['Explain why a building needs an MDF and IDFs', 'Plan a rack: panels, weight, and airflow', 'Calculate a power load, and choose a circuit and a UPS', 'Judge temperature and humidity readings', 'Choose a fire suppression system'],
+  },
+  askIdf: {
+    q: 'A cable in the wall from the IDF to a new desk would be 97 m long. A colleague says: "Under 100, so it is fine." What is wrong with that?',
+    o: [
+      ['Nothing, because the limit is 100 m', false, 'What is the 100 m measured between: the two ends of the wall cable, or the two devices?'],
+      ['The patch cords at both ends count too', true, 'The 100 m go from switch to PC: 90 m in the wall, and 10 m of cords. This desk needs a closer IDF, or fiber.'],
+      ['It needs a cable of a higher category', false, 'A better category gives more speed, not more than 100 m. Which parts of the path did the colleague leave out?'],
+    ],
+  },
+  askAir: {
+    q: 'A switch has <b>port-side exhaust</b>: its fans push air out on the side with the ports. In the rack, the ports face the <b>hot</b> aisle. Is that right?',
+    o: [
+      ['No, ports must always face the cold aisle', false, 'That depends on the fans. Where does this switch take its air in?'],
+      ['No, the hot air comes back in through the ports', false, 'Follow the air. In which direction does it move at the ports?'],
+      ['It does not matter in a cooled room', false, 'It does, because equipment that breathes hot exhaust overheats. Follow the air through the switch.'],
+      ['Yes, it takes in cool air and blows it out hot', true, 'Air enters at the power supply side, in the cold aisle, and leaves at the ports. With port-side <b>intake</b>, the ports must face the cold aisle.'],
+    ],
+  },
+  loadcase: {
+    title: 'Does one more server fit?', q: 'A closet has one circuit: 120 V, 15 A. A server that needs 400 W is to be added. (A made-up case.)',
+    rows: [
+      ['Two PoE switches at 600 W each, and a firewall at 100 W.', 'The load today is 600 + 600 + 100 = 1,300 W. That is about 10.8 A at 120 V.', 'Add the server: <b>1,700 W</b>.'],
+      ['The circuit gives 120 V x 15 A = 1,800 W.', '1,700 is less than 1,800, so it fits? No: plan for 80% at most, which is 1,440 W.', 'Do not put it on this circuit.'],
+      ['An electrician can provide 208 V, 15 A.', '208 x 15 = 3,120 W, and 80% of that is 2,496 W. The same load now draws only about 8.2 A.', 'Use the 208 V circuit. First check that every device accepts 208 V.'],
+      ['A UPS is offered: 2,000 VA / 1,600 W.', '2,000 is more than 1,700, so it fits? No: the real load is in <b>watts</b>.', 'Choose one above 1,700 W, with headroom.'],
+    ],
+    end: 'add up the watts, take 80% of volts x amps, and compare. For a UPS, compare watts with watts.',
+  },
+  askFeed: {
+    q: 'A rack has two power feeds, A and B. Every device has two power supplies, one on each. Each feed carries <b>60%</b> of what its circuit can give. Feed A fails. What happens?',
+    o: [
+      ['Feed B is overloaded, and the whole rack goes dark', true, 'B now carries 60 + 60 = 120%, and its breaker trips. For real redundancy, one feed must carry everything. So plan each at 40% or less.'],
+      ['Nothing, because every device has a second supply', false, 'The second supply works. But how much load does feed B carry now?'],
+      ['Half of the devices go off', false, 'Every device is on both feeds. So where does the whole load go?'],
+    ],
+  },
+  askFire: {
+    q: 'A ladder breaks a sprinkler head in a server room with a <b>pre-action</b> system. There is no fire. What happens?',
+    o: [
+      ['Water sprays on the racks at once', false, 'That is a wet pipe. What is in the pipes here before anything is detected?'],
+      ['Gas fills the room', false, 'That is a clean agent system. Pre-action uses water. When does it reach the pipes?'],
+      ['No water comes out', true, 'Pre-action needs two things: a detector that senses fire, and an open head. Only one happened, so one accident cannot soak the equipment.'],
+    ],
+  },
+  recall: { id: 'n24', items: [
+    ['Why does a tall building have a wiring closet on each floor?', 'Copper reaches 100 m, patch cords included. An IDF brings the switch close to the desks, and fiber links it to the MDF.'],
+    ['Why do cables from the desks end at a patch panel, and not in the switch?', 'The cable in the wall stays still and protected. To move a user, you change one short patch cord.'],
+    ['A generator starts in seconds. Why do you still need a UPS?', 'Without power for even a moment, equipment restarts. The UPS carries the load until the generator runs.'],
+    ['A closet needs 1,500 W. Is a 120 V, 15 A circuit enough?', 'No. It gives 1,800 W, but you plan for 80%, which is 1,440 W.'],
+    ['Why is both very dry and very damp air a problem?', 'Dry air lets static build up, and a spark damages electronics. Damp air condenses on cool metal and corrodes it.'],
+  ] },
   bldg: {
     title: 'MDF and IDFs in a building',
     views: [{ name: 'Three floors', vb: [720, 330], mobile: {"groups": [{"x": 8, "y": 8, "w": 310, "h": 98, "label": "Floor 3"}, {"x": 8, "y": 144, "w": 310, "h": 98, "label": "Floor 2"}, {"x": 8, "y": 280, "w": 310, "h": 184, "label": "Floor 1 / basement"}], "pos": {"idf3": [76, 65], "d3": [246, 65], "idf2": [76, 201], "d2": [246, 201], "mdf": [76, 337], "d1": [246, 337], "isp": [76, 422]}, "wrap": ["idf3", "d3", "idf2", "d2", "mdf", "isp"]}, groups: [
@@ -99,26 +155,53 @@ const data = {
 
 export default {
   id: '2-4',
-  minutes: 30,
+  minutes: 36,
   summary: 'Where network gear lives, how it is racked, cooled, powered, and protected.',
   data,
   sections: [
     { id: 'loc', title: 'MDF and IDF', covers: [0], html: `
-<p class="lede">One main room, a closet per floor, and copper never longer than 100 m. Click a room, then trace a packet out.</p>
-<div data-w="diagram" data-d="bldg"></div>` },
+<p class="lede">One main room, a closet per floor, and copper never longer than 100 m. Select a room, then trace a packet out.</p>
+<div class="fig"><div class="bar"><b>Wiring for the upper floors</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Only an MDF</th><th>An IDF on each floor</th></tr></thead><tbody>
+<tr><td>Cables between floors</td><td>One for every desk</td><td>A few fiber strands</td></tr>
+<tr><td>Far desks</td><td>May pass 100 m of copper</td><td>Close to a switch</td></tr>
+</tbody></table></div></div>
+<div data-w="diagram" data-d="bldg"></div>
+<div data-w="ask" data-d="askIdf"></div>` },
     { id: 'rack', title: 'Racks and cabling', covers: [1, 2], html: `
 <p class="lede">Patch panels make moves easy, fiber panels protect the backbone, heavy gear goes low.</p>
+<ul class="dense">
+<li><b>Why a patch panel?</b> Cable in a wall breaks if it is moved often. So it ends at the panel, and only the short cord moves.</li>
+<li><b>Why a fiber panel?</b> Glass loses light when it bends too tightly, and breaks easily. The panel holds it still.</li>
+<li><b>Why lock the rack?</b> Whoever can touch a switch can unplug it, reset it, or connect to it.</li></ul>
 <div data-w="rack" data-d="rk"></div>
 <div data-w="keyfacts" data-d="racksize"></div>
-<div data-w="diagram" data-d="aisle"></div>` },
+<p><b>The rule for air:</b> no device may breathe what another one blows out. So rows of racks stand front to front, and back to back.</p>
+<div data-w="diagram" data-d="aisle"></div>
+<div data-w="ask" data-d="askAir"></div>` },
     { id: 'power', title: 'Power', covers: [3], html: `
 <p class="lede">A UPS bridges outages and cleans power, a PDU spreads it across the rack, and the math is watts = volts x amps.</p>
+<div class="fig"><div class="bar"><b>The power fails: who carries the load?</b></div><div class="scroll"><table class="t"><thead><tr><th>Time</th><th>Source</th></tr></thead><tbody>
+<tr><td>The first seconds</td><td>UPS batteries</td></tr>
+<tr><td>Minutes</td><td>UPS batteries, long enough to shut down cleanly</td></tr>
+<tr><td>Hours</td><td>Generator, if there is one</td></tr>
+</tbody></table></div></div>
 <div data-w="explorer" data-d="ups"></div>
-<div data-w="keyfacts" data-d="load"></div>` },
+<div data-w="keyfacts" data-d="load"></div>
+<ul class="dense">
+<li><b>Why only 80%?</b> A breaker that runs near its limit for hours can trip. Devices also draw more when they start.</li>
+<li><b>Why 208 V?</b> The same watts at a higher voltage need fewer amps, so more devices fit on a circuit.</li></ul>
+<div data-w="worked" data-d="loadcase"></div>
+<div data-w="ask" data-d="askFeed"></div>` },
     { id: 'env', title: 'Environment', covers: [4], html: `
 <p class="lede">Too hot, too dry, too wet, or on fire. Sort the readings, then compare suppression systems.</p>
+<ul class="dense">
+<li><b>Too hot:</b> parts age faster, and devices shut down to protect themselves.</li>
+<li><b>Too dry:</b> static builds up. A spark you cannot feel can damage a chip (ESD, electrostatic discharge).</li>
+<li><b>Too damp:</b> water condenses on cool metal, and the metal corrodes.</li></ul>
 <div data-w="sorter" data-d="env"></div>
+<p><b>Compare fire systems by one question:</b> what has to happen before water reaches the equipment?</p>
 <div data-w="explorer" data-d="fire"></div>
+<div data-w="ask" data-d="askFire"></div>
 <div data-w="pick" data-d="which"></div>` },
   ],
   traps: [

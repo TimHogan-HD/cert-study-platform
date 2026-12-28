@@ -2,6 +2,72 @@
 const C = { l2: '#3451d1', dns: '#0e9f8e', wl: '#d4890b', dos: '#c8333b', soc: '#8e4ec6', mal: '#5b6475' };
 
 const data = {
+  start: {
+    problem: 'On Monday, half the floor is offline. The PCs have addresses that start with 192.168.1, but the office uses 10.10.20. Nobody changed a server. What happened?',
+    idea: 'Many network protocols <b>believe whatever they are told</b>. So most attacks are a lie to somebody who does not check. Ask who was lied to, and who could check it.',
+    points: ['<b>The lie:</b> "I am the gateway", "I am your Wi-Fi"', '<b>The gain:</b> read traffic, get access, or cause an outage', '<b>The defense:</b> somebody who checks the claim', '<b>The exception:</b> a flood needs no lie, only volume'],
+    know: ['Name an attack from its symptoms', 'Explain what each attack gives the attacker', 'Match each attack to the feature that stops it', 'Follow a wrong DNS answer to its source', 'Recognize tricks that aim at people, not devices'],
+  },
+  askTwin: {
+    q: 'An evil twin copies your SSID and has a stronger signal. Your Wi-Fi uses 802.1X, and laptops check the certificate of the sign-in server. What happens near the evil twin?',
+    o: [
+      ['The laptop never tries it, because the signal is too strong', false, 'A strong signal attracts it: same name, better reception. What happens next, during sign-in?'],
+      ['The laptop breaks off the sign-in', true, 'Anybody can copy a name. But the evil twin cannot show the certificate of your server. So the laptop stops before it sends the password.'],
+      ['The laptop joins, but the traffic is encrypted', false, 'Encryption with an attacker at the other end does not help. What can the laptop check before it joins?'],
+    ],
+  },
+  askDdos: {
+    q: 'A flood of junk traffic from 40,000 addresses fills the Internet line of your company. Your own firewall drops all of it. The website is still down. Why?',
+    o: [
+      ['The line in front of it is full', true, 'Dropping them comes too late: real visitors no longer fit through the line. So the flood must be filtered <b>upstream</b>, at the provider or a scrubbing service.'],
+      ['The firewall needs one rule for each address', false, 'It already drops everything here. Where on the way does the traffic pile up?'],
+      ['The attacker has guessed the firewall password', false, 'A flood needs no access. What does it use up?'],
+      ['The web server is infected with malware', false, 'The infected devices are the 40,000 senders. What do they take away from real visitors?'],
+    ],
+  },
+  askDai: {
+    q: 'You turn on Dynamic ARP Inspection. PCs work, but a printer with an address set by hand disappears from the network. Why?',
+    o: [
+      ['The printer was attacking the network', false, 'It did nothing wrong. Where does the switch look up which address belongs to which MAC?'],
+      ['Printers do not use ARP', false, 'Every IPv4 device on Ethernet does. What is different about how this printer got its address?'],
+      ['The printer needs a faster port', false, 'Speed plays no part. What does the switch compare each ARP message with?'],
+      ['The switch has no record of its address', true, 'The printer never asked DHCP. DAI compares ARP with the DHCP snooping records, and drops what does not match. For such devices, you add an entry yourself.'],
+    ],
+  },
+  askHop: {
+    q: 'With double tagging, a frame from VLAN 1 reaches a server in VLAN 10. Why does the attacker get no answer?',
+    o: [
+      ['The server drops frames that had two tags', false, 'Both tags are gone when the server gets the frame. It looks normal. So where does the answer go?'],
+      ['The second switch remembers that the frame was fake', false, 'It saw one ordinary tag, and noticed nothing. Which VLAN does the server send its answer into?'],
+      ['The answer stays in VLAN 10', true, 'The server answers inside its own VLAN, and nobody adds a second tag for the way back. One way is still enough to do harm, for example with a flood.'],
+    ],
+  },
+  dnswork: {
+    title: 'The right name, the wrong website', q: 'Users type portal.example.com themselves, and land on a strange sign-in page. The real server is 198.51.100.20. (A made-up case.)',
+    rows: [
+      ['<code>nslookup portal.example.com</code> on one PC returns 203.0.113.66.', 'Phishing? No: they typed the name, and followed no link. The <b>name</b> leads to the wrong address.', 'Ask from other PCs too.'],
+      ['Every PC that uses your DNS server gets the wrong address.', 'A changed hosts file? That affects one PC, and nslookup does not read it.', 'Ask another DNS server.'],
+      ['The other server returns 198.51.100.20.', 'So the zone itself is right. The false answer sits in the <b>cache</b> of your DNS server.', 'This is <b>DNS poisoning</b>.'],
+      ['The false answer has a TTL of one day.', 'Wait? Then more users give away passwords until tomorrow.', 'Clear the cache on the DNS server, then on the PCs: <code>ipconfig /flushdns</code>'],
+      ['The names work again.', 'Done? Some users typed a password, and it can happen again.', ['Close the case:', 'reset those passwords', 'patch the DNS server', 'let it check DNSSEC']],
+    ],
+    end: 'who sees the problem: one PC, everybody on one server, or the whole world? That shows where the lie is stored.',
+  },
+  askBackup: {
+    q: 'Ransomware encrypts a file server. The backup is on a drive that is always connected to that server. Why is it lost too?',
+    o: [
+      ['The server could write to the backup, so the ransomware could too', true, 'It runs with the rights of the account it took over. So keep one copy offline, or immutable: it cannot be changed for a set time.'],
+      ['Backups spread ransomware by themselves', false, 'A backup only stores files. Which rights does the malware have on this server?'],
+      ['The backup was too old', false, 'An old copy would still be better than none. Why can nobody read this one?'],
+    ],
+  },
+  recall: { id: 'n42', items: [
+    ['ARP poisoning, rogue DHCP, evil twin, DNS spoofing: what do they have in common?', 'Each one lies about who somebody is, and leads traffic to the attacker. That is an on-path attack.'],
+    ['Why does a switch with a full MAC table help an attacker?', 'It cannot learn new addresses. So it floods those frames out of every port, and the attacker sees traffic for others.'],
+    ['How do you tell a rogue AP from an evil twin?', 'A rogue AP is any access point that IT did not allow. An evil twin also copies the name of your Wi-Fi to fool users.'],
+    ['Half a floor gets addresses from a strange range. What is it, and what stops it?', 'A rogue DHCP server, often a home router. DHCP snooping lets only trusted ports send DHCP offers.'],
+    ['What is the difference between a virus, a worm, and a trojan?', ['How they get in and spread:', 'virus: in a file, when a user runs it', 'worm: by itself, over the network', 'trojan: pretends to be useful software']],
+  ] },
   atk: {
     title: 'Network attacks', layout: 'chips',
     cmp: { cols: ['Layer', 'How it works', 'Impact', 'Defense'], rows: [
@@ -96,25 +162,44 @@ const data = {
 
 export default {
   id: '4-2',
-  minutes: 35,
+  minutes: 42,
   summary: 'What each attack does, which layer it hits, how to spot it, and what stops it.',
   data,
   sections: [
     { id: 'all', title: 'Attacks side by side', covers: [0, 1, 2, 3, 4, 5, 6, 7], html: `
 <p class="lede">Nine network attacks on one table. Tap a name for the story behind it.</p>
-<div data-w="explorer" data-d="atk"></div>` },
+<div class="fig"><div class="bar"><b>Who believes what</b></div><div class="scroll"><table class="t"><thead><tr><th>Fooled</th><th>Believes</th><th>The check</th></tr></thead><tbody>
+<tr><td>Switch</td><td>Every source MAC address</td><td>Port security</td></tr>
+<tr><td>Switch</td><td>A PC that says it is a switch</td><td>Fixed access port, no DTP</td></tr>
+<tr><td>PC and gateway</td><td>Every ARP reply</td><td>Dynamic ARP Inspection</td></tr>
+<tr><td>New PC</td><td>A DHCP offer, from anyone</td><td>DHCP snooping</td></tr>
+<tr><td>DNS resolver</td><td>A forged answer that looks right</td><td>DNSSEC</td></tr>
+<tr><td>Laptop</td><td>A Wi-Fi with the right name</td><td>802.1X with certificate check</td></tr>
+</tbody></table></div></div>
+<div data-w="explorer" data-d="atk"></div>
+<div data-w="ask" data-d="askTwin"></div>
+<div data-w="ask" data-d="askDdos"></div>` },
     { id: 'l2', title: 'Layer 2 attacks up close', covers: [1, 3, 7], html: `
 <p class="lede">Most LAN attacks abuse protocols that trust everyone. Step through two of them.</p>
 <div data-w="pflow" data-d="arp"></div>
 <p class="lede"><b>The defense:</b> Dynamic ARP Inspection (DAI) on the switch checks every ARP reply against its DHCP snooping records and drops the lies.</p>
+<div data-w="ask" data-d="askDai"></div>
+<p><b>The second attack</b> does not lie about an address. It hides one VLAN tag behind another.</p>
 <div data-w="layers" data-d="hop"></div>
+<div data-w="ask" data-d="askHop"></div>
 <p class="lede">What ARP poisoning looks like from the victim. Here everything is healthy: one MAC per IP.</p>
 <div data-w="term" data-dev="PC1" data-cmds='["arp -a","ipconfig /all"]'></div>` },
     { id: 'soc', title: 'Social engineering and malware', covers: [8, 9], html: `
 <p class="lede">The people attacks and the software that follows them in.</p>
-<div data-w="flipgrid" data-d="soc"></div>` },
+<ul class="dense">
+<li><b>People can be fooled too.</b> They trust a known name, hurry when somebody presses, and hold doors open to be polite.</li>
+<li><b>One person is enough.</b> A stolen password gets past a perfect firewall.</li>
+<li><b>What helps:</b> training, MFA, and a rule that makes "no" easy.</li></ul>
+<div data-w="flipgrid" data-d="soc"></div>
+<div data-w="ask" data-d="askBackup"></div>` },
     { id: 'spot', title: 'Spot the attack', covers: [0, 2, 3, 5, 6], html: `
 <p class="lede">Exam questions describe symptoms. Match each to its attack.</p>
+<div data-w="worked" data-d="dnswork"></div>
 <div data-w="sorter" data-d="sym"></div>
 <div data-w="pick" data-d="which"></div>` },
   ],

@@ -2,6 +2,82 @@
 const C = { sw: '#3451d1', root: '#d4890b', bad: '#c8333b', ok: '#1a7f4b', mut: '#5b6475', p: '#8e4ec6', t: '#0e9f8e' };
 
 const data = {
+  start: {
+    problem: 'Monday, three tickets: "The network is down." One PC has the address 169.254.37.9. One reaches the printer, but no website. One drops out every few minutes. Is this one fault, or three?',
+    idea: '<b>What still works tells you where the fault is.</b> Find the last point that a packet reaches, and look at what decides its next step.',
+    points: ['<b>No address:</b> nobody answered DHCP', '<b>Only the own subnet:</b> the gateway', '<b>Only some places:</b> mask, route, or ACL', '<b>Nothing, for everyone at once:</b> a loop'],
+    know: ['Tell a loop from a badly placed root bridge', 'Decide whether an access port or a trunk has the VLAN fault', 'Find the ACL line that decides about a packet', 'Predict which route a router takes', 'Recognize five addressing faults by what still works'],
+  },
+  askStorm: {
+    q: 'Someone patched a loop into a switch without spanning tree. The PC that sent the first broadcast has been switched off. Why is the network still down?',
+    o: [
+      ['The switch keeps a copy of the PC in its MAC table', false, 'The table only says where to send frames. Where are the broadcasts themselves right now?'],
+      ['The frames already on the wire keep circling', true, 'Ethernet frames have no TTL, so nothing ever removes them. Only breaking the loop does: pull the cable that closes it.'],
+      ['Other PCs send new broadcasts, and each one is dropped', false, 'If they were dropped, the links would become free. What happens to a broadcast in a loop?'],
+      ['The switches need a restart after any broadcast', false, 'Broadcasts are normal, every PC sends them. What is not normal in this network?'],
+    ],
+  },
+  askTrunk: {
+    q: 'On floor 2, everyone in VLAN 20 is offline. VLAN 10 on floor 2 works. VLAN 20 on floor 1 works. What do you check first?',
+    o: [
+      ['The cable between the floors', false, 'VLAN 10 on floor 2 uses the same cable. What can treat two VLANs on one cable differently?'],
+      ['The access ports on floor 2, one by one', false, 'One wrong port hits one device. How likely is it that all of them changed at once?'],
+      ['The DHCP server', false, 'Floor 1 gets its addresses from it. What is different on the way to floor 2?'],
+      ['The list of allowed VLANs on the trunk to floor 2', true, 'One VLAN is missing for a whole floor, and the cable works. So the trunk does not carry VLAN 20.'],
+    ],
+  },
+  aclwork: {
+    title: 'Why is only this laptop blocked?', q: 'Payroll runs on 10.10.10.30, port 443. The laptop 10.10.40.150 cannot open it. Other laptops in the HR subnet 10.10.40.0/24 can.',
+    rows: [
+      ['The packet: TCP, from 10.10.40.150 to 10.10.10.30, port 443.', 'Others get through, so the server and the route work. Something looks at the <b>source</b>.', 'Read the list from the top, with this packet in hand.'],
+      ['Line 10 permits 10.10.40.0 0.0.0.127.', 'This is the HR line, so it should match? But 0.0.0.127 covers only <b>.0 to .127</b>.', '.150 is outside. No match: go to the next line.'],
+      ['Line 20 denies every source to 10.10.10.0 0.0.0.255.', 'Source, protocol, and destination all fit. The first match decides.', 'The packet is dropped here. Line 30 is never read.'],
+      ['Line 10 covers half of the subnet.', 'Add a permit at the end? It would come after line 20, so it would never be reached.', 'Correct line 10: 10.10.40.0 <b>0.0.0.255</b>. Then test with .150.'],
+    ],
+    end: 'write down the packet, go from the top, stop at the first line where <b>every</b> field fits.',
+  },
+  askImplicit: {
+    q: 'A new ACL has one line: <code>deny tcp any host 10.10.10.30 eq 23</code>. It should only block Telnet to one server. Now nothing passes the interface at all. Why?',
+    o: [
+      ['The line blocks all of TCP', false, 'Read it to the end: one server, one port. Which line decides about all other packets?'],
+      ['The ACL is on the wrong interface', false, 'Then Telnet would still work, and the rest too. What happens to a packet that matches no line?'],
+      ['An invisible line at the end denies the rest', true, 'Every ACL ends that way. A list that should block one thing needs a permit line after the deny.'],
+    ],
+  },
+  askFallback: {
+    q: 'A router has 10.60.4.0/24 through R2, and 10.60.0.0/16 through R3. The link to R2 fails, and the /24 disappears from the table. What happens to packets for 10.60.4.9?',
+    o: [
+      ['They go to R3', true, 'The /24 is gone, and the /16 still covers this address. So it is now the longest match. If R3 knows no way, the packets are lost there.'],
+      ['They are dropped at once, because their route is gone', false, 'One route is gone. Does another line still cover 10.60.4.9?'],
+      ['They wait until R2 is back', false, 'A router does not store packets for a missing route. It looks in the table again. What does it find?'],
+      ['They use the default route', false, 'That one is for packets that match nothing else. Does anything else match here?'],
+    ],
+  },
+  dupwork: {
+    title: 'Offline every few minutes', q: 'The badge reader at the door has the fixed address 10.10.20.60. It keeps dropping out. (A made-up case.)',
+    rows: [
+      ['Ping gets replies, then nothing, then replies again.', 'A bad cable? The switch port shows no errors and never goes down.', 'Look one layer up: which MAC address answers? Run <code>arp -a</code> twice, some minutes apart.'],
+      ['First <code>00-1b-a9-44-10-2c</code>, later <code>3c-52-82-7d-20-91</code>.', 'One IP address belongs to one MAC address. Two MACs mean <b>two devices</b>.', 'Look for both in the MAC table of the switch.'],
+      ['One port is the reader. The other is a new tablet with an address from DHCP.', 'Just give the tablet another address? The DHCP server could give out .60 again tomorrow.', 'Check the scope. It includes .60.'],
+      ['The server does not know about the fixed address.', 'So the scope is the cause, and the tablet did nothing wrong.', 'Exclude .60 from the scope, and renew the address of the tablet.'],
+    ],
+    end: 'offline now and then, with a clean port: ask whether two devices share the address. Then ask who gave it out.',
+  },
+  askGw: {
+    q: 'A PC has the wrong default gateway. It can still print to a printer in its own subnet. Why?',
+    o: [
+      ['The printer answers for the gateway', false, 'A printer does not route. Does this traffic need a router at all?'],
+      ['It does not need the gateway for that', true, 'The mask says that the printer is in the same subnet. So the PC asks for its MAC address with ARP and sends the frame there.'],
+      ['The switch corrects the gateway address', false, 'A switch reads MAC addresses and does not change IP settings. When does a PC need a gateway?'],
+    ],
+  },
+  recall: { id: 'n53', items: [
+    ['How do you tell a loop from a wrong root bridge?', ['By how bad it is.', '<b>Loop:</b> everything stops. The CPU is at 100%, and MAC addresses jump between ports.', '<b>Wrong root:</b> all works, but over a slow path.']],
+    ['One device is offline, or a whole VLAN on one switch. Where do you look in each case?', 'One device: the VLAN of its access port. A whole VLAN: the allowed list on the trunk.'],
+    ['An ACL has the right permit line, but the traffic is blocked. How can that be?', 'A line above it matches first and denies. Nothing below the first match is read.'],
+    ['Why does a /24 from OSPF win over a static /16?', 'The router takes the most specific match first. Administrative distance only decides between routes with the same prefix.'],
+    ['What does an address in 169.254.x.x tell you, and what are three causes?', ['The PC asked for an address, and no DHCP server answered.', 'The port is in the wrong VLAN', 'The router has no ip helper-address', 'The pool is empty']],
+  ] },
   stpiss: {
     title: 'Spanning tree problems', layout: 'chips',
     cmp: { cols: ['Symptom', 'Check', 'Fix'], rows: [
@@ -97,28 +173,59 @@ const data = {
 
 export default {
   id: '5-3',
-  minutes: 45,
+  minutes: 53,
   summary: 'Troubleshoot switching (STP, VLANs, ACLs), routing, and addressing, with live labs for each.',
   data,
   sections: [
     { id: 'stp', title: 'Spanning tree issues', covers: [0], html: `
 <p class="lede">Loops take down whole floors; a careless root election slows everything. Compare, then see the fix.</p>
+<ul class="dense">
+<li><b>Why STP exists:</b> spare links make a loop. It blocks one port, so only one path is left.</li>
+<li><b>Loop:</b> a port that should block does not.</li>
+<li><b>Wrong root:</b> a port blocks, but the wrong one. Every switch keeps its best path to the root, and blocks others.</li></ul>
 <div data-w="explorer" data-d="stpiss"></div>
+<div data-w="ask" data-d="askStorm"></div>
 <div data-w="diagram" data-d="root"></div>
+<p><b>Your turn.</b> Which switch is the root for VLAN 20, and was it chosen on purpose? Read its priority. The default is 32768 plus the VLAN number.</p>
 <div data-w="term" data-dev="SW1" data-cmds='["show spanning-tree vlan 20","show mac address-table","show interfaces status"]'></div>` },
     { id: 'vlan', title: 'Incorrect VLAN assignment', covers: [1], html: `
 <p class="lede">A port in the wrong VLAN, or a VLAN missing from a trunk. Fix both.</p>
+<div class="fig"><div class="bar"><b>Who is offline?</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Fault on the</th><th>Mistake</th><th>Who notices</th><th>Command</th></tr></thead><tbody>
+<tr><td>Access port</td><td data-l="Mistake">It is in the wrong VLAN</td><td data-l="Who notices">One device</td><td data-l="Command"><code>show vlan brief</code></td></tr>
+<tr><td>Trunk</td><td data-l="Mistake">The VLAN is not on the allowed list</td><td data-l="Who notices">Everyone in that VLAN behind the trunk</td><td data-l="Command"><code>show interfaces trunk</code></td></tr>
+</tbody></table></div></div>
+<div data-w="ask" data-d="askTrunk"></div>
 <div data-w="labscen" data-s="apipa"></div>
 <div data-w="labscen" data-s="trunk"></div>` },
     { id: 'acl', title: 'ACL mistakes', covers: [2], html: `
-<p class="lede">The change said printing should work. Find the line that breaks it.</p>
-<div data-w="aclsim" data-d="aclbad"></div>` },
+<p class="lede">A router reads an access control list from the top, and stops at the first line that fits the packet.</p>
+<div class="fig"><div class="bar"><b>The list for the example (made up)</b></div><pre class="code">R1# show ip access-lists HR_IN
+Extended IP access list HR_IN
+    10 permit tcp 10.10.40.0 0.0.0.127 host 10.10.10.30 eq 443
+    20 deny ip any 10.10.10.0 0.0.0.255
+    30 permit ip any any</pre><div class="cap"><b>0.0.0.127</b> is a wildcard mask. A 0 means this part must match, and 127 allows the values 0 to 127 in the last part.</div></div>
+<div data-w="worked" data-d="aclwork"></div>
+<p><b>Your turn.</b> The change said printing should work. Find the line that breaks it.</p>
+<div data-w="aclsim" data-d="aclbad"></div>
+<div data-w="ask" data-d="askImplicit"></div>` },
     { id: 'route', title: 'Route selection', covers: [3], html: `
 <p class="lede">Longest prefix wins, then administrative distance, then metric. The default route catches the rest.</p>
-<div data-w="routepick" data-d="rt"></div>` },
+<ol>
+<li><b>Longest prefix:</b> a /24 describes a smaller area than a /16, so it is the more exact information.</li>
+<li><b>Administrative distance</b> (lower wins): the same prefix from two sources. Which source do you trust more?</li>
+<li><b>Metric</b> (lower wins): two paths from the same source. Which one costs less?</li></ol>
+<div data-w="routepick" data-d="rt"></div>
+<div data-w="ask" data-d="askFallback"></div>` },
     { id: 'ip', title: 'Addressing problems', covers: [4, 5, 6, 7], html: `
 <p class="lede">Five addressing faults, five fingerprints. Then fix three on live consoles.</p>
+<ul class="dense">
+<li><b>Is this address in my own subnet?</b> A PC asks this before it sends. The mask gives the answer, so a wrong mask gives wrong answers.</li>
+<li><b>Yes:</b> it asks for the MAC address of the device (ARP) and sends straight to it.</li>
+<li><b>No:</b> it sends to the gateway.</li></ul>
+<div data-w="ask" data-d="askGw"></div>
 <div data-w="explorer" data-d="ipiss"></div>
+<div data-w="worked" data-d="dupwork"></div>
+<p><b>DHCP across a router:</b> the request is a broadcast, and routers stop broadcasts. <code>ip helper-address</code> tells the router to pass it on to the server.</p>
 <div data-w="labscen" data-s="gw"></div>
 <div data-w="labscen" data-s="mask"></div>
 <div data-w="labscen" data-s="helper"></div>

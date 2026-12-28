@@ -23,7 +23,7 @@ async function load() {
   LIST = (await cert.acronyms()).filter(a => a[0].length > 1 && !SKIP.has(a[0]));
   MAP = new Map(LIST.map(a => [a[0], a]));
   const keys = LIST.map(a => a[0].replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).sort((x, y) => y.length - x.length);
-  RX = new RegExp(`(?<![\\w/.-])(${keys.join('|')})(s?)(?![\\w/-])`, 'g');
+  RX = new RegExp(`(?<![\\w/.-])(${keys.join('|')})(s?)(?![\\w/+-])`, 'g');
 }
 
 function mark(root) {
