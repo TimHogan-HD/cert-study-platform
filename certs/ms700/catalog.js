@@ -5,7 +5,7 @@ export default {
   key: 'ms700', code: 'MS-700', name: 'Microsoft Teams Administrator', short: 'MS-700',
   page: 'ms700.html', field: 'running Microsoft Teams',
   blurb: 'Plan, secure and run Microsoft Teams: networks, policies, guests, devices, meetings and calling, with a practice PowerShell console.',
-  status: 'lessons being added',      // shown in the certification menu
+  status: 'all lessons, exam practice to come',      // shown in the certification menu
   exam: {
     vendor: 'Microsoft', questions: '40 to 60', of: 50, minutes: 100, minutesNote: '120 if the exam has labs', passing: 700, scale: [1, 1000], dateline: 'Skills updated October 27, 2026',
     unit: 'Lessons', count: '97 skills',

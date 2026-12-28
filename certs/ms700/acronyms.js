@@ -1,5 +1,6 @@
 // Acronyms used in the MS-700 course, with a short plain-language meaning. [acronym, spelled out, meaning, lesson or '']
 export const ACRONYMS = [
+  ['API', 'Application Programming Interface', 'A door through which one program talks to another.', '2.3b'],
   ['AVD', 'Azure Virtual Desktop', 'Windows desktops that run in Azure.', '1.5b'],
   ['B2B', 'Business-to-Business', 'Microsoft\'s word for working with people from other companies.', '1.4a'],
   ['CPU', 'Central Processing Unit', 'The processor of a PC. At 80% and more, calls suffer.', '4.1a'],
@@ -14,7 +15,9 @@ export const ACRONYMS = [
   ['EUII', 'end-user identifiable information', 'Data that names a person, such as a user name or device name.', '4.1a'],
   ['GCC', 'Government Community Cloud', 'A separate Microsoft 365 for US public authorities.', '1.3b'],
   ['HR', 'Human Resources', 'The department that looks after staff matters.', '1.2d'],
+  ['HTTP', 'Hypertext Transfer Protocol', 'How a browser and a web service talk.', '2.3b'],
   ['IB', 'Information Barriers', 'Rules that keep groups in one company from talking to each other.', '1.2d'],
+  ['LTSC', 'Long-Term Servicing Channel', 'Windows editions for special devices that change very little.', '4.2a'],
   ['MAC', 'Media Access Control', 'The hardware address of a network device, such as 00-00-5E-00-53-0A.', '1.5a'],
   ['MAU', 'Monthly Active Users', 'Different people who sign in within a calendar month. Guests are billed this way.', '1.4a'],
   ['MFA', 'Multifactor Authentication', 'A second proof of identity after the password.', '1.4c'],
@@ -23,6 +26,8 @@ export const ACRONYMS = [
   ['PIN', 'Personal Identification Number', 'A short number that unlocks a device or a menu.', '1.5a'],
   ['PSTN', 'Public Switched Telephone Network', 'The ordinary telephone network.', '1.2a'],
   ['QoS', 'Quality of Service', 'Lets urgent packets, such as voice, go first.', '1.1a'],
+  ['RSC', 'Resource-Specific Consent', 'Permission for an app in one team or one chat.', '2.3a'],
+  ['SaaS', 'Software as a Service', 'A program you rent and use over the internet.', '2.3b'],
   ['SBC', 'session border controller', 'The device that joins your phone line with Teams.', '1.1b'],
   ['SIP', 'Session Initiation Protocol', 'Sets up calls. A SIP address looks like an email address.', '1.3b'],
   ['STUN', 'Session Traversal Utilities for NAT', 'Tells a client which public address others see.', '1.1b'],

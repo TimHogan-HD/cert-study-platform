@@ -255,7 +255,7 @@ ${row(WHO, '<b>License</b>', 'Mostly standard', 'Teams Premium', 'E5 <b>and</b> 
 <li>Watermark, encryption, and automatic recording do not work in <b>Meet now</b>.</li>
 <li>A new label during a meeting changes recording, encryption, and watermark only after the meeting is started again.</li>
 <li>The mailbox of the organizer must be in Exchange Online.</li>
-<li>Live events cannot have labels. Webinars and town halls have them since November 2024.</li>
+<li><b>Webinars and town halls:</b> Microsoft's pages disagree. The release notes added labels in November 2024, but the comparison of event types says no. Test it.</li>
 <li>Checking a shared screen for sensitive content came in July 2025. Labels passed on to recordings came in July 2026.</li></ul></div></details>` },
     { id: 'dlp', title: 'Data loss prevention', covers: [2], html: `
 <p class="lede"><b>Data loss prevention (DLP)</b> reads what people share and looks for patterns, such as card numbers. It does not ask who wrote it, or how old it is.</p>

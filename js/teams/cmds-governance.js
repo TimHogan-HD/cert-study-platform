@@ -1,6 +1,6 @@
 // Cmdlets of the practice console for the governance lessons of MS-700. They work on the practice company in ctx.t; what they
 // need beyond it lives in ctx.t.store.governance.
-import { add, need, userOf, groupOf, odata, CMDS } from './cmds.js';
+import { add, need, userOf, groupOf, odata, CMDS, addPolicies, addConfigs } from './cmds.js';
 import { PsError, show, get } from './ps.js';
 import { id } from '../../certs/ms700/tenant.js';
 const low = s => String(s ?? '').toLowerCase(), list = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -56,9 +56,54 @@ const shape = (t, g) => ({ __type: 'GraphTeam', __id: g.id, __list: 1, id: g.id,
 const answer = a => ({ __type: 'GraphAnswer', __id: a.map(x => x.__id).join(), __list: 1, '@odata.context': 'https://graph.microsoft.com/v1.0/$metadata#...', value: a });
 const row = (kind, key, o) => ({ __type: kind, __id: key, __cols: Object.keys(o), __str: o.displayName, ...o });
 const GROUP = g => row('GraphGroup', g.id, { id: g.id, displayName: g.name });
+/* ---------- templates, and teams made from a template, a group, or another team ---------- */
+const T = 'com.microsoft.teams.template.';
+// [name, identifier, channels, number of apps], as Microsoft lists them. The last one is Contoso's own.
+const TEMPLATES = [
+  ['Manage a Project', T + 'ManageAProject', ['Announcements', 'Resources', 'Planning'], 10], ['Manage an Event', T + 'ManageAnEvent', ['Announcements', 'Budget', 'Content', 'Logistics', 'Planning', 'Marketing and PR'], 10],
+  ['Onboard Employees', T + 'OnboardEmployees', ['Announcements', 'Employee Chat', 'Training'], 9], ['Adopt Office 365', T + 'AdoptOffice365', ['Announcements', 'Champions Corner', 'Team Forms', 'Calendar'], 4],
+  ['Organize Help Desk', T + 'OrganizeHelpDesk', ['Announcements', 'FAQ'], 7], ['Incident Response', T + 'CoordinateIncidentResponse', ['Announcements', 'Logistics', 'Planning', 'Recovery', 'Urgent'], 10],
+  ['Manage a Store', T + 'retailStore', ['Shift Handoff', 'Store Readiness', 'Learning'], 7], ['Retail for Managers', T + 'retailManagerCollaboration', ['Operations', 'Learning'], 5],
+  ['Frontline Collaboration', T + 'Frontline', ['Announcements', 'Shift Handoff', 'Operations', 'Learning'], 6], ['Contoso Shop', id('Contoso Shop template'), ['Rota', 'Deliveries', 'Training'], 3],
+];
+const own = x => !x[1].startsWith(T);
+const template = x => ({ __type: 'TeamTemplateSummary', __id: x[1], __cols: ['OdataId', 'Name', 'ChannelCount', 'AppCount'], OdataId: `/api/teamtemplates/v1.0/${x[1]}/${own(x) ? 'Tenant' : 'Public'}/en-US`, Name: x[0], ChannelCount: x[2].length + 1, AppCount: x[3] });
+const inside = v => /\('?([^')]+)'?\)\s*$/.exec(show(v))?.[1] ?? show(v).split('/').pop();
+const ACCEPTED = () => [];
+function makeTeam(t, b) {
+  const bind = get(b, 'template@odata.bind'), from = get(b, 'group@odata.bind');
+  if (!bind) throw new PsError('400 Bad Request. The body has no template.', "Name one: \"template@odata.bind\" = \"https://graph.microsoft.com/v1.0/teamsTemplates('standard')\"");
+  const key = low(inside(bind)), tpl = key === 'standard' ? ['standard', key, []] : TEMPLATES.find(x => [x[1], x[1].replace(T, '')].map(low).includes(key));
+  if (!tpl) throw new PsError(`404 Not Found. No template "${inside(bind)}".`, 'Get-CsTeamTemplateList shows the templates.');
+  if (from) { if (get(b, 'displayName') || get(b, 'members') || get(b, 'visibility')) throw new PsError('400 Bad Request. Name, visibility, and members come from the group.', 'Leave them out of the body.'); return groupTeam(t, inside(from), tpl); }
+  const who = list(get(b, 'members')), owners = who.filter(m => list(get(m, 'roles')).map(low).includes('owner')).map(m => userOf(t, inside(get(m, 'user@odata.bind'))).upn), v = get(b, 'visibility');
+  if (who.length && !owners.length) throw new PsError('400 Bad Request. The team needs an owner.', 'One of the members needs roles = @("owner").');
+  return newOne(t, need({ displayName: get(b, 'displayName') }, 'displayName', 'The body needs displayName.'), v, get(b, 'description'), owners, tpl[2]);
+}
+function newOne(t, name, v, text, owners, chans) {
+  CMDS['new-team'].run({ DisplayName: show(name), Visibility: v ? show(v) : 'Public', Description: text ? show(text) : undefined }, [], { t });
+  const g = t.groups[t.groups.length - 1]; if (owners.length) g.owners = owners; g.channels.push(...chans.map(c => [c, 'Standard'])); return g;
+}
+function groupTeam(t, gid, tpl) { const g = groupOf(t, gid); if (g.kind === 'team') throw new PsError('409 Conflict. This group already has a team.'); CMDS['new-team'].run({ GroupId: g.id }, [], { t }); if (tpl) g.channels.push(...tpl[2].map(c => [c, 'Standard'])); return g; }
+const PARTS = ['apps', 'channels', 'members', 'settings', 'tabs'];
+function copyTeam(t, g, b) {
+  const parts = show(need({ p: get(b, 'partsToClone') }, 'p', 'The body needs partsToClone, such as "apps,channels,settings,tabs".')).split(',').map(x => low(x.trim())), wrong = parts.find(x => !PARTS.includes(x));
+  if (wrong !== undefined) throw new PsError(`400 Bad Request. "${wrong}" is not a part of a team that can be copied.`, `Choose from ${PARTS.join(', ')}. Files and posts are never copied.`);
+  const n = newOne(t, need({ displayName: get(b, 'displayName') }, 'displayName', 'The body needs displayName for the new team.'), get(b, 'visibility') || g.visibility, get(b, 'description'), parts.includes('members') ? [...g.owners] : [], parts.includes('channels') ? g.channels.filter(c => c[0] !== 'General' && c[1] === 'Standard').map(c => c[0]) : []);
+  if (parts.includes('members')) n.members = [...g.members]; if (parts.includes('settings') && g.set) n.set = { ...g.set }; n.copied = parts.filter(p => p === 'apps' || p === 'tabs').sort().join();
+}
+const MAKE = {
+  'New-MgTeam': [['BodyParameter'], (a, i, { t }) => { makeTeam(t, need(a, 'BodyParameter')); return ACCEPTED(); }],
+  'Copy-MgTeam': [['TeamId', 'BodyParameter'], (a, i, { t }) => { copyTeam(t, team(t, need(a, 'TeamId')), need(a, 'BodyParameter')); return ACCEPTED(); }],
+};
+const TEMPLATED = { 'Get-CsTeamTemplateList': [['PublicTemplateLocale'], () => TEMPLATES.map(template)] };
+
 // [method, path, what it does]. The path is without the version.
 const ROUTES = [
   ['GET', /^\/groups$/, (t, m, q) => answer(odata(q, t.groups.map(GROUP)))],
+  ['PUT', /^\/groups\/([^/]+)\/team$/, (t, m) => { groupTeam(t, m[1]); }],
+  ['POST', /^\/teams$/, (t, m, q, b) => { makeTeam(t, b); }],
+  ['POST', /^\/teams\/([^/]+)\/clone$/, (t, m, q, b) => { copyTeam(t, team(t, m[1]), b); }],
   ['GET', /^\/teams\/([^/]+)$/, (t, m) => shape(t, team(t, m[1]))],
   ['GET', /^\/teams\/([^/]+)\/members$/, (t, m) => { const g = team(t, m[1]); return answer([...g.owners, ...g.members].map(u => { const p = userOf(t, u); return row('GraphMember', p.upn, { displayName: p.name, roles: g.owners.includes(u) ? ['owner'] : p.type === 'Guest' ? ['guest'] : [] }); })); }],
   ['GET', /^\/teams\/([^/]+)\/channels$/, (t, m) => { const g = team(t, m[1]); return answer(g.channels.map(([n, k]) => row('GraphChannel', `${g.id}/${n}`, { displayName: n, membershipType: low(k) }))); }],
@@ -88,4 +133,22 @@ const EXCHANGE = {
   'Set-UnifiedGroup': [['Identity', 'DisplayName', 'AccessType', 'HiddenFromExchangeClientsEnabled', 'HiddenFromAddressListsEnabled'], (a, input, { t }) => from(a, input, 'Identity', x => { const g = findUg(t, x); if (a.DisplayName) { g.nick = alias(g); g.name = a.DisplayName; } if (a.AccessType) { if (!/^(public|private)$/i.test(a.AccessType)) throw new PsError(`"${show(a.AccessType)}" is not a value of AccessType.`, 'Choose Public or Private.'); g.visibility = low(a.AccessType) === 'public' ? 'Public' : 'Private'; } if (a.HiddenFromExchangeClientsEnabled !== undefined) g.hidden = a.HiddenFromExchangeClientsEnabled === true; if (a.HiddenFromAddressListsEnabled !== undefined) g.noList = a.HiddenFromAddressListsEnabled === true; })],
   'Undo-SoftDeletedUnifiedGroup': [['SoftDeletedObject'], (a, i, { t }) => { const v = low(need(a, 'SoftDeletedObject')), g = t.deleted.find(x => [x.name, alias(x), x.id].map(low).includes(v)); if (!g) throw new PsError(`No soft-deleted group "${show(a.SoftDeletedObject)}" was found.`); t.deleted = t.deleted.filter(x => x !== g); delete g.deletedOn; t.groups.push(g); }],
 };
+
+/* ---------- what members may do in one team, and the settings for all teams ---------- */
+const MAY = { AllowCreateUpdateChannels: true, AllowDeleteChannels: true, AllowCreatePrivateChannels: true, AllowAddRemoveApps: true, AllowCreateUpdateRemoveTabs: true, AllowCreateUpdateRemoveConnectors: true, AllowGuestCreateUpdateChannels: false, AllowGuestDeleteChannels: false, AllowUserEditMessages: true, AllowUserDeleteMessages: true, AllowOwnerDeleteMessages: true, AllowTeamMentions: true, AllowChannelMentions: true, AllowGiphy: true, AllowStickersAndMemes: true, AllowCustomMemes: true, ShowInTeamsSearchAndSuggestions: true };
+const plain = { ...CMDS }, set0 = plain['set-team'], get0 = plain['get-team'], more = (t, o) => ({ ...o, ...MAY, ...t.groups.find(g => g.id === o.GroupId)?.set });
+const ONE = {
+  'Get-Team': [get0.params, (a, i, c) => get0.run(a, i, c).map(o => more(c.t, o))],
+  'Set-Team': [[...set0.params, ...Object.keys(MAY)], (a, i, c) => set0.run(a, i, c).map(o => {
+    const n = {}; for (const k of Object.keys(MAY)) if (a[k] !== undefined) { if (typeof a[k] !== 'boolean') throw new PsError(`"${show(a[k])}" is not a valid value for ${k}.`, 'Use $true or $false.'); n[k] = a[k]; }
+    if (Object.keys(n).length) { const g = c.t.groups.find(x => x.id === o.GroupId); g.set = { ...g.set, ...n }; } return more(c.t, o);
+  })],
+};
+addConfigs({ TeamsClientConfiguration: [{ AllowGuestUser: true, AllowEmailIntoChannel: true, RestrictedSenderList: '', AllowDropBox: true, AllowBox: true, AllowGoogleDrive: true, AllowEgnyte: true, AllowShareFile: true, AllowOrganizationTab: true, AllowScopedPeopleSearchandAccess: false }, {}] });
+// A templates policy goes to people, one by one or in a batch, never to a group.
+addPolicies({ TeamsTemplatePermissionPolicy: [{ HiddenTemplates: '' }, {}] });
+const TPL = 'TeamsTemplatePermissionPolicy', refuse = () => { throw new PsError('This type of policy cannot be assigned to a group.', 'Assign it to people: one by one, or in a batch.'); };
+const grant = CMDS[low(`Grant-Cs${TPL}`)], byGroup = plain[low('New-CsGroupPolicyAssignment')];
+const NOGROUP = { [grant.name]: [grant.params, (a, i, c) => (a.Group !== undefined ? refuse() : grant.run(a, i, c))], [byGroup.name]: [byGroup.params, (a, i, c) => (low(a.PolicyType) === low(TPL) ? refuse() : byGroup.run(a, i, c))] };
+add('teams', ONE); add('teams', NOGROUP); add('teams', TEMPLATED); add('graph', MAKE);
 add('graph', SETTINGS); add('graph', LIFECYCLE); add('graph', REQUESTS); add('exchange', EXCHANGE);
