@@ -493,6 +493,8 @@ pre.code i{font-style:normal}pre.code b{color:#a9baff}pre.code .bad{color:#ff7b7
 .cfind-r{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px}.cfind-r:empty{display:none}.cfind-r section{padding:14px 16px 16px;border-radius:12px;background:var(--panel)}.cfind-r h3{margin:0 0 10px;font-size:17px}.cfind-j p{margin:10px 0 0;font-size:15px;color:var(--ink2)}.cfind-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cfind-c dl{margin:0;display:grid;gap:10px}.cfind-c dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 18px;align-items:baseline}.cfind-c dt{overflow-wrap:anywhere}.cfind-c dd{margin:0;font-size:15px;color:var(--ink2)}@media (max-width:600px){.cfind-c dl>div{grid-template-columns:minmax(0,1fr)}}
 .cfind-c dd small{display:block;margin-top:2px;font-size:13px;color:var(--mut)}
+/* a command in a table starts a new line before it breaks at its hyphen */
+.ct code[data-cmd]{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 /* a job with one row for each system (js/cmdlab.js) */
 .cl-j{display:grid;gap:8px}.cl-r{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 12px;border-radius:8px;background:var(--bg)}.cl-p{font-size:14px;font-weight:600;color:var(--ink2)}.cl-c{display:grid;gap:6px;justify-items:start}.cl-c code{max-width:100%;overflow-wrap:anywhere;white-space:normal}.cl-r small{font-size:13px;color:var(--mut)}
 @media (max-width:600px){.cl-r{grid-template-columns:minmax(0,1fr) auto}.cl-c{grid-column:1/-1;grid-row:2}}

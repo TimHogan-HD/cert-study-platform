@@ -35,8 +35,8 @@ export function explorer(el, d) {
     view(d.view || 't');
   }
 }
-// Side-by-side table for an explorer: d.cmp = {cols, rows (one per item, null to skip)}, or,
-// when most items share the same fact labels, built from the facts.
+// Side-by-side table for an explorer: d.cmp = {cols, rows (one per item, null to skip)}, where `text` in
+// backticks is a command, or, when most items share the same fact labels, built from the facts.
 function exTable(d) {
   let cols, rows;
   if (d.cmp) { cols = d.cmp.cols; rows = d.cmp.rows; }
@@ -48,7 +48,7 @@ function exTable(d) {
     if (cols.length < 2) return '';
     rows = d.items.map(it => cols.map(c => (it.facts || []).find(f => f[0] === c)?.[1] ?? ''));
   }
-  return ctable(['', ...cols], d.items.map((it, i) => rows[i] ? [`<button class="rowk" data-row="${i}" style="--c:${it.color || 'var(--ac)'}">${esc(it.k)}</button>`, ...rows[i].map(esc)] : null).filter(Boolean));
+  return ctable(['', ...cols], d.items.map((it, i) => rows[i] ? [`<button class="rowk" data-row="${i}" style="--c:${it.color || 'var(--ac)'}">${esc(it.k)}</button>`, ...rows[i].map(c => esc(c).replace(/`([^`]+)`/g, '<code>$1</code>'))] : null).filter(Boolean));
 }
 // Plain comparison table; first column sticks while the rest scroll on narrow screens.
 export function ctable(cols, rows) {
