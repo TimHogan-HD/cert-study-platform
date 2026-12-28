@@ -108,6 +108,7 @@ p{margin:0 0 14px}
 .prose ul{padding-left:20px;margin:0 0 14px}.prose li{margin:4px 0}
 ul.dense li{margin:6px 0}
 table.t{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 18px}
+.fig>.scroll:last-child table.t{margin-bottom:4px}
 .t th{text-align:left;font-weight:600;color:var(--lab);font-size:14px;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
 .t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .t tr:last-child td{border-bottom:0}

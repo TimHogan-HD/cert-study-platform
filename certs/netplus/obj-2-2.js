@@ -3,43 +3,44 @@ const C = { sw: '#0e9f8e', root: '#d4890b', rt: '#3451d1', pc: '#5b6475', v10: '
 
 const data = {
   start: {
-    problem: 'Someone tidies a meeting room, finds a loose cable, and plugs both ends into the wall. The switches there are cheap ones with no protection against loops. Within a minute, phones, Wi-Fi, and the file server stop for everyone. Nothing is broken, and nobody changed a setting. How can one spare cable do that?',
-    idea: 'A switch is fast because it does very little. It sends a <b>broadcast</b> (a frame for everybody) out of every other port, and it never asks whether it has seen that frame before. So two jobs are left to you: <b>decide how far a broadcast may travel</b>, and <b>make both ends of every link agree</b>. VLANs and spanning tree do the first. Tags, bundles, duplex, and frame size are the second.',
-    know: ['Separate users with VLANs, and connect them again where they should meet', 'Set up access, trunk, and voice ports, and explain what the tag is for', 'Find the cause when a link is up but slow', 'Work out which switch is the root and which port blocks', 'Say what must match before you turn on bundles or jumbo frames'],
+    problem: 'Someone plugs both ends of a spare cable into the wall. A minute later, phones, Wi-Fi, and the file server are down. How can one cable do that?',
+    idea: 'A switch sends every <b>broadcast</b> (a frame for everybody) onward, and never checks whether it has seen it before. That leaves you two jobs:',
+    points: ['<b>Limit how far a broadcast travels:</b> VLANs, spanning tree', '<b>Make both ends of a link agree:</b> tags, bundles, duplex, frame size'],
+    know: ['Separate users with VLANs, and connect them where needed', 'Set up access, trunk, and voice ports', 'Find out why a link is up but slow', 'Work out the root switch and the port that blocks', 'Say what must match for bundles and jumbo frames'],
   },
   askVlan: {
-    q: 'Two PCs sit side by side on one switch. PC-A is in VLAN 10 (10.10.10.5), and PC-B is in VLAN 20 (10.10.20.5). There is no router and no SVI. Why can PC-A not reach PC-B?',
+    q: 'PC-A is in VLAN 10 (10.10.10.5). PC-B is in VLAN 20 (10.10.20.5). Same switch, no router, no SVI. Why can PC-A not reach PC-B?',
     o: [
-      ['The switch has not learned the MAC address of PC-B yet', false, 'A switch floods a frame when it does not know the address. But to which ports does it flood it?'],
-      ['There is no trunk between the two ports', false, 'A trunk carries several VLANs over one cable and keeps them apart. It does not join them. What kind of device moves traffic from one network to another?'],
-      ['Nothing passes traffic from one VLAN to the other', true, 'PC-A sees that 10.10.20.5 is in another subnet, so it looks for its gateway. No device has that address, so nobody answers. Even a broadcast from PC-A never leaves VLAN 10. An SVI or a router gives each VLAN its gateway.'],
-      ['Spanning tree blocks one of the ports', false, 'Spanning tree blocks a port only to break a loop. Do two PCs on one switch make a loop?'],
+      ['The switch has not learned the MAC address of PC-B yet', false, 'It would flood the frame then. But to which ports?'],
+      ['There is no trunk between the two ports', false, 'A trunk keeps VLANs apart on one cable. It does not join them. What does join two networks?'],
+      ['Nothing passes traffic from one VLAN to the other', true, 'PC-A looks for its gateway, and no device answers. An SVI or a router gives each VLAN a gateway.'],
+      ['Spanning tree blocks one of the ports', false, 'It blocks a port only to break a loop. Do two PCs make a loop?'],
     ],
   },
   askNative: {
-    q: 'A trunk has native VLAN <b>99</b> on the left switch and native VLAN <b>1</b> on the right one. A PC in VLAN 99 on the left sends a broadcast. Where does the right switch put it?',
+    q: 'The native VLAN is <b>99</b> on the left end of a trunk, and <b>1</b> on the right end. A PC in VLAN 99 on the left sends a broadcast. Where does the right switch put it?',
     o: [
-      ['In VLAN 1', true, 'On the left, VLAN 99 is native, so the frame leaves without a tag. The right switch sees no tag and uses its own native VLAN, which is 1. Neither switch did anything wrong by its own settings. That is how traffic leaks between VLANs.'],
-      ['In VLAN 99, because the PC belongs to it', false, 'The right switch does not know the PC. It has only the frame to go by. What does a frame of the native VLAN carry on a trunk?'],
-      ['Nowhere, because the trunk goes down', false, 'The cable is fine and both ends are trunks, so the link stays up. That is what makes this fault easy to miss. How does a switch place a frame that has no tag?'],
+      ['In VLAN 1', true, 'The left end sends its native VLAN without a tag. The right end puts untagged frames in <b>its</b> native VLAN. So traffic leaks from 99 to 1.'],
+      ['In VLAN 99, because the PC belongs to it', false, 'The right switch sees only the frame. What does a native VLAN frame carry on a trunk?'],
+      ['Nowhere, because the trunk goes down', false, 'The link stays up, which makes this easy to miss. Where does a frame without a tag go?'],
     ],
   },
   duplexcase: {
-    title: 'The link is up, but slow', q: 'Users say that copies from the file server have been slow since last night. The server is on switch port Gi1/0/12. This case is made up.',
+    title: 'The link is up, but slow', q: 'Copies from the file server are slow since last night. It is on port Gi1/0/12. (A made-up case.)',
     rows: [
-      ['The link is up. Ping works, with a few lost replies. A large copy crawls.', 'If the two speeds were different, there would be <b>no link at all</b>. So the speed matches. Something goes wrong only when there is a lot of traffic.', 'Leave the server alone for now, and read the port: <code>show interfaces gi1/0/12</code>.'],
-      ['The port runs at 100 Mbps, <b>half duplex</b>. Late collisions keep going up.', 'A bad cable is the tempting answer. But a late collision means that the other end started to send when this end was already well into its frame. In half duplex, everyone waits for a turn. The other end does not wait, so it probably runs <b>full</b> duplex.', 'Look at the setting on the other end.'],
-      ['Last night, somebody set the server to 100 Mbps, full duplex, by hand. The switch port is on auto.', 'An end that is set by hand does not negotiate. The auto end can sense the <b>speed</b> from the signal, but nothing tells it the <b>duplex</b>. So it has to assume half.', 'Set the server back to auto, like the switch.'],
-      ['Now both ends show 1000 Mbps, full duplex.', 'The old errors are still in the counters. Only <b>new</b> ones matter.', 'Clear the counters, repeat the copy, and check that they stay at zero.'],
+      ['Link up. Ping loses a few replies. Large copies crawl.', 'Different speeds would mean <b>no link</b>. So the speed matches.', 'Read the port: <code>show interfaces gi1/0/12</code>'],
+      ['100 Mbps, <b>half duplex</b>. Late collisions keep rising.', 'A bad cable? No: a late collision means the other end does not wait its turn. It is probably <b>full</b> duplex.', 'Check the other end.'],
+      ['Server: set by hand to 100/full. Switch: auto.', 'Auto can sense the <b>speed</b>, but nobody tells it the <b>duplex</b>. So it assumes half.', 'Set the server back to auto.'],
+      ['Both ends: 1000 Mbps, full.', 'Old errors stay in the counters. Only <b>new</b> ones matter.', 'Clear the counters, and copy again.'],
     ],
-    end: 'if there is no link, suspect the speed or the cable. If the link is up but slow, with late collisions, suspect duplex. Always compare <b>both</b> ends.',
+    end: 'no link: suspect speed or cable. Link up but slow, with late collisions: suspect duplex. Compare <b>both</b> ends.',
   },
   askLacp: {
-    q: 'You bundle two links with LACP and set <b>both</b> switches to passive. Cables, speed, and VLANs all match. What do you get?',
+    q: 'Two links, LACP <b>passive</b> on both switches. Everything else matches. What do you get?',
     o: [
-      ['A working bundle, because all settings match', false, 'Matching settings are needed, but they are not enough. The two ends also have to talk to each other. What does a passive end do first?'],
-      ['A bundle that uses one link and keeps one spare', false, 'LACP uses all matching members. The question comes earlier: does a bundle form at all? Think about who sends the first message.'],
-      ['Two separate links, and no bundle', true, 'Passive means "I answer, but I do not start". With two passive ends, each waits for the other forever. The links stay separate, so spanning tree sees a loop and blocks one. Set at least one end to active.'],
+      ['A working bundle, because all settings match', false, 'The two ends also have to talk. What does a passive end do first?'],
+      ['A bundle that uses one link and keeps one spare', false, 'First ask whether a bundle forms at all. Who sends the first message?'],
+      ['Two separate links, and no bundle', true, 'Passive answers but never starts, so both ends wait forever. Spanning tree then blocks one link. Set at least one end to active.'],
     ],
   },
   stpcase: {
@@ -48,42 +49,49 @@ const data = {
       { id: 'y', x: 490, y: 60, label: 'SW2', sub: 'priority 24576', color: C.sw, info: 'MAC address ends in <code>00:ff</code>.' },
       { id: 'z', x: 310, y: 240, label: 'SW3', sub: 'priority 32768', color: C.sw, info: 'MAC address ends in <code>00:01</code>.' },
     ], edges: [['x', 'y', '1 Gbps'], ['x', 'z', '1 Gbps'], ['y', 'z', '100 Mbps']],
-    caption: 'The MAC addresses end in 00:0a (SW1), 00:ff (SW2), and 00:01 (SW3). A 1 Gbps link costs 4, and a 100 Mbps link costs 19.',
+    caption: '<b>MAC addresses end in:</b> 00:0a (SW1), 00:ff (SW2), 00:01 (SW3).<br><b>Cost:</b> 1 Gbps = 4, 100 Mbps = 19.',
   },
   stpwork: {
-    title: 'Which port blocks?', q: 'Three switches, three links, so there is a loop. Work out by hand what spanning tree will do.',
+    title: 'Which port blocks?', q: 'Three switches, three links, one loop.',
     rows: [
-      ['SW2 has priority 24576. The other two have the default, 32768.', 'SW3 has the lowest MAC address, so it is tempting to pick SW3. But the MAC address only breaks a <b>tie</b> in priority, and there is no tie for first place.', '<b>SW2 is the root.</b> All its ports forward.'],
-      ['SW1 has a direct 1 Gbps link to SW2.', 'Direct costs 4. The way through SW3 costs 4 + 19 = 23.', 'The root port of SW1 is the one to SW2.'],
-      ['SW3 has a direct link to SW2 too, but it is only 100 Mbps.', 'Direct looks shortest. But spanning tree adds up <b>cost</b>; it does not count switches. Direct costs 19. Through SW1 costs 4 + 4 = 8.', 'The root port of SW3 is the one to <b>SW1</b>.'],
-      ['One port is left without a role: the end at SW3 of the slow link.', 'Each link needs one designated port. On the slow link, that is the end at SW2, because SW2 is the root. The end at SW3 is neither a root port nor designated.', '<b>It blocks.</b> The loop is open, and the slow link is the spare.'],
+      ['SW2 has priority 24576. The others have 32768.', 'SW3 has the lowest MAC, but the MAC only breaks a <b>tie</b>.', '<b>SW2 is the root.</b> All its ports forward.'],
+      ['SW1 to SW2: 1 Gbps.', 'Direct: 4. Through SW3: 4 + 19 = 23.', 'Root port of SW1: the one to SW2.'],
+      ['SW3 to SW2: only 100 Mbps.', 'Direct: 19. Through SW1: 4 + 4 = 8. <b>Cost</b> counts, not the number of switches.', 'Root port of SW3: the one to <b>SW1</b>.'],
+      ['One port has no role: the SW3 end of the slow link.', 'The SW2 end is designated, because SW2 is the root.', '<b>The SW3 end blocks.</b> The slow link is the spare.'],
     ],
-    end: 'find the root by priority, add up the cost to it from every other switch, and give each link one designated port. What is left blocks.',
+    end: 'root by priority, cheapest way to the root, one designated port on each link. What is left blocks.',
+  },
+  stptime: {
+    title: 'Where "30 to 50 seconds" comes from', rows: [
+      { label: '802.1D STP, in seconds', parts: [['Notice 20', '#c8333b', 20], ['Listen 15', '#d4890b', 15], ['Learn 15', '#2b8ac6', 15]] },
+      { label: 'RSTP (802.1w), in seconds', parts: [['1', '#1a7f4b', 3], ['Already forwarding', '#5b6475', 47]] },
+    ],
+    caption: '<b>Why wait?</b> A port that forwards too early can close a loop.<br><b>Always:</b> 15 + 15 = 30 s. <b>At worst:</b> up to 20 s more to notice a failure.',
   },
   askFast: {
-    q: 'PortFast makes a port forward at once, so a PC gets its network without a wait. Why not use it on the links <b>between</b> switches too?',
+    q: 'PortFast lets a port forward at once. Why not use it <b>between</b> switches?',
     o: [
-      ['It turns spanning tree off for the whole switch', false, 'PortFast changes one port, and that port still takes part in spanning tree. What does the port skip, and what is that waiting time for?'],
-      ['A loop could run before spanning tree has seen it', true, 'The wait is there to find loops <b>before</b> data flows. A PC cannot close a loop, so its port can skip the wait. Another switch can. That is also why BPDU guard fits here: BPDUs come from switches, so if one arrives, this is not a PC port, and the port is shut down.'],
-      ['Links between switches are too fast for it', false, 'The speed of the link does not matter here. Compare what can be behind the port: one PC, or a whole network with other ways back.'],
-      ['The switch could no longer learn MAC addresses there', false, 'A forwarding port learns addresses as usual. PortFast only skips the time before that. What could go wrong in that time?'],
+      ['It turns spanning tree off for the whole switch', false, 'It changes one port, and that port still takes part. What does the port skip?'],
+      ['A loop could run before spanning tree has seen it', true, 'The wait finds loops before data flows. A PC cannot close a loop, but a switch can. So BPDU guard shuts the port when a switch shows up there.'],
+      ['Links between switches are too fast for it', false, 'Speed does not matter. What can be behind the port: one PC, or a whole network?'],
+      ['The switch could no longer learn MAC addresses there', false, 'A forwarding port learns as usual. What could go wrong in the time it skips?'],
     ],
   },
   askMtu: {
-    q: 'You turn on jumbo frames on a server and on its storage, but forget the switch between them. Ping works, and signing in works. Large copies hang. Why?',
+    q: 'Jumbo frames are on at the server and the storage, but not on the switch between them. Ping works. Large copies hang. Why?',
     o: [
-      ['The switch splits the large frames, and that takes too long', false, 'Splitting packets is work for a router, at layer 3. A switch only forwards frames. What can it do with one that is too big for it?'],
-      ['Ping takes another path than the copy', false, 'Both use the same cable and the same switch. Compare the <b>size</b> of what they send.'],
-      ['Jumbo frames need a VLAN of their own', false, 'A separate VLAN for storage is common, but frame size does not depend on it. What is different between a ping and a full data frame?'],
-      ['Small frames fit, and full-size ones are dropped', true, 'A ping or a sign-in sends small frames, which pass anywhere. The copy fills frames up to 9000 bytes, and the switch drops them without telling anybody. So test with a <b>large</b> packet that must not be split, not with a normal ping.'],
+      ['The switch splits the large frames, and that takes too long', false, 'Only a router can split packets. What does a switch do with a frame that is too big?'],
+      ['Ping takes another path than the copy', false, 'Same cable, same switch. Compare the <b>size</b> of what they send.'],
+      ['Jumbo frames need a VLAN of their own', false, 'That is common for storage, but not required. How does a ping differ from a full data frame?'],
+      ['Small frames fit, and full-size ones are dropped', true, 'And nobody gets an error message. So test with a <b>large</b> packet that must not be split, not with a normal ping.'],
     ],
   },
   recall: { id: 'n22', items: [
-    ['How can one spare cable stop a whole network?', 'It closes a loop. Switches flood broadcasts, and an Ethernet frame has no TTL, so nothing ever removes it. The copies go around and multiply until the links are full.'],
-    ['Why does a trunk need tags, when an access port does not?', 'An access port has one VLAN, so the port itself tells the switch where a frame belongs. A trunk carries many, so the VLAN number has to travel in the frame. Only the native VLAN goes without a tag, so both ends must agree on it.'],
-    ['Four 1 Gbps links are bundled, but one large copy runs at 1 Gbps. Is something broken?', 'No. The load is shared per flow, not per packet, so one copy stays on one link. Many users at once can use all four.'],
-    ['A port is set to 100/full by hand, and the PC is on auto. Why is the link slow, and what do you look for?', 'The PC gets no answer about duplex, so it assumes half. One end waits for its turn and the other does not. Look for late collisions on the half side, and CRC errors on the full side.'],
-    ['Spanning tree blocks a link, so a colleague wants to unplug that cable. What do you say?', 'Leave it in. The blocked port still listens for BPDUs, and it takes over when another link fails. Without the cable, that failure is an outage.'],
+    ['How can one spare cable stop a whole network?', 'It closes a loop. Ethernet has no TTL, so broadcasts circle and multiply until the links are full.'],
+    ['Why does a trunk need tags, when an access port does not?', 'An access port has one VLAN. A trunk carries many, so the VLAN number travels in the frame. Only the native VLAN has no tag.'],
+    ['Four 1 Gbps links are bundled, but one large copy runs at 1 Gbps. Is something broken?', 'No. Load is shared per flow, not per packet. One copy stays on one link.'],
+    ['A port is set to 100/full by hand, and the PC is on auto. What goes wrong, and what do you look for?', 'The PC assumes half duplex. Look for late collisions on the half side, and CRC errors on the full side.'],
+    ['Spanning tree blocks a link, so a colleague wants to unplug that cable. What do you say?', 'Leave it in. It is the backup, and takes over when another link fails.'],
   ] },
   vlanfacts: { items: [['VLAN', 'one broadcast domain, separated at layer 2'], ['VLAN database', 'vlan.dat on Cisco: IDs and names'], ['Normal range', '1 to 1005 (1002 to 1005 reserved)'], ['Extended range', '1006 to 4094'], ['VLAN 1', 'default; every port starts here'], ['SVI', 'interface vlan 10: an IP on the switch for that VLAN']] },
   ivr: {
@@ -209,49 +217,66 @@ SW1(config-if)# switchport mode trunk</pre>`, caption: 'A router subinterface pe
 
 export default {
   id: '2-2',
-  minutes: 55,
+  minutes: 50,
   summary: 'Configure VLANs, trunks, voice ports, and port-channels, keep the network loop-free with spanning tree, and size frames correctly.',
   data,
   sections: [
     { id: 'vlan', title: 'VLANs and SVIs', covers: [0], html: `
 <p class="lede">A VLAN splits one switch into several broadcast domains. Getting between them takes routing.</p>
-<p>Think of it as buying two switches instead of one, without the second box. A broadcast in VLAN 10 stays in VLAN 10, so a problem there stays there too, and guests cannot see the accounting PCs. The price is that the two groups are now separate <b>networks</b>, each with its own subnet and its own gateway.</p>
+<div class="fig"><div class="bar"><b>What VLANs change</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>One VLAN</th><th>Two VLANs</th></tr></thead><tbody>
+<tr><td>A broadcast reaches</td><td>Every port</td><td>Only its own VLAN</td></tr>
+<tr><td>Guests and accounting</td><td>Share a network</td><td>Kept apart</td></tr>
+<tr><td>Subnets and gateways</td><td>One</td><td>One for each VLAN</td></tr>
+<tr><td>To reach each other</td><td>The switch is enough</td><td>Needs routing</td></tr>
+</tbody></table></div></div>
 <div data-w="ask" data-d="askVlan"></div>
-<p>So something has to be the gateway for each VLAN. There are two common ways, and they differ in where the routing happens.</p>
+<p>Two ways to give each VLAN its gateway:</p>
 <div data-w="compare" data-d="ivr"></div>
 <div data-w="keyfacts" data-d="vlanfacts"></div>` },
     { id: 'ports', title: 'Interface configuration', covers: [1], html: `
 <p class="lede">Every switch port is access, trunk, or access with a voice VLAN. Trunks carry tags.</p>
-<p>Inside one switch, the port tells which VLAN a frame belongs to. On a cable to another switch, that knowledge would be lost, because an ordinary frame has no place for it. So the sending switch writes the VLAN number into the frame, and the other one reads it. This is the <b>tag</b>. It has 12 bits for the number, which gives 4096 values. The first and the last are reserved, and 4094 are left.</p>
+<ul class="dense">
+<li><b>Inside a switch,</b> the port tells which VLAN a frame is in.</li>
+<li><b>On a trunk,</b> that is lost. So the sender writes the VLAN number into the frame: the <b>tag</b>.</li>
+<li><b>Why 4094 VLANs?</b> 12 bits give 4096 numbers. The first and last are reserved.</li></ul>
 <div data-w="layers" data-d="dot1q"></div>
 <div data-w="ask" data-d="askNative"></div>
-<p>To choose a port type, ask what is on the other end. One device in one VLAN needs an access port. Something that handles several VLANs needs a trunk. A phone with a PC behind it is the special case.</p>
+<p><b>Choose by what is on the other end:</b></p>
 <div data-w="explorer" data-d="ports"></div>
 <div data-w="sorter" data-d="cfgsort"></div>` },
     { id: 'lag', title: 'Link aggregation, speed, duplex', covers: [1], html: `
 <p class="lede">Bundle links for bandwidth and redundancy. Match speed and duplex, or the link suffers.</p>
-<p>A second cable between two switches does not add speed by itself. It makes a loop, so spanning tree blocks it. A <b>bundle</b> makes the cables look like one link: all of them carry traffic, and there is no loop to block.</p>
+<div class="fig"><div class="bar"><b>Two cables between two switches</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>No bundle</th><th>Bundle</th></tr></thead><tbody>
+<tr><td>Spanning tree sees</td><td>A loop</td><td>One link</td></tr>
+<tr><td>Cables in use</td><td>One, the other is blocked</td><td>Both</td></tr>
+<tr><td>If a cable fails</td><td>The blocked one takes over</td><td>The other carries on</td></tr>
+</tbody></table></div></div>
 <div data-w="explorer" data-d="lag"></div>
 <div data-w="ask" data-d="askLacp"></div>
 <div data-w="keyfacts" data-d="lagcfg"></div>
-<p>Speed and duplex are also something both ends must agree on. <b>Full duplex</b> means that both ends can send at the same time. <b>Half duplex</b> means that they take turns. First see how a technician finds a mismatch, then compare the three cases.</p>
+<ul class="dense">
+<li><b>Full duplex:</b> both ends send at the same time.</li>
+<li><b>Half duplex:</b> they take turns.</li></ul>
 <div data-w="worked" data-d="duplexcase"></div>
 <div data-w="compare" data-d="duplex"></div>` },
     { id: 'stp', title: 'Spanning tree', covers: [2], html: `
 <p class="lede">Redundant switch links create loops. STP blocks just enough of them. Trace the broadcast in both views.</p>
 <div data-w="diagram" data-d="stp"></div>
-<p>Nobody tells the switches which link to block. They work it out with small messages called BPDUs. The rule is: choose one switch as the center, keep the cheapest way to it from everywhere, and block the rest.</p>
+<p>The switches decide this themselves, with small messages called BPDUs.</p>
 <div data-w="layers" data-d="stpsteps"></div>
-<p>Here is the same election with real numbers, on another network. Try it yourself before you read the steps.</p>
+<p><b>Your turn:</b> which switch is the root, and which port blocks? Decide before you read the steps.</p>
 <div data-w="diagram" data-d="stpcase"></div>
 <div data-w="worked" data-d="stpwork"></div>
-<p>A port that forwards too early can close a loop. So in 802.1D, a port waits first: it listens, then it learns addresses, and only then it forwards. That takes 15 + 15 seconds, plus up to 20 seconds to notice a failure. This is where "30 to 50 seconds" comes from.</p>
+<div data-w="layers" data-d="stptime"></div>
 <div data-w="explorer" data-d="stpstates"></div>
 <div data-w="ask" data-d="askFast"></div>
 <div data-w="keyfacts" data-d="stptools"></div>` },
     { id: 'mtu', title: 'MTU and jumbo frames', covers: [3], html: `
 <p class="lede">Bigger frames mean less overhead, but only if every hop agrees.</p>
-<p>Every frame has the same 18 bytes of header and check value around its data, and each one has to be handled. To move 9000 bytes, you need six standard frames or one jumbo frame. But a switch cannot split a frame that is too big for it, and it sends no error message. It drops the frame.</p>
+<ul class="dense">
+<li><b>Less overhead:</b> each frame adds 18 bytes, whatever its size.</li>
+<li><b>Less work:</b> 9000 bytes take six standard frames, or one jumbo frame.</li>
+<li><b>The risk:</b> a switch cannot split a frame that is too big. It drops it, without an error message.</li></ul>
 <div data-w="compare" data-d="mtu"></div>
 <div data-w="ask" data-d="askMtu"></div>` },
     { id: 'live', title: 'See it on SW1', covers: [0, 1, 2], html: `
