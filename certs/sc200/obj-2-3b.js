@@ -6,42 +6,43 @@ const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : 
 const data = {
     token: { q: 'MicrosoftGraphActivityLogs\n| join kind=leftouter SigninLogs\n    on $left.SignInActivityId == $right.UniqueTokenIdentifier' },
   start: {
-    problem: 'A thief signed in as Priya on Monday. You reset the password and end all sessions. The next day, something still reads Priya\'s mail every 30 minutes, and none of Priya\'s sign-ins explains it. What did the thief do on Monday, and who is reading now?',
-    idea: 'Think of an office with an archive. The front desk notes who <b>came in</b>. Only the clerk in the archive notes which folders they <b>asked for</b>. The Graph activity log is the notebook of that clerk. It also shows apps that never pass the front desk as a person, because they have <b>their own key</b>. If you change Priya\'s lock, that key still works.',
+    problem: 'A thief signed in as Priya. You reset the password and end all sessions. The next day, something still reads Priya\'s mail every 30 minutes, and none of Priya\'s sign-ins explains it. How is that possible?',
+    idea: 'Think of an office with an archive. The front desk notes who <b>came in</b>. Only the archive clerk notes what they <b>asked for</b>. The Graph activity log is that notebook.',
+    points: ['It also shows apps that never pass the front desk as a person.', 'An app can have <b>its own key</b>. If you change Priya\'s lock, that key still works.'],
     know: ['Choose the log that can show reading, and say why the others cannot', 'Read a request: who asked, from where, for what, and whether it worked', 'Tell a normal app from a thief\'s tool and from a planted app', 'Explain why a new password does not stop an app, and what does'],
   },
   askRead: {
     q: 'After a risky sign-in, you check the Entra audit log. It is <b>empty</b> for that hour. Your colleague says: "So the thief did nothing." What is wrong with that?',
     o: [
       ['The audit log needs a day until it is complete', false, 'Waiting would not help here. What must happen before the audit log writes a line?'],
-      ['Reading is not a change, so it is not recorded', true, 'The thief may have read the list of all users, all groups, and the mail. Nothing in the directory was changed, so there is nothing to audit. Only the Graph activity log has a line for each request, also for reading. An attack often <b>begins</b> with reading.'],
+      ['Reading is not a change, so it is not recorded', true, 'The thief may have read all users, all groups, and the mail. That changes nothing, so there is nothing to audit. Only the Graph activity log records each request.'],
       ['The audit log shows only what administrators do', false, 'It shows changes by users and apps too. Think about what the thief may have done without changing anything.'],
       ['Nothing. An empty log means that nothing happened', false, 'An empty notebook shows only that this person had nothing to write. What does this one write down?'],
     ],
   },
   askRoles: {
-    q: 'Two apps have the permission <b>Mail.Read</b>. In the log, app A has it in <code>Scopes</code>, with Ana\'s user ID. App B has it in <code>Roles</code>, with no user. A thief gets hold of one of them. Which is worse?',
+    q: 'Two apps have the permission <b>Mail.Read</b>. App A has it in <code>Scopes</code>, with Ana\'s user ID. App B has it in <code>Roles</code>, with no user. A thief gets hold of one of them. Which is worse?',
     o: [
       ['App A, because it has a real person\'s sign-in', false, 'That sign-in is also a limit. Whose mail can app A read?'],
       ['Both are the same, because the permission is the same', false, 'The name is the same. But app A borrows the access of a person. Whose access does app B use?'],
-      ['App B, because it can read every mailbox', true, 'In <code>Scopes</code>, the app acts for a user, so it reaches only what this user can reach. In <code>Roles</code>, it acts as itself, and Mail.Read then covers <b>all mailboxes</b>, unless an admin has limited it. That is why an admin must approve it, and why thieves want it.'],
+      ['App B, because it can read every mailbox', true, 'In <code>Roles</code>, the app acts as itself, and Mail.Read covers <b>all mailboxes</b> unless an admin has limited it. In <code>Scopes</code>, it reaches only what its user can reach.'],
     ],
   },
   example: {
-    title: 'A script in the log: is it the thief?', q: 'One app in the log has <code>python-requests</code> as its UserAgent. That is a script, not a Microsoft product. This case is made up. Read how an analyst decides.',
+    title: 'A script in the log: is it the thief?', q: 'One app in the log has <code>python-requests</code> as its UserAgent. That is a script, not a Microsoft product. This case is made up.',
     rows: [
-      ['<b>Who:</b> the UserId is Ivy Chen. The permission in <code>Scopes</code> is Calendars.Read.', 'Python is what attack tools use, so I want to raise the alarm. But many honest scripts use it too, and the sender writes the UserAgent itself. It is a hint and no proof.', 'Do not decide yet. Read the other columns.'],
+      ['<b>Who:</b> the UserId is Ivy Chen. The permission in <code>Scopes</code> is Calendars.Read.', ['Python is what attack tools use, so I want to raise the alarm. But:', 'many honest scripts use it too', 'the sender writes the UserAgent itself, so it is a hint and no proof'], 'Do not decide yet. Read the other columns.'],
       ['<b>From where:</b> the address of the office, and the same one as for Ivy\'s Teams.', 'A thief would normally come from somewhere else. It could still be Ivy\'s own laptop, taken over.', 'Look at what was asked for.'],
       ['<b>What:</b> GET requests for Ivy\'s own calendar. No users, no groups, no roles.', 'A thief wants to know who has power and where the money is. One calendar does not help with that.', 'Look at the time.'],
       ['<b>Since when:</b> each workday at 08:00, for six weeks.', 'That is a habit, and not a search. It began long before the attack.', 'Ask Ivy about it. Do not disable the app first.'],
     ],
-    end: 'no single column decides. Ask who, from where, what, and since when, and see whether the four answers tell the same story.',
+    end: 'no single column decides. See whether who, from where, what, and since when tell the same story.',
   },
   askGain: {
     q: 'An app tries to add a member to an admin role and gets 403 eight times. An hour later, the same request <b>works</b>. Where do you look next?',
     o: [
       ['In the sign-in log, for wrong passwords', false, 'A wrong password means that nobody is signed in, and that is 401. What does 403 say about the sender?'],
-      ['In the Entra audit log, for a new permission', true, '403 means signed in, but not allowed. If the same request works later, someone has given the app a right in between. That is a change, so the audit log shows who did it. This is worse than eight failures, because the attacker has moved up.'],
+      ['In the Entra audit log, for a new permission', true, '403 means signed in, but not allowed. So someone has given the app a right since then, and the audit log shows who. The attacker has moved up.'],
       ['Nowhere. It failed eight times, so the attack was stopped', false, 'Look at the last line and not at the number of failures. What must have changed in that hour?'],
       ['In the service status, because Graph was too busy', false, 'Too many requests give 429. This was 403. What does Graph check before it gives that answer?'],
     ],
@@ -52,14 +53,14 @@ const data = {
       ['Disabling did not work, so the password must be reset', false, 'The app never used the password. It signs in with its own secret. What did it receive before 14:00 that it can still show?'],
       ['The thief has a second app', false, 'That is possible, and you would see another AppId. Here it is the same app. What does it still hold?'],
       ['You must also block its address on the firewall', false, 'The app talks to Microsoft from the thief\'s server. Does that traffic pass your firewall?'],
-      ['It still has a token that has not run out', true, 'A token is a pass with an end time, and nobody asks again until it runs out. That is normally 60 to 90 minutes after it was issued. A disabled app gets no new one. Watch the log until the calls stop. If they go on for longer, something else is wrong.'],
+      ['It still has a token that has not run out', true, 'A token is a pass with an end time, normally 60 to 90 minutes after it was issued. A disabled app gets no new one. Watch until the calls stop.'],
     ],
   },
   recall: { id: '23b', items: [
-    ['Why can the Entra audit log not tell you who read the list of users?', 'It writes down changes. Reading changes nothing, so only the Graph activity log has a line for it.'],
-    ['Why does a new password not stop a planted app?', 'The app signs in as itself, with its own secret or certificate. It does not use the password or the session of the user. You must disable the app.'],
-    ['How do you decide if an app in the log is normal?', 'Ask who, from where, what, and since when. One odd column is not enough. A known address, a steady time, and an owner who can explain it point to a normal job.'],
-    ['An app asks for mail with a permission in Roles. Why does that worry you more than one in Scopes?', 'In Roles, it acts without a user and can reach all mailboxes, unless an admin has limited it. In Scopes, it reaches only what its user can reach.'],
+    ['Why can the Entra audit log not tell you who read the list of users?', ['It writes down changes, and reading changes nothing.', 'Only the Graph activity log has a line for it']],
+    ['Why does a new password not stop a planted app?', ['The app signs in as itself, with its own secret or certificate.', 'It does not use the password or the session of the user', 'You must disable the app']],
+    ['How do you decide if an app in the log is normal?', ['Ask who, from where, what, and since when. One odd column is not enough.', '<b>Points to a normal job:</b> a known address, a steady time, and an owner who can explain it']],
+    ['An app asks for mail with a permission in Roles. Why does that worry you more than one in Scopes?', ['It can reach more mail.', '<b>In Roles,</b> it acts without a user and can reach all mailboxes, unless an admin has limited it', '<b>In Scopes,</b> it reaches only what its user can reach']],
     ['Why should this log be on before anything happens?', 'It is off by default and starts to record when you turn it on. What was requested before that cannot be recovered.'],
   ] },
   logs: {
@@ -139,7 +140,9 @@ export default {
   sections: [
     { id: 'logs', title: 'What the other logs miss', covers: [0], html: `
 <p class="lede"><b>Microsoft Graph</b> is the door through which apps reach mail, files, and users. This log writes down every request at that door.</p>
-<p>Each log is written by someone else, at another moment: when you get in, when something is changed, or when something is asked for.</p>
+<ul><li><b>Sign-in logs</b> are written when you get in.</li>
+<li><b>Audit logs</b> are written when something is changed.</li>
+<li><b>The Graph log</b> is written when something is asked for. An attack often <b>begins</b> with reading.</li></ul>
 <div data-w="explorer" data-d="logs"></div>
 <div data-w="ask" data-d="askRead"></div>
 <div data-w="sorter" data-d="which"></div>` },
@@ -155,7 +158,10 @@ ${row(CO, '<code>RequestUri</code>', 'What was asked for', '<code>/v1.0/users</c
 ${row(CO, '<code>ResponseStatusCode</code>', 'How it ended', '<code>200</code>')}
 </tbody></table></div>
 <div data-w="matcher" data-d="codes"></div>
-<p>An app can work in two ways. It can use <b>your</b> pass and act for you, or it can have <b>its own key</b> and act as itself. All other differences follow from that:</p>
+<p>An app can work in two ways:</p>
+<ul><li><b>For a user:</b> it uses <b>your</b> pass and acts for you.</li>
+<li><b>As itself:</b> it has <b>its own key</b>.</li></ul>
+<p>All other differences follow from that:</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>For a user</th><th>As itself</th></tr></thead><tbody>
 ${row(WH, 'UserId', 'Filled in', 'Empty')}
 ${row(WH, 'Permissions are in', '<code>Scopes</code>', '<code>Roles</code>')}
@@ -167,11 +173,12 @@ ${row(WH, 'Stops with a new password?', 'Not at once. Also revoke the sessions',
 <li>Entra admin center &gt; <b>Enterprise applications</b>. Search for the application ID.</li>
 <li>In Defender, the table <code>OAuthAppInfo</code> lists apps with their permissions.</li>
 <li><code>ClientAuthMethod</code> is 0 for an app without a secret, 1 for a client secret, and 2 for a certificate.</li>
-<li>Permissions in <code>Roles</code> must be approved by an admin. If you find a planted app with one, ask which admin approved it. Here it was <b>Tom Reyes</b>, on Monday at 09:28. The practice table <code>CloudAppEvents</code> has the event.</li></ul></div></details>` },
+<li>Because they reach so far, permissions in <code>Roles</code> must be approved by an admin. If you find a planted app with one, ask which admin approved it.</li>
+<li>Here it was <b>Tom Reyes</b>, on Monday at 09:28. The practice table <code>CloudAppEvents</code> has the event.</li></ul></div></details>` },
     { id: 'apps', title: 'Normal or not', covers: [0], html: `
 <p class="lede">No app calls itself a thief. You judge it by whether its habits fit the job that it seems to do.</p>
 <div data-w="worked" data-d="example"></div>
-<p>Now you. Four apps used Graph this week, and two belong here.</p>
+<p><b>Your turn.</b> Four apps used Graph this week, and two belong here.</p>
 <div data-w="graphapps" data-d="apps"></div>
 <div data-w="ask" data-d="askGain"></div>` },
     { id: 'query', title: 'Follow the calls', covers: [0], html: `
@@ -185,12 +192,18 @@ ${row(WH, 'Stops with a new password?', 'Not at once. Also revoke the sessions',
 <p class="lede">A new password locks out the thief. It does not lock out an app that the thief has left behind, because the app has its own key.</p>
 <div data-w="steps" data-d="how"></div>
 <div data-w="graphstop" data-d="stop"></div>
-<div data-w="ask" data-d="askToken"></div>` },
+<div data-w="ask" data-d="askToken"></div>
+<p>If the calls go on for longer than a token lasts, something else is wrong.</p>` },
     { id: 'setup', title: 'Turn the log on', covers: [0], html: `
-<p class="lede">This log is off until you turn it on. If it was off during the attack, nothing can bring it back.</p>
-<p>To choose where the data goes, ask what you will do with it later: ask questions (a workspace), pass it on to another product (Event Hubs), or only keep it (storage).</p>
+<p class="lede">This log is off until you turn it on. If it was off during the attack, nothing can bring it back. Where should the data go?</p>
+<ul><li><b>You will ask questions later:</b> a workspace.</li>
+<li><b>You will pass it on to another product:</b> Event Hubs.</li>
+<li><b>You will only keep it:</b> storage.</li></ul>
 <div data-w="form" data-d="setup"></div>
-<div class="callout note"><b>What you need</b> A license for <b>Entra ID P1 or P2</b>, an Azure subscription, and the role <b>Security Administrator</b>. The place is Entra admin center &gt; Monitoring &amp; health &gt; <b>Diagnostic settings</b>.</div>
+<div class="callout note"><b>What you need</b><ul>
+<li><b>License:</b> Entra ID P1 or P2, and an Azure subscription.</li>
+<li><b>Role:</b> Security Administrator.</li>
+<li><b>Place:</b> Entra admin center &gt; Monitoring &amp; health &gt; <b>Diagnostic settings</b>.</li></ul></div>
 <p>Defender has a similar table of its own:</p>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Sentinel</th><th>Defender</th></tr></thead><tbody>
 ${row(TW, 'Table', '<code>MicrosoftGraphActivityLogs</code>', '<code>GraphAPIAuditEvents</code>')}

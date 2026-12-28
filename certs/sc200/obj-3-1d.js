@@ -5,15 +5,16 @@ const C = { cut: '#3451d1', shape: '#0e9f8e', group: '#8e4ec6', order: '#d4890b'
 
 const data = {
   start: {
-    problem: 'On Monday, an attacker takes over a laptop in accounts payable. Your manager sends you a news article about such attacks and asks: "Are we affected? And what could they get to next?" Your alerts show only what was noticed so far. How do you answer the rest?',
-    idea: 'Keep two lists apart: what <b>has happened</b>, and what <b>could happen</b>. Alerts and logs fill the first list. Weak devices and open paths fill the second. You <b>investigate</b> the first list and <b>close off</b> the second. For each tool in this lesson, ask which list it fills.',
+    problem: 'An attacker takes over a laptop. Your manager sends an article about such attacks: "Are we affected? And what could they get to next?" Your alerts show only what was noticed. How do you answer the rest?',
+    idea: 'Keep two lists apart. For each tool in this lesson, ask which list it fills:',
+    points: ['<b>What has happened:</b> alerts and logs fill this list. You <b>investigate</b> it.', '<b>What could happen:</b> weak devices and open paths fill this list. You <b>close them off</b>.'],
     know: ['Answer "are we affected?" from a threat report, and say what you do not know', 'Read a path on a map and explain why each step is possible', 'Find the one connection that is worth removing', 'Choose between a query and a graph, and give the reason'],
   },
   askUnknown: {
     q: 'An alert names an address with a reputation score of <b>12</b>, which is Unknown. A colleague closes the alert, because "a low score is a good score". What is wrong with that?',
     o: [
       ['The score has to be zero before you may close', false, 'Zero is in the same row of the table as 12. What does this score count: signs of a bad address, or signs of a good one?'],
-      ['A new attack address would look the same', true, 'The score adds up signs that an address is <b>bad</b>. Nothing adds up signs that it is good. An address that the attacker set up yesterday may show no signs yet, so decide by what it did in your own logs.'],
+      ['A new attack address would look the same', true, 'The score adds up only signs that an address is <b>bad</b>. One set up yesterday may show none yet, so decide by what it did in your own logs.'],
       ['A score of 12 means suspicious', false, 'Suspicious starts at 50, so the number was read correctly. What is "few signs found" taken to prove?'],
     ],
   },
@@ -23,7 +24,7 @@ const data = {
       ['That no device here has the weakness', false, 'That would be a count of zero devices. This field shows no count at all. What could be the reason?'],
       ['That the threat has not reached us', false, 'An incident needs a detection first. What if something happened and nothing noticed it?'],
       ['That the report is still loading', false, 'It is a finished report. The words say something about what the report can check, not about time.'],
-      ['Only that nothing was detected', true, 'Zero incidents is about the first list, and only about what was noticed. "Not available" means that no weakness or setting is linked to the report, so the second list was never filled. Use the hunting queries in the analyst report to look for yourself.'],
+      ['Only that nothing was detected', true, 'Zero incidents covers only what was noticed. "Not available" means that no weakness or setting is linked. Use the hunting queries in the analyst report to look for yourself.'],
     ],
   },
   example: {
@@ -31,7 +32,7 @@ const data = {
     rows: [
       ['Three paths. Leo\'s account is in the first one.', 'The first thought is to disable Leo. That stops one path. The other two use accounts that also signed in on this laptop.', 'Do not start at the laptop. <b>Read backwards from the target.</b>'],
       ['All three paths end the same way: the group Web team <b>has permissions to</b> the store.', 'The paths differ at the start and share the last step. One cut there closes all three.', 'Before you cut, ask who needs this connection.'],
-      ['The group has eleven members. Two of them use the keys for their work.', 'Remove it completely, and those two cannot work, so somebody will put it back. The permission is not wrong. It is given to <b>too many people</b>.', 'Give it to a small group for these two, whose accounts are not on this laptop.'],
+      ['The group has eleven members. Two of them use the keys for their work.', 'Remove it completely, and those two cannot work. Somebody will put it back. The permission only goes to <b>too many people</b>.', 'Give it to a small group for these two, whose accounts are not on this laptop.'],
       ['The paths are gone from the map.', 'That is the second list: from now on, it cannot happen this way. It says nothing about last night.', 'Search the logs of the store for visits since the laptop was taken over.'],
     ],
     end: 'read back from the target, find the step that the paths share, cut it so that the work can go on, then check the logs.',
@@ -39,7 +40,7 @@ const data = {
   askNone: {
     q: 'You open the menu for a stolen account and it says <b>No blast radius found</b>. Why do you still investigate the account?',
     o: [
-      ['The map can miss a path that exists', true, 'It is a calculation, with limits: it knows only documented attack methods, looks at up to seven hops, leaves out what your role may not see, and can lag behind recent changes. Also, the account can still read its own mail and files. That harm needs no path.'],
+      ['The map can miss a path that exists', true, 'It knows only documented attack methods, up to seven hops, and what your role may see. It can lag behind changes. The account\'s own mail and files need no path.'],
       ['The message means that the map is broken', false, 'The message is a normal result: no path was calculated. What does the calculation leave out?'],
       ['A blast radius appears only after an attacker has moved on', false, 'The map does not wait for the attacker. It is made from permissions and saved sign-ins. Which of those could it not know about?'],
     ],
@@ -49,7 +50,7 @@ const data = {
     o: [
       ['The picture should be made with GQL', false, 'Another language alone does not help. Think about where the lines in this picture come from.'],
       ['Domain controllers are left out of such pictures', false, 'A domain controller is drawn like any other device, if it is in the data. Which data did the colleague draw?'],
-      ['The picture shows only the rows of the search', true, 'It draws sign-ins that <b>happened</b> yesterday. Whether the laptop <b>could</b> reach DC-01 depends on permissions and group members, and those are not in the rows. For that, use blast radius or a hunting graph.'],
+      ['The picture shows only the rows of the search', true, 'It draws what <b>happened</b>. What the laptop <b>could</b> reach depends on permissions and group members, not in these rows. For that, use blast radius or a hunting graph.'],
       ['It needs more than one day of sign-ins', false, 'More days give more sign-ins. Would they show a permission that nobody has used yet?'],
     ],
   },
@@ -191,11 +192,14 @@ export default {
   summary: 'Read a threat report and say whether it concerns you. Then use graphs to see what an attacker could reach next, and which connection to remove first.',
   sections: [
     { id: 'intel', title: 'Knowledge about attackers', covers: [0], html: `
-<p class="lede">Threat intelligence is what is known about attackers: who they are, how they work, and which addresses and files they use. It becomes useful when you compare it with your own data.</p>
-<p>A news article describes an attack on somebody. It cannot say whether you are next. So look at the last column first: it tells you whether a place can answer <b>"and what about us?"</b></p>
+<p class="lede">Threat intelligence is what is known about attackers:</p>
+<ul><li>who they are</li><li>how they work</li><li>which addresses and files they use</li></ul>
+<p>It becomes useful when you compare it with your own data. So look at the last column first: can this place answer <b>"and what about us?"</b></p>
 <div data-w="explorer" data-d="where"></div>
 <h3>Reputation score of an address or domain</h3>
-<p>Microsoft checks an address against many rules, for example about who hosts it and where its name was registered. The score rises with the signs that it is <b>bad</b>. No sign proves that it is good.</p>
+<p>Microsoft checks an address against many rules, for example about who hosts it and where its name was registered.</p>
+<ul><li>The score rises with the signs that it is <b>bad</b>.</li>
+<li>No sign proves that it is good.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>Score</th><th>Means</th><th>Why</th><th>What you do</th></tr></thead><tbody>
 ${row(SC, '75 to 100', '<b>Malicious</b>', 'It is on Microsoft\'s list of known bad ones', 'Block it, and look for devices that contacted it')}
 ${row(SC, '50 to 74', '<b>Suspicious</b>', 'Three or more signs', 'Look for more traffic to it before you decide')}
@@ -217,8 +221,11 @@ ${row(SC, '0 to 24', '<b>Unknown</b>', 'One sign, or none', 'Judge by what else 
 <li>You can get an email for each new report, export one to PDF, and link a custom detection to a report so that its alerts count there.</li>
 <li>Any Defender license includes the reports, except Defender for Endpoint Plan 1.</li></ul></div></details>` },
     { id: 'blast', title: 'Blast radius', covers: [1], html: `
-<p class="lede">An account or device is lost. Blast radius asks: which important things can be reached from here?</p>
-<p>A path needs no secret trick. It is a chain of ordinary facts: an account <b>is saved</b> on a laptop, the account <b>is in</b> a group, the group <b>may open</b> a server. Each one is there for a good reason. Together they lead an attacker to the server. Remove one, and the chain breaks.</p>
+<p class="lede">An account or device is lost. Blast radius asks: which important things can be reached from here? A path is a chain of ordinary facts:</p>
+<ol><li>An account <b>is saved</b> on a laptop.</li>
+<li>The account <b>is in</b> a group.</li>
+<li>The group <b>may open</b> a server.</li></ol>
+<p>Each one is there for a good reason. Together they lead an attacker to the server. Remove one, and the chain breaks.</p>
 <div data-w="worked" data-d="example"></div>
 <p>Now a map of your own. Try to say each path aloud, connection by connection.</p>
 <div data-w="blast" data-d="blast"></div>
@@ -226,7 +233,7 @@ ${row(SC, '0 to 24', '<b>Unknown</b>', 'One sign, or none', 'Judge by what else 
     { id: 'hunt', title: 'Hunting graphs', covers: [1], html: `
 <p class="lede">Blast radius starts from something that is already lost. A hunting graph lets you look for the open paths before that happens.</p>
 <div data-w="explorer" data-d="graphs"></div>
-<p>To set one up, ask what you already know. Do you know both ends of the path, only the target, or neither? That decides the scenario and its input.</p>
+<p>To set one up, ask what you know: both ends of the path, only the target, or neither? That decides the scenario and its input.</p>
 <div data-w="form" data-d="hunt"></div>
 <h3>More scenarios to know</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th>Scenario</th><th>Input</th><th>Use it to</th></tr></thead><tbody>
@@ -246,7 +253,9 @@ ${row(SN, 'Kerberoast and AS-REP roast paths', 'None', 'Find weak accounts whose
 <li>You see only what your role lets you see, so two analysts can get different graphs.</li></ul></div></details>` },
     { id: 'sentinel', title: 'Microsoft Sentinel graph', covers: [2], html: `
 <p class="lede">Sentinel graph is the engine under blast radius and the hunting graph. It stores things and the connections between them.</p>
-<p>A log is a list of events, one row for each. That is good for counting. But the chain from the first laptop to the last server is not in any single row. You have to find it by joining rows. A graph keeps the connections, so it can simply follow them.</p>
+<ul><li><b>A log</b> is a list of events, one row for each. That is good for counting.</li>
+<li><b>The chain</b> from the first laptop to the last server is not in any single row. In a log, you find it by joining rows.</li>
+<li><b>A graph</b> keeps the connections, so it can simply follow them.</li></ul>
 <div data-w="rowsgraph" data-d="rows"></div>
 <div data-w="kql" data-d="hop"></div>
 <h3>Build your own: custom graphs <span class="tag">preview</span></h3>
@@ -257,11 +266,16 @@ ${row(WH, 'Publish it with a graph job', 'Security Operator, Security Administra
 ${row(WH, 'Query a published graph', '<b>Security data basics (read)</b>')}
 </tbody></table></div>
 <h3>Three names that sound alike</h3>
-<p><b>Sentinel graph</b> connects security data. <b>Visualize as graph</b> in advanced hunting only draws the rows of your query. <b>Microsoft Graph</b> has nothing to do with either: it is a programming interface for Microsoft 365 and other services.</p>
+<ul><li><b>Sentinel graph</b> connects security data.</li>
+<li><b>Visualize as graph</b> in advanced hunting only draws the rows of your query.</li>
+<li><b>Microsoft Graph</b> has nothing to do with either. It is a programming interface for Microsoft 365 and other services.</li></ul>
 <div data-w="ask" data-d="askDraw"></div>
-<p>To choose, look at the question. <b>How many, or which rows?</b> Use KQL. <b>What is connected, over any number of steps?</b> Use a graph.</p>
+<p>To choose, look at the question:</p>
+<ul><li><b>How many, or which rows?</b> Use KQL.</li>
+<li><b>What is connected, over any number of steps?</b> Use a graph.</li></ul>
 <div data-w="pick" data-d="tool"></div>
-<details class="deep"><summary>Tenants that joined after September 23, 2026</summary><div><p>They use Microsoft Fabric, Microsoft's data platform, for this: its notebooks and Fabric Graph. If a new customer cannot find <b>Graphs</b> in the menu, a stronger role does not help.</p></div></details>` },
+<details class="deep"><summary>Tenants that joined after September 23, 2026</summary><div><ul><li>They use Microsoft Fabric, Microsoft's data platform, for this: its notebooks and Fabric Graph.</li>
+<li>If a new customer cannot find <b>Graphs</b> in the menu, a stronger role does not help.</li></ul></div></details>` },
   ],
   data,
   traps: [

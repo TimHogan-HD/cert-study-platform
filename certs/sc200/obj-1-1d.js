@@ -5,8 +5,9 @@ const starts = p => v => v.n.startsWith(p), at = (x, k) => x.who === k;
 
 const data = {
   start: {
-    problem: 'It is Sunday, 02:00. A program on a laptop begins to encrypt the files on a server. The first analyst arrives at 08:00. Defender could stop it within minutes, without asking anyone. But the same automation could also remove a file that a server needs to run. How much may Defender do alone, and on which devices?',
-    idea: 'Waiting for a person has a cost, and so does a mistake. Let Defender act alone where <b>waiting costs more</b>. Let it ask first where <b>a mistake costs more</b>. Device groups are how you tell it which devices are which.',
+    problem: 'Sunday, 02:00: a laptop begins to encrypt the files on a server. The first analyst arrives at 08:00. Defender could stop it alone, but could also remove a needed file. What may it do alone, and where?',
+    idea: 'Waiting for a person has a cost, and so does a mistake. Ask which one costs more. Device groups are how you tell Defender which devices are which.',
+    points: ['<b>Waiting costs more:</b> let Defender act alone.', '<b>A mistake costs more:</b> let it ask first.'],
     know: ['Put device groups in an order that gives each device the right one', 'Choose an automation level by weighing a delay against a mistake', 'Explain why someone with the right role still cannot act on a device', 'Prepare attack disruption, and make the smallest exception', 'Bring an account back in an order that keeps the attacker out'],
   },
   askOne: {
@@ -14,7 +15,7 @@ const data = {
     o: [
       ['It does: the stricter setting counts', false, 'That would be one way to solve it, but Defender has another. What does the rank decide?'],
       ['It does: access comes from one group, the level from the other', false, 'Both come with the group. How many groups can one device join?'],
-      ['A device needs one clear answer, so it joins one group', true, 'Nobody can remove a file at once and also ask first. So Defender gives each device one group: the one with the highest rank that fits. You decide such cases by the order, not by adding tags.'],
+      ['A device needs one clear answer, so it joins one group', true, 'Nobody can remove a file at once and also ask first. So each device gets one group: the highest rank that fits. You decide by the order, not by tags.'],
     ],
   },
   example: {
@@ -22,14 +23,14 @@ const data = {
     rows: [
       ['The device page shows the group <b>All Windows PCs</b>, not Machines.', 'Tempting: "The rule of Machines must be wrong." But the name does start with SCAN-. So the device fits <b>both</b> groups.', 'Compare the ranks, not the rules.'],
       ['All Windows PCs has rank 1. Machines has rank 4.', 'The large group is asked first and takes everything. A tag would add another match, and the large group would still come first.', 'Move Machines above All Windows PCs.'],
-      ['Now choose the level for Machines. If any file is removed by mistake, parcels stop.', '"No automated response" sounds like the careful choice. But it also takes the group out of attack disruption. At night, nobody would stop an attack there.', 'Choose <b>Semi, all folders</b>: each file waits for a person, and disruption still protects the PC.'],
+      ['Now choose the level for Machines. If any file is removed by mistake, parcels stop.', '"No automated response" sounds careful. But it also takes the group out of attack disruption, so nobody stops an attack at night.', 'Choose <b>Semi, all folders</b>: each file waits for a person, and disruption still protects the PC.'],
     ],
     end: 'which groups fit, which one comes first, and what costs more on this device: a delay or a mistake?',
   },
   askWait: {
     q: 'A server has the level <b>Semi, all folders</b>. On Friday, Defender finds a harmful file there. Everyone is busy, and nobody opens the Action center for ten days. Where is the file now?',
     o: [
-      ['Still on the server', true, 'A pending action is only a question. After 7 days without an answer it expires, and that counts as a no. So a level that asks is safe only if someone answers. If nobody reads the Action center, Full is the better choice.'],
+      ['Still on the server', true, 'After 7 days without an answer, a pending action expires, and that counts as a no. A level that asks needs someone who answers. Otherwise, Full is better.'],
       ['Removed after 7 days, to be safe', false, 'Seven days do matter here. But what does Defender do with a question that nobody answers?'],
       ['In quarantine, waiting for a decision', false, 'Moving it to quarantine is the very action that waits. Has anyone allowed it?'],
       ['Removed on Friday, because it was harmful', false, 'Being harmful is not enough at this level. Which files may Defender remove here without asking?'],
@@ -39,7 +40,7 @@ const data = {
     q: 'Your servers have the level <b>Semi, all folders</b>, so that every file waits for approval. At 02:00, attack disruption recognizes ransomware that spreads from one of them. What does it do?',
     o: [
       ['It waits for approval, like everything else there', false, 'The level is about single files. Is disruption busy with a file here, or with something larger?'],
-      ['It acts at once', true, 'The level answers one question: may this <b>file</b> be removed? Disruption stops a whole attack, and only when Defender is almost certain. Waiting until morning would cost far more than a mistake, so it does not ask. Only the level No automated response keeps it away.'],
+      ['It acts at once', true, 'The level is about removing one <b>file</b>. Disruption stops a whole attack, when almost certain, and does not ask: waiting costs more. Only No automated response keeps it away.'],
       ['Nothing, because only the level Full allows it', false, 'Full is recommended, but it is not the only level that works. Which single level takes a group out?'],
     ],
   },
@@ -48,20 +49,20 @@ const data = {
     o: [
       ['Nothing, because the account is off', false, 'Read the row again. Who refuses the account? Has anything changed in the account itself?'],
       ['Open a file share on a server with Defender', false, 'That is just what is refused: devices with Defender turn the account away. Where is there no such device in between?'],
-      ['Sign in to the mailbox in the cloud', true, 'Containing works on your devices: they refuse the account. The account itself stays on, and the cloud does not ask your devices. To close that way too, the cloud account must be suspended and its sessions ended.'],
+      ['Sign in to the mailbox in the cloud', true, 'Your devices refuse the account, but it stays on, and the cloud does not ask your devices. To close that way too, suspend the cloud account and end its sessions.'],
       ['Move to another server by Remote Desktop', false, 'If that server has Defender, it refuses the account. This action is made to stop such moves. What does it not reach?'],
     ],
   },
   askUndo: {
     q: 'Priya calls: "I cannot sign in, and I have a deadline." Disruption turned the account off an hour ago. A manager says: "Turn it on now, and investigate later." What happens then?',
     o: [
-      ['The attacker can sign in again too', true, 'The password that was stolen still works. Turning the account off closed the door, and turning it on opens it for both of them. So first read the evidence, clean the device, and change the password. Undo comes <b>last</b>.'],
+      ['The attacker can sign in again too', true, 'The stolen password still works, so turning the account on lets both of them in. First read the evidence, clean the device, and change the password. Undo comes <b>last</b>.'],
       ['Nothing bad, because the attack is over', false, 'It was cut off, not cleaned up. What does the attacker still know?'],
       ['Disruption turns it off again within minutes, so it is safe to try', false, 'You cannot rely on that. It acts only when it is almost certain of an attack. What could the attacker do before that?'],
     ],
   },
   recall: { id: '11d', items: [
-    ['How do you choose an automation level?', 'Ask what costs more on these devices: waiting for a person, or a file removed by mistake. If waiting costs more, choose Full. If a mistake costs more, choose a Semi level, and make sure that someone answers.'],
+    ['How do you choose an automation level?', ['Ask what costs more on these devices:', '<b>Waiting for a person:</b> choose Full', '<b>A file removed by mistake:</b> choose a Semi level, and make sure that someone answers']],
     ['Why do small, special groups stand above large ones?', 'A device joins only the first group that fits. A large group at the top would take the special devices too.'],
     ['An analyst may isolate devices, but not this one. How is that possible?', 'The role says what the person may do. The device group says where. They need both.'],
     ['Why is No automated response not the careful choice?', 'It removes nothing and asks nobody, and it takes the group out of attack disruption. During an attack at night, nobody acts.'],
@@ -183,11 +184,16 @@ export default {
   sections: [
     { id: 'groups', title: 'Device groups', covers: [2], html: `
 <p class="lede">A device group answers two questions for each device: who may open it, and what may Defender do there without asking?</p>
-<p>The answers differ, because the devices do. A mistake on one laptop disturbs one person. A mistake on the server that checks all sign-ins disturbs everybody.</p>
-<p>You write a rule for each group, based on name, domain, tag, or operating system. Groups have a <b>rank</b>. Rank 1 is the highest. Defender goes down the list from there, and a device joins <b>the first group that fits</b>, and no other. A device that fits none goes to <b>Ungrouped devices (default)</b>.</p>
+<ul><li><b>A laptop:</b> a mistake there disturbs one person.</li>
+<li><b>The server that checks all sign-ins:</b> a mistake there disturbs everybody.</li></ul>
+<h3>Which group a device joins</h3>
+<ul><li><b>Rule:</b> you write one for each group, based on name, domain, tag, or operating system.</li>
+<li><b>Rank:</b> Defender goes down the list from rank 1, the highest. A device joins <b>the first group that fits</b>, and no other.</li>
+<li><b>No match:</b> the device goes to <b>Ungrouped devices (default)</b>.</li></ul>
 <div data-w="ask" data-d="askOne"></div>
-<p>With <b>User access</b> you choose the team that may open the devices of a group. If you choose nobody, the group is open to <b>everyone</b> who can use the portal.</p>
-<p>You set all of this under <b>Settings &gt; Endpoints &gt; Permissions &gt; Device groups</b>.</p>
+<h3>Who may open its devices</h3>
+<ul><li><b>User access:</b> you choose the team. If you choose nobody, the group is open to <b>everyone</b> who can use the portal.</li>
+<li><b>Where you set all of this:</b> Settings &gt; Endpoints &gt; Permissions &gt; Device groups.</li></ul>
 <details class="deep"><summary>Rules for device groups</summary><div><ul class="dense">
 <li>Select <b>Apply changes</b> at the end. It can take from minutes to several hours.</li>
 <li>Between two properties the rule means AND. Between several values of one property it means OR, with up to 10 values.</li>
@@ -195,8 +201,9 @@ export default {
 <li>Ungrouped devices cannot be deleted or moved, but you can set its level and access.</li>
 <li>One tenant can have 2,000 groups. Defender for Business has none: there, the level is always Full.</li></ul></div></details>` },
     { id: 'levels', title: 'Automation levels', covers: [2], html: `
-<p class="lede">The level says which harmful files may be removed at once, and which wait for a person. The names say what needs approval: "Semi, core folders" means "ask me about core folders".</p>
-<p>The Semi levels follow the damage that a mistake could do. A wrong file removed from Downloads hurts nobody. A wrong file removed from the Windows folder can stop the computer. A file that waits stays where it is, and the question expires after 7 days.</p>
+<p class="lede">The level says which harmful files are removed at once, and which wait for a person. "Semi, core folders" means "ask me about core folders".</p>
+<ul><li><b>The Semi levels follow the damage of a mistake.</b> A wrong file removed from Downloads hurts nobody. One from the Windows folder can stop the computer.</li>
+<li><b>A file that waits</b> stays where it is. The question expires after 7 days.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>Level</th><th>Removed at once</th><th>Waits for approval</th></tr></thead><tbody>
 ${row(LV, '<b>Full</b> (Microsoft recommends it)', 'Everything harmful', 'Nothing')}
 ${row(LV, 'Semi, core folders', 'Files outside the system folders', 'Files in system folders, such as <code>\\Windows\\*</code>')}
@@ -211,10 +218,13 @@ ${row(LV, 'No automated response', 'Nothing', 'Nothing. Nobody is asked either')
 <div data-w="worked" data-d="example"></div>
 <p>Now your turn, with six groups. Change the order, the levels, and the user access until all wishes are met.</p>
 <div data-w="ranker" data-d="rank"></div>
-<div class="callout note"><b>Changed in September 2026</b> On devices, the automated investigation no longer runs as something separate. It is part of the antivirus, and you cannot start it by hand. The levels are still in the exam outline, and they still decide whether attack disruption covers a group.</div>` },
+<div class="callout note"><b>Changed on devices in September 2026</b><ul>
+<li>The automated investigation no longer runs as something separate. It is part of the antivirus, and you cannot start it by hand.</li>
+<li>The levels are still in the exam outline. They still decide whether attack disruption covers a group.</li></ul></div>` },
     { id: 'access', title: 'Who may do what', covers: [2], html: `
-<p class="lede">To act on a device, a person needs two things: a role that allows the action, and access to the device's group. The role says <b>what</b>, the group says <b>where</b>.</p>
-<p>The permissions become stronger from row to row: look, handle alerts, act on devices, change settings. Give each person the lowest one that is enough for the job.</p>
+<p class="lede">To act on a device, a person needs two things. The role says <b>what</b> they may do, and access to the device's group says <b>where</b>.</p>
+<ul><li><b>From row to row, the permissions become stronger:</b> look, handle alerts, act on devices, change settings.</li>
+<li><b>Give each person the lowest one</b> that is enough for the job.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>To do this</th><th>Permission today</th><th>Older name</th></tr></thead><tbody>
 ${row(PM, 'See alerts and devices', 'Security data basics (read)', 'View data')}
 ${row(PM, 'Handle alerts, run scans, set tags', 'Alerts (manage)', 'Alerts investigation')}
@@ -224,7 +234,8 @@ ${row(PM, 'Change things with live response', 'Advanced live response', 'Live re
 ${row(PM, 'Tune alerts, add indicators', 'Detection tuning (manage)', 'Manage security settings')}
 ${row(PM, 'Change advanced features, roles, and device groups', 'System settings', 'Manage portal system settings')}
 </tbody></table></div>
-<p>The names under "Permission today" belong to <b>unified role-based access control</b>, one place for the roles of all Defender products. To change device groups, you need Security Administrator or the permission System settings.</p>
+<ul><li><b>Permission today:</b> these names belong to <b>unified role-based access control</b>, one place for the roles of all Defender products.</li>
+<li><b>To change device groups,</b> you need Security Administrator or the permission System settings.</li></ul>
 <details class="deep"><summary>New and old roles</summary><div><ul class="dense">
 <li>Companies that started with Defender for Endpoint after February 16, 2025 have only the unified roles.</li>
 <li>They are under <b>System &gt; Permissions &gt; Microsoft Defender XDR &gt; Roles</b>. For an older company, they do nothing until someone <b>activates</b> them for each product.</li>
@@ -245,7 +256,9 @@ ${row(['', 'On devices', 'In email'], 'Start by hand', 'No longer. Run a full an
 ${row(['', 'On devices', 'In email'], 'What decides if it asks', 'The automation level of the device group, says the documentation', 'MDO automation settings. By default it always asks')}
 ${row(['', 'On devices', 'In email'], 'Older questions', 'May still say "Initiate automated investigation"', 'No change')}
 </tbody></table></div>
-<p>In email, the answer depends on the sign that the messages share. The same bad link is a strong sign. Two messages that only look alike may be harmless, so a person should look.</p>
+<p>In email, the answer depends on the sign that the messages share:</p>
+<ul><li><b>The same bad link</b> is a strong sign.</li>
+<li><b>Messages that only look alike</b> may be harmless, so a person should look.</li></ul>
 <div data-w="form" data-d="mdo"></div>
 <p>The automatic action for email is always <b>Soft delete</b>. A cluster with more than <b>10,000 messages</b> waits for a person in any case.</p>
 <h3>The Action center</h3>
@@ -255,9 +268,15 @@ ${row(['', 'On devices', 'In email'], 'Older questions', 'May still say "Initiat
 <li>To find what automation did with email: <b>Decided by</b> is Automation in the history. In hunting, look in <code>EmailPostDeliveryEvents</code> for the action type <code>Automated Remediation</code>.</li>
 <li>Actions on devices can be approved with Security Administrator or Response (manage). Actions on email need Security Administrator and the role <b>Search and Purge</b>.</li></ul>` },
     { id: 'disrupt', title: 'Automatic attack disruption', covers: [1], html: `
-<p class="lede">Attack disruption looks at a whole attack, not at one alert. When Defender is almost certain (99% or more), it cuts the attacker off within minutes and asks nobody.</p>
-<p>It covers attacks such as ransomware run by a person, business email compromise (fraud with a stolen mailbox), and phishing that steals the session between the user and the real site (adversary-in-the-middle).</p>
-<p>Think of a fire door. It closes by itself when there is smoke, because a fire spreads faster than anyone can decide. If it was a false alarm, you open the door again. Disruption works the same way: it does not repair anything, it <b>stops the spread</b>, and each action can be undone.</p>
+<p class="lede">Attack disruption looks at a whole attack, not one alert. When Defender is almost certain (99% or more), it cuts the attacker off within minutes and asks nobody.</p>
+<h3>Examples of attacks it covers</h3>
+<ul><li><b>Ransomware</b> run by a person.</li>
+<li><b>Business email compromise:</b> fraud with a stolen mailbox.</li>
+<li><b>Adversary-in-the-middle:</b> phishing that steals the session between the user and the real site.</li></ul>
+<h3>It works like a fire door</h3>
+<ul><li><b>It closes by itself</b> when there is smoke, because a fire spreads faster than anyone can decide.</li>
+<li><b>It does not repair anything.</b> It stops the spread.</li>
+<li><b>After a false alarm,</b> you open the door again: each action can be undone.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th></th><th>Automated investigation</th><th>Attack disruption</th><th>Playbook</th></tr></thead><tbody>
 ${row(TL, 'Works on', 'One alert and its evidence', 'A whole attack in progress', 'What you design')}
 ${row(TL, 'Goal', 'Clean up', 'Stop it from spreading', 'Your own steps')}
@@ -265,7 +284,7 @@ ${row(TL, 'Example', 'Delete a bad email', 'Contain a device', 'Open a ticket')}
 ${row(TL, 'Asks first', 'It depends on the settings', 'No', 'Only if you build that in')}
 </tbody></table></div>
 <div data-w="ask" data-d="askSemi"></div>
-<p>To read the next table, ask <b>who refuses</b>: the other devices, the device itself, the directory in the office, or the cloud. An action reaches no further than that.</p>
+<p>To read the next table, ask <b>who refuses</b>: the other devices, the device itself, the office directory, or the cloud. An action reaches no further than that.</p>
 <div data-w="explorer" data-d="acts"></div>
 <div data-w="ask" data-d="askContain"></div>
 <h3>Is it ready to work?</h3>
@@ -279,7 +298,9 @@ ${row(TL, 'Asks first', 'It depends on the settings', 'No', 'Only if you build t
 <li><b>Mailbox auditing</b> in Exchange Online.</li></ul>
 <p>Some things must never be cut off. Each exception is also a place where an attacker is left alone, so make it as small as you can.</p>
 <div data-w="form" data-d="dis"></div>
-<p>All exceptions are under <b>Settings &gt; Microsoft Defender XDR &gt; Automated response</b>: users on the page <b>Identities</b>, and addresses or ranges under <b>Devices</b>, on the tab <b>Policy application</b>. A Security Administrator can set them.</p>` },
+<p>All exceptions are under <b>Settings &gt; Microsoft Defender XDR &gt; Automated response</b>. A Security Administrator can set them:</p>
+<ul><li><b>Users:</b> on the page <b>Identities</b>.</li>
+<li><b>Addresses or ranges:</b> under <b>Devices</b>, on the tab <b>Policy application</b>.</li></ul>` },
     { id: 'after', title: 'After it has acted', covers: [1], html: `
 <p class="lede">Someone calls: "I cannot sign in." First find out if Defender did that, and why.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Where you see it</th><th>What you see</th></tr></thead><tbody>

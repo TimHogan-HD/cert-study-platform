@@ -83,6 +83,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 ## Design and content rules
 
 - **Interactive first, few words.** One-line `lede` per section, with the content carried by figures. Long text goes in `<details class="deep">`.
+- **Short pieces, not paragraphs.** One idea in a block of text, then a figure, list or table, and never two paragraphs in a row. Comparisons become tables, sequences become numbered lists, reasons and conditions become 2 to 4 bullets with a bold lead. Keep the "why" and every fact. In lessons with `data.start`, `check.js` enforces word limits. A `worked` cell or `recall` answer can be a list: the point, then its bullets.
 - **Comparable things show side by side.** Don't hide a comparison behind clicks: start with the table view.
 - **Sequences are static.** Message flows (TCP, DHCP, …) show every step and its explanation top to bottom. Don't turn them into click-to-advance steppers.
 - **Show a query whole, the way the editor shows it.** A figure that takes a query apart (`kqlflow`, a `worked` example with `query`) also shows it in one block with line numbers. For a query on its own, use `kqlcode`, not one line of inline code.

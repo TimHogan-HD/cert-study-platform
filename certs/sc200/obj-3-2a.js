@@ -5,8 +5,9 @@ const C = { cut: '#3451d1', shape: '#0e9f8e', group: '#8e4ec6', order: '#d4890b'
 
 const data = {
   start: {
-    problem: 'The firewall writes millions of rows a day. Keeping them all in fast storage costs too much, so after a while they are only in cheap, slow storage. Now you want to know: did any computer contact this address in spring? And please tell us each night if it happens again. How do you search what you cannot afford to keep at hand?',
-    idea: 'Read the large pile <b>once</b>, and keep only the <b>small part you need</b> in fast storage. After that, all the quick tools can work with the small part. The tools in this lesson differ in three things: which pile they read, what they bring back, and how often.',
+    problem: 'The firewall writes millions of rows a day. Old ones are only in cheap, slow storage. Did any computer contact this address in spring? Does it happen again? How do you search what you cannot keep at hand?',
+    idea: 'Read the large pile <b>once</b>, and keep only the <b>small part you need</b> in fast storage. All the quick tools can work with that. The tools here differ in three things:',
+    points: ['Which pile they read', 'What they bring back', 'How often they do it'],
     know: ['Choose a search from where the data is, what you need, and how often', 'Explain why a job must stop reading 15 minutes before now', 'Turn rows from cheap storage into an alert', 'Decide which columns a summary must keep, before the full log is gone'],
   },
   ways: {
@@ -19,11 +20,11 @@ const data = {
     ],
   },
   example: {
-    title: 'A supplier was hacked in May', q: 'This case is made up. It is December. A supplier asks: "Did anybody use our network to sign in to your accounts <b>since May</b>? Which accounts, and how often?" Your sign-in logs stay in fast storage for 90 days. Older ones are only in the data lake.',
+    title: 'A supplier was hacked in May', q: 'This case is made up. It is December. A supplier asks: "Did anybody use our network to sign in to your accounts <b>since May</b>? Which accounts, and how often?"',
     rows: [
-      ['Since May. That is longer than 90 days.', 'A hunting query would run and show some rows. That is the danger: it finds September to December and <b>looks complete</b>. No error says that May is missing.', 'Read from the data lake.'],
+      [['Since May. That is longer than 90 days:', 'Your sign-in logs stay in fast storage for 90 days', 'Older ones are only in the data lake'], ['A hunting query would run and show some rows. That is the danger:', 'It finds September to December and <b>looks complete</b>', 'No error says that May is missing'], 'Read from the data lake.'],
       ['Which accounts, and how often.', 'A search job reaches back to May too. But it brings back rows. It cannot count them for each account.', 'You need full KQL on old data.'],
-      ['One question, asked once.', 'Restore allows full KQL too, but not for logs that are only in the data lake. And you pay for the whole period, which is worth it for many different questions, not for one.', 'Run a <b>KQL job, one time</b>.'],
+      ['One question, asked once.', ['Restore allows full KQL too, but:', 'not for logs that are only in the data lake', 'you pay for the whole period, which is worth it for many different questions, not for one'], 'Run a <b>KQL job, one time</b>.'],
       ['The result will have one row for each account.', 'The heavy reading happens once. What is left is tiny, so fast storage for it costs little.', 'Let the job save it in the analytics tier, and ask the next questions there.'],
     ],
     end: 'where is the data, what must come back, how often? Each answer removes tools from the list. Also ask what a quick query would leave out <b>without telling you</b>.',
@@ -32,7 +33,7 @@ const data = {
     q: 'A query found 40 results yesterday and 40 today. Results delta is <b>0</b>. Can there still be something new?',
     o: [
       ['No, because the same 40 rows were found again', false, 'The page did not compare the rows. Which two numbers did it subtract?'],
-      ['Yes, because the delta compares counts, not rows', true, 'If ten old results stop and ten new ones start, the count stays at 40. So the delta is good for choosing <b>where to look first</b>. It does not prove that nothing changed.'],
+      ['Yes, because the delta compares counts, not rows', true, 'If ten old results stop and ten new ones start, the count stays at 40. The delta shows <b>where to look first</b>. It does not prove that nothing changed.'],
       ['Yes, because 0 means that the data source is missing', false, 'A missing source shows N/A. Here the query ran twice and found something both times. What is lost when 40 rows become one number?'],
       ['No, because an attack always raises the number', false, 'It often does. Now think of a day on which some harmless results also disappear.'],
     ],
@@ -42,33 +43,33 @@ const data = {
     o: [
       ['An analytics rule cannot compare two tables', false, 'It can: its query may join tables. Think about the amount of data that the job would move.'],
       ['A job can save only rows that match something', false, 'A job saves whatever its query returns, also all rows. Why were these rows in the lake and not in the analytics tier?'],
-      ['You pay for fast storage of every row', true, 'It would work, but the lake was chosen to avoid exactly that cost. The job should do the heavy comparing <b>next to the pile</b> and bring up only the few matches.'],
+      ['You pay for fast storage of every row', true, 'It would work, but the lake was chosen to avoid that cost. The job should compare <b>next to the pile</b> and bring up only the few matches.'],
     ],
   },
   askLate: {
     q: 'Your hourly job uses <code>ago(75m) .. ago(15m)</code>. The logs of one branch office reach the lake <b>40 minutes</b> late. What happens to them?',
     o: [
-      ['Many are never saved', true, 'A row from 20 minutes before the run lies inside the window, but it has not arrived yet. The next run reads the next hour and does not look back. So the gap at the end must be as long as the <b>slowest</b> source: here at least 40 minutes, with both ends of the window moved.'],
+      ['Many are never saved', true, 'The newest rows have not arrived yet, and the next run does not look back. The gap must fit the <b>slowest</b> source: at least 40 minutes, with both ends moved.'],
       ['The next run picks them up', false, 'The next run chooses rows by the time in <code>TimeGenerated</code>. Which hour does it ask for?'],
       ['They are saved twice', false, 'That needs two runs whose windows overlap. Do these windows overlap?'],
       ['The job waits until they have arrived', false, 'A job does not know that rows are missing. It reads what is there at that moment and ends.'],
     ],
   },
   askGone: {
-    q: 'A summary rule has kept <b>connections per destination and day</b> for a year. The full log is deleted after 30 days. Today you learn that a destination was bad in spring. You add <code>SourceIP</code> to the rule. What will it tell you about spring?',
+    q: 'A summary rule has kept <b>connections per destination and day</b> for a year. The full log is deleted after 30 days. You learn that a destination was bad in spring, and add <code>SourceIP</code>. What will that say about spring?',
     o: [
       ['Which computers connected, after the next run', false, 'The next run reads the next slice of new data. Where would it find the rows of spring?'],
       ['How many computers connected, but not which', false, 'To count computers, you would need to tell them apart. Did the old totals keep anything about the computer?'],
       ['Which computers connected, once a year has passed', false, 'Waiting adds new days only. What is left of the days in spring?'],
-      ['Nothing new', true, 'The totals show that connections were made, not by whom. The rule cannot go back, and the rows are deleted. So choose the columns by the questions you may ask <b>later</b>, and keep the full log long enough to investigate.'],
+      ['Nothing new', true, 'The rule cannot go back, and the full rows are deleted. Choose columns for the questions you may ask <b>later</b>, and keep the full log long enough to investigate.'],
     ],
   },
   recall: { id: '32a', items: [
-    ['Which three questions choose the search for you?', 'Where is the data, what must come back (all rows, totals, or answers to many questions), and how often?'],
-    ['Why does an alert from data lake logs need two tools?', 'An analytics rule cannot read the lake, and a KQL job cannot raise an alert. The job saves the matches in the analytics tier, and the rule reads them there.'],
+    ['Which three questions choose the search for you?', ['Ask:', 'Where is the data?', 'What must come back: all rows, totals, or answers to many questions?', 'How often?']],
+    ['Why does an alert from data lake logs need two tools?', ['Each one can do only half:', '<b>The KQL job</b> reads the lake, but cannot raise an alert. It saves the matches in the analytics tier', '<b>The analytics rule</b> cannot read the lake. It reads the matches there, and raises the alert']],
     ['Why does the window of a job end 15 minutes ago, and not now?', 'New rows need up to 15 minutes to reach the lake. A window that ends now misses the late ones, and the next run does not look back.'],
-    ['Why should a summary rule have no time filter of its own?', 'The rule already gives each run its slice of time. Your filter would cut a part out of that slice, and those rows would be missing from the totals.'],
-    ['When is restore better than a KQL job?', 'When you have many different questions about one old period. You pay for its size and for the days that you keep it, and not for a new scan with each question.'],
+    ['Why should a summary rule have no time filter of its own?', 'The rule already gives each run its slice of time. Your filter would cut a part out, and those rows would be missing from the totals.'],
+    ['When is restore better than a KQL job?', ['When you have many different questions about one old period.', 'You pay for its size and for the days that you keep it', 'You do not pay for a new scan with each question']],
   ] },
   find: {
     title: 'Which search fits?', tasks: [
@@ -200,16 +201,20 @@ export default {
   summary: 'Choose the right way to search old, large, or repeating data. Then build a KQL job that misses no rows, and a summary rule that keeps only what you need.',
   sections: [
     { id: 'choose', title: 'Choose the search', covers: [0, 1, 2], html: `
-<p class="lede">Logs are like paper files. The recent ones are on your desk, the old ones are in the basement. How you search depends on where the paper is.</p>
-<p>The desk is the <b>analytics tier</b>: fast, and expensive to fill. The basement is the <b>data lake</b>: cheap, large, and slow. Here is what each tool would be in that office.</p>
+<p class="lede">Logs are like paper files. How you search depends on where the paper is:</p>
+<ul><li><b>Recent ones are on your desk.</b> This is the <b>analytics tier</b>: fast, and expensive to fill.</li>
+<li><b>Old ones are in the basement.</b> This is the <b>data lake</b>: cheap, large, and slow.</li></ul>
+<p>Here is what each tool would be in that office:</p>
 <div data-w="steps" data-d="ways"></div>
 <p>To choose, ask three questions: where is the data, what must come back, and how often?</p>
 <div data-w="worked" data-d="example"></div>
 <div data-w="finder" data-d="find"></div>` },
     { id: 'hunting', title: 'Hunting queries', covers: [0], html: `
 <p class="lede">The Hunting page holds saved questions. Each looks for one trick of attackers. Run them at least once a week.</p>
-<p>Nobody can read thousands of results. So look at what <b>changed</b>, not at what is large: a high number that is there each day is usually how your company works.</p>
-<p><b>Example page.</b> The numbers are made up. <b>Results delta</b> compares the last 24 hours with the 24 hours before.</p>
+<ul><li><b>Look at what changed, not at what is large.</b> Nobody can read thousands of results.</li>
+<li><b>A high number that is there each day</b> is usually how your company works.</li>
+<li><b>Results delta</b> compares the last 24 hours with the 24 hours before.</li></ul>
+<p><b>Example page.</b> The numbers are made up.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Query</th><th>Results</th><th>Results delta</th><th>Source</th></tr></thead><tbody>
 ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>New inbox rules</b>', '6', '+6', 'Custom')}${row(QL, '<b>Rare countries</b>', 'N/A', 'N/A', 'Solution')}${row(QL, '<b>Refused connections</b>', '9,120', '-240', 'Solution')}
 </tbody></table></div>
@@ -218,27 +223,30 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <div data-w="ask" data-d="askDelta"></div>
 <ul class="dense">
 <li><b>N/A</b> means that the data source is missing. <b>0</b> means that the query looked and found nothing.</li>
-<li>Queries come with solutions from the <b>Content hub</b>, or you write your own. You can edit only those with the source <b>Custom</b>. <b>Clone</b> any other one, and edit the copy.</li>
-<li>A new query has a name, KQL, mapped entities, and MITRE ATT&amp;CK tactics and techniques.</li>
-<li>A query marked as a <b>favorite</b> runs each time the page opens. It still raises no alert.</li>
-<li>To monitor hunting as a whole, watch for N/A, jumps in the delta, and hunts that nobody closes.</li></ul>
-<p>A hunting query may be noisy, because a person reads the result. Once a rule raises an alert for each row, the noise becomes work for the whole team. That is the difference between these three:</p>
+<li><b>Source:</b> queries come with solutions from the <b>Content hub</b>, or you write your own.</li>
+<li><b>Edit:</b> only those with the source <b>Custom</b>. <b>Clone</b> any other one, and edit the copy.</li>
+<li><b>A new query</b> has a name, KQL, mapped entities, and MITRE ATT&amp;CK tactics and techniques.</li>
+<li><b>A favorite</b> runs each time the page opens. It still raises no alert.</li>
+<li><b>To monitor hunting as a whole,</b> watch for N/A, jumps in the delta, and hunts that nobody closes.</li></ul>
+<p>A hunting query may be noisy, because a person reads the result. Once a rule raises an alert for each row, that noise is work for everybody.</p>
 <div data-w="explorer" data-d="purpose"></div>
 <h3>Keep the work together: hunts <span class="tag">preview</span></h3>
 <div data-w="steps" data-d="hunts"></div>
-<div class="callout note"><b>Older material</b> <b>Livestream</b> no longer exists. Use an analytics rule or a KQL job. <b>Bookmarks</b> can be created only in the Azure portal. In the Defender portal, use <b>Link to incident</b> in advanced hunting.</div>
+<div class="callout note"><b>Older material</b><ul>
+<li><b>Livestream</b> no longer exists. Use an analytics rule or a KQL job.</li>
+<li><b>Bookmarks</b> can be created only in the Azure portal. In the Defender portal, use <b>Link to incident</b> in advanced hunting.</li></ul></div>
 <details class="deep"><summary>Where it is, and who may do it</summary><div><ul class="dense">
 <li>In the Defender portal: <b>Investigation &amp; response &gt; Hunts</b>, then the <b>Queries</b> tab.</li>
 <li>The older menu says <b>Microsoft Sentinel &gt; Threat management &gt; Hunting</b>.</li>
 <li>Creating queries and hunts needs <b>Microsoft Sentinel Contributor</b>. Reader can look.</li>
 <li>Old bookmarks are in the table <code>HuntingBookmark</code>.</li></ul></div></details>` },
     { id: 'jobs', title: 'KQL jobs in the data lake', covers: [1], html: `
-<p class="lede">The data lake keeps logs for years at a low price, but the rules that raise alerts cannot read it. A KQL job closes that gap: it reads the lake and saves the useful rows in a table.</p>
+<p class="lede">The data lake keeps logs for years at a low price, but alert rules cannot read it. A KQL job can. It saves useful rows in a table.</p>
 <div data-w="explorer" data-d="tiers"></div>
 <div data-w="steps" data-d="path"></div>
 <div data-w="ask" data-d="askCopy"></div>
 <h3>Which slice of time should each run read?</h3>
-<p>Think of a mail round every hour. If you collect up to this very minute, a letter that is still on its way misses the round. The next round does not look for it either.</p>
+<p>Think of an hourly mail round. If you collect up to this minute, a letter still on its way is missed, and the next round ignores it.</p>
 <div data-w="jobwindow" data-d="window"></div>
 <div data-w="ask" data-d="askLate"></div>
 <div data-w="kql" data-d="jobs"></div>
@@ -257,10 +265,14 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <li>If a job runs out of time, a part of the result may still be saved.</li>
 <li>No <code>#</code> or <code>-</code> in the name. You cannot change the output columns later.</li>
 <li><code>externaldata()</code>, <code>ingestion_time()</code>, and your own saved functions do not work.</li></ul></div></details>
-<details class="deep"><summary>Customers who joined after September 23, 2026</summary><div><p>They turn the lake on in <b>Table management</b> and query it directly in advanced hunting. For heavy work on the lake, Microsoft points them to Microsoft Fabric, its data platform. The exam still names KQL jobs.</p></div></details>` },
+<details class="deep"><summary>Customers who joined after September 23, 2026</summary><div><ul><li>They turn the lake on in <b>Table management</b> and query it directly in advanced hunting.</li>
+<li>For heavy work on the lake, Microsoft points them to Microsoft Fabric, its data platform.</li>
+<li>The exam still names KQL jobs.</li></ul></div></details>` },
     { id: 'summary', title: 'Summary rules', covers: [2], html: `
 <p class="lede">A summary rule counts new rows on a schedule and saves only the totals. The totals stay small, so you can keep them for years.</p>
-<p>Each run covers one slice of time, called a <b>bin</b>. The rule adds its start in <code>_BinStartTime</code>. Two choices decide what you can ask later: <b>which columns</b> you keep and <b>how long</b> a bin is. Each extra column and each shorter bin gives more detail, and more rows.</p>
+<ul><li><b>A bin</b> is the slice of time that one run covers. The rule adds its start in <code>_BinStartTime</code>.</li>
+<li><b>Two choices decide what you can ask later:</b> which columns you keep, and how long a bin is.</li>
+<li><b>More detail means more rows.</b> Each extra column and each shorter bin adds some.</li></ul>
 <div data-w="sumrule" data-d="sum"></div>
 <div data-w="ask" data-d="askGone"></div>
 <p>Because the rule sets the slice of time by itself, most repairs are about time.</p>
@@ -281,7 +293,8 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <li>Do not use <code>workspace()</code>, <code>union *</code>, or your own saved functions. From a Basic table, use <code>lookup</code> to add details.</li></ul></div></details>` },
     { id: 'five', title: 'The whole picture', covers: [0, 1, 2], html: `
 <p class="lede">You have now seen why each tool exists. Now compare what they read and what you pay for.</p>
-<p>The ending of a table name tells you which tool made it. For KQL jobs, <code>_CL</code> at the very end means that the table is in the analytics tier, so a rule can read it.</p>
+<ul><li>The ending of a table name tells you which tool made it.</li>
+<li>For KQL jobs, <code>_CL</code> at the very end means that the table is in the analytics tier, so a rule can read it.</li></ul>
 <div data-w="explorer" data-d="five"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>Tool</th><th>May run for</th><th>Limits</th><th>Role</th></tr></thead><tbody>
 <tr><td><b>Hunting query</b></td><td data-l="May run for">10 minutes</td><td data-l="Limits">No fixed number</td><td data-l="Role">Microsoft Sentinel Contributor to create, Reader to look</td></tr>
@@ -290,7 +303,9 @@ ${row(QL, '<b>Encoded PowerShell</b>', '412', '+3', 'Solution')}${row(QL, '<b>Ne
 <tr><td><b>Search job</b></td><td data-l="May run for">24 hours</td><td data-l="Limits">10 at once, 200 a day, 100 million rows in a result</td><td data-l="Role">Log Analytics Contributor, for example</td></tr>
 <tr><td><b>Restore</b></td><td data-l="May run for">Until you remove it</td><td data-l="Limits">2 at once, 4 a week for one table, 60 TB. At least 2 days of data</td><td data-l="Role">Log Analytics Contributor, for example</td></tr>
 </tbody></table></div>
-<p>A search job allows no <code>join</code>, no <code>summarize</code>, and no <code>contains</code>. Search jobs and restore start on the page <b>Microsoft Sentinel &gt; Search</b>. None of these five tools raises an alert. For that, you need an analytics rule.</p>
+<ul><li><b>A search job</b> allows no <code>join</code>, no <code>summarize</code>, and no <code>contains</code>.</li>
+<li><b>Search jobs and restore</b> start on the page <b>Microsoft Sentinel &gt; Search</b>.</li>
+<li><b>None of these five tools raises an alert.</b> For that, you need an analytics rule.</li></ul>
 <div data-w="matcher" data-d="errors"></div>` },
   ],
   data,

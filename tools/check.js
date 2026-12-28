@@ -122,7 +122,21 @@ function unbalanced(html) {
         if (!start?.problem || !start.idea || !(start.know?.length > 2)) report(file, 'teaching', 'data.start needs a problem, an idea, and three or more things to know');
         if (!recall?.id || !(recall.items?.length > 3)) report(file, 'teaching', 'data.recall needs an id and four or more items');
         if (n('ask') < 3 || n('worked') < 1) report(file, 'teaching', `has ${n('ask')} ask and ${n('worked')} worked figures; it needs 3 and 1`);
+        // Short pieces, not paragraphs: one point in a block of text, and a list, table or figure for the rest.
+        const words = h => h.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length, long = (what, h, max) => { if (words(h) > max) report(file, 'prose', `${what} has ${words(h)} words, at most ${max}: "${h.replace(/<[^>]+>/g, '').slice(0, 50)}..."`); };
+        const text = (what, v, max) => (Array.isArray(v) ? v : [v]).forEach(x => long(what, x, max));
+        for (const s of L.sections) {
+          for (const m of s.html.matchAll(/<p(?: [^>]*)?>([\s\S]*?)<\/p>/g)) long(`a paragraph in "${s.id}"`, m[1], 28);
+          for (const m of s.html.matchAll(/<li>([\s\S]*?)<\/li>/g)) long(`a bullet in "${s.id}"`, m[1], 28);
+          for (const m of s.html.matchAll(/<div class="callout[^>]*>([\s\S]*?)<\/div>/g)) if (!/<ul|<ol/.test(m[1])) long(`a callout in "${s.id}"`, m[1], 34);
+          for (const m of s.html.matchAll(/<div class="cap">([\s\S]*?)<\/div>/g)) long(`a caption in "${s.id}"`, m[1], 34);
+          if (/<\/p>\s*<p[ >]/.test(s.html)) report(file, 'prose', `two paragraphs in a row in "${s.id}"`);
+        }
+        if (start) { long('start.problem', start.problem || '', 38); long('start.idea', start.idea || '', 32); (start.points || []).forEach(x => long('a point in start', x, 18)); }
+        (recall?.items || []).forEach(x => text('a recall answer', x[1], 28));
         for (const [w, key, d] of used) {
+          if (w === 'ask' && d) { long(`the question in "${key}"`, d.q, 40); d.o.forEach(o => long(`a reason in "${key}"`, o[2], 30)); }
+          if (w === 'worked' && d) { long(`the question in "${key}"`, d.q, 34); d.rows.flat().forEach(x => text(`a cell in "${key}"`, x, 24)); }
           if (w === 'ask' && d && (d.o.filter(o => o[1]).length !== 1 || d.o.some(o => !o[2]))) report(file, 'teaching', `ask "${key}" needs one right answer and a reason for every answer`);
           if (w === 'worked' && d && (!d.end || d.rows.length < 3 || d.rows.some(r => r.length !== 3))) report(file, 'teaching', `worked "${key}" needs three or more rows of see, think, do, and an end`);
         }

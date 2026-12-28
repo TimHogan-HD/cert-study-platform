@@ -8,8 +8,9 @@ const C = { a: '#3451d1', b: '#c8333b', c: '#d4890b', d: '#1a7f4b' };
 
 const data = {
   start: {
-    problem: 'Somebody reads 40 passwords from a company\'s key vault, its safe in the cloud. No alert appears. In another case, an app reads a user\'s mail. The help desk resets the password twice, and the app just goes on. Why did nobody hear about the first case, and why did nothing help in the second?',
-    idea: 'In the cloud, every resource, app, and account is watched and controlled in <b>its own place</b>. An alert exists only if somebody watches that place. A response works only if you act in that place. So always ask: what exactly was attacked, and where is it managed?',
+    problem: 'Somebody reads 40 passwords from a key vault, the safe in the cloud. No alert appears. Elsewhere, an app reads mail, even after two password resets. Why no alert in one case, and no effect in the other?',
+    idea: 'In the cloud, every resource, app, and account is watched and controlled in <b>its own place</b>. So always ask: what exactly was attacked, and where is it managed?',
+    points: ['<b>An alert</b> exists only if somebody watches that place.', '<b>A response</b> works only if you act in that place.'],
     know: ['Explain why an attack can happen without an alert', 'Choose the first step for a server, a vault, or a storage account', 'Stop an app that keeps its access after a password reset', 'Choose between an access policy and a session policy'],
   },
   askQuiet: {
@@ -24,7 +25,7 @@ const data = {
   askRm: {
     q: 'An alert from the Resource Manager plan says that ten new virtual machines were created from an unknown address. A colleague changes the administrator password <b>inside</b> each machine. Why does that not stop the attacker?',
     o: [
-      ['The attacker works from outside, with a stolen Azure account', true, 'Machines are created by asking Azure, not by signing in to a machine. Whoever holds that account can make ten more. So take away the account: end its sessions, change its password, and remove its rights.'],
+      ['The attacker works from outside, with a stolen Azure account', true, 'Machines are created by asking Azure, not by signing in to one. That account can make ten more. Take it away: end its sessions, change its password, remove its rights.'],
       ['The attacker will guess the new password too', false, 'Even a password that nobody can guess would not help. Ask how a virtual machine is created. Do you have to sign in to it for that?'],
       ['The machines must all be restarted before the new password counts', false, 'A restart changes nothing for this attacker. What did they need in order to create machines in the first place?'],
     ],
@@ -32,10 +33,10 @@ const data = {
   example: {
     title: 'A database password was guessed', q: 'Alert: <b>Suspected successful brute force attack</b>, on a database in Azure. Brute force means trying one password after another. The login is <code>report-reader</code>. This case is made up.',
     rows: [
-      ['Thousands of failed sign-ins from 198.51.100.77, then one that worked.', 'Such guessing happens every day, so is this just noise? No. The last try <b>worked</b>. Somebody is inside.', 'Stop it at the resource: block the address in the firewall of the database.'],
+      ['Thousands of failed sign-ins from 198.51.100.77, then one that worked.', 'Such guessing happens every day, so is this just noise? No. The last try <b>worked</b>, so somebody is inside.', 'Stop it at the resource: block the address in the firewall of the database.'],
       ['The address is blocked. The login still has the same password.', 'A new address costs the attacker nothing. What they really hold is the password.', 'Give the login a new password. Tell the owner of the reports, because the reports use it too.'],
       ['The firewall lets in the whole internet.', 'This is what made the guessing possible. Without a change here, it starts again tonight.', 'Allow only the server that makes the reports.'],
-      ['The log shows that the table of customers was read.', 'It is tempting to close the case now, because the database is safe. But data that was read cannot be called back.', 'Write down what was read and when, and tell the people who must decide about it.'],
+      ['The log shows that the table of customers was read.', 'Close the case, because the database is safe now? No. Data that was read cannot be called back.', ['Two things are left:', 'write down what was read and when', 'tell the people who must decide about it']],
     ],
     end: 'stop it at the resource, take away what the attacker holds, close the way in, and find out what was lost.',
   },
@@ -44,7 +45,7 @@ const data = {
     o: [
       ['The changes take a day to reach the app', false, 'You could wait a week. Look at steps 3 and 4 of the figure. Whose permission is it, and whose secret?'],
       ['The app stored the new password', false, 'The app never had the old one either. With what does it sign in?'],
-      ['The app signs in as itself, with its own secret', true, 'All three steps protect <b>Priya\'s</b> sign-in, and the app does not use it. The permission belongs to the app. So you must act on the app: disable it, and take its permissions away.'],
+      ['The app signs in as itself, with its own secret', true, 'All three steps protect <b>Priya\'s</b> sign-in, and the app does not use it. The permission belongs to the app. So disable the app, and take its permissions away.'],
       ['The password of another user was stolen as well', false, 'That is possible, but it is not needed to explain this. Does this app need any user at all?'],
     ],
   },
@@ -52,15 +53,15 @@ const data = {
     q: 'Staff may read files on private computers, but not save them there. A colleague blocks private computers with an <b>access policy</b>. What happens?',
     o: [
       ['Reading works, and downloads are blocked', false, 'That is the goal. But an access policy says only yes or no at the door. Can it tell reading from saving?'],
-      ['Staff cannot open the app there at all', true, 'An access policy decides once, before the user is in. It cannot see single actions. To allow one action and stop another, something must watch the session, and that is a <b>session policy</b>.'],
+      ['Staff cannot open the app there at all', true, 'An access policy decides once, before the user is in, and sees no single actions. To allow one and stop another, something must watch the session: a <b>session policy</b>.'],
       ['Nothing changes until the computers are managed', false, 'The policy is aimed at computers that are not managed, so it acts on them right away. What is the only thing that it can do?'],
     ],
   },
   recall: { id: '21d', items: [
-    ['Why can an attack on a key vault cause no alert, although the Servers plan is on?', 'Each plan watches one type of resource. The Servers plan does not see the vault. Without the Key Vault plan, nobody is watching there.'],
-    ['Why does an app keep reading mail after a password reset, and what stops it?', 'It signs in as itself, with its own secret. Disable the app in Entra ID, remove its permissions, and check who else let it in.'],
-    ['Why does a suspended user sometimes become active again?', 'The account is managed in Active Directory. The cloud holds a copy, and the next sync writes over your change. Disable it in Active Directory.'],
-    ['How do you choose between an access policy and a session policy?', 'If the user must not get in, use an access policy. If the user may get in but must not do everything, use a session policy.'],
+    ['Why can an attack on a key vault cause no alert, although the Servers plan is on?', ['Each plan watches one type of resource.', 'The Servers plan does not see the vault', 'Without the Key Vault plan, nobody is watching there']],
+    ['Why does an app keep reading mail after a password reset, and what stops it?', ['It signs in as itself, with its own secret. To stop it:', 'disable the app in Entra ID', 'remove its permissions', 'check who else let it in']],
+    ['Why does a suspended user sometimes become active again?', ['The account is managed in Active Directory.', '<b>Why:</b> the cloud holds a copy, and the next sync writes over your change', '<b>So:</b> disable it in Active Directory']],
+    ['How do you choose between an access policy and a session policy?', ['Ask what the user may do.', '<b>Must not get in:</b> access policy', '<b>May get in, but not do everything:</b> session policy']],
   ] },
   plans: {
     title: 'Which steps do you hear about?', plans: [['srv', 'Servers'], ['arm', 'Resource Manager'], ['kv', 'Key Vault'], ['sto', 'Storage'], ['sql', 'Databases'], ['con', 'Containers']],
@@ -137,7 +138,7 @@ const data = {
           { k: 'pw', t: 'Reset Priya\'s password again', say: 'The app does not use Priya\'s password. It signs in as itself.' },
           { k: 'off', t: 'Disable the app', say: 'It gets no new access. An access token it already holds works until it expires.' },
           { k: 'perm', t: 'Remove its permissions', say: 'The right to read mail is taken back.' },
-          { k: 'who', t: 'Check who else allowed it in', say: 'Tom Reyes, an administrator, approved it two minutes after Priya\'s account did. Tom needs to know what it was.' },
+          { k: 'who', t: 'Check who else allowed it in', say: 'Tom Reyes, an administrator, approved it two minutes after Priya\'s account did. Tell Tom what it was.' },
           { k: 'pol', t: 'Require an administrator to approve new apps', say: 'Users can no longer let an unknown app in by themselves. Administrators must check each app before they approve it.' }],
         rows: [
           { t: 'Get fresh access to mail?', f: s => s.has('off') || s.has('perm') ? ['ok', 'Refused.'] : ['bad', 'Every 30 minutes.'] },
@@ -214,13 +215,16 @@ export default {
   sections: [
     { id: 'plans', title: 'No plan, no alert', covers: [0], html: `
 <p class="lede">Microsoft Defender for Cloud protects what a company runs in Azure and other clouds. You pay per <b>plan</b>, and each plan watches one type of resource.</p>
-<p>An attack looks different on each type: guessed passwords on a server, or many secrets read at once in a vault. So each plan knows only its own type, and a step on anything else happens in silence.</p>
+<ul><li><b>An attack looks different on each type:</b> guessed passwords on a server, or many secrets read at once in a vault.</li>
+<li><b>So each plan knows only its own type.</b> A step on anything else happens in silence.</li></ul>
 <div data-w="planboard" data-d="plans"></div>
 <div data-w="ask" data-d="askQuiet"></div>
-<div class="callout note"><b>Two similar names</b> <b>Defender for Cloud</b> protects machines, storage, and databases that you run. <b>Defender for Cloud Apps</b> watches accounts and apps in services such as Microsoft 365. The exam uses both.</div>` },
+<div class="callout note"><b>Two similar names.</b> The exam uses both.<ul>
+<li><b>Defender for Cloud</b> protects machines, storage, and databases that you run.</li>
+<li><b>Defender for Cloud Apps</b> watches accounts and apps in services such as Microsoft 365.</li></ul></div>` },
     { id: 'table', title: 'From alert to first step', covers: [0], html: `
-<p class="lede">The alert tells you which resource is in trouble. The fix is often a change in Azure, not a button in Defender.</p>
-<p>You can work out the first step. Ask two questions: how do I stop it on <b>this</b> resource, and what let it in?</p>
+<p class="lede">The alert tells you which resource is in trouble. The fix is often a change in Azure, not a button in Defender. Two questions lead you to it:</p>
+<ol><li>How do I stop it on <b>this</b> resource?</li><li>What let it in?</li></ol>
 ${table('Alert, and first step', ['Plan', 'An alert to recognize', 'First step'], [
     ['Servers', 'Suspicious Volume Shadow Copy Activity', 'Isolate the server, disable the account'],
     ['Storage', 'Malicious blob uploaded to storage account', 'Remove the file, find who uploaded it'],
@@ -228,10 +232,14 @@ ${table('Alert, and first step', ['Plan', 'An alert to recognize', 'First step']
     ['Databases', 'Potential SQL injection', 'Block the address, repair the query'],
     ['Containers', 'A program that was not part of the image (binary drift)', 'Stop the container, repair the image'],
     ['Resource Manager', 'Azure managed from a suspicious address', 'Treat it as a stolen identity'],
-    ['AI services', 'A jailbreak attempt was detected (somebody tries to talk an AI app out of its rules)', 'Block the user or address, check what the app can reach']], 'The alert\'s <b>Take action</b> tab has steps for that very alert. There you can also trigger an automated response, or suppress similar alerts.')}
-<p>The severity says how sure Microsoft is. <b>High</b>: probably compromised, look now. <b>Medium</b>: suspicious, often unusual activity. <b>Low</b>: may be harmless, or a blocked attack. <b>Informational</b>: useful only together with other alerts.</p>
+    ['AI services', 'A jailbreak attempt was detected (somebody tries to talk an AI app out of its rules)', 'Block the user or address, check what the app can reach']], 'The alert\'s <b>Take action</b> tab has steps for that very alert. You can also trigger an automated response there, or suppress similar alerts.')}
+<p>The <b>severity</b> says how sure Microsoft is:</p>
+<ul><li><b>High:</b> probably compromised, look now.</li>
+<li><b>Medium:</b> suspicious, often unusual activity.</li>
+<li><b>Low:</b> may be harmless, or a blocked attack.</li>
+<li><b>Informational:</b> useful only together with other alerts.</li></ul>
 <div data-w="ask" data-d="askRm"></div>
-<p>For servers there are two plans. Plan 1 puts Defender for Endpoint on the server, much as on a laptop. The extra tools around it need Plan 2.</p>
+<p>For servers there are two plans. Plan 1 puts Defender for Endpoint on the server, much as on a laptop. The extra tools need Plan 2.</p>
 ${table('Defender for Servers: Plan 1 or Plan 2?', ['Feature', 'Plan 1', 'Plan 2'], [
     ['Defender for Endpoint on the server', 'Yes', 'Yes'], ['Just-in-time access to ports', '<b>No</b>', 'Yes'], ['File integrity monitoring: reports changed files and registry keys. Off until you turn it on', '<b>No</b>', 'Yes'], ['Agentless scanning for weak spots, malware, and secrets', '<b>No</b>', 'Yes'], ['Free log ingestion, 500 MB a day for each server', '<b>No</b>', 'Yes']])}
 ${table('Who may do what in Defender for Cloud', ['Role', 'See alerts', 'Dismiss alerts, turn plans on', 'Use Fix on a resource'], [
@@ -242,25 +250,34 @@ ${table('Who may do what in Defender for Cloud', ['Role', 'See alerts', 'Dismiss
 <li>Defender for Cloud keeps an alert for 90 days, even if the resource is deleted.</li>
 <li>Changes to Azure itself are in the hunting table <code>CloudAuditEvents</code>.</li>
 <li>A <b>suppression rule</b> dismisses matching alerts on its own. The alert must have fired once before.</li>
-<li>Defender for Storage can scan new files for malware, up to 50 GB each. It can also delete the bad ones so that you can still restore them (soft delete).</li></ul></div></details>` },
+<li>Defender for Storage can scan new files for malware, up to 50 GB each.</li>
+<li>It can also delete the bad ones so that you can still restore them (soft delete).</li></ul></div></details>` },
     { id: 'cloud', title: 'Respond: cloud workloads', covers: [0], html: `
 <p class="lede">First stop it, then take away what the attacker already holds. Closing the door does not make a copied key useless.</p>
 <div data-w="worked" data-d="example"></div>
 <p>Now your turn. Wrong steps are allowed, and you see what they cost.</p>
 <div data-w="respond" data-d="cloud"></div>
-<p>Two things from these cases are worth remembering:</p>
+<p>Remember from these cases:</p>
 <ul class="dense">
 <li><b>Key vault alert:</b> find the source, limit access, find out which secrets were read, then replace them.</li>
-<li><b>Just-in-time access:</b> it blocks the management ports (22, 3389, 5985, 5986) in the network security group, and opens one on request, for a set address and time. When the time is up, a connection that is already open is <b>not</b> cut.</li></ul>
-<div class="callout trap"><b>Exam trap</b> <b>Trigger automated response</b> on a Defender for Cloud alert starts a <b>logic app</b> (a workflow that you built). It is not the automated investigation of Defender XDR. To start a logic app automatically, set up <b>workflow automation</b>. It reacts to alerts, recommendations, and changes in regulatory compliance.</div>` },
+<li><b>Just-in-time access, before:</b> it blocks the management ports (22, 3389, 5985, 5986) in the network security group.</li>
+<li><b>On request:</b> it opens one port, for a set address and time.</li>
+<li><b>When the time is up:</b> a connection that is already open is <b>not</b> cut.</li></ul>
+<div class="callout trap"><b>Exam trap</b> <b>Trigger automated response</b> on a Defender for Cloud alert is not the automated investigation of Defender XDR.<ul>
+<li>It starts a <b>logic app</b>, a workflow that you built.</li>
+<li>To start one automatically, set up <b>workflow automation</b>. It reacts to alerts, recommendations, and changes in regulatory compliance.</li></ul></div>` },
     { id: 'oauth', title: 'Apps that keep reading', covers: [1], html: `
 <p class="lede">Defender for Cloud Apps finds strange behavior of accounts, and risky apps that somebody has let in.</p>
-<p>An app is like a cleaning company that has its own key to your office. A new key for you does not stop them. You must take back theirs.</p>
+<div class="callout note"><b>A key of its own</b> An app is like a cleaning company that has a key to your office. A new key for you does not stop them. Take back theirs.</div>
 <div data-w="steps" data-d="why"></div>
 <div data-w="ask" data-d="askApp"></div>
 <div class="callout trap"><b>Exam trap</b> A password reset, revoked sessions, and MFA do <b>not</b> stop an OAuth app. Act on the app.</div>
-<p><b>App governance</b>, a part of Defender for Cloud Apps, watches such OAuth apps in Entra ID, Google, and Salesforce. It has its own policies and alerts. An app deserves a closer look if it has <b>high permissions</b> but is <b>rarely used</b> by other organizations, if few users allowed it, or if its name or publisher imitates a known one.</p>
-<p>There are two things to stop: the access that the app has today, and the next time somebody lets it in. Many actions do only one of them.</p>
+<p><b>App governance</b>, a part of Defender for Cloud Apps, watches such OAuth apps in Entra ID, Google, and Salesforce. It has its own policies and alerts.</p>
+<ul><li>Look closer if an app has <b>high permissions</b> but is <b>rarely used</b> by other organizations.</li>
+<li>Or if few users allowed it.</li>
+<li>Or if its name or publisher imitates a known one.</li></ul>
+<h3>Stop it today, and tomorrow</h3>
+<p>Two things must stop: the access that the app has today, and the next time somebody lets it in. Many actions do only one.</p>
 ${table('Actions on an app', ['Action', 'Access it has today', 'Access tomorrow'], [
     ['Remove its permissions, or revoke it (Google, Salesforce)', 'Taken away', '<b>A user can agree again</b>'],
     ['Ban it (Google, Salesforce)', 'Taken away', 'Blocked'],
@@ -274,16 +291,18 @@ ${table('Actions on an account', ['Action', 'What it does', 'Watch out'], [
     ['Confirm user compromised', 'Sets the user risk to High', 'Blocks nothing without a policy that reacts to risk']])}
 <p>Now three cases: one app, one user, and one false alarm.</p>
 <div data-w="respond" data-d="apps"></div>
-<p>Every action, by a person or a policy, is recorded under <b>Cloud apps &gt; Governance log</b>. You can undo some of them there.</p>
+<p>Every action, by a person or a policy, is in <b>Cloud apps &gt; Governance log</b>. You can undo some of them there.</p>
 <details class="deep"><summary>Names that have changed</summary><div><p>Since June 2025, Microsoft has replaced many old policies with detections that it maintains itself. Older study material uses the names on the left.</p><ul class="dense">
 <li>Activity from anonymous IP addresses: now <b>Activity from a TOR IP address</b>, and <b>Anonymous proxy activity</b>.</li>
 <li>Activity performed by terminated user: now <b>Activity by a deprovisioned user</b>.</li>
-<li>Impossible travel still exists as a policy with a sensitivity setting. It compares countries, and neighboring countries do not count. If both addresses are tagged as your own, it stays quiet, unless the sensitivity is High.</li>
+<li>Impossible travel still exists as a policy with a sensitivity setting. It compares countries, and neighboring countries do not count.</li>
+<li>It stays quiet if both addresses are tagged as your own, unless the sensitivity is High.</li>
 <li>Unusual behavior is judged after a learning period of 7 days.</li>
 <li>File policies end for SharePoint and OneDrive on January 6, 2027. Microsoft Purview takes over. See lesson 2.1e.</li></ul></div></details>` },
     { id: 'session', title: 'Limit a session', covers: [1], html: `
 <p class="lede">Sometimes the user is fine and the device is the risk. Then you let them in, and limit what they can do.</p>
-<p>An <b>access policy</b> stands at the door and says yes or no. A <b>session policy</b> goes in with the user and watches each action, such as a download.</p>
+<ul><li><b>An access policy</b> stands at the door and says yes or no.</li>
+<li><b>A session policy</b> goes in with the user and watches each action, such as a download.</li></ul>
 <div data-w="form" data-d="sess"></div>
 <div data-w="ask" data-d="askDoor"></div>` },
     { id: 'hunt', title: 'Look it up', covers: [0, 1], html: `

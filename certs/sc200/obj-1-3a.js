@@ -5,16 +5,17 @@ const C = { ms: '#3451d1', az: '#0e9f8e', agent: '#8e4ec6', api: '#d4890b', off:
 
 const data = {
   start: {
-    problem: 'Contoso turned on a rule that looks for failed sign-ins on its servers. The connector says <b>Connected</b>, and data comes in every minute. Weeks later, a tester guesses passwords all night, and no alert appears. Nothing shows an error. What went wrong?',
-    idea: 'A log is like a letter, and a table is like a mailbox. A letter in the wrong mailbox is delivered, but nobody reads it. A rule reads <b>one table by name</b>. So start at the end: which table does the rule read, what fills that table, and what kind of thing is the source?',
+    problem: 'A rule looks for failed sign-ins on the servers. The connector says <b>Connected</b>, and data comes in every minute. Weeks later, a tester guesses passwords all night. No alert appears, and no error. What went wrong?',
+    idea: 'A log is like a letter, and a table is like a mailbox. A letter in the wrong mailbox is delivered, but nobody reads it. So start at the end:',
+    points: ['Which table does the rule read? It reads <b>one table by name</b>.', 'What <b>fills</b> that table?', 'What <b>kind of thing</b> is the source?'],
     know: ['Work out the connector from the table that a rule reads', 'Decide from the kind of source whether you need an agent, a diagnostic setting, or an approval', 'Prove that data arrives, machine by machine', 'Tell apart what is done to an Azure resource and what happens inside it', 'Explain why old resources stay silent after you assign a policy'],
   },
   example: {
-    title: 'A backup program that crashes', q: 'This case is made up. A Windows server <b>in Azure</b> runs a backup program. When it crashes, it writes to the <b>Application log</b> of Windows. A rule that reads the table <code>Event</code> must raise an alert.',
+    title: 'A backup program that crashes', q: 'This case is made up. A Windows server <b>in Azure</b> runs a backup program. Crashes go to the <b>Application log</b> of Windows. A rule on the table <code>Event</code> must raise an alert.',
     rows: [
-      ['The rule reads <code>Event</code>.', 'I start at the end. <code>Event</code> is filled by a plain Azure Monitor rule. That is a data collection rule made in Azure Monitor, without a Sentinel connector.', 'Check each idea against this table.'],
-      ['The Content hub offers <b>Windows Security Events via AMA</b>.', 'It is a Windows server, so this looks right. But the connector is for the <b>Security</b> log and fills <code>SecurityEvent</code>. The crash is in the Application log.', 'Drop it, and choose the plain Azure Monitor rule.'],
-      ['The source is a machine, and it runs in Azure.', 'On a machine I can install a program, so an agent can read the log. Azure knows this machine already, so Azure Arc has nothing to add.', 'Put the agent on the server itself.'],
+      ['The rule reads <code>Event</code>.', ['I start at the end: a plain Azure Monitor rule fills <code>Event</code>.', 'That is a data collection rule made in Azure Monitor, without a Sentinel connector'], 'Check each idea against this table.'],
+      ['The Content hub offers <b>Windows Security Events via AMA</b>.', ['It is a Windows server, so this looks right. But the connector:', 'reads the <b>Security</b> log, and the crash is in the Application log', 'fills <code>SecurityEvent</code>'], 'Drop it, and choose the plain Azure Monitor rule.'],
+      ['The source is a machine, and it runs in Azure.', ['On a machine I can install a program, so an agent can read the log.', 'Azure knows this machine already, so Azure Arc has nothing to add'], 'Put the agent on the server itself.'],
       ['The rule is saved, and the page shows no error.', 'That tells me that the setup was accepted. It does not tell me that a row has arrived.', 'Search <code>Event</code> for the newest row of this server.'],
     ],
     end: 'read the rule first, find what fills its table, ask what kind of thing the source is, and then look for a fresh row.',
@@ -43,13 +44,13 @@ const data = {
       ['The policy needed two days to reach the vault', false, 'Other old vaults would then have started too. Only kv-orders did. What is special about it?'],
       ['The colleague turned on the logs by accident', false, 'It could be any setting, even one that has nothing to do with logs. Think of the moments when a policy looks at a resource.'],
       ['The connector noticed the vault and connected it', false, 'The connector only receives. It does not go looking for vaults. Which part of the setup acts on resources?'],
-      ['The change made the policy act on this vault', true, 'A policy acts when a resource is <b>created or changed</b>. The change was such a moment. A remediation task goes through all old resources and does not wait for one.'],
+      ['The change made the policy act on this vault', true, 'A policy acts when a resource is <b>created or changed</b>. This was such a moment. A remediation task goes through all old resources and does not wait for one.'],
     ],
   },
   recall: { id: '13a', items: [
-    ['A rule is silent, and its connector says Connected. What do you check, and why?', 'Which table the rule reads, and whether that table has fresh rows from each machine. An empty result raises no error, and the status does not name single machines.'],
-    ['How do you know if a source needs an agent?', 'Ask what it is. A machine can run a program, so it gets the agent. An Azure service gets a diagnostic setting. A firewall cannot run the agent, so it sends to a Linux machine that can.'],
-    ['Someone read a password in a key vault. Why is the activity log no help?', 'It records what is done to the vault, such as a new access rule. Reading happens inside. That is in the resource log, which is off until a diagnostic setting turns it on.'],
+    ['A rule is silent, and its connector says Connected. What do you check, and why?', ['Two things, because an empty result raises no error:', 'Which table does the rule read?', 'Does that table have fresh rows from each machine? The status does not name single machines']],
+    ['How do you know if a source needs an agent?', ['Ask what it is:', '<b>A machine</b> can run a program, so it gets the agent', '<b>An Azure service</b> gets a diagnostic setting', '<b>A firewall</b> cannot run the agent, so it sends to a Linux machine that can']],
+    ['Someone read a password in a key vault. Why is the activity log no help?', ['It records what is done <b>to</b> the vault, such as a new access rule.', 'Reading happens <b>inside</b>, and that is in the resource log', 'The resource log is off until a diagnostic setting turns it on']],
     ['Why does a new policy leave old resources silent, and what do you do?', 'It acts only when a resource is created or changed. A remediation task applies it to the old ones.'],
   ] },
   path: {
@@ -136,16 +137,24 @@ export default {
     { id: 'path', title: 'How a log gets into Sentinel', covers: [0], html: `
 <p class="lede">Microsoft Sentinel detects only what reaches it. A <b>data connector</b> brings in one kind of source and decides in which table it lands.</p>
 <div data-w="steps" data-d="path"></div>
-<p>There are only four ways in, and the way follows from <b>what the source is</b>. On a machine you can install a program. An Azure resource has a setting for its log. A cloud service of Microsoft is already in Microsoft's hands, so you only approve it. Any other product has to give you access.</p>
+<p>There are only four ways in, and the way follows from <b>what the source is</b>:</p>
+<ul><li><b>A machine:</b> you can install a program on it.</li>
+<li><b>An Azure resource:</b> it has a setting for its log.</li>
+<li><b>A cloud service of Microsoft:</b> the data is already in Microsoft's hands, so you only approve it.</li>
+<li><b>Any other product:</b> it has to give you access.</li></ul>
 <div data-w="explorer" data-d="families"></div>` },
     { id: 'route', title: 'Choose the connector', covers: [0], html: `
 <p class="lede">First see how an engineer works backward from the rule. Then do the same for ten sources.</p>
 <div data-w="worked" data-d="example"></div>
-<p>Now your turn. Before you choose, look at the box Rule: it names the table. Azure can manage an agent only on machines it knows. A machine outside Azure becomes known through a program called <b>Azure Arc</b>, so that comes first.</p>
+<p><b>Your turn.</b> Two hints:</p>
+<ul><li><b>Look at the box Rule</b> before you choose. It names the table.</li>
+<li><b>Azure can manage an agent only on machines it knows.</b> A machine outside Azure becomes known through a program called <b>Azure Arc</b>, so that comes first.</li></ul>
 <div data-w="route" data-d="route"></div>` },
     { id: 'list', title: 'The list to know', covers: [0], html: `
-<p class="lede">The table tells you where the data comes from. Many exam questions show only a query and expect you to work back from it.</p>
-<p>You can derive most rows. Microsoft's own services have tables of their own, named after what they hold, such as sign-ins. Devices of any maker share a table, named after the <b>format</b> they speak: Syslog or Common Event Format. The exception is the Windows Security log. It has <b>three</b> possible tables, because there are three ways to collect it. Built-in rules mostly read <code>SecurityEvent</code>.</p>
+<p class="lede">The table tells you where the data comes from. Many exam questions show only a query, and you work back from it. You can derive most rows:</p>
+<ul><li><b>Microsoft's own services</b> have tables of their own, named after what they hold, such as sign-ins.</li>
+<li><b>Devices of any maker</b> share a table, named after the <b>format</b> they speak: Syslog or Common Event Format.</li>
+<li><b>The exception is the Windows Security log.</b> There are three ways to collect it, so it has <b>three</b> possible tables. Built-in rules mostly read <code>SecurityEvent</code>.</li></ul>
 <div class="fig"><div class="bar"><b>Source, connector, table</b></div><div class="scroll"><table class="t stk">${head(['Source', ...S.slice(1)])}<tbody>
 ${row(S, 'Windows Security log', 'Windows Security Events via AMA', t('SecurityEvent'))}
 ${row(S, 'Windows events from a collector', 'Windows Forwarded Events', t('WindowsEvent'))}
@@ -171,7 +180,7 @@ ${row(S, 'Google Cloud', 'GCP Pub/Sub Audit Logs', t('GCPAuditLogs'))}
 <h3>Three surprises to expect</h3>
 <ul class="dense"><li><b>The workspace joined the Defender portal.</b> The Defender XDR connector then turns on by itself. Older connectors for single Defender products still look connected but carry no data.</li>
 <li><b>Vulnerability tables.</b> Tables that begin with <code>DeviceTvm</code> are never sent to Sentinel. Search them in advanced hunting.</li>
-<li><b>The old agent.</b> The Azure Monitor Agent replaces the Log Analytics agent. If both collect the same log, you store and pay for it twice, so set the old connector to <b>None</b>.</li></ul>
+<li><b>The old Log Analytics agent.</b> The Azure Monitor Agent replaces it. With both, you store and pay for each log twice. Set the old connector to <b>None</b>.</li></ul>
 <h3>What each connector asks for</h3>
 <ul class="dense">
 <li><b>Any solution:</b> Microsoft Sentinel Contributor on the resource group, to install it from the Content hub.</li>
@@ -190,10 +199,11 @@ ${row(S, 'Google Cloud', 'GCP Pub/Sub Audit Logs', t('GCPAuditLogs'))}
 <li>Search the table. Do not trust the status alone.</li></ol><p>A newer page, <b>Setup &amp; configuration &gt; Data &amp; connectors</b>, puts connectors and tables together. It is in preview.</p></div></details>` },
     { id: 'azure', title: 'Azure: two kinds of logs', covers: [1], html: `
 <p class="lede">The <b>activity log</b> records what is done <b>to</b> Azure resources. <b>Resource logs</b> record what happens <b>inside</b> them.</p>
-<p>Think of a bank. One book notes that a safe was bought, moved, or given a new lock. Another notes who opened it and what they took. Azure always keeps the first book. The second can be very long, and you pay for it, so Azure starts it only when you ask.</p>
+
 <div class="scroll"><table class="t stk">${head(['', ...P.slice(1)])}<tbody>
+${row(P, 'If it were a bank', 'The book that notes that a safe was bought, moved, or given a new lock', 'The book that notes who opened the safe and what they took')}
 ${row(P, 'Example', 'Someone deleted the vault', 'Someone read a secret in the vault')}
-${row(P, 'Recorded without setup', 'Yes. Azure keeps it 90 days', '<b>No</b>')}
+${row(P, 'Recorded without setup', 'Yes. Azure keeps it 90 days', '<b>No.</b> It can be very long, and you pay for it, so Azure starts it only when you ask')}
 ${row(P, 'Diagnostic setting', 'One for each subscription', 'One for each resource')}
 ${row(P, 'Table', t('AzureActivity'), `${t('AzureDiagnostics')}, or a table of its own`)}
 ${row(P, 'Cost to bring in', 'Free', 'You pay')}
@@ -203,7 +213,9 @@ ${row(P, 'Cost to bring in', 'Free', 'You pay')}
 <div data-w="ask" data-d="askPast"></div>` },
     { id: 'policy', title: 'One policy for all resources', covers: [1], html: `
 <p class="lede">Each resource needs its own diagnostic setting, and by hand somebody will forget one. <b>Azure Policy</b> gives the setting to every resource in a scope.</p>
-<p>The <b>scope</b> says where the policy counts: a resource group, a subscription, or a management group, which holds several subscriptions. The policy works through an account of its own, and that account must be given rights. Contributor can change resources but cannot give rights to others. That is why you need <b>Owner</b>. A <b>remediation task</b> is a separate run of the policy over what exists already. Try the figure with and without it.</p>
+<ul><li><b>Scope:</b> where the policy counts. This is a resource group, a subscription, or a management group, which holds several subscriptions.</li>
+<li><b>Owner:</b> the policy works through an account of its own, which must be given rights. Contributor can change resources but cannot give rights to others.</li>
+<li><b>Remediation task:</b> a separate run of the policy over what exists already. Try the figure with and without it.</li></ul>
 <div data-w="policy" data-d="policy"></div>
 <div data-w="ask" data-d="askTouch"></div>
 <div class="scroll"><table class="t stk">${head(['', ...H.slice(1)])}<tbody>
@@ -218,7 +230,7 @@ ${row(H, 'Where', '<b>Launch Azure Policy Assignment wizard</b> on the connector
 <details class="deep"><summary>Good to know about Azure logs</summary><div><ul class="dense">
 <li>By hand for the activity log: Azure portal, <b>Monitor &gt; Activity log &gt; Export Activity Logs &gt; Add diagnostic setting</b>.</li>
 <li>The policy works through a managed identity, an account of its own. That account needs rights such as Monitoring Contributor and Log Analytics Contributor to create the settings.</li>
-<li>In the policy wizard, the box for a remediation task works for a <b>subscription</b>. For a management group, create the task afterwards on the Remediation page of Azure Policy.</li>
+<li>The remediation task box in the wizard works for a <b>subscription</b>. For a management group, create the task afterwards on the Remediation page of Azure Policy.</li>
 <li>For a storage account, set the account itself <b>and</b> each part you use: blobs, files, queues, and tables.</li>
 <li>If the Azure Activity page still shows an old connection method, disconnect that first.</li></ul></div></details>` },
   ],

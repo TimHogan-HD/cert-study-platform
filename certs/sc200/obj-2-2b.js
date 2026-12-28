@@ -8,12 +8,13 @@ const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : 
 
 const data = {
   start: {
-    problem: 'It is Monday, 13:20. A fake support tool has been running on Priya\'s laptop for 15 minutes, and it calls the attacker every five minutes. You could switch the laptop off, delete the program, or lock an account. Each of these stops something, and each can cost you something. What do you do first?',
-    idea: 'Ask two questions before each action. <b>Who carries it out?</b> An order to a laptop works only if Defender runs on that laptop. That tells you what an action can reach. <b>What does it destroy?</b> Deleting a program also deletes evidence. That tells you the order: stop, save, clean, reopen.',
+    problem: 'Monday, 13:20. For 15 minutes, a fake support tool on Priya\'s laptop has called the attacker every five minutes. You could switch the laptop off, delete the program, or lock an account. What do you do first?',
+    idea: 'Each action stops something, and each can cost you something. Ask two questions before you act:',
+    points: ['<b>Who carries it out?</b> An order to a laptop works only if Defender runs on it.', '<b>What does it destroy?</b> Deleting a program also deletes evidence.', 'The first shows what an action can reach. The second gives the order: <b>stop, save, clean, reopen</b>.'],
     know: ['Choose between isolate, contain, and disable, and give the reason', 'Predict what still works after each action', 'Save evidence before you clean, and clean a laptop from a command line', 'Finish the work after Defender has stopped an attack by itself'],
   },
   example: {
-    title: 'Files are being locked in the warehouse', q: 'On a shared folder, files get locked one after another. This case is made up. Read how an analyst chooses each action.',
+    title: 'Files are being locked in the warehouse', q: 'On a shared folder, files get locked one after another. This case is made up.',
     rows: [
       ['The damage is on the file server. The commands come from a warehouse laptop, WH-LT-04, which has Defender.', 'Start with the server, because the damage is there? The server only receives. The laptop goes on while I clean.', '<b>Isolate</b> the laptop. Defender runs on it, so it can carry out the order.'],
       ['More files get locked, now from the old computer that controls the doors. It does not have Defender.', 'Isolate this one, too? There is <b>nobody on it</b> to carry out the order. But the server has Defender, and it can refuse.', '<b>Contain</b> the old computer. All devices with Defender stop talking to it.'],
@@ -26,7 +27,7 @@ const data = {
     q: 'Defender has <b>contained</b> the user svc-backup, but the account is not disabled. The attacker now tries the same account on Microsoft 365, from home. What happens?',
     o: [
       ['It fails, because the account is blocked', false, 'Who does the blocking when a user is contained? Look at the column in the table again, down to the last row.'],
-      ['It works, because the directory still accepts it', true, 'Containing asks your <b>devices</b> to refuse the account. Microsoft 365 is not one of these devices. It asks Microsoft Entra ID, and there the account is still on. To stop it everywhere, disable the account and end its open sessions.'],
+      ['It works, because the directory still accepts it', true, 'Containing asks your <b>devices</b> to refuse the account. Microsoft 365 asks Microsoft Entra ID instead, where the account is still on. So disable the account and end its open sessions.'],
       ['It fails, because that computer does not have Defender', false, 'The attacker\'s computer does not have to agree to anything. Who checks the account when it signs in to Microsoft 365?'],
     ],
   },
@@ -35,13 +36,13 @@ const data = {
     o: [
       ['Switching it off deletes the harmful program', false, 'The program is on the disk, and it can start again with the laptop. What does a computer lose when the power is gone?'],
       ['An isolated laptop repairs itself, so it is safe again', false, 'Isolation removes nothing. The program is still there. So what can you do with a laptop that is on, and not with one that is off?'],
-      ['You lose its memory, and you cannot work on it', true, 'Isolation stops the attacker as well, but the laptop keeps running and keeps its link to Defender. You can still collect evidence and clean it from your desk. A dark screen gives you none of that.'],
+      ['You lose its memory, and you cannot work on it', true, 'Isolation stops the attacker too, but the laptop keeps running and keeps its link to Defender. So you can still collect evidence and clean it from your desk.'],
     ],
   },
   askLink: {
     q: 'The laptop is isolated and reaches no server and no website. How can your command line still reach it?',
     o: [
-      ['Isolation leaves the link to Defender open', true, 'Defender on the laptop carries out the isolation and keeps its own link. Live response uses that link. This also explains a known problem: if the laptop sends <b>all</b> its traffic through a VPN, isolation cuts the VPN, and Defender is lost with it.'],
+      ['Isolation leaves the link to Defender open', true, 'Defender on the laptop keeps its own link, and live response uses it. Known problem: if the laptop sends <b>all</b> its traffic through a VPN, isolation cuts Defender off too.'],
       ['Isolation blocks only incoming connections', false, 'Look at the table above: can the isolated laptop open files on FILE-01? That would be an outgoing connection.'],
       ['Live response uses the local network of the office', false, 'The local network is cut off as well. Which one connection is still marked as working in the table?'],
     ],
@@ -51,14 +52,14 @@ const data = {
     o: [
       ['It only marks the account, and a person has to lock it', false, 'It does lock the account, and nobody has to approve that. So what protects you from a wrong decision?'],
       ['It acts only on accounts that nobody uses', false, 'It acts on accounts that an attacker is using, and people may need them for work. So it must be careful. In what way?'],
-      ['It acts only when almost certain, and you can undo it', true, 'Locked files are hard to get back, while a locked account can be turned on again. So acting fast costs less than waiting for a person. Your job is what comes after: check it, find what it missed, repair, release.'],
+      ['It acts only when almost certain, and you can undo it', true, 'Locked files are hard to get back. An account can be turned on again. So acting fast costs less. Your job comes after: check, find what it missed, repair, release.'],
     ],
   },
   recall: { id: '22b', items: [
     ['Why can you not isolate an old printer?', 'Nothing on it can carry out the order. So you contain it: all devices with Defender refuse to talk to it.'],
-    ['Why is a contained account still a danger?', 'Only devices with Defender refuse it. The directory still accepts it, so it works in Microsoft 365 and on devices without Defender. And the containment ends by itself within five days.'],
+    ['Why is a contained account still a danger?', ['Only devices with Defender refuse it.', 'The directory still accepts it, so it works in Microsoft 365 and on devices without Defender', 'The containment ends by itself within five days']],
     ['Why do you collect evidence before you clean?', 'Cleaning deletes the program and its traces. After that, nobody can find out what it did or how it got in.'],
-    ['You deleted the program, and it is back after a restart. What do you do?', 'Look for everything that starts by itself, such as registry values and scheduled tasks. Remove it, then check the list again.'],
+    ['You deleted the program, and it is back after a restart. What do you do?', ['Look for everything that starts by itself, such as registry values and scheduled tasks.', 'Remove it, then check the list again']],
     ['Why are devices and accounts released last?', 'Until the programs are gone and the passwords are new, a release gives the attacker the way back in.'],
   ] },
   actions: {
@@ -74,13 +75,13 @@ const data = {
       ['Stops a file from running anywhere', 'It must not run again, on any device', 'You remove the indicator'],
     ] },
     items: [
-      { k: 'Isolate device', color: C.stop, text: 'If the device is offline, Defender keeps trying for 3 days. It works on Windows, macOS, and Linux. <b>Selective isolation</b> does the same but lets through what you allow, for example Teams. That is for Windows and macOS.' },
+      { k: 'Isolate device', color: C.stop, facts: [['If it is offline', 'Defender keeps trying for 3 days'], ['Works on', 'Windows, macOS, and Linux'], ['Selective isolation', 'Lets through what you allow, for example Teams. Windows and macOS only']] },
       { k: 'Contain device', color: C.stop, text: 'It can take 5 minutes to reach every device. It follows the device if its address changes.' },
       { k: 'Restrict app execution', color: C.stop, text: 'It slows an attacker down, and the network keeps working. It is for Windows, and needs Microsoft Defender Antivirus.' },
       { k: 'Run antivirus scan', color: C.look, text: 'Quick or full. It works even if another antivirus is the main one.' },
       { k: 'Collect investigation package', color: C.look, text: 'You download it from the Action center. It has no copy of memory and no disk image.' },
       { k: 'Live response', color: C.fix, text: 'It works on an isolated device too, because the link to Defender stays open.' },
-      { k: 'Stop and quarantine file', color: C.fix, text: 'It acts where the file was seen in the last 30 days, and also removes its registry keys. It refuses files signed by Microsoft or another trusted publisher.' },
+      { k: 'Stop and quarantine file', color: C.fix, facts: [['Acts', 'Where the file was seen in the last 30 days'], ['Also removes', 'The registry keys of the file'], ['Refuses', 'Files signed by Microsoft or another trusted publisher']] },
       { k: 'Add indicator', color: C.fix, text: 'It blocks a file by its fingerprint (hash). For more than 1,000 devices, this is the way.' },
     ],
   },
@@ -157,10 +158,14 @@ export default {
     { id: 'choose', title: 'Choose the right action', covers: [0], html: `
 <p class="lede">First stop the damage, then look, then repair. Pick the lightest action that does the job, because each one also stops somebody's work.</p>
 <div data-w="worked" data-d="example"></div>
-<p>The table has the same three kinds: the first three actions stop, the next three look, and the rest act on files. Live response does both: it looks and it repairs.</p>
+<p>The table has the same three kinds:</p>
+<ul><li><b>Stop:</b> the first three actions.</li>
+<li><b>Look:</b> the next three. Live response is one of them, and it also repairs.</li>
+<li><b>Act on files:</b> the rest.</li></ul>
 <div data-w="explorer" data-d="actions"></div>
 <div data-w="pick" data-d="first"></div>
-<p>The buttons are at the top of the device page. For a file, use the page of the file. You find the result in the <b>Action center</b>, and also in the timeline of the device.</p>
+<ul><li><b>The buttons</b> are at the top of the device page. For a file, use the page of the file.</li>
+<li><b>The result</b> is in the <b>Action center</b>, and also in the timeline of the device.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>To do this</th><th>You need the permission</th></tr></thead><tbody>
 ${row(PE, 'Isolate, contain, restrict apps, or quarantine a file', '<b>Response (manage)</b>')}
 ${row(PE, 'Scan, or collect an investigation package', '<b>Alerts (manage)</b>')}
@@ -171,7 +176,7 @@ ${row(PE, 'Run scripts and remediate in live response', '<b>Advanced live respon
     { id: 'contain', title: 'Isolate, contain, or disable', covers: [0, 1], html: `
 <p class="lede">These sound alike. The difference is who says no.</p>
 <ul class="dense"><li><b>Isolate:</b> the device itself stops talking, to everybody except Defender.</li><li><b>Contain:</b> all <b>other</b> devices with Defender refuse the device, or the user.</li><li><b>Disable:</b> the directory, which holds the accounts, refuses the account.</li></ul>
-<p>With these three sentences you can work out each cell of the table. Try it before you read a row. The laptop and FILE-01 have Defender. The printer and the old storage box do not.</p>
+<p>The laptop and FILE-01 have Defender. The printer and the old storage box do not. Work out each cell from the three sentences before you read it.</p>
 <div class="fig"><div class="bar"><b>What still works after each action?</b></div><div class="scroll"><table class="t stk cutt"><thead><tr>${cols.map(c => `<th>${c || 'Traffic'}</th>`).join('')}</tr></thead><tbody>
 ${row(cols, 'Laptop opens files on FILE-01', no, yes, yes, yes)}
 ${row(cols, 'Laptop talks to Defender', yes, yes, yes, yes)}
@@ -185,19 +190,27 @@ ${row(cols, 'svc-backup signs in to Microsoft 365', yes, yes, yes, no)}
 <li>A laptop that sends all its traffic through a virtual private network (VPN) loses Defender too once it is isolated. Let Defender traffic go around the VPN.</li>
 <li>Isolating a server that runs virtual machines cuts off all of them.</li>
 <li>If a Windows device is stuck, download the force-release script. It works for that one device, for 3 days.</li>
-<li>A very important server can be set up so that these actions are refused. That cannot be changed from the portal: remove it from Defender, then add it again.</li></ul></div></details>` },
+<li>A very important server can be set up so that these actions are refused. The portal cannot change that: remove it from Defender, then add it again.</li></ul></div></details>` },
     { id: 'evidence', title: 'Collect evidence first', covers: [0], html: `
 <p class="lede">Every repair also removes a trace. So take a snapshot of the device, the <b>investigation package</b>, before you clean up.</p>
 <div data-w="ask" data-d="askOff"></div>
 <div data-w="matcher" data-d="pack"></div>
 <p>The package also lists processes, services, scheduled tasks, and installed programs. Its <b>CollectionSummaryReport</b> says what could not be collected.</p>
-<div class="callout note"><b>Three ways to look:</b> the package for the state of the whole device, <code>getfile</code> for one file, and deep analysis to see what a program (.exe or .dll) does in a safe test machine.</div>` },
+<div class="callout note"><b>Three ways to look</b><ul>
+<li><b>The package:</b> the state of the whole device.</li>
+<li><b><code>getfile</code>:</b> one file.</li>
+<li><b>Deep analysis:</b> what a program (.exe or .dll) does in a safe test machine.</li></ul></div>` },
     { id: 'live', title: 'Live response', covers: [0], html: `
 <p class="lede">It is Monday, 13:20. Sam ran a fake support tool on Priya's laptop 15 minutes ago. You have isolated the laptop. Now clean it.</p>
 <div data-w="ask" data-d="askLink"></div>
-<p>Look first: what runs, what does it talk to, and what starts it again after a restart? Then save a copy. Only then remove it. If you remove the program but not what starts it, it can come back.</p>
+<p>Work in this order:</p>
+<ol><li><b>Look:</b> what runs, what does it talk to, and what starts it again after a restart?</li>
+<li><b>Save</b> a copy.</li>
+<li><b>Remove</b> the program, and also what starts it. Otherwise it can come back.</li></ol>
 <div data-w="liveresp" data-d="live"></div>
-<p>There are two roles, and one rule tells you which you need. Commands that look or download need the <b>basic</b> role. Almost everything else, above all what <b>changes</b> the device, needs the <b>advanced</b> one.</p>
+<p>There are two roles, and one rule tells you which you need:</p>
+<ul><li><b>Basic:</b> commands that look or download.</li>
+<li><b>Advanced:</b> almost everything else, above all what <b>changes</b> the device.</li></ul>
 <div data-w="explorer" data-d="cmds"></div>
 <details class="deep"><summary>Turn it on, and its limits</summary><div><ul class="dense">
 <li>In Settings &gt; Endpoints &gt; Advanced features, turn on <b>Live response</b>. Servers have a second switch, and so do unsigned scripts.</li>
@@ -209,7 +222,10 @@ ${row(cols, 'svc-backup signs in to Microsoft 365', yes, yes, yes, no)}
 <p class="lede">When Defender is almost certain that an attack is under way, it contains the attacker without asking. This is <b>automatic attack disruption</b>.</p>
 <div data-w="steps" data-d="story"></div>
 <div data-w="ask" data-d="askAuto"></div>
-<p>Defender has only stopped the attack. The programs and the stolen passwords are still there, and a contained user is released automatically <b>within five days</b>. Put the rest in order: what does each step destroy, and what would the attacker use again?</p>
+<p>Defender has only stopped the attack:</p>
+<ul><li>The programs and the stolen passwords are still there.</li>
+<li>A contained user is released automatically <b>within five days</b>.</li></ul>
+<p>Put the rest in order. What does each step destroy, and what would the attacker use again?</p>
 <div data-w="order" data-d="order"></div>
 <h3>Check and undo what it did</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th>You want to</th><th>Where</th></tr></thead><tbody>
@@ -222,13 +238,17 @@ ${row(UN, 'Let a device back in', 'The device page: <b>Release from isolation</b
 </tbody></table></div>
 <div class="callout trap"><b>Exam trap</b> Somebody wants a disabled account back because work has stopped. Check the evidence and change its password <b>before</b> you turn it on.</div>
 <details class="deep"><summary>What it can do, and how to leave something out</summary><div><ul class="dense">
-<li>It can contain a user, a device, or an address, disable an account, and end its sessions. Isolating a device by itself is in preview, for workstations and not servers.</li>
+<li>It can contain a user, a device, or an address, disable an account, and end its sessions.</li>
+<li>Isolating a device by itself is in preview, for workstations and not servers.</li>
 <li>You cannot contain a user or an address by hand. Only Defender does that.</li>
 <li>It does not wait for approval, even where a device group's automation level is Semi.</li>
 <li>To leave out accounts, device groups, or addresses, go to Settings &gt; Microsoft Defender XDR &gt; Automated response.</li>
 <li>On domain controllers and similar servers it blocks only some traffic, so that the service keeps running.</li>
 <li><b>Predictive shielding</b> (preview) goes one step further: during an attack, it protects the devices and accounts that the attacker is likely to try next.</li></ul></div></details>
-<details class="deep"><summary>Changed in 2026: automated investigation</summary><div><p>Until September 1, 2026, you could start an automated investigation on a device by hand. For Defender for Endpoint that has ended: the work is now part of its antivirus protection. For a check on demand, Microsoft says to run a full antivirus scan. Older questions may still offer the old button.</p></div></details>` },
+<details class="deep"><summary>Changed in 2026: automated investigation</summary><div><ul class="dense">
+<li><b>Until September 1, 2026,</b> you could start an automated investigation on a device by hand.</li>
+<li><b>Now</b> that has ended for Defender for Endpoint. The work is part of its antivirus protection.</li>
+<li><b>For a check on demand,</b> Microsoft says to run a full antivirus scan. Older questions may still offer the old button.</li></ul></div></details>` },
   ],
   data,
   traps: [

@@ -3,8 +3,8 @@ const C = { src: '#5b6475', net: '#d4890b', fwd: '#3451d1', rule: '#8e4ec6', tab
 
 const data = {
   start: {
-    problem: 'The firewall logs of Contoso are missing in Sentinel. The network team says that the firewall sends them. The cloud team says that the connector is fine. Between the two stand a Linux machine, two programs, and a rule that nobody has looked at for a year. Where do you begin?',
-    idea: 'Think of a lost parcel. You do not search the whole country. You ask <b>where it was last scanned</b>, because the fault lies just after that point. A log message also travels from station to station, and at each one you can look. So learn the stations in order.',
+    problem: 'Firewall logs are missing in Sentinel. The network team says the firewall sends them. The cloud team says the connector is fine. Between the two are a Linux machine, two programs, and a rule. Where do you begin?',
+    idea: 'Treat the message like a lost parcel: ask <b>where it was last seen</b>, because the fault lies just after that point. So learn the stations in order.',
     know: ['Explain why a firewall needs a log forwarder and a Linux server does not', 'Choose between Syslog and Common Event Format, and say what you gain', 'Set the machine, the facility, and the level so that the right messages are kept', 'Find the broken step with a few checks, and leave the healthy parts alone', 'Prevent messages from being stored twice'],
   },
   askSame: {
@@ -22,13 +22,13 @@ const data = {
       ['The blocked traffic, because it matters more', false, 'The rule does not know what matters to you. It only compares levels. Where does warning stand in the list, above or below error?'],
       ['All of it, with the important rows first', false, 'A minimum level does not sort. It lets messages through or drops them. Compare notice and warning with the new minimum.'],
       ['Only the allowed traffic', false, 'That would mean that the rule drops the more severe ones. Read the list from the top: which side of the minimum is kept?'],
-      ['Neither of the two', true, 'Both are less severe than error, so both are dropped, and you see no error message about it. The firewall seems silent. Before you raise a level, look up which level your device gives to the messages you need.'],
+      ['Neither of the two', true, 'Both are less severe than error, so both are dropped without a message, and the firewall seems silent. First look up the level of the messages you need.'],
     ],
   },
   example: {
-    title: 'The wireless controller goes silent', q: 'This case is made up. LOG-01 receives from office switches (plain syslog) and from a <b>wireless controller</b> (Common Event Format). Since an update yesterday, the controller is missing in the table. The switches are fine.',
+    title: 'The wireless controller goes silent', q: 'In this made-up case, LOG-01 receives from office switches (plain syslog) and from a <b>wireless controller</b> (Common Event Format). Since an update yesterday, the controller is missing in the table. The switches are fine.',
     rows: [
-      ['The switches still report, through the same LOG-01.', 'My reflex is to restart the agent. However, the switches use the same daemon and the same agent. If those were broken, the switches would be silent too.', 'Leave the shared parts alone. The fault is in something that only the controller uses.'],
+      ['The switches still report, through the same LOG-01.', 'My reflex is to restart the agent. But the switches use the same daemon and agent, and they are not silent.', 'Leave the shared parts alone. The fault is in something that only the controller uses.'],
       ['On port 514, messages of the controller arrive.', 'That is one look in the middle, and it clears everything before it: the controller sends, the address is right, and the network works.', 'Look only at what comes after, and there at the rule.'],
       ['The messages now begin with <code>&lt;149&gt;</code>. The rule for Common Event Format collects <b>local4</b>.', 'This number stands for facility and level together. 149 means local2, notice. The update changed the facility, and nobody told the rule.', 'Add local2 to the rule for <b>Common Event Format</b>. In the Syslog rule, the messages would land in the wrong table.'],
       ['New rows arrive in <code>CommonSecurityLog</code>.', 'Repaired is not yet the same as right. A second rule may collect local2 as well.', 'Search <code>Syslog</code> for the same messages. There are none, so nothing is paid for twice.'],
@@ -40,7 +40,7 @@ const data = {
     o: [
       ['It is where faults happen most often', false, 'The lesson gives no numbers about that, and you do not need any. Think about what you know after the look, whatever it shows.'],
       ['The firewall settings can only be read by its maker', false, 'You can read them, and sometimes you must. But suppose they look right. How much of the path have you cleared?'],
-      ['One look tells you in which half the fault is', true, 'If messages arrive there, everything before it is fine. If not, the first fault is before it. The settings of the firewall show only what it <b>wants</b> to do, not whether a message arrives.'],
+      ['One look tells you in which half the fault is', true, 'If messages arrive there, everything before it is fine. If not, the first fault is before it. The settings show only what the firewall <b>wants</b> to do.'],
       ['Messages wait there until the agent takes them', false, 'The port is a door, not a store. Watching it shows what passes at this moment. What does that tell you about the stations before and after?'],
     ],
   },
@@ -48,7 +48,7 @@ const data = {
     q: 'It is 09:00 in Coordinated Universal Time. The newest message of a switch in New York shows the <code>EventTime</code> 04:00. It arrived a minute ago. What is wrong?',
     o: [
       ['The switch sends its messages five hours late', false, 'It arrived a minute ago, so it was fast. Who wrote 04:00 into the message, and what did their clock show?'],
-      ['Nothing, the switch wrote down its local time', true, 'In New York it is 04:00 at that moment. The message does not say in which time zone, so the value looks old. For rules and for comparing sources, use <code>TimeGenerated</code>, which is always in Coordinated Universal Time.'],
+      ['Nothing, the switch wrote down its local time', true, 'In New York it is 04:00 at that moment, but the message names no time zone, so the value looks old. Use <code>TimeGenerated</code>, always in Coordinated Universal Time.'],
       ['The forwarder keeps messages for five hours', false, 'A forwarder passes messages on at once. Five full hours is a strange delay, but a common difference between two places. Which places?'],
     ],
   },
@@ -56,12 +56,12 @@ const data = {
     ['What do you gain when a device speaks Common Event Format?', 'The values already have names, and they land in ready columns. One query works for all makers. In plain syslog you cut each value out of a text.'],
     ['All sources stopped at the same minute. What does that tell you before you look anywhere?', 'The fault is in a part that all of them share: the daemon, the agent, or the disk of the forwarder. Checking each device would be wasted time.'],
     ['Messages are on port 514, but not on port 28330. What do you check, and what do you leave alone?', 'Leave the device and the network alone, because the message arrived. The syslog daemon should hand it on, so check whether it listens, and run the installer script.'],
-    ['Why is a message stored twice, and how do you stop it without losing logs?', 'Two rules collect the same facility, and each rule has its own table. Take the facility out of the one rule that should not have it, and keep the rest of that rule.'],
+    ['Why is a message stored twice, and how do you stop it without losing logs?', ['Two rules collect the same facility, and each rule has its own table. To stop it:', 'take the facility out of the one rule that should not have it', 'keep the rest of that rule']],
   ] },
   chain: {
     title: 'From a firewall to a table', rows: [
       ['Device', 'The firewall writes a message', 'It sends each message to the address of LOG-01, on <b>port 514</b> (TCP or UDP). It cannot run Microsoft\'s agent itself.', C.src],
-      ['Daemon', 'A program on LOG-01 receives it', 'Linux has a built-in log program, called the syslog daemon. It is <code>rsyslog</code> or <code>syslog-ng</code>. It hands the message on inside the same machine, on <b>port 28330</b>. An <b>installer script</b> from the connector page prepares it to listen for other machines.', C.fwd],
+      ['Daemon', 'A program on LOG-01 receives it', 'The built-in log program of Linux, the <b>syslog daemon</b>, is <code>rsyslog</code> or <code>syslog-ng</code>. It hands the message on inside the same machine, on <b>port 28330</b>. An <b>installer script</b> from the connector page prepares it to listen for other machines.', C.fwd],
       ['Agent', 'The Azure Monitor Agent takes over', 'It sends logs to your workspace. It needs to be told which ones. If LOG-01 is not a virtual machine in Azure, it needs <b>Azure Arc</b> first.', C.fwd],
       ['Rule', 'A data collection rule decides what to keep', 'It names the machine, the kinds of message, and how serious they must be. The rest is left behind.', C.rule],
       ['Table', 'The message becomes a row', 'In <code>CommonSecurityLog</code> or in <code>Syslog</code>. Allow up to 20 minutes the first time.', C.tab],
@@ -117,11 +117,12 @@ export default {
   sections: [
     { id: 'path', title: 'The path of a message', covers: [0], html: `
 <p class="lede">Firewalls cannot run Microsoft's agent. They send their messages to a Linux machine that can, and that machine sends them on.</p>
-<p>The agent and its rule therefore belong to that machine, LOG-01, never to the firewall.</p>
-<div data-w="steps" data-d="chain"></div>` },
+<div data-w="steps" data-d="chain"></div>
+<p>So the agent and its rule belong to LOG-01, never to the firewall.</p>` },
     { id: 'two', title: 'Two connectors', covers: [0], html: `
 <p class="lede">Both travel the same path. The difference is who takes the message apart: you, or the device.</p>
-<p><b>Syslog</b> is plain text, and each program writes what it likes. <b>Common Event Format (CEF)</b> is a stricter layout on top of it, in which every value has a name.</p>
+<ul><li><b>Syslog:</b> plain text. Each program writes what it likes.</li>
+<li><b>Common Event Format (CEF):</b> a stricter layout on top of it, in which every value has a name.</li></ul>
 <div data-w="explorer" data-d="two"></div>
 <h3>One firewall message, piece by piece</h3>
 <div class="fig"><div class="bar"><b>What the firewall sends</b></div><pre class="l13c-m">&lt;165&gt;Dec 14 13:06:00 FW-EDGE-01 CEF:0|Fortinet|Fortigate|7.6|0000000013|traffic:forward accept|3|act=accept src=10.20.2.154 dst=203.0.113.80 dpt=443</pre></div>
@@ -134,11 +135,15 @@ ${row(P, 'What the firewall did', '<code>act=accept</code>', '<code>DeviceAction
 ${row(P, 'From and to', '<code>src=</code>, <code>dst=</code>, <code>dpt=</code>', '<code>SourceIP</code>, <code>DestinationIP</code>, <code>DestinationPort</code>')}
 </tbody></table></div>
 <div data-w="ask" data-d="askSame"></div>
-<p>Two questions settle most cases. Which format does the source speak? That decides the connector. Can the source run the agent? That decides where the agent goes.</p>
+<p>Two questions settle most cases:</p>
+<ol><li>Which format does the source speak? That decides the <b>connector</b>.</li>
+<li>Can the source run the agent? That decides <b>where the agent goes</b>.</li></ol>
 <div data-w="pick" data-d="which"></div>` },
     { id: 'rule', title: 'Say what to keep', covers: [0], html: `
-<p class="lede">A busy firewall writes far more than you need, and you pay for each gigabyte. The rule decides what is worth keeping: from which machine, from which part of it, and how serious.</p>
-<p>A <b>facility</b> is a label that says which part of a system wrote the message, such as <code>auth</code> for sign-ins. The names <code>local0</code> to <code>local7</code> are free for your own use. The <b>level</b> says how serious the message is. You choose a <b>minimum</b> level. The rule keeps that level and everything more severe.</p>
+<p class="lede">You pay for each gigabyte, and a busy firewall writes far more than you need. The rule decides what is worth keeping:</p>
+<ul><li><b>Machine:</b> where the messages are collected.</li>
+<li><b>Facility:</b> a label that says which part of a system wrote the message, such as <code>auth</code> for sign-ins. <code>local0</code> to <code>local7</code> are free for your own use.</li>
+<li><b>Level:</b> how serious the message is. You choose a <b>minimum</b>. The rule keeps that level and everything more severe.</li></ul>
 <div class="scroll"><table class="t stk"><thead><tr><th>Level, most severe first</th><th>Read it as</th><th>Kept with minimum LOG_ERR</th></tr></thead><tbody>
 ${row(R, '<code>LOG_EMERG</code>', 'The system cannot be used', '<b>Yes</b>')}
 ${row(R, '<code>LOG_ALERT</code>', 'Act at once', '<b>Yes</b>')}
@@ -157,7 +162,10 @@ ${row(R, '<code>LOG_DEBUG</code>', 'Details for developers', 'No')}
 <li>Select <b>+Create data collection rule</b>. Fill in the tabs Basic, Resources, and Collect.</li>
 <li>Copy the installer command from the connector page and run it on the forwarder.</li>
 <li>Point the devices at the address of the forwarder.</li></ol></div></details>
-<p><b>Who may:</b> creating the rule needs <b>Monitoring Contributor</b>. Installing the agent needs <b>Virtual Machine Contributor</b>, or <b>Azure Connected Machine Resource Administrator</b> for a machine in Azure Arc.</p>
+<p>The roles you need:</p>
+<ul><li><b>Create the rule:</b> Monitoring Contributor.</li>
+<li><b>Install the agent:</b> Virtual Machine Contributor.</li>
+<li><b>Install it on a machine in Azure Arc:</b> Azure Connected Machine Resource Administrator.</li></ul>
 <details class="deep"><summary>What the forwarder needs</summary><div><ul class="dense">
 <li>On the forwarder: administrator rights (<code>sudo</code>), Linux, and Python 2.7 or 3.</li>
 <li>It understands both layouts of syslog, RFC 3164 and RFC 5424.</li></ul></div></details>` },
@@ -165,7 +173,7 @@ ${row(R, '<code>LOG_DEBUG</code>', 'Details for developers', 'No')}
 <p class="lede">When a table stays empty, find the last place where you can still see the message. The fault is just after it.</p>
 <div data-w="worked" data-d="example"></div>
 <div data-w="ask" data-d="askHalf"></div>
-<p>Now find six faults yourself.</p>
+<p><b>Your turn.</b> Find six faults.</p>
 <div data-w="logpath" data-d="path"></div>
 <h3>The checks, in order</h3>
 <div class="scroll"><table class="t stk"><thead><tr><th>Look at</th><th>Command</th><th>If it fails</th></tr></thead><tbody>
@@ -175,12 +183,13 @@ ${row(K, 'The daemon hands over', '<code>tcpdump -i any port 28330</code>', 'Not
 ${row(K, 'The agent runs', '<code>systemctl status azuremonitoragent.service</code>', 'Look at the disk. A full one stops the agent')}
 ${row(K, 'The rule fits', 'Open the data collection rule', 'Wrong machine or facility, or a minimum level that is too high')}
 </tbody></table></div>
-<details class="deep"><summary>Send a test message yourself</summary><div><p>The <code>logger</code> command on the forwarder sends one message, so you do not have to wait for the firewall:</p><p><code>logger -p local4.warn -P 514 -n 127.0.0.1 --rfc3164 -t CEF "0|Mock-test|MOCK|common=event-format-test|end|TRAFFIC|rt=$common=event-formatted-receive_time"</code></p><p>Then search <code>CommonSecurityLog</code> for the product <code>MOCK</code>. It can take up to 20 minutes.</p></div></details>` },
+<details class="deep"><summary>Send a test message yourself</summary><div><ol class="dense"><li>The <code>logger</code> command on the forwarder sends one message, so you need not wait for the firewall:<pre class="l13c-m">logger -p local4.warn -P 514 -n 127.0.0.1 --rfc3164 -t CEF "0|Mock-test|MOCK|common=event-format-test|end|TRAFFIC|rt=$common=event-formatted-receive_time"</pre></li>
+<li>Search <code>CommonSecurityLog</code> for the product <code>MOCK</code>. It can take up to 20 minutes.</li></ol></div></details>` },
     { id: 'read', title: 'Read what arrived', covers: [0], html: `
 <p class="lede">The proof that a connector works is a fresh row in the table.</p>
 <div data-w="kql" data-d="ask"></div>
 <div data-w="ask" data-d="askTime"></div>
-<div class="callout trap"><b>Exam trap</b> <code>EventTime</code> comes from the device and has no time zone. Use <code>TimeGenerated</code>, which is always in Coordinated Universal Time.</div>` },
+<div class="callout trap"><b>Exam trap</b> <code>EventTime</code> comes from the device and has no time zone. For rules, and to compare sources, use <code>TimeGenerated</code>, which is always in Coordinated Universal Time.</div>` },
     { id: 'plan', title: 'Plan it well', covers: [0], html: `
 <p class="lede">The forwarder is one machine for many devices. That saves work, and it means that one mistake there touches all of them. Each row below follows from this.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>You want to avoid</th><th>Do this</th><th>Why</th></tr></thead><tbody>
@@ -190,7 +199,7 @@ ${row(['', 'Do this', 'Why'], 'A forwarder that cannot keep up, or fails', 'Seve
 ${row(['', 'Do this', 'Why'], 'Messages that others can read on the way', 'Turn on encryption in the <b>syslog daemon</b>', 'There is no switch for it in Sentinel')}
 ${row(['', 'Do this', 'Why'], 'An agent that stops because the disk is full', 'Set the daemon to keep fewer local log files', 'The forwarder only passes messages on')}
 </tbody></table></div>
-<details class="deep"><summary>The filter for double messages</summary><div><p>It goes into the Syslog rule as a transformation. That is a small query that runs on each message before it is stored:</p><p><code>source | where ProcessName !contains "CEF" and SyslogMessage !contains "CEF:0"</code></p></div></details>
+<details class="deep"><summary>The filter for double messages</summary><div><p>It goes into the Syslog rule as a transformation. That is a small query that runs on each message before it is stored:</p><pre class="l13c-m">source | where ProcessName !contains "CEF" and SyslogMessage !contains "CEF:0"</pre></div></details>
 <div class="callout note"><b>Older study material</b> You may read about the Log Analytics agent, also called the OMS agent. It is the old way. Choose the connectors with <b>via AMA</b> in their name.</div>` },
   ],
   data, widgets: { logpath: (el, d) => import('./fig-1-3c.js').then(m => m.logpath(el, d)) },

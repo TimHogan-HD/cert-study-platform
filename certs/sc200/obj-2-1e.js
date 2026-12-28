@@ -4,13 +4,15 @@ import { respond } from './fig-2-1b.js';
 import { signals } from './fig-2-1e.js';
 const row = (l, ...c) => `<tr>${c.map((x, i) => `<td${i ? ` data-l="${l[i]}"` : ''}>${x}</td>`).join('')}</tr>`;
 const table = (title, head, rows, cap) => `<div class="fig"><div class="bar"><b>${title}</b></div><div class="scroll"><table class="t stk"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => row(head, ...r)).join('')}</tbody></table></div>${cap ? `<div class="cap">${cap}</div>` : ''}</div>`;
+const PV = ['', 'In Purview'];
 const C = { dlp: '#3451d1', irm: '#8e4ec6', app: '#0e9f8e', a: '#3451d1', b: '#d4890b', c: '#c8333b', d: '#5b6475' };
 const sec = s => s.role !== 'irm', irm = s => s.role !== 'sec', NOIRM = 'Needs an insider risk role.', NOSEC = 'Needs a security role.';
 
 const data = {
   start: {
-    problem: 'It is Friday evening. The account of a sales employee downloads 64 customer files. There is no malware, and the employee is allowed to open each of these files. Is this a thief, a stolen account, or somebody who prepares for Monday?',
-    idea: 'With malware, you ask whether the <b>thing</b> is bad. With data, every single step can be allowed. So you look at what is in the files, and at what is usual for this person. The logs tell you <b>what</b> happened. They never tell you <b>why</b>. For that, the right person has to ask.',
+    problem: 'Friday evening: the account of a sales employee downloads 64 customer files. There is no malware, and the employee may open each file. Is this a thief, a stolen account, or somebody who prepares for Monday?',
+    idea: 'With malware, you ask whether the <b>thing</b> is bad. With data, every single step can be allowed. So look at three things:',
+    points: ['<b>The files:</b> what is in them?', '<b>The person:</b> what is usual for them?', '<b>The reason:</b> logs tell you <b>what</b> happened, never <b>why</b>. The right person has to ask.'],
     know: ['Tell what data loss prevention sees, and what insider risk management sees', 'Find an alert that did not reach your queue', 'Separate unusual facts from normal ones', 'Choose a response that fits what you really know'],
   },
   askNames: {
@@ -18,14 +20,14 @@ const data = {
     o: [
       ['Purview does not know who the person is', false, 'It must know, or it could not connect the actions of one person. So the name is hidden on purpose. From whom, and why?'],
       ['The name is hidden because the case is already proven', false, 'It is the other way around. At this point, nothing is proven. What could a name do to your judgment?'],
-      ['Most are innocent, and a name can sway you', true, 'Unusual is not guilty. If you like or dislike somebody, you read the same facts in another way. A code protects the person from talk, and it protects you from a wrong first idea.'],
+      ['Most are innocent, and a name can sway you', true, 'Unusual is not guilty, and liking or disliking somebody changes how you read the facts. A code protects the person from talk, and you from a wrong first idea.'],
       ['Names are shown only for employees who have already resigned', false, 'Resigning is not a crime, so that would be unfair too. What do you need for a fair look at the facts?'],
     ],
   },
   askSilent: {
     q: 'You look at the Defender incident queue. "There has been no DLP alert since October," says a colleague. "So nobody shares card numbers anymore." What do you think?',
     o: [
-      ['The matches still exist, but as behaviors', true, 'In early October 2026, a built-in tuning rule began to turn DLP alerts in Defender into behaviors. The policies work as before, and Purview still lists the alerts. To get them back into the queue, turn the rule off. Older material says that DLP alerts always arrive there.'],
+      ['The matches still exist, but as behaviors', true, 'In early October 2026, a built-in tuning rule began to turn DLP alerts in Defender into behaviors. The policies work as before, and Purview still lists the alerts.'],
       ['The colleague is right, because a match always makes an incident', false, 'That was so for a long time, and older material still says it. What does the tuning rule do with a match now?'],
       ['The DLP policies have stopped working and must be made again', false, 'Do not repair what may not be broken. Where could you look to see whether the policies still find something?'],
     ],
@@ -36,7 +38,7 @@ const data = {
       ['There were 640 customer files, not 64, in the same half hour', false, 'That makes it more serious. But Raj could download 640 files as well as a thief could. What would be different if somebody else had signed in?'],
       ['The files were worth a lot of money', false, 'That tells you why somebody would want them. It does not tell you who took them.'],
       ['Raj had resigned that morning', false, 'This would give Raj a reason, so it points the other way. Look for a fact about the sign-in, not about the files.'],
-      ['The session came from an unknown device, with a high risk', true, 'Now somebody other than Raj may hold the session. The answer changes completely: revoke the sessions, reset the password, and see Raj as the victim. This is why you check the sign-in <b>before</b> you judge the person.'],
+      ['The session came from an unknown device, with a high risk', true, 'Now somebody else may hold the session, and Raj is the victim: revoke the sessions, and reset the password. So check the sign-in <b>before</b> you judge the person.'],
     ],
   },
   example: {
@@ -45,7 +47,7 @@ const data = {
       ['The policy matched. The numbers are real passport numbers.', 'So the alert is right about the <b>content</b>. It feels like theft, but one match says nothing about the person.', 'Look at the account, and then at what happened before and after.'],
       ['The usual laptop, the office address, and no risky sign-in.', 'Nothing points to a stolen account. Resetting the password would solve a problem that is not there.', 'Leave the account alone.'],
       ['The mail says "to finish at home". No other files, nothing renamed, nothing deleted.', 'Somebody who steals usually hides it. This looks careless, not planned. But that is still a guess.', 'Ask the manager to talk to the employee.'],
-      ['The employee had a deadline and confirms it.', 'So is it over? No. The numbers still lie in a private mailbox.', 'Have the file deleted there, show the approved way to work at home, and write down what happened.'],
+      ['The employee had a deadline and confirms it.', 'So is it over? No. The numbers still lie in a private mailbox.', ['Repair the damage:', 'have the file deleted there', 'show the approved way to work at home', 'write down what happened']],
     ],
     end: 'check the content, the account, and the pattern in the logs. For the reason, somebody has to ask. Then repair the damage, even if nobody meant harm.',
   },
@@ -53,15 +55,15 @@ const data = {
     q: 'One person downloads 900 files. Another downloads 50, gives them harmless names, and packs them in a ZIP file. Why can the <b>second</b> story be the more worrying one?',
     o: [
       ['ZIP files usually contain harmful software', false, 'This is not about malware. All 50 files belong to the company. What does a new name change, and for whom?'],
-      ['Hiding has few honest reasons, and downloading has many', true, 'Somebody may need 900 files for a new project. But why give a customer list a harmless name? The step makes sense only if nobody should notice. That is why the product looks at the <b>order</b> of actions, and not only at the amount.'],
+      ['Hiding has few honest reasons, and downloading has many', true, 'A new project may need 900 files. But a harmless name makes sense only if nobody should notice. So the <b>order</b> of actions counts, not only the amount.'],
       ['A DLP policy cannot be used for files that were downloaded', false, 'It does not matter here which product could see them. Think about the person. Why would they take this extra step?'],
     ],
   },
   recall: { id: '21e', items: [
-    ['No DLP alert has reached the incident queue since October. How do you find out what is going on?', 'Look in Purview, which still lists them. Then check the built-in tuning rule in Defender. It turns the alerts into behaviors, which you find in the hunting tables.'],
-    ['Why do you check the sign-ins before you judge the person?', 'If the account was stolen, the person is a victim. You then need to revoke the sessions and reset the password, not send a reminder.'],
-    ['Why do you not ask the person in the team chat?', 'You accuse them in public, and they may be innocent. If they are not, you have warned them. The manager or HR asks in the right way.'],
-    ['Why do you escalate an insider risk case when the legal department needs it?', 'The case tells the story, but a court needs content that is kept unchanged and can be exported. That is the job of eDiscovery.'],
+    ['No DLP alert has reached the incident queue since October. How do you find out what is going on?', ['Look in two places:', '<b>Purview</b> still lists the alerts', '<b>Defender:</b> the built-in tuning rule turns them into behaviors, which you find in the hunting tables']],
+    ['Why do you check the sign-ins before you judge the person?', ['If the account was stolen, the person is a victim.', 'You then revoke the sessions and reset the password. You do not send a reminder']],
+    ['Why do you not ask the person in the team chat?', ['You would accuse them in public.', 'they may be innocent', 'if they are not, you have warned them', 'the manager or HR asks in the right way']],
+    ['Why do you escalate an insider risk case when the legal department needs it?', ['The two tools do different jobs.', '<b>The case</b> tells the story', '<b>eDiscovery</b> keeps content unchanged and exports it, which a court needs']],
   ] },
   kinds: {
     title: 'Three products that watch data', layout: 'chips',
@@ -72,7 +74,7 @@ const data = {
     ] },
     items: [
       { k: 'Data loss prevention', color: C.dlp, text: 'Short: <b>DLP</b>. It looks at content, such as card numbers in a file or a mail. Part of Microsoft Purview.' },
-      { k: 'Insider risk management', color: C.irm, text: 'It looks at people: somebody who resigned, then downloads, renames, and copies files. Part of Microsoft Purview. Names are replaced by codes (<b>pseudonymized</b>), to protect the innocent.' },
+      { k: 'Insider risk management', color: C.irm, text: 'It looks at people: somebody who resigned, then downloads, renames, and copies files. Part of Microsoft Purview. Codes replace the names (<b>pseudonymized</b>), to protect the innocent.' },
       { k: 'Defender for Cloud Apps', color: C.app, text: 'It looks at accounts and apps in cloud services. See lesson 2.1d.' },
     ],
   },
@@ -195,30 +197,45 @@ export default {
   sections: [
     { id: 'kinds', title: 'Two kinds of data alarm', covers: [0], html: `
 <p class="lede">Microsoft Purview watches data, not malware. One part looks at <b>content</b>, the other at <b>people</b>.</p>
-<p>Two parts are needed because they see different things. A card number in a file is wrong at first sight, so one match is enough, and the product can block it. A person who downloads a file is doing their job. Only many actions together can tell you more.</p>
+<ul><li><b>Content:</b> a card number in a file is wrong at first sight. One match is enough, and the product can block it.</li>
+<li><b>People:</b> a person who downloads a file is doing their job. Only many actions together can tell you more.</li></ul>
 <div data-w="explorer" data-d="kinds"></div>
 <div data-w="ask" data-d="askNames"></div>
 <div data-w="sorter" data-d="which"></div>` },
     { id: 'where', title: 'Where did this alert go?', covers: [0], html: `
 <p class="lede">The same alert can sit in the Purview portal, in the Defender queue, or in neither one for you. Two settings and your role decide.</p>
-<p>An alert asks somebody to act now. A <b>behavior</b> is only a note: something happened that may be useful later. Defender keeps it in the hunting tables. A built-in tuning rule makes this choice for DLP, to keep the queue short.</p>
+<ul><li><b>An alert</b> asks somebody to act now.</li>
+<li><b>A behavior</b> is only a note: something happened that may be useful later. Defender keeps it in the hunting tables.</li>
+<li><b>For DLP</b>, a built-in tuning rule makes this choice, to keep the queue short.</li></ul>
 <div data-w="ask" data-d="askSilent"></div>
-<p>Insider risk is a different matter. It is about colleagues, so nothing leaves Purview until somebody turns on data sharing, and an ordinary security role is not enough.</p>
+<p>Insider risk is different, because it is about colleagues:</p>
+<ul><li>Nothing leaves Purview until somebody turns on <b>data sharing</b>.</li>
+<li>An ordinary security role is not enough.</li></ul>
 <div data-w="signals" data-d="sig"></div>
-<div class="callout trap"><b>Exam trap</b> Older material says that DLP alerts always reach the incident queue. Since early October 2026, a built-in rule stores them as behaviors, in <code>BehaviorInfo</code> and <code>BehaviorEntities</code>. To get the alerts back, turn the rule off: <b>Settings &gt; Microsoft Defender XDR &gt; Alert tuning</b>.</div>
+<div class="callout trap"><b>Exam trap</b> Older material says that DLP alerts always reach the incident queue.<ul>
+<li><b>Since early October 2026,</b> a built-in rule stores them as behaviors, in <code>BehaviorInfo</code> and <code>BehaviorEntities</code>.</li>
+<li><b>To get the alerts back,</b> turn the rule off: Settings &gt; Microsoft Defender XDR &gt; Alert tuning.</li></ul></div>
 <div class="callout trap"><b>Exam trap</b> For insider risk alerts in Defender, <b>Security Administrator alone is not enough</b>. You need Security Operator or Security Reader, <b>plus</b> an insider risk role group.</div>
 <details class="deep"><summary>Tables, times, and automation</summary><div><ul class="dense">
 <li>With data sharing on, you can hunt insider risk in <code>DataSecurityBehaviors</code> and <code>DataSecurityEvents</code>.</li>
 <li>The Purview list of DLP alerts goes back 30 days. The Defender portal keeps incidents for 6 months.</li>
 <li>In Sentinel, automation on insider risk incidents can fail, because they arrive without alerts. Use the data connector for insider risk instead.</li>
-<li>When you classify an insider risk alert in Defender, Purview follows. True positive becomes <b>Confirmed</b>. Benign or false positive becomes <b>Dismissed</b>. New and in progress are <b>Needs review</b>. This takes up to 30 minutes.</li></ul></div></details>` },
+</ul>
+<p>When you classify an insider risk alert in Defender, Purview follows. This takes up to 30 minutes.</p>
+<div class="scroll"><table class="t stk"><thead><tr><th>In Defender</th><th>In Purview</th></tr></thead><tbody>
+${row(PV, 'True positive', '<b>Confirmed</b>')}
+${row(PV, 'Benign or false positive', '<b>Dismissed</b>')}
+${row(PV, 'New, or in progress', '<b>Needs review</b>')}
+</tbody></table></div></div></details>` },
     { id: 'raj', title: 'A Friday evening', covers: [0], html: `
-<p class="lede">Raj Patel works in sales. On Friday evening, the account downloads a lot of files. A number means nothing until you know what is usual for this person. So compare Raj with Raj, and then with the others.</p>
+<p class="lede">Raj Patel works in sales. On Friday evening, the account downloads a lot of files.</p>
+<ul><li>A number means nothing until you know what is usual for this person.</li>
+<li>So compare Raj with Raj, and then with the others.</li></ul>
 <div data-w="kql" data-d="hunt"></div>
 <div data-w="triage" data-d="raj"></div>
 <div data-w="ask" data-d="askWho"></div>` },
     { id: 'dlp', title: 'Work on a DLP alert', covers: [0], html: `
-<p class="lede">A match is only the start. Decide whether it is real, find out who shared what and with whom, and then repair the damage.</p>
+<p class="lede">A match is only the start. Is it real? Who shared what, and with whom? Then repair the damage.</p>
 <div data-w="order" data-d="life"></div>
 ${table('What you can do from a DLP alert', ['About', 'Action', 'Use it when'], [
     ['The file', 'Unshare', 'A link or a guest has access, and should not'],
@@ -232,7 +249,7 @@ ${table('What you can do from a DLP alert', ['About', 'Action', 'Use it when'], 
 <p class="lede">Insider risk management looks for a story: several actions that make sense only together.</p>
 <div data-w="steps" data-d="seq"></div>
 <div data-w="ask" data-d="askHide"></div>
-<p>When you confirm an alert, you open a case about this <b>one</b> person. From there you choose what happens next.</p>
+<p>When you confirm an alert, you open a case about this <b>one</b> person. There you choose what happens next.</p>
 ${table('What you can do with an insider risk case', ['Action', 'What it does'], [
     ['Send an email notice', 'Reminds the person of the rules. The case stays <b>open</b>'],
     ['Open a team, or run a flow', 'Brings people together in Teams, or starts a Power Automate flow'],
@@ -245,11 +262,15 @@ ${table('Two scales that get mixed up', ['', 'Alert severity', 'Insider risk lev
 <details class="deep"><summary>Facts about cases</summary><div><ul class="dense">
 <li>A case is Active or Closed.</li>
 <li>Notes in a case cannot be changed or deleted.</li>
-<li>Policies have templates, such as <b>Data theft by departing users</b>. That one learns about resignations from a connector to the HR system, or from the deleted account in Entra ID.</li>
+<li>Policies have templates, such as <b>Data theft by departing users</b>.</li>
+<li>That one learns about resignations from a connector to the HR system, or from the deleted account in Entra ID.</li>
 <li>Other templates are <b>Data leaks</b>, <b>Risky AI usage</b>, and <b>Security policy violations</b>. The last one needs alerts from Defender for Endpoint.</li>
 <li>A DLP policy can start an insider risk policy. For that, it must create alerts with <b>High</b> severity.</li></ul></div></details>` },
     { id: 'act', title: 'Decide what to do', covers: [0], html: `
-<p class="lede">An alert about data can mean a careless user, a thief, or a stolen account. A reminder, a legal case, or a new password: each answer fits only one of them.</p>
+<p class="lede">An alert about data can have three causes, and each answer fits only one of them.</p>
+<ul><li><b>A careless user:</b> a reminder.</li>
+<li><b>A thief:</b> a legal case.</li>
+<li><b>A stolen account:</b> a new password.</li></ul>
 <div data-w="worked" data-d="example"></div>
 <p>Now your turn, with three cases.</p>
 <div data-w="respond" data-d="act"></div>` },
