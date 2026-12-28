@@ -155,7 +155,7 @@ ${table(EGC, [['<b>True</b>, the default', 'Any', 'Everyone'], ['<b>False</b>', 
 <details class="deep"><summary>Admin roles that can still create groups</summary><div>
 ${table(ROLE, [['Global Administrator', 'Microsoft 365 admin center, Planner, Exchange, SharePoint. Not in the Teams client'], ['Teams Administrator', 'Teams admin center, Entra'], ['Groups Administrator, Directory Writers', 'Entra'], ['Exchange Administrator', 'Exchange admin center, Entra'], ['SharePoint Administrator', 'SharePoint admin center, Entra'], ['User Administrator', 'Microsoft 365 admin center, Entra'], ['Partner Tier 1 and 2', 'Microsoft 365 and Exchange admin centers, Entra']])}
 <ul class="dense"><li><b>Not the same:</b> the Entra setting for creating security groups, and Teams policies, do not limit teams.</li>
-<li><b>Users can create Microsoft 365 groups in Azure portals, API or PowerShell</b> is a switch in Entra. It sets <code>EnableGroupCreation</code>, so No also stops new teams. It cannot name the group that still may.</li>
+<li><b>Users can create Microsoft 365 groups in Azure portals, API or PowerShell</b> is a switch in Entra. It sets <code>EnableGroupCreation</code>, so No also stops new teams.</li>
 <li><b>Outside the group?</b> Those people can still be members and owners of teams that others create.</li>
 <li><b>Fails only in Outlook?</b> Check the Outlook on the web mailbox policy.</li></ul></div></details>
 <h3>Control the name</h3>
