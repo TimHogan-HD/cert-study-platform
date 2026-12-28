@@ -2,6 +2,83 @@
 const C = { cu: '#3451d1', fi: '#d4890b', bad: '#c8333b', ok: '#1a7f4b', mut: '#5b6475', p: '#8e4ec6', t: '#0e9f8e' };
 
 const data = {
+  start: {
+    problem: 'After an office move, one PC has a green link light, but file copies crawl. Your colleague restarts the PC for the third time. What could you look at instead?',
+    idea: 'A bad link does not say what is wrong, but <b>each fault leaves its own mark</b>. Read the mark, and you know which part to test.',
+    points: ['<b>Link, but errors:</b> the signal gets damaged on the way', '<b>Link, but only drops:</b> the signal is fine, the link is full', '<b>No link:</b> wiring, optics, or a port that is off', '<b>No power:</b> PoE standard or budget'],
+    know: ['Choose a cable for a speed, a distance, and a noisy place', 'Find a damaged cable run from the interface counters', 'Say who stopped a port, and bring it back the right way', 'Work out whether a switch can power one more device', 'Read the light level of an optic'],
+  },
+  askTen: {
+    q: 'A 90 m Cat 6 run worked at 1 Gbps for years. After a switch upgrade to 10 Gbps, it shows errors. Nobody touched the cable. Why?',
+    o: [
+      ['The cable wore out from the higher speed', false, 'Data does not wear out copper. What does 10 Gbps ask of the cable that 1 Gbps did not?'],
+      ['A 90 m run is over the limit for every copper cable', false, 'The general copper limit is 100 m. Which limit depends on the speed?'],
+      ['Cat 6 needs a crossover cable at 10 Gbps', false, 'Ports sort out the pairs by themselves. Look at the length and the category together.'],
+      ['It was never good enough for that speed', true, 'Faster signals use higher frequencies, which fade and leak more. Cat 6 carries 10 Gbps only to 55 m. Cat 6A reaches 100 m.'],
+    ],
+  },
+  askSplit: {
+    q: 'A basic tester shows that all eight wires arrive at the right pins. Still, the link has errors, and a certifier finds a <b>split pair</b>. How can both be true?',
+    o: [
+      ['The basic tester is broken', false, 'It answered its question correctly. Which question was that?'],
+      ['The two wires of one signal are not twisted together', true, 'Each wire ends at the right pin, so the simple test passes. But without the shared twist, noise no longer cancels out.'],
+      ['The cable is too long for the certifier', false, 'Length is another measurement. What must be true about the two wires of a pair, apart from their pins?'],
+    ],
+  },
+  crccase: {
+    title: 'Which part damages the frames?', q: 'One PC copies files slowly. Its switch port is Gi1/0/9. (A made-up case.)',
+    rows: [
+      ['<code>show interfaces gi1/0/9</code>: <b>1843 CRC</b>. The switch and the PC both say 1000 Mbps, full duplex.', 'A duplex mismatch? Both ends agree, so no. The frames <b>from the PC</b> arrive damaged.', 'Clear the counters and copy again. Old errors prove nothing.'],
+      ['Five minutes later: 212 CRC.', 'It still happens. Many parts are possible, so take the cheapest first.', 'Swap the patch cable. Clear and copy again.'],
+      ['Still rising. Another PC on the same jack gets errors too.', 'Then the first PC is fine. The cable in the wall or the switch port is left.', 'Move the run to another switch port. The errors move with it.'],
+      ['So it is the run in the wall. A certifier reports a NEXT failure at the jack.', 'NEXT is crosstalk near the end you test from. Were the pairs untwisted too far?', 'Terminate the jack again. New copy: <b>0 CRC</b>.'],
+    ],
+    end: 'clear, change one part, test again. When the errors move, follow them.',
+  },
+  askSide: {
+    q: 'SW1 and SW2 are connected. The SW1 port shows many CRC errors. The SW2 port shows none. What does that tell you?',
+    o: [
+      ['Frames from SW2 to SW1 get damaged on the way', true, 'Each port checks only what it <b>receives</b>. One direction is bad, so test the cable, the connectors, and the sender on SW2.'],
+      ['SW1 sends damaged frames', false, 'If it did, which switch would count them?'],
+      ['The cable is fine, because one side is clean', false, 'The two directions are not the same signal. Can one of them fail alone?'],
+      ['The counter on SW2 does not work', false, 'Take the zero seriously. Which frames did SW2 check?'],
+    ],
+  },
+  askGuard: {
+    q: 'A port is <b>err-disabled</b>. You enter shutdown and no shutdown. It comes up, and seconds later it is err-disabled again. Why?',
+    o: [
+      ['The port hardware is broken', false, 'It came up, so it works. Who turned it off again?'],
+      ['The command needs a restart of the switch', false, 'The port did come up, so the command worked at once. What did it not change?'],
+      ['The cause is still there', true, 'The switch protects itself again, for example because a second switch still sends BPDUs. Remove the cause, then bring the port up.'],
+      ['Someone enters shutdown each time', false, 'That would show as administratively down. What does err-disabled say about who did it?'],
+    ],
+  },
+  poework: {
+    title: 'Will the last devices get power?', q: 'A switch has 24 PoE+ ports (802.3at) and a power budget of 195 W. (Made-up numbers.)',
+    rows: [
+      ['24 ports, each up to 30 W.', '24 x 30 = 720 W. The budget is far lower, so not every port can give 30 W.', 'Add up what the devices may draw.'],
+      ['4 cameras at 15.4 W, and 4 access points at 30 W.', '61.6 + 120 = <b>181.6 W</b>.', 'It fits. 13.4 W are left.'],
+      ['One more access point, 30 W.', 'Ports are free, so it should work? The total would be <b>211.6 W</b>.', 'Over budget: the switch refuses power. Use a larger power supply, another PoE switch, or an injector.'],
+      ['A camera that needs 60 W (802.3bt Type 3).', 'This time, a bigger budget does not help. The <b>port</b> stops at 30 W.', 'Wrong standard: it needs an 802.3bt port or injector.'],
+    ],
+    end: 'check the port first (standard), then the whole switch (budget). Both must be enough.',
+  },
+  askLight: {
+    q: 'A fiber link starts to flap. At your end, Rx power fell from -3 dBm to -14 dBm. The other end still sends at -2.3 dBm, as always. Where do you look?',
+    o: [
+      ['At the optic on the other end, because it sends less light', false, 'Compare its Tx value today with the value from before. Did it change?'],
+      ['Nowhere: -14 is a higher number than -3, so there is more light', false, 'These numbers are negative. Which of them is closer to zero?'],
+      ['Between the two optics: connectors, bends, patch panels', true, 'The same light goes in, and far less comes out. So the path loses it. Clean and check the connectors first.'],
+      ['At the speed setting of the port', false, 'A setting does not change how much light arrives. What lies between sender and receiver?'],
+    ],
+  },
+  recall: { id: 'n52', items: [
+    ['Why must the pairs in a copper cable stay twisted right up to the jack?', 'The twist makes noise hit both wires of a pair about equally, so it cancels out. Untwisted wires pick up crosstalk.'],
+    ['A port shows CRC errors. Another shows only output drops. Why do they need different fixes?', ['One loses damaged frames, the other healthy ones.', '<b>CRC:</b> look at cable, connectors, noise, duplex.', '<b>Drops:</b> the queue is full. Add capacity or QoS.']],
+    ['How do you tell from the status who stopped a port?', ['The status names it.', '<b>Administratively down:</b> a person', '<b>err-disabled:</b> the switch, to protect itself', '<b>suspended:</b> LACP, because settings differ', '<b>notconnect:</b> nobody. There is no signal.']],
+    ['A new access point stays off, although the port is free. Which two checks do you make?', 'Does the port support the PoE standard it needs? And is enough of the switch power budget left?'],
+    ['Both optics of a new fiber link send light, but there is no link. What do you try first?', 'Swap the two strands at one end, so that TX meets RX. Then check that both optics are the same type.'],
+  ] },
   cable: {
     title: 'Is it the right cable?', layout: 'chips',
     cmp: { cols: ['Speed', 'Max distance', 'Wrong-cable symptom'], rows: [
@@ -119,31 +196,63 @@ const data = {
 
 export default {
   id: '5-2',
-  minutes: 40,
+  minutes: 47,
   summary: 'Find Layer 1 faults: wrong cable, signal loss, bad terminations, error counters, port states, PoE, and optics.',
   data,
   sections: [
     { id: 'cable', title: 'Wrong cable and signal loss', covers: [0, 1], html: `
 <p class="lede">The right cable for the speed and distance, then the three ways a signal degrades.</p>
+<div class="fig"><div class="bar"><b>Three questions rule out most cables</b></div><div class="scroll"><table class="t"><thead><tr><th>Ask</th><th>Answer</th><th>So</th></tr></thead><tbody>
+<tr><td>How far?</td><td>Over 100 m</td><td>Fiber</td></tr>
+<tr><td>How fast?</td><td>10 Gbps on copper</td><td>Cat 6 to 55 m, Cat 6A to 100 m</td></tr>
+<tr><td>How noisy?</td><td>Motors, power cables</td><td>Shielded copper, or fiber</td></tr>
+</tbody></table></div></div>
 <div data-w="explorer" data-d="cable"></div>
+<div data-w="ask" data-d="askTen"></div>
+<ul class="dense">
+<li><b>Copper carries electricity,</b> so other electricity disturbs it. Fiber carries light, so motors and power cables do not.</li>
+<li><b>Why pairs are twisted:</b> noise then hits both wires about equally. The receiver looks only at the difference, so the noise cancels out.</li>
+<li><b>Untwist the pair,</b> and that protection is gone.</li></ul>
 <div data-w="explorer" data-d="sig"></div>` },
     { id: 'term', title: 'Terminations and TX/RX', covers: [2], html: `
 <p class="lede">Pins and polarity. A link light does not mean the wiring is right.</p>
-<div data-w="compare" data-d="term"></div>` },
+<ul class="dense">
+<li><b>The rule:</b> what one side transmits (TX) must reach the receiver (RX) of the other.</li>
+<li><b>Copper:</b> modern ports find this out themselves (auto-MDI-X).</li>
+<li><b>Fiber:</b> one strand for each direction, and no port can swap them. You do it by hand.</li></ul>
+<div data-w="compare" data-d="term"></div>
+<div data-w="ask" data-d="askSplit"></div>` },
     { id: 'ctr', title: 'Interface counters', covers: [3], html: `
 <p class="lede">Counters tell you which layer is hurting. Read them on a real switch.</p>
+<ul class="dense">
+<li><b>The sender adds a check value</b> to every frame. The receiver calculates it again.</li>
+<li><b>Different result?</b> The frame was damaged on the way. The receiver drops it and counts a <b>CRC</b> error.</li>
+<li><b>Drops are different.</b> Those frames were healthy, but the queue was full. A new cable changes nothing.</li></ul>
 <div data-w="explorer" data-d="ctr"></div>
+<div data-w="worked" data-d="crccase"></div>
+<div data-w="ask" data-d="askSide"></div>
+<p><b>Your turn.</b> Find the CRC, runts, giants, and drops counters in the output for Gi1/0/7. On a healthy port they stay at zero.</p>
 <div data-w="term" data-dev="SW1" data-cmds='["show interfaces gi1/0/7","show interfaces status"]'></div>` },
     { id: 'port', title: 'Port status', covers: [4], html: `
-<p class="lede">Four states that mean four different fixes. Then bring two dead ports back yourself.</p>
+<p class="lede">Four states that mean four different fixes. The word tells you who stopped the port: a person, the switch, LACP, or nobody.</p>
 <div data-w="explorer" data-d="port"></div>
+<div data-w="ask" data-d="askGuard"></div>
+<p>Then bring two dead ports back yourself.</p>
 <div data-w="labscen" data-s="errdis"></div>
 <div data-w="labscen" data-s="shut"></div>` },
     { id: 'poe', title: 'PoE and transceivers', covers: [5, 6], html: `
-<p class="lede">Add devices until the switch runs out of power. Then check the standard each one needs.</p>
-<div data-w="poe" data-d="poe"></div>
+<p class="lede">Power over Ethernet has two limits: what one port can give, and what the whole switch can give.</p>
 <div data-w="explorer" data-d="poestd"></div>
+<div data-w="worked" data-d="poework"></div>
+<p><b>Your turn.</b> Add devices until the switch runs out of power. Then check the standard each one needs.</p>
+<div data-w="poe" data-d="poe"></div>
+<p>Optics have a limit too: enough light has to arrive.</p>
+<ul class="dense">
+<li><b>Light is measured in dBm.</b> The values are often negative, and closer to zero means more light.</li>
+<li><b>Every 3 dB less</b> is half the light. So -14.9 dBm is far less than -2.3 dBm.</li>
+<li><b>Compare</b> the Tx value at one end with the Rx value at the other. The difference got lost on the way.</li></ul>
 <div data-w="compare" data-d="xcvr"></div>
+<div data-w="ask" data-d="askLight"></div>
 <div data-w="pick" data-d="sym"></div>` },
   ],
   traps: [

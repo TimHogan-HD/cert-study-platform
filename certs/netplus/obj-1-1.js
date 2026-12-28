@@ -1,6 +1,64 @@
 // Objective 1.1: OSI reference model. Interactive-first (see obj-1-4.js for the format).
 const L = ['#8e4ec6', '#b0568a', '#c8333b', '#d4890b', '#1a7f4b', '#0e9f8e', '#3451d1']; // L7..L1
 const data = {
+  start: {
+    problem: 'A user says "the internet is down." It could be a cable, an address, a blocked port, or a name. Where do you look first, without guessing?',
+    idea: 'Each layer does <b>one job</b>, and relies on every layer below it. So one test tells you about several layers at once:',
+    points: ['<b>The test works:</b> that layer and the ones below it are fine', '<b>The test fails:</b> look at that layer, or below it'],
+    know: ['Put a device, an address, or a protocol on its layer, and say why', 'Follow data down the layers and back up', 'Explain what a router changes, and what it leaves alone', 'Use one test to rule out several layers'],
+  },
+  askHub: {
+    q: 'PC-A sends a frame to PC-B. With an old <b>hub</b>, PC-C gets the frame too. With a <b>switch</b> that knows PC-B, it does not. Why?',
+    o: [
+      ['The switch reads the destination IP address, and the hub does not', false, 'That is a layer 3 address. Which address does a layer 2 device use?'],
+      ['The switch encrypts the frame, so PC-C cannot read it', false, 'Forwarding is not encryption, and PC-C does not even receive the frame. How does the switch pick a port?'],
+      ['The switch reads the MAC address, and the hub reads nothing', true, 'A layer 1 device only repeats the signal. A layer 2 device reads the frame, so it can send it out of one port.'],
+      ['The hub is slower, so its frames go astray', false, 'Speed does not choose who receives a frame. What does each device look at before it sends?'],
+    ],
+  },
+  askMac: {
+    q: 'PC1 opens a website in another country. Why is the MAC address of that web server not in the frame PC1 sends?',
+    o: [
+      ['A MAC address is used only on the local link, so the frame goes to the gateway', true, 'The gateway is the next device. It builds a new frame for the next link. The IP address of the web server stays in the packet all the way.'],
+      ['The firewall of the web server hides it', false, 'It would be missing without a firewall too. How far does one frame travel?'],
+      ['The browser encrypts it with TLS', false, 'The switch must read MAC addresses, so they cannot be encrypted there. Which device gets this frame first?'],
+    ],
+  },
+  askTls: {
+    q: 'A website moves from HTTP to HTTPS. Why does no switch or router on the way need a change to forward it?',
+    o: [
+      ['HTTPS uses the same port as HTTP', false, 'The ports differ: 80 and 443. But does a router need the port to find the way?'],
+      ['They read only the header of their own layer', true, 'A switch reads the frame header, and a router reads the packet header. What is inside is only cargo. So one layer can change without the others.'],
+      ['They decrypt the traffic, and encrypt it again', false, 'They do not have the keys. What do they read to do their job?'],
+      ['TLS works at layer 2, like the switch', false, 'On this exam, TLS belongs to layer 6. Which parts does a layer 2 device look at?'],
+    ],
+  },
+  webcase: {
+    title: 'The page does not open', q: 'A user cannot open the page on the server web2. The browser says it cannot connect. (A made-up case.)',
+    rows: [
+      ['No page, on one PC.', 'Restart the PC? That tests nothing. A test in the <b>middle</b> rules out half of the layers.', 'Test layer 3: <code>ping web2</code>'],
+      ['web2 replies, and none of the pings are lost.', 'Cable, switch port, addresses, and routing work. The name was found too.', 'Leave layers 1 to 3. Test the port: <code>Test-NetConnection web2 -Port 443</code>'],
+      ['<code>TcpTestSucceeded : False</code>', 'The browser is not the cause, because this test does not use it. Either something blocks the port, or no program listens.', 'Try from the server itself.'],
+      ['It fails there too. The web service is stopped.', 'No program listens on port 443, so layer 4 has nothing to connect to.', 'Start the service, and repeat the test.'],
+    ],
+    end: 'test in the middle. If it works, go up. If it fails, go down. Repeat until one layer is left.',
+  },
+  askPing: {
+    q: 'You ping a server and get <b>no reply</b>. But its web page opens normally on the same PC. What do you conclude?',
+    o: [
+      ['Layer 3 is broken, because ping tests layer 3', false, 'The page travels in IP packets too. Could it open without layer 3?'],
+      ['The page comes from another network card', false, 'Nothing here points to that. Which layers must work before a page can open?'],
+      ['The cable has a problem, so some packets are lost', false, 'Then the page would suffer too. What could treat a ping and a web page differently?'],
+      ['The path works, and something blocks ping', true, 'The page needs all the layers below it, so they work. Many firewalls block ping. A failed ping alone does not prove a fault.'],
+    ],
+  },
+  recall: { id: 'n11', items: [
+    ['A ping to a server works. Which layers can you rule out, and why?', 'Layers 1, 2, and 3. The ping needed the cable, the frame, and the address. So look at layer 4 and above.'],
+    ['Hub, switch, and router: how do you work out the layer of each?', ['Ask what it must read to do its job.', '<b>Hub:</b> nothing, so layer 1', '<b>Switch:</b> the MAC address, so layer 2', '<b>Router:</b> the IP address, so layer 3']],
+    ['Why does the MAC address change at every router, but the IP address does not?', 'The MAC address names the next device on this link. The IP address names the final target. Only NAT changes the IP address.'],
+    ['Why is a browser not a layer 7 protocol?', 'It is a program that <b>uses</b> layer 7. The protocol it speaks, such as HTTP, belongs to the layer.'],
+    ['Data goes down the layers. What is it called at each step?', 'Data (layers 7 to 5), segment or datagram (4), packet (3), frame (2), bits (1). Each step from 4 to 2 adds a header.'],
+  ] },
   osi: {
     title: 'The seven layers: pick one', hint: 'Top is closest to the user', layout: 'chips',
     items: [
@@ -46,7 +104,7 @@ const data = {
 
 export default {
   id: '1-1',
-  minutes: 25,
+  minutes: 31,
   summary: 'A seven-layer map of how data moves, used to name where a device works and where a problem lives.',
   data,
   sections: [
@@ -55,7 +113,19 @@ export default {
       html: `
 <p class="lede">Each layer serves the one above it and uses the one below. Learn the order, the protocol data unit, and one device per layer.</p>
 <div data-w="keyfacts" data-d="mnem"></div>
+<p><b>Do not only learn the names.</b> Each layer answers one question:</p>
+<div class="fig"><div class="bar"><b>Seven layers, seven questions</b></div><div class="scroll"><table class="t"><thead><tr><th>Layer</th><th>The question</th><th>Answered with</th></tr></thead><tbody>
+<tr><td>7 Application</td><td>What do I want?</td><td>HTTP, DNS, SMTP</td></tr>
+<tr><td>6 Presentation</td><td>Can the other side read it?</td><td>Format, encryption</td></tr>
+<tr><td>5 Session</td><td>Is our conversation open?</td><td>Open, keep, close</td></tr>
+<tr><td>4 Transport</td><td>Which program is it for?</td><td>Port number</td></tr>
+<tr><td>3 Network</td><td>Which host, on which network?</td><td>IP address</td></tr>
+<tr><td>2 Data link</td><td>Which device on this link?</td><td>MAC address</td></tr>
+<tr><td>1 Physical</td><td>How does a bit get across?</td><td>Voltage, light, radio</td></tr>
+</tbody></table></div></div>
 <div data-w="explorer" data-d="osi"></div>
+<p><b>To place a device,</b> ask what it must read to do its job. The highest layer it reads is its layer.</p>
+<div data-w="ask" data-d="askHub"></div>
 <div data-w="matcher" data-d="devices"></div>`
     },
     {
@@ -63,12 +133,26 @@ export default {
       html: `
 <p class="lede">Going down the stack, each layer wraps the data in its own header. Coming up, each layer strips it.</p>
 <div data-w="layers" data-d="encap"></div>
-<div class="callout trap"><b>Exam trap</b> MAC addresses change at every router hop. IP addresses do not, unless NAT rewrites them.</div>`
+<p>A router opens the frame, reads the packet, and builds a new frame for the next link:</p>
+<div class="fig"><div class="bar"><b>One packet, two links</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>PC1 to router</th><th>Router to server</th></tr></thead><tbody>
+<tr><td>Source MAC</td><td>PC1</td><td><b>Router</b></td></tr>
+<tr><td>Destination MAC</td><td>Router</td><td><b>Server</b></td></tr>
+<tr><td>Source IP</td><td>PC1</td><td>PC1</td></tr>
+<tr><td>Destination IP</td><td>Server</td><td>Server</td></tr>
+</tbody></table></div></div>
+<div data-w="ask" data-d="askMac"></div>
+<div class="callout trap"><b>Exam trap</b> MAC addresses change at every router hop. IP addresses do not, unless NAT rewrites them.</div>
+<div data-w="ask" data-d="askTls"></div>`
     },
     {
       id: 'troubleshoot', title: 'Use it to troubleshoot', covers: [],
       html: `
 <p class="lede">The exam's troubleshooting method (objective 5.1) often starts at Layer 1 and works up. Name the layer for each symptom.</p>
+<ul class="dense">
+<li><b>From the bottom:</b> good when nothing works, for example when the link light is off.</li>
+<li><b>From the middle:</b> good when some things work. A ping (layer 3) shows whether to go up or down.</li></ul>
+<div data-w="worked" data-d="webcase"></div>
+<div data-w="ask" data-d="askPing"></div>
 <div data-w="pick" data-d="which"></div>
 <p class="lede">Walk PC1 up the stack yourself: link, MAC, IP, port, name.</p>
 <div data-w="term" data-dev="PC1" data-mode="ps" data-cmds='["Get-NetAdapter","arp -a","ipconfig","Test-NetConnection web1 -Port 443","Resolve-DnsName intranet.corp.example.com"]'></div>`

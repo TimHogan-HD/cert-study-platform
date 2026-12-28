@@ -26,10 +26,38 @@ export function themeButton() {
 
 export const BRAND = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b>';
 
+// ---------- lesson menu: a drawer on phones, a column that the reader can hide on wider screens ----------
+const narrow = matchMedia('(max-width: 900px)'); // the same width as in app.css
+const drawer = () => document.querySelector('.side').classList.contains('open');
+export const MENU_BUTTON = '<button class="menu" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>';
+function labelMenu() {
+  const b = document.querySelector('.top .menu');
+  if (!b) return;
+  const shown = narrow.matches ? drawer() : root.dataset.menu !== 'closed';
+  b.title = shown ? 'Hide menu' : 'Show menu';
+  b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', shown);
+}
+export function openDrawer(on) {
+  document.querySelector('.side').classList.toggle('open', on);
+  document.body.classList.toggle('nav-open', on);
+  labelMenu();
+}
+function toggleMenu() {
+  if (narrow.matches) return openDrawer(!drawer());
+  const hide = root.dataset.menu !== 'closed';
+  if (hide) root.dataset.menu = 'closed'; else delete root.dataset.menu;
+  try { hide ? localStorage.setItem('csp-menu', 'closed') : localStorage.removeItem('csp-menu'); } catch (e) { }
+  if (!hide) document.querySelector('.side a.on')?.scrollIntoView({ block: 'nearest' });
+  labelMenu();
+}
+// Call it each time the top bar is drawn.
+export function wireMenu() { document.querySelector('.top .menu').onclick = toggleMenu; labelMenu(); }
+narrow.addEventListener('change', labelMenu);
+
 // ---------- certification menu ----------
 // The certifications without a course of their own. js/home.js lists them too.
 export const PAGES = [
-  { href: 'pages/az900.html', name: 'Azure Fundamentals', code: 'AZ-900', note: 'AZ-900, six-day crash course', blurb: 'A six-day crash course with comparison tables, exam traps and a pre-exam checklist.' },
+  { href: 'pages/az900.html', name: 'Azure Fundamentals: 6-day cram', code: 'AZ-900', note: 'AZ-900, not a full course', blurb: 'Six days to the exam, not a full course: comparison tables, exam traps and a pre-exam checklist.' },
   { href: 'pages/secplus.html', name: 'Security+', code: 'SY0-701', note: 'SY0-701, exam facts only for now', blurb: 'Exam facts and domain weights only for now. Lessons are still to come.' },
 ];
 export function certMenu(button, cert) {

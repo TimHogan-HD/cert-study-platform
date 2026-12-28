@@ -27,7 +27,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `netplus.html`, `app.css` | App shell and all Network+ styles |
 | `js/course.js` | Which course the page shows (`cert`), read from the `course` tag |
 | `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
-| `js/site.js` | Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
+| `js/site.js` | The lesson menu's show and hide button. Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
 | `js/ui.js` | Quiz and flashcards |
@@ -47,7 +47,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `certs/sc200/` | The same, plus `data.js` and `schema.js`: the query console's practice company, 23 tables around one attack on December 14, 2026. Lessons quote its row counts, so changing the data can make a lesson wrong. `fig-X-Y.js` holds the figures only one lesson uses |
 | `certs/ms700/` | The same as `sc200/`, with `tenant.js` as the console's practice company. Lessons quote its people, teams and policies |
 | `sc200.css`, `ms700.css` | Styles only that course uses, linked by its page. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
-| `pages/az900.html` | The AZ-900 crash course, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900.css` holds what `app.css` lacks |
+| `pages/az900.html` | The AZ-900 6-day cram, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900-teach.js` holds what the teaching figures of days 1 to 5 say (`check.js` asks the same of them as of a lesson); `az900.css` holds what `app.css` lacks |
 | `pages/secplus.html` | Security+ exam facts, still in the previous site's look, with `pages.css` and `pages.js` |
 
 ### Adding a course
@@ -67,8 +67,6 @@ A lesson module exports `sections` (each with `covers`, the indexes of the offic
 
 A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
 
-To let readers compare a reworked lesson with its earlier version, keep the old module as `obj-X-Y-old.js` and give the lesson `compare` (see `obj-2-2.js`). The Learn tab then has a New, Compare, Old switch. It is there to judge a rework: delete the old file and `compare` once that is decided.
-
 To add a shared widget, write the function, add it to the exported map in its file, and add a scenario to `tools/smoke.js`.
 
 ### The tutor and the API key
@@ -85,7 +83,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 
 ### Storage keys
 
-`certstudy.progress.v1` holds progress, `certstudy.sync.v1` the sync code and last agreed copy, `csp-theme` the theme, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
+`certstudy.progress.v1` holds progress, `certstudy.sync.v1` the sync code and last agreed copy, `csp-theme` the theme, `csp-menu` whether the reader hid the lesson menu, `csp-ai-calls` the daily tutor count. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
 
 ## Design and content rules
 

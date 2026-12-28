@@ -21,6 +21,71 @@ const tun = (split) => ({
 });
 
 const data = {
+  start: {
+    problem: 'It is 2 AM, and you work from home on the core switch. After one command, your SSH session freezes. The switch is running, but you cannot reach it. How do you get back in?',
+    idea: 'Every way in <b>depends on something</b>: an address, a program, a working network. Choose the way whose needs are met when you use it, and let in only what is needed.',
+    points: ['<b>Who connects?</b> A whole site, one person, or a program', '<b>What may pass?</b> Everything, one network, or one app', '<b>What must work first?</b> The network itself, or only a cable'],
+    know: ['Choose between site-to-site, client-to-site, and clientless VPN', 'Explain why a remote user reaches one network and not another', 'Say what SSH, a GUI, an API, and the console need before they work', 'Explain what a jump box stops', 'Plan a way in that survives a network failure'],
+  },
+  askPortal: {
+    q: 'A contractor uses the clientless portal for the wiki. Now they also need a desktop program that talks to a server on its own TCP port. The portal does not list it. Why does the program not connect?',
+    o: [
+      ['The portal does not encrypt traffic', false, 'It uses HTTPS, so it does. What is on the contractor\'s side: a network connection, or a web page?'],
+      ['The program has no path into the network', true, 'The browser has a web session with the portal, but the laptop did not join the network. The program needs a published session, such as RDP, or a VPN client.'],
+      ['The contractor needs a site-to-site VPN', false, 'That joins two networks with a gateway at each end. How many devices need access here?'],
+    ],
+  },
+  splitwork: {
+    title: 'The VPN is up, but one server is missing', q: 'A remote user opens the intranet (10.10.10.20), but not the new file server in the branch (10.30.5.9). (A made-up case.)',
+    rows: [
+      ['VPN connected. The intranet opens.', 'Is the VPN broken? No, the intranet would fail too. So look at <b>where</b> the packets go.', 'Read the routes on the laptop: <code>route print</code>'],
+      ['10.10.0.0/16 goes into the VPN. 0.0.0.0/0 goes to the home router.', 'This is a split tunnel. 10.30.5.9 is not in 10.10.0.0/16, so the default route takes it.', 'The packet goes to the home router, which cannot reach the branch.'],
+      ['A full tunnel would send everything to HQ.', 'That repairs it, but every video then uses the HQ line too. The problem is one missing network.', 'Add 10.30.0.0/16 to the networks of the split tunnel.'],
+      ['After reconnecting: a new route, 10.30.0.0/16 into the VPN.', 'A route only shows that the packet goes the right way. The firewall can still block it.', 'Open the file server to be sure.'],
+    ],
+    end: 'some things work and others do not? Compare the destination with the networks that go into the tunnel.',
+  },
+  askFirst: {
+    q: 'A switch comes straight out of the box. You connect your laptop to a normal port and try SSH. Why does it not work?',
+    o: [
+      ['SSH works only through a jump box', false, 'That is a rule you can add later. What does your SSH client need to know to start a connection?'],
+      ['The network cable has the wrong pinout', false, 'Modern ports sort that out themselves, and the link comes up. What is missing one level higher?'],
+      ['It has no address, keys, or user yet', true, 'SSH needs all three. The console needs none of them, so the first setup starts there. Some devices can also fetch their first setup from a server.'],
+    ],
+  },
+  askJump: {
+    q: 'Malware runs on the PC of an admin, and has learned the password of a switch. The switch accepts SSH only from the jump box. What stops the malware?',
+    o: [
+      ['The switch does not answer the address of that PC', true, 'A stolen password is not enough: the connection must also come from the jump box. And to get in there, the attacker needs MFA and leaves a record.'],
+      ['SSH encrypts the password, so it is useless', false, 'Encryption protects it on the way. The malware already has it. What else does the switch check?'],
+      ['Nothing, the password opens the switch', false, 'It would, from the right place. Where does the connection come from here?'],
+      ['The jump box scans the PC for malware', false, 'It has no control over that PC. What does the switch see first when somebody connects?'],
+    ],
+  },
+  askBand: {
+    q: 'All switches are managed in their own VLAN 99. The core switch loses power. Can you still manage an access switch behind it?',
+    o: [
+      ['Yes, because VLAN 99 is separate from user traffic', false, 'Separate in the tags, yes. But which cables and switches carry VLAN 99?'],
+      ['Yes, because the access switch still has power', false, 'It runs, but how do your packets get there?'],
+      ['Yes, spanning tree finds another way', false, 'Only if there is another way. Here, everything goes through the core. What do you need instead?'],
+      ['No, VLAN 99 crosses the same core switch', true, 'A VLAN separates traffic, not hardware. So a management VLAN is still in-band. Out-of-band needs cables and a link of its own.'],
+    ],
+  },
+  askOob: {
+    q: 'A console cable sends plain text, and nobody minds. Now a console server makes these ports reachable over a cellular link. What changes?',
+    o: [
+      ['Nothing, because the console port asks for no address', false, 'That is still true for the port itself. But who can now get to it?'],
+      ['Being in the room is no longer required', true, 'The locked door was the protection. Now the way to the console server needs its own: SSH or a VPN, MFA, and logging. This back door opens every device.'],
+      ['The console becomes in-band management', false, 'The link is still separate from production. What protected the port before?'],
+    ],
+  },
+  recall: { id: 'n35', items: [
+    ['A branch with 40 people needs the servers at headquarters all day. Which VPN, and why?', 'Site-to-site. The two gateways keep one tunnel for everybody, so no PC needs a client and no user has to do anything.'],
+    ['What do you gain and lose with a split tunnel?', 'Internet traffic goes direct, so it is faster and spares the HQ line. But the security tools at HQ no longer see it.'],
+    ['Why is a password plus a jump box safer than a password alone?', 'The device answers only the jump box. An attacker must first get through one hardened host with MFA, where every session is recorded.'],
+    ['Why is a management VLAN not out-of-band?', 'It uses the same switches and cables as user traffic. When those fail, management fails with them.'],
+    ['Your change cut off your own SSH session. What gets you back in?', ['The console, because it needs no working network:', 'on site: with a cable', 'from home: through a console server with its own link']],
+  ] },
   vpns: {
     title: 'VPN types', layout: 'chips',
     cmp: { cols: ['Connects', 'Client', 'Typical protocol', 'Use'], rows: [
@@ -104,24 +169,47 @@ const data = {
 
 export default {
   id: '3-5',
-  minutes: 25,
+  minutes: 32,
   summary: 'Reach the network remotely with the right VPN, manage devices with the right method, and keep a way in when things break.',
   data,
   sections: [
     { id: 'vpn', title: 'Site-to-site and client-to-site VPNs', covers: [0, 1], html: `
 <p class="lede">Gateways join networks; clients join one device; portals publish apps. Then decide where Internet traffic goes.</p>
+<ul class="dense">
+<li><b>What a VPN does:</b> it encrypts packets and sends them through the Internet, as if there were a private cable.</li>
+<li><b>The first question:</b> where does the tunnel end? At a gateway, on a laptop, or in a browser?</li></ul>
 <div data-w="explorer" data-d="vpns"></div>
+<div data-w="ask" data-d="askPortal"></div>
 <div data-w="diagram" data-d="tunnel"></div>
-<div data-w="compare" data-d="tunnelcmp"></div>` },
+<div data-w="compare" data-d="tunnelcmp"></div>
+<div data-w="worked" data-d="splitwork"></div>` },
     { id: 'methods', title: 'Connection methods', covers: [2], html: `
 <p class="lede">SSH for the CLI, a GUI for dashboards, APIs for scale, and the console for when all else fails.</p>
-<div data-w="explorer" data-d="methods"></div>` },
+<div class="fig"><div class="bar"><b>What must be there first</b></div><div class="scroll"><table class="t"><thead><tr><th>Method</th><th>It needs</th><th>Network down?</th></tr></thead><tbody>
+<tr><td>SSH</td><td>IP address, keys, an account</td><td>Does not work</td></tr>
+<tr><td>GUI</td><td>IP address, web server on the device, an account</td><td>Does not work</td></tr>
+<tr><td>API</td><td>IP address, API turned on, a login or token for the program</td><td>Does not work</td></tr>
+<tr><td>Console</td><td>A cable, from your laptop or a console server</td><td><b>Still works</b></td></tr>
+</tbody></table></div></div>
+<div data-w="explorer" data-d="methods"></div>
+<div data-w="ask" data-d="askFirst"></div>` },
     { id: 'jump', title: 'Jump boxes', covers: [3], html: `
 <p class="lede">One hardened door in, instead of every admin PC.</p>
-<div data-w="diagram" data-d="jump"></div>` },
+<div class="fig"><div class="bar"><b>20 admins, 200 devices</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Without a jump box</th><th>With a jump box</th></tr></thead><tbody>
+<tr><td>Devices accept</td><td>20 PCs</td><td>One address</td></tr>
+<tr><td>To protect well</td><td>20 PCs that also read mail</td><td>One hardened server</td></tr>
+<tr><td>Record of who did what</td><td>Spread over 200 devices</td><td>In one place</td></tr>
+</tbody></table></div></div>
+<div data-w="diagram" data-d="jump"></div>
+<div data-w="ask" data-d="askJump"></div>` },
     { id: 'oob', title: 'In-band vs out-of-band', covers: [4], html: `
 <p class="lede">Trace a fix in both views. Only one works when the core is down.</p>
+<ul class="dense">
+<li><b>In-band:</b> you manage the network through the network itself.</li>
+<li><b>Out-of-band:</b> you manage it through a second path that shares nothing with it.</li></ul>
 <div data-w="diagram" data-d="band"></div>
+<div data-w="ask" data-d="askBand"></div>
+<div data-w="ask" data-d="askOob"></div>
 <div data-w="pick" data-d="which"></div>` },
   ],
   traps: [

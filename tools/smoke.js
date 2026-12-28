@@ -191,6 +191,25 @@ const SCENARIOS = [
     await p.reload(); await ready(p);
     assert(await p.evaluate(() => document.documentElement.dataset.theme) === 'light', 'theme did not persist');
   }],
+  ['obj-2-1', 'lesson menu hides, stays hidden on every page, and comes back', async p => {
+    const side = p.locator('.side'), b = p.locator('.top .menu');
+    await b.click();
+    assert(!await side.isVisible() && await b.getAttribute('aria-expanded') === 'false', 'menu did not hide');
+    await go(p, 'obj-2-2');
+    for (const page of ['sc200.html', 'pages/az900.html']) {
+      assert(!await side.isVisible(), `menu came back before ${page}`);
+      await p.goto(new URL(`/${page}`, p.url()).href); await ready(p);
+    }
+    assert(!await side.isVisible(), 'menu came back on AZ-900');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await b.click();
+    assert(await p.locator('.side.open').isVisible(), 'phone menu does not open while the wide one is hidden');
+    await p.keyboard.press('Escape');
+    assert(await b.getAttribute('aria-expanded') === 'false', 'phone menu did not close');
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await b.click(); await p.reload(); await ready(p);
+    assert(await side.isVisible(), 'menu did not come back');
+  }],
   ['home', 'certification menu leads to the AZ-900 page and back', async p => {
     await p.click('.certsel');
     await p.click('.certmenu a[href="pages/az900.html"]');
@@ -224,22 +243,6 @@ const SCENARIOS = [
     assert((await saved(p)).done['1-1'], 'completion not stored');
     await p.reload(); await ready(p);
     assert(/Completed/.test(await p.locator('.lend [data-a=done]').textContent()), 'completion lost on reload');
-  }],
-  ['obj-2-2', 'the old version, the new one and what changed can be switched, and the place is kept', async p => {
-    const has = n => p.locator(`#pane ${n}`).count();
-    assert(await has('[data-w=ask]') > 2, 'the lesson does not open in its new version');
-    await p.click('[data-ver=old]');
-    await p.waitForFunction(() => !document.querySelector('#pane [data-w=ask]'));
-    assert(await has('#s-stp svg'), 'the old version has no figures');
-    await p.click('[data-ver=diff]');
-    await p.click('[data-see=new][data-sec=s-stp]');
-    assert(await has('[data-w=ask]') > 2, 'the new version did not come back');
-    await p.click('[data-ver=old]');
-    await p.waitForFunction(() => !document.querySelector('#pane [data-w=ask]'));
-    const y = await p.locator('#s-stp').evaluate(x => x.getBoundingClientRect().top);
-    assert(y > 60 && y < 260, `switching lost the place: spanning tree is at ${Math.round(y)}`);
-    await p.click('.tabs [data-t=quiz]');
-    assert(!await p.locator('.ver').isVisible(), 'the version switch shows on the quiz');
   }],
   ['obj-1-1', 'flashcard flips and a rating is stored', async p => {
     await p.click('.tabs [data-t=cards]');
@@ -579,6 +582,18 @@ const SCENARIOS = [
     assert(await shown() === 'day-4', 'the pager did not open the next day');
     await p.evaluate(() => { location.hash = 'topic-5'; });
     await p.waitForFunction(() => document.querySelector('#topic-5').open && !document.querySelector('#day-6').hidden);
+  }],
+  ['pages/az900.html', 'the teaching figures answer, and recall is saved', async p => {
+    await p.evaluate(() => { location.hash = 'day-1'; });
+    assert(await p.locator('#day-1 .tc-start').isVisible(), 'day 1 does not open with its problem');
+    const ask = p.locator('#d1-1 .tc-a');
+    await ask.locator('button').nth(0).click();
+    assert(await ask.locator('.kq-msg.bad.on').isVisible(), 'a wrong answer gets no reason');
+    await ask.locator('button').nth(2).click();
+    assert(await ask.locator('.kq-msg.ok.on').isVisible(), 'the right answer is not accepted');
+    await p.locator('#d1-r [data-v=yes]').first().click();
+    await p.reload();
+    assert(/^1 of/.test(await p.locator('#d1-r .hintx').textContent()), 'recall was not saved');
   }],
   ['pages/az900.html', 'checklist ticks persist under the existing keys', async p => {
     // Ticks saved before the page was redesigned still show, by position under the same key.

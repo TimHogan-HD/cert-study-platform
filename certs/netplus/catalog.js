@@ -4,6 +4,7 @@ export default {
   key: 'netplus', code: 'N10-009', name: 'CompTIA Network+', short: 'Network+',
   page: 'netplus.html', field: 'networking',
   blurb: 'How networks work, from cables and addresses to security and troubleshooting, with live consoles and a practice exam.',
+  teach: true,      // every lesson has an opening problem, a worked example, questions and recall (js/teach.js)
   exam: {
     vendor: 'CompTIA', questions: 'Up to 90', of: 90, minutes: 90, passing: 720, scale: [100, 900], dateline: 'Launched June 20, 2024',
     modes: {
