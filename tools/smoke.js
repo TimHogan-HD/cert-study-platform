@@ -217,7 +217,7 @@ const SCENARIOS = [
       await ready(p);
     }
     await p.evaluate(() => { location.hash = '#/az104/az900-cram'; });
-    await p.waitForSelector('.cram-day-tabs');
+    await p.waitForSelector('.az-go');
   }],
   ['obj-1-1', 'mark complete persists across a reload', async p => {
     await p.locator('.lend [data-a=done]').click();
