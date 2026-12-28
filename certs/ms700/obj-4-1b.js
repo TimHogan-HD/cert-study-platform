@@ -140,6 +140,7 @@ ${table(['Place', 'Shows'], [
 <details class="deep"><summary>What the single reports leave out</summary><div><ul class="dense">
 <li><b>App usage</b> counts apps installed since October 2021. Custom apps that somebody uploaded only for themselves are missing. Not in GCC High or DoD.</li>
 <li><b>Desktop client usage</b> has no web or mobile. It shows only the last PC of each platform a day, and may list guests and rooms.</li>
+<li>Desktop client usage is missing in GCC High and DoD.</li>
 <li><b>User activity</b> counts the whole meeting as audio or video time, even if someone sent or received it only briefly.</li>
 <li><b>Members and owners</b> see numbers of their own teams in the app: <b>Manage team &gt; Analytics</b>. No admin role needed. Not in GCC High or DoD.</li>
 <li>More reports: events, Teams Premium features, information protection licenses, frontline, Virtual Appointments, Walkie Talkie, user-reported security, and security detections.</li></ul></div></details>` },
@@ -243,7 +244,7 @@ ${table(['', 'Cloud Policy', 'Teams feedback policy', 'Rate My Call'], [
 <li>Two more settings: whether Microsoft may follow up, and access to the feedback portal. The portal setting has no Group Policy version.</li>
 <li>Log files can hold Copilot prompts and answers. Microsoft still advises to leave submitting and logs enabled for Copilot.</li>
 <li>Schools: feedback and surveys are on for teachers and off for students.</li>
-<li>US government: only thumbs and fixed choices. No logs, prompts, screenshots, surveys, or portal.</li>
+<li>US government: Not configured allows only thumbs and fixed choices, and Enabled adds written comments. Never logs, prompts, screenshots, surveys, or the portal.</li>
 <li>More switches in PowerShell: <code>AllowScreenshotCollection</code>, <code>AllowLogCollection</code>, <code>AllowEmailCollection</code>, <code>EnableFeatureSuggestions</code>.</li>
 <li>Anonymous people in meetings get the survey too. <code>FeedbackSurveyForAnonymousUsers</code> in the Teams meeting configuration turns it off.</li>
 <li>Rate My Call changes from stars to thumbs. The dashboard stores down as 1 and up as 5.</li></ul></div></details>` },

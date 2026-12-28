@@ -139,6 +139,7 @@ ${row(VAL, '<b>Wi-Fi signal</b>', '-50 dBm or better is excellent, -51 to -64 go
 <details class="deep"><summary>What the page can and cannot show</summary><div><ul class="dense">
 <li>You can search by meeting ID, filter by type and date, and export 30 days to a CSV file.</li>
 <li>In events, it covers only organizers and presenters.</li>
+<li>Microsoft lists it for the commercial cloud and GCC.</li>
 <li>Details of people from other companies are hidden, except in one-to-one calls. Only the organizer's company sees everybody in such a meeting.</li>
 <li><b>Troubleshoot</b> opens Copilot with a ready question. It needs at least one Copilot license in the company.</li>
 <li>New in 2026: a list of all running and finished meetings of the company, and AI insights.</li></ul></div></details>` },
@@ -272,7 +273,7 @@ ${row(SC, '<b>20</b>', 'Users may complain')}
 <div class="scroll"><table class="t stk">${head(LOC)}<tbody>
 ${row(LOC, '<b>Windows Location Services</b>, off by default', '2 or more PCs for each office, current OneDrive, Wi-Fi', 'The city', 'About 24 hours')}
 ${row(LOC, '<b>Add offices</b> by hand or CSV, with their subnets', '1 or more PC with OneDrive, IPv4', 'The office', 'About 24 hours')}
-${row(LOC, '<b>Run the connectivity test, signed in</b>', 'One person and a browser', 'The exact address', '2 to 3 minutes')}
+${row(LOC, '<b>Run the connectivity test, signed in</b>', 'One person, a browser, and a Windows PC', 'The office, if its subnets are listed. Otherwise the city', '2 to 3 minutes')}
 </tbody></table></div>
 <ul><li><b>Findings now:</b> HTTPS or WebSocket failures to the new Microsoft 365 names, and TLS interception. Each can send an email.</li>
 <li><b>After a fix,</b> run the test again at the office, signed in, at <code>https://connectivity.m365.cloud.microsoft</code>.</li></ul>
@@ -320,7 +321,7 @@ ${row(LOC, '<b>Run the connectivity test, signed in</b>', 'One person and a brow
     ['Where is the network score of your offices?', 'Microsoft 365 admin center, Health, Network connectivity.'],
     ['What does a network score of 80 mean?', 'The office meets the recommendations.'],
     ['What goes into the network score?', 'Exchange delay, SharePoint download speed, and UDP quality for Teams.'],
-    ['How do you add an office with its exact address in minutes?', 'Run the connectivity test there, signed in.'],
+    ['How do you get a result for an office within minutes?', 'Run the connectivity test there, signed in. It shows as the office only if its subnets are listed.'],
     ['How many checks are on Best practice configurations?', 'Seven, over the last 7 days.'],
   ],
   quiz: [

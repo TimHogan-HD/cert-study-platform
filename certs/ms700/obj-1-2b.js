@@ -27,7 +27,7 @@ const data = {
       ['Links in Teams are rewritten later, by ZAP', false, 'ZAP does something else: it takes whole messages away. Must a link look different to be checked?'],
       ['Yes, Safe Links only works for email', false, 'There is a setting for Teams in each Safe Links policy. How can it work without changing the text?'],
       ['No, Teams checks the link when he opens it', true, 'The address stays as it is, and the check happens at that moment. So you cannot tell from the look of a link whether it is protected.'],
-      ['Only links from guests are left alone', false, 'It makes no difference who sent it. When does the check take place?'],
+      ['Only links from guests are left alone', false, 'Links from colleagues look the same as before too. When does the check take place?'],
     ],
   },
   askZap: {

@@ -198,7 +198,7 @@ ${table(['', 'Teams channel', 'People and groups', 'Shifts'], ['<b>Size</b>', 'A
 <li>Gateways with Location-Based Routing do not work with queues.</li></ul></div></details>` },
     { id: 'exceptions', title: 'When nobody can answer', covers: [0], html: `
 <p class="lede">A queue has three emergency exits. They look alike, but each one watches something else.</p>
-${table(['', 'Overflow', 'Timeout', 'No agents'], ['<b>Starts when</b>', 'Too <b>many</b> callers wait', 'This caller has waited too <b>long</b>', '<b>Nobody</b> is signed in or opted in'], ['<b>Limit</b>', '0 to 200 calls, default 50', '0 seconds to 45 minutes', 'None'], ['<b>Checked</b>', 'When a call arrives', 'While it waits', 'On arrival. Also for waiting calls, if you choose all calls'], ['<b>Then</b>', 'Hang up or redirect', 'Hang up or redirect', '<b>Queue the call</b> (default), hang up, or redirect'])}
+${table(['', 'Overflow', 'Timeout', 'No agents'], ['<b>Starts when</b>', 'Too <b>many</b> callers wait', 'This caller has waited too <b>long</b>', '<b>Nobody</b> is signed in or opted in'], ['<b>Limit</b>', '0 to 200 calls, default 50', '0 seconds to 45 minutes', 'None'], ['<b>Checked</b>', 'When a call arrives', 'While it waits', 'On arrival. Also for waiting calls, unless you choose new calls only'], ['<b>Then</b>', 'Hang up or redirect', 'Hang up or redirect', '<b>Queue the call</b> (default), hang up, or redirect'])}
 <div data-w="ask" data-d="askBusy"></div>
 <ul><li><b>With presence-based routing,</b> no agents also means: all of them <b>Appear offline</b>.</li>
 <li><b>Redirect</b> can go to a person, a voice app, a resource account, an external number, a personal voicemail, or a shared voicemail.</li>
@@ -226,7 +226,7 @@ ${table(['', 'Overflow', 'Timeout', 'No agents'], ['<b>Starts when</b>', 'Too <b
 <ol><li><b>Authorized user:</b> the name of the person on this menu or queue, up to 15 each.</li>
 <li><b>Voice applications policy:</b> what these people may change. In Global, everything is off. Make a custom policy.</li></ol>
 <div data-w="ask" data-d="askLead"></div>
-${table(['No extra license', 'Needs Teams Premium'], ['Greetings of the auto attendant', 'Who the agents are, and opt out'], ['Welcome greeting and music of the queue', 'Routing method, presence, and conference mode'], ['Voicemail greeting for overflow and timeout', 'Where overflow, timeout, and no agents lead'], ['', 'Greeting for no agents, and the language'])}
+${table(['No extra license', 'Needs Teams Premium'], ['Greetings of the auto attendant', 'Who the agents are, and opt out'], ['Welcome greeting and music of the queue', 'Routing method and presence-based routing'], ['Voicemail greeting for overflow and timeout', 'Where overflow, timeout, and no agents lead'], ['', 'Greeting for no agents'])}
 <div class="callout note"><b>Queues app</b> Agents and team leads can work with their queues in this Teams app. Each person needs Teams Phone and Teams Premium.</div>` },
     { id: 'shell', title: 'Do it with PowerShell', covers: [0], html: `
 <p class="lede">In PowerShell you see the parts one by one: an account, a queue, a menu, and the link between them.</p>

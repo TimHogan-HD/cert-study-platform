@@ -1308,7 +1308,12 @@ table.stk td.num::before{white-space:normal}
 .kq-nav button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;font-weight:600;cursor:pointer}
 .kq-nav button span{font-weight:500}.kq-nav button.on{background:var(--acbg);border-color:var(--ac)}
 .kq-nav button::after{content:"";width:14px;height:14px;flex:none;border-radius:50%}.kq-nav button.done::after{background:#1a7f4b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/14px}
-.kq-q p{margin:0 0 10px;font-size:16px;color:var(--ink)}
+/* The task is the first thing to read in every console and settings screen, so it is the strongest box in the figure. */
+.kq-q{margin-bottom:12px;padding:12px 16px 13px;border-left:4px solid var(--ac);border-radius:0 10px 10px 0;background:light-dark(var(--acbg),color-mix(in srgb,var(--acbg) 55%,var(--bg)))}
+.kq-q::before{content:"Your task";margin-bottom:4px;font-size:13px;font-weight:650;color:var(--ac)}
+.kq-q>*{grid-row:2}
+.kq-q p{margin:0;font-size:18px;line-height:1.45;font-weight:600;color:var(--ink)}.kq-q p+p{margin-top:6px}
+.kq-q p b,.kq-q p code{font-weight:700}
 .kq-msg{min-height:66px;padding:10px 16px;font-size:15px;line-height:1.45;background:var(--panel2);color:var(--ink)}
 .kq-msg b,.kq-msg span{display:block}.kq-msg span{color:var(--ink2)}
 .kq-msg.bad{background:var(--badbg)}.kq-msg.bad b{color:var(--bad)}.kq-msg.ok{background:var(--okbg)}.kq-msg.ok b{color:var(--ok)}.kq-msg.tip{background:var(--warnbg)}.kq-msg.tip b{color:var(--warn)}
@@ -1488,3 +1493,20 @@ table.stk td.num::before{white-space:normal}
   .fm-f>div{grid-template-columns:minmax(0,1fr)}.fm .kq-msg,.tg .kq-msg{min-height:112px}
   .tg-i button{grid-template-columns:20px minmax(0,1fr)}.tg-i button span{grid-column:2;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px}.tg-i button small{line-height:20px}.tg-i p{padding-left:12px}
 }
+
+/* ===== Practice exam: case study and yes or no set (js/exam.js) ===== */
+.ex-rules{display:grid;gap:6px;margin:0 0 14px;padding-left:20px;font-size:15px;color:var(--ink2)}
+.ex-rules b{color:var(--ink)}
+.ex-shell:has(.ex-two){max-width:1240px}
+.ex-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.ex-ctx{min-width:0;padding:16px 18px;border-radius:12px;background:var(--panel);font-size:15px;line-height:1.55}
+.ex-ctx p,.ex-ctx ul,.ex-ctx table{margin:0 0 12px}.ex-ctx ul{padding-left:20px;display:grid;gap:5px}
+.ex-ctx .ex-goal{margin:0}
+.ex-top .btn[hidden]{display:none}
+.ex-tabs{flex-wrap:wrap;margin-bottom:14px}
+.ex-tab>:last-child{margin-bottom:0}
+.ex-rq .ex-ctx{margin-bottom:12px}
+@media (max-width:900px){.ex-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.ex-part{display:none}}
+/* On a white card the usual white button for the chosen one does not show. */
+.ex-tabs button.on,.ex-filter button.on,.conf .seg button[data-g=""].on{background:var(--acbg);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--ac)}

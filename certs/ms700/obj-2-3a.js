@@ -133,7 +133,7 @@ ${table(SEC, [['<b>Tailored apps</b>', '<b>Show tailored apps</b> pins the most 
 <li>Requests do not exist for custom apps, or in GCC, GCC High, and DoD.</li></ul></div></details>
 <details class="deep"><summary>Certified apps, and government</summary><div><ul class="dense">
 <li>Since May 2026, the default can let in only third-party apps that are <b>Microsoft 365 certified</b>.</li>
-<li>In the US government clouds, all third-party apps start blocked.</li>
+<li>In the US government cloud GCC, all third-party apps start blocked. GCC High and DoD have none at all.</li>
 <li>Before the move to app centric management, there were two switches: one for new third-party apps, one for existing ones.</li></ul></div></details>` },
     { id: 'people', title: 'Available, installed, pinned', covers: [1], html: `
 <p class="lede">Think of a tool in a workshop. You may borrow it, it lies on your desk, or it hangs on the wall in front of you.</p>
