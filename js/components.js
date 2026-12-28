@@ -264,7 +264,7 @@ export function diagram(el, d) {
     v.edges.forEach(([a, b], i) => { const A = N[a], B = N[b]; g += `<line data-e="${i}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`; });
     for (const gr of v.groups) g += `<text x="${gr.at[0]}" y="${gr.at[1] + 14}" class="dgl" fill="${gr.color ? tone(gr.color, 60) : 'var(--ink2)'}">${esc(gr.label)}</text>`;
     // The moving dot slides under labels and boxes, so it never covers their text.
-    g += `<circle class="dot" r="7" stroke="var(--bg)" stroke-width="2" opacity="0"/>`;
+    g += `<circle class="dot" data-fit="ok" r="7" stroke="var(--bg)" stroke-width="2" opacity="0"/>`;
     for (const l of v.labels) g += `<g class="dll"><rect x="${l.x - l.w / 2}" y="${l.y - l.h / 2}" width="${l.w}" height="${l.h}" rx="5"/><text x="${l.x}" y="${l.y + 4.5}">${esc(l.text)}</text></g>`;
     for (const n of v.nodes) {
       const { w, h } = n, x = n.x - w / 2, y = n.y - h / 2;
