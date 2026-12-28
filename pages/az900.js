@@ -1,4 +1,4 @@
-// The AZ-900 crash course: shows one day at a time, and builds the menu, the page rail and the pager from its headings.
+// The AZ-900 6-day cram: shows one day at a time, and builds the menu, the page rail and the pager from its headings.
 import { BRAND, MENU_BUTTON, TUTOR_API, askSite, certMenu, openDrawer, themeButton, wireMenu } from '../js/site.js';
 import * as FIGURES from '../js/teach.js';
 import { TEACH } from './az900-teach.js';
@@ -22,10 +22,8 @@ side.innerHTML = `
 <button class="certsel" aria-haspopup="true"><b>Azure Fundamentals <span>AZ-900</span></b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
 <nav class="nav">
 <a href="#home">${icon('<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>')}Home</a>
-<div class="grp">Six days</div>
+<div class="grp">6-day cram</div>
 ${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dataset.d})"><button aria-expanded="false"><span class="num">${p.n}</span><span>${esc(p.title)}</span><span class="pct"></span>${chev}</button><div class="items">${p.heads.map((h, i) => `<a href="#${h.id}"><span class="num">${p.n}.${i + 1}</span><span>${esc(h.text)}</span></a>`).join('')}</div></div>`).join('')}
-<div class="grp">After AZ-900</div>
-<a href="#az-104">${icon('<path d="M4 4h7a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-7a3 3 0 00-3 3v13a2 2 0 012-2h8z"/>')}AZ-104 overview</a>
 </nav>
 <div class="foot" style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">Progress saved in this browser.</div>`;
 $('.foot').append(themeButton());
@@ -64,8 +62,8 @@ function route() {
   const root = document.documentElement.style, d = p.el.dataset.d || 1;
   for (const [k, v] of [['--dom', `var(--d${d})`], ['--tint', `var(--t${d})`], ['--deep', `var(--n${d})`]]) root.setProperty(k, v);
   document.body.dataset.page = p === pages[0] ? 'home' : 'lesson';
-  document.title = p === pages[0] ? 'AZ-900 crash course' : `${nameOf(p)} · AZ-900`;
-  $('.top').innerHTML = `${MENU_BUTTON}<div class="crumb">${p === pages[0] ? '<b>Azure Fundamentals AZ-900</b>' : `AZ-900 <span>/</span> <b>${esc(nameOf(p))}</b>`}</div>`;
+  document.title = p === pages[0] ? 'AZ-900 6-day cram' : `${nameOf(p)} · AZ-900`;
+  $('.top').innerHTML = `${MENU_BUTTON}<div class="crumb">${p === pages[0] ? '<b>AZ-900 6-day cram</b>' : `AZ-900 <span>/</span> <b>${esc(nameOf(p))}</b>`}</div>`;
   wireMenu();
   $$('.dom', side).forEach(x => x.dataset.p === p.id && setOpen(x, true));
   $$('.nav a', side).forEach(a => a.classList.toggle('on', a.hash === `#${id || 'home'}`));

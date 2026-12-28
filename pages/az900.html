@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AZ-900 crash course</title>
-<meta name="description" content="Six-day crash course for Microsoft Azure Fundamentals (AZ-900): comparison tables, exam traps, and a pre-exam checklist.">
+<title>AZ-900 6-day cram</title>
+<meta name="description" content="A 6-day cram for Microsoft Azure Fundamentals (AZ-900), not a full course: comparison tables, exam traps, and a pre-exam checklist.">
 <!-- Tells js/site.js this is the public site. content is the tutor's endpoint; empty hides the tutor. -->
 <meta name="tutor-api" content="">
 <script>try { const t = localStorage.getItem('csp-theme'); if (t) document.documentElement.dataset.theme = t; if (localStorage.getItem('csp-menu') === 'closed') document.documentElement.dataset.menu = 'closed'; } catch (e) { }</script>
@@ -26,9 +26,9 @@
 <article class="wrap" id="home">
 <div class="hero">
   <div class="head">
-    <div class="eyebrow"><span class="pill">AZ-900</span><span>Six-day crash course</span></div>
-    <h1>Azure Fundamentals</h1>
-    <p class="lead">AZ-900 is strongly recommended before AZ-104. Work through each day, then move to the <a href="#az-104">AZ-104 exam overview</a>.</p>
+    <div class="eyebrow"><span class="pill">AZ-900</span><span>Azure Fundamentals</span></div>
+    <h1>AZ-900: 6-day cram</h1>
+    <p class="lead">A cram for the exam, not a full course. Do one day at a time: four days of topics, one day of numbers and traps, and one day of last-minute review.</p>
     <div class="az-go"><a class="btn pri" href="#day-1">Start with day 1</a><a class="btn" href="#d5-6">Pre-exam checklist <span id="ticked"></span></a></div>
     <button class="ai-explain-btn" data-topic="AZ-900 Azure Fundamentals: cloud concepts (CapEx/OpEx, service models, shared responsibility), Azure architecture (resource hierarchy, availability zones, compute services), networking and storage (VPN Gateway, VNet peering, blob tiers, redundancy options), identity and governance (Entra ID, RBAC, Azure Policy, locks), and cost and monitoring tools">Explain differently</button>
   </div>
@@ -39,14 +39,14 @@
 <div class="wrow"><span>3. Azure management and governance</span><span class="w">30–35%</span><span class="bar"><i style="width:81%;background:var(--d3)"></i></span></div>
   </div>
 </div>
-<h2>The six days</h2>
+<h2>The 6 days</h2>
 <div class="objlist">
 <a class="objrow" href="#day-1" style="--dc:var(--d1)"><span class="n">1</span><span>Cloud concepts<small>The foundation for all other domains.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <a class="objrow" href="#day-2" style="--dc:var(--d2)"><span class="n">2</span><span>Azure architecture<small>Resource hierarchy, global infrastructure, compute.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <a class="objrow" href="#day-3" style="--dc:var(--d2)"><span class="n">3</span><span>Networking and storage<small>VNet peering, the redundancy decision tree, endpoints.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <a class="objrow" href="#day-4" style="--dc:var(--d3)"><span class="n">4</span><span>Identity and governance<small>RBAC, Policy, locks, cost, monitoring.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
-<a class="objrow" href="#day-5" style="--dc:var(--d5)"><span class="n">5</span><span>Crash course<small>SLA tiers, key numbers, a composite SLA diagram, decision rules, grouped traps, and the pre-exam checklist.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
-<a class="objrow" href="#day-6" style="--dc:var(--d5)"><span class="n">6</span><span>Last-minute cram<small>Nine topic clusters that most often trip people up, and the keyword cheat sheet.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
+<a class="objrow" href="#day-5" style="--dc:var(--d5)"><span class="n">5</span><span>Key numbers and traps<small>SLA tiers, key numbers, a composite SLA diagram, decision rules, grouped traps, and the pre-exam checklist.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
+<a class="objrow" href="#day-6" style="--dc:var(--d5)"><span class="n">6</span><span>Last-minute review<small>Nine topic clusters that most often trip people up, and the keyword cheat sheet.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
 </div>
 </article>
 
@@ -105,6 +105,9 @@
 <tr><th scope="row">High Availability</th><td>Continuous uptime backed by <abbr title="Service Level Agreement">SLA</abbr> guarantees</td><td>Always available / uptime SLA</td></tr>
 <tr><th scope="row">Reliability</th><td>Geographic distribution + auto-failover</td><td>Survives regional failure</td></tr>
 <tr><th scope="row">Predictability</th><td>Performance and cost consistency</td><td>Consistent performance / cost</td></tr>
+<tr><th scope="row">Security</th><td>The provider handles physical security and large attacks. You choose how much control you keep: most in IaaS, least in SaaS</td><td>Automatic patching / DDoS handled by the provider</td></tr>
+<tr><th scope="row">Governance</th><td>Templates and policies keep resources to your standard, and audits flag the ones that are not</td><td>Meet standards / find non-compliant resources</td></tr>
+<tr><th scope="row">Manageability</th><td><b>Of</b> the cloud: autoscale, templates, health checks, alerts. <b>In</b> the cloud: portal, CLI, PowerShell, APIs</td><td>Replaces failed resources by itself / manage from a portal or script</td></tr>
 </tbody>
 </table></div></div>
 <div data-w="ask" data-d="askElastic"></div>
@@ -206,6 +209,15 @@
 <div class="az-trap"><span>Exam trap</span>
 <div><b>99.99% = Availability Zones, not Availability Sets</b><p>Sets top out at 99.95% and only protect against rack failure inside one DC. If a scenario requires 99.99%, the answer is AZs.</p></div>
 </div>
+<div class="fig"><div class="bar"><b>Where things are</b></div><div class="scroll"><table class="t">
+<thead><tr><th>Place</th><th>What it is</th><th>Exam trigger phrase</th></tr></thead>
+<tbody>
+<tr><th scope="row">Datacenter</th><td>A building with servers, power, cooling, and networking. You never pick one directly</td><td>"Physical facility"</td></tr>
+<tr><th scope="row">Region</th><td>One or more datacenters close together, on a fast network. You pick one for most resources</td><td>"Close to users" / "where the data is stored"</td></tr>
+<tr><th scope="row">Region pair</th><td>Two regions, usually in the same geography. Updates reach one at a time. Some newer regions have no pair</td><td>"Region-wide disaster"</td></tr>
+<tr><th scope="row">Sovereign region</th><td>A separate Azure, cut off from the public one, for legal or compliance reasons. Examples: Azure Government (US agencies and partners) and Azure in China, run by 21Vianet</td><td>"US government agency" / "isolated from public Azure"</td></tr>
+</tbody>
+</table></div></div>
 </section>
 
 <section id="d2-3"><h2>Compute services: pick the right one</h2>
@@ -218,6 +230,7 @@
 </tbody>
 </table></div></div>
 <div data-w="ask" data-d="askStopped"></div>
+<div class="callout"><b>What a virtual machine needs</b><ul><li><b>Size:</b> how many virtual CPUs and how much memory.</li><li><b>Disks:</b> one for the operating system, and more for data.</li><li><b>Network:</b> a virtual network, a network interface, and a private IP address. A public IP address is optional.</li><li><b>When you delete the machine:</b> disks and public IP addresses can stay behind, and still cost money.</li></ul></div>
 <div class="az-trap"><span>Exam trap</span>
 <div><b>Stopped ≠ Deallocated</b><p>VM must be stopped (deallocated) to avoid compute charges. "Stopped" still runs the meter. Storage is always charged.</p></div>
 </div>
@@ -246,11 +259,16 @@
 <tr><th scope="row">Azure Portal</th><td>Web GUI</td><td>ARM</td></tr>
 <tr><th scope="row">Azure CLI</th><td>Cross-platform CLI</td><td>ARM</td></tr>
 <tr><th scope="row">Azure PowerShell</th><td>PowerShell module</td><td>ARM</td></tr>
+<tr><th scope="row">Azure Cloud Shell</th><td>Bash or PowerShell in the browser, already signed in, nothing to install</td><td>ARM</td></tr>
 <tr><th scope="row">REST API</th><td><abbr title="Hypertext Transfer Protocol">HTTP</abbr></td><td>ARM</td></tr>
-<tr><th scope="row">Terraform</th><td>Multi-cloud IaC</td><td>ARM (via provider)</td></tr>
-<tr><th scope="row">ARM Templates</th><td>Declarative JSON IaC</td><td>ARM directly</td></tr>
+<tr><th scope="row">Terraform</th><td>Multi-cloud <abbr title="Infrastructure as Code">IaC</abbr></td><td>ARM (via provider)</td></tr>
+<tr><th scope="row">ARM Templates</th><td>Declarative JSON <abbr title="Infrastructure as Code">IaC</abbr></td><td>ARM directly</td></tr>
+<tr><th scope="row">Bicep</th><td>Declarative IaC, shorter and easier to read than JSON</td><td>ARM directly</td></tr>
 </tbody>
 </table></div></div>
+<div class="callout"><b>Infrastructure as code</b><ul><li><b>The idea:</b> you describe what you want in a file, and Azure builds it. That is what declarative means.</li><li><b>Why:</b> the same file gives the same result every time, in test and in production.</li><li><b>What ARM adds:</b> it deploys things in the right order, and in parallel where it can.</li></ul></div>
+<div class="callout"><b>Azure Arc: servers outside Azure, managed like Azure resources</b><ul><li><b>What it covers:</b> servers, Kubernetes clusters, SQL Server, and Azure data services, on-premises or in another cloud.</li><li><b>What you gain:</b> they show up in ARM, so Azure Policy, tags, roles, and monitoring work on them too.</li><li><b>What it does not do:</b> it moves nothing. The server stays where it is.</li></ul></div>
+<div data-w="ask" data-d="askArc"></div>
 <div class="az-trap"><span>Exam traps</span>
 <div><b>ARM is the control plane, not a tool</b><p>"Which layer accepts requests from any Azure tool or API?" = Azure Resource Manager. Portal/CLI/PowerShell are clients that talk TO ARM.</p></div>
 <div><b>Region pairs are Microsoft-defined</b><p>You cannot choose or customize region pairs. Microsoft defines them, minimum 300 miles apart. They are used for planned maintenance ordering and geo-redundant storage replication.</p></div>
@@ -315,7 +333,7 @@
 </tbody>
 </table></div></div>
 <div data-w="ask" data-d="askPeer"></div>
-<div class="callout"><b>Why VNet peering is non-transitive</b>Peering is a direct, low-latency link between two VNets.<ul><li><b>The path:</b> Microsoft's backbone network, not the public internet. Traffic between peered VNets is encrypted.</li><li><b>Why it does not chain:</b> each peering is its own configuration object, and Azure does not connect them for you.</li><li><b>What VNet-A knows:</b> if A peers with B, and B peers with C, A's routing table holds only B's address space. C is unknown to A.</li><li><b>To connect A and C:</b> create a third peering between them.</li><li><b>The alternative:</b> a hub-spoke topology, with Azure Firewall or a Network Virtual Appliance in the hub to route between spokes.</li></ul></div>
+<div class="callout"><b>Why VNet peering is non-transitive</b>Peering is a direct, low-latency link between two VNets.<ul><li><b>The path:</b> Microsoft's backbone network, not the public internet. Traffic that moves between datacenters is encrypted by the network hardware.</li><li><b>Why it does not chain:</b> each peering is its own configuration object, and Azure does not connect them for you.</li><li><b>What VNet-A knows:</b> if A peers with B, and B peers with C, A's routing table holds only B's address space. C is unknown to A.</li><li><b>To connect A and C:</b> create a third peering between them.</li><li><b>The alternative:</b> a hub-spoke topology, with Azure Firewall or a Network Virtual Appliance in the hub to route between spokes.</li></ul></div>
 <div class="az-trap"><span>Exam traps</span>
 <div><b>VNet Peering ≠ connecting to PaaS</b><p>"Connect Azure SQL to a VNet" = Service Endpoint or Private Endpoint. VNet Peering only connects VNet to VNet.</p></div>
 <div><b>VNet Peering is non-transitive</b><p>A↔B and B↔C does NOT give A↔C. Each pair needs an explicit peering created.</p></div>
@@ -349,6 +367,16 @@
 <tr><th scope="row">Disk</th><td>Block storage</td><td>Persistent storage for VMs</td><td>"VM disk" / "persistent" / "block storage"</td></tr>
 </tbody>
 </table></div></div>
+<div class="fig"><div class="bar"><b>Storage account types</b></div><div class="scroll"><table class="t">
+<thead><tr><th>Storage account type</th><th>What it holds</th><th>Use case</th></tr></thead>
+<tbody>
+<tr><th scope="row">Standard general-purpose v2</th><td>Blob, Files, Queue, and Table</td><td>The default for most needs, with every redundancy option</td></tr>
+<tr><th scope="row">Premium block blobs</th><td>Blob only</td><td>Many small, fast reads and writes; LRS or ZRS</td></tr>
+<tr><th scope="row">Premium file shares</th><td>Azure Files only</td><td>Fast file shares, and the type to pick for NFS; LRS or ZRS</td></tr>
+<tr><th scope="row">Premium page blobs</th><td>Page blobs only</td><td>Random reads and writes, such as disk files</td></tr>
+</tbody>
+</table></div></div>
+<div class="callout"><b>Account names</b>The name becomes part of the web address, so no two accounts in Azure can share one. It has 3 to 24 characters: lowercase letters and numbers only.</div>
 </section>
 
 <section id="d3-6"><h2>Azure Data Lake Storage and Blob</h2>
@@ -421,6 +449,22 @@
 <div><b>Same VNet = communicate by default; different VNets = need peering</b><p>VMs in different subnets of the SAME VNet can communicate with each other by default, no extra configuration needed.</p><ul><li>VMs in DIFFERENT VNets cannot communicate by default; they require VNet Peering (or a VPN/ExpressRoute).</li><li>NSGs can be used to restrict same-VNet traffic, but absence of an NSG does not block it.</li></ul></div>
 </div>
 </section>
+<section id="d3-10"><h2>Moving files and migrating to Azure</h2>
+<div class="fig"><div class="scroll"><table class="t">
+<thead><tr><th>Tool</th><th>What it does</th><th>Exam trigger phrase</th><th>Key detail</th></tr></thead>
+<tbody>
+<tr><th scope="row">AzCopy</th><td>Copies blobs and files to, from, and between storage accounts</td><td>"Command line" / "script the copy"</td><td>Its sync goes one way only</td></tr>
+<tr><th scope="row">Azure Storage Explorer</th><td>The same work in a desktop app</td><td>"Graphical interface" / "drag and drop"</td><td>Windows, macOS, and Linux; runs AzCopy underneath</td></tr>
+<tr><th scope="row">Azure File Sync</th><td>Keeps a Windows file server and Azure Files the same</td><td>"Keep the local file server" / "cache"</td><td>Syncs both ways; cloud tiering keeps rarely used files only in Azure</td></tr>
+<tr><th scope="row">Azure Migrate</th><td>One place to discover, assess, and move servers, databases, and web apps</td><td>"Assess on-premises servers" / "migration hub"</td><td>Works over the network</td></tr>
+<tr><th scope="row">Azure Data Box</th><td>Microsoft ships you a storage device. You fill it and send it back</td><td>"Terabytes" / "slow or limited network" / "offline"</td><td>Encrypted, and wiped after the upload; also exports data from Azure</td></tr>
+</tbody>
+</table></div></div>
+<div data-w="ask" data-d="askMove"></div>
+<div class="az-trap"><span>Exam trap</span>
+<div><b>AzCopy sync vs. Azure File Sync</b><p>Both names say sync, but only one goes both ways.</p><ul><li>"Changes on either side show up on the other" → Azure File Sync.</li><li>"Copy last night's files to a storage account from a script" → AzCopy.</li></ul></div>
+</div>
+</section>
 <section id="d3-r"><h2>Can you explain it?</h2>
 <div data-w="recall" data-d="recall"></div>
 </section>
@@ -489,11 +533,11 @@
 <tr><th scope="row">RBAC</th><td>WHO can do WHAT</td><td>Applied to users/groups/service principals</td><td>Only admins can start/stop VMs</td></tr>
 <tr><th scope="row">Azure Policy</th><td>WHAT can be deployed and HOW</td><td>Applied to resources at deployment/config time</td><td>Only allow VMs in West US region</td></tr>
 <tr><th scope="row">Resource Locks</th><td>Prevent deletion or modification</td><td>Applied to any resource, RG, or subscription</td><td>Production DB cannot be deleted by anyone, overrides Owner role</td></tr>
-<tr><th scope="row">Azure Blueprints</th><td>WHAT environment template to deploy</td><td>Applied at subscription setup time; bundles ARM + Policy + RBAC</td><td>Deploy a compliant subscription with approved VNets, policies, and roles pre-configured</td></tr>
+<tr><th scope="row"><abbr title="Azure Resource Manager">ARM</abbr> template or Bicep file</th><td>WHAT gets deployed together</td><td>Applied when you deploy; can hold resources, policies, and roles</td><td>Set up every new subscription with the same VNets, policies, and roles</td></tr>
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>Policy vs. Locks vs. Blueprints: a three-way decision rule</b><p>"Enforce standards on new AND existing resources" → Azure Policy.</p><ul><li>"Prevent anyone (even admins) from deleting/modifying" → Resource Lock.</li><li>"Repeatable compliant environment deployment for new subscriptions" → Azure Blueprints.</li><li>Blueprints are for initial setup, not ongoing enforcement.</li></ul></div>
+<div><b>Policy vs. locks vs. templates: a three-way decision rule</b><p>"Enforce standards on new AND existing resources" → Azure Policy.</p><ul><li>"Prevent anyone (even admins) from deleting/modifying" → Resource Lock.</li><li>"Deploy the same environment again and again" → infrastructure as code: an ARM template or a Bicep file.</li><li>A template sets things up. It does not enforce anything afterwards.</li><li>Azure Blueprints was the answer to this in older practice tests. It retires on January 31, 2027, and is not in the current exam outline.</li></ul></div>
 </div>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Lock type</th><th>Read</th><th>Modify</th><th>Delete</th></tr></thead>
@@ -530,7 +574,7 @@
 <thead><tr><th>Tool</th><th>Purpose</th><th>When to use</th></tr></thead>
 <tbody>
 <tr><th scope="row">Pricing Calculator</th><td>Estimate cost of NEW deployments before building</td><td>Planning a new Azure deployment</td></tr>
-<tr><th scope="row"><abbr title="Total Cost of Ownership">TCO</abbr> Calculator</th><td>Compare on-prem vs Azure total cost over time</td><td>Justifying cloud migration to management</td></tr>
+<tr><th scope="row">Azure Migrate</th><td>Compare on-prem vs Azure cost, in a business case built from your own servers</td><td>Justifying cloud migration to management. The <abbr title="Total Cost of Ownership">TCO</abbr> Calculator used to do this; it has been retired</td></tr>
 <tr><th scope="row">Cost Management + Billing</th><td>Analyze and optimize EXISTING Azure spend</td><td>Day-to-day cost monitoring and budgeting</td></tr>
 <tr><th scope="row">Azure Advisor</th><td>Best-practice recommendations across 5 categories</td><td>Finding cost-saving and optimization opportunities</td></tr>
 </tbody>
@@ -545,6 +589,19 @@
 <tr><th scope="row">Deallocate idle VMs</th><td>Compute cost</td><td>Storage still charged; must remember to deallocate</td></tr>
 </tbody>
 </table></div></div>
+<div class="fig"><div class="bar"><b>What affects the cost</b></div><div class="scroll"><table class="t">
+<thead><tr><th>What changes the bill</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th scope="row">Resource type</th><td>A bigger size, a faster disk, or more copies cost more</td></tr>
+<tr><th scope="row">Consumption</th><td>You pay for what you use. Reservations, savings plans, and Spot lower the price</td></tr>
+<tr><th scope="row">Maintenance</th><td>Forgotten disks and IP addresses keep costing money</td></tr>
+<tr><th scope="row">Geography</th><td>Prices differ by region</td></tr>
+<tr><th scope="row">Network traffic</th><td>Data coming in is mostly free. Data going out is charged by zone</td></tr>
+<tr><th scope="row">Subscription type</th><td>A free account includes credit and free amounts</td></tr>
+<tr><th scope="row">Azure Marketplace</th><td>Third-party products add the price of their vendor</td></tr>
+</tbody>
+</table></div></div>
+<div class="callout"><b>What tags are for</b>A tag is a name and a value on a resource, such as <b>CostCenter: 42</b>.<ul><li><b>Costs:</b> group and report spending by team or project.</li><li><b>Operations:</b> find everything that belongs to one app, owner, or environment.</li><li><b>Security and governance:</b> mark data as confidential, or a resource as covered by a standard.</li><li><b>Keeping them complete:</b> Azure Policy can require a tag, or add it.</li></ul></div>
 <div data-w="ask" data-d="askSpot"></div>
 </section>
 
@@ -575,7 +632,8 @@
 <thead><tr><th>Service</th><th>Purpose</th><th>Trigger phrase</th></tr></thead>
 <tbody>
 <tr><th scope="row">Azure Identity Protection</th><td>Detects risky sign-ins and compromised <abbr title="Entra ID">cloud identities</abbr></td><td>"risky sign-ins," "compromised cloud (Entra ID) identities"</td></tr>
-<tr><th scope="row">Microsoft Defender for Endpoint</th><td>Protects devices/endpoints; covers on-prem <abbr title="Active Directory">AD</abbr> threat detection</td><td>"on-prem AD identities," "endpoint protection," "device threats"</td></tr>
+<tr><th scope="row">Microsoft Defender for Identity</th><td>Detects attacks on on-premises <abbr title="Active Directory">AD</abbr> accounts, with sensors on the domain controllers</td><td>"on-prem AD identities," "domain controllers," "lateral movement"</td></tr>
+<tr><th scope="row">Microsoft Defender for Endpoint</th><td>Protects devices: laptops, servers, phones</td><td>"endpoint protection," "device threats"</td></tr>
 <tr><th scope="row">Entra ID Conditional Access</th><td>Controls access based on conditions (location, device health, MFA), not document protection</td><td>"require MFA based on location," "block untrusted devices"</td></tr>
 <tr><th scope="row">Microsoft Purview</th><td>Data governance and protection, safeguards documents wherever they travel</td><td>"protect sensitive documents," "data governance," "information protection"</td></tr>
 <tr><th scope="row">Microsoft Sentinel</th><td><abbr title="Security Information and Event Management">SIEM</abbr>/<abbr title="Security Orchestration Automated Response">SOAR</abbr>: collects security events, detects threats, automates responses</td><td>"SIEM," "detect threats across org," "security event correlation"</td></tr>
@@ -583,21 +641,22 @@
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam traps</span>
-<div><b>Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</b><p>Azure Identity Protection protects Entra ID (cloud) identities from risky sign-ins and external threats.</p><ul><li>Microsoft Defender for Endpoint protects devices AND detects threats to on-premises Active Directory identities.</li><li>These two are mirror opposites: know which environment each covers.</li></ul></div>
+<div><b>Identity Protection (cloud) vs. Defender for Identity (on-prem AD)</b><p>Azure Identity Protection protects Entra ID (cloud) identities from risky sign-ins and external threats.</p><ul><li>Microsoft Defender for Identity detects threats to on-premises Active Directory identities.</li><li>These two are mirror opposites: know which environment each covers.</li><li>Defender for <b>Endpoint</b> is about devices, not accounts.</li></ul></div>
 <div><b>Defender for Cloud ≠ Azure Advisor</b><p>Defender for Cloud = security posture + compliance baselines (HIPAA, PCI DSS) + security recommendations.</p><ul><li>Azure Advisor = cost, performance, reliability, and operational recommendations (not compliance).</li><li>"Regulatory compliance monitoring" → Defender for Cloud.</li><li>"Optimization recommendations" → Azure Advisor.</li></ul></div>
 </div>
 </section>
 
 <section id="d4-9"><h2>Azure DDoS Protection tiers</h2>
 <div class="fig"><div class="scroll"><table class="t">
-<thead><tr><th>Tier</th><th>Cost</th><th>Features</th><th>Key detail</th></tr></thead>
+<thead><tr><th>Level</th><th>Cost</th><th>Features</th><th>Key detail</th></tr></thead>
 <tbody>
-<tr><th scope="row">Basic</th><td>Free</td><td>Always-on monitoring, automatic mitigation</td><td>Automatically enabled for all Azure resources, no action needed</td></tr>
-<tr><th scope="row">Standard</th><td>Paid (per protected public IP)</td><td>Advanced adaptive mitigation, detailed metrics, SLA guarantee, attack analytics, rapid response team</td><td>Required for HIPAA/PCI compliance scenarios needing DDoS SLA</td></tr>
+<tr><th scope="row">Infrastructure protection</th><td>Free</td><td>Always-on monitoring, automatic mitigation of common network attacks</td><td>Covers every public IP address in Azure, no action needed</td></tr>
+<tr><th scope="row">DDoS IP Protection</th><td>Paid, per protected public IP</td><td>Adds tuning to your own traffic, metrics, alerts, and attack reports</td><td>Fits a few public IP addresses</td></tr>
+<tr><th scope="row">DDoS Network Protection</th><td>Paid, one plan covers up to 100 public IPs</td><td>Everything in IP Protection, plus the rapid response team, credits for attack costs, and a <abbr title="Web Application Firewall">WAF</abbr> discount</td><td>The choice when a scenario needs an SLA, or help from Microsoft during an attack</td></tr>
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Key fact</span>
-<div><b>Azure DDoS has TWO tiers, and both exist</b><p>The exam tests whether you know both tiers exist. Basic is free and automatic. Standard adds paid advanced features. Answer is YES when asked "Does Azure DDoS Protection have Basic and Standard tiers?"</p></div>
+<div><b>Free for everyone, with two paid tiers on top</b><p>The free level is always on. IP Protection and Network Protection are the two paid tiers.</p><ul><li>Older practice questions say <b>Basic</b> for the free level and <b>Standard</b> for what is now Network Protection.</li><li>All of them work at layers 3 and 4. An attack on the web app itself, at layer 7, needs a WAF.</li></ul></div>
 </div>
 </section>
 <section id="d4-r"><h2>Can you explain it?</h2>
@@ -607,8 +666,8 @@
 </article>
 
 <!-- Day 5 -->
-<article class="wrap" id="day-5" data-d="5" data-title="Crash course" hidden>
-<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d5)"></i>All domains</span></div><h1>Day 5: Crash course</h1><p class="lead">SLA tiers, key numbers, a composite SLA diagram, decision rules, grouped traps, and the pre-exam checklist.</p></div>
+<article class="wrap" id="day-5" data-d="5" data-title="Key numbers and traps" hidden>
+<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d5)"></i>All domains</span></div><h1>Day 5: Key numbers and traps</h1><p class="lead">SLA tiers, key numbers, a composite SLA diagram, decision rules, grouped traps, and the pre-exam checklist.</p></div>
 <div class="lesson"><div class="prose">
 <div data-w="start" data-d="start"></div>
 <section id="d5-1"><h2>SLA values, grouped by tier</h2>
@@ -620,7 +679,7 @@
 </section>
 
 <section id="d5-2"><h2>Must-know numbers</h2>
-<div class="facts az-num"><div><b>3</b><span>AZs per enabled region (min)</span></div><div><b>300 mi</b><span>Region pair min distance</span></div><div><b>60+</b><span>Azure regions worldwide</span></div><div><b>6</b><span>Management group levels (max)</span></div><div><b>10K</b><span>Management groups per directory</span></div><div><b>50</b><span>Max tags per resource</span></div><div><b>1K</b><span>VM Scale Sets max instances</span></div><div><b>72%</b><span>Max savings: Reserved Instances</span></div><div><b>55%</b><span>Hybrid Benefit: SQL Server</span></div><div><b>40%</b><span>Hybrid Benefit: Windows VMs</span></div></div>
+<div class="facts az-num"><div><b>3</b><span>AZs per enabled region (min)</span></div><div><b>300 mi</b><span>Region pair min distance</span></div><div><b>70+</b><span>Azure regions worldwide</span></div><div><b>6</b><span>Management group levels (max)</span></div><div><b>10K</b><span>Management groups per directory</span></div><div><b>50</b><span>Max tags per resource</span></div><div><b>1K</b><span>VM Scale Sets max instances</span></div><div><b>72%</b><span>Max savings: Reserved Instances</span></div><div><b>55%</b><span>Hybrid Benefit: SQL Server</span></div><div><b>40%</b><span>Hybrid Benefit: Windows VMs</span></div></div>
 </section>
 
 <section id="d5-3"><h2>Composite SLA: series vs parallel</h2>
@@ -657,9 +716,17 @@
 <div><dt>Read from secondary without failover</dt><dd><b>RA-GRS or RA-GZRS</b><span>Same as GRS/GZRS + read access anytime</span></dd></div>
 <div><dt>Maximum HA + DR + secondary reads</dt><dd><b>RA-GZRS</b><span>Best of everything</span></dd></div>
 </dl></div>
+<div class="fig"><div class="bar"><b>Moving data and managing resources</b></div><dl class="az-dec">
+<div><dt>Terabytes to move, and the network is too slow</dt><dd><b>Azure Data Box</b><span>A device, shipped to you and back</span></dd></div>
+<div><dt>Discover, assess, and move on-premises servers</dt><dd><b>Azure Migrate</b></dd></div>
+<div><dt>Keep a local file server in step with Azure Files</dt><dd><b>Azure File Sync</b><span>Both ways</span></dd></div>
+<div><dt>Copy blobs from a script / from a graphical app</dt><dd><b>AzCopy / Storage Explorer</b></dd></div>
+<div><dt>Manage servers in another cloud or on-premises from Azure</dt><dd><b>Azure Arc</b></dd></div>
+<div><dt>Run CLI or PowerShell with nothing installed</dt><dd><b>Azure Cloud Shell</b></dd></div>
+</dl></div>
 <div class="fig"><div class="bar"><b>Cost tools</b></div><dl class="az-dec">
 <div><dt>Estimate cost of new deployment before building</dt><dd><b>Pricing Calculator</b><span>Pre-deployment planning</span></dd></div>
-<div><dt>Justify migrating from on-premises</dt><dd><b>TCO Calculator</b><span>On-prem vs Azure total cost over time</span></dd></div>
+<div><dt>Justify migrating from on-premises</dt><dd><b>Azure Migrate</b><span>Business case: on-prem vs Azure cost. The TCO Calculator is retired</span></dd></div>
 <div><dt>Monitor and optimize existing Azure spend</dt><dd><b>Cost Management + Billing</b><span>Day-to-day cost monitoring</span></dd></div>
 <div><dt>Get best-practice recommendations</dt><dd><b>Azure Advisor</b><span>Cost, Security, Reliability, Performance, Ops</span></dd></div>
 </dl></div>
@@ -668,7 +735,7 @@
 <div><dt>WHAT can be deployed and HOW it must be configured</dt><dd><b>Azure Policy</b><span>Audit · Deny · DeployIfNotExists · Modify</span></dd></div>
 <div><dt>Prevent accidental deletion or modification</dt><dd><b>Resource Locks</b><span>Overrides Owner role: must remove lock first</span></dd></div>
 <div><dt>Apply policies and RBAC across subscriptions</dt><dd><b>Management Groups</b><span>Inherits down to all child resources</span></dd></div>
-<div><dt>Repeatable compliant environment for new subscriptions</dt><dd><b>Azure Blueprints</b><span>Bundles ARM templates + Policy + RBAC; best for initial setup</span></dd></div>
+<div><dt>Repeatable environment for new subscriptions</dt><dd><b>ARM template or Bicep</b><span>Infrastructure as code; replaces Azure Blueprints in this role</span></dd></div>
 </dl></div>
 <div class="fig"><div class="bar"><b>Messaging</b></div><dl class="az-dec">
 <div><dt>"React to Azure service events" / "blob created" / "VM started"</dt><dd><b>Event Grid</b><span>Pub/sub · near real-time · lightweight</span></dd></div>
@@ -714,7 +781,7 @@
 </div>
 <h3>Identity &amp; Security Services</h3>
 <div class="az-trap"><span>Exam traps</span>
-<div><b>Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</b><p>Azure Identity Protection = detects risky sign-ins and compromised Entra ID (cloud) identities. Microsoft Defender for Endpoint = protects devices AND on-premises Active Directory identities. They are mirror opposites: match to the environment in the question.</p></div>
+<div><b>Identity Protection (cloud) vs. Defender for Identity (on-prem AD)</b><p>Azure Identity Protection = detects risky sign-ins and compromised Entra ID (cloud) identities. Microsoft Defender for Identity = detects attacks on on-premises Active Directory identities. Match to the environment in the question. Devices are a third case: Defender for Endpoint.</p></div>
 <div><b>Defender for Cloud = compliance; Advisor = optimization</b><p>Microsoft Defender for Cloud handles security posture and regulatory compliance baselines (HIPAA, PCI DSS). Azure Advisor gives cost, performance, reliability, and operational recommendations. "Verify regulatory compliance" → Defender for Cloud. "Reduce costs / improve performance" → Advisor.</p></div>
 <div><b>Purview vs. Conditional Access for document protection</b><p>Microsoft Purview protects sensitive documents wherever they travel: outside the org, on personal devices, downloaded. Conditional Access controls access based on conditions (location, device) but doesn't travel with the document itself.</p></div>
 <div><b>NSG is sufficient for a single VM; Firewall for multi-VNet</b><p>Adding an NSG inbound rule for ports 80/443 fully satisfies "expose a VM web app to the internet." Azure Firewall is the answer only when centralized inspection across multiple VNets is needed. Don't over-engineer single-VM questions.</p></div>
@@ -735,6 +802,7 @@
 <li><label><input type="checkbox"/><span>Elasticity = auto-scale on demand, pay only for usage; Scalability = general capacity to scale (not automatic)</span></label></li>
 <li><label><input type="checkbox"/><span>PaaS examples: App Service, Azure SQL, Cosmos DB, Azure MySQL, Event Grid, NOT SaaS</span></label></li>
 <li><label><input type="checkbox"/><span>Azure Automation = IT runbooks + respond to Monitor alerts; Power Automate = business workflows</span></label></li>
+<li><label><input type="checkbox"/><span>Security, governance, and manageability as cloud benefits: management of the cloud vs in the cloud</span></label></li>
 </ul></div>
 <div class="fig"><div class="bar"><b>Azure Architecture</b></div><ul class="az-check" data-store="az900v2-arch">
 <li><label><input type="checkbox"/><span>Resource hierarchy: Resource → Resource Group → Subscription → Management Group</span></label></li>
@@ -744,6 +812,9 @@
 <li><label><input type="checkbox"/><span>ACI vs AKS: when to use each (simple/burst/dev-test vs production/orchestration)</span></label></li>
 <li><label><input type="checkbox"/><span>VM Scale Sets: auto-scaling identical VMs, up to 1,000 instances</span></label></li>
 <li><label><input type="checkbox"/><span>Availability Set = rack-level (99.95%); Availability Zone = full datacenter (99.99%)</span></label></li>
+<li><label><input type="checkbox"/><span>Sovereign regions: Azure Government and Azure in China, separate from public Azure</span></label></li>
+<li><label><input type="checkbox"/><span>Azure Arc = manage servers outside Azure; Cloud Shell = CLI and PowerShell in the browser</span></label></li>
+<li><label><input type="checkbox"/><span>Infrastructure as code: ARM templates (JSON) vs Bicep, both declarative</span></label></li>
 </ul></div>
 <div class="fig"><div class="bar"><b>Networking &amp; Storage</b></div><ul class="az-check" data-store="az900v2-net">
 <li><label><input type="checkbox"/><span>VPN Gateway vs ExpressRoute: cost/privacy/performance trade-offs</span></label></li>
@@ -755,6 +826,9 @@
 <li><label><input type="checkbox"/><span>NSG = single VM/subnet; Azure Firewall = multi-VNet centralized policy enforcement</span></label></li>
 <li><label><input type="checkbox"/><span>Application Gateway = web load balancer with WAF; not a hybrid connectivity tool</span></label></li>
 <li><label><input type="checkbox"/><span>Same-VNet subnets communicate by default; different VNets need peering</span></label></li>
+<li><label><input type="checkbox"/><span>AzCopy vs Storage Explorer vs File Sync: command line, graphical app, two-way sync</span></label></li>
+<li><label><input type="checkbox"/><span>Azure Migrate vs Data Box: over the network vs a shipped device</span></label></li>
+<li><label><input type="checkbox"/><span>Storage account types: general-purpose v2 for most needs; premium for speed</span></label></li>
 </ul></div>
 <div class="fig"><div class="bar"><b>Identity &amp; Governance</b></div><ul class="az-check" data-store="az900v2-gov">
 <li><label><input type="checkbox"/><span>Entra ID vs AD DS: protocols (OAuth/OIDC vs Kerberos/LDAP), structure, management</span></label></li>
@@ -766,18 +840,19 @@
 <li><label><input type="checkbox"/><span>RBAC vs Azure Policy vs Resource Locks: clear distinction between the three</span></label></li>
 <li><label><input type="checkbox"/><span>Lock types: CanNotDelete (read + modify OK) vs ReadOnly (read only)</span></label></li>
 <li><label><input type="checkbox"/><span>Azure Policy effects: Audit · Deny · DeployIfNotExists · Modify</span></label></li>
-<li><label><input type="checkbox"/><span>Blueprints vs Policy vs Locks: enforce on existing → Policy; prevent delete → Lock; repeatable env → Blueprints</span></label></li>
-<li><label><input type="checkbox"/><span>Identity Protection (cloud/Entra ID) vs Defender for Endpoint (on-prem AD): match to environment</span></label></li>
+<li><label><input type="checkbox"/><span>Templates vs Policy vs Locks: enforce on existing → Policy; prevent delete → Lock; repeatable env → ARM template or Bicep</span></label></li>
+<li><label><input type="checkbox"/><span>Identity Protection (cloud/Entra ID) vs Defender for Identity (on-prem AD) vs Defender for Endpoint (devices)</span></label></li>
 <li><label><input type="checkbox"/><span>Microsoft Purview = document protection; Sentinel = SIEM/SOAR; Defender for Cloud = compliance baselines</span></label></li>
 </ul></div>
 <div class="fig"><div class="bar"><b>Cost &amp; Monitoring</b></div><ul class="az-check" data-store="az900v2-cost">
-<li><label><input type="checkbox"/><span>Pricing Calculator vs TCO Calculator: pre-deployment estimate vs on-prem comparison</span></label></li>
+<li><label><input type="checkbox"/><span>Pricing Calculator vs Azure Migrate business case: pre-deployment estimate vs on-prem comparison (the TCO Calculator is retired)</span></label></li>
 <li><label><input type="checkbox"/><span>Azure Status vs Service Health vs Resource Health: scope of each</span></label></li>
 <li><label><input type="checkbox"/><span>Azure Advisor 5 categories: Reliability, Security, Performance, Cost, Operational Excellence</span></label></li>
 <li><label><input type="checkbox"/><span>Composite SLA: series = multiply SLAs (gets worse); parallel = redundancy improves it</span></label></li>
 <li><label><input type="checkbox"/><span>Log Analytics = central log store, query with KQL; Azure Data Lake = big data storage, not a monitoring tool</span></label></li>
-<li><label><input type="checkbox"/><span>Azure DDoS: Basic (free, always-on, automatic) vs Standard (paid, advanced mitigation, SLA-backed)</span></label></li>
+<li><label><input type="checkbox"/><span>Azure DDoS: infrastructure protection (free, always-on) vs IP Protection and Network Protection (paid tiers)</span></label></li>
 <li><label><input type="checkbox"/><span>Defender for Cloud = security posture + compliance baselines; Advisor = optimization recommendations</span></label></li>
+<li><label><input type="checkbox"/><span>What affects cost: resource type, consumption, maintenance, geography, network traffic, subscription type, Marketplace</span></label></li>
 </ul></div>
 </section>
 <section id="d5-r"><h2>Can you explain it?</h2>
@@ -787,8 +862,8 @@
 </article>
 
 <!-- Day 6 -->
-<article class="wrap" id="day-6" data-d="5" data-title="Last-minute cram" hidden>
-<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d5)"></i>All domains</span></div><h1>Day 6: Last-minute cram</h1><p class="lead">Nine topic clusters that most often trip people up. Work through the ones where you feel shakiest, then finish with the keyword cheat sheet for a final pass before exam day.</p></div>
+<article class="wrap" id="day-6" data-d="5" data-title="Last-minute review" hidden>
+<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d5)"></i>All domains</span></div><h1>Day 6: Last-minute review</h1><p class="lead">Nine topic clusters that most often trip people up. Work through the ones where you feel shakiest, then finish with the keyword cheat sheet for a final pass before exam day.</p></div>
 <div class="lesson"><div class="prose">
 <section id="d6-1"><h2>Nine topics that trip people up</h2>
 <p>Each one opens on its own.</p>
@@ -907,18 +982,18 @@
 </tbody>
 </table></div></div>
 <div class="callout"><b>The typical analytics pipeline</b><ol><li>Raw data lands in <b>Data Lake Gen2</b> (bronze layer).</li><li><b>Synapse Analytics</b> or <b>Databricks</b> cleans and transforms it (silver, then gold layers).</li><li>Results go to <b>Azure SQL</b> or <b>Cosmos DB</b> for applications to use.</li></ol><p>Data Lake appears in "big data" and "analytics" questions because it is the raw data landing zone, not a monitoring or operational tool.</p></div></div></details>
-<details class="deep az-topic" id="topic-5"><summary>Governance, Policy, Locks &amp; Blueprints</summary><div><p>Three tools all "control" resources, but on completely different dimensions. Policy controls <em>what</em> can exist. Locks control <em>whether</em> it can change. Blueprints control <em>how an environment is assembled</em>.</p>
+<details class="deep az-topic" id="topic-5"><summary>Governance: Policy, Locks &amp; Templates</summary><div><p>Three tools all "control" resources, but on completely different dimensions. Policy controls <em>what</em> can exist. Locks control <em>whether</em> it can change. Templates control <em>how an environment is assembled</em>.</p>
 <div class="fig"><dl class="az-dec">
 <div><dt>"Enforce rules on existing or new resources: SKU, region, tags, settings"</dt><dd><b>Azure Policy</b></dd></div>
 <div><dt>"Nobody can delete or modify this resource, not even Owners"</dt><dd><b>Resource Lock</b></dd></div>
-<div><dt>"Deploy a complete new environment (resources + policies + RBAC) consistently"</dt><dd><b>Azure Blueprints</b></dd></div>
+<div><dt>"Deploy a complete new environment (resources + policies + RBAC) consistently"</dt><dd><b>ARM template or Bicep</b></dd></div>
 </dl></div>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Tool</th><th>Controls</th><th>Operates when</th><th>Owner can override?</th><th>Applies to existing resources?</th></tr></thead>
 <tbody>
 <tr><th scope="row">Azure Policy</th><td>What kinds of resources can exist and what their configuration must be</td><td>At deployment (Deny) and continuously (Audit / remediate)</td><td>No, enforced by the platform regardless of RBAC role</td><td>Yes: Audit, Modify, and DeployIfNotExists remediate existing resources</td></tr>
 <tr><th scope="row">Resource Locks</th><td>Whether a resource can be modified or deleted at all</td><td>At any modification or deletion attempt</td><td>No. Owner cannot override; must remove the lock first</td><td>Yes, applied to any resource at any time</td></tr>
-<tr><th scope="row">Azure Blueprints</th><td>Initial environment composition: resources, policies, RBAC in one versioned package</td><td>At initial deployment / subscription setup</td><td>N/A: sets up initial state only</td><td>No, designed for new environments</td></tr>
+<tr><th scope="row">ARM template or Bicep</th><td>What gets deployed together: resources, policies, and roles in one file</td><td>Each time you deploy it</td><td>N/A: it deploys, it does not enforce</td><td>Only when you deploy again</td></tr>
 </tbody>
 </table></div></div>
 <h3>Azure Policy effects</h3>
@@ -931,15 +1006,16 @@
 <tr><th scope="row">Modify</th><td>Add, update, or remove resource properties during creation or remediation</td><td>Auto-tag with cost center; force TLS version on storage accounts</td></tr>
 </tbody>
 </table></div></div>
-<div class="callout"><b>Blueprint lock or resource lock</b><ul><li>Blueprints can apply locking that is <em>stronger</em> than a standard Resource Lock.</li><li>An Owner cannot modify blueprint-locked resources. The only way is to remove the Blueprint assignment itself, which requires Blueprint Operator or Contributor at the management group.</li><li>Ideal for regulated environments where infrastructure must remain exactly as provisioned.</li></ul></div>
+<div class="callout"><b>What happened to Azure Blueprints</b><ul><li><b>What it did:</b> it bundled ARM templates, policies, and roles into one package for new subscriptions, with its own locks that even an Owner could not remove.</li><li><b>Now:</b> it retires on January 31, 2027, and is not in the current exam outline.</li><li><b>What replaces it:</b> <b>Deployment Stacks</b> deploy and lock a group of resources. <b>Template Specs</b> store and version the templates.</li></ul></div>
 <div class="az-trap"><span>Exam traps</span>
 <div><b>Resource Locks override RBAC, even Owners</b><p>An Owner with full RBAC permissions still cannot delete or modify a locked resource. The lock must be explicitly removed first, which itself is audited.</p></div>
-<div><b>Blueprints do not enforce ongoing compliance</b><p>Blueprints set up an environment once. If resources drift from spec after deployment, Blueprints do not detect or remediate that. Ongoing compliance enforcement is Azure Policy's job.</p></div>
+<div><b>Templates do not enforce ongoing compliance</b><p>A template sets an environment up. If somebody changes a resource later, the template does not notice. Checking and correcting that is Azure Policy's job.</p></div>
 </div></div></details>
-<details class="deep az-topic" id="topic-6"><summary>Identity &amp; Security Services</summary><div><p>Six services: each defends a different asset. The organizing question is: <b>what is being protected?</b></p>
+<details class="deep az-topic" id="topic-6"><summary>Identity &amp; Security Services</summary><div><p>Seven services: each defends a different asset. The organizing question is: <b>what is being protected?</b></p>
 <div class="fig"><dl class="az-dec">
 <div><dt>Cloud (Entra ID) identities: risky sign-ins, compromised accounts</dt><dd><b>Azure Identity Protection</b></dd></div>
-<div><dt>Devices &amp; on-prem Active Directory: endpoint threats, lateral movement</dt><dd><b>Defender for Endpoint</b></dd></div>
+<div><dt>On-prem Active Directory identities: domain account compromise, lateral movement</dt><dd><b>Defender for Identity</b></dd></div>
+<div><dt>Devices: threats on laptops, servers, and phones</dt><dd><b>Defender for Endpoint</b></dd></div>
 <div><dt>Documents &amp; data, wherever they travel (email, USB, personal devices)</dt><dd><b>Microsoft Purview</b></dd></div>
 <div><dt>Access at sign-in time: conditional grant based on identity, device, location</dt><dd><b>Conditional Access</b></dd></div>
 <div><dt>Entire security environment: SIEM, cross-source threat detection, incident response</dt><dd><b>Microsoft Sentinel</b></dd></div>
@@ -949,7 +1025,8 @@
 <thead><tr><th>Service</th><th>Protected asset</th><th>Primary capability</th><th>Does NOT cover</th></tr></thead>
 <tbody>
 <tr><th scope="row">Azure Identity Protection</th><td>Entra ID cloud accounts and sign-ins</td><td>Detects anomalous sign-ins: impossible travel, unfamiliar location, leaked credentials. Assigns risk scores; integrates with Conditional Access to auto-block high-risk logins.</td><td>On-prem AD; device security; document protection</td></tr>
-<tr><th scope="row">Defender for Endpoint</th><td>Devices (Windows, macOS, Linux) and on-prem Active Directory</td><td>EDR: behavioral analysis, process monitoring, vulnerability management, lateral movement detection. Detects pass-the-hash, credential dumping, Kerberoasting against on-prem AD.</td><td>Cloud-only Entra ID identities; document protection</td></tr>
+<tr><th scope="row">Defender for Identity</th><td>On-premises Active Directory accounts</td><td>Sensors on domain controllers watch sign-ins and directory traffic. Detects lateral movement, privilege escalation, and attacks on Kerberos.</td><td>Accounts that exist only in Entra ID; document protection</td></tr>
+<tr><th scope="row">Defender for Endpoint</th><td>Devices (Windows, macOS, Linux, phones)</td><td><abbr title="Endpoint Detection and Response">EDR</abbr>: behavioral analysis, process monitoring, vulnerability management. Detects credential dumping on the device.</td><td>Sign-ins to Entra ID; document protection</td></tr>
 <tr><th scope="row">Conditional Access</th><td>Access to apps and resources at sign-in time</td><td>Policy engine: grant / block / limit access based on user identity, device compliance, network location, user risk. Require MFA when signing in outside the corporate network.</td><td>Does not travel with documents after access is granted</td></tr>
 <tr><th scope="row">Microsoft Purview</th><td>Data and documents, wherever they are</td><td>Classify sensitive content (PII, financial, health records), apply sensitivity labels that travel with the document to email, USB, personal devices, third-party storage.</td><td>Identity sign-in protection; device security</td></tr>
 <tr><th scope="row">Microsoft Sentinel</th><td>The entire security environment (SIEM/SOAR)</td><td>Ingests logs from Monitor, firewalls, identity providers, Office 365, third-party systems. Applies analytics rules and AI/ML to detect attack patterns; automates response via Logic App playbooks.</td><td>Not a posture or compliance tool; no config recommendations</td></tr>
@@ -957,7 +1034,7 @@
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam traps</span>
-<div><b>Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</b><p>"Cloud identity threats" and "Entra ID risky sign-ins" → Identity Protection. "On-prem AD," "device threats," "domain account compromise" → Defender for Endpoint. They protect different identity systems.</p></div>
+<div><b>Identity Protection (cloud) vs. Defender for Identity (on-prem AD)</b><p>"Cloud identity threats" and "Entra ID risky sign-ins" → Identity Protection. "On-prem AD" and "domain account compromise" → Defender for Identity. They protect different identity systems. "Device threats" → Defender for Endpoint.</p></div>
 <div><b>Purview ≠ Conditional Access</b><p>Conditional Access enforces access <em>at sign-in time</em>. Once you are in, it is done. Purview protects the <em>document itself</em> after access: sensitivity labels travel with the file wherever it goes. "Protect documents wherever they travel" → Purview.</p></div>
 </div></div></details>
 <details class="deep az-topic" id="topic-7"><summary>Network Security Layers</summary><div><p>Three services filter traffic at different scopes and OSI layers. The wrong choice is almost always a scope mismatch.</p>
@@ -1013,21 +1090,23 @@
 <div class="az-trap"><span>Exam trap</span>
 <div><b>Respond to Monitor alert → Azure Automation, not Power Automate</b><p>Power Automate is for business-process automation between SaaS applications. Azure Monitor alerts → Action Group → Automation runbook is the correct chain for infrastructure auto-remediation.</p></div>
 </div></div></details>
-<details class="deep az-topic" id="topic-9"><summary>Azure DDoS Protection</summary><div><p>A <abbr title="Distributed Denial of Service">DDoS</abbr> attack overwhelms a service with traffic from thousands of compromised systems, making it unavailable to legitimate users. Azure defends at two levels.</p>
+<details class="deep az-topic" id="topic-9"><summary>Azure DDoS Protection</summary><div><p>A <abbr title="Distributed Denial of Service">DDoS</abbr> attack overwhelms a service with traffic from thousands of compromised systems, making it unavailable to legitimate users. Azure has a free level for everyone, and two paid tiers.</p>
 <div class="fig"><dl class="az-dec">
-<div><dt>Always-on, free, no configuration, automatic protection for all Azure customers</dt><dd><b>DDoS Basic (Infrastructure Protection)</b></dd></div>
-<div><dt>Regulatory compliance, SLA-backed mitigation, attack analytics, DRR team access</dt><dd><b>DDoS Standard (Network Protection)</b></dd></div>
+<div><dt>Always-on, free, no configuration, automatic protection for all Azure customers</dt><dd><b>Infrastructure protection</b><span>Once called DDoS Basic</span></dd></div>
+<div><dt>A few public IP addresses, attack metrics and reports, no rapid response team</dt><dd><b>DDoS IP Protection</b></dd></div>
+<div><dt>SLA, rapid response (DRR) team, credits for attack costs, many public IP addresses</dt><dd><b>DDoS Network Protection</b><span>Once called DDoS Standard</span></dd></div>
 </dl></div>
 <div class="fig"><div class="scroll"><table class="t">
-<thead><tr><th>Dimension</th><th>DDoS Basic</th><th>DDoS Standard</th></tr></thead>
+<thead><tr><th>Dimension</th><th>Infrastructure protection</th><th>IP Protection</th><th>Network Protection</th></tr></thead>
 <tbody>
-<tr><th scope="row">Cost</th><td>Free, included automatically</td><td>Paid, monthly fee per protected public IP + data overage</td></tr>
-<tr><th scope="row">Enablement</th><td>Automatic, always on, no configuration</td><td>Must be explicitly created and associated with a VNet</td></tr>
-<tr><th scope="row">Mitigation approach</th><td>Generic volumetric mitigation at the Azure network edge; protects the platform overall, not per-customer</td><td>Adaptive tuning via ML: learns your traffic pattern, reacts precisely to deviations on your public IPs</td></tr>
-<tr><th scope="row">Attack telemetry</th><td>None per customer: you cannot see if an attack was mitigated</td><td>Real-time attack metrics in Monitor, per-IP mitigation logs, post-attack summaries</td></tr>
-<tr><th scope="row">Financial SLA</th><td>None, best-effort only</td><td>Financially backed SLA; Azure credits for scale-out costs during an attack</td></tr>
-<tr><th scope="row">DDoS Rapid Response</th><td>No dedicated support team</td><td>Access to Microsoft DRR team during active attacks</td></tr>
-<tr><th scope="row">Compliance suitability</th><td>Insufficient for requirements mandating documented DDoS SLA</td><td>Meets HIPAA, PCI DSS requirements for DDoS protection documentation</td></tr>
+<tr><th scope="row">Cost</th><td>Free, included automatically</td><td>Per protected public IP</td><td>Monthly plan for up to 100 public IPs, then a fee for each extra one</td></tr>
+<tr><th scope="row">How to turn it on</th><td>Always on, no configuration</td><td>Enable it on a public IP address</td><td>Create a plan and link your VNets to it</td></tr>
+<tr><th scope="row">Mitigation</th><td>Common network attacks, stopped at the edge of the Azure network</td><td>Also learns your traffic pattern and tunes itself to each public IP</td><td>Same as IP Protection</td></tr>
+<tr><th scope="row">Attack telemetry</th><td>None for you as a customer</td><td>Metrics, alerts, and reports</td><td>Metrics, alerts, and reports</td></tr>
+<tr><th scope="row">Availability SLA</th><td>None</td><td>Not listed as a benefit</td><td>Yes</td></tr>
+<tr><th scope="row">Cost protection</th><td>No</td><td>No</td><td>Credits for extra scale-out and data transfer caused by an attack</td></tr>
+<tr><th scope="row">DDoS Rapid Response</th><td>No</td><td>No</td><td>Access to the Microsoft DRR team during an attack</td></tr>
+<tr><th scope="row">Regulated workloads</th><td>No attack reports for an auditor</td><td>Reports, but no rapid response team</td><td>The recommended choice</td></tr>
 </tbody>
 </table></div></div></div></details>
 </section>
@@ -1074,7 +1153,7 @@
 <tbody>
 <tr><td>"Enforce rules on existing or new resources, ongoing compliance"</td><td>Azure Policy</td></tr>
 <tr><td>"Nobody can delete or modify this, prevent even admins from deleting"</td><td>Resource Lock</td></tr>
-<tr><td>"Repeatable full environment deployment, new subscription setup"</td><td>Azure Blueprints</td></tr>
+<tr><td>"Repeatable full environment deployment, new subscription setup"</td><td>ARM template or Bicep (older answer: Azure Blueprints)</td></tr>
 <tr><td>"Protect against datacenter failure, 99.99%"</td><td>Availability Zone</td></tr>
 <tr><td>"Protect against rack / update-domain failure, 99.95%"</td><td>Availability Set</td></tr>
 </tbody>
@@ -1083,12 +1162,14 @@
 <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
 <tbody>
 <tr><td>"Risky sign-ins, compromised cloud identities, Entra ID threats"</td><td>Azure Identity Protection</td></tr>
-<tr><td>"On-prem AD identities, endpoint threats, device security, domain compromise"</td><td>Defender for Endpoint</td></tr>
+<tr><td>"On-prem AD identities, domain controllers, domain compromise"</td><td>Defender for Identity</td></tr>
+<tr><td>"Endpoint threats, device security"</td><td>Defender for Endpoint</td></tr>
 <tr><td>"Protect documents wherever they travel, sensitivity labels, data classification"</td><td>Microsoft Purview</td></tr>
 <tr><td>"Verify regulatory compliance, HIPAA/PCI posture, Secure Score"</td><td>Microsoft Defender for Cloud</td></tr>
 <tr><td>"Conditional grant/block at sign-in, MFA on unfamiliar network"</td><td>Conditional Access</td></tr>
-<tr><td>"DDoS Basic" cost and setup?</td><td>Free, always-on, automatic, no config required</td></tr>
-<tr><td>"DDoS Standard" what does it add?</td><td>Paid, adaptive ML tuning, SLA-backed, attack analytics, DRR team</td></tr>
+<tr><td>"DDoS protection that is free and needs no setup"</td><td>Infrastructure protection (older name: Basic)</td></tr>
+<tr><td>"DDoS SLA, rapid response team, credits for attack costs"</td><td>DDoS Network Protection (older name: Standard)</td></tr>
+<tr><td>"DDoS metrics and reports for a few public IP addresses"</td><td>DDoS IP Protection</td></tr>
 </tbody>
 </table></div></div>
 <div class="fig"><div class="bar"><b>Networking</b></div><div class="scroll"><table class="t">
@@ -1103,6 +1184,20 @@
 <tr><td>"VMs in different VNets: can they talk?"</td><td>No, they require VNet Peering</td></tr>
 </tbody>
 </table></div></div>
+<div class="fig"><div class="bar"><b>Migration &amp; Management</b></div><div class="scroll"><table class="t">
+<thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>"80 TB, limited bandwidth, ship the data"</td><td>Azure Data Box</td></tr>
+<tr><td>"Assess and migrate on-premises servers, databases, web apps"</td><td>Azure Migrate</td></tr>
+<tr><td>"Keep the Windows file server, sync both ways, cloud tiering"</td><td>Azure File Sync</td></tr>
+<tr><td>"Command line, copy blobs between storage accounts"</td><td>AzCopy</td></tr>
+<tr><td>"Desktop app with a graphical interface for blobs and files"</td><td>Azure Storage Explorer</td></tr>
+<tr><td>"Apply Azure Policy to servers on-premises or in another cloud"</td><td>Azure Arc</td></tr>
+<tr><td>"Browser-based shell, no installation"</td><td>Azure Cloud Shell</td></tr>
+<tr><td>"Declarative file, simpler than JSON, same result every time"</td><td>Bicep</td></tr>
+<tr><td>"US government agency, isolated from public Azure"</td><td>Sovereign region (Azure Government)</td></tr>
+</tbody>
+</table></div></div>
 <div class="fig"><div class="bar"><b>Automation</b></div><div class="scroll"><table class="t">
 <thead><tr><th>If you see…</th><th>Answer</th></tr></thead>
 <tbody>
@@ -1114,33 +1209,6 @@
 <tr><td>"Host web/mobile/API app, managed platform"</td><td>App Service (PaaS)</td></tr>
 </tbody>
 </table></div></div>
-</section>
-</div></div>
-</article>
-
-<!-- What comes after AZ-900 -->
-<article class="wrap" id="az-104" data-d="1" data-title="AZ-104: Azure Administrator" hidden>
-<div class="head"><div class="eyebrow"><span class="pill">Next exam</span><span>Microsoft Azure</span></div><h1>AZ-104: Azure Administrator</h1><p class="lead">AZ-104 validates skills for implementing, managing, and monitoring an organization's Azure environment. It's the core Azure administrator certification and a prerequisite for many Azure specialty certs.</p></div>
-<div class="lesson"><div class="prose">
-<div class="callout"><b>Content coming soon</b>Full study content for AZ-104 is in development. Domain structure and weights are shown below for planning purposes.</div>
-<section id="n-1"><h2>Exam at a glance</h2>
-<div class="fig"><div class="scroll"><table class="t"><tbody>
-<tr><th scope="row">Exam code</th><td>AZ-104</td></tr>
-<tr><th scope="row">Questions</th><td>40–60 (case studies, multiple choice, drag-and-drop)</td></tr>
-<tr><th scope="row">Time</th><td>150 minutes</td></tr>
-<tr><th scope="row">Passing score</th><td>700 / 1000</td></tr>
-<tr><th scope="row">Cost</th><td>$165 (USD)</td></tr>
-<tr><th scope="row">Recommended experience</th><td>6+ months of Azure administration; AZ-900 recommended</td></tr>
-</tbody></table></div></div>
-</section>
-<section id="n-2"><h2>Domain weights</h2>
-<div class="weights">
-<div class="wrow"><span>1. Manage Azure identities and governance</span><span class="w">15–20%</span><span class="bar"><i style="width:68%;background:var(--d1)"></i></span></div>
-<div class="wrow"><span>2. Implement and manage storage</span><span class="w">15–20%</span><span class="bar"><i style="width:68%;background:var(--d2)"></i></span></div>
-<div class="wrow"><span>3. Deploy and manage Azure compute resources</span><span class="w">20–25%</span><span class="bar"><i style="width:88%;background:var(--d3)"></i></span></div>
-<div class="wrow"><span>4. Implement and manage virtual networking</span><span class="w">15–20%</span><span class="bar"><i style="width:68%;background:var(--d4)"></i></span></div>
-<div class="wrow"><span>5. Monitor and maintain Azure resources</span><span class="w">10–15%</span><span class="bar"><i style="width:48%;background:var(--d5)"></i></span></div>
-</div>
 </section>
 </div></div>
 </article>
