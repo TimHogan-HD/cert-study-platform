@@ -201,6 +201,13 @@ function portalLabs(file, labs, cert) {
       for (const l of [CASES, SETS]) if (new Set(l.map(x => x.id)).size !== l.length) report(file, 'exam', 'two cases or two sets share an id');
       for (const [k, m] of Object.entries(M)) if (m.of !== m.mcq + (m.pbq || 0) + (m.cases || 0) * sizes.cases + (m.sets || 0) * sizes.sets) report(`${dir}/catalog.js`, 'exam', `exam mode "${k}" says ${m.of} questions, but its parts add up to another number`);
     }
+    // Every command the practice console runs has an explanation (js/cmdtips.js), and only one.
+    if (cert.commands) {
+      const names = (await cert.commands()).COMMANDS.flatMap(([, l]) => l).map(c => c[0].toLowerCase()), { CMDS } = await load('js/teams/cmds.js');
+      for (const f of walk('js/teams').filter(f => /cmds-/.test(f))) await load(f);
+      for (const c of [...Object.values(CMDS).map(c => c.name), ...(await load('js/teams/ps.js')).COMMANDS]) if (!names.includes(c.toLowerCase())) report(`${dir}/commands.js`, 'command', `${c} has no explanation`);
+      names.forEach((n, i) => { if (names.indexOf(n) !== i) report(`${dir}/commands.js`, 'command', `${n} is listed twice`); });
+    }
     for (const g of cert.pbqs ? await cert.pbqs() : []) {
       if (!cert.objectives.some(o => o.id === g.obj)) report(`${dir}`, 'exam', `answer grid "${g.id}": "${g.obj}" is not an objective`);
       if (g.type === 'grid') for (const c of g.rows.flatMap(r => r.cells || [])) if (c.opts && !(c.a >= 0 && c.a < c.opts.length)) report(`${dir}`, 'exam', `answer grid "${g.id}" has an answer that is not an option`);

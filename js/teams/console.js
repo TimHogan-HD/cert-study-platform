@@ -96,11 +96,11 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function pwshPage(v, cert) {
-  const by = {}; for (const c of Object.values(CMDS)) (by[c.module || 'sign in'] ||= []).push(c.name);
-  const names = { 'sign in': 'Sign in', teams: 'MicrosoftTeams', graph: 'Microsoft Graph', exchange: 'Exchange Online', purview: 'Security & Compliance', sharepoint: 'SharePoint Online' };
+  const { COMMANDS: LIST } = await cert.commands(), runs = new Set([...Object.values(CMDS).map(c => c.name), ...COMMANDS].map(x => x.toLowerCase()));
   v.innerHTML = `<div class="wrap"><div class="head"><h1>PowerShell console</h1><p class="lead">Practice the commands of a Teams administrator on Contoso, a made-up company. Nothing leaves your browser, and nothing can break.</p></div>
 <div class="kq-pick"><label for="psset">Exercises</label><select id="psset"><option value="free">Write your own commands</option></select></div><div id="psbox"></div>
-<details class="deep"><summary>The commands this console knows</summary><div>${Object.entries(by).map(([k, a]) => `<h4>${esc(names[k])}</h4><p class="ps-k">${a.sort().map(x => `<code>${x}</code>`).join(' ')}</p>`).join('')}<h4>PowerShell itself</h4><p class="ps-k">${COMMANDS.map(x => `<code>${x.replace(/(^|-)\w/g, m => m.toUpperCase())}</code>`).join(' ')}</p><div class="callout note"><b>Practice output</b> The real modules know more commands and settings, and their output can look different.</div></div></details></div>`;
+<h2>The commands, by what they are for</h2><p class="ps-kl">Point at a command, or tap it, to see what it does. Outlined ones are in the lessons, but this console can't run them.</p>
+<div class="ps-ks">${LIST.map(([name, a]) => `<section><h3>${esc(name)}</h3><div class="ps-k">${a.map(([c]) => `<code${runs.has(c.toLowerCase()) ? '' : ' class="no"'}>${c}</code>`).join('')}</div></section>`).join('')}</div><div class="callout note"><b>Practice output</b> The real modules know more commands and settings, and their output can look different.</div></div>`;
   const box = v.querySelector('#psbox'), sel = v.querySelector('#psset'), sets = [];
   const pick = () => pwsh(box, sel.value === 'free' ? { start: 'Get-Team | Sort-Object DisplayName' } : sets[sel.value][2]);
   sel.onchange = pick; pick();

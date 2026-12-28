@@ -10,6 +10,7 @@ import { SCENARIOS } from './net/model.js';
 import { PORTS } from '../certs/netplus/ports.js';
 import { initAcronyms } from './acro.js';
 initAcronyms();
+if (cert.commands) import('./cmdtips.js').then(m => m.initCommandTips(cert));
 import { initTutor } from './tutor.js'; initTutor();
 import { BRAND, MENU_BUTTON, SITE, SYNC_API, certMenu, oldRoute, openDrawer, themeButton, wireMenu } from './site.js';
 import { startSync, syncButton } from './sync.js';
