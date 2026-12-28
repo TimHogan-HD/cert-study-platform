@@ -41,7 +41,7 @@ function layout(D, width) {
     }
     for (const l of links) {
       const { a, b } = l, ax = a.x + a.w / 2, bx = b.x + b.w / 2;
-      if (Math.abs(a.cy - b.cy) < 10) { const y = a.beside ? a.y + a.h / 2 : b.y + b.h / 2; l.d = `M${a.x + a.w} ${y}H${b.x}`; l.x = (a.x + a.w + b.x) / 2; l.y = y; }
+      if (Math.abs(a.cy - b.cy) < 10) { const y = a.beside ? a.y + a.h / 2 : b.y + b.h / 2; l.d = `M${a.x + a.w} ${y}H${b.x}`; const z = top.find(t => t.in.includes(a)); l.x = ((z ? z.x + z.w : a.x + a.w) + b.x) / 2; l.y = y; } // clear of the zone's edge
       else if (Math.abs(ax - bx) < 2) { l.d = `M${ax} ${a.y + a.h}V${b.y}`; l.x = ax; l.y = (a.y + a.h + b.y) / 2; }
       else { const bus = low[0].y - 20; l.d = `M${ax} ${a.y + a.h}V${bus}H${bx}V${b.y}`; l.x = bx; l.y = low[0].y + 28; }
     }

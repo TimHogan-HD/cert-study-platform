@@ -181,7 +181,7 @@ export function heatmap(el, d) {
       cells += `<i style="background:${scale[band][1]}" title="${Math.round(best)} dBm"></i>`;
     }
     const tot = d.w * d.h;
-    box.innerHTML = `<div class="hm-g" style="grid-template-columns:repeat(${d.w},1fr)">${cells}${aps.map(a => `<b style="left:${(a.x + .5) / d.w * 100}%;top:${(a.y + .5) / d.h * 100}%">${esc(a.label)}</b>`).join('')}${(d.walls || []).map(w => `<s style="left:${w[0] / d.w * 100}%;top:${w[1] / d.h * 100}%;width:${Math.max(.4, (w[2] - w[0]) / d.w * 100)}%;height:${Math.max(.8, (w[3] - w[1]) / d.h * 100)}%"></s>`).join('')}</div><div class="hm-lg">${scale.map(s => `<span><i style="background:${s[1]}"></i>${s[2]}</span>`).join('')}</div>`;
+    box.innerHTML = `<div class="hm-g" style="grid-template-columns:repeat(${d.w},1fr)">${cells}${aps.map(a => `<b data-fit="ok" style="left:${(a.x + .5) / d.w * 100}%;top:${(a.y + .5) / d.h * 100}%">${esc(a.label)}</b>`).join('')}${(d.walls || []).map(w => `<s style="left:${w[0] / d.w * 100}%;top:${w[1] / d.h * 100}%;width:${Math.max(.4, (w[2] - w[0]) / d.w * 100)}%;height:${Math.max(.8, (w[3] - w[1]) / d.h * 100)}%"></s>`).join('')}</div><div class="hm-lg">${scale.map(s => `<span><i style="background:${s[1]}"></i>${s[2]}</span>`).join('')}</div>`;
     cap.innerHTML = `<b>${Math.round(good / tot * 100)}%</b> of the floor is good enough for voice; <b style="color:var(--bad)">${Math.round(dead / tot * 100)}%</b> is dead. ${showOpt ? 'The extra AP closes the gap. A post-install survey confirms it.' : 'A heat map from a site survey shows where coverage fails before users complain.'}`;
   }
   function cross(x, y, ax, ay, w) { const [x1, y1, x2, y2] = w; const ccw = (A, B, C) => (C[1] - A[1]) * (B[0] - A[0]) > (B[1] - A[1]) * (C[0] - A[0]); const P = [x, y], Q = [ax, ay], R = [x1, y1], S = [x2, y2]; return ccw(P, R, S) !== ccw(Q, R, S) && ccw(P, Q, R) !== ccw(P, Q, S); }
@@ -368,7 +368,7 @@ export function pflow(el, d) {
     let g = '';
     for (const [a, b] of d.edges) { const [x1, y1] = P(a), [x2, y2] = P(b), hot = on.has(a + '|' + b); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${hot ? tone(s.color) : 'var(--line2)'}" stroke-width="${hot ? 3.5 : 2}"/>`; }
     // The packet is a dot that slides under the boxes. Its name shows only while it is clear of them, so neither covers the other.
-    g += `<g class="pf-pkt"><circle r="7" fill="${s.color}"/><g class="pf-tag"><rect x="-4" y="-13" height="26" rx="13" fill="${s.color}"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">${esc(s.l)}</text></g></g>`;
+    g += `<g class="pf-pkt" data-fit="ok"><circle r="7" fill="${s.color}"/><g class="pf-tag"><rect x="-4" y="-13" height="26" rx="13" fill="${s.color}"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="650" fill="#fff">${esc(s.l)}</text></g></g>`;
     const boxes = [];
     for (const n of d.nodes) {
       const [x, y] = P(n.id), warn = subs[n.id].startsWith('!'), lines = linesOf(subs[n.id]), w = widthOf(n), h = lines.length ? 30 + 16 * lines.length : 32, inP = s.path.includes(n.id);
