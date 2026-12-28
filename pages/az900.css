@@ -1,0 +1,96 @@
+/* The AZ-900 crash course. The look comes from app.css; this holds only what this page adds. */
+.view{--in:light-dark(var(--page),var(--bg))} /* a box inside a figure */
+.view>[hidden]{display:none}
+/* the browser jumps to the address's id by itself: keep that clear of the sticky top bar */
+.view>article{scroll-margin-top:200px}.prose section{scroll-margin-top:76px}
+.az-go{display:flex;gap:10px;flex-wrap:wrap}
+a.brand{color:var(--ink)}a.brand:hover{text-decoration:none}
+.weights .wrow{cursor:default}.weights .wrow:hover{background:none}
+.objrow .n{color:color-mix(in oklab,var(--dc),var(--tone) 30%);font-weight:600}
+.ai-explain-btn{justify-self:start;min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;font-weight:550;cursor:pointer}
+.ai-explain-output{white-space:pre-line;margin:0}
+
+/* tables: the row's name is a real header cell */
+.fig>.scroll:last-child table.t,.fig table.t{margin:0}
+.fig .t thead th{background:var(--panel2)}
+.t tbody th{color:var(--ink);font-size:15px;font-weight:600;white-space:normal;vertical-align:top;border-bottom:1px solid var(--line);min-width:128px}
+.t tbody tr:last-child th{border-bottom:0}
+.fig .t th:first-child,.fig .t td:first-child{padding-left:14px}
+.fig .t :is(th,td):last-child{padding-right:14px}
+.az-yes{color:var(--ok);font-weight:600}.az-no{color:var(--bad);font-weight:600}
+.az-tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in oklab,var(--c) 34%,var(--bg))}
+#d3-4 .t td{width:41%}
+.prose h3{margin-top:26px}
+abbr[title]{text-decoration:underline dotted color-mix(in srgb,var(--mut) 55%,transparent) 1px;text-underline-offset:3px;cursor:help}
+
+/* what the question says, and the answer */
+.az-dec{margin:0}
+.az-dec>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 20px;padding:10px 14px;font-size:15px;line-height:1.45}
+.az-dec>div+div{border-top:1px solid var(--line)}
+.az-dec dt{color:var(--ink2)}.az-dec dd{margin:0}
+.az-dec dd b{display:block;font-weight:650}.az-dec dd span{color:var(--ink2);font-size:14px}
+
+/* exam traps */
+.az-trap{margin:16px 0 24px;padding:12px 16px;border-left:3px solid var(--bad);border-radius:0 var(--r) var(--r) 0;background:var(--bg);font-size:15px;line-height:1.5}
+.az-trap>span{display:block;color:var(--bad);font-size:13px;font-weight:600;margin-bottom:4px}
+.az-trap>div+div{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.az-trap p{margin:2px 0 0;color:var(--ink2)}.az-trap ul{margin:4px 0 0;padding-left:20px;color:var(--ink2)}
+.callout :is(ul,ol){margin:6px 0 0;padding-left:20px}.callout li{margin:4px 0}.callout p{margin:10px 0 0}
+
+/* resource hierarchy: each level sits inside the one above */
+.az-tree{list-style:none;margin:0;padding:14px;display:grid;gap:8px}
+.az-tree li{margin:0 0 0 calc(var(--n)*28px);padding:10px 14px;border-radius:8px;background:color-mix(in oklab,var(--d2) calc(34% - var(--n)*8%),var(--in));display:grid;gap:1px;font-size:15px;line-height:1.45}
+.az-tree span{color:var(--ink2);font-size:14px}
+/* defense in depth: from the outside in */
+.az-lay{list-style:none;margin:0;padding:14px;display:grid;gap:4px;counter-reset:l}
+.az-lay li{counter-increment:l;margin:0;display:grid;grid-template-columns:22px 150px minmax(0,1fr);gap:10px;padding:9px 12px;border-radius:7px;background:var(--in);font-size:15px;line-height:1.45}
+.az-lay li::before{content:counter(l);font:600 13px/22px "Geist Mono",monospace;color:var(--lab)}
+.az-lay span{color:var(--ink2)}
+/* storage tiers */
+.az-tier>div{display:grid;grid-template-columns:64px minmax(0,1fr) 160px 190px;gap:12px;align-items:center;padding:10px 14px;font-size:14px;color:var(--ink2)}
+.az-tier>div+div,.az-sla>div+div{border-top:1px solid var(--line)}
+.az-tier b{font-size:15px;color:var(--ink)}
+.az-bar{height:14px;border-radius:5px;background:var(--panel2);overflow:hidden}.az-bar i{display:block;height:100%;border-radius:5px;background:var(--d2)}
+/* SLA ladder */
+.az-sla>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 14px;padding:12px 14px}
+.az-sla b{font:600 17px/1.5 "Geist Mono",monospace;color:var(--key)}
+.az-sla ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.az-sla li{margin:0;padding:2px 9px;border-radius:6px;background:var(--in);font-size:14px}
+.az-sla span{grid-column:2;color:var(--ink2);font-size:14px}
+.az-num{margin:6px 0 24px}.az-num b{color:var(--key)}.az-num span{display:block;color:var(--ink2);line-height:1.35}
+/* composite SLA */
+.az-chain{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 14px}
+.az-chain div{display:grid;gap:1px;padding:8px 12px;border-radius:8px;background:var(--in);text-align:center}
+.az-chain b{font:600 16px "Geist Mono",monospace}.az-chain small{color:var(--ink2);font-size:14px}
+.az-chain i{font-style:normal;font-weight:600;color:var(--mut)}
+.az-chain .ok{background:var(--okbg)}.az-chain .ok b{color:var(--ok)}
+.az-chain .bad{background:var(--badbg)}.az-chain .bad b{color:var(--bad)}
+/* Azure Monitor and its parts */
+.az-map{padding:14px;font-size:15px}.az-map p{margin:0 0 10px;padding:10px 14px;border-radius:8px;background:var(--in)}
+.az-map>ul{list-style:none;margin:0 0 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);display:grid;gap:8px}
+.az-map>ul>li{margin:0;padding:9px 14px;border-radius:8px;background:var(--in)}
+.az-map ul ul{margin:4px 0 0;color:var(--ink2)}.az-map ul ul li{margin:2px 0}
+/* checklist */
+.az-check{list-style:none;margin:0!important;padding:0!important}
+.az-check li{margin:0}.az-check li+li{border-top:1px solid var(--line)}
+.az-check label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding:10px 14px;font-size:15px;line-height:1.45;cursor:pointer}
+.az-check label:hover{background:var(--in)}
+.az-check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ok)}
+.az-check :checked+span{color:var(--mut);text-decoration:line-through}
+/* day 6 topics */
+.az-topic{margin:8px 0;scroll-margin-top:76px}
+details.az-topic>summary{font-size:16px;font-weight:600;color:var(--ink)}
+.az-topic .fig{border-color:var(--line)}.az-topic .callout,.az-topic .az-trap{background:var(--panel)}
+
+@media (max-width:600px){
+.fig .t:not(.stk) tbody th{min-width:92px}
+.fig .t.stk tbody th{display:block;padding:0 0 5px;border:0}
+.fig .t.stk td{padding-inline:0}.fig .t td{overflow-wrap:anywhere}.fig .t.stk td:first-child{padding-left:0}
+.fig .t.stk td[colspan]{display:block}.fig .t.stk td[colspan]::before{content:none}
+.az-dec>div{grid-template-columns:minmax(0,1fr)}
+.az-tree li{margin-left:calc(var(--n)*14px)}
+.az-lay li{grid-template-columns:22px minmax(0,1fr)}.az-lay span{grid-column:2}
+.az-tier>div{grid-template-columns:64px minmax(0,1fr);gap:4px 12px}.az-tier>div>span:not(.az-bar){grid-column:2}
+.az-sla>div{grid-template-columns:minmax(0,1fr)}.az-sla span{grid-column:1}
+.az-map>ul{margin-left:4px;padding-left:10px}
+}
