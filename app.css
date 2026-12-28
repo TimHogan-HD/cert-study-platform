@@ -1440,3 +1440,9 @@ table.stk td.num::before{white-space:normal}
 .tc-c{display:grid;margin:8px 0 10px}.tc-c>*{grid-area:1/1}.tc-m{padding:10px 0;font-size:15px;line-height:1.5;visibility:hidden}.tc-m p{margin:0}:is(.tc-m,.tc-w ol>li) ul{list-style:disc;margin:4px 0 0;padding-left:18px;font-size:15px;line-height:1.45}.tc-c button{text-align:center;color:var(--ink2);border-style:dashed}
 .seen .tc-m{visibility:visible}.seen .tc-c button{display:none}
 @media (max-width:700px){.tc-w ol>li{grid-template-columns:minmax(0,1fr);gap:8px;padding-left:42px}.tc-r ol>li{padding-left:42px}.tc-o{grid-template-columns:minmax(0,1fr)}.tc-start{padding-left:14px}}
+
+/* ===== Old and new version of one lesson (compare in js/app.js) ===== */
+.ver{position:sticky;top:50px;z-index:6;padding:8px 0;margin:-14px 0 18px;background:var(--page)}
+.ver~.lesson :is(section[id],h2[id]){scroll-margin-top:120px}
+.ver .seg button.on{background:var(--ink);color:var(--bg);font-weight:600}.ver-see{white-space:nowrap}
+@media (max-width:600px){.ver .seg{display:flex}.ver .seg button{flex:1}}
