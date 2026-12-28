@@ -256,3 +256,20 @@ export { PLACES };
 export const NOT_HERE = new Set(['mtr', 'pktmon', 'iperf3', 'ansible-playbook', 'ip routing', 'router ospf', 'network', 'show ip ospf neighbor', 'monitor session', 'lldp run', 'spanning-tree vlan', 'ip access-list', 'ip access-group', 'permit', 'deny', 'show ip access-lists', 'ip nat inside source', 'copy running-config']);
 // The command that a line of text starts with.
 export const match = makeMatch([...AT.keys()]);
+
+// How js/cmdtips.js finds these commands on a page. In a block of text, a line counts when it has a prompt, or when the
+// block is a Cisco configuration.
+const CONFIG = /^\s*(interface |ntp server|ip ssh|line vty|vlan \d)/m;
+export const LANG = {
+  words: 'i.cm', more: '.term .c, .term .inl input, .chips button', quiet: '.pbq-exhibit, .ex-shell',
+  nameOf(el) {
+    const dev = el.closest('.termbox')?.querySelector('.termtabs .on')?.dataset.d;
+    return match(el.value ?? el.textContent, dev === 'SW1' || dev === 'R1') || '';
+  },
+  prepare(pre) {
+    const config = CONFIG.test(pre.textContent);
+    pre.innerHTML = pre.innerHTML.split('\n').map(line => line.replace(/^((?:<[^>]+>|\s)*)((?:[\w-]+(?:\([\w-]+\))?(?:#|&gt;)|\$)\s*)?([^<!]*[^<!\s])/, (all, lead, prompt = '', cmd) => {
+      const n = match(cmd); return n && (prompt || (config && /[csr]/.test(placeOf(n)))) ? `${lead}${prompt}<i class="cm">${cmd}</i>` : all;
+    })).join('\n');
+  },
+};

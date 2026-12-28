@@ -24,7 +24,7 @@ export async function commandHelp(el, cert, run) {
     hint: 'Key words, a goal, or a command',
     eg: ['what is my IP address', 'is a port open', 'which switch port is a PC on', 'flush DNS', 'move a PC to another VLAN'],
     intro: 'Names and addresses belong to the practice network. Put your own in their place.',
-    found: 'job', none: 'Nothing found. Use other words for it, or name the thing, such as "gateway", "VLAN" or "DNS".',
+    job: 'job', none: '"gateway", "VLAN" or "DNS"',
     code: q => `<div class="cl-j">${blocks(q).map(b => `<div class="cl-r"><span class="cl-p">${PLACES[b.at]}</span><div class="cl-c">${b.lines.map(l => `<code>${esc(l)}</code>`).join('')}</div>${b.lines.some(l => NOT_HERE.has(match(l))) ? '<small>Not in this lab</small>' : `<button type="button" class="btn sm" data-run="${esc(b.at + b.lines.join('\n'))}" aria-label="Run in ${PLACES[b.at]}">Run</button>`}</div>`).join('')}</div>`,
     where: moduleOf, can: () => false, copy: false,
   });

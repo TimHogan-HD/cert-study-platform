@@ -2,8 +2,7 @@
 //   COMMANDS  [[group, [[name, what it does], ...]], ...]
 //   JOBS      [[goal, other words people use for it, script, note?], ...]
 //   WORDS     ['words that mean the same', ...]
-//   RULES     { skip: words to ignore, soft: words that count less, acts: name => what it does (keys of ACTS), plain: name => its words,
-//             uses: script => the names in it, for names of several words }
+//   RULES     { skip: words to ignore, soft: words that count less, acts: name => what it does (keys of ACTS), plain: name => its words, used: script => names of its commands }
 // Nothing leaves the browser: it compares words, so the results are as good as the words in JOBS.
 // `makeSearch` needs no page, so that check.js can ask it questions. `findBox` draws the search box.
 
@@ -39,7 +38,7 @@ export function makeSearch({ COMMANDS, JOBS = [], WORDS = [], RULES = {} }) {
   for (const line of WORDS) { const g = [...new Set(line.split(' ').map(stem))]; for (const w of g) same.set(w, new Set([...(same.get(w) || []), ...g])); }
   const doc = (item, fields) => { const w = new Map(); for (const [text, v] of fields) for (const t of cut(plain(text))) { const k = stem(t); if (!skip.has(t)) w.set(k, Math.max(w.get(k) || 0, v)); } return { item, w }; };
   const names = new Map(COMMANDS.flatMap(([, list]) => list).map(c => [c[0].toLowerCase(), c]));
-  const used = RULES.uses || (script => [...new Set(script.match(/[a-z][\w-]*/gi) || [])].filter(x => names.has(x.toLowerCase())));
+  const used = RULES.used || (script => [...new Set(script.match(/[a-z][\w-]*/gi) || [])].filter(x => names.has(x.toLowerCase())));
   const jobs = JOBS.map(j => ({ ...doc(j, [[j[0], 3], [j[1], 2], [used(j[2]).join(' '), 1.2]]), acts: actsOf(j[0]), more: actsOf(j[1]), text: ` ${cut(j[0] + ' ' + j[1]).join(' ')} `, title: cut(j[0]).filter(t => !skip.has(t) && !ACT.has(stem(t))).map(stem) }));
   const cmds = COMMANDS.flatMap(([group, list]) => list.map(c => ({ ...doc(c, [[c[0], 3], [c[1], 1.5], [group, 1.2]]), acts: new Set(does(c[0]).split(' ').filter(Boolean)) })));
   const seen = new Map(); for (const d of [...jobs, ...cmds]) for (const k of d.w.keys()) seen.set(k, (seen.get(k) || 0) + 1);
@@ -90,10 +89,8 @@ export function makeSearch({ COMMANDS, JOBS = [], WORDS = [], RULES = {} }) {
     const q = parse(text), top = (r, share, max) => r.filter(x => x.n >= r[0].n * share && x.n > 0.05).slice(0, max).map(x => x.d.item);
     // A command name, or the start of one with a hyphen, is a wish for that command, whatever else is there.
     const parts = text.toLowerCase().match(/[a-z][\w-]*/g) || [], alone = parts.length === 1;
-    const typed = [...names].filter(([n]) => parts.some(p => (p.includes('-') ? n.startsWith(p) : alone && n === p))).map(([, c]) => c);
-    // A name of several words, typed whole or from its start.
     const line = text.trim().toLowerCase().replace(/\s+/g, ' ');
-    if (line.includes(' ')) typed.push(...[...names].filter(([n, c]) => n.startsWith(line) && !typed.includes(c)).map(([, c]) => c));
+    const typed = [...names].filter(([n]) => parts.some(p => (p.includes('-') ? n.startsWith(p) : alone && n.replace('()', '') === p)) || n === line || (line.includes(' ') && n.startsWith(line))).map(([, c]) => c);
     if (typed.length && parts.some(p => p.includes('-'))) return { jobs: jobs.map(d => d.item).filter(j => typed.some(c => used(j[2]).some(u => u.toLowerCase() === c[0].toLowerCase()))).slice(0, 4), commands: typed.slice(0, 12) };
     if (!q.forms.length) return { jobs: [], commands: typed };
     const found = top(rank(jobs, q), 0.6, 5), first = found.slice(0, 1).flatMap(j => used(j[2])).map(n => names.get(n.toLowerCase()));
@@ -103,10 +100,10 @@ export function makeSearch({ COMMANDS, JOBS = [], WORDS = [], RULES = {} }) {
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Draws the search box in `el`. While there is text in it, its results take the place of `rest` (the full list).
-// `found` is what the results are called, `none` the text for no result, `where` a name => a small line under it, and `copy: false` leaves the
-// Copy button out.
-// o: { search, eg: example searches, hint: placeholder, intro: line above the scripts, code: script => HTML, pick: script => {} for "Try it", can: script => whether it runs here }
-export function findBox(el, rest, o) {
+// o: { search, eg: example searches, hint: placeholder, intro: line above the scripts, code: script => HTML, pick: script => {} for "Try it", can: script => whether it runs here,
+//    job, command: what the count calls them, list: heading above the commands, none: example words for when nothing is found, where: name => small line under a command, copy: false for no Copy button }
+export function findBox(el, rest, given) {
+  const o = { job: 'ready script', command: 'command', list: 'Commands for this', none: '"guest", "recording" or "phone number"', ...given };
   el.innerHTML = `<div class="cfind"><label for="cfindq">What do you want to do?</label><div class="cfind-in"><input id="cfindq" type="search" class="acr-q" autocomplete="off" spellcheck="false" placeholder="${esc(o.hint)}"><button type="button" class="btn" hidden>Clear</button></div>
 <div class="cfind-eg"><span>Try</span>${o.eg.map(x => `<button type="button" class="btn">${esc(x)}</button>`).join('')}</div></div><p class="cfind-n" role="status"></p><p class="cfind-i" hidden>${esc(o.intro)}</p><div class="cfind-r"></div>`;
   const $ = s => el.querySelector(s), input = $('input'), clear = $('.cfind-in .btn'), out = $('.cfind-r'), say = $('.cfind-n'), intro = $('.cfind-i');
@@ -114,10 +111,10 @@ export function findBox(el, rest, o) {
     const text = input.value.trim(); clear.hidden = !input.value; rest.hidden = !!text; intro.hidden = true; out.innerHTML = ''; say.textContent = '';
     if (!text) return;
     const { jobs, commands } = o.search(text); intro.hidden = !jobs.length;
-    const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
-    say.textContent = jobs.length || commands.length ? [jobs.length && n(jobs.length, o.found || 'ready script'), commands.length && n(commands.length, 'command')].filter(Boolean).join(' and ') : o.none || 'Nothing found. Use other words for it, or name the thing, such as "guest", "recording" or "phone number".';
+    const n = (k, one) => `${k} ${k === 1 ? one : one.replace(/y$/, 'ie') + 's'}`;
+    say.textContent = jobs.length || commands.length ? [jobs.length && n(jobs.length, o.job), commands.length && n(commands.length, o.command)].filter(Boolean).join(' and ') : `Nothing found. Use other words for it, or name the thing, such as ${o.none}.`;
     out.innerHTML = jobs.map(([t, , q, note], i) => `<section class="cfind-j"><h3>${esc(t)}</h3>${o.code(q)}${note ? `<p>${esc(note)}</p>` : ''}<div class="cfind-b">${o.copy === false ? '' : `<button type="button" class="btn" data-copy="${i}">Copy</button>`}${o.can(q) ? `<button type="button" class="btn" data-try="${i}">Try it in the console</button>` : ''}</div></section>`).join('')
-      + (commands.length ? `<section class="cfind-c"><h3>Commands for this</h3><dl>${commands.map(([c, d]) => `<div><dt><code>${esc(c)}</code></dt><dd>${esc(d)}${o.where ? `<small>${esc(o.where(c))}</small>` : ''}</dd></div>`).join('')}</dl></section>` : '');
+      + (commands.length ? `<section class="cfind-c"><h3>${esc(o.list)}</h3><dl>${commands.map(([c, d]) => `<div><dt><code>${esc(c)}</code></dt><dd>${esc(d)}${o.where ? `<small>${esc(o.where(c))}</small>` : ''}</dd></div>`).join('')}</dl></section>` : '');
     out.querySelectorAll('[data-try]').forEach(b => { b.onclick = () => o.pick(jobs[b.dataset.try][2]); });
     out.querySelectorAll('[data-copy]').forEach(b => { b.onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(jobs[b.dataset.copy][2]); } catch { ok = false; } b.textContent = ok ? 'Copied' : 'Select it to copy'; setTimeout(() => { b.textContent = 'Copy'; }, 1800); }; });
   };

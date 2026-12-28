@@ -136,7 +136,7 @@ export const RULES = {
   soft: 'network connection connected work working server',
   acts: n => (/^(show|get|ip(config)?$|netstat|arp|ss|route print|resolve|test)/i.test(n) ? 'see' : /^(no |clear|remove|disable|shutdown|arp -d)/i.test(n) ? 'drop stop' : /^(set|switchport|ip |spanning)/i.test(n) ? 'change' : /^(new|vlan|username)/i.test(n) ? 'make' : /^enable-/i.test(n) ? 'allow' : ''),
   // The commands in a job's lines: the longest name that starts each line.
-  uses: script => script.split('\n').map(l => match(l.slice(3))).filter(n => n && !['enable', 'configure terminal', 'end'].includes(n)),
+  used: script => script.split('\n').map(l => match(l.slice(3))).filter(n => n && !['enable', 'configure terminal', 'end'].includes(n)),
 };
 
 export const TESTS = [

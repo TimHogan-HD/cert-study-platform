@@ -116,7 +116,7 @@ export function mountConsole(el, opt) {
   }
   async function exec(line) {
     const sh = shellFor(lab, cur, opt.mode); const dev = cur;
-    append(`<span class="pr">${esc(sh.prompt())}</span><span class="c">${esc(line)}</span>\n`);
+    append(`<span class="pr">${esc(sh.prompt())}</span>${line.split(/( \| )/).map(x => `<span class="c">${esc(x)}</span>`).join('')}\n`);
     if (line.trim()) { hist[dev].push(line); hidx = hist[dev].length; }
     let out; try { out = sh.run(line); } catch (e) { out = '\u0001' + (e.message || String(e)); }
     busy = true; abort = false; input().disabled = true;
