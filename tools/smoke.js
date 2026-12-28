@@ -556,6 +556,15 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
+  ['ms700.html#pwsh', 'a command explains itself on hover, on tap, and in the editor', async p => {
+    const tip = async what => { await p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 }); };
+    assert(await p.locator('.ps-ks section').count() > 10, 'the commands are not grouped by job');
+    await p.hover('.ps-k code:text-is("Get-Team")'); await tip('Get-Team');
+    await p.click('.ps-k code:text-is("New-CsCallQueue")'); await tip('New-CsCallQueue');
+    await p.fill('.kq-ed textarea', 'Get-TeamUser -GroupId 1');
+    const b = await p.locator('.kq-ed pre i.o').first().boundingBox();
+    await p.mouse.move(b.x + 5, b.y + 5); await tip('Get-TeamUser');
+  }],
   ['ms700.html#exam', 'a Microsoft-style exam closes each part, and case answers stay out of Mixed review', async p => {
     p.on('dialog', d => d.accept());
     const pos = () => p.textContent('.ex-pos'), next = () => p.click('.ex-foot [data-a=next]');

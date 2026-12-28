@@ -42,6 +42,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`. Loaded only by pages that use them |
 | `js/forms.js` | Figures any course can use that need no practice data: `form` (a portal screen to fill in), `triage` (pick the rows that matter), `steps` |
 | `js/teams/` | The PowerShell console of MS-700: `ps.js` is a small PowerShell that knows no Teams cmdlets, `cmds.js` holds those, `console.js` draws the console (`pwsh`) and code blocks (`pscode`) |
+| `js/cmdtips.js` | Explains a PowerShell command on hover, tap or Tab, everywhere in a course that has `commands` in `certs/index.js`. The texts are in `certs/ms700/commands.js`, by the job they are for, and the console page lists them |
 | `js/acro.js` | Spells out the first use of each acronym on lesson pages, from the course's `acronyms.js` |
 | `certs/index.js` | Certification registry |
 | `certs/netplus/` | `catalog.js` (domains, objectives, official bullets, exam facts, home page text, practice pages, study plan tasks), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
