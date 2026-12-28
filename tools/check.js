@@ -48,7 +48,7 @@ function unbalanced(html) {
 
 (async () => {
   /* ── 1. Every module parses, and every relative import and asset exists ── */
-  const scripts = [...walk('js'), ...walk('certs'), ...walk('api'), 'pages/pages.js'].filter(f => f.endsWith('.js'));
+  const scripts = [...walk('js'), ...walk('certs'), ...walk('api'), ...walk('pages')].filter(f => f.endsWith('.js'));
   for (const f of scripts) {
     const src = read(f);
     const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: src, encoding: 'utf8' });
