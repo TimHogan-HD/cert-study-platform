@@ -1,6 +1,10 @@
 // The PowerShell console and code blocks of the Teams course. Loaded only by pages that use them (see WIDGETS).
 import { run, format, PsError, COMMANDS } from './ps.js';
 import { CMDS } from './cmds.js';
+import './cmds-governance.js';
+import './cmds-external.js';
+import './cmds-voice.js';
+import './cmds-security.js';
 import { makeTenant } from '../../certs/ms700/tenant.js';
 import { store } from '../store.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -41,7 +41,21 @@ export const CERTS = [
     '3-2b': () => import('./sc200/obj-3-2b.js'),
   } },
   { ...ms700, acronyms: () => import('./ms700/acronyms.js').then(m => m.ACRONYMS), lessons: {
+    '1-1a': () => import('./ms700/obj-1-1a.js'),
+    '1-1b': () => import('./ms700/obj-1-1b.js'),
+    '1-2a': () => import('./ms700/obj-1-2a.js'),
+    '1-2b': () => import('./ms700/obj-1-2b.js'),
+    '1-2c': () => import('./ms700/obj-1-2c.js'),
+    '1-2d': () => import('./ms700/obj-1-2d.js'),
+    '1-3a': () => import('./ms700/obj-1-3a.js'),
     '1-3b': () => import('./ms700/obj-1-3b.js'),
+    '1-3c': () => import('./ms700/obj-1-3c.js'),
+    '1-4a': () => import('./ms700/obj-1-4a.js'),
+    '1-4b': () => import('./ms700/obj-1-4b.js'),
+    '1-4c': () => import('./ms700/obj-1-4c.js'),
+    '1-5a': () => import('./ms700/obj-1-5a.js'),
+    '1-5b': () => import('./ms700/obj-1-5b.js'),
+    '4-1a': () => import('./ms700/obj-4-1a.js'),
   } },
 ];
 export const COMING = [

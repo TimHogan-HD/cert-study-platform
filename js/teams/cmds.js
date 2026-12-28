@@ -1,5 +1,5 @@
 // The cmdlets of the practice console: policies, teams, channels, people, and groups, on the practice company in
-// certs/ms700/tenant.js. Other areas add theirs in files of their own, listed at the end.
+// certs/ms700/tenant.js. Other areas add theirs in files of their own.
 // Only settings and defaults that Microsoft documents are here. The console tells the reader that the real ones have more.
 import { PsError, wild, show } from './ps.js';
 import { id } from '../../certs/ms700/tenant.js';
@@ -130,6 +130,7 @@ const CONNECT = {
 };
 export const CMDS = {};
 // module: which sign-in the cmdlets need, or '' for none. table: { 'Verb-Noun': [[parameters], run(args, input, ctx)] }
+// Cmdlets of one area are in cmds-<area>.js, which console.js loads.
 export const add = (module, table) => { for (const [name, [params, run]] of Object.entries(table)) CMDS[low(name)] = { name, module, params, run }; };
 add('', CONNECT); add('graph', GRAPH); add('teams', TEAMS);
 for (const type of Object.keys(POLICY)) add('teams', policyCmds(type));
