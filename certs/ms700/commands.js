@@ -195,6 +195,7 @@ export const COMMANDS = [
     ['New-CsAutoAttendantMenu', 'Makes a menu from its choices.'],
     ['New-CsAutoAttendantCallableEntity', 'Names the target of a transfer: a person, a queue, another auto attendant, or an outside number.'],
     ['New-CsAutoAttendantCallFlow', 'Makes a call flow from a greeting and a menu, for open hours, closed hours or a holiday.'],
+    ['New-CsOnlineTimeRange', 'Makes one span of time, such as 9:00 to 17:00. You put it into a schedule.'],
     ['New-CsOnlineSchedule', 'Makes a schedule, such as opening hours or a holiday, for an auto attendant.'],
   ]],
   ['Rooms, devices and the Teams app', [
@@ -278,6 +279,7 @@ export const COMMANDS = [
     ['Get-Date', 'Gives the date and time. (Get-Date).AddDays(-30) is 30 days ago.'],
     ['Import-Csv', 'Reads a CSV file. Each row becomes an object with the column names as properties.'],
     ['Export-Csv', 'Saves the objects in a CSV file, which Excel can open.'],
+    ['Remove-Item', 'Deletes files or folders. With -Recurse, everything inside them goes too.'],
     ['Get-Content', 'Reads a file, for example a list of names or a package to upload.'],
   ]],
 ];
@@ -287,7 +289,7 @@ const MODULES = [
   [/^Connect-(MicrosoftTeams|MgGraph|ExchangeOnline|IPPSSession|SPOService)$/, { MicrosoftTeams: 'MicrosoftTeams', MgGraph: 'Microsoft Graph', ExchangeOnline: 'Exchange Online', IPPSSession: 'Security & Compliance', SPOService: 'SharePoint Online' }],
   [/-MgBeta/, 'Microsoft Graph, beta'], [/-Mg/, 'Microsoft Graph'], [/-SPO/, 'SharePoint Online'], [/-MSCommerce/, 'MSCommerce'], [/-AzureAD/, 'AzureAD (retired)'],
   [/UnifiedGroup|AuditLog|-Atp|-SafeLinks|-TeamsProtection|Mailbox$|-Calendar|-Exo/, 'Exchange Online'],
-  [/-(Cs|Team|M365|AllM365|TenantPrivate)/, 'MicrosoftTeams'],
+  [/-(Cs(?!v)|Team|M365|AllM365|TenantPrivate)/, 'MicrosoftTeams'],
   [/Retention|Dlp|Label|Segment|InformationBarrier|-PolicyConfig|-ProtectionAlert/, 'Security & Compliance'],
 ];
 export function moduleOf(name) {

@@ -10,6 +10,7 @@ import './cmds-meetings.js';
 import './cmds-messages.js';
 import { makeTenant } from '../../certs/ms700/tenant.js';
 import { store } from '../store.js';
+import { makeSearch, findBox } from '../cmdsearch.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ALL = ['teams', 'graph', 'exchange', 'purview', 'sharepoint'];
 
@@ -96,14 +97,23 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function pwshPage(v, cert) {
-  const { COMMANDS: LIST } = await cert.commands(), runs = new Set([...Object.values(CMDS).map(c => c.name), ...COMMANDS].map(x => x.toLowerCase()));
+  const { COMMANDS: LIST } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs(), runs = new Set([...Object.values(CMDS).map(c => c.name), ...COMMANDS].map(x => x.toLowerCase()));
   v.innerHTML = `<div class="wrap"><div class="head"><h1>PowerShell console</h1><p class="lead">Practice the commands of a Teams administrator on Contoso, a made-up company. Nothing leaves your browser, and nothing can break.</p></div>
 <div class="kq-pick"><label for="psset">Exercises</label><select id="psset"><option value="free">Write your own commands</option></select></div><div id="psbox"></div>
-<h2>The commands, by what they are for</h2><p class="ps-kl">Point at a command, or tap it, to see what it does. Outlined ones are in the lessons, but this console can't run them.</p>
-<div class="ps-ks">${LIST.map(([name, a]) => `<section><h3>${esc(name)}</h3><div class="ps-k">${a.map(([c]) => `<code${runs.has(c.toLowerCase()) ? '' : ' class="no"'}>${c}</code>`).join('')}</div></section>`).join('')}</div><div class="callout note"><b>Practice output</b> The real modules know more commands and settings, and their output can look different.</div></div>`;
+<h2>The commands, by what they are for</h2><div id="psfind"></div><div id="pslist"><p class="ps-kl">Point at a command, or tap it, to see what it does. Outlined ones are in the lessons, but this console can't run them.</p>
+<div class="ps-ks">${LIST.map(([name, a]) => `<section><h3>${esc(name)}</h3><div class="ps-k">${a.map(([c]) => `<code${runs.has(c.toLowerCase()) ? '' : ' class="no"'}>${c}</code>`).join('')}</div></section>`).join('')}</div></div><div class="callout note"><b>Practice output</b> The real modules know more commands and settings, and their output can look different.</div></div>`;
   const box = v.querySelector('#psbox'), sel = v.querySelector('#psset'), sets = [];
   const pick = () => pwsh(box, sel.value === 'free' ? { start: 'Get-Team | Sort-Object DisplayName' } : sets[sel.value][2]);
   sel.onchange = pick; pick();
+  // A script gets the Try it button when it runs from start to end on a fresh practice company.
+  const ok = new Map(), can = q => { if (!ok.has(q)) { try { run(q, CMDS, makeContext()); ok.set(q, true); } catch { ok.set(q, false); } } return ok.get(q); };
+  findBox(v.querySelector('#psfind'), v.querySelector('#pslist'), {
+    search: makeSearch({ COMMANDS: LIST, JOBS, WORDS, RULES }), code, can,
+    hint: 'Key words, a goal, or a command',
+    eg: ['stop people from recording', 'who owns a team', 'give someone a phone number', 'block a company', 'someone left the company'],
+    intro: 'Names such as Marketing or ana.lima@contoso.com belong to the practice company. Put your own in their place.',
+    pick(q) { sel.value = 'free'; pwsh(box, { start: q }); box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.querySelector('textarea').focus({ preventScroll: true }); },
+  });
   // The console is usable at once; the exercises of every lesson join the list when they have loaded.
   const all = await Promise.all(Object.entries(cert.lessons).map(async ([id, load]) => [id, (await load()).default]));
   sets.push(...all.flatMap(([id, L]) => Object.entries(L.data).filter(([k, x]) => x?.tasks?.[0]?.a && L.sections.some(s => s.html.includes(`data-w="pwsh" data-d="${k}"`))).map(([, x]) => [id, L, x])));
