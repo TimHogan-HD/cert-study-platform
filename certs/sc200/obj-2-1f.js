@@ -176,7 +176,7 @@ ${row(CT, 'To work with it you need', 'Security Data Manage', 'Alerts (manage), 
 <details class="deep"><summary>Templates, history, and roles</summary><div><ul class="dense">
 <li>A <b>case template</b> adds your own fields, which can be <b>required</b>, your own statuses, and time limits. This promised time is an SLA (service level agreement).</li>
 <li>To change templates, you need Core security settings (manage) or Microsoft Sentinel Contributor.</li>
-<li>To manage the tasks in a case, you need the permission Response (manage).</li>
+<li>To manage tasks, you need Response (manage) in an incident case, and Alerts (manage) in a generic case.</li>
 <li>All changes to cases are kept in the table <code>SecurityCaseEvent</code>.</li>
 <li>Cases exist only in the Defender portal. The older incident page still works next to them. Microsoft's own pages disagree on whether incident cases are still in preview.</li>
 <li>You can also create an incident by hand in the Defender portal, with one alert and at least one asset. This is in preview.</li></ul></div></details>` },

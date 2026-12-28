@@ -156,7 +156,7 @@ ${row(U, 'The question', '<b>Who</b> acts in an unusual way?', '<b>What</b> acti
 ${row(U, 'Learns from', 'The past of this user, of similar users, and of the whole company', 'A training time, usually 7 to 21 days')}
 ${row(U, 'Example', 'An unusual sign-in, or a right that was given', 'Password guessing, beaconing, very large downloads')}
 ${row(U, 'You can change', 'Only on or off', 'The threshold and other values, in a copy')}
-${row(U, 'Role you need', 'Security Administrator in Microsoft Entra ID, and an Azure role such as Contributor on the resource group', 'Microsoft Sentinel Contributor')}
+${row(U, 'Role you need', 'Security Administrator in Microsoft Entra ID, and in Azure one of these:<ul><li><b>Least privilege:</b> Microsoft Sentinel Contributor on the workspace, with Log Analytics Contributor on the resource group</li><li><b>Wider:</b> Contributor or Owner on the resource group</li></ul>', 'Microsoft Sentinel Contributor')}
 ${row(U, 'At the start', 'Off. It takes two switches: UEBA, and then <b>Detect Anomalies</b> for the workspace', 'On')}
 ${row(U, 'After January 1, 2027', 'Goes on', 'Deprecated')}
 </tbody></table></div>

@@ -1137,7 +1137,7 @@ h2{font-size:24px}
 .pl-week li a{color:var(--ink);font-size:15px}
 .pl-ck{display:flex;align-items:center;justify-content:center;position:relative}.pl-ck input{width:18px;height:18px;accent-color:var(--ac)}
 .pl-k{font-size:12px;font-weight:650;letter-spacing:.02em;text-transform:uppercase;color:var(--mut)}
-.pl-k.exam,.pl-k.pbq{color:var(--ac)}.pl-k.weak{color:var(--bad)}
+.pl-k.exam,.pl-k.pbq,.pl-k.lab{color:var(--ac)}.pl-k.weak{color:var(--bad)}
 .pl-t{font:13px "Geist Mono",monospace;color:var(--mut);white-space:nowrap}
 .pl-week.exam{border-style:dashed}
 @media (max-width:700px){.pl-sum{grid-template-columns:1fr 1fr}.pl-week li{grid-template-columns:24px 1fr auto}.pl-k{grid-column:2/4}.pl-week li a{grid-column:2/3}.pl-week li small{grid-column:2/4}}
@@ -1497,6 +1497,31 @@ table.stk td.num::before{white-space:normal}
   .tg-i button{grid-template-columns:20px minmax(0,1fr)}.tg-i button span{grid-column:2;display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px}.tg-i button small{line-height:20px}.tg-i p{padding-left:12px}
 }
 
+/* portal labs: a practice portal with its menu, the work area, and the tasks beside it (js/labs.js) */
+.po{display:grid;grid-template:"top top top" auto "nav main tasks" 1fr/180px minmax(0,1fr) 296px;background:var(--panel);border:1px solid light-dark(var(--line),transparent);border-radius:12px;overflow:hidden}
+.po-top{grid-area:top;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 16px;background:var(--bar)}.po-top b{font-size:16px}.po-top span{font-size:13px;color:var(--ink2)}
+.po-nav{grid-area:nav;padding:12px 8px;background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}.po-nav label{display:none}
+.po-menu b{display:block;margin:12px 8px 4px;font-size:13px;color:var(--lab)}.po-menu b:first-child{margin-top:2px}
+.po-menu button{display:block;width:100%;min-height:36px;padding:6px 10px;border:0;border-radius:7px;background:none;text-align:left;font-size:14px;line-height:1.35;cursor:pointer}.po-menu button:hover{background:var(--panel2)}.po-menu button.on{background:var(--acbg);font-weight:600}
+.po-main{grid-area:main;padding:16px 18px 22px}.po-main h2{margin:0 0 10px;font-size:20px}.po-main p{font-size:15px}.po-view>.btn.sm{margin-bottom:12px}
+.po-say{border-radius:8px;font-size:15px}.po-say:not(:empty){padding:9px 12px;margin-bottom:12px}.po-say.ok{background:var(--okbg)}.po-say.bad{background:var(--badbg)}
+.po-tasks{grid-area:tasks;padding:14px 16px 18px;border-left:1px solid var(--line)}.po-tasks h2{margin:0 0 8px;font-size:16px}
+.po-tasks>ol{list-style:none;margin:0;padding:0;counter-reset:t}.po-tasks>ol>li{counter-increment:t;position:relative;padding:10px 0 10px 30px;font-size:15px;line-height:1.45}.po-tasks>ol>li+li{border-top:1px solid var(--line)}
+.po-tasks>ol>li::before{content:counter(t);position:absolute;left:0;top:10px;width:21px;height:21px;border-radius:50%;background:var(--panel2);font-size:13px;font-weight:600;line-height:21px;text-align:center}.po-tasks>ol>li.ok::before{content:"\2713";background:#1a7f4b;color:#fff}.po-tasks>ol>li.bad::before{background:var(--badbg);color:var(--bad)}
+.po-fb{font-size:14px;color:var(--ink2)}.po-fb:not(:empty){margin-top:5px}.ok>.po-fb b{color:var(--ok)}.bad>.po-fb b{color:var(--bad)}
+.po-tasks details{margin-top:6px;font-size:14px}.po-tasks summary{cursor:pointer;color:var(--ac)}.po-tasks details ol{margin:6px 0 0;padding-left:20px}.po-tasks details li{margin:4px 0}.po-pre{margin:6px 0;padding:8px 10px;border-radius:7px;background:var(--panel2);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.po-chk,.po-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.po-score{font-size:15px}.po-score span{display:block;margin-top:4px;color:var(--bad)}.po-ls{margin:0;font-size:14px}
+.po-row{padding:6px 0;border:0;background:none;color:var(--ac);font-weight:600;text-align:left;cursor:pointer}.po-row:hover{text-decoration:underline}
+.po-dl{margin:0 0 14px}.po-dl>div{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);gap:4px 16px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.po-dl dt{color:var(--lab);font-size:14px}.po-dl dd{margin:0;overflow-wrap:anywhere}
+.po-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.po-steps button{min-height:36px;padding:5px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;cursor:pointer}.po-steps button.on{border-color:var(--ac);background:var(--acbg);font-weight:600}
+.po-f{display:grid;gap:5px;margin:0 0 15px}.po-f>label{font-size:15px;font-weight:600}.po-f small{font-size:14px;font-weight:400;color:var(--ink2);line-height:1.4}.po-f>.btn{justify-self:start}
+.po-f>input,.po-f>select,.po-f>textarea,.po-nav select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}.po-f>textarea{font:14px/1.55 "Geist Mono",ui-monospace,monospace;resize:vertical}
+.po-many{display:grid;gap:2px}.po-many label,.po-tog{display:flex;gap:9px;align-items:flex-start;min-height:34px;padding:5px 0;font-size:15px;font-weight:400;cursor:pointer}.po-many input,.po-tog input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:var(--ac)}.po-out p{margin:4px 0 8px}.po-out .bad{color:var(--bad)}.po-out .scroll{max-height:320px;overflow:auto}
+.po .btn{white-space:normal;text-align:left;padding-block:6px}.po [hidden]{display:none!important}
+@media (max-width:1180px){.po{grid-template:"top top" auto "tasks tasks" auto "nav main" 1fr/190px minmax(0,1fr)}.po-tasks{border-left:0;border-bottom:1px solid var(--line)}}
+@media (max-width:700px){.po{grid-template:"top" auto "tasks" auto "nav" auto "main" auto/minmax(0,1fr)}.po-menu{display:none}.po-nav{padding:12px 16px}.po-nav label{display:grid;gap:5px;font-size:14px;font-weight:600}.po-main{padding:16px}.po-f>textarea{font-size:16px}}
+.po-main .t{font-size:14px}.po-main .t :is(td,th){padding:8px 7px;overflow-wrap:break-word}.po-main .t th{white-space:normal}
+
 /* ===== Practice exam: case study and yes or no set (js/exam.js) ===== */
 .ex-rules{display:grid;gap:6px;margin:0 0 14px;padding-left:20px;font-size:15px;color:var(--ink2)}
 .ex-rules b{color:var(--ink)}
@@ -1513,3 +1538,4 @@ table.stk td.num::before{white-space:normal}
 @media (max-width:600px){.ex-part{display:none}}
 /* On a white card the usual white button for the chosen one does not show. */
 .ex-tabs button.on,.ex-filter button.on,.conf .seg button[data-g=""].on{background:var(--acbg);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--ac)}
+.ex-ctx .t{font-size:14px;table-layout:auto}.ex-ctx .t :is(td,th){padding:7px 6px;white-space:normal;overflow-wrap:anywhere}
