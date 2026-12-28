@@ -1,6 +1,72 @@
 // Objective 1.3: cloud concepts and connectivity options.
 const C = { igw: '#3451d1', nat: '#0e9f8e', sg: '#c8333b', vm: '#8e4ec6', db: '#b0568a', onp: '#5b6475', vpn: '#d4890b', dx: '#1a7f4b' };
 const data = {
+  start: {
+    problem: 'You move a database to the cloud. It needs updates from the Internet, but nobody on the Internet may reach it. The head office uses it all day. How do you build that?',
+    idea: 'A cloud network works like yours, but you build it from settings. Traffic arrives only if a <b>route</b> leads there and a <b>rule</b> allows it.',
+    points: ['<b>Routes:</b> gateways and route tables', '<b>Rules:</b> security groups and security lists', '<b>What you rent:</b> the more the provider runs, the less you maintain, and the less you control'],
+    know: ['Say what makes a subnet public or private', 'Choose between an internet gateway and a NAT gateway', 'Find out why a cloud server cannot be reached', 'Choose between a VPN and Direct Connect', 'Say who patches what in IaaS, PaaS, and SaaS'],
+  },
+  askNat: {
+    q: 'An app server behind a NAT gateway downloads an update. Why does the update get in, when a stranger on the Internet cannot?',
+    o: [
+      ['The NAT gateway knows the addresses of all update servers', false, 'It needs no such list. What is different about who spoke first?'],
+      ['The update is encrypted, and the traffic of the stranger is not', false, 'Encryption changes nothing here. Who started each conversation?'],
+      ['The app server spoke first, and the gateway remembers it', true, 'The reply matches an entry in its table, so it is passed on. A packet from a stranger matches nothing, so it has nowhere to go.'],
+      ['The update server is in the same VPC', false, 'It is on the Internet, as in the figure. So why does its answer find the way back?'],
+    ],
+  },
+  opencase: {
+    title: 'Why does nobody reach the new web server?', q: 'A new web server in a VPC (10.0.0.0/16) does not open from the Internet. (A made-up case.)',
+    rows: [
+      ['Another server in the VPC can open the page.', 'So the server and its web service work. The fault is on the way in.', 'Check the address, the route, and the rule.'],
+      ['Public IP: 203.0.113.20. Route: 0.0.0.0/0 to a <b>NAT gateway</b>.', 'There is a default route, so it looks fine. But through a NAT gateway, only the inside can start.', 'Send 0.0.0.0/0 to the <b>internet gateway</b>.'],
+      ['Still no page. The security group allows TCP 443 from 10.0.0.0/16.', 'Is a rule for the replies missing? No, the group is stateful. But the <b>source</b> is only the VPC.', 'Allow TCP 443 from 0.0.0.0/0.'],
+      ['The page opens.', 'Allowing <b>all</b> ports would have worked too, and shown every service to the whole Internet.', 'Leave only 443 open.'],
+    ],
+    end: 'inside works, outside does not: check the <b>public IP</b>, then the <b>route</b>, then the <b>rule</b>.',
+  },
+  askStateless: {
+    q: 'A <b>stateless</b> list allows TCP 443 in, and nothing out. Requests reach the web server, but no page loads. Why?',
+    o: [
+      ['The list does not remember the request, so it blocks the reply', true, 'To a stateless list, every packet is new. It needs a second rule for the replies. A stateful security group allows them by itself.'],
+      ['HTTPS needs port 80 to be open as well', false, 'HTTPS needs only 443. The request arrived. What about the way back?'],
+      ['A stateless list cannot filter by port', false, 'It can, and its rule for 443 works. Which direction has no rule?'],
+    ],
+  },
+  askDx: {
+    q: 'A company replaces its VPN to the cloud with Direct Connect. An auditor says the data is now <b>less</b> protected on the way. How can that be?',
+    o: [
+      ['Direct Connect runs over the public Internet', false, 'That is true of the VPN. What did the VPN add because of that?'],
+      ['The VPN encrypted the data, and a private circuit does not', true, 'Private means that others do not share the circuit. The data on it can still be read by whoever gets access. Add MACsec or IPSec.'],
+      ['The new link is faster, so there is no time to encrypt', false, 'Speed is not the reason. Which part of the old connection did the encryption?'],
+      ['Security groups do not work with Direct Connect', false, 'They still filter traffic at the servers. What happened to the data between the two sites?'],
+    ],
+  },
+  askPatch: {
+    q: 'A serious hole is found in an operating system. Your company runs one app on cloud VMs (<b>IaaS</b>), and one on <b>PaaS</b>. What do you have to do?',
+    o: [
+      ['Nothing, because the provider patches everything in the cloud', false, 'That depends on the model. In the figure, who has the operating system under IaaS?'],
+      ['Patch both, because both apps are yours', false, 'The apps are yours, but the hole is in the operating system. Who runs that in each model?'],
+      ['Patch the PaaS platform, because the VMs belong to the provider', false, 'The provider owns the hardware under the VMs. Who installed and runs what is inside them?'],
+      ['Patch the VMs, but not the PaaS platform', true, 'With IaaS, you rent an empty machine, so its operating system is your job. With PaaS, you bring only code and data.'],
+    ],
+  },
+  askElastic: {
+    q: 'In November, an admin adds six servers by hand for the holiday sale. In March, all six still run, and still cost money. What was missing?',
+    o: [
+      ['Scalability, because the site could not grow far enough by itself', false, 'It grew by six servers. What did not happen after the sale?'],
+      ['Elasticity, because nothing removed the servers when demand fell', true, 'The site was scalable: it could grow. Elastic means that it also shrinks, automatically, so you pay only for what you use.'],
+      ['Multitenancy, because the servers were not shared', false, 'That is about customers sharing hardware. What should have changed when the sale ended?'],
+    ],
+  },
+  recall: { id: 'n13', items: [
+    ['A cloud server has a public IP, but nobody can reach it. What do you check?', ['Two things, besides the server itself:', '<b>Route:</b> does 0.0.0.0/0 go to an internet gateway?', '<b>Rule:</b> is the port allowed from that source?']],
+    ['How does a private server get updates without being reachable?', 'Through a NAT gateway. The server starts the connection, and only replies come back.'],
+    ['VPN or Direct Connect: what decides?', ['How soon, how steady, and for how much money.', '<b>VPN:</b> minutes, cheap, varies with the Internet', '<b>Direct Connect:</b> weeks, costly, steady, not encrypted by default']],
+    ['What changes from IaaS to PaaS to SaaS?', 'The provider takes over more layers. IaaS: you still run the operating system. PaaS: you bring code and data. SaaS: only data and users are yours.'],
+    ['What is the difference between a security group and a stateless list?', 'A security group remembers a connection, so replies pass. A stateless list needs a rule for each direction.'],
+  ] },
   vpc: {
     title: 'A virtual private cloud, end to end',
     views: [{
@@ -78,22 +144,54 @@ const data = {
 
 export default {
   id: '1-3',
-  minutes: 30,
+  minutes: 38,
   summary: 'How a virtual private cloud is built and secured, how you connect to it, and the deployment and service models.',
   data,
   sections: [
     { id: 'vpc', title: 'Inside a VPC', covers: [1, 2, 3], html: `
 <p class="lede">A VPC is your own isolated network in a public cloud (Azure calls it a VNet). Gateways decide what reaches it.</p>
+<div class="fig"><div class="bar"><b>What makes a subnet public or private</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Public subnet</th><th>Private subnet</th></tr></thead><tbody>
+<tr><td>Its route 0.0.0.0/0 goes to</td><td>Internet gateway</td><td>NAT gateway</td></tr>
+<tr><td>Servers have a public IP</td><td>Yes</td><td>No</td></tr>
+<tr><td>They can start connections out</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>The Internet can start one in</td><td>Yes, if a rule allows it</td><td>No</td></tr>
+</tbody></table></div></div>
 <div data-w="diagram" data-d="vpc"></div>
-<div class="callout trap"><b>Exam trap</b> Internet gateway: both directions. NAT gateway: outbound only, for private subnets.</div>` },
-    { id: 'connect', title: 'Connectivity', covers: [4], html: `<div data-w="explorer" data-d="connect"></div>` },
+<div class="callout trap"><b>Exam trap</b> Internet gateway: both directions. NAT gateway: outbound only, for private subnets.</div>
+<div data-w="ask" data-d="askNat"></div>
+<p><b>A route is not enough.</b> A rule must also allow the traffic. There are two places for rules:</p>
+<div class="fig"><div class="bar"><b>Security group and security list</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Security group</th><th>Security list</th></tr></thead><tbody>
+<tr><td>Protects</td><td>Usually single servers (their interfaces)</td><td>A whole subnet</td></tr>
+<tr><td>Good for</td><td>Different rules for web and database servers</td><td>The same rules for all servers there</td></tr>
+<tr><td>Replies</td><td>Allowed by itself (stateful)</td><td>Need a rule too, if the list is stateless (AWS network ACL)</td></tr>
+</tbody></table></div></div>
+<div data-w="ask" data-d="askStateless"></div>
+<div data-w="worked" data-d="opencase"></div>` },
+    { id: 'connect', title: 'Connectivity', covers: [4], html: `
+<p class="lede">The main difference is the road: the public Internet, or a circuit of your own.</p>
+<ul class="dense">
+<li><b>Internet:</b> it is already there, so you start in minutes. But you share it, so speed varies and you must encrypt.</li>
+<li><b>Own circuit:</b> somebody must build it, so it takes weeks. But the traffic of others does not slow it down.</li></ul>
+<div data-w="explorer" data-d="connect"></div>
+<div data-w="ask" data-d="askDx"></div>` },
     { id: 'nfv', title: 'Network functions virtualization', covers: [0], html: `
 <p class="lede">Routers, firewalls, and load balancers as software instead of appliances.</p>
+<ul class="dense">
+<li><b>Why it works:</b> a firewall is mostly a program. The box around it can be any standard server.</li>
+<li><b>Why cloud needs it:</b> you cannot carry your own appliance into the data center of a provider.</li>
+<li><b>What you give up:</b> the special chips of a physical appliance, so less speed for the same traffic.</li></ul>
 <div data-w="keyfacts" data-d="nfv"></div>` },
     { id: 'models', title: 'Deployment and service models', covers: [5, 6], html: `
+<p class="lede">Two separate questions: <b>who shares</b> the cloud (deployment), and <b>how much of it is run for you</b> (service)?</p>
 <div data-w="explorer" data-d="deploy"></div>
-<div data-w="matrix" data-d="service"></div>` },
-    { id: 'scale', title: 'Scalability, elasticity, multitenancy', covers: [7], html: `<div data-w="compare" data-d="scale"></div><div data-w="pick" data-d="which"></div>` },
+<p>The layers below are the same everywhere. Each service model only moves the line between you and the provider.</p>
+<div data-w="matrix" data-d="service"></div>
+<div data-w="ask" data-d="askPatch"></div>` },
+    { id: 'scale', title: 'Scalability, elasticity, multitenancy', covers: [7], html: `
+<p class="lede">In the cloud, you pay for what runs. So shrinking matters as much as growing.</p>
+<div data-w="compare" data-d="scale"></div>
+<div data-w="ask" data-d="askElastic"></div>
+<div data-w="pick" data-d="which"></div>` },
   ],
   traps: [
     'NAT gateway = outbound only for private subnets. Internet gateway = two-way Internet access.',

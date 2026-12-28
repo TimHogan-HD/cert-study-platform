@@ -8,6 +8,61 @@ const net = (labels) => [
   { id: 'srv', x: 570, y: 245, label: labels.srv[0], sub: labels.srv[1], color: C.v10 },
 ];
 const data = {
+  start: {
+    problem: 'At 2 a.m., a core switch dies. You have a spare one. But the colleague who built the network left last year. Which cable goes where, and which settings belong on it?',
+    idea: 'Somebody who did not build the network must be able to run it. So write down what <b>should</b> be there, and compare it with what <b>is</b> there:',
+    points: ['<b>Documents:</b> what we have, and where', '<b>Life cycle:</b> what to replace, and when', '<b>Change process:</b> who changes what, and how to go back', '<b>Golden configuration:</b> what "right" looks like'],
+    know: ['Choose the diagram or document that answers a question', 'Explain what EOL and EOS mean for a device', 'Plan a change that can be undone', 'Tell baseline, production, and backup configurations apart'],
+  },
+  diagcase: {
+    title: 'Which diagram do you open?', q: 'Three calls about the network above. Each one needs another diagram. (Made-up calls.)',
+    rows: [
+      ['Wall jack 2-114: the PC shows no link at all.', 'No link means a problem with the cable or port. Addresses and VLANs cannot matter yet.', '<b>Layer 1:</b> jack 2-114, patch panel B-14, port Gi1/0/7. Check each one.'],
+      ['Another PC has link, but its address is 169.254.8.20: no DHCP answer.', 'The cable? No: there is link. Other PCs get addresses, so DHCP works. Is this port in the wrong VLAN?', '<b>Layer 2:</b> user ports belong in VLAN 20. This one is in VLAN 10, which has no DHCP.'],
+      ['A PC in 10.10.20.0/24 reaches its gateway, but nothing in 10.10.10.0/24.', 'Its own VLAN works. The problem starts where traffic has to go to <b>another</b> subnet.', '<b>Layer 3:</b> R1 connects the two subnets. Check its interfaces and routes.'],
+    ],
+    end: 'no link: layer 1. Link, but the wrong network: layer 2. Own subnet works, others do not: layer 3.',
+  },
+  askIpam: {
+    q: 'You need an address for a printer. You ping 10.10.20.50, and nothing answers, so you use it. The next morning, two devices have the same address. What went wrong?',
+    o: [
+      ['The ping was sent from the wrong subnet', false, 'A device that is on would usually answer from there too. Which devices never answer?'],
+      ['The device with that address was switched off', true, 'No answer does not mean that an address is free. IPAM records who it belongs to, also when the device is off.'],
+      ['Printers must always use DHCP', false, 'A fixed address for a printer is common. How could you have known that this one was taken?'],
+    ],
+  },
+  askEos: {
+    q: 'The vendor stops selling your switch model this month (EOL). Support ends in three years (EOS). A manager wants to replace all 40 now. What do you say?',
+    o: [
+      ['Right. Without sales, there are no more security patches', false, 'Sales and patches end on two different dates. Which one has passed?'],
+      ['No need to act until a switch breaks', false, 'What happens in three years, when a new security hole is found?'],
+      ['Wait for the end of support, and order then', false, 'Then the switches have no patches while you order and install 40 new ones. When should the plan start?'],
+      ['Plan and budget now, and finish before EOS', true, 'The switches still get patches, so there is time. EOS is the deadline, because holes found after it stay open.'],
+    ],
+  },
+  askChange: {
+    q: 'On Friday evening, a technician makes "one small change" on a switch and tells nobody. At night, all phones on the floor fail. The on-call engineer searches for three hours. What would have saved the most time?',
+    o: [
+      ['A record of the change, with the way to undo it', true, 'The first question in an outage is: what changed? With a record, the engineer undoes the change first, and looks for the cause later.'],
+      ['A faster switch', false, 'The switch did what it was told. What did the engineer not know?'],
+      ['A rule against changes on Fridays', false, 'The same can happen on a Tuesday. What was missing when the search began?'],
+    ],
+  },
+  askCfg: {
+    q: 'SW-FLOOR3 runs with Telnet and SNMP "public" on, as the Production tab shows. It dies. You load <b>last night\'s backup</b> on a new switch. What do you have now?',
+    o: [
+      ['A switch that matches the golden configuration', false, 'A backup copies what was running. Did that match the standard?'],
+      ['A working switch with the old weaknesses', true, 'A backup brings back what <b>was</b> there: also Telnet, HTTP, and SNMP "public". Compare it with the golden configuration, and fix the drift.'],
+      ['A switch without VLANs, because backups leave them out', false, 'A backup leaves nothing out on purpose. What else was in the running configuration?'],
+    ],
+  },
+  recall: { id: 'n31', items: [
+    ['When do you open a physical diagram, and when a logical one?', 'Physical: to find a port, a cable, or a device. Logical: to follow traffic through VLANs, subnets, and routes.'],
+    ['Why is EOS worse than EOL?', 'At EOL, the vendor stops selling, but still sends patches. After EOS, a new security hole stays open.'],
+    ['What belongs in a change request?', ['What, why, when, and who. Also:', 'What could break, and who is affected.', 'The backout plan.']],
+    ['What is the difference between a golden configuration and a backup?', 'Golden: what should be there, for every device of a type. Backup: what was there, on this one device.'],
+    ['Why wipe an old switch before you give it away?', 'Its configuration holds passwords, addresses, and VLANs. That is a map of your network for a stranger.'],
+  ] },
   layers: {
     title: 'Same network, three diagrams',
     views: [
@@ -103,27 +158,50 @@ SW-FLOOR3# copy running-config startup-config</pre>`, caption: 'A <b>backup conf
 
 export default {
   id: '3-1',
-  minutes: 30,
+  minutes: 36,
   summary: 'Document the network, manage hardware and software through their life cycle, and change things safely.',
   data,
   sections: [
     { id: 'diag', title: 'Diagrams', covers: [0], html: `
 <p class="lede">One network, three views. Switch between layer 1, 2, and 3 and watch the labels change.</p>
 <div data-w="diagram" data-d="layers"></div>
+<div data-w="worked" data-d="diagcase"></div>
 <div data-w="compare" data-d="physlog"></div>` },
     { id: 'docs', title: 'Other documentation', covers: [0], html: `
 <p class="lede">Each document answers one kind of question. Know which to open.</p>
 <div data-w="explorer" data-d="docs"></div>
+<div data-w="ask" data-d="askIpam"></div>
+<p><b>Work out the downtime yourself:</b> a year has 8,760 hours. 99.9% uptime leaves 0.1% of them, which is 8.76 hours.</p>
 <div data-w="keyfacts" data-d="sla"></div>
+<ul class="dense">
+<li><b>How to read a heat map:</b> signal is measured in dBm. The numbers are negative, and closer to 0 is stronger.</li>
+<li><b>Example:</b> -60 dBm is strong. -80 dBm is weak.</li></ul>
 <div data-w="heatmap" data-d="hm"></div>` },
     { id: 'life', title: 'Life-cycle management', covers: [1], html: `
 <p class="lede">Hardware and software age out. Step through what changes at each stage.</p>
 <div data-w="layers" data-d="life"></div>
-<div data-w="keyfacts" data-d="swm"></div>` },
+<div data-w="ask" data-d="askEos"></div>
+<div data-w="keyfacts" data-d="swm"></div>
+<ul class="dense">
+<li><b>Why test a patch first?</b> It can fix one thing and break another. Find that out on one device, not on all.</li>
+<li><b>Why remove an old device from the records?</b> Otherwise its address stays reserved, and monitoring reports it as down.</li></ul>` },
     { id: 'change', title: 'Change and configuration management', covers: [2, 3], html: `
 <p class="lede">Every change is requested, approved, scheduled, and documented. Every config has a standard to compare against.</p>
 <div data-w="layers" data-d="change"></div>
+<div class="fig"><div class="bar"><b>The same change, requested twice</b><span class="hintx">Made-up example</span></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Hard to approve</th><th>Ready to approve</th></tr></thead><tbody>
+<tr><td>What</td><td>"Update switch"</td><td>Install the new firmware on SW-FLOOR3</td></tr>
+<tr><td>Impact</td><td>"None"</td><td>Floor 3 is offline for about 10 minutes</td></tr>
+<tr><td>When</td><td>"Today"</td><td>Saturday 22:00, users told on Thursday</td></tr>
+<tr><td>Backout plan</td><td>"Undo it"</td><td>Start the old firmware, restore the saved configuration</td></tr>
+</tbody></table></div></div>
+<div data-w="ask" data-d="askChange"></div>
+<p><b>Three configurations, three questions:</b></p>
+<ul class="dense">
+<li><b>Baseline (golden):</b> what should be on the device?</li>
+<li><b>Production:</b> what is on it now?</li>
+<li><b>Backup:</b> what was on it when we saved it?</li></ul>
 <div data-w="compare" data-d="cfg"></div>
+<div data-w="ask" data-d="askCfg"></div>
 <div data-w="pick" data-d="which"></div>` },
   ],
   traps: [

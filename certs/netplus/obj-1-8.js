@@ -2,6 +2,79 @@
 const C = { ctl: '#8e4ec6', dev: '#3451d1', app: '#0e9f8e', wan: '#d4890b', cloud: '#5b6475', bad: '#c8333b', ok: '#1a7f4b' };
 const devs = (y, pre) => [0, 1, 2].map(i => ({ id: pre + i, x: 180 + i * 180, y, label: ['Router', 'Switch', 'Switch'][i], color: C.dev }));
 const data = {
+  start: {
+    problem: 'A company opens 40 small shops in a year. Someone sets up each router by hand, so each is a little different. Tonight one security rule must change in all of them. How?',
+    idea: 'Describe <b>what you want</b> once, in one place. Software then applies it everywhere, and checks that it stays that way. You will meet this idea three times:',
+    points: ['<b>SDN and SD-WAN:</b> for devices and links', '<b>Infrastructure as code:</b> for configurations', '<b>Zero trust and SASE:</b> for access', '<b>VXLAN and IPv6</b> solve another problem: numbers that ran out'],
+    know: ['Say what SDN moves, and why', 'Explain how SD-WAN picks a link', 'Tell SSE, SASE, and ZTNA apart', 'Find configuration drift, and fix it so that it stays fixed', 'Choose a way to move to IPv6, and shorten an address'],
+  },
+  askSdwan: {
+    q: 'A branch has two links. The broadband link is up, but loses 8% of its packets, so calls break up. A simple backup route changes nothing. SD-WAN moves the calls. Why?',
+    o: [
+      ['SD-WAN repairs the broadband link', false, 'The link stays bad. Think about what each side knows about it. What does "up" tell a simple route?'],
+      ['It measures loss and delay on each link', true, 'A simple backup route waits until the link is <b>down</b>. SD-WAN sees that the link is too bad for voice, and picks another one.'],
+      ['It always sends calls over the most expensive link', false, 'Policy decides for each application, but with fresh information. What must the edge device know about each link?'],
+    ],
+  },
+  askVxlan: {
+    q: 'A virtual machine moves to another data center, and must keep its IP address. Routers join the two sites. Why is a VLAN not enough?',
+    o: [
+      ['A VLAN ends at the router', true, 'Routers do not pass layer 2 frames on. VXLAN puts the whole frame in a UDP packet, and that can be routed. So both sites share one segment.'],
+      ['The two sites have used up all 4,094 VLANs', false, 'That is a real limit in very large networks, but one free VLAN would not help here. What does a router do with a frame?'],
+      ['VLANs do not work with virtual machines', false, 'They do, inside one site. What stands between the two sites?'],
+    ],
+  },
+  askZt: {
+    q: 'Alex is in the office, on the company network. In the morning Alex passed MFA. At noon the disk encryption of the laptop is turned off. What does zero trust do?',
+    o: [
+      ['Nothing, because the laptop is on the company network', false, 'That is the old model: inside means trusted. What does the place prove in zero trust?'],
+      ['Nothing until Alex signs in again tomorrow', false, 'MFA proved the user. But the device has changed since then. How often does zero trust check?'],
+      ['It checks again, and can end the session', true, 'Identity is only one part. The device no longer meets the policy, so the access that depended on it can stop at once.'],
+    ],
+  },
+  srvwork: {
+    title: 'Which technology for which complaint?', q: 'The company with 40 shops has four complaints. (A made-up case.)',
+    rows: [
+      ['Each new shop waits two weeks for a technician.', 'Hire more? The setup is always the same, so no person is needed on site.', '<b>Zero-touch provisioning:</b> plug in, and the router loads its configuration.'],
+      ['Microsoft 365 is slow. The traffic goes through headquarters.', 'A faster line costs more, and the detour stays.', '<b>SD-WAN</b> sends it straight to the Internet.'],
+      ['Now every shop has its own way to the Internet.', 'A firewall in each shop? That is 40 boxes to look after.', ['Security from the cloud: <b>SSE</b>.', 'Together with SD-WAN: <b>SASE</b>.']],
+      ['An outside accountant needs one application.', 'A normal VPN would open the network. That is too much.', '<b>ZTNA:</b> only this application, after a check of user and device.'],
+    ],
+    end: 'ask what causes the complaint. Then choose what removes the cause.',
+  },
+  askIac: {
+    q: 'At night a technician changes a VLAN directly on SW1, and the problem is solved. The next evening it is back. The team uses a playbook. Why?',
+    o: [
+      ['The switch lost its configuration in a restart', false, 'Possible in general, but nobody restarted it. What runs regularly, and knows nothing about the change?'],
+      ['The technician made the change on the wrong port', false, 'Then the problem would not have gone away in the first place. Which source does the team trust?'],
+      ['Two technicians changed the switch at the same time', false, 'Nobody else needs to be involved. What does a playbook do with a difference?'],
+      ['The playbook put the old template back', true, 'For the playbook, the change was drift. Change the template in the repository, have it reviewed, and apply that.'],
+    ],
+  },
+  askNat64: {
+    q: 'A phone has only IPv6. A website has only IPv4, so DNS has only an A record. NAT64 works, but DNS64 is missing. Why does the page not open?',
+    o: [
+      ['NAT64 cannot translate web traffic', false, 'It can. But traffic must first reach the gateway. What does the phone need before it can send?'],
+      ['The phone gets no IPv6 address to send to', true, 'DNS64 would build an AAAA record from the IPv4 address. It points to the NAT64 gateway. Without it, the phone never sends a packet.'],
+      ['The website must first turn on dual stack', false, 'That would also help, but NAT64 exists for sites that do not. Which step comes before the first packet?'],
+    ],
+  },
+  v6work: {
+    title: 'Shorten an IPv6 address', q: 'Write <code>2001:0db8:0000:0010:<wbr>0000:0000:0000:00a5</code> as short as possible.',
+    rows: [
+      ['Many groups start with zeros.', 'Only zeros at the <b>front</b> of a group can go. The last 0 in 0010 counts.', '<code>2001:db8:0:10:<wbr>0:0:0:a5</code>'],
+      ['Zeros in two places: one group, then three in a row.', 'Use <code>::</code> twice? Then nobody knows how many groups each one hides.', ['Once, for the longest run:', '<code>2001:db8:0:10::a5</code>']],
+      ['Five groups are left.', 'An address has 8 groups. 8 - 5 = 3.', 'Check: <code>::</code> stands for 3 groups of zeros. Correct.'],
+    ],
+    end: 'zeros at the front go, one <code>::</code> for the longest run. Then count to 8.',
+  },
+  recall: { id: 'n18', items: [
+    ['What does SDN take out of the switches, and what stays?', 'The control plane goes to a central controller. The data plane stays: the switches still forward the traffic.'],
+    ['A line is up, but bad. Why does SD-WAN notice, when a simple backup route does not?', 'It measures loss and delay on each link all the time. A simple route only sees up or down.'],
+    ['What is the difference between a VPN and ZTNA?', 'A VPN lets the user into the network. ZTNA gives access to one application, after checking user, device, and context.'],
+    ['SSE or SASE: how do you tell them apart?', 'SSE is security from the cloud: SWG, CASB, ZTNA, and FWaaS. SASE is SSE plus SD-WAN.'],
+    ['Why does a change made by hand cause trouble with infrastructure as code?', 'The device no longer matches its template: drift. The next run undoes the change. So change the template, not the device.'],
+  ] },
   sdn: {
     title: 'Traditional vs software-defined',
     views: [
@@ -111,28 +184,85 @@ SW1 : ok=4  changed=3  failed=0</pre>`, caption: 'A playbook compares and re-app
 
 export default {
   id: '1-8',
-  minutes: 35,
+  minutes: 43,
   summary: 'SDN and SD-WAN, VXLAN, zero trust, SASE, infrastructure as code, source control, and the move to IPv6.',
   data,
   sections: [
     { id: 'sdn', title: 'SDN and SD-WAN', covers: [0], html: `
+<p class="lede">Every network device does three jobs. SDN moves one of them to a central place.</p>
 <div data-w="keyfacts" data-d="planes"></div>
+<ul class="dense">
+<li><b>Management:</b> you change a setting over SSH.</li>
+<li><b>Control:</b> a routing protocol finds a new path.</li>
+<li><b>Data:</b> a packet comes in on one port and leaves on another.</li></ul>
 <div data-w="diagram" data-d="sdn"></div>
+<p><b>SD-WAN uses the same idea for branch offices:</b></p>
+<div class="fig"><div class="bar"><b>A branch, without and with SD-WAN</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Traditional WAN</th><th>SD-WAN</th></tr></thead><tbody>
+<tr><td>A new branch</td><td>A technician sets up the router</td><td>The device loads its own setup</td></tr>
+<tr><td>A new rule</td><td>Change each router</td><td>Change one central policy</td></tr>
+<tr><td>Choice of link</td><td>The same for all traffic</td><td>For each application</td></tr>
+<tr><td>Kind of link</td><td>Often one MPLS line</td><td>Any: MPLS, broadband, cellular</td></tr>
+</tbody></table></div></div>
 <div data-w="diagram" data-d="sdwan"></div>
+<div data-w="ask" data-d="askSdwan"></div>
 <div data-w="matcher" data-d="sdwanterms"></div>` },
     { id: 'vxlan', title: 'VXLAN', covers: [1], html: `
 <p class="lede">VLANs stop at layer 3 and run out at 4,094. VXLAN tunnels layer 2 over layer 3 with 16 million segments.</p>
+<ul class="dense">
+<li><b>The problem:</b> a layer 2 network cannot cross a router.</li>
+<li><b>The trick:</b> put the whole frame in a normal UDP packet. Routers see only the outside.</li>
+<li><b>VTEP</b> (VXLAN tunnel endpoint): the device at each end that packs and unpacks.</li></ul>
 <div data-w="layers" data-d="vxlan"></div>
-<div data-w="keyfacts" data-d="vxfacts"></div>` },
+<div data-w="keyfacts" data-d="vxfacts"></div>
+<div data-w="ask" data-d="askVxlan"></div>` },
     { id: 'zt', title: 'Zero trust and SASE', covers: [2, 3], html: `
 <p class="lede">Never trust, always verify. Step through one request.</p>
+<div class="fig"><div class="bar"><b>Old model and zero trust</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Old model</th><th>Zero trust</th></tr></thead><tbody>
+<tr><td>Inside the network</td><td>You are trusted</td><td>You must still prove it</td></tr>
+<tr><td>Checked</td><td>Once, at the edge</td><td>For every request, and again later</td></tr>
+<tr><td>You reach</td><td>The whole network</td><td>Only what your job needs</td></tr>
+<tr><td>One stolen password</td><td>Can open a lot</td><td>Is not enough</td></tr>
+</tbody></table></div></div>
 <div data-w="layers" data-d="zt"></div>
-<div data-w="explorer" data-d="sase"></div>` },
+<div data-w="ask" data-d="askZt"></div>
+<p><b>Users and applications left the office,</b> so the security moved to the cloud:</p>
+<ul class="dense">
+<li><b>SWG</b> (secure web gateway): filters web traffic.</li>
+<li><b>CASB</b> (cloud access security broker): controls how people use cloud applications.</li>
+<li><b>ZTNA</b> (zero trust network access): opens one application at a time.</li>
+<li><b>FWaaS</b> (firewall as a service): a firewall that runs in the cloud.</li></ul>
+<div data-w="explorer" data-d="sase"></div>
+<div data-w="worked" data-d="srvwork"></div>` },
     { id: 'iac', title: 'Infrastructure as code and source control', covers: [4, 5], html: `
 <p class="lede">Network config becomes files in a repository, applied by automation instead of typed by hand.</p>
+<div class="fig"><div class="bar"><b>Fifty switches</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>By hand</th><th>As code</th></tr></thead><tbody>
+<tr><td>The correct setup is</td><td>In people's heads</td><td>In a template</td></tr>
+<tr><td>A change</td><td>50 logins</td><td>One edit, one run</td></tr>
+<tr><td>Who changed it, and why?</td><td>Nobody knows</td><td>In the history</td></tr>
+<tr><td>Undo</td><td>Remember the old setting</td><td>Go back to the earlier version</td></tr>
+</tbody></table></div></div>
+<p>A <b>template</b> says how a device should look. A <b>playbook</b> holds the steps that apply it to every device.</p>
 <div data-w="compare" data-d="iac"></div>
+<div data-w="ask" data-d="askIac"></div>
+<p><b>A change, from idea to device:</b></p>
+<ol class="dense">
+<li>Make a <b>branch</b>: your own copy to work on.</li>
+<li>Edit the template there.</li>
+<li>Open a <b>pull request</b>. A colleague reads it, and <b>conflicts</b> show up.</li>
+<li>Merge into main, the source of truth.</li>
+<li>Run the playbook.</li></ol>
 <div data-w="matcher" data-d="git"></div>` },
-    { id: 'ipv6', title: 'IPv6', covers: [6], html: `<div data-w="explorer" data-d="v6"></div><div data-w="pick" data-d="which"></div>` },
+    { id: 'ipv6', title: 'IPv6', covers: [6], html: `
+<p class="lede">IPv4 and IPv6 cannot talk to each other directly. So every way to move to IPv6 answers one question: who speaks what?</p>
+<div class="fig"><div class="bar"><b>Choose by who speaks what</b></div><div class="scroll"><table class="t"><thead><tr><th>Situation</th><th>Use</th><th>Because</th></tr></thead><tbody>
+<tr><td>Devices can do both</td><td>Dual stack</td><td>Each connection uses what both ends know</td></tr>
+<tr><td>IPv6 on both sides, only IPv4 between them</td><td>Tunneling</td><td>IPv4 carries the IPv6 packets</td></tr>
+<tr><td>IPv6-only client, IPv4-only server</td><td>NAT64 with DNS64</td><td>Someone has to translate</td></tr>
+</tbody></table></div></div>
+<div data-w="explorer" data-d="v6"></div>
+<div data-w="ask" data-d="askNat64"></div>
+<div data-w="worked" data-d="v6work"></div>
+<div data-w="pick" data-d="which"></div>` },
   ],
   traps: [
     'SDN separates the control plane (controller) from the data plane (devices).',

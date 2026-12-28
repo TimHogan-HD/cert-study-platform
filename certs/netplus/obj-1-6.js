@@ -24,6 +24,63 @@ const sv = row(4, 290, 90, 630, 'sv', i => 'Servers ' + (i + 1), C.srv);
 const internet = { id: 'inet', x: 360, y: -10, label: 'Internet / WAN', color: '#5b6475' };
 
 const data = {
+  start: {
+    problem: 'Six offices each have one link, to headquarters. One morning the router there fails. All six are cut off, also from each other. Would more links have helped, and what would they cost?',
+    idea: 'Every layout trades the <b>price of more links</b> against <b>what still works after a failure</b>. Ask two questions about any design:',
+    points: ['What stops if this one device or link fails?', 'Between which places does most traffic flow, and how many devices does it pass?'],
+    know: ['Tell the topologies apart, and say what each one risks', 'Count the links of a full mesh', 'Explain what each layer of a campus network does', 'Say why data centers use spine and leaf', 'Tell north-south from east-west traffic'],
+  },
+  askMesh: {
+    q: 'A full mesh has 10 sites. You add one more. How many <b>new</b> links do you need?',
+    o: [
+      ['1', false, 'That is enough in a star. What does a full mesh ask of each site?'],
+      ['10', true, 'The new site links to each of the 10 others. So every site you add costs more than the last. The total goes from 45 to 55.'],
+      ['11', false, 'Eleven is the number of sites now. Does a site need a link to itself?'],
+      ['45', false, 'That is what the ten sites already have. Count only what the new site adds.'],
+    ],
+  },
+  askHub: {
+    q: 'Two branches are 20 km apart. Headquarters is 1,500 km away. The WAN is hub and spoke. Calls between the two branches have a delay. Why?',
+    o: [
+      ['The hub drops part of the traffic', false, 'Lost packets cause gaps, not a constant delay. Follow one packet: which places does it pass?'],
+      ['The two branches are too close to each other', false, 'Distance between them would not hurt. But is that the way the packets take?'],
+      ['Each packet goes to headquarters first', true, 'So it travels about 3,000 km, not 20. One direct link between the two would help. That makes it a partial mesh.'],
+    ],
+  },
+  topowork: {
+    title: 'Plan the links for ten sites', q: 'Two data centers and eight shops need a WAN. No single failure may close a shop. (A made-up case.)',
+    rows: [
+      ['Someone proposes a full mesh.', '10 x 9 / 2 = 45 links. But do shops talk to each other? No.', 'No full mesh.'],
+      ['Shops use systems in the data centers.', 'One link per shop is cheapest. But if that link or that data center fails, the shop closes.', 'Two links per shop, one to each data center: 16.'],
+      ['The data centers copy data to each other all night.', 'Through a shop? That would fill the small shop links.', 'One point-to-point link between them.'],
+      ['17 links in total, not 45.', 'Two hubs, eight spokes, and a point-to-point link. That is a mix.', 'The design is a <b>hybrid</b>.'],
+    ],
+    end: 'start with who talks to whom. Add a link only for traffic, or for a failure you must survive.',
+  },
+  askCollapsed: {
+    q: 'A company has one building and a collapsed core. It grows to six buildings. What becomes a problem first?',
+    o: [
+      ['The access switches of all six buildings need links to the same two switches', true, 'That takes many long cables and core ports. With a distribution pair in each building, only that pair connects to the core.'],
+      ['A collapsed core cannot route between VLANs', false, 'It does the work of both layers, routing too. What grows with every building?'],
+      ['Users can no longer plug in', false, 'Users still use the access layer, as before. Look at the links above it.'],
+    ],
+  },
+  askSpine: {
+    q: 'In a spine and leaf network, the links between leaves and spines are full. What gives <b>every</b> leaf more bandwidth?',
+    o: [
+      ['A cable between the two busiest leaves', false, 'That helps one pair, and paths are no longer equally long. What would every leaf get?'],
+      ['A cable between the spines', false, 'Traffic goes leaf, spine, leaf. Does it ever pass from spine to spine?'],
+      ['Moving the busiest servers onto a spine', false, 'Servers connect only to leaves. Then every path stays the same length. What else can grow?'],
+      ['One more spine, linked to every leaf', true, 'Each leaf gets one more path of the same length. ECMP (equal-cost multipath) spreads the traffic over all of them.'],
+    ],
+  },
+  recall: { id: 'n16', items: [
+    ['What is the weak point of a star, and why use it anyway?', 'The central device: if it fails, all fail. But a broken cable cuts off only one node, and adding a node takes one cable.'],
+    ['How many links does a full mesh of 8 sites need, and why?', '8 x 7 / 2 = 28. Each site links to 7 others. Divide by 2, because each link is counted at both ends.'],
+    ['Why does a campus keep the core free of access rules?', 'The core only moves traffic fast between buildings. Rules such as ACLs, and routing between VLANs, belong to the distribution layer.'],
+    ['Why do data centers like spine and leaf?', ['Most traffic runs between servers (east-west).', 'Every path is leaf, spine, leaf, so the delay is predictable.', 'More spines give more bandwidth.']],
+    ['A user opens a web page. Name one north-south and one east-west flow.', 'North-south: from the user to the web server. East-west: from the web server to its database, inside the data center.'],
+  ] },
   topo: {
     title: 'Topologies',
     views: [
@@ -63,16 +120,43 @@ const data = {
 
 export default {
   id: '1-6',
-  minutes: 25,
+  minutes: 31,
   summary: 'How networks are laid out, from LAN and WAN topologies to campus and data center architectures and the direction traffic flows.',
   data,
   sections: [
     { id: 'topo', title: 'Topologies', covers: [0], html: `
 <p class="lede">Switch views, click devices, and trace traffic to see the trade-off each layout makes.</p>
 <div data-w="diagram" data-d="topo"></div>
-<div data-w="keyfacts" data-d="meshcalc"></div>` },
+<div class="fig"><div class="bar"><b>The same five sites, linked two ways</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Hub and spoke</th><th>Full mesh</th></tr></thead><tbody>
+<tr><td>Links</td><td>4</td><td>10</td></tr>
+<tr><td>Branch to branch</td><td>Through the hub</td><td>Direct</td></tr>
+<tr><td>The hub or a site fails</td><td>Hub: all are cut off</td><td>The other sites still reach each other</td></tr>
+<tr><td>A sixth site needs</td><td>1 new link</td><td>5 new links</td></tr>
+</tbody></table></div></div>
+<div data-w="ask" data-d="askHub"></div>
+<ul class="dense">
+<li><b>Why n(n-1)/2?</b> Each of the n sites links to all the others: n-1.</li>
+<li><b>Why divide by 2?</b> The link from A to B is also the link from B to A.</li></ul>
+<div data-w="keyfacts" data-d="meshcalc"></div>
+<div data-w="ask" data-d="askMesh"></div>
+<div data-w="worked" data-d="topowork"></div>` },
     { id: 'arch', title: 'Campus and data center architectures', covers: [1, 2, 3, 4], html: `
+<p class="lede">A large network is built in layers. Each layer has one job, so it can grow without changing the others.</p>
+<div class="fig"><div class="bar"><b>One job for each layer</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Layer</th><th>Its job</th><th>A new building adds</th></tr></thead><tbody>
+<tr><td>Access</td><td data-l="Its job">Users, phones, and APs plug in</td><td data-l="A new building adds">Its own access switches</td></tr>
+<tr><td>Distribution</td><td data-l="Its job">Collects the access switches, routes between VLANs, applies rules</td><td data-l="A new building adds">Its own pair</td></tr>
+<tr><td>Core</td><td data-l="Its job">Moves traffic fast between buildings</td><td data-l="A new building adds">Only links to it</td></tr>
+</tbody></table></div></div>
+<p><b>A data center is different:</b> servers talk mostly to each other. They plug into <b>leaf</b> switches. <b>Spine</b> switches join the leaves, so every path is equally short.</p>
 <div data-w="diagram" data-d="arch"></div>
+<div data-w="ask" data-d="askCollapsed"></div>
+<div class="fig"><div class="bar"><b>Three architectures</b></div><div class="scroll"><table class="t stk"><thead><tr><th></th><th>Levels</th><th>Best for</th><th>Grows by</th></tr></thead><tbody>
+<tr><td>Three-tier</td><td data-l="Levels">3</td><td data-l="Best for">A campus with many buildings</td><td data-l="Grows by">Adding a building block</td></tr>
+<tr><td>Collapsed core</td><td data-l="Levels">2</td><td data-l="Best for">One building or a mid-size site</td><td data-l="Grows by">Adding access switches</td></tr>
+<tr><td>Spine and leaf</td><td data-l="Levels">2</td><td data-l="Best for">A data center with much east-west traffic</td><td data-l="Grows by">A leaf for more servers, a spine for more bandwidth</td></tr>
+</tbody></table></div></div>
+<div data-w="ask" data-d="askSpine"></div>
+<p><b>Traffic has a direction.</b> One request from a user can cause many between servers.</p>
 <div data-w="keyfacts" data-d="flows"></div>
 <div class="callout trap"><b>Exam trap</b> In spine and leaf, servers never connect to spines and spines never connect to each other.</div>` },
     { id: 'check', title: 'Check yourself', covers: [], html: `<div data-w="pick" data-d="which"></div>` },

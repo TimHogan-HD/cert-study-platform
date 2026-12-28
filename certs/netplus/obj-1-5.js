@@ -10,6 +10,71 @@ const fiberSvg = (multi) => {
   return `<div class="fbr"><p>${multi ? 'Core 50 or 62.5 µm: many light paths (modes)' : 'Core about 9 µm: one light path'}</p><svg viewBox="9 ${70 - core / 2 - 23} 602 ${core + 46}" width="602" aria-hidden="true"><rect x="10" y="${70 - core / 2 - 22}" width="600" height="${core + 44}" rx="8" fill="var(--panel)" stroke="var(--line2)"/><rect x="10" y="${y0}" width="600" height="${core}" fill="color-mix(in srgb,#2b8ac6 22%,transparent)"/>${rays}</svg><p>The tinted strip is the core. Around it is the cladding, which keeps the light in.</p></div>`;
 };
 const data = {
+  start: {
+    problem: 'A switch goes into a second closet, 300 m away. Your manager asks: "Can we just run a network cable?" The supplier lists six cables and five modules. Which ones work, and why?',
+    idea: 'A signal gets weaker and less clear on its way. So every medium trades <b>distance</b> against <b>speed</b> and <b>price</b>. Four questions rule out most choices:',
+    points: ['<b>How far?</b> Up to 100 m: twisted pair copper. Farther: fiber.', '<b>How fast?</b> The speed decides the cable category and the module.', '<b>Through what space?</b> Air ducts, a rack, or open air.', '<b>What is at each end?</b> Both ends must match.'],
+    know: ['Pick a Wi-Fi standard by its band and its main feature', 'Read a name such as 10GBASE-LR', 'Choose between copper, multimode, and single-mode', 'Match modules, connectors, and jackets to a job', 'Explain why a link stays down when both modules fit'],
+  },
+  askWifi: {
+    q: 'An access point has only an 802.11ac radio. Laptops connect. Old scanners with 802.11g do not even see the network. Why?',
+    o: [
+      ['The access point is too fast for the scanners', false, 'Two devices can agree on a lower speed, but only after they hear each other. What must they share first?'],
+      ['The scanners do not know the Wi-Fi password', false, 'Then they would see the network, and fail to join it. Why do they not see it at all?'],
+      ['The two sides use different bands', true, '802.11ac uses only 5 GHz. 802.11g uses only 2.4 GHz. For such devices, keep a 2.4 GHz radio on.'],
+    ],
+  },
+  askSat: {
+    q: 'A remote site has a GEO satellite link. It pays for four times the speed. Downloads are faster, but calls still have the same delay. Why?',
+    o: [
+      ['The signal still travels just as far', true, 'Up and down, there and back, is about 143,000 km. Light needs almost half a second for that. Only a lower orbit (LEO) shortens the way.'],
+      ['Voice calls need more bandwidth than downloads', false, 'A call needs very little. Think of a longer road, not a wider one. What did the upgrade not change?'],
+      ['Rain weakens the signal', false, 'Rain fade comes and goes with the weather. This delay is always there. What is always the same?'],
+    ],
+  },
+  askCat: {
+    q: 'An 80 m Cat 6 cable works well at 1 Gbps. After an upgrade to 10 Gbps cards at both ends, the link is not reliable. Why?',
+    o: [
+      ['Cat 6 can never carry 10 Gbps', false, 'It can, on a short run. So what does the length change?'],
+      ['The cable is longer than copper allows', false, 'Copper allows 100 m in general, and this is 80 m. Is that limit the same at every speed?'],
+      ['10 Gbps needs full-duplex cable', false, 'Gigabit copper already runs full duplex. Compare the frequencies each speed uses.'],
+      ['Faster signals fade and mix sooner', true, 'More speed needs higher frequencies. Cat 6 keeps a 10 Gbps signal clear to about 55 m. Cat 6a has less crosstalk, so it reaches 100 m.'],
+    ],
+  },
+  askFiber: {
+    q: 'Multimode fiber has the wider core, so more light gets in. Why does it reach less far than single-mode?',
+    o: [
+      ['The light leaks out of the wide core on its way', false, 'The cladding keeps the light in, in both kinds. How many ways through the core are there?'],
+      ['Each pulse arrives spread out', true, 'Light takes many paths, some longer. So one pulse runs into the next. This is modal dispersion. Single-mode has one path, so nothing arrives late.'],
+      ['Multimode is made for slower links', false, 'It carries 10 Gbps and more. The limit is the distance. What happens to a pulse on the way?'],
+    ],
+  },
+  askXcvr: {
+    q: 'One end of a link has a 10GBASE-SR module, the other a 10GBASE-LR module. Both fit, and both are 10 Gbps Ethernet. The link stays down. Why?',
+    o: [
+      ['One end needs four lanes for 10 Gbps', false, 'An SFP+ module has one 10 Gbps lane. Four lanes are QSFP+. Speed and lanes match here. What does not?'],
+      ['LR is too strong for a short cable', false, 'That can matter on some links, but these two do not fit together at any length. What do S and L stand for?'],
+      ['They use different wavelengths', true, 'SR sends at 850 nm over multimode. LR sends at 1310 nm over single-mode. Use the same type at both ends.'],
+    ],
+  },
+  mediawork: {
+    title: 'Link two closets', q: 'Two closets in one long factory hall, 250 m apart. The link must run at 10 Gbps. (A made-up case.)',
+    rows: [
+      ['250 m at 10 Gbps.', 'Cat 6a does 10 Gbps. But copper ends at <b>100 m</b>.', 'Fiber.'],
+      ['Multimode or single-mode?', 'Single-mode also works, but its modules cost more. 10GBASE-SR reaches 300 m on OM3 multimode.', 'OM3 fiber with 10GBASE-SR.'],
+      ['Both switches have empty SFP+ slots.', 'SFP is 1 Gbps, QSFP+ is 40. <b>SFP+</b> is 10.', 'Two SFP+ modules, both SR.'],
+      ['The modules take LC. The wall panel has square sockets.', 'Wrong modules? No. Square is <b>SC</b>: same fiber, other plug.', 'Multimode patch cords, LC to SC.'],
+      ['The cable crosses a ceiling space used for air.', 'Fiber carries no current, so is any jacket fine? No: the jacket can still burn.', 'A <b>plenum</b> jacket.'],
+    ],
+    end: 'distance, speed, module, connector, jacket. Each answer makes the list shorter.',
+  },
+  recall: { id: 'n15', items: [
+    ['Why do people keep 2.4 GHz, when 5 GHz is faster?', 'It reaches farther, and old devices know nothing else. The price: it is crowded, with only three channels that do not overlap (1, 6, 11).'],
+    ['What does the name 10GBASE-SR tell you?', '10 Gbps, baseband, short reach. So: multimode fiber, up to 300 or 400 m.'],
+    ['Two buildings are 3 km apart. Which fiber, and why?', 'Single-mode. Its thin core gives light one path, so pulses stay sharp for kilometers.'],
+    ['Why is a DAC the usual choice inside a rack?', 'It is cheap, uses little power, and adds little delay. It has no separate modules. A passive one reaches about 7 m.'],
+    ['Why does a cable above the ceiling sometimes need a special jacket?', 'If the space moves air, smoke from burning PVC would spread through the building. Plenum jackets resist fire and make little smoke.'],
+  ] },
   wifi: {
     title: '802.11 standards', layout: 'chips', hint: 'Newest last', items: [
       { k: '802.11a', badge: '5 GHz', color: W.a, facts: [['Band', '5 GHz'], ['Max', '54 Mbps'], ['Year', '1999']], text: 'Early 5 GHz standard. Shorter range than 2.4 GHz, less interference.' },
@@ -108,28 +173,60 @@ const data = {
 
 export default {
   id: '1-5',
-  minutes: 35,
+  minutes: 41,
   summary: 'Wireless and wired media, Ethernet standards, fiber types, transceivers, and connectors, and how to pick the right one.',
   data,
   sections: [
     { id: 'wireless', title: 'Wireless', covers: [0], html: `
 <p class="lede">Each Wi-Fi generation adds speed and better sharing. Know the band and the headline feature.</p>
+<div class="fig"><div class="bar"><b>The band decides the reach and the crowd</b></div><div class="scroll"><table class="t"><thead><tr><th>Band</th><th>Good</th><th>Less good</th></tr></thead><tbody>
+<tr><td>2.4 GHz</td><td>Reaches farthest, also through walls</td><td>Crowded: only channels 1, 6, and 11 do not overlap</td></tr>
+<tr><td>5 GHz</td><td>Many channels, less interference</td><td>Shorter range</td></tr>
+<tr><td>6 GHz</td><td>Newest, so few devices share it</td><td>Short range; needs Wi-Fi 6E or later</td></tr>
+</tbody></table></div></div>
 <div data-w="explorer" data-d="wifi"></div>
-<div data-w="explorer" data-d="wan"></div>` },
+<div data-w="ask" data-d="askWifi"></div>
+<p><b>No Wi-Fi in reach?</b> Then the distance to the tower or satellite decides the delay.</p>
+<div data-w="explorer" data-d="wan"></div>
+<div data-w="ask" data-d="askSat"></div>` },
     { id: 'copper', title: 'Copper and 802.3', covers: [1], html: `
 <p class="lede">Read an Ethernet name left to right: speed, BASE (baseband), media. T means twisted pair, S short, L long, E extended.</p>
 <div data-w="explorer" data-d="e8023"></div>
-<div data-w="explorer" data-d="copper"></div>` },
+<p>Why does the cable category matter?</p>
+<ul class="dense">
+<li><b>Copper carries electricity.</b> The signal fades with distance, so runs end at 100 m.</li>
+<li><b>Wires disturb each other.</b> This is crosstalk. Twisting each pair cancels much of it.</li>
+<li><b>More speed needs higher frequencies,</b> and these suffer more. A higher category is built for more MHz.</li></ul>
+<div data-w="explorer" data-d="copper"></div>
+<div data-w="ask" data-d="askCat"></div>` },
     { id: 'fiber', title: 'Fiber and other cabling', covers: [1], html: `
+<p class="lede">Fiber carries light, not electricity. That is why it goes farther.</p>
+<ul class="dense">
+<li><b>Distance:</b> light fades much less than an electric signal.</li>
+<li><b>No electrical noise:</b> motors and power cables do not disturb it.</li>
+<li><b>The limit</b> is how sharp each light pulse still is when it arrives.</li></ul>
 <div data-w="compare" data-d="fiber"></div>
+<div data-w="ask" data-d="askFiber"></div>
+<p><b>Not every cable is twisted pair or fiber.</b> These have one special job each:</p>
 <div data-w="explorer" data-d="other"></div>` },
     { id: 'xcvr', title: 'Transceivers', covers: [2], html: `
 <p class="lede">Pluggable optics turn a switch port into whatever media you need. Speed, wavelength, and protocol must match at both ends.</p>
-<div data-w="explorer" data-d="xcvr"></div>` },
+<div class="fig"><div class="bar"><b>Why use a module?</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>Fixed port</th><th>Port with a module</th></tr></thead><tbody>
+<tr><td>Fiber instead of copper</td><td>Replace the switch</td><td>Change the module</td></tr>
+<tr><td>The optics fail</td><td>Repair or replace the switch</td><td>Swap the module while the switch runs</td></tr>
+<tr><td>Kilometers, not meters</td><td>Replace the switch</td><td>LR modules and single-mode fiber</td></tr>
+</tbody></table></div></div>
+<p><b>Read the names:</b> Q means quad, four lanes. A plus sign or a 28 means faster lanes.</p>
+<div data-w="explorer" data-d="xcvr"></div>
+<div data-w="ask" data-d="askXcvr"></div>` },
     { id: 'conn', title: 'Connectors', covers: [3], html: `
+<p class="lede">The plug tells you which cable you hold: fiber, twisted pair, or coax.</p>
 <div data-w="flipgrid" data-d="conn"></div>
 <div data-w="sorter" data-d="connsort"></div>` },
-    { id: 'check', title: 'Choose the right media', covers: [], html: `<div data-w="pick" data-d="which"></div>` },
+    { id: 'check', title: 'Choose the right media', covers: [], html: `
+<p class="lede">Ask the four questions in order. First, follow one case.</p>
+<div data-w="worked" data-d="mediawork"></div>
+<div data-w="pick" data-d="which"></div>` },
   ],
   traps: [
     '802.11ac is 5 GHz only. 802.11ax (Wi-Fi 6) uses 2.4 and 5 GHz; 6E adds 6 GHz.',

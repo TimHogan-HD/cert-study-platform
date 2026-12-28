@@ -2,6 +2,70 @@
 const C = { rt: '#3451d1', sw: '#0e9f8e', pc: '#5b6475', ext: '#5b6475', down: '#9aa0aa', vip: '#d4890b', nat: '#8e4ec6' };
 
 const data = {
+  start: {
+    problem: 'A router knows two ways to a branch office: a fast fiber line, and an old slow one. Both are up. Still, all traffic takes the slow one. How does the router decide?',
+    idea: 'A router does not see "fast" or "slow". It sees only a <b>table</b>, and compares its entries in a fixed order:',
+    points: ['How exactly does the entry match?', 'How far can I trust its source?', 'What does the path cost?', 'NAT and FHRP then solve two problems of the hosts: private addresses, and a gateway that can fail.'],
+    know: ['Predict which route a packet takes', 'Choose between static routes, OSPF, EIGRP, and BGP', 'Follow a packet through NAT, in both directions', 'Explain how a gateway survives a failure', 'Route between VLANs with one router port'],
+  },
+  routework: {
+    title: 'Which way to 10.40.12.7?', q: 'Use the table above. A packet to <code>10.40.12.7</code> arrives.',
+    rows: [
+      ['Five entries.', '10.40.8.0/21 covers .8 to .15, so .12 is in it. The /0 matches everything. So all five match.', 'Compare the prefix lengths.'],
+      ['The static route has AD 1.', 'The most trusted one? Trust comes second. /24 is more exact than /21.', 'Keep the two /24 routes.'],
+      ['OSPF: metric 30. EIGRP: metric 3072.', '30 is smaller, but these are two different scales. Same prefix, so compare <b>AD</b>: 90 beats 110.', '<b>EIGRP wins:</b> next hop 10.255.0.6.'],
+      ['Later, the EIGRP route disappears.', 'Does the static /21 take over? No: OSPF still has a /24.', 'OSPF: next hop 10.255.0.2.'],
+    ],
+    end: 'most exact match, then trust (AD), then metric. Compare metrics only within one protocol.',
+  },
+  askFloat: {
+    q: 'OSPF has a route to 192.168.50.0/24. As a <b>backup</b>, you type <code>ip route 192.168.50.0 255.255.255.0 10.255.0.2</code>. What happens?',
+    o: [
+      ['The route waits until the OSPF route fails', false, 'That is what you want. But what AD does a static route have when you type no number?'],
+      ['The router uses both routes, half and half', false, 'That needs equal routes. Who is more trusted here?'],
+      ['The router refuses it, because the network is already known', false, 'A router accepts several sources for one network. How does it choose between them?'],
+      ['The static route takes over at once', true, 'Its AD is 1, and OSPF has 110. For a backup, add a higher AD at the end, such as 200. That is a floating static route.'],
+    ],
+  },
+  askCost: {
+    q: 'Path A: one 10 Mbps link. Path B: two 1 Gbps links in a row. Cisco routers with default settings run OSPF. Which path do they take?',
+    o: [
+      ['Path A, because it has fewer hops', false, 'RIP counts hops. What does OSPF add up?'],
+      ['Path B', true, 'The 10 Mbps link costs 10. Each 1 Gbps link costs 1, so path B costs 2. The lowest total wins.'],
+      ['Both, because both lead to the same network', false, 'Sharing the load needs equal costs. Is a slow link as cheap as a fast one?'],
+    ],
+  },
+  askNat: {
+    q: 'R1 does only PAT. Someone on the Internet sends a <b>first</b> packet to 203.0.113.2, port 443. Why does it not reach your web server?',
+    o: [
+      ['No entry says which inside host it is for', true, 'PAT writes an entry when an <b>inside</b> host starts. For this packet there is none. Static NAT or port forwarding adds one in advance.'],
+      ['PAT works only for port 80', false, 'It works for any TCP or UDP port. Where does R1 look when a packet comes in?'],
+      ['The web server has no default gateway', false, 'The packet does not get that far. What must R1 know to choose one of many inside hosts?'],
+    ],
+  },
+  askGw: {
+    q: 'R1 (10.10.20.2) and R2 (10.10.20.3) share the virtual IP 10.10.20.1. One PC has <b>10.10.20.2</b> as its gateway. It works. What happens when R1 fails?',
+    o: [
+      ['The PC keeps working, because R2 takes over everything', false, 'R2 takes over the virtual IP and its MAC address. Is that the address this PC uses?'],
+      ['All PCs lose their connection until R1 is back', false, 'The others use the virtual IP. What happens to that address?'],
+      ['Only this PC loses its way out', true, '10.10.20.2 belongs to R1 itself, and goes down with it. Only 10.10.20.1 moves to R2. So give hosts the virtual IP.'],
+    ],
+  },
+  askStick: {
+    q: 'R1 has the subinterfaces Gi0/0.10 and Gi0/0.20. By mistake, the switch port to R1 is an <b>access</b> port in VLAN 20. Which VLANs can reach their gateway?',
+    o: [
+      ['VLAN 20 only', false, 'The port is in VLAN 20, but what does an access port do with the tag? And what does Gi0/0.20 wait for?'],
+      ['None', true, 'An access port sends frames without a tag. R1 needs the tag to choose the subinterface. Make the switch port a trunk.'],
+      ['Both, but more slowly', false, 'An access port carries only one VLAN. And how does R1 know which VLAN a frame is from?'],
+    ],
+  },
+  recall: { id: 'n21', items: [
+    ['A static route and an OSPF route both match. Why can the OSPF route still win?', 'If its prefix is longer. The most exact match counts first. Trust (AD) counts only between equal prefixes.'],
+    ['How do you make a static route that works only as a backup?', 'Give it a higher AD than the main route, such as 200 against 110 for OSPF. This is a floating static route.'],
+    ['Why does the Internet use BGP and not OSPF?', 'OSPF needs one shared map, inside one organization. Between organizations, policy decides: who carries whose traffic. BGP chooses by policy and AS path.'],
+    ['How can 200 PCs share one public address?', 'PAT gives each conversation its own source port. The router keeps a table, so each reply finds the right PC.'],
+    ['Why must PCs use the virtual IP as gateway?', 'It belongs to the group, not to one router. When the active router fails, the other one takes over the address.'],
+  ] },
   protos: {
     title: 'Dynamic routing protocols', layout: 'chips',
     cmp: { cols: ['Type', 'Picks paths by', 'AD', 'Scope', 'Standard'], rows: [
@@ -151,34 +215,81 @@ R1# show ip ospf neighbor</pre>`, caption: 'Routers form neighbor relationships 
 
 export default {
   id: '2-1',
-  minutes: 40,
+  minutes: 48,
   summary: 'How a router picks a path, the routing protocols that feed it, and the tricks that let many hosts share addresses and gateways.',
   data,
   sections: [
     { id: 'select', title: 'How a route is chosen', covers: [2], html: `
 <p class="lede">Every packet is matched against the routing table in a fixed order. Learn the order, then prove it.</p>
 <div data-w="keyfacts" data-d="order"></div>
+<ul class="dense">
+<li><b>Prefix:</b> a longer prefix means a smaller network, so the entry knows more about the destination.</li>
+<li><b>Administrative distance (AD):</b> how far the router trusts the source. Lower is better.</li>
+<li><b>Metric:</b> how one protocol rates its own paths. Each protocol has its own scale.</li></ul>
+<div class="fig"><div class="bar"><b>What the router has learned (made-up)</b></div><div class="scroll"><table class="t stk"><thead><tr><th>Source</th><th>Network</th><th>AD</th><th>Metric</th><th>Next hop</th></tr></thead><tbody>
+<tr><td>Static</td><td data-l="Network">0.0.0.0/0</td><td data-l="AD">1</td><td data-l="Metric">0</td><td data-l="Next hop">203.0.113.1</td></tr>
+<tr><td>OSPF</td><td data-l="Network">10.40.0.0/16</td><td data-l="AD">110</td><td data-l="Metric">20</td><td data-l="Next hop">10.255.0.2</td></tr>
+<tr><td>Static</td><td data-l="Network">10.40.8.0/21</td><td data-l="AD">1</td><td data-l="Metric">0</td><td data-l="Next hop">10.255.0.6</td></tr>
+<tr><td>OSPF</td><td data-l="Network">10.40.12.0/24</td><td data-l="AD">110</td><td data-l="Metric">30</td><td data-l="Next hop">10.255.0.2</td></tr>
+<tr><td>EIGRP</td><td data-l="Network">10.40.12.0/24</td><td data-l="AD">90</td><td data-l="Metric">3072</td><td data-l="Next hop">10.255.0.6</td></tr>
+</tbody></table></div></div>
+<div data-w="worked" data-d="routework"></div>
 <div data-w="routepick" data-d="rsel"></div>
 <div data-w="matcher" data-d="adm"></div>` },
     { id: 'static', title: 'Static and dynamic routing', covers: [0, 1], html: `
 <p class="lede">Static routes are typed by hand. Dynamic protocols learn and adapt. Most networks use both.</p>
 <div data-w="compare" data-d="stat"></div>
+<div data-w="ask" data-d="askFloat"></div>
+<p><b>The three protocols differ in what a router knows:</b></p>
+<ul class="dense">
+<li><b>OSPF (link state):</b> the full map. Each router finds the best path itself.</li>
+<li><b>EIGRP (distance vector):</b> what the neighbors say, like road signs.</li>
+<li><b>BGP (path vector):</b> the list of organizations on the way. It can then choose by policy.</li></ul>
 <div data-w="explorer" data-d="protos"></div>
-<details class="deep"><summary>Beyond the objective: OSPF areas, EIGRP successors, BGP path selection</summary><div><p><b>OSPF areas.</b> Area 0 is the backbone and every other area must attach to it through an area border router (ABR). Routes between areas are summarized, which keeps link-state databases small.</p><p><b>EIGRP.</b> The best path is the <i>successor</i>. A backup that is guaranteed loop-free is the <i>feasible successor</i>, kept ready so failover needs no recalculation.</p><p><b>BGP best path</b> (simplified Cisco order): highest weight, highest local preference, locally originated, shortest AS path, lowest origin, lowest MED, eBGP over iBGP, lowest IGP metric to next hop. Exam takeaway: BGP chooses by policy and AS path, not bandwidth.</p></div></details>` },
+<div data-w="ask" data-d="askCost"></div>
+<details class="deep"><summary>Beyond the objective: OSPF areas, EIGRP successors, BGP path selection</summary><div><ul class="dense">
+<li><b>OSPF areas.</b> Area 0 is the backbone and every other area must attach to it through an area border router (ABR).</li>
+<li>Routes between areas are summarized, which keeps link-state databases small.</li>
+<li><b>EIGRP.</b> The best path is the <i>successor</i>.</li>
+<li>A backup that is guaranteed loop-free is the <i>feasible successor</i>, kept ready so failover needs no recalculation.</li></ul><p><b>BGP best path</b> (simplified Cisco order):</p><ol>
+<li>Highest weight</li>
+<li>Highest local preference</li>
+<li>Locally originated</li>
+<li>Shortest AS path</li>
+<li>Lowest origin</li>
+<li>Lowest MED</li>
+<li>eBGP over iBGP</li>
+<li>Lowest IGP metric to next hop</li></ol><p>Exam takeaway: BGP chooses by policy and AS path, not bandwidth.</p></div></details>` },
     { id: 'nat', title: 'NAT and PAT', covers: [3], html: `
 <p class="lede">Private addresses cannot cross the Internet, so the edge router rewrites them on the way out and back.</p>
+<ul class="dense">
+<li><b>Going out:</b> the router changes the source, and writes the change in a table.</li>
+<li><b>Coming back:</b> the reply goes to the public address. The table says which inside host gets it.</li></ul>
 <div data-w="ladder" data-d="pat"></div>
+<div data-w="ask" data-d="askNat"></div>
 <div data-w="explorer" data-d="natypes"></div>
+<p><b>To read the terms:</b> "inside" is your host, "outside" the other side. "Local" is the address used in your network, "global" the one on the Internet.</p>
 <div data-w="keyfacts" data-d="natterms"></div>` },
     { id: 'fhrp', title: 'FHRP and virtual IPs', covers: [4, 5], html: `
 <p class="lede">A default gateway is a single point of failure. FHRP puts a virtual IP in front of two routers. Trace a packet, then switch to "R1 fails".</p>
+<div class="fig"><div class="bar"><b>The gateway router fails</b></div><div class="scroll"><table class="t"><thead><tr><th></th><th>What the PC does</th><th>Result</th></tr></thead><tbody>
+<tr><td>One router</td><td>Sends to an address that is gone</td><td>No way out</td></tr>
+<tr><td>Two routers, two addresses</td><td>Still sends to the first one</td><td>No way out, until someone changes the PC</td></tr>
+<tr><td>Two routers, one virtual IP</td><td>Sends to the same address</td><td>The second router answers</td></tr>
+</tbody></table></div></div>
 <div data-w="diagram" data-d="fhrp"></div>
+<div data-w="ask" data-d="askGw"></div>
 <div data-w="explorer" data-d="fhrps"></div>
 <div class="callout"><b>VIP elsewhere</b> A load balancer also answers on a virtual IP and spreads requests across servers behind it (objective 1.2). Same idea: clients target an address that no single box owns.</div>` },
     { id: 'sub', title: 'Subinterfaces', covers: [6], html: `
 <p class="lede">One router port, one subinterface per VLAN. This is router on a stick, and it is how the lab network routes.</p>
+<ul class="dense">
+<li><b>Why?</b> Each VLAN needs a gateway, but a router has few ports.</li>
+<li><b>How?</b> The cable is a trunk, so each frame carries its VLAN number (tag). The tag picks the subinterface.</li>
+<li><b>The price:</b> traffic between VLANs crosses the same cable twice.</li></ul>
 <div data-w="diagram" data-d="roas"></div>
-<div data-w="keyfacts" data-d="roascfg"></div>` },
+<div data-w="keyfacts" data-d="roascfg"></div>
+<div data-w="ask" data-d="askStick"></div>` },
     { id: 'live', title: 'See it on R1', covers: [0, 3, 6], html: `
 <p class="lede">The lab router has a default route, PAT to the Internet, and two subinterfaces. Look for each one.</p>
 <div data-w="term" data-dev="R1" data-cmds='["enable","show ip route","show ip interface brief","show ip nat translations","show running-config"]'></div>
