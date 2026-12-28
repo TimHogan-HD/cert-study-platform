@@ -113,7 +113,7 @@ ${row(PROT, '<b>Weaponizable file protection</b>', 'File type, such as exe, bat,
 ${row(PROT, '<b>Malicious URL protection</b>', 'Link in the message', 'Adds a warning, does <b>not</b> block', 'Any Teams', 'Teams admin center')}
 ${row(PROT, '<b>Safe Links</b>', 'Link, at the moment it is opened', 'Blocks the page', 'Plan 1 or 2', 'Defender')}
 ${row(PROT, '<b>Safe Attachments</b>', 'What a file does, in a sandbox (a sealed test machine)', 'Locks the file', 'Plan 1 or 2', 'Defender')}
-${row(PROT, '<b>ZAP</b> (zero-hour auto purge)', 'The whole message, after it arrived', 'Removes it, into quarantine', 'Plan 1 or 2', 'Defender')}
+${row(PROT, '<b>ZAP</b>', 'The whole message, after it arrived', 'Removes it, into quarantine', 'Plan 1 or 2', 'Defender')}
 </tbody></table></div>
 <ul class="dense"><li><b>"Plan 1"</b> means Microsoft Defender for Office 365 Plan 1, an add-on or part of a larger plan.</li>
 <li><b>Older material</b> places ZAP for Teams in Plan 2. It moved to Plan 1 in January 2026.</li></ul>` },
