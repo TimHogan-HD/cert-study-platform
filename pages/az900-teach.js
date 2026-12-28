@@ -90,12 +90,21 @@ export const TEACH = {
         ['You would have to patch its operating system', false, 'That is true of a virtual machine. App Service is PaaS, so who patches it?'],
       ],
     },
+    askArc: {
+      q: 'Forty servers run in another cloud and have to stay there. You want Azure Policy to check them. Why does Azure Arc fit, but not Azure Migrate?',
+      o: [
+        ['Azure Migrate works only with databases', false, 'It also moves servers and web apps. But what does moving do to a server that has to stay?'],
+        ['Arc makes them Azure resources where they are', true, 'Azure Resource Manager then knows them, so policies, tags, and roles apply. Migrate would move them.'],
+        ['Arc copies the servers into Azure first', false, 'Then they would exist twice. What does Azure need to know about a server to apply a policy to it?'],
+      ],
+    },
     recall: { id: 'az2', items: [
       ['What does an availability set protect against, and what do availability zones add?', ['The farther apart the copies, the bigger the failure they survive.', '<b>Set:</b> a rack fails, 99.95%', '<b>Zones:</b> a whole datacenter fails, 99.99%']],
       ['Why set a policy on a management group instead of on each subscription?', 'It flows down. One assignment reaches every subscription, resource group, and resource below.'],
       ['How do you stop paying for the compute of a virtual machine?', 'Deallocate it from the portal or the CLI. A shutdown from inside Windows is not enough. Storage is still charged.'],
       ['ACI or AKS: which words in a question decide it?', ['Ask how much has to be coordinated.', '<b>ACI:</b> simple, burst, dev/test, fastest startup', '<b>AKS:</b> production, microservices, orchestration']],
       ['Why is the portal not the layer that receives every request?', 'The portal, CLI, and PowerShell are clients. They all send their requests to Azure Resource Manager.'],
+      ['Your company keeps servers in its own building. What does Azure Arc change, and what stays the same?', 'They appear in Azure, so policies, tags, and roles reach them. The servers do not move.'],
     ] },
   },
   'day-3': {
@@ -147,12 +156,21 @@ export const TEACH = {
       ],
       end: 'read the name in parts. Z: spread over zones. G: a second region. RA: read the second region at any time.',
     },
+    askMove: {
+      q: 'A film studio has 60 TB of video to move to Azure. Its internet line would need about two months. Why is AzCopy the wrong tool here?',
+      o: [
+        ['AzCopy cannot upload video', false, 'It copies any file or blob. What limits how fast the files arrive?'],
+        ['AzCopy copies only between storage accounts', false, 'It also uploads from your own computer. Which part of the journey is the slow one?'],
+        ['AzCopy has to use the same slow line', true, 'A better command does not make the line faster. Azure Data Box goes around it: the data travels on a shipped device.'],
+      ],
+    },
     recall: { id: 'az3', items: [
       ['What does each part of the name RA-GZRS tell you?', ['It holds six copies:', '<b>RA:</b> you can read the second region at any time', '<b>G:</b> copies in a second region', '<b>Z:</b> local copies in three zones']],
       ['A is peered with B, and B with C. Why can A not reach C?', 'Peering is not transitive. A knows only the addresses of B. A and C need their own peering, or a hub that routes.'],
       ['What do a service endpoint and a private endpoint do to a service\'s public address?', 'A service endpoint leaves it in place. With a private endpoint, you can turn it off.'],
       ['When is a network security group enough, and when do you need Azure Firewall?', 'A security group covers one subnet or network card. Azure Firewall inspects traffic for many VNets from one place.'],
       ['What do you give up for a cheaper access tier?', 'Reading costs more, and data must stay for a minimum time. Archive also needs hours before you can read it.'],
+      ['Azure Migrate or Data Box: which words decide it?', ['One uses the network, the other goes around it.', '<b>Azure Migrate:</b> assess and move servers, databases, and web apps', '<b>Data Box:</b> many terabytes, slow or limited network']],
     ] },
   },
   'day-4': {
@@ -210,6 +228,7 @@ export const TEACH = {
       ['How does Entra ID differ from AD DS?', ['One is for cloud apps, the other for on-premises Windows.', '<b>Entra ID:</b> OAuth and OIDC, flat, run by Microsoft', '<b>AD DS:</b> Kerberos and LDAP, with OUs, on domain controllers that you run']],
       ['Which cost tool do you open before you build, and which one afterwards?', 'The Pricing Calculator estimates a new deployment. Cost Management + Billing analyzes what you already spend.'],
       ['Azure Status, Service Health, or Resource Health: how do you choose?', ['Ask how much of Azure the question is about.', '<b>Azure Status:</b> all of it', '<b>Service Health:</b> your subscriptions and regions', '<b>Resource Health:</b> one resource']],
+      ['Which service watches cloud accounts, which one on-premises accounts, and which one devices?', ['Ask what is under attack.', '<b>Entra ID account:</b> Identity Protection', '<b>On-premises AD account:</b> Defender for Identity', '<b>Device:</b> Defender for Endpoint']],
     ] },
   },
   'day-5': {
