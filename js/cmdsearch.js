@@ -101,22 +101,22 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // Draws the search box in `el`. While there is text in it, its results take the place of `rest` (the full list).
 // o: { search, eg: example searches, hint: placeholder, intro: line above the scripts, code: script => HTML, pick: script => {} for "Try it", can: script => whether it runs here }
 export function findBox(el, rest, o) {
-  el.innerHTML = `<div class="fb"><label for="fbq">What do you want to do?</label><div class="fb-in"><input id="fbq" type="search" class="acr-q" autocomplete="off" spellcheck="false" placeholder="${esc(o.hint)}"><button type="button" class="btn" hidden>Clear</button></div>
-<div class="fb-eg"><span>Try</span>${o.eg.map(x => `<button type="button" class="btn">${esc(x)}</button>`).join('')}</div></div><p class="fb-n" role="status"></p><p class="fb-i" hidden>${esc(o.intro)}</p><div class="fb-r"></div>`;
-  const $ = s => el.querySelector(s), input = $('input'), clear = $('.fb-in .btn'), out = $('.fb-r'), say = $('.fb-n'), intro = $('.fb-i');
+  el.innerHTML = `<div class="cfind"><label for="cfindq">What do you want to do?</label><div class="cfind-in"><input id="cfindq" type="search" class="acr-q" autocomplete="off" spellcheck="false" placeholder="${esc(o.hint)}"><button type="button" class="btn" hidden>Clear</button></div>
+<div class="cfind-eg"><span>Try</span>${o.eg.map(x => `<button type="button" class="btn">${esc(x)}</button>`).join('')}</div></div><p class="cfind-n" role="status"></p><p class="cfind-i" hidden>${esc(o.intro)}</p><div class="cfind-r"></div>`;
+  const $ = s => el.querySelector(s), input = $('input'), clear = $('.cfind-in .btn'), out = $('.cfind-r'), say = $('.cfind-n'), intro = $('.cfind-i');
   const draw = () => {
     const text = input.value.trim(); clear.hidden = !input.value; rest.hidden = !!text; intro.hidden = true; out.innerHTML = ''; say.textContent = '';
     if (!text) return;
     const { jobs, commands } = o.search(text); intro.hidden = !jobs.length;
     const n = (k, one) => `${k} ${one}${k === 1 ? '' : 's'}`;
     say.textContent = jobs.length || commands.length ? [jobs.length && n(jobs.length, 'ready script'), commands.length && n(commands.length, 'command')].filter(Boolean).join(' and ') : 'Nothing found. Use other words for it, or name the thing, such as "guest", "recording" or "phone number".';
-    out.innerHTML = jobs.map(([t, , q, note], i) => `<section class="fb-j"><h3>${esc(t)}</h3>${o.code(q)}${note ? `<p>${esc(note)}</p>` : ''}<div class="fb-b"><button type="button" class="btn" data-copy="${i}">Copy</button>${o.can(q) ? `<button type="button" class="btn" data-try="${i}">Try it in the console</button>` : ''}</div></section>`).join('')
-      + (commands.length ? `<section class="fb-c"><h3>Commands for this</h3><dl>${commands.map(([c, d]) => `<div><dt><code>${esc(c)}</code></dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>` : '');
+    out.innerHTML = jobs.map(([t, , q, note], i) => `<section class="cfind-j"><h3>${esc(t)}</h3>${o.code(q)}${note ? `<p>${esc(note)}</p>` : ''}<div class="cfind-b"><button type="button" class="btn" data-copy="${i}">Copy</button>${o.can(q) ? `<button type="button" class="btn" data-try="${i}">Try it in the console</button>` : ''}</div></section>`).join('')
+      + (commands.length ? `<section class="cfind-c"><h3>Commands for this</h3><dl>${commands.map(([c, d]) => `<div><dt><code>${esc(c)}</code></dt><dd>${esc(d)}</dd></div>`).join('')}</dl></section>` : '');
     out.querySelectorAll('[data-try]').forEach(b => { b.onclick = () => o.pick(jobs[b.dataset.try][2]); });
     out.querySelectorAll('[data-copy]').forEach(b => { b.onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(jobs[b.dataset.copy][2]); } catch { ok = false; } b.textContent = ok ? 'Copied' : 'Select it to copy'; setTimeout(() => { b.textContent = 'Copy'; }, 1800); }; });
   };
   input.oninput = draw;
   input.onkeydown = e => { if (e.key === 'Escape') { input.value = ''; draw(); } };
   clear.onclick = () => { input.value = ''; draw(); input.focus(); };
-  el.querySelectorAll('.fb-eg button').forEach(b => { b.onclick = () => { input.value = b.textContent; draw(); }; });
+  el.querySelectorAll('.cfind-eg button').forEach(b => { b.onclick = () => { input.value = b.textContent; draw(); }; });
 }
