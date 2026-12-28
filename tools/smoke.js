@@ -556,6 +556,36 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
+  ['ms700.html#exam', 'a Microsoft-style exam closes each part, and case answers stay out of Mixed review', async p => {
+    p.on('dialog', d => d.accept());
+    const pos = () => p.textContent('.ex-pos'), next = () => p.click('.ex-foot [data-a=next]');
+    await p.click('[data-m=full]');
+    assert(/1 of 50.*Case study/.test(await pos()), 'the full exam does not start with a case study');
+    await p.locator('.ex-tabs button').last().click();
+    assert(await p.locator('.ex-tab:visible').count() === 1, 'the case shows more than one tab');
+    await p.locator('.ex-body .opt').first().click();
+    await p.click('.conf [data-g="1"]');
+    await p.click('.ex-top [data-a=review]');
+    await p.click('.ex-rev [data-a=submit]');
+    assert(/7 of 50.*Single questions/.test(await pos()) && await p.isDisabled('.ex-foot [data-a=prev]'), 'the case study can be reopened');
+    await p.click('.ex-top [data-a=review]');
+    assert(await p.locator('.ex-grid button').count() === 41, 'the review shows questions from another part');
+    await p.click('.ex-rev [data-a=submit]');
+    await p.locator('.ex-body .opt').first().click();
+    await next();
+    assert(/49 of 50/.test(await pos()) && await p.isDisabled('.ex-foot [data-a=prev]'), 'a yes or no answer can be changed');
+    for (let i = 0; i < 3; i++) await next();
+    await p.waitForSelector('.ex-res');
+    const s = (await saved(p)).courses.ms700;
+    assert(s.exams.length === 1 && Object.keys(s.ans).length === 2 && !Object.keys(s.miss).length, 'the answers were not saved, or went to Mixed review');
+  }],
+  ['ms700.html#exam', 'every answer grid scores full marks when solved', async p => {
+    const bad = await p.evaluate(async () => {
+      const { GRIDS } = await import('/certs/ms700/bank.js'), { mountPbq } = await import('/js/pbq.js');
+      return GRIDS.filter(q => { const h = mountPbq(document.createElement('div'), q, { exam: true, state: Object.fromEntries(q.rows.flatMap((r, i) => (r.cells || []).map((c, k) => [`${i}-${k}`, String(c.a)]))) }), g = h.grade(); return g.earned !== g.total || !h.answered(); }).map(q => q.id);
+    });
+    assert(!bad.length, `cannot be solved: ${bad}`);
+  }],
   ['plan', 'an exam date builds a week-by-week plan that persists', async p => {
     const date = new Date(Date.now() + 56 * 864e5).toISOString().slice(0, 10);
     await p.fill('[data-k=date]', date);

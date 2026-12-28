@@ -37,7 +37,7 @@ const data = {
     o: [
       ['Both chats are deleted for everybody', false, 'A barrier stops contact. Deleting messages is the job of another tool. Which one?'],
       ['Both chats go on, because they are older', false, 'Applying the policies also checks what exists already.'],
-      ['The first can only be read, and one of them leaves the group', true, 'A 1:1 chat becomes read-only. In a group chat, the person who no longer fits is removed, but still sees the earlier messages.'],
+      ['The first can only be read, and the group chat loses members', true, 'A 1:1 chat becomes read-only. From a group chat, the people who break the policy are removed, but still see the earlier messages.'],
       ['Both chats can only be read from now on', false, 'Liam and the others did nothing wrong. Why should their group chat stop?'],
     ],
   },
@@ -137,8 +137,8 @@ ${row(KIND, '<b>Take care</b>', 'The other side needs a policy too', 'Name your 
 <p class="lede">A barrier also changes what exists already. So tell people before you apply it.</p>
 <div class="scroll"><table class="t stk">${head(OLD)}<tbody>
 ${row(OLD, '<b>1:1 chat</b>', 'Can only be read')}
-${row(OLD, '<b>Group chat</b>', 'The person who no longer fits is removed, but still sees the earlier messages')}
-${row(OLD, '<b>Team</b>', 'The person who no longer fits is removed. Not in a team with the mode Open')}
+${row(OLD, '<b>Group chat</b>', 'The people who break the policy are removed, but still see the earlier messages')}
+${row(OLD, '<b>Team</b>', 'The people who break the policy are removed. Not in a team with the mode Open')}
 ${row(OLD, '<b>Search</b>', 'The other side no longer appears')}
 </tbody></table></div>
 <div data-w="ask" data-d="askOld"></div>
@@ -159,7 +159,7 @@ ${row(ORG, '<b>MultiSegment</b>', '5,000', 'Up to 10')}
 </tbody></table></div>
 <details class="deep"><summary>More about modes, search, and meetings</summary><div><ul class="dense">
 <li><code>Get-PolicyConfig</code> shows the mode of the company. <code>Set-PolicyConfig -InformationBarrierMode 'MultiSegment'</code> changes it, but only while there are no segments and policies.</li>
-<li>In Legacy mode, first remove Exchange address book policies.</li>
+<li>In Legacy mode, first remove Exchange address book policies. There, an allow policy also hides people without a segment.</li>
 <li>Only Microsoft 365 groups are supported. Distribution and security groups count as if they had no segment.</li>
 <li>Outside Legacy mode, <code>Set-PolicyConfig</code> can let people <b>see</b> the other side in search again.</li>
 <li>With barriers on, only members of the team can join a channel meeting. Nobody can join a meeting once its chat has 1,000 people.</li>

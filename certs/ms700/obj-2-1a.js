@@ -57,7 +57,7 @@ const data = {
     o: [
       ['An org-wide team', false, 'It would keep itself up to date. But how many people may the company have for one?'],
       ['A private team, with everybody added by an import', false, 'Who adds and removes the people of next week? And one import takes 3,500 people.'],
-      ['A team whose members come from a rule', true, 'A dynamic group holds up to 25,000 members in a team, and follows the company by itself. An org-wide team ends at 10,000 users.'],
+      ['A team whose members come from a rule', true, 'The rule follows the company, and a team holds 25,000 members. Make the team while the group is small, then add the rule. An org-wide team ends at 10,000 users.'],
       ['Two org-wide teams, with 7,000 people each', false, 'Such a team always takes the whole organization. You cannot divide it.'],
     ],
   },

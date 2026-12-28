@@ -12,13 +12,15 @@ const DAY = 864e5, GRACE = 7, HALF = 60; // full value for a week, then half is 
 export const grade = (ok, guess) => ok ? (guess ? .5 : 1) : 0;
 
 // Save results as [question id, v] pairs. Wrong answers and lucky guesses open an entry in
-// `miss`, which feeds Mixed review; a right, sure answer closes it.
+// `miss`, which feeds Mixed review; a right, sure answer closes it. A third value of true keeps a
+// result out of `miss`: a case study question makes no sense in Mixed review without its case.
 export function record(results) {
   store.set(s => {
     const t = Date.now(); s.ans = s.ans || {}; s.miss = s.miss || {};
-    for (const [id, v] of results) {
+    for (const [id, v, alone] of results) {
       const m = s.miss[id];
       s.ans[id] = { t, v };
+      if (alone) continue;
       if (v === 1) { if (m && !m.ok) m.ok = t; }
       else if (v) s.miss[id] = { t, n: (m && m.n) || 0, g: 1 };
       else s.miss[id] = { t, n: ((m && m.n) || 0) + 1 };
@@ -84,7 +86,7 @@ const note = r => r.state === 'none' ? 'No answers yet' : `${r.state === 'fading
 export function readyPage(cert) {
   const R = readiness(cert, store.get()), c = s => R.objs.filter(r => r.state === s).length;
   const started = R.objs.some(r => r.n), low = R.objs.filter(r => r.score < FLOOR).length;
-  const verdict = !started ? ['Nothing to score yet', `Take any lesson quiz${cert.pbqs ? ' or the Quick 20 exam' : ''} and this page fills in.`]
+  const verdict = !started ? ['Nothing to score yet', `Take any lesson quiz${cert.exam.modes ? ' or the Quick 20 exam' : ''} and this page fills in.`]
     : R.book ? ['Ready to book', `Confirm it with a full practice exam at ${cert.exam.passing} or better, then pick a date.`]
       : R.overall >= READY ? ['Almost there', `${low} objective${low === 1 ? ' is' : 's are'} still under ${FLOOR}%.`]
         : ['Not ready to book yet', `Aim for ${READY}% overall with no objective under ${FLOOR}%.`];
