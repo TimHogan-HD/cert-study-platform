@@ -1312,6 +1312,7 @@ table.stk td.num::before{white-space:normal}
 /* The task is the first thing to read in every console and settings screen, so it is the strongest box in the figure. */
 .kq-q{margin-bottom:12px;padding:12px 16px 13px;border-left:4px solid var(--ac);border-radius:0 10px 10px 0;background:light-dark(var(--acbg),color-mix(in srgb,var(--acbg) 55%,var(--bg)))}
 .kq-q::before{content:"Your task";margin-bottom:4px;font-size:13px;font-weight:650;color:var(--ac)}
+.kq-q{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 .kq-q>*{grid-row:2}
 .kq-q p{margin:0;font-size:18px;line-height:1.45;font-weight:600;color:var(--ink)}.kq-q p+p{margin-top:6px}
 .kq-q p b,.kq-q p code{font-weight:700}
