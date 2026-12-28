@@ -44,7 +44,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `certs/netplus/` | `catalog.js` (domains, objectives, official bullets, exam facts, home page text, practice pages, study plan tasks), one `obj-X-Y.js` per lesson, `bank.js` (extra exam questions, added per domain in `bank-1.js` to `bank-5.js`; append only, since progress is saved by position), `pbq.js`, `sims.js`, `ports.js` |
 | `certs/sc200/` | The same, plus `data.js` and `schema.js`: the query console's practice company, 23 tables around one attack on December 14, 2026. Lessons quote its row counts, so changing the data can make a lesson wrong. `fig-X-Y.js` holds the figures only one lesson uses |
 | `sc200.css` | Styles only SC-200 uses, linked by `sc200.html`. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
-| `pages/az900.html` | The AZ-900 crash course, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900.css` holds what `app.css` lacks |
+| `pages/az900.html` | The AZ-900 crash course, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900-teach.js` holds what the teaching figures of days 1 to 5 say (`check.js` asks the same of them as of a lesson); `az900.css` holds what `app.css` lacks |
 | `pages/secplus.html` | Security+ exam facts, still in the previous site's look, with `pages.css` and `pages.js` |
 
 ### Adding a course

@@ -1,5 +1,7 @@
 // The AZ-900 crash course: shows one day at a time, and builds the menu, the page rail and the pager from its headings.
 import { BRAND, TUTOR_API, askSite, certMenu, themeButton } from '../js/site.js';
+import * as FIGURES from '../js/teach.js';
+import { TEACH } from './az900-teach.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -76,6 +78,9 @@ function route() {
 addEventListener('hashchange', route);
 // A day's heading in the menu only opens and closes its list, so a second press on the current link must still scroll.
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { e.preventDefault(); route(); } });
+
+// The teaching figures. Recall answers are saved with the rest of the site's progress.
+for (const p of days) for (const el of $$('[data-w]', p.el)) FIGURES[el.dataset.w](el, TEACH[p.id][el.dataset.d]);
 
 // Tables of three or more columns become one card per row on phones (app.css, .stk).
 for (const t of $$('table.t')) {

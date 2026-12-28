@@ -54,6 +54,7 @@
 <article class="wrap" id="day-1" data-d="1" data-title="Cloud concepts" hidden>
 <div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d1)"></i>Domain 1</span><span>25–30% of the exam</span></div><h1>Day 1: Cloud concepts</h1><p class="lead">The foundation for all other domains.</p></div>
 <div class="lesson"><div class="prose">
+<div data-w="start" data-d="start"></div>
 <section id="d1-1"><h2>Cloud computing fundamentals</h2>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Model</th><th>Payment</th><th>Flexibility</th><th>Example</th></tr></thead>
@@ -70,9 +71,10 @@
 <tr><th scope="row">Hybrid</th><td>Org with both</td><td>Burst to public; sensitive + non-sensitive split</td><td>ExpressRoute + Azure</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askHybrid"></div>
 <div class="az-trap"><span>Exam traps</span>
 <div><b>Hybrid ≠ multi-cloud</b><p>Hybrid = public + private. Multi-cloud = multiple public providers (Azure + AWS). The exam distinguishes these.</p></div>
-<div><b>On-prem Hyper-V = Private Cloud, not Hybrid</b><p>If an org runs its own virtualized infrastructure (even with Hyper-V), that is Private Cloud. Hybrid requires a live connection between on-premises infrastructure AND a public cloud. "On-prem only" = Private, no matter how modern the virtualization.</p></div>
+<div><b>On-prem Hyper-V = Private Cloud, not Hybrid</b><p>If an org runs its own virtualized infrastructure (even with Hyper-V), that is Private Cloud.</p><ul><li>Hybrid requires a live connection between on-premises infrastructure AND a public cloud.</li><li>"On-prem only" = Private, no matter how modern the virtualization.</li></ul></div>
 </div>
 </section>
 
@@ -87,6 +89,7 @@
 <tr><th scope="row">Accounts &amp; identity</th><td>Customer</td><td>Customer</td><td>Customer</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askShared"></div>
 <div class="az-trap"><span>Exam trap</span>
 <div><b>Customer always owns data, accounts, and identity</b><p>Regardless of IaaS/PaaS/SaaS, Microsoft never takes over responsibility for your data or identities.</p></div>
 </div>
@@ -104,15 +107,17 @@
 <tr><th scope="row">Predictability</th><td>Performance and cost consistency</td><td>Consistent performance / cost</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askElastic"></div>
 </section>
 
 <section id="d1-4"><h2>Service types: IaaS, PaaS, SaaS</h2>
+<div data-w="worked" data-d="service"></div>
 <div class="fig"><div class="scroll"><table class="t"><thead><tr><th></th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr></thead><tbody><tr><th scope="row">You manage</th><td>OS, runtime, apps, data, network config</td><td>Applications and data</td><td>Data and user accounts only</td></tr>
 <tr><th scope="row">Microsoft manages</th><td>Physical infra, hardware</td><td>OS, runtime, middleware, infra</td><td>Everything else</td></tr>
 <tr><th scope="row">Azure examples</th><td><abbr title="Virtual Machines">VMs</abbr>, <abbr title="Virtual Networks">VNets</abbr>, Storage Accounts</td><td>App Service, Azure SQL, Azure Functions, Cosmos DB, Azure MySQL</td><td>Microsoft 365, Dynamics 365</td></tr>
 <tr><th scope="row">Decision trigger</th><td>Need full OS control; lift-and-shift</td><td>Deploy code without managing servers; managed database; developer-focused platform</td><td>Just use the application as-is</td></tr></tbody></table></div></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>PaaS ≠ SaaS: know the examples</b><p>SaaS = complete end-user application (Office 365, Dynamics 365: you just use it). PaaS = managed platform where you deploy your own code or data (App Service, Azure SQL, Cosmos DB, Azure MySQL, Event Grid). If the scenario involves a developer building on top of it, it's PaaS.</p></div>
+<div><b>PaaS ≠ SaaS: know the examples</b><p>SaaS = complete end-user application (Office 365, Dynamics 365: you just use it).</p><ul><li>PaaS = managed platform where you deploy your own code or data (App Service, Azure SQL, Cosmos DB, Azure MySQL, Event Grid).</li><li>If the scenario involves a developer building on top of it, it's PaaS.</li></ul></div>
 </div>
 </section>
 
@@ -165,8 +170,11 @@
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>Automate Monitor alert responses → Azure Automation, not Power Automate</b><p>Power Automate is for business workflows and Office 365 integrations. Azure Automation handles IT operations: PowerShell/Python runbooks, scheduled tasks, and automated responses to Azure Monitor alerts. "Monitor alert → trigger remediation script" = Azure Automation.</p></div>
+<div><b>Automate Monitor alert responses → Azure Automation, not Power Automate</b><p>Power Automate is for business workflows and Office 365 integrations.</p><ul><li>Azure Automation handles IT operations: PowerShell/Python runbooks, scheduled tasks, and automated responses to Azure Monitor alerts.</li><li>"Monitor alert → trigger remediation script" = Azure Automation.</li></ul></div>
 </div>
+</section>
+<section id="d1-r"><h2>Can you explain it?</h2>
+<div data-w="recall" data-d="recall"></div>
 </section>
 </div></div>
 </article>
@@ -175,14 +183,17 @@
 <article class="wrap" id="day-2" data-d="2" data-title="Azure architecture" hidden>
 <div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d2)"></i>Domain 2, part 1</span><span>35–40% of the exam</span></div><h1>Day 2: Azure architecture</h1><p class="lead">Resource hierarchy, global infrastructure, compute.</p></div>
 <div class="lesson"><div class="prose">
+<div data-w="start" data-d="start"></div>
 <section id="d2-1"><h2>Resource organization hierarchy</h2>
 <div class="fig"><ol class="az-tree"><li style="--n:0"><b>Management Groups</b><span>Apply policies/<abbr title="Role-Based Access Control">RBAC</abbr> at scale, max 6 levels deep, 10,000/directory</span></li><li style="--n:1"><b>Subscriptions</b><span>Billing boundary + access boundary</span></li><li style="--n:2"><b>Resource Groups</b><span>Logical container. Deleting it deletes all resources inside</span></li><li style="--n:3"><b>Resources</b><span>Individual VMs, storage accounts, databases, etc.</span></li></ol></div>
+<div data-w="ask" data-d="askInherit"></div>
 <div class="az-trap"><span>Key rule</span>
 <div><b>Policies and RBAC flow downward</b><p>Set at Management Group level → inherited by all subscriptions, resource groups, and resources below it.</p></div>
 </div>
 </section>
 
 <section id="d2-2"><h2>Regions, availability zones, and SLAs</h2>
+<div data-w="worked" data-d="apart"></div>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Option</th><th>Protects against</th><th>Min count</th><th>SLA</th></tr></thead>
 <tbody>
@@ -206,6 +217,7 @@
 <tr><th scope="row">Azure Virtual Desktop</th><td>PaaS</td><td>Remote desktop, multi-session Windows</td><td>Replaces physical <abbr title="Virtual Desktop Infrastructure">VDI</abbr></td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askStopped"></div>
 <div class="az-trap"><span>Exam trap</span>
 <div><b>Stopped ≠ Deallocated</b><p>VM must be stopped (deallocated) to avoid compute charges. "Stopped" still runs the meter. Storage is always charged.</p></div>
 </div>
@@ -224,6 +236,7 @@
 <tr><th scope="row">Logic Apps</th><td>Serverless</td><td>Long-running workflows OK</td><td>Visual designer / enterprise integration</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askCompute"></div>
 </section>
 
 <section id="d2-4"><h2>Azure Resource Manager (<abbr title="Azure Resource Manager">ARM</abbr>)</h2>
@@ -244,6 +257,9 @@
 <div><b>ACI vs AKS scenario signals</b><p>Simple / burst / fastest startup / dev-test = ACI. Production / microservices / orchestration = AKS.</p></div>
 </div>
 </section>
+<section id="d2-r"><h2>Can you explain it?</h2>
+<div data-w="recall" data-d="recall"></div>
+</section>
 </div></div>
 </article>
 
@@ -251,6 +267,7 @@
 <article class="wrap" id="day-3" data-d="2" data-title="Networking and storage" hidden>
 <div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d2)"></i>Domain 2, part 2</span><span>35–40% of the exam</span></div><h1>Day 3: Networking and storage</h1><p class="lead">VNet peering, the redundancy decision tree, endpoints.</p></div>
 <div class="lesson"><div class="prose">
+<div data-w="start" data-d="start"></div>
 <section id="d3-1"><h2><abbr title="Virtual Private Network">VPN</abbr> Gateway vs ExpressRoute</h2>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Attribute</th><th>VPN Gateway</th><th>ExpressRoute</th></tr></thead>
@@ -264,8 +281,9 @@
 <tr><th scope="row">Maximum reliability</th><td colspan="2">Use both together</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askVpn"></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>Application Gateway ≠ hybrid connectivity</b><p>Application Gateway is a web traffic load balancer with WAF for HTTP/<abbr title="Hypertext Transfer Protocol Secure">HTTPS</abbr> apps. It does NOT connect on-premises networks to Azure. For private, low-latency hybrid connectivity → ExpressRoute. For encrypted internet-based connectivity → VPN Gateway.</p></div>
+<div><b>Application Gateway ≠ hybrid connectivity</b><p>Application Gateway is a web traffic load balancer with WAF for HTTP/<abbr title="Hypertext Transfer Protocol Secure">HTTPS</abbr> apps.</p><ul><li>It does NOT connect on-premises networks to Azure.</li><li>For private, low-latency hybrid connectivity → ExpressRoute.</li><li>For encrypted internet-based connectivity → VPN Gateway.</li></ul></div>
 </div>
 </section>
 
@@ -281,7 +299,7 @@
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>NSG is sufficient for a single VM; Firewall is for multi-VNet scope</b><p>Adding an NSG inbound rule for ports 80/443 is the correct and complete solution for exposing a single Azure VM web app. Azure Firewall is overkill for one VM: its value is centralized policy enforcement across many VNets simultaneously.</p></div>
+<div><b>NSG is sufficient for a single VM; Firewall is for multi-VNet scope</b><p>Adding an NSG inbound rule for ports 80/443 is the correct and complete solution for exposing a single Azure VM web app.</p><ul><li>Azure Firewall is overkill for one VM: its value is centralized policy enforcement across many VNets simultaneously.</li></ul></div>
 </div>
 </section>
 
@@ -296,6 +314,7 @@
 <tr><th scope="row">Private Endpoint</th><td>PaaS service → private IP in VNet</td><td>Public endpoint can be fully disabled; strictest compliance</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askPeer"></div>
 <div class="callout"><b>Why VNet peering is non-transitive</b>Peering is a direct, low-latency link between two VNets.<ul><li><b>The path:</b> Microsoft's backbone network, not the public internet. Traffic between peered VNets is encrypted.</li><li><b>Why it does not chain:</b> each peering is its own configuration object, and Azure does not connect them for you.</li><li><b>What VNet-A knows:</b> if A peers with B, and B peers with C, A's routing table holds only B's address space. C is unknown to A.</li><li><b>To connect A and C:</b> create a third peering between them.</li><li><b>The alternative:</b> a hub-spoke topology, with Azure Firewall or a Network Virtual Appliance in the hub to route between spokes.</li></ul></div>
 <div class="az-trap"><span>Exam traps</span>
 <div><b>VNet Peering ≠ connecting to PaaS</b><p>"Connect Azure SQL to a VNet" = Service Endpoint or Private Endpoint. VNet Peering only connects VNet to VNet.</p></div>
@@ -316,6 +335,7 @@
 <tr><th scope="row">Use case</th><td>Simple, low-cost isolation when the public endpoint being theoretically accessible is acceptable</td><td>Maximum security: regulatory compliance requiring no public exposure; on-prem access to PaaS; zero-trust architectures</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askEndpoint"></div>
 </section>
 
 <section id="d3-5"><h2>Storage types</h2>
@@ -350,18 +370,20 @@
 </table></div></div>
 <div class="callout"><b>The analytics pipeline: where Data Lake fits</b><ol><li><b>Ingest:</b> raw data lands in Data Lake Gen2 from databases, <abbr title="Internet of Things">IoT</abbr> devices, event streams, and file exports. This is the "bronze" raw layer.</li><li><b>Transform:</b> Azure Databricks or Synapse Spark pools read the raw data, clean and join it, and write curated "silver" and "gold" layers back to Data Lake.</li><li><b>Serve:</b> clean aggregated data is loaded into Azure Synapse dedicated SQL pools or Azure SQL Database for reporting, or served directly from Data Lake through Synapse Serverless SQL.</li></ol><p>So "big data" and "analytics pipeline" questions point to Data Lake. It is the central raw data repository, not a monitoring or logging tool.</p></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>Azure Data Lake = big data storage, not monitoring</b><p>Data Lake is frequently offered as a wrong answer for monitoring and logging questions because it stores large volumes of data. But it has no real-time alerting, no dashboards, and no <abbr title="Kusto Query Language">KQL</abbr>. To correlate events from multiple Azure resources → Log Analytics. To aggregate resource metrics and trigger alerts → Azure Monitor. Data Lake is for data scientists and analytics engineers, not operations teams.</p></div>
+<div><b>Azure Data Lake = big data storage, not monitoring</b><p>Data Lake is frequently offered as a wrong answer for monitoring and logging questions because it stores large volumes of data.</p><ul><li>It has no real-time alerting, no dashboards, and no <abbr title="Kusto Query Language">KQL</abbr>.</li><li>To correlate events from multiple Azure resources → Log Analytics.</li><li>To aggregate resource metrics and trigger alerts → Azure Monitor.</li><li>Data Lake is for data scientists and analytics engineers, not operations teams.</li></ul></div>
 </div>
 </section>
 
 <section id="d3-7"><h2>Blob access tiers</h2>
 <div class="fig"><div class="az-tier"><div><b>Hot</b><span class="az-bar"><i style="width:90%"></i></span><span>Highest storage cost</span><span>No min · Frequent access</span></div><div><b>Cool</b><span class="az-bar"><i style="width:60%"></i></span><span>Medium storage cost</span><span>30-day min · Infrequent</span></div><div><b>Cold</b><span class="az-bar"><i style="width:35%"></i></span><span>Lower storage cost</span><span>90-day min · Rarely accessed</span></div><div><b>Archive</b><span class="az-bar"><i style="width:15%"></i></span><span>Lowest storage cost</span><span>180-day min · Rehydration req.</span></div></div><div class="cap">Bar length ≈ relative storage cost. Access cost is the inverse: Archive is cheapest to store but most expensive to read.</div></div>
+<div data-w="ask" data-d="askArchive"></div>
 <div class="az-trap"><span>Exam trap</span>
 <div><b>Archive requires rehydration</b><p>Archive blobs cannot be read directly. They must be rehydrated first: this takes hours. Do not use Archive for anything that might need to be accessed quickly.</p></div>
 </div>
 </section>
 
 <section id="d3-8"><h2>Storage redundancy</h2>
+<div data-w="worked" data-d="letters"></div>
 <div class="fig"><div class="bar"><b>Decision guide</b></div><dl class="az-dec">
 <div><dt>Cost-sensitive, non-critical data</dt><dd><b><abbr title="Locally Redundant Storage">LRS</abbr></b><span>3 copies, 1 datacenter</span></dd></div>
 <div><dt><abbr title="High Availability">HA</abbr> within region, zone-failure protection</dt><dd><b><abbr title="Zone-Redundant Storage">ZRS</abbr></b><span>3 copies across 3 AZs</span></dd></div>
@@ -396,8 +418,11 @@
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>Same VNet = communicate by default; different VNets = need peering</b><p>VMs in different subnets of the SAME VNet can communicate with each other by default, no extra configuration needed. VMs in DIFFERENT VNets cannot communicate by default; they require VNet Peering (or a VPN/ExpressRoute). NSGs can be used to restrict same-VNet traffic, but absence of an NSG does not block it.</p></div>
+<div><b>Same VNet = communicate by default; different VNets = need peering</b><p>VMs in different subnets of the SAME VNet can communicate with each other by default, no extra configuration needed.</p><ul><li>VMs in DIFFERENT VNets cannot communicate by default; they require VNet Peering (or a VPN/ExpressRoute).</li><li>NSGs can be used to restrict same-VNet traffic, but absence of an NSG does not block it.</li></ul></div>
 </div>
+</section>
+<section id="d3-r"><h2>Can you explain it?</h2>
+<div data-w="recall" data-d="recall"></div>
 </section>
 </div></div>
 </article>
@@ -406,6 +431,7 @@
 <article class="wrap" id="day-4" data-d="3" data-title="Identity and governance" hidden>
 <div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d3)"></i>Domain 2, part 3, and Domain 3</span><span>30–35% of the exam</span></div><h1>Day 4: Identity and governance</h1><p class="lead">RBAC, Policy, locks, cost, monitoring.</p></div>
 <div class="lesson"><div class="prose">
+<div data-w="start" data-d="start"></div>
 <section id="d4-1"><h2>Entra ID vs <abbr title="Active Directory Domain Services">AD DS</abbr></h2>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Attribute</th><th>Entra ID (Cloud)</th><th>AD DS (On-Premises)</th></tr></thead>
@@ -438,6 +464,7 @@
 </tbody>
 </table></div></div>
 <div class="callout"><b>How Conditional Access works</b>A policy engine that runs at sign-in time. First it looks at signals:<ul><li><b>Who</b> is signing in: user identity, group membership</li><li><b>What</b> they are signing in to: which app</li><li><b>Where</b> they are: IP address, named location, country</li><li><b>How risky</b> the sign-in is: the Identity Protection risk score</li><li><b>What device</b> they use: compliant, managed, or unmanaged</li></ul><p>Then it applies a control: allow, block, require MFA, require a compliant device, or require agreed terms of use.</p><p><b>The limit:</b> it does not protect documents after access is granted. It only acts at the moment of authentication.</p></div>
+<div data-w="ask" data-d="askAccess"></div>
 </section>
 
 <section id="d4-3"><h2>RBAC: built-in roles and scope</h2>
@@ -451,9 +478,11 @@
 </tbody>
 </table></div></div>
 <p>Scope flows downward: Management Group → Subscription → Resource Group → Resource. Deny assignments override Allow at any level.</p>
+<div data-w="ask" data-d="askContrib"></div>
 </section>
 
 <section id="d4-4"><h2>Governance: RBAC vs Policy vs locks</h2>
+<div data-w="worked" data-d="tool"></div>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Tool</th><th>Controls</th><th>Scope of enforcement</th><th>Example</th></tr></thead>
 <tbody>
@@ -464,7 +493,7 @@
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam trap</span>
-<div><b>Policy vs. Locks vs. Blueprints: a three-way decision rule</b><p>"Enforce standards on new AND existing resources" → Azure Policy. "Prevent anyone (even admins) from deleting/modifying" → Resource Lock. "Repeatable compliant environment deployment for new subscriptions" → Azure Blueprints. Blueprints are for initial setup, not ongoing enforcement.</p></div>
+<div><b>Policy vs. Locks vs. Blueprints: a three-way decision rule</b><p>"Enforce standards on new AND existing resources" → Azure Policy.</p><ul><li>"Prevent anyone (even admins) from deleting/modifying" → Resource Lock.</li><li>"Repeatable compliant environment deployment for new subscriptions" → Azure Blueprints.</li><li>Blueprints are for initial setup, not ongoing enforcement.</li></ul></div>
 </div>
 <div class="fig"><div class="scroll"><table class="t">
 <thead><tr><th>Lock type</th><th>Read</th><th>Modify</th><th>Delete</th></tr></thead>
@@ -516,6 +545,7 @@
 <tr><th scope="row">Deallocate idle VMs</th><td>Compute cost</td><td>Storage still charged; must remember to deallocate</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askSpot"></div>
 </section>
 
 <section id="d4-7"><h2>Monitoring tools</h2>
@@ -533,9 +563,10 @@
 <tr><th scope="row">Application Insights</th><td>Your app</td><td><abbr title="Application Performance Management">APM</abbr>: request rates, response times, failures</td><td>Extension of Azure Monitor for app code</td></tr>
 </tbody>
 </table></div></div>
+<div data-w="ask" data-d="askRca"></div>
 <div class="az-trap"><span>Exam traps</span>
 <div><b>RCA reports → Service Health, not Azure Monitor</b><p>Post-outage root cause analysis reports are found in Azure Service Health. Not Azure Monitor. Not Log Analytics.</p></div>
-<div><b>Azure Data Lake ≠ monitoring tool</b><p>Azure Data Lake is big data storage for analytics pipelines and data science workloads, not a monitoring or logging service. To correlate events from multiple Azure resources → Log Analytics. To aggregate resource metrics and trigger alerts → Azure Monitor.</p></div>
+<div><b>Azure Data Lake ≠ monitoring tool</b><p>Azure Data Lake is big data storage for analytics pipelines and data science workloads, not a monitoring or logging service.</p><ul><li>To correlate events from multiple Azure resources → Log Analytics.</li><li>To aggregate resource metrics and trigger alerts → Azure Monitor.</li></ul></div>
 </div>
 </section>
 
@@ -552,8 +583,8 @@
 </tbody>
 </table></div></div>
 <div class="az-trap"><span>Exam traps</span>
-<div><b>Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</b><p>Azure Identity Protection protects Entra ID (cloud) identities from risky sign-ins and external threats. Microsoft Defender for Endpoint protects devices AND detects threats to on-premises Active Directory identities. These two are mirror opposites: know which environment each covers.</p></div>
-<div><b>Defender for Cloud ≠ Azure Advisor</b><p>Defender for Cloud = security posture + compliance baselines (HIPAA, PCI DSS) + security recommendations. Azure Advisor = cost, performance, reliability, and operational recommendations (not compliance). "Regulatory compliance monitoring" → Defender for Cloud. "Optimization recommendations" → Azure Advisor.</p></div>
+<div><b>Identity Protection (cloud) vs. Defender for Endpoint (on-prem AD)</b><p>Azure Identity Protection protects Entra ID (cloud) identities from risky sign-ins and external threats.</p><ul><li>Microsoft Defender for Endpoint protects devices AND detects threats to on-premises Active Directory identities.</li><li>These two are mirror opposites: know which environment each covers.</li></ul></div>
+<div><b>Defender for Cloud ≠ Azure Advisor</b><p>Defender for Cloud = security posture + compliance baselines (HIPAA, PCI DSS) + security recommendations.</p><ul><li>Azure Advisor = cost, performance, reliability, and operational recommendations (not compliance).</li><li>"Regulatory compliance monitoring" → Defender for Cloud.</li><li>"Optimization recommendations" → Azure Advisor.</li></ul></div>
 </div>
 </section>
 
@@ -569,6 +600,9 @@
 <div><b>Azure DDoS has TWO tiers, and both exist</b><p>The exam tests whether you know both tiers exist. Basic is free and automatic. Standard adds paid advanced features. Answer is YES when asked "Does Azure DDoS Protection have Basic and Standard tiers?"</p></div>
 </div>
 </section>
+<section id="d4-r"><h2>Can you explain it?</h2>
+<div data-w="recall" data-d="recall"></div>
+</section>
 </div></div>
 </article>
 
@@ -576,6 +610,7 @@
 <article class="wrap" id="day-5" data-d="5" data-title="Crash course" hidden>
 <div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--d5)"></i>All domains</span></div><h1>Day 5: Crash course</h1><p class="lead">SLA tiers, key numbers, a composite SLA diagram, decision rules, grouped traps, and the pre-exam checklist.</p></div>
 <div class="lesson"><div class="prose">
+<div data-w="start" data-d="start"></div>
 <section id="d5-1"><h2>SLA values, grouped by tier</h2>
 <p>Services are clustered at four distinct SLA tiers. Know which tier each service sits in.</p>
 <div class="fig"><div class="az-sla"><div><b>100%</b><ul><li>Azure DNS</li></ul><span>≈ 0 min downtime/year · globally distributed</span></div><div><b>99.99%</b><ul><li>Availability Zones (2+ VMs)</li><li>Storage RA-GRS / RA-GZRS (read)</li></ul><span>≈ 52 min downtime/year · requires cross-DC redundancy</span></div><div><b>99.95%</b><ul><li>Availability Set (2+ VMs)</li><li>VPN Gateway Standard+</li><li>ExpressRoute</li><li>App Service</li></ul><span>≈ 4.4 hr downtime/year</span></div><div><b>99.9%</b><ul><li>Single VM + Premium SSD</li><li>Storage LRS / ZRS / GRS</li><li>VPN Gateway Basic</li></ul><span>≈ 8.7 hr downtime/year · baseline tier</span></div><div><b>No SLA</b><ul><li>Free tier services</li></ul><span>No financial backing, not suitable for production</span></div></div></div>
@@ -589,8 +624,10 @@
 </section>
 
 <section id="d5-3"><h2>Composite SLA: series vs parallel</h2>
+<div data-w="worked" data-d="composite"></div>
 <div class="fig"><div class="bar"><b>Series: each hop makes it worse</b></div><div class="az-chain"><div><small>Web App</small><b>99.95%</b></div><i>→</i><div><small>SQL Database</small><b>99.99%</b></div><i>→</i><div><small>Storage</small><b>99.9%</b></div><i>=</i><div class="bad"><b>99.84%</b><small>0.9995 × 0.9999 × 0.999</small></div></div><div class="cap">Every dependency in the chain is multiplied. More services in series = lower composite SLA, always below the weakest link.</div></div>
 <div class="fig"><div class="bar"><b>Parallel (redundant): redundancy raises the floor</b></div><div class="az-chain"><div><small>VM, zone 1</small><b>99.99%</b></div><i>+</i><div><small>VM, zone 2</small><b>99.99%</b></div><i>=</i><div class="ok"><b>&gt; 99.99%</b><small>fails only if both zones fail</small></div></div><div class="cap">Redundancy: the whole system fails only when ALL parallel paths fail simultaneously, which dramatically improves the composite SLA.</div></div>
+<div data-w="ask" data-d="askSeries"></div>
 </section>
 
 <section id="d5-4"><h2>High-frequency decision rules</h2>
@@ -639,6 +676,7 @@
 <div><dt>"Simple HTTP queue" / "cheap" / "decoupled components"</dt><dd><b>Queue Storage</b><span>No advanced features · very low cost</span></dd></div>
 <div><dt>"IoT" / "high-volume telemetry" / "Kafka-compatible"</dt><dd><b>Event Hubs</b><span>Millions of events/sec · big data streaming</span></dd></div>
 </dl></div>
+<div data-w="ask" data-d="askWords"></div>
 </section>
 
 <section id="d5-5"><h2>All exam traps, grouped by topic</h2>
@@ -682,6 +720,7 @@
 <div><b>NSG is sufficient for a single VM; Firewall for multi-VNet</b><p>Adding an NSG inbound rule for ports 80/443 fully satisfies "expose a VM web app to the internet." Azure Firewall is the answer only when centralized inspection across multiple VNets is needed. Don't over-engineer single-VM questions.</p></div>
 <div><b>Same-VNet subnets communicate by default</b><p>VMs in different subnets of the SAME VNet can talk by default. VMs in DIFFERENT VNets cannot: they need VNet Peering. NSGs can restrict intra-VNet traffic, but without an explicit deny rule, it flows freely.</p></div>
 </div>
+<div data-w="ask" data-d="askTags"></div>
 </section>
 
 <section id="d5-6"><h2>Pre-exam checklist</h2>
@@ -740,6 +779,9 @@
 <li><label><input type="checkbox"/><span>Azure DDoS: Basic (free, always-on, automatic) vs Standard (paid, advanced mitigation, SLA-backed)</span></label></li>
 <li><label><input type="checkbox"/><span>Defender for Cloud = security posture + compliance baselines; Advisor = optimization recommendations</span></label></li>
 </ul></div>
+</section>
+<section id="d5-r"><h2>Can you explain it?</h2>
+<div data-w="recall" data-d="recall"></div>
 </section>
 </div></div>
 </article>

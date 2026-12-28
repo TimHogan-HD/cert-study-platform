@@ -572,6 +572,18 @@ const SCENARIOS = [
     await p.evaluate(() => { location.hash = 'topic-5'; });
     await p.waitForFunction(() => document.querySelector('#topic-5').open && !document.querySelector('#day-6').hidden);
   }],
+  ['pages/az900.html', 'the teaching figures answer, and recall is saved', async p => {
+    await p.evaluate(() => { location.hash = 'day-1'; });
+    assert(await p.locator('#day-1 .tc-start').isVisible(), 'day 1 does not open with its problem');
+    const ask = p.locator('#d1-1 .tc-a');
+    await ask.locator('button').nth(0).click();
+    assert(await ask.locator('.kq-msg.bad.on').isVisible(), 'a wrong answer gets no reason');
+    await ask.locator('button').nth(2).click();
+    assert(await ask.locator('.kq-msg.ok.on').isVisible(), 'the right answer is not accepted');
+    await p.locator('#d1-r [data-v=yes]').first().click();
+    await p.reload();
+    assert(/^1 of/.test(await p.locator('#d1-r .hintx').textContent()), 'recall was not saved');
+  }],
   ['pages/az900.html', 'checklist ticks persist under the existing keys', async p => {
     // Ticks saved before the page was redesigned still show, by position under the same key.
     await p.evaluate(() => { localStorage.setItem('az900v2-cloud', '{"c1":true}'); location.hash = 'd5-6'; });

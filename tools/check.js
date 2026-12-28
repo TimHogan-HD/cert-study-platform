@@ -46,6 +46,34 @@ function unbalanced(html) {
   return stack.length ? `<${stack.pop().tag}> is never closed` : null;
 }
 
+/* The teaching figures (js/teach.js): every one that is needed is there and complete, and texts are short.
+   prose also limits the text around the figures. where says which part of the file, when it holds several. */
+function teaching(file, sections, data, { prose = true, where = '' } = {}) {
+  const used = [...sections.map(s => s.html).join('').matchAll(/data-w="(ask|worked)" data-d="([^"]+)"/g)].map(m => [m[1], m[2], data[m[2]]]), n = w => used.filter(u => u[0] === w).length;
+  const { start, recall } = data;
+  if (!start?.problem || !start.idea || !(start.know?.length > 2)) report(file, 'teaching', `${where}start needs a problem, an idea, and three or more things to know`);
+  if (!recall?.id || !(recall.items?.length > 3)) report(file, 'teaching', `${where}recall needs an id and four or more items`);
+  if (n('ask') < 3 || n('worked') < 1) report(file, 'teaching', `${where}has ${n('ask')} ask and ${n('worked')} worked figures; it needs 3 and 1`);
+  // Short pieces, not paragraphs: one point in a block of text, and a list, table or figure for the rest.
+  const words = h => h.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length, long = (what, h, max) => { if (words(h) > max) report(file, 'prose', `${what} has ${words(h)} words, at most ${max}: "${h.replace(/<[^>]+>/g, '').slice(0, 50)}..."`); };
+  const text = (what, v, max) => (Array.isArray(v) ? v : [v]).forEach(x => long(what, x, max));
+  if (prose) for (const s of sections) {
+    for (const m of s.html.matchAll(/<p(?: [^>]*)?>([\s\S]*?)<\/p>/g)) long(`a paragraph in "${s.id}"`, m[1], 28);
+    for (const m of s.html.matchAll(/<li>([\s\S]*?)<\/li>/g)) long(`a bullet in "${s.id}"`, m[1], 28);
+    for (const m of s.html.matchAll(/<div class="callout[^>]*>([\s\S]*?)<\/div>/g)) if (!/<ul|<ol/.test(m[1])) long(`a callout in "${s.id}"`, m[1], 34);
+    for (const m of s.html.matchAll(/<div class="cap">([\s\S]*?)<\/div>/g)) long(`a caption in "${s.id}"`, m[1], 34);
+    if (/<\/p>\s*<p[ >]/.test(s.html)) report(file, 'prose', `two paragraphs in a row in "${s.id}"`);
+  }
+  if (start) { long('start.problem', start.problem || '', 38); long('start.idea', start.idea || '', 32); (start.points || []).forEach(x => long('a point in start', x, 18)); }
+  (recall?.items || []).forEach(x => text('a recall answer', x[1], 28));
+  for (const [w, key, d] of used) {
+    if (w === 'ask' && d) { long(`the question in "${key}"`, d.q, 40); d.o.forEach(o => long(`a reason in "${key}"`, o[2], 30)); }
+    if (w === 'worked' && d) { long(`the question in "${key}"`, d.q, 34); d.rows.flat().forEach(x => text(`a cell in "${key}"`, x, 24)); }
+    if (w === 'ask' && d && (d.o.filter(o => o[1]).length !== 1 || d.o.some(o => !o[2]))) report(file, 'teaching', `ask "${key}" needs one right answer and a reason for every answer`);
+    if (w === 'worked' && d && (!d.end || d.rows.length < 3 || d.rows.some(r => r.length !== 3))) report(file, 'teaching', `worked "${key}" needs three or more rows of see, think, do, and an end`);
+  }
+}
+
 (async () => {
   /* ── 1. Every module parses, and every relative import and asset exists ── */
   const scripts = [...walk('js'), ...walk('certs'), ...walk('api'), ...walk('pages')].filter(f => f.endsWith('.js'));
@@ -117,29 +145,7 @@ function unbalanced(html) {
         }
       }
       if (cert.teach || L.data?.start) {
-        const used = [...L.sections.map(s => s.html).join('').matchAll(/data-w="(ask|worked)" data-d="([^"]+)"/g)].map(m => [m[1], m[2], L.data[m[2]]]), n = w => used.filter(u => u[0] === w).length;
-        const { start, recall } = L.data;
-        if (!start?.problem || !start.idea || !(start.know?.length > 2)) report(file, 'teaching', 'data.start needs a problem, an idea, and three or more things to know');
-        if (!recall?.id || !(recall.items?.length > 3)) report(file, 'teaching', 'data.recall needs an id and four or more items');
-        if (n('ask') < 3 || n('worked') < 1) report(file, 'teaching', `has ${n('ask')} ask and ${n('worked')} worked figures; it needs 3 and 1`);
-        // Short pieces, not paragraphs: one point in a block of text, and a list, table or figure for the rest.
-        const words = h => h.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length, long = (what, h, max) => { if (words(h) > max) report(file, 'prose', `${what} has ${words(h)} words, at most ${max}: "${h.replace(/<[^>]+>/g, '').slice(0, 50)}..."`); };
-        const text = (what, v, max) => (Array.isArray(v) ? v : [v]).forEach(x => long(what, x, max));
-        for (const s of L.sections) {
-          for (const m of s.html.matchAll(/<p(?: [^>]*)?>([\s\S]*?)<\/p>/g)) long(`a paragraph in "${s.id}"`, m[1], 28);
-          for (const m of s.html.matchAll(/<li>([\s\S]*?)<\/li>/g)) long(`a bullet in "${s.id}"`, m[1], 28);
-          for (const m of s.html.matchAll(/<div class="callout[^>]*>([\s\S]*?)<\/div>/g)) if (!/<ul|<ol/.test(m[1])) long(`a callout in "${s.id}"`, m[1], 34);
-          for (const m of s.html.matchAll(/<div class="cap">([\s\S]*?)<\/div>/g)) long(`a caption in "${s.id}"`, m[1], 34);
-          if (/<\/p>\s*<p[ >]/.test(s.html)) report(file, 'prose', `two paragraphs in a row in "${s.id}"`);
-        }
-        if (start) { long('start.problem', start.problem || '', 38); long('start.idea', start.idea || '', 32); (start.points || []).forEach(x => long('a point in start', x, 18)); }
-        (recall?.items || []).forEach(x => text('a recall answer', x[1], 28));
-        for (const [w, key, d] of used) {
-          if (w === 'ask' && d) { long(`the question in "${key}"`, d.q, 40); d.o.forEach(o => long(`a reason in "${key}"`, o[2], 30)); }
-          if (w === 'worked' && d) { long(`the question in "${key}"`, d.q, 34); d.rows.flat().forEach(x => text(`a cell in "${key}"`, x, 24)); }
-          if (w === 'ask' && d && (d.o.filter(o => o[1]).length !== 1 || d.o.some(o => !o[2]))) report(file, 'teaching', `ask "${key}" needs one right answer and a reason for every answer`);
-          if (w === 'worked' && d && (!d.end || d.rows.length < 3 || d.rows.some(r => r.length !== 3))) report(file, 'teaching', `worked "${key}" needs three or more rows of see, think, do, and an end`);
-        }
+        teaching(file, L.sections, L.data);
       }
       linksResolve(file, read(file), routesOf(cert));
       L.quiz.forEach((q, i) => question(file, `quiz question ${i + 1}`, q));
@@ -165,6 +171,15 @@ function unbalanced(html) {
   linksResolve('js/app.js', read('js/app.js'));
   for (const m of read('js/site.js').matchAll(/'(#|pages\/)([\w.-]+)'/g)) {
     if (m[1] === '#' ? !pageRoutes.has(m[2]) : !exists(m[1] + m[2])) report('js/site.js', 'route', `${m[1]}${m[2]} does not exist`);
+  }
+
+  /* The AZ-900 days teach too. Their tables and traps keep their own length, so only the figures have limits. */
+  const { TEACH } = await load('pages/az900-teach.js');
+  for (const m of read('pages/az900.html').matchAll(/<article[^>]*id="(day-\d)"[\s\S]*?<\/article>/g)) {
+    const data = TEACH[m[1]], keys = [...m[0].matchAll(/data-w="\w+" data-d="(\w+)"/g)].map(x => x[1]);
+    for (const k of keys) if (!data?.[k]) report('pages/az900-teach.js', 'widget', `${m[1]} has no data "${k}"`);
+    for (const k of Object.keys(data || {})) if (!keys.includes(k)) report('pages/az900-teach.js', 'widget', `${m[1]} does not show "${k}"`);
+    if (data) teaching('pages/az900-teach.js', [{ html: m[0] }], data, { prose: false, where: `${m[1]}: ` });
   }
 
   /* ── 4. The API answers exactly what the pages can ask ── */
