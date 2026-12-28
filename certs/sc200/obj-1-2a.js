@@ -29,12 +29,12 @@ const data = {
     end: 'turn the job into actions, find the smallest role for each, then check what else it gives away. Two small roles are often better than one big one.',
   },
   askRule: {
-    q: 'An analyst starts a playbook by hand, and it works. Then the analyst writes an automation rule to start <b>the same playbook</b>. The rule cannot run it. Why?',
+    q: 'An analyst has Playbook Operator for a playbook, and writes an automation rule to start <b>the same playbook</b>. The rule cannot run it. Why?',
     o: [
-      ['The playbook is broken', false, 'By hand it works. So look for what is different between the two ways to start it. Who starts it each time?'],
+      ['The playbook is broken', false, 'A broken playbook would start, and then fail at a step. This one never starts. Who is trying to start it?'],
       ['The analyst\'s role is too small for rules', false, 'With too small a role, the analyst could not have written the rule. Who acts at 03:00, when the rule runs?'],
       ['The analyst needs Automation Contributor', false, 'The role fits, but it is on the wrong account. Which account starts the playbook when no person does?'],
-      ['The rule does not run as the analyst', true, 'By hand, the analyst\'s own permission counts. In a rule, the Sentinel service uses its own account, which cannot reach the playbook\'s resource group. Whoever <b>acts</b> needs the permission.'],
+      ['The rule does not run as the analyst', true, 'In a rule, the Sentinel service uses <b>its own account</b>, which cannot reach the playbook\'s resource group. By hand on an incident, both need permission: the analyst and Sentinel.'],
     ],
   },
   askPlace: {
@@ -197,7 +197,7 @@ ${row(T, 'Reader and Workbook Contributor', Y, N, N, Y, N, N)}
 <li><b>Service principal</b>, the account of a program that manages Sentinel: Microsoft Sentinel Contributor.</li></ul>
 <div class="callout trap"><b>Exam trap</b> The general Azure roles Owner, Contributor, and Reader, and the Log Analytics roles, also open the workspace. Someone may see more than their Sentinel role suggests.</div>` },
     { id: 'service', title: 'When Sentinel runs the playbook', covers: [0], html: `
-<p class="lede">If a person starts a playbook, that person needs a role. If a rule starts it, Sentinel itself needs one.</p>
+<p class="lede">A person who starts a playbook needs a role. Sentinel itself needs one too, for rules and for runs by hand on an incident.</p>
 <div data-w="steps" data-d="auto"></div>
 <div data-w="ask" data-d="askRule"></div>
 <p>The role that Sentinel gets for this is <b>Microsoft Sentinel Automation Contributor</b>. It is only for the service, <b>never for a person</b>.</p>

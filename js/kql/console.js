@@ -35,6 +35,11 @@ function grid({ cols, rows }, max = LIMIT, tint) {
 }
 
 // A task is right when every column the answer needs is there with the same values, whatever the reader called it.
+// A query's result as HTML, for the portal labs. Throws the engine's error.
+export function results(q, max = 20) {
+  const r = run(q, DB);
+  return `<p><b>${many(r.rows.length, 'row')}</b>${r.rows.length > max ? `, the first ${max} shown` : ''}</p>${r.rows.length ? `<div class="scroll">${grid(r, max).html}</div>` : ''}`;
+}
 const bag = (rs, i) => JSON.stringify(rs.rows.map(r => JSON.stringify(r[i]?.sort ? [...r[i]].sort() : r[i])).sort());
 export function matches(got, task) {
   const want = run(task.a, DB);

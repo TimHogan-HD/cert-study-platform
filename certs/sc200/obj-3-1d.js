@@ -82,7 +82,7 @@ const data = {
       ['Overview', '<p>Emails about changed bank details lead to a page that passes the real sign-in through and copies the session.</p><ul><li>Published December 11, updated December 14</li><li>Chart: alerts over time, first one on Monday</li><li>Charts: related incidents, impacted and exposed assets</li></ul>'],
       ['Analyst report', '<ul><li>How the attack works, step by step</li><li>MITRE ATT&CK techniques, such as T1539, Steal Web Session Cookie</li><li>Advanced hunting queries, ready to run</li><li>References and a log of changes</li></ul>'],
       ['Related incidents', '<p class="big">1</p><p>Active incident, severity High: started from a click in accounts payable on Monday.</p>'],
-      ['Impacted assets', '<p class="big">3</p><p>Assets with active alerts:</p><ul><li>Devices: AP-LT-07</li><li>Users: Priya Nair</li><li>Mailboxes: Priya Nair</li></ul>'],
+      ['Impacted assets', '<p class="big">3</p><p>All with active alerts. The tab also lists assets whose alerts are resolved.</p><ul><li>Devices: AP-LT-07</li><li>Users: Priya Nair</li><li>Mailboxes: Priya Nair</li></ul>'],
       ['Endpoints exposure', '<p class="big">3</p><p>Devices that miss a setting or an update this threat uses:</p><ul><li>OPS-LT-19</li><li>SAL-LT-09</li><li>FIN-LT-08</li></ul><p>None of them has an alert.</p>'],
       ['Recommended actions', '<ul><li>Require sign-in methods that a fake page cannot copy</li><li>Turn on Safe Links for email</li><li>Update the browser on 3 devices</li></ul><p>Each one shows its status and its points in Microsoft Secure Score.</p>'],
       ['Indicators', '<p>Preview. Known bad files, addresses, and domains of this threat.</p><p><b>Your organization has not been verified yet.</b> Verification is needed before the list is shown.</p>'],
@@ -290,7 +290,7 @@ ${row(WH, 'Query a published graph', '<b>Security data basics (read)</b>')}
   ],
   cards: [
     ['What is threat intelligence?', 'What is known about attackers, their methods, and the addresses, domains, and files they use.'],
-    ['Which tab shows devices with active alerts from a threat?', 'Impacted assets'],
+    ['Which tab shows the devices and users that a threat has reached?', 'Impacted assets. It lists those with active alerts and those with resolved ones.'],
     ['Which tab shows devices that could be attacked but have no alert?', 'Endpoints exposure'],
     ['Which tab has hunting queries and MITRE techniques?', 'Analyst report'],
     ['What must happen before the Indicators tab shows data?', 'Your organization must be verified. The tab is in preview.'],

@@ -5,11 +5,12 @@ export default {
   key: 'sc200', code: 'SC-200', name: 'Microsoft Security Operations Analyst', short: 'SC-200',
   page: 'sc200.html', field: 'security operations',
   blurb: 'Set up detection, respond to incidents and hunt for threats in Microsoft Defender and Sentinel, with a live query console.',
-  status: 'all lessons, exam practice to come',      // shown in the certification menu
   exam: {
     vendor: 'Microsoft', questions: '40 to 60', of: 50, minutes: 100, minutesNote: '120 if the exam has labs', passing: 700, scale: [1, 1000], dateline: 'Skills updated January 19, 2027',
     unit: 'Lessons', count: '54 skills',
     countNote: 'Question counts are an estimate from the middle of each range. Microsoft gives ranges for the weights and says most of its exams have 40 to 60 questions.',
+    // `of` is the whole exam: the case study's six questions and the yes or no set's three count in it.
+    modes: { full: { name: 'Full exam', of: 50, mcq: 37, pbq: 4, cases: 1, sets: 1, mins: 100 }, short: { name: 'Quick 20', of: 20, mcq: 18, pbq: 2, mins: 40 }, case: { name: 'Case study and set', of: 9, mcq: 0, pbq: 0, cases: 1, sets: 1, mins: 25 } },
     types: [
       ['Single questions', 'Multiple choice, drag and drop, build a list, and pick from a screen. Microsoft does not say which kinds each exam uses.'],
       ['Case studies', 'A longer description of a company, followed by several questions about it.'],
@@ -43,10 +44,42 @@ export default {
     { id: 'kql', t: 'Query console', i: 'term', d: 'Write queries against a week of practice data', page: () => import('../../js/kql/console.js').then(m => m.kqlPage) },
     { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
     { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
-    { id: 'labs', t: 'Portal labs', i: 'pbq', d: 'Set up rules, connectors, and responses', soon: 'Practice versions of the Defender and Sentinel screens the exam asks about. The query console is ready now.' },
-    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies', soon: '50 questions in 100 minutes, in the styles Microsoft uses, including case studies. It is still being written.' },
-    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day', soon: 'A day-by-day plan to your exam date. It opens together with the practice exam.' },
+    { id: 'labs', t: 'Portal labs', i: 'pbq', d: 'Do whole jobs in a practice portal' },
+    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
+    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day' },
   ],
+  // Study plan tasks beyond the lessons: [id, kind, title, minutes, link, why]. Ids are saved, so never rename one.
+  plan: {
+    after: {
+      1: [
+        ['LB-1', 'lab', 'Portal labs: device groups, attack surface reduction, and roles', 45, '#labs', 'Settings are easier to remember once you have set them'],
+        ['LB-2', 'lab', 'Portal labs: log tiers, data collection, and your own detection rules', 45, '#labs'],
+        ['KQ-1', 'drill', 'Query console: repeat the tasks of lessons 1.4a and 1.4b without hints', 30, '#kql', 'Queries appear in every domain'],
+      ],
+      2: [
+        ['LB-3', 'lab', 'Portal labs: work an incident, phishing, and identity attacks', 45, '#labs', 'Practice the order: evidence, contain, clean up'],
+        ['LB-4', 'lab', 'Portal lab: audit and content search', 15, '#labs'],
+      ],
+      3: [
+        ['LB-5', 'lab', 'Portal lab: hunt, save the evidence, and choose a job', 15, '#labs'],
+        ['KQ-2', 'drill', 'Query console: write five queries from a blank editor', 40, '#kql'],
+      ],
+    },
+    practice: [
+      ['EX-s1', 'exam', 'Quick 20 practice exam', 40, '#exam', 'Shows your weak lessons early'],
+      ['CS-1', 'exam', 'Case study and yes or no set, timed', 25, '#exam', 'Read the requirements before the questions'],
+      ['LB-6', 'lab', 'Repeat every portal lab below 100%', 40, '#labs'],
+    ],
+    finish: [
+      ['EX-s2', 'exam', 'Quick 20 practice exam', 40, '#exam'],
+      ['A-1', 'review', 'Acronym list in quiz mode', 20, '#acronyms'],
+      ['EX-f1', 'exam', 'Full practice exam (100 minutes, timed)', 110, '#exam', 'Treat it like the real thing'],
+      ['EX-r1', 'review', 'Review every miss from the full exam, then study the "Study next" list', 60, '#exam'],
+      ['EX-f2', 'exam', 'Second full practice exam', 110, '#exam', 'Aim for 800 or higher before exam day'],
+      ['EX-r2', 'review', 'Final review: weak lessons and flashcards', 45, '#cards'],
+    ],
+    examDay: 'You cannot go back to a yes or no set, so finish each one before you move on. Microsoft Learn is open during the exam, but the clock keeps running: use it for a detail, not for a topic.',
+  },
   teach: true,      // every lesson has an opening problem, a worked example, questions and recall (js/teach.js)
   // Short names of the official skill groups. They head the lists of lessons.
   groups: {

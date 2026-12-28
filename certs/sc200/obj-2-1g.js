@@ -186,7 +186,7 @@ ${row(TL, 'Go hunt', 'Open a ready query about a user, device, or address')}
 ${row(TL, 'Recommended correlations', 'See incidents that may belong to this one, without merging them')}
 </tbody></table></div>
 <details class="deep"><summary>What blast radius needs</summary><div><ul class="dense">
-<li>It needs the Microsoft Sentinel data lake and the permission Exposure management (read).</li>
+<li>It needs the Microsoft Sentinel data lake, set up before September 23, 2026, and the permission Exposure management (read).</li>
 <li>It follows a path for up to 7 steps. Older material calls the feature Attack path analysis.</li></ul></div></details>` },
     { id: 'stop', title: 'Stop it in the right order', covers: [1], html: `
 <p class="lede">Go for the source, not for where the damage shows. What you clean while the source still works gets dirty again. Two questions give you the order:</p>

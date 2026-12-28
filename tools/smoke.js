@@ -35,6 +35,34 @@ async function run(p, scope, cmd) {
   return p.locator(`${scope} .term`).textContent();
 }
 
+/* Follows "Show me how" of every task of a portal lab through the page. Every task must be accepted, and nothing else broken. */
+async function followLab(p, lab) {
+  await p.locator(`[data-id="${lab.id}"]`).click();
+  const view = p.locator('.po-view'), step = async ([op, a, v]) => {
+    if (op === 'go') await p.locator(`.po-menu [data-p="${a}"]`).click();
+    if (op === 'row') await view.locator('.po-row', { hasText: a }).first().click();
+    if (op === 'act') await view.locator('[data-act]').getByText(a, { exact: true }).click();
+    if (op === 'set') {
+      const f = view.locator(`[data-f="${a}"]`), tab = view.locator(`.po-steps [data-s="${await f.evaluate(x => x.closest('[data-step]').dataset.step)}"]`);
+      if (await tab.count()) await tab.click();
+      if (await f.locator('select').count()) await f.locator('select').selectOption({ label: v });
+      else if (Array.isArray(v)) for (const c of await f.locator('.po-many input').all()) await c.setChecked(v.includes(await c.getAttribute('value')));
+      else if (typeof v === 'boolean') await f.locator('input').setChecked(v);
+      else await f.locator('input,textarea').fill(v);
+    }
+    if (op === 'save') { const last = view.locator('.po-steps [data-s]').last(); if (await last.count()) await last.click(); await view.locator('[data-a=save]').click(); }
+    assert(!await p.locator('.po-say.bad').count(), `${lab.id}: ${op} ${a || ''} is refused: ${await p.locator('.po-say').textContent()}`);
+  };
+  for (const [i, t] of lab.tasks.entries()) {
+    for (const s of t.how) await step(s);
+    await p.locator('[data-a=check]').click();
+    assert(await p.locator(`.po-tasks [data-t="${i}"].ok`).count(), `${lab.id}: task ${i + 1} is not accepted after its own steps`);
+  }
+  assert(await p.locator('.po-tasks>ol>li.ok').count() === lab.tasks.length && !await p.locator('.po-score span').count(), `${lab.id}: ${await p.locator('.po-score').textContent()}`);
+  assert((await saved(p)).courses.sc200.pbq[lab.id].best === 100, `${lab.id}: the result is not saved`);
+  await p.locator('[data-a=list]').click();
+}
+
 /* Every query task, settings screen and row picker of a lesson must accept the answer it shows. */
 async function exercises(p, id, course = 'sc200') {
   await p.waitForFunction(() => [...document.querySelectorAll('[data-w]')].every(x => x.firstElementChild));
@@ -427,6 +455,30 @@ const SCENARIOS = [
     await go(p, '#obj-1-3a');
     assert(!await shown('1-1') && await shown('1-2') && await shown('1-3'), 'the menu forgot its state, or hid the open lesson');
   }],
+  ...[1, 2, 3, 4].map(n => ['sc200.html#labs', `portal labs ${n}: every task accepts its own steps, and the result is saved`, async p => {
+    for (const lab of (await import(pathToFileURL(path.join(ROOT, `certs/sc200/labs-${n}.js`)).href)).default) await followLab(p, lab);
+  }]),
+  ['sc200.html#labs', 'a portal lab says what is missing, and what was broken', async p => {
+    await p.locator('[data-id=lab-spray]').click();
+    await p.locator('.po-menu [data-p=analytics]').click();
+    await p.locator('[data-act="0"]').click();
+    await p.locator('.po-steps [data-s]').last().click();
+    await p.locator('[data-a=save]').click();
+    assert(/Name is still empty/.test(await p.locator('.po-say.bad').textContent()), 'an empty form is saved');
+    await p.locator('[data-a=back]').click();
+    await p.locator('.po-row').first().click();
+    await p.locator('.po-view [data-act]').getByText('Disable', { exact: true }).click();
+    await p.locator('[data-a=check]').click();
+    assert(/0 of 4/.test(await p.locator('.po-score').textContent()) && /must stay enabled/.test(await p.locator('.po-score').textContent()), 'turning off a good rule goes unnoticed');
+    await p.locator('[data-a=reset]').click();
+    assert(!await p.locator('.po-score').textContent(), 'Start over keeps the old result');
+  }],
+  ['sc200.html#plan', 'the plan holds every lesson, the labs, and two full exams', async p => {
+    const d = new Date(Date.now() + 60 * 864e5);
+    await p.locator('[data-k=date]').fill(d.toISOString().slice(0, 10)); await p.locator('[data-k=date]').dispatchEvent('change');
+    const t = await p.locator('.pl-weeks').textContent();
+    assert(await p.locator('.pl-k.learn').count() === 32 && await p.locator('.pl-k.lab').count() === 6 && /Second full practice exam/.test(t) && !/PBQ/.test(t), 'the SC-200 plan is incomplete');
+  }],
   ['sc200.html#kql', 'the exercise list opens a lesson task that accepts its answer', async p => {
     await p.waitForSelector('#kqset optgroup:nth-of-type(3) option', { state: 'attached' });
     await p.selectOption('#kqset', '0');
@@ -556,7 +608,8 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
-  ['ms700.html#exam', 'a Microsoft-style exam closes each part, and case answers stay out of Mixed review', async p => {
+  ...['ms700', 'sc200'].flatMap(c => [
+  [`${c}.html#exam`, 'a Microsoft-style exam closes each part, and case answers stay out of Mixed review', async p => {
     p.on('dialog', d => d.accept());
     const pos = () => p.textContent('.ex-pos'), next = () => p.click('.ex-foot [data-a=next]');
     await p.click('[data-m=full]');
@@ -576,16 +629,17 @@ const SCENARIOS = [
     assert(/49 of 50/.test(await pos()) && await p.isDisabled('.ex-foot [data-a=prev]'), 'a yes or no answer can be changed');
     for (let i = 0; i < 3; i++) await next();
     await p.waitForSelector('.ex-res');
-    const s = (await saved(p)).courses.ms700;
+    const s = (await saved(p)).courses[c];
     assert(s.exams.length === 1 && Object.keys(s.ans).length === 2 && !Object.keys(s.miss).length, 'the answers were not saved, or went to Mixed review');
   }],
-  ['ms700.html#exam', 'every answer grid scores full marks when solved', async p => {
-    const bad = await p.evaluate(async () => {
-      const { GRIDS } = await import('/certs/ms700/bank.js'), { mountPbq } = await import('/js/pbq.js');
+  [`${c}.html#exam`, 'every answer grid scores full marks when solved', async p => {
+    const bad = await p.evaluate(async c => {
+      const GRIDS = await (await import('/certs/index.js')).CERTS.find(x => x.key === c).pbqs(), { mountPbq } = await import('/js/pbq.js');
       return GRIDS.filter(q => { const h = mountPbq(document.createElement('div'), q, { exam: true, state: Object.fromEntries(q.rows.flatMap((r, i) => (r.cells || []).map((c, k) => [`${i}-${k}`, String(c.a)]))) }), g = h.grade(); return g.earned !== g.total || !h.answered(); }).map(q => q.id);
-    });
+    }, c);
     assert(!bad.length, `cannot be solved: ${bad}`);
   }],
+  ]),
   ['plan', 'an exam date builds a week-by-week plan that persists', async p => {
     const date = new Date(Date.now() + 56 * 864e5).toISOString().slice(0, 10);
     await p.fill('[data-k=date]', date);

@@ -274,7 +274,7 @@ ${[['Which programs started or stopped?', 'Process'], ['Which library (DLL) did 
 <h3>What you need, and the steps</h3>
 <ul class="dense">
 <li>Defender for Endpoint <b>Plan 2</b>, and <b>one</b> connected Microsoft Sentinel workspace.</li>
-<li>Windows 10 or 11 with client version 10.8805 or later, or Windows Server 2019 or later.</li></ul>
+<li>Windows 10 or 11 with client version 10.8805 or later, or Windows Server 2019 or later. Windows 10 must also be enrolled in <b>Extended Security Updates</b> (ESU).</li></ul>
 <ol class="dense">
 <li>Make the dynamic tag: <b>Settings &gt; Microsoft Defender XDR &gt; Asset Rule Management</b>. It can take an hour before devices have it.</li>
 <li>Open <b>Settings &gt; Endpoints &gt; Rules &gt; Custom Data Collection</b>. Select the workspace at the top right, even if it is connected already.</li>

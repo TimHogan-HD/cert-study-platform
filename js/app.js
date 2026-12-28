@@ -408,7 +408,7 @@ async function route() {
   else if (h === 'ready') { crumb('Practice <span>/</span> <b>Readiness</b>'); html = readyPage(cert); }
   else if (h === 'subnet') html = subnetPage();
   else if (h === 'acronyms') html = await acronymsPage();
-  else if (h === 'pbq' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
+  else if (h === 'pbq' || h === 'labs' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
   v.innerHTML = html;
   v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
   if (h.startsWith('obj-')) afterObjective(h.slice(4));
@@ -427,6 +427,7 @@ async function afterPractice({ id: h, page }, v) {
   if (h === 'acronyms') afterAcronyms();
   if (h === 'pbq') (await import('./pbq.js')).pbqPage(v, cert);
   if (h === 'exam') (await import('./exam.js')).examPage(v, cert);
+  if (h === 'labs') (await import('./labs.js')).labsPage(v, cert);
   if (h === 'plan') (await import('./plan.js')).planPage(v, cert);
 }
 addEventListener('hashchange', route);
