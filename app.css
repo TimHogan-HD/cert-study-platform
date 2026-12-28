@@ -165,9 +165,9 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 
 /* flashcards */
 .fc{perspective:1200px;margin:10px auto 14px;max-width:620px}
-.fc .in{position:relative;height:250px;transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
+.fc .in{position:relative;display:grid;min-height:250px;transition:transform .45s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;cursor:pointer}
 .fc.flip .in{transform:rotateY(180deg)}
-.fc .face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:16px;display:grid;place-items:center;padding:28px;text-align:center;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.fc .face{position:relative;grid-area:1/1;min-width:0;overflow-wrap:anywhere;backface-visibility:hidden;border:1px solid var(--line);border-radius:16px;display:grid;place-items:center;padding:38px 24px;text-align:center;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .fc .face b{font-size:clamp(20px,3vw,26px);letter-spacing:-.02em;font-weight:600}
 .fc .back{transform:rotateY(180deg);background:var(--panel)}
 .fc .back span{font-size:17px;color:var(--ink2);max-width:46ch}

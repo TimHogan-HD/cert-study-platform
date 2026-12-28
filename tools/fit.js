@@ -33,7 +33,10 @@ const WIDTHS = (opt('widths') || '360,768,1100,1440,1440w').split(',');
 const FILTER = args[0] || '';
 const WORKERS = 4;
 
-/* Runs in the page. measure(root) returns the findings under root as { kind, what, at }. */
+/* Quizzes and cards shuffle. The same order every time makes a finding repeat until it is fixed. */
+const fixed = 'function () { let n = 7; Math.random = () => (n = n * 16807 % 2147483647) / 2147483647; }';
+
+/* Runs in the page. __fit(root) returns the findings under root as { kind, what, at }. */
 function install() {
   const alpha = c => { if (!c || c === 'none' || c === 'transparent') return 0; const m = c.match(/^rgba\(.*,\s*([\d.]+)\)$/) || c.match(/\/\s*([\d.]+)\)$/); return m ? +m[1] : 1; };
   const short = s => s.trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -189,7 +192,7 @@ function install() {
       const [route, w] = job, width = parseInt(w, 10);
       let page;
       try {
-        page = await open(browser, base, route, 'light', { width, height: 900 }, w.endsWith('w') ? () => { try { localStorage.setItem('csp-menu', 'closed'); } catch {} } : null, null, true);
+        page = await open(browser, base, route, 'light', { width, height: 900 }, w.endsWith('w') ? `(${fixed})();try { localStorage.setItem('csp-menu', 'closed'); } catch {}` : `(${fixed})()`, null, true);
         const real = await page.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].filter(f => /^\W?Geist/.test(f.family)); return !f.length || f.some(x => x.status === 'loaded'); });
         if (!real && !noted) { noted = true; console.log('Note: Geist did not load, so text is measured in a fallback font and results can differ from what readers see.'); }
         await page.emulateMedia({ reducedMotion: 'reduce' });
