@@ -15,10 +15,11 @@ export function start(el, d) {
 
 /* ---------- a worked example: how an experienced analyst thinks, step by step, all visible ---------- */
 // d: { title, q, rows: [[what you see, what it tells you, what you do or decide]], query, end }. All HTML except title. The three cells are text (see txt).
-// query: when the steps build a KQL query, the finished query, shown in one block as in the editor.
+// query: when the steps build a KQL query, the finished query, shown in one block as in the editor. script: the same for PowerShell.
 export function worked(el, d) {
-  el.innerHTML = `${fig('tc-w', d.title, '<span class="hintx">Worked example</span>')}<p class="tc-q">${d.q}</p><ol>${d.rows.map(([see, think, act]) => `<li><div><b>You see</b>${txt(see)}</div><div><b>You think</b>${txt(think)}</div><div><b>So you</b>${txt(act)}</div></li>`).join('')}</ol>${d.query ? '<div data-q></div>' : ''}<div class="cap"><b>The pattern:</b> ${d.end}</div></div>`;
+  el.innerHTML = `${fig('tc-w', d.title, '<span class="hintx">Worked example</span>')}<p class="tc-q">${d.q}</p><ol>${d.rows.map(([see, think, act]) => `<li><div><b>You see</b>${txt(see)}</div><div><b>You think</b>${txt(think)}</div><div><b>So you</b>${txt(act)}</div></li>`).join('')}</ol>${d.query || d.script ? '<div data-q></div>' : ''}<div class="cap"><b>The pattern:</b> ${d.end}</div></div>`;
   if (d.query) return import('./kql/console.js').then(m => m.kqlcode(el.querySelector('[data-q]'), { q: d.query, title: 'Put together, as it looks in the editor' }));
+  if (d.script) return import('./teams/console.js').then(m => m.pscode(el.querySelector('[data-q]'), { q: d.script, title: 'Put together, as you run it' }));
 }
 
 /* ---------- one question right after an idea. Every answer explains the thinking behind it ---------- */
