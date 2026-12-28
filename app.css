@@ -492,6 +492,10 @@ pre.code b{color:#a9baff}pre.code .bad{color:#ff7b7b}pre.code .ok{color:#6fd39a}
 .cfind-in .btn[hidden]{display:none}.cfind-eg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--ink2)}.cfind-eg .btn{min-height:34px;font-weight:500}.cfind-n{min-height:24px;margin:14px 0 6px;font-weight:600;color:var(--ink)}.cfind-n:empty{min-height:0;margin:0 0 14px}.cfind-i{margin:0 0 14px;color:var(--ink2)}
 .cfind-r{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px}.cfind-r:empty{display:none}.cfind-r section{padding:14px 16px 16px;border-radius:12px;background:var(--panel)}.cfind-r h3{margin:0 0 10px;font-size:17px}.cfind-j p{margin:10px 0 0;font-size:15px;color:var(--ink2)}.cfind-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cfind-c dl{margin:0;display:grid;gap:10px}.cfind-c dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 18px;align-items:baseline}.cfind-c dt{overflow-wrap:anywhere}.cfind-c dd{margin:0;font-size:15px;color:var(--ink2)}@media (max-width:600px){.cfind-c dl>div{grid-template-columns:minmax(0,1fr)}}
+.cfind-c dd small{display:block;margin-top:2px;font-size:13px;color:var(--mut)}
+/* a job with one row for each system (js/cmdlab.js) */
+.cl-j{display:grid;gap:8px}.cl-r{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 12px;border-radius:8px;background:var(--bg)}.cl-p{font-size:14px;font-weight:600;color:var(--ink2)}.cl-c{display:grid;gap:6px;justify-items:start}.cl-c code{max-width:100%;overflow-wrap:anywhere;white-space:normal}.cl-r small{font-size:13px;color:var(--mut)}
+@media (max-width:600px){.cl-r{grid-template-columns:minmax(0,1fr) auto}.cl-c{grid-column:1/-1;grid-row:2}}
 .acr-l{display:flex;flex-wrap:wrap;gap:3px;flex:1 1 100%}
 .acr-l button{min-width:30px;height:30px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:13px;cursor:pointer;color:var(--ink2)}
 .acr-l button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -762,7 +766,7 @@ abbr.acr,.acw,.acx{display:inline}
 @media (max-width:600px){.pf-top{top:52px}.pf-cap p{font-size:14px}.pf-cap>div{padding:8px 10px}}
 /* ===== PBQ lab and practice exam (js/pbq.js, js/exam.js) ===== */
 .pbq{display:grid;gap:16px}
-.pbq-brief p{margin:0 0 10px;font-size:16px;line-height:1.55}.pbq-note{color:var(--ink2);font-size:15px!important}
+.pbq-brief .task{margin-bottom:12px}.pbq-brief p{margin:0 0 10px;font-size:16px;line-height:1.55}.pbq-note{color:var(--ink2);font-size:15px!important}
 .pbq-exhibit{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel)}
 .pbq-exl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
 .pbq-exhibit pre.code{margin:0}
@@ -1321,6 +1325,9 @@ table.stk td.num::before{white-space:normal}
 .kq-q>*{grid-row:2}
 .kq-q p{margin:0;font-size:18px;line-height:1.45;font-weight:600;color:var(--ink)}.kq-q p+p{margin-top:6px}
 .kq-q p b,.kq-q p code{font-weight:700}
+/* the same for a lab that is one task */
+.task{margin:0;padding:12px 16px 13px;border-left:4px solid var(--ac);border-radius:0 10px 10px 0;background:light-dark(var(--acbg),color-mix(in srgb,var(--acbg) 55%,var(--bg)))}.task::before{content:"Your task";display:block;margin-bottom:4px;font-size:13px;font-weight:650;color:var(--ac)}
+.task,.task p:first-child{font-size:17px;line-height:1.45;font-weight:600;color:var(--ink)}.task p{margin:0}
 .kq-msg{min-height:66px;padding:10px 16px;font-size:15px;line-height:1.45;background:var(--panel2);color:var(--ink)}
 .kq-msg b,.kq-msg span{display:block}.kq-msg span{color:var(--ink2)}
 .kq-msg.bad{background:var(--badbg)}.kq-msg.bad b{color:var(--bad)}.kq-msg.ok{background:var(--okbg)}.kq-msg.ok b{color:var(--ok)}.kq-msg.tip{background:var(--warnbg)}.kq-msg.tip b{color:var(--warn)}

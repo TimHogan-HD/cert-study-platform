@@ -202,11 +202,35 @@ function portalLabs(file, labs, cert) {
       for (const [k, m] of Object.entries(M)) if (m.of !== m.mcq + (m.pbq || 0) + (m.cases || 0) * sizes.cases + (m.sets || 0) * sizes.sets) report(`${dir}/catalog.js`, 'exam', `exam mode "${k}" says ${m.of} questions, but its parts add up to another number`);
     }
     // Every command the practice console runs has an explanation (js/cmdtips.js), and only one.
-    if (cert.commands) {
+    if (cert.commands && cert.key === 'ms700') {
       const names = (await cert.commands()).COMMANDS.flatMap(([, l]) => l).map(c => c[0].toLowerCase()), { CMDS } = await load('js/teams/cmds.js');
       for (const f of walk('js/teams').filter(f => /cmds-/.test(f))) await load(f);
       for (const c of [...Object.values(CMDS).map(c => c.name), ...(await load('js/teams/ps.js')).COMMANDS]) if (!names.includes(c.toLowerCase())) report(`${dir}/commands.js`, 'command', `${c} has no explanation`);
       names.forEach((n, i) => { if (names.indexOf(n) !== i) report(`${dir}/commands.js`, 'command', `${n} is listed twice`); });
+    }
+    // The same for the consoles of Network+. Its jobs also run, line by line, on a fresh practice network.
+    if (cert.commands && cert.key === 'netplus') {
+      const { COMMANDS, NOT_HERE, placeOf, match } = await cert.commands(), names = COMMANDS.flatMap(([, l]) => l).map(c => c[0]), file = `${dir}/commands.js`;
+      const [{ freshNet }, { makeEngine }, { cmdCommands }, { makePs }, { makeLinux }, { makeIos }, { words }] = await Promise.all(['model', 'engine', 'win-cmd', 'win-ps', 'linux', 'ios', 'common'].map(f => load(`js/net/${f}.js`)));
+      const shells = () => {
+        const E = makeEngine(freshNet()), cmd = cmdCommands(E, 'PC1');
+        return { cmd, w: { run: l => { const w = words(l); return cmd[w[0].toLowerCase()](w.slice(1)); } }, p: makePs(E, 'PC1', cmd), l: makeLinux(E, 'LNX1'), s: makeIos(E, 'SW1'), r: makeIos(E, 'R1') };
+      };
+      const S = shells(), needs = (c, at) => { const n = match(c.replace(/ <if>(?= )/, ' gi1/0/1')); if (!n || !(at === 's' ? /[scr]/ : new RegExp(at)).test(placeOf(n))) report(file, 'command', `${c} has no explanation`); };
+      for (const c of Object.keys(S.cmd)) if (!['target', 'nsQuery', 'nsHeader'].includes(c)) needs(c, 'w');
+      for (const c of S.p.complete('').filter(c => /^\w+-\w+$/.test(c))) needs(c, 'p');
+      for (const c of S.l.complete('')) needs(c, 'l');
+      for (const c of S.s.commands) if (!/^(do )?<rest>$/.test(c)) needs(c, 's');
+      names.forEach((n, i) => { if (names.indexOf(n) !== i) report(file, 'command', `${n} is listed twice`); });
+      for (const n of NOT_HERE) if (!names.includes(n)) report(file, 'command', `${n} is in NOT_HERE, but not in the list`);
+      for (const [title, , script] of (await cert.jobs()).JOBS) {
+        const on = shells(), lines = script.split('\n'), here = !lines.some(l => NOT_HERE.has(match(l.slice(3))));
+        for (const l of lines) {
+          if (!on[l[0]] || !match(l.slice(3))) { report(`${dir}/jobs.js`, 'job', `"${title}": "${l}" has no explanation`); continue; }
+          let out; try { out = here ? JSON.stringify(on[l[0]].run(l.slice(3))) ?? '' : ''; } catch (e) { out = '\\u0001' + e.message; }
+          if (out.includes('\\u0001')) report(`${dir}/jobs.js`, 'job', `"${title}": "${l}" fails in the practice console`);
+        }
+      }
     }
     // The search for commands: every job uses explained commands, and what people type finds the right job first.
     if (cert.jobs) {

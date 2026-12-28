@@ -154,5 +154,5 @@ export function mountConsole(el, opt) {
   el.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { if (busy) return; exec(b.dataset.c); }));
   term.addEventListener('mouseup', () => { if (!window.getSelection().toString() && !busy) input()?.focus({ preventScroll: true }); });
   draw();
-  return { switchTo(d) { if (!busy && devs.includes(d)) { cur = d; draw(); input().focus({ preventScroll: true }); opt.onSwitch && opt.onSwitch(d); } }, run: l => !busy && exec(l), refresh: () => { if (!busy) draw(); }, reset() { Object.keys(screens).forEach(k => delete screens[k]); draw(); } };
+  return { switchTo(d) { if (!busy && devs.includes(d)) { cur = d; draw(); input().focus({ preventScroll: true }); opt.onSwitch && opt.onSwitch(d); } }, run: l => !busy && exec(l), label: () => shellFor(lab, cur, opt.mode).label(), prompt: () => shellFor(lab, cur, opt.mode).prompt(), refresh: () => { if (!busy) draw(); }, reset() { Object.keys(screens).forEach(k => delete screens[k]); draw(); } };
 }
