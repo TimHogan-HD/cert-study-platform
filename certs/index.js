@@ -1,5 +1,5 @@
 // Certification registry. Adding a cert = a new folder with catalog.js and lesson modules,
-// plus one entry here and its own page (copy sc200.html). The shell, quizzes and flashcards are shared.
+// plus one entry here and its own page (copy sc200.html); the home page lists it by itself. The shell, quizzes and flashcards are shared.
 import netplus from './netplus/catalog.js';
 import sc200 from './sc200/catalog.js';
 

@@ -11,7 +11,7 @@ import { PORTS } from '../certs/netplus/ports.js';
 import { initAcronyms } from './acro.js';
 initAcronyms();
 import { initTutor } from './tutor.js'; initTutor();
-import { SITE, SYNC_API, certMenu, oldRoute, themeButton } from './site.js';
+import { BRAND, SITE, SYNC_API, certMenu, oldRoute, themeButton } from './site.js';
 import { startSync, syncButton } from './sync.js';
 
 {
@@ -59,7 +59,7 @@ function sidebar(route) {
     return `<div class="dom${isOpen ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><button aria-expanded="${isOpen}"><span class="num">${d.n}.0</span><span>${esc(d.name)}</span><span class="pct">${done}/${objs.length}</span>${chev}</button><div class="items">${groups(objs).map(([, list, g]) => menuGroup(g, list, route, st) + list.map(o => `<a href="#obj-${o.id}" class="${route === 'obj-' + o.id ? 'on' : ''}"><span class="num">${o.id.replace('-', '.')}</span><span>${esc(o.title)}</span>${st.done[o.id] ? '<span class="chk done"></span>' : ready(o.id) ? '<span class="chk"></span>' : ''}</a>`).join('') + (g ? '</div></div>' : '')).join('')}</div></div>`;
   }).join('');
   $('.side').innerHTML = `
-<div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b></div>
+${SITE ? `<a class="brand" href="index.html" title="All certifications">${BRAND}</a>` : `<div class="brand">${BRAND}</div>`}
 <button class="certsel" data-a="cert" aria-haspopup="true"><b>${esc(cert.short)}${cert.short === cert.code ? '' : ` <span>${cert.code}</span>`}</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
 <button class="search" data-a="search">${'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'}Search<kbd>${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd></button>
 <nav class="nav">

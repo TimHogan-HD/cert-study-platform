@@ -110,7 +110,7 @@ const tutorOn = ctx => ctx.route(/\.html/, async r => {
 
 /* Sync is switched off the same way. SYNC scenarios run with it on, and get a second device to use. */
 const SYNC = 'sync on';
-const syncOn = ctx => ctx.route(u => u.pathname === '/' || u.pathname === '/index.html', async r => {
+const syncOn = ctx => ctx.route(u => ['/', '/index.html', '/netplus.html'].includes(u.pathname), async r => {
   const res = await r.fetch();
   await r.fulfill({ response: res, body: (await res.text()).replace('name="sync-api" content=""', 'name="sync-api" content="/api/progress"') });
 });
@@ -196,8 +196,8 @@ const SCENARIOS = [
     await p.click('.certmenu a[href="pages/az900.html"]');
     await p.waitForSelector('.cram-day-tabs');
     await p.click('.page-bar a');
-    await ready(p);
-    assert(await p.locator('.side .nav').count() === 1, 'did not return to the guide');
+    await p.waitForURL(/index\.html$/); await ready(p);
+    assert(await p.locator('.pk-card').count() > 1, 'did not return to the list of certifications');
   }],
   ['home', 'certification menu closes on Escape', async p => {
     await p.click('.certsel');
@@ -278,6 +278,27 @@ const SCENARIOS = [
     await p.waitForSelector('abbr[data-acr=STP]');
     assert(/Shielded Twisted Pair/.test(await shown()), '5.2 does not say Shielded Twisted Pair');
   }],
+  ['index.html', 'the home page shows progress in each course, and continues where the reader stopped', async p => {
+    const card = k => p.locator(`.pk-card[data-c=${k}]`);
+    assert(/Not started/.test(await card('netplus').textContent()) && /Start with 1\.1/.test(await card('sc200').textContent()), 'a new reader does not get a start button');
+    await p.evaluate(() => localStorage.setItem('certstudy.progress.v1', JSON.stringify({ done: { '1-1': 5, '1-2': 6 }, last: { id: '2-2', t: 7 }, courses: { sc200: { done: { '1-1a': 5 }, last: { id: '1-1b', t: 8 } } } })));
+    await p.reload(); await ready(p);
+    assert(/2 of 25 lessons done/.test(await card('netplus').textContent()), 'Network+ progress is missing');
+    assert(/1 of 32 lessons done/.test(await card('sc200').textContent()), 'SC-200 progress is missing');
+    await card('sc200').locator('.pri').click();
+    await p.waitForURL(/sc200\.html#obj-1-1b$/); await ready(p);
+    await p.click('.side .brand');
+    await p.waitForURL(/index\.html$/); await ready(p);
+    await card('netplus').locator('.pri').click();
+    await p.waitForURL(/netplus\.html#obj-2-2$/);
+  }],
+  ['index.html', 'links from before the home page still open their Network+ page', async p => {
+    const base = new URL('/', p.url()).href;
+    for (const [from, to] of [['index.html#obj-2-2', 'netplus.html#obj-2-2'], ['#exam', 'netplus.html#exam'], ['#/netplus/domain1/obj-1-1', 'netplus.html#obj-1-1'], ['#/az104/x', 'pages/az900.html']]) {
+      await p.goto('about:blank'); await p.goto(base + from);
+      await p.waitForURL(base + to, { timeout: 5000 }).catch(() => { throw new Error(`${from} opened ${p.url()}`); });
+    }
+  }],
   ['home', 'the certification menu opens SC-200, and progress stays apart', async p => {
     await edit(p, "s.done['1-1'] = 5");
     await p.click('.certsel');
@@ -290,7 +311,7 @@ const SCENARIOS = [
     const s = await saved(p);
     assert(s.done['1-1'] && !s.done['3-1a'] && s.courses.sc200.done['3-1a'], `progress is in the wrong place: ${JSON.stringify(s)}`);
     await p.click('.certsel');
-    await p.click('.certmenu a[href="index.html"]');
+    await p.click('.certmenu a[href="netplus.html"]');
     await p.waitForFunction(() => /Network\+/.test(document.title));
     await ready(p);
     assert(/^1\//.test(await p.textContent('.facts b')), 'Network+ progress was lost');
@@ -359,7 +380,7 @@ const SCENARIOS = [
     await p.fill('.lr .term input', 'getfile C:\\Users\\sam.ortiz\\Downloads\\RemoteSupport.exe'); await p.press('.lr .term input', 'Enter');
     assert(/no copy to download/.test(await p.textContent('.lr .term')), 'a deleted file could still be downloaded');
   }],
-  ...['index.html#home', 'sc200.html#home'].map(r => [r, 'the menu keeps numbers, titles and marks in straight columns', async p => {
+  ...['home', 'sc200.html#home'].map(r => [r, 'the menu keeps numbers, titles and marks in straight columns', async p => {
     const bad = await p.evaluate(() => {
       document.querySelectorAll('.dom, .sgrp').forEach(d => d.classList.add('open'));
       const nums = [...document.querySelectorAll('.dom .num')], left = nums.map(e => Math.round(e.nextElementSibling.getBoundingClientRect().left));
