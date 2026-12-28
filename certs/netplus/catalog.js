@@ -2,7 +2,8 @@
 // (Exam Objectives v4.0). Each lesson file maps its sections to these bullets.
 export default {
   key: 'netplus', code: 'N10-009', name: 'CompTIA Network+', short: 'Network+',
-  page: 'index.html', field: 'networking',
+  page: 'netplus.html', field: 'networking',
+  blurb: 'How networks work, from cables and addresses to security and troubleshooting, with live consoles and a practice exam.',
   exam: {
     vendor: 'CompTIA', questions: 'Up to 90', of: 90, minutes: 90, passing: 720, scale: [100, 900], dateline: 'Launched June 20, 2024',
     modes: {
