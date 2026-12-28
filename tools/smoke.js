@@ -618,6 +618,28 @@ const SCENARIOS = [
     const b = await p.locator('.kq-ed pre i.o').first().boundingBox();
     await p.mouse.move(b.x + 5, b.y + 5); await tip('Get-TeamUser');
   }],
+  ['sc200.html#kql', 'a word of KQL explains itself in the list, in the editor, and in a lesson, but not in a quiz', async p => {
+    const tip = what => p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 });
+    await p.waitForSelector('.ps-ks section');
+    await p.hover('.ps-k code:text-is("arg_max()")'); await tip('arg_max()');
+    await p.fill('.kq-ed textarea', 'AlertInfo | summarize count()');
+    const b = await p.locator('.kq-ed pre i.f').first().boundingBox();
+    await p.mouse.move(b.x + 5, b.y + 5); await tip('count()');
+    await go(p, '#obj-3-1a');
+    await p.locator('.view pre i.t[data-cmd="1"]').first().hover(); await tip('DeviceProcessEvents');
+    await p.locator('.view code i[data-cmd]:text-is("summarize")').first().focus(); await tip('summarize');
+    assert(!await p.locator('.q [data-cmd="1"]').count(), 'a quiz question explains its own words');
+  }],
+  ['sc200.html#kql', 'the search turns a goal into a query, and Try it runs it', async p => {
+    await p.waitForSelector('#cfindq');
+    await p.fill('#cfindq', 'who clicked the phishing link');
+    assert(await p.textContent('.cfind-j h3') === 'Find who clicked a link', 'the wrong goal comes first');
+    assert(await p.isHidden('#kqlist') && await p.locator('.cfind-c dt').count() > 0, 'the results do not take the place of the list');
+    await p.locator('[data-try]').first().click();
+    assert((await p.inputValue('.kq-ed textarea')).startsWith('UrlClickEvents'), 'Try it does not fill the console');
+    await p.click('.kq [data-a=run]');
+    assert(await p.locator('.kq-out tbody tr').count() === 2, 'the query does not find the two clicks');
+  }],
   ['ms700.html#pwsh', 'the search turns a goal into commands, and Try it runs them', async p => {
     await p.waitForSelector('#cfindq');
     await p.fill('#cfindq', 'stop people from recording');
