@@ -1,5 +1,5 @@
 // The AZ-900 crash course: shows one day at a time, and builds the menu, the page rail and the pager from its headings.
-import { BRAND, TUTOR_API, askSite, certMenu, themeButton } from '../js/site.js';
+import { BRAND, MENU_BUTTON, TUTOR_API, askSite, certMenu, openDrawer, themeButton, wireMenu } from '../js/site.js';
 import * as FIGURES from '../js/teach.js';
 import { TEACH } from './az900-teach.js';
 
@@ -40,9 +40,8 @@ $('.certsel').onclick = e => {
   }
 };
 
-const nav = on => { side.classList.toggle('open', on); document.body.classList.toggle('nav-open', on); };
-$('.scrim').onclick = () => nav(false);
-addEventListener('keydown', e => { if (e.key === 'Escape') nav(false); });
+$('.scrim').onclick = () => openDrawer(false);
+addEventListener('keydown', e => { if (e.key === 'Escape') openDrawer(false); });
 
 // ---------- each day: rail and pager ----------
 for (const p of pages.filter(x => x.heads.length)) {
@@ -66,11 +65,11 @@ function route() {
   for (const [k, v] of [['--dom', `var(--d${d})`], ['--tint', `var(--t${d})`], ['--deep', `var(--n${d})`]]) root.setProperty(k, v);
   document.body.dataset.page = p === pages[0] ? 'home' : 'lesson';
   document.title = p === pages[0] ? 'AZ-900 crash course' : `${nameOf(p)} · AZ-900`;
-  $('.top').innerHTML = `<button class="menu" aria-label="Open navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="crumb">${p === pages[0] ? '<b>Azure Fundamentals AZ-900</b>' : `AZ-900 <span>/</span> <b>${esc(nameOf(p))}</b>`}</div>`;
-  $('.top .menu').onclick = () => nav(!side.classList.contains('open'));
+  $('.top').innerHTML = `${MENU_BUTTON}<div class="crumb">${p === pages[0] ? '<b>Azure Fundamentals AZ-900</b>' : `AZ-900 <span>/</span> <b>${esc(nameOf(p))}</b>`}</div>`;
+  wireMenu();
   $$('.dom', side).forEach(x => x.dataset.p === p.id && setOpen(x, true));
   $$('.nav a', side).forEach(a => a.classList.toggle('on', a.hash === `#${id || 'home'}`));
-  nav(false);
+  openDrawer(false);
   if (target?.matches('details')) target.open = true;
   if (target && target !== p.el) (target.matches('section') ? $('h2', target) : target).scrollIntoView();
   else scrollTo({ top: 0, behavior: 'instant' });

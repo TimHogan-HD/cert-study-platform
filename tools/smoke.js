@@ -191,6 +191,25 @@ const SCENARIOS = [
     await p.reload(); await ready(p);
     assert(await p.evaluate(() => document.documentElement.dataset.theme) === 'light', 'theme did not persist');
   }],
+  ['obj-2-1', 'lesson menu hides, stays hidden on every page, and comes back', async p => {
+    const side = p.locator('.side'), b = p.locator('.top .menu');
+    await b.click();
+    assert(!await side.isVisible() && await b.getAttribute('aria-expanded') === 'false', 'menu did not hide');
+    await go(p, 'obj-2-2');
+    for (const page of ['sc200.html', 'pages/az900.html']) {
+      assert(!await side.isVisible(), `menu came back before ${page}`);
+      await p.goto(new URL(`/${page}`, p.url()).href); await ready(p);
+    }
+    assert(!await side.isVisible(), 'menu came back on AZ-900');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await b.click();
+    assert(await p.locator('.side.open').isVisible(), 'phone menu does not open while the wide one is hidden');
+    await p.keyboard.press('Escape');
+    assert(await b.getAttribute('aria-expanded') === 'false', 'phone menu did not close');
+    await p.setViewportSize({ width: 1280, height: 900 });
+    await b.click(); await p.reload(); await ready(p);
+    assert(await side.isVisible(), 'menu did not come back');
+  }],
   ['home', 'certification menu leads to the AZ-900 page and back', async p => {
     await p.click('.certsel');
     await p.click('.certmenu a[href="pages/az900.html"]');
