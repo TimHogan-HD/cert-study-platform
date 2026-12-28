@@ -5,7 +5,6 @@ export default {
   key: 'ms700', code: 'MS-700', name: 'Microsoft Teams Administrator', short: 'MS-700',
   page: 'ms700.html', field: 'running Microsoft Teams',
   blurb: 'Plan, secure and run Microsoft Teams: networks, policies, guests, devices, meetings and calling, with a practice PowerShell console.',
-  status: 'all lessons and the practice exam, labs to come',      // shown in the certification menu
   exam: {
     vendor: 'Microsoft', questions: '40 to 60', of: 50, minutes: 100, minutesNote: '120 if the exam has labs', passing: 700, scale: [1, 1000], dateline: 'Skills updated October 27, 2026',
     unit: 'Lessons', count: '97 skills',
@@ -45,10 +44,40 @@ export default {
     { id: 'pwsh', t: 'PowerShell console', i: 'term', d: 'Run a practice company with real commands', page: () => import('../../js/teams/console.js').then(m => m.pwshPage) },
     { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
     { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
-    { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Whole jobs in practice admin centers', soon: 'Practice versions of the admin center jobs the exam asks about. The PowerShell console is ready now.' },
+    { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Whole jobs in practice admin centers' },
     { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
-    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day', soon: 'A day-by-day plan to your exam date. It opens together with the practice exam.' },
+    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day' },
   ],
+  plan: {
+    after: {
+      1: [
+        ['LB-1', 'lab', 'Admin labs: a new office, helpers with roles, and sign-in rules', 30, '#labs', 'Settings are easier to remember once you have set them'],
+        ['LB-2', 'lab', 'Admin labs: phishing, Purview, and information barriers', 45, '#labs'],
+        ['LB-3', 'lab', 'Admin labs: group rules, policy assignment, partners, and a meeting room', 60, '#labs', 'This domain is almost half of the exam'],
+        ['PS-1', 'drill', 'PowerShell console: repeat the tasks of lessons 1.3a, 1.3b and 1.4a without hints', 30, '#pwsh'],
+      ],
+      2: [['LB-4', 'lab', 'Admin labs: templates, team cleanup, channels, and apps', 55, '#labs']],
+      3: [['LB-5', 'lab', 'Admin labs: board meetings, events, phones, and a help line', 60, '#labs', 'The order of the steps matters most for phones']],
+      4: [
+        ['LB-6', 'lab', 'Admin labs: bad calls, reports, and a morning of support tickets', 45, '#labs', 'Practice finding the evidence before the fix'],
+        ['PS-2', 'drill', 'PowerShell commands: go through the list by job, and say what each one does', 25, '#pwsh'],
+      ],
+    },
+    practice: [
+      ['EX-s1', 'exam', 'Quick 20 practice exam', 40, '#exam', 'Shows your weak lessons early'],
+      ['CS-1', 'exam', 'Case study and yes or no set, timed', 25, '#exam', 'Read the requirements before the questions'],
+      ['LB-7', 'lab', 'Admin lab: bring a new company into Teams', 25, '#labs', 'One job across all four domains'],
+    ],
+    finish: [
+      ['EX-s2', 'exam', 'Quick 20 practice exam', 40, '#exam'],
+      ['A-1', 'review', 'Acronym list in quiz mode', 20, '#acronyms'],
+      ['EX-f1', 'exam', 'Full practice exam (100 minutes, timed)', 110, '#exam', 'Treat it like the real thing'],
+      ['EX-r1', 'review', 'Review every miss from the full exam, then study the "Study next" list', 60, '#exam'],
+      ['EX-f2', 'exam', 'Second full practice exam', 110, '#exam', 'Aim for 800 or higher before exam day'],
+      ['EX-r2', 'review', 'Final review: weak lessons and flashcards', 45, '#cards'],
+    ],
+    examDay: 'You cannot go back to a yes or no set, so finish each one before you move on. Microsoft Learn is open during the exam, but the clock keeps running: use it for a detail, not for a topic.',
+  },
   teach: true,      // every lesson has an opening problem, a worked example, questions and recall (js/teach.js)
   // Short names of the official skill groups. They head the lists of lessons.
   groups: {

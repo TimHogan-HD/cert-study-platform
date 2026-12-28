@@ -36,7 +36,7 @@ async function run(p, scope, cmd) {
 }
 
 /* Follows "Show me how" of every task of a portal lab through the page. Every task must be accepted, and nothing else broken. */
-async function followLab(p, lab) {
+async function followLab(p, lab, course) {
   await p.locator(`[data-id="${lab.id}"]`).click();
   const view = p.locator('.po-view'), step = async ([op, a, v]) => {
     if (op === 'go') await p.locator(`.po-menu [data-p="${a}"]`).click();
@@ -59,7 +59,7 @@ async function followLab(p, lab) {
     assert(await p.locator(`.po-tasks [data-t="${i}"].ok`).count(), `${lab.id}: task ${i + 1} is not accepted after its own steps`);
   }
   assert(await p.locator('.po-tasks>ol>li.ok').count() === lab.tasks.length && !await p.locator('.po-score span').count(), `${lab.id}: ${await p.locator('.po-score').textContent()}`);
-  assert((await saved(p)).courses.sc200.pbq[lab.id].best === 100, `${lab.id}: the result is not saved`);
+  assert((await saved(p)).courses[course].pbq[lab.id].best === 100, `${lab.id}: the result is not saved`);
   await p.locator('[data-a=list]').click();
 }
 
@@ -455,8 +455,8 @@ const SCENARIOS = [
     await go(p, '#obj-1-3a');
     assert(!await shown('1-1') && await shown('1-2') && await shown('1-3'), 'the menu forgot its state, or hid the open lesson');
   }],
-  ...[1, 2, 3, 4].map(n => ['sc200.html#labs', `portal labs ${n}: every task accepts its own steps, and the result is saved`, async p => {
-    for (const lab of (await import(pathToFileURL(path.join(ROOT, `certs/sc200/labs-${n}.js`)).href)).default) await followLab(p, lab);
+  ...[...[1, 2, 3, 4].map(n => ['sc200', n]), ...[1, 2, 3, 4, 5].map(n => ['ms700', n])].map(([c, n]) => [`${c}.html#labs`, `portal labs ${n}: every task accepts its own steps, and the result is saved`, async p => {
+    for (const lab of (await import(pathToFileURL(path.join(ROOT, `certs/${c}/labs-${n}.js`)).href)).default) await followLab(p, lab, c);
   }]),
   ['sc200.html#labs', 'a portal lab says what is missing, and what was broken', async p => {
     await p.locator('[data-id=lab-spray]').click();
@@ -473,12 +473,12 @@ const SCENARIOS = [
     await p.locator('[data-a=reset]').click();
     assert(!await p.locator('.po-score').textContent(), 'Start over keeps the old result');
   }],
-  ['sc200.html#plan', 'the plan holds every lesson, the labs, and two full exams', async p => {
+  ...[['sc200', 32, 6], ['ms700', 28, 7]].map(([c, lessons, labs]) => [`${c}.html#plan`, 'the plan holds every lesson, the labs, and two full exams', async p => {
     const d = new Date(Date.now() + 60 * 864e5);
     await p.locator('[data-k=date]').fill(d.toISOString().slice(0, 10)); await p.locator('[data-k=date]').dispatchEvent('change');
     const t = await p.locator('.pl-weeks').textContent();
-    assert(await p.locator('.pl-k.learn').count() === 32 && await p.locator('.pl-k.lab').count() === 6 && /Second full practice exam/.test(t) && !/PBQ/.test(t), 'the SC-200 plan is incomplete');
-  }],
+    assert(await p.locator('.pl-k.learn').count() === lessons && await p.locator('.pl-k.lab').count() === labs && /Second full practice exam/.test(t) && !/PBQ/.test(t), 'the plan is incomplete');
+  }]),
   ['sc200.html#kql', 'the exercise list opens a lesson task that accepts its answer', async p => {
     await p.waitForSelector('#kqset optgroup:nth-of-type(3) option', { state: 'attached' });
     await p.selectOption('#kqset', '0');
