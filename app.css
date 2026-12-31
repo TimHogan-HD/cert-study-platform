@@ -1441,12 +1441,10 @@ table.stk td.num::before{white-space:normal}
 .dom .items{background:light-dark(var(--panel),color-mix(in oklab,var(--side),var(--panel) 40%))}
 .sgrp>button .num{color:color-mix(in oklab,var(--dc),var(--tone) 45%);font-weight:600}
 .dom .chk{margin-top:2px}
-/* Each level also steps in and gets quieter: size and weight on the title, and a line in the domain's color down the side of what it holds. */
-.dom>button{font-size:15px;font-weight:700}.sgrp>button{padding-block:8px}
-.dom .items a{color:var(--ink2)}
-.dom>.items{padding-left:3px;box-shadow:inset 3px 0 color-mix(in oklab,var(--side),var(--dc) 55%)}
-.dom>.items>a,.sgrp>button{padding-left:17px}
-.sgrp>.items{margin-left:18px;padding-left:1px;box-shadow:inset 1px 0 color-mix(in oklab,var(--side),var(--dc) 45%)}
+/* Each level also steps in and gets quieter. Lessons are rounded rows inside their tier, so the selected one doesn't read as another heading. */
+.dom>button{font-size:15px;font-weight:700}.sgrp>button{padding:8px 10px 8px 20px}
+.dom .items a{width:auto;margin:0 6px 0 14px;padding:6px 4px 6px 8px;border-radius:7px;color:var(--ink2)}
+.sgrp>.items a{margin-left:24px}:is(.dom>.items:not(:has(.sgrp)),.sgrp>.items){padding-top:5px}
 :root .dom .items a.on{background:var(--bar);color:var(--ink)}:root .dom .items a.on .num{color:inherit}
 .lgrp{display:grid;grid-template-columns:32px minmax(0,1fr);font-weight:600}
 .lgrp .n{font-family:"Geist Mono",monospace}
