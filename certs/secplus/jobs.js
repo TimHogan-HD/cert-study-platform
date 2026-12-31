@@ -14,7 +14,7 @@ export const JOBS = [
   ['Test whether logs reach the central server', 'syslog siem forwarding collector arrive send test message', 'l> logger "test message"', 'Then search for the text on the central server.'],
   // Integrity
   ['Check whether a file was changed', 'hash a file checksum compare integrity modified tampered same fingerprint sha256 download', 'l> sha256sum tool.iso\np> Get-FileHash .\\tool.iso\nw> certutil -hashfile tool.iso SHA256', 'Compare the result with a value from a source that you trust.'],
-  ['Check a list of files for changes', 'verify list baseline integrity monitoring sums batch several', 'l> sha256sum -c sums.txt'],
+  ['Verify many files at once', 'saved hashes list check baseline integrity monitoring sums batch several', 'l> sha256sum -c sums.txt'],
   ['See who signed a program', 'code signing publisher signature valid trusted maker exe', 'p> Get-AuthenticodeSignature .\\setup.exe'],
   ['Check the signature of a download', 'gpg pgp verify sig author maker real', 'l> gpg --verify tool.sig tool.tar.gz'],
   // Evidence
@@ -69,6 +69,9 @@ export const TESTS = [
   ['brute force', 'Find failed sign-ins'],
   ['which ip shows up most', 'Count which address appears most often'],
   ['has this file been tampered with', 'Check whether a file was changed'],
+  ['has this file been changed', 'Check whether a file was changed'],
+  ['was this file changed', 'Check whether a file was changed'],
+  ['copy a disk as evidence', 'Copy a disk as evidence'],
   ['hash a file', 'Check whether a file was changed'],
   ['make a forensic image', 'Copy a disk as evidence'],
   ['when does my certificate expire', 'See when a certificate expires'],
