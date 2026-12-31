@@ -451,12 +451,16 @@ const SCENARIOS = [
     await p.fill('.lr .term input', 'getfile C:\\Users\\sam.ortiz\\Downloads\\RemoteSupport.exe'); await p.press('.lr .term input', 'Enter');
     assert(/no copy to download/.test(await p.textContent('.lr .term')), 'a deleted file could still be downloaded');
   }],
-  ...['home', 'sc200.html#home'].map(r => [r, 'the menu keeps numbers, titles and marks in straight columns', async p => {
+  ...['home', 'sc200.html#home'].map(r => [r, 'the menu steps each level in, and keeps its numbers, titles and marks in straight columns', async p => {
     const bad = await p.evaluate(() => {
       document.querySelectorAll('.dom, .sgrp').forEach(d => d.classList.add('open'));
-      const nums = [...document.querySelectorAll('.dom .num')], left = nums.map(e => Math.round(e.nextElementSibling.getBoundingClientRect().left));
+      const nums = [...document.querySelectorAll('.dom .num')];
+      const levels = ['.dom>button', '.sgrp>button', '.dom .items a'].map(s => [...document.querySelectorAll(`${s} .num`)]).filter(l => l.length);
+      const cols = f => levels.map(l => [...new Set(l.map(e => Math.round(f(e).getBoundingClientRect().left)))]);
+      const numbers = cols(e => e), titles = cols(e => e.nextElementSibling);
+      const crooked = c => c.some(l => l.length !== 1), flat = c => c.some((l, i) => i && l[0] <= c[i - 1][0]);
       const marks = [...document.querySelectorAll('.dom .chk, .dom button svg')].map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left + b.width / 2); });
-      return [new Set(left).size !== 1 && 'titles', new Set(marks).size !== 1 && 'marks', nums.some(e => e.scrollWidth > e.clientWidth + 1) && 'a number runs into its title'].filter(Boolean);
+      return [crooked(numbers) && 'numbers', crooked(titles) && 'titles', (flat(numbers) || flat(titles)) && 'a level is not further in than the one above', new Set(marks).size !== 1 && 'marks', nums.some(e => e.scrollWidth > e.clientWidth + 1) && 'a number runs into its title'].filter(Boolean);
     });
     assert(!bad.length, `not lined up: ${bad.join(', ')}`);
   }]),
