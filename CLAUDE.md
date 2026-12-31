@@ -26,7 +26,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `index.html`, `js/home.js` | Home page: a card per course in `certs/index.js` with the reader's progress, and the `PAGES` list in `js/site.js` below them |
 | `netplus.html`, `app.css` | App shell and all Network+ styles |
 | `js/course.js` | Which course the page shows (`cert`), read from the `course` tag |
-| `js/app.js` | Hash router (`#home`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
+| `js/app.js` | Hash router (`#home`, `#dom-1`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
 | `js/site.js` | The lesson menu's show and hide button. Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
@@ -60,7 +60,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 ### Adding a course
 
 1. Copy `sc200.html`, and change its title, description, headings and `course` tag.
-2. Add `certs/<key>/catalog.js` (use SC-200's as the model; `blurb` is its text on the home page) and `acronyms.js`, and an entry in `certs/index.js`. The certification menu and the home page fill themselves in.
+2. Add `certs/<key>/catalog.js` (use SC-200's as the model; `blurb` is its text on the home page), `domains.js` and `acronyms.js`, and an entry in `certs/index.js`. The certification menu and the home page fill themselves in.
 3. Set `teach: true` in the catalog, so that `check.js` asks for the teaching figures in every lesson.
 4. While lessons are missing, set `status` in the catalog. `check.js` then accepts gaps. A practice page with a `soon` text is listed as not ready, and one with `page` loads its own module.
 
@@ -79,6 +79,8 @@ A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and 
 **Exam questions** beyond the quizzes are in `certs/sc200/bank-*.js` (questions, grids and yes or no sets) and `case-*.js`. Append only, because progress is saved by position. Before you add some, have someone answer them without the key.
 
 To add a shared widget, write the function, add it to the exported map in its file, and add a scenario to `tools/smoke.js`.
+
+**Domain pages** (`#dom-1`) open from a domain's heading in the menu and say what the domain is about before its lessons. Their texts are in `certs/<key>/domains.js`, in the format above `domain()` in `js/app.js`, and `check.js` asks for a line for every objective. In the AZ-900 cram, a heading opens its day.
 
 ### The tutor and the API key
 
@@ -110,7 +112,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Colours come from the tokens** at the top of `app.css`, which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels.
 - **Slate blue surfaces, quiet colour.** Plain grey read as monotone, and saturated colour everywhere read as artificial, so stay between the two. The surfaces are the same slate blue on every page: `--page` is behind everything, `--panel` is the inside of a figure, `--bg` is a box on either, and `--panel2` is table heads. The dark page is not near-black.
 - **Colour only where it tells the reader something.** A lesson's page head (`--head`), labels (`--lab`) and small marks take its domain's hue, which `js/app.js` sets on the root (`--dom`, `--deep`, `--tint`). Figure title bars (`--bar`), home, and the practice pages stay slate.
-- **In the lesson menu, a row's parent is the box it sits in,** not an indent or a vertical line: an open domain is a tinted box, and the open objective is a card that lists every part (1.1a, 1.1b) with a check or an empty circle. Keep the parts in the menu, so none is missed. Each level has its own shade, strongest at the top. An objective with one lesson opens the same way as the rest.
+- **In the lesson menu, a row's parent is the box it sits in,** not an indent or a vertical line: an open domain is a tinted box, and the open objective is a card that lists every part (1.1a, 1.1b) with a check or an empty circle. Keep the parts in the menu, so none is missed. Each level has its own shade, strongest at the top. An objective with one lesson opens the same way as the rest. A domain's name opens its page, and the arrow beside it only opens the list.
 - **Fills separate things, not outlines.** On the dark theme a static box has no border, and only things a reader can tap get one. Don't nest a box in a box without a reason.
 - **Colour carries meaning.** `--key` is terms, addresses, and code. A category name sits on a 34% tint of its own colour. For text or a diagram line in a category colour, mix it with `--tone` (`tone()` in `js/components.js`).
 - **Keep text contrast high in both themes.** By the APCA measure, aim for Lc 75 or more on sentences and 60 or more on labels. Don't dim text with `opacity` to show it is secondary.

@@ -22,12 +22,12 @@ side.innerHTML = `
 <nav class="nav">
 <a href="#home">${icon('<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>')}Home</a>
 <div class="grp">6-day cram</div>
-${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dataset.d})"><button aria-expanded="false"><span class="dnum">${p.n}</span><span>${esc(p.title)}</span></button><div class="items">${p.heads.map((h, i) => `<a class="one" href="#${h.id}"><span class="num">${p.n}.${i + 1}</span><span>${esc(h.text)}</span></a>`).join('')}</div></div>`).join('')}
+${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dataset.d})"><div class="dh"><a href="#${p.id}"><span class="dnum">${p.n}</span><span>${esc(p.title)}</span></a><button aria-expanded="false" aria-label="Sections of day ${p.n}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="items">${p.heads.map((h, i) => `<a class="one" href="#${h.id}"><span class="num">${p.n}.${i + 1}</span><span>${esc(h.text)}</span></a>`).join('')}</div></div>`).join('')}
 </nav>
 <div class="foot" style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">Progress saved in this browser.</div>`;
 $('.foot').append(themeButton());
 const setOpen = (dom, on) => { dom.classList.toggle('open', on); $('button', dom).setAttribute('aria-expanded', on); };
-for (const b of $$('.dom > button', side)) b.onclick = () => { const dom = b.parentElement, on = !dom.classList.contains('open'); setOpen(dom, on); dom.toggleAttribute('data-kept', on); };
+for (const b of $$('.dh > button', side)) b.onclick = () => { const dom = b.closest('.dom'), on = !dom.classList.contains('open'); setOpen(dom, on); dom.toggleAttribute('data-kept', on); };
 $('.certsel').onclick = e => {
   certMenu(e.currentTarget, null);
   // The menu's links are written for the pages in the root folder.
@@ -73,7 +73,7 @@ function route() {
   else scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route);
-// A day's heading in the menu only opens and closes its list, so a second press on the current link must still scroll.
+// A second press on the current link must still scroll.
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { e.preventDefault(); route(); } });
 
 // The teaching figures. Recall answers are saved with the rest of the site's progress.

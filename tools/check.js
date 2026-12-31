@@ -130,7 +130,7 @@ function portalLabs(file, labs, cert) {
   }));
   const { SCENARIOS } = await load('js/net/model.js');
   const { CERTS } = await load('certs/index.js');
-  const routesOf = c => new Set(['home', 'overview', ...c.objectives.map(o => `obj-${o.id}`), ...c.practice.map(p => p.id)]);
+  const routesOf = c => new Set(['home', 'overview', ...c.domains.map(d => `dom-${d.n}`), ...c.objectives.map(o => `obj-${o.id}`), ...c.practice.map(p => p.id)]);
   const pageRoutes = routesOf(CERTS[0]);
   const linksResolve = (file, text, pageRoutes = routesOf(CERTS[0])) => {
     for (const m of text.matchAll(/href=\\?"#([\w-]+)\\?"/g)) if (!pageRoutes.has(m[1])) report(file, 'route', `link to #${m[1]}, which is not a page`);
@@ -181,6 +181,16 @@ function portalLabs(file, labs, cert) {
       L.quiz.forEach((q, i) => { QUESTIONS[`${P}${o.id}#${i}`] = `Question: ${q.q}\nOptions: ${q.o.join(' | ')}\nCorrect answer: ${[].concat(q.a).map(k => q.o[k]).join(', ')}\nExplanation shown: ${q.why}`; });
     }
     for (const id of Object.keys(cert.lessons)) if (!cert.objectives.some(o => o.id === id)) report('certs/index.js', 'lesson', `lesson ${id} is not in the catalog`);
+    // A domain page has a line for every objective, and its story names only objectives of that domain.
+    const pages = await cert.domainPages();
+    for (const d of cert.domains) {
+      const D = pages[d.n], file = `${dir}/domains.js`, say = m => report(file, 'domain', `domain ${d.n} ${m}`);
+      const keys = [...new Set(cert.objectives.filter(o => o.d === d.n).map(o => cert.groups ? o.id.match(/^\d+-\d+/)[0] : o.id))];
+      if (!D?.lead || !D.story?.[1]?.length || !(D.mix?.length > 2) || !D.links?.length) { say('needs a lead, a story, three or more pairs in mix, and links'); continue; }
+      for (const k of keys) if (!D.parts[k]) say(`has no line for ${k}`);
+      for (const k of [...Object.keys(D.parts), ...D.story[1].map(s => s[0])]) if (!keys.includes(k)) say(`names ${k}, which is not in it`);
+      for (const [n] of D.links) if (n === d.n || !cert.domains.some(x => x.n === n)) say(`links to domain ${n}`);
+    }
     if (cert.labs) portalLabs(`${dir}/labs.js`, await cert.labs(), cert);
     for (const [id, , , , link] of cert.plan ? [...Object.values(cert.plan.after).flat(), ...cert.plan.practice, ...cert.plan.finish] : []) if (!routesOf(cert).has(link.slice(1))) report(`${dir}/catalog.js`, 'plan', `task ${id} links to ${link}, which is not a page`);
     const bank = cert.bank ? await cert.bank() : {};

@@ -1,4 +1,4 @@
-// Acronym help for learners. On lesson pages, every acronym from the official list is marked:
+// Acronym help for learners. On lesson and domain pages, every acronym from the official list is marked:
 // the first use in each section or card is spelled out in place, e.g. "ARP (Address Resolution
 // Protocol)", and every use shows a hover box (tap on phones) with the full name and meaning.
 import { cert, FIRST } from './course.js';
@@ -66,7 +66,7 @@ addEventListener('scroll', hide, { passive: true });
 let q = 0;
 export async function initAcronyms() {
   await load();
-  const run = () => { q = 0; if (!/^#obj-/.test(location.hash)) return; document.querySelectorAll('main .wrap, .wrap').forEach(mark); };
+  const run = () => { q = 0; if (!/^#(obj|dom)-/.test(location.hash)) return; document.querySelectorAll('main .wrap, .wrap').forEach(mark); };
   new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.body, { childList: true, subtree: true });
   run();
 }
