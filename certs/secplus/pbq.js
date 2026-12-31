@@ -1,5 +1,6 @@
 // Performance-based questions (PBQs) for SY0-801, written in the style of the exam's simulations: a scenario,
 // an exhibit, and a task graded with partial credit. All companies, people, addresses and logs are made up.
+// SY0-801 PBQs are not described anywhere yet, so the kinds follow what trainers publish about earlier exams.
 // The format of a grid is described at the top of certs/netplus/pbq.js. Here `pick` and `match` find the answer
 // by its text, so that a list of options can change without moving an answer.
 import { SIMS } from './sims.js';
@@ -76,6 +77,22 @@ const AACT = ['Disable, look into the sign-in', 'Disable, set end dates', 'Inves
 // ---------- 5.6 phishing test ----------
 const NEXT = ['Course before mailbox access', 'Course on payment fraud', 'Keep the ongoing program', 'Short talk at shift start'];
 
+// ---------- 1.3a choosing cryptography ----------
+const CRY = ['3DES', 'AES-256', 'Argon2 with a salt', 'Digital signature', 'ECDHE key exchange', 'MD5 hash', 'SHA-256 hash'];
+const CPR = ['FTP', 'IPsec', 'S/MIME', 'SSH', 'TLS 1.0', 'TLS 1.3'];
+const CLV = ['Database column', 'Full disk', 'One file', 'Whole database'];
+
+// ---------- 4.1b hardening ----------
+const PORTS = ['Keep, admin network only', 'Keep, open to everyone', 'Local only (127.0.0.1)', 'Replace it with SFTP', 'Turn it off'];
+
+// ---------- 4.5b access problems ----------
+const WHY = ['Clock is wrong', 'Hours of the rule do not fit', 'Old password saved on a device', 'Old phone still registered', 'Signing certificate changed', 'Still in the old group'];
+const FIXA = ['Change groups to the new role', 'Check identity, register phone', 'Correct the hours of the role', 'Load the new certificate', 'Make the user an administrator', 'Set the time automatically', 'Turn MFA off for the user', 'Update it on that device'];
+
+// ---------- 4.7 incident response ----------
+const PHASE = ['Containment', 'Eradication/recovery', 'Identification', 'Investigation', 'Negotiation', 'Notification/external reporting', 'Post-incident', 'Preparation'];
+const IRDO = ['Agree who may decide, and practice', 'Answer the note through one person', 'Close the way in, restore clean data', 'Confirm that the alert is real', 'Cut the two servers off', 'Hold a review, improve the plan', 'Save memory, read logs, find the way in', 'Tell customers and authorities'];
+
 const place = `<svg viewBox="0 0 320 470" width="320" style="max-width:100%;display:block;margin:0 auto" role="img" aria-label="Network with lettered positions A to G. The internet connects to A. B hangs off A and stands in front of the web server. C is on the line between A and the core switch. D gets a mirrored copy from the core switch. Below the core switch, E is in the management zone, F in the server zone, and G in the data zone.">
   <g font-size="14" font-weight="600" text-anchor="middle" fill="var(--ink)">
   <path d="M65 21V440M65 90H250V152M65 302H250M65 371H250M65 440H250" stroke="var(--mut)" stroke-width="2" fill="none"/><path d="M65 228H250" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>
@@ -105,6 +122,32 @@ export const PBQS = [
       ['Step 7', 'Confirm that the service works', 'If it does not work, the backout plan is used. So this comes before any paperwork.'],
       ['Step 8', 'Update diagrams and SOPs, then close', 'The documents must show the confirmed result.'],
     ], ['Close the request, update SOPs later', 'Install first, ask for approval later']),
+  },
+  {
+    id: 'sp-crypto', title: 'Choose the right cryptography', obj: '1-3a', dom: 1, mins: 6, type: 'grid',
+    brief: 'Elm Street Clinic renews its systems. Choose what fits each need in the exhibit. Choose only methods that are still recommended.',
+    exhibit: T(['Need', 'What the clinic wants'], [
+      ['Backup tapes', 'Six terabytes each night. A lost tape must be unreadable.'],
+      ['Portal passwords', 'Nobody can turn the stored values back, and guessing must be slow, even with a stolen table.'],
+      ['Session key', 'Two servers agree on a new secret key for each connection, over a line that others can read.'],
+      ['X-ray archive', 'Notice when a stored file has changed. Who made the file does not matter.'],
+      ['Prescriptions', 'The pharmacy can prove which doctor issued one, and the doctor can\'t deny it.']]),
+    cols: ['Need', 'Method'],
+    rows: [
+      row('Backup tapes', pick(CRY, 'AES-256', 'Symmetric encryption is fast enough for large data. 3DES is retired.')),
+      row('Portal passwords', pick(CRY, 'Argon2 with a salt', 'It is slow on purpose, and the salt makes the thief guess for each user separately. SHA-256 alone is too fast.')),
+      row('Session key', pick(CRY, 'ECDHE key exchange', 'Each side sends only a public half. The secret itself never travels, and each connection gets a new one.')),
+      row('X-ray archive', pick(CRY, 'SHA-256 hash', 'A hash shows any change. MD5 is broken, because two different files can be made with the same hash.')),
+      row('Prescriptions', pick(CRY, 'Digital signature', 'Only the doctor has the private key. That gives non-repudiation, which a hash can\'t.')),
+      { head: ['Data on the move', 'Protocol'] },
+      row('All traffic between two clinic buildings, over the internet', pick(CPR, 'IPsec', 'It works at the network layer, so every application is covered.')),
+      row('Patients open the portal in a browser', pick(CPR, 'TLS 1.3', 'HTTPS is HTTP inside TLS. Version 1.0 is out of date and must be off.')),
+      row('An administrator types commands on a Linux server', pick(CPR, 'SSH', 'It encrypts the command line, and SFTP copies files through it.')),
+      row('One email stays unreadable on every mail server on its way', pick(CPR, 'S/MIME', 'It encrypts the message itself, from sender to reader. TLS protects only each hop.')),
+      { head: ['Stored data', 'What to encrypt'] },
+      row('Laptops of visiting nurses get lost', pick(CLV, 'Full disk', 'It covers everything on the lost device, also temporary files.')),
+      row('Database administrators must not see insurance numbers', pick(CLV, 'Database column', 'A database that is encrypted as a whole is open to the people who run it. The column needs a key of its own.')),
+    ],
   },
   {
     id: 'sp-certs', title: 'Choose and manage certificates', obj: '1-3b', dom: 1, mins: 6, type: 'grid',
@@ -278,6 +321,42 @@ export const PBQS = [
     ],
   },
   {
+    id: 'sp-harden', title: 'Harden a web server', obj: '4-1b', dom: 4, mins: 7, type: 'grid',
+    brief: 'WEB-07 runs the public shop of a garden center. Compare what the server does with what it needs. Choose the right action for each open port, and then the right setting. Nothing that is needed may stop working.',
+    exhibit: logs(
+      log('Open ports on WEB-07', `port   program    listens on
+21     vsftpd     all addresses
+22     sshd       all addresses
+23     telnetd    all addresses
+80     nginx      all addresses
+443    nginx      all addresses
+631    cupsd      all addresses
+3306   mysqld     all addresses`, 1),
+      log('Settings on WEB-07', `SELinux mode       permissive
+SSH as root        allowed
+SSH by password    allowed
+last update        9 months ago`, 1), list('What the server needs', [
+      '<b>Customers</b> use the shop with HTTPS. Port 80 only sends them on to HTTPS.',
+      '<b>Administrators</b> use SSH, always from the admin network.',
+      '<b>The web team</b> uploads pictures with FTP, also from the admin network. The upload must be encrypted from now on.',
+      '<b>The database</b> (port 3306) is used only by the shop, on this same server.',
+      '<b>Nobody</b> prints from this server (port 631), and nobody uses Telnet.'])),
+    cols: ['Port', 'Action'],
+    rows: [
+      row('21, FTP', pick(PORTS, 'Replace it with SFTP', 'FTP sends the password and the files in plain text. SFTP does the same job inside SSH on port 22, so port 21 can close.')),
+      row('22, SSH', pick(PORTS, 'Keep, admin network only', 'It is needed, but only from one network. The rest of the internet should not even see it.')),
+      row('23, Telnet', pick(PORTS, 'Turn it off', 'Nobody uses it, and it sends everything in plain text.')),
+      row('80, HTTP', pick(PORTS, 'Keep, open to everyone', 'It only sends customers on to HTTPS. Without it, some old links would fail.')),
+      row('443, HTTPS', pick(PORTS, 'Keep, open to everyone', 'This is the shop.')),
+      row('631, printing', pick(PORTS, 'Turn it off', 'A service that nobody needs is only one more way in.')),
+      row('3306, database', pick(PORTS, 'Local only (127.0.0.1)', 'The shop runs on the same server, so the database never has to answer the network.')),
+      { head: ['Setting', 'Change'] },
+      row('SELinux', pick(['Disabled', 'Enforcing', 'Leave it permissive'], 'Enforcing', 'Permissive only writes down what it would have blocked. Enforcing blocks it.')),
+      row('SSH sign-in', pick(['Keys only, no root', 'Password only, no root', 'Root only, long password'], 'Keys only, no root', 'A key can\'t be guessed. With named accounts, the log shows who did what.')),
+      row('Updates', pick(['Install all of them tonight, untested', 'Test, then install on a schedule', 'Wait until something breaks'], 'Test, then install on a schedule', 'Nine months of known holes must close, but an untested update can stop the shop.')),
+    ],
+  },
+  {
     id: 'sp-vulns', title: 'Decide what to fix first', obj: '4-3', dom: 4, mins: 8, type: 'grid',
     brief: 'A clinic received this scan report. Use the company policy to choose the deadline and the action for each finding. CVSS is the Common Vulnerability Scoring System, from 0 to 10.',
     exhibit: `${list('Policy: the first rule that fits decides', ['<b>Rule 1, false positive:</b> no deadline. Record the proof.', '<b>Rule 2, reachable from the internet,</b> and either attacked in the wild or exposing patient data: 48 hours.', '<b>Rule 3, isolated lab</b> with no route in: 30 days, whatever the score.', '<b>Rule 4, internal</b> with CVSS 7.0 or more: 14 days.', '<b>If a patch exists,</b> install it. If the vendor forbids it, isolate the system and file an exception, within the same deadline.'])}
@@ -319,6 +398,48 @@ export const PBQS = [
       row('x.devries', pick(FIND, 'Contractor without end date', 'The contract is over, but the account never expires. It was not used after the end.'), pick(AACT, 'Disable, set end dates', 'With an end date on every contractor account, this closes by itself next time.')),
       row('emergency-1', pick(FIND, 'Unexplained emergency use', 'The rule asks for an incident ticket, and there is none.'), pick(AACT, 'Investigate, new password', 'Find out who used it. The company still needs the account, so change its password.')),
       row('h.sato', pick(FIND, 'Matches the role', 'The help desk needs this right, and nothing else is there.'), pick(AACT, 'Keep as it is', 'A review also confirms what is right. Not every row is a problem.')),
+    ],
+  },
+  {
+    id: 'sp-helpdesk', title: 'Find out why six people can\'t get in', obj: '4-5b', dom: 4, mins: 7, type: 'grid',
+    brief: 'Six tickets reached the help desk of a bus company. Read the lines from the sign-in system. For each ticket, choose the cause and the smallest fix that keeps the protection.',
+    exhibit: logs(
+      log('Ticket 1: "The planning folder says access denied."', 'user      a.osei, moved from Sales to Planning on Monday\nsign-in   success, MFA passed\ngroups    Sales\nfolder    Planning: group Planning may read and write'),
+      log('Ticket 2: "My six-digit codes are always wrong."', 'user      l.brandt\npassword  correct\ncode      rejected, belongs to a time 6 minutes ahead\nphone     time set by hand'),
+      log('Ticket 3: "I approve nothing, because nothing arrives."', 'user      k.nowak, new phone since yesterday\npassword  correct\npush      sent to "Phone of k.nowak", added 2024\nresult    no answer'),
+      log('Ticket 4: "I am locked out again. I changed my password yesterday."', 'user      r.silva\n07:58:01  wrong password  from DEPOT-TABLET-2\n07:58:31  wrong password  from DEPOT-TABLET-2\n07:59:01  wrong password  from DEPOT-TABLET-2\n07:59:02  account locked'),
+      log('Ticket 5: "I can\'t sign in on the night shift."', 'user      t.adeyemi, role Dispatcher\n22:10:44  password correct, MFA passed\n22:10:45  denied by rule "Dispatcher: 06:00 to 20:00"\nnote      night shift for dispatchers started this week'),
+      log('Ticket 6: "Nobody gets into the training site."', 'users     all, only in this one app\nportal    sign-in success, MFA passed\napp       SAML signature could not be verified\nnote      sign-in portal got a new certificate on Sunday')),
+    cols: ['Ticket', 'Cause', 'Fix'], widths: '110px repeat(2,minmax(0,1fr))',
+    rows: [
+      row('Ticket 1', pick(WHY, 'Still in the old group', 'The sign-in works, so the account is fine. The folder asks for the group Planning.'), pick(FIXA, 'Change groups to the new role', 'Add Planning and remove Sales. Rights that stay behind are privilege creep.')),
+      row('Ticket 2', pick(WHY, 'Clock is wrong', 'The code is made from the time. The phone is six minutes ahead, so its codes do not fit yet.'), pick(FIXA, 'Set the time automatically', 'Then phone and server count the same time again.')),
+      row('Ticket 3', pick(WHY, 'Old phone still registered', 'The push goes to a phone from 2024. The new one was never added.'), pick(FIXA, 'Check identity, register phone', 'First make sure who is asking. An attacker would tell the same story.')),
+      row('Ticket 4', pick(WHY, 'Old password saved on a device', 'A tablet tries every 30 seconds. No person types that evenly, and it began after the change.'), pick(FIXA, 'Update it on that device', 'Unlocking alone does not last, because the tablet locks the account again.')),
+      row('Ticket 5', pick(WHY, 'Hours of the rule do not fit', 'Password and MFA are fine. The time-based rule says no.'), pick(FIXA, 'Correct the hours of the role', 'The work has changed, so the rule must follow, for all dispatchers and with approval.')),
+      row('Ticket 6', pick(WHY, 'Signing certificate changed', 'The portal signs with a new key, and the app still checks with the old one.'), pick(FIXA, 'Load the new certificate', 'Then the app can check the signature again. The accounts were never the problem.')),
+    ],
+  },
+  {
+    id: 'sp-irorder', topic: 'order', title: 'Put an incident response in order', obj: '4-7', dom: 4, mins: 6, type: 'grid',
+    brief: 'Ransomware hits two servers of a print shop, and a note demands money. The plan in the exhibit was written long before. Build the whole response in the order that the plan demands, from before the attack to the end. For each step, choose the phase and what the team does in it.',
+    exhibit: list('Incident response plan (excerpt)', [
+      '<b>Before any incident:</b> roles are agreed and the plan is practiced.',
+      '<b>Contact with attackers:</b> only after the affected systems are cut off. Repairs start when the contact has ended.',
+      '<b>Cutting systems off:</b> as soon as the memory is saved and the way in is known.',
+      '<b>Report to customers and authorities:</b> when the systems run again, and always within the legal time limit.',
+      '<b>Review meeting:</b> after the report has gone out.',
+      '<b>Search for evidence:</b> starts only when an alert is confirmed.']),
+    cols: ['Step', 'Phase', 'What the team does'], widths: '110px repeat(2,minmax(0,1fr))',
+    rows: [
+      row('Step 1', pick(PHASE, 'Preparation', 'It happens before any incident.'), pick(IRDO, 'Agree who may decide, and practice', 'In the middle of an attack, it is too late to look for phone numbers.')),
+      row('Step 2', pick(PHASE, 'Identification', 'Something is odd. First find out whether it is an incident.'), pick(IRDO, 'Confirm that the alert is real', 'A false alarm must not stop the company.')),
+      row('Step 3', pick(PHASE, 'Investigation', 'This plan, like the SY0-801 objectives, puts it before containment. In real life, the two overlap.'), pick(IRDO, 'Save memory, read logs, find the way in', 'The memory is lost when a server is switched off, so save it early.')),
+      row('Step 4', pick(PHASE, 'Containment', 'Stop the spread before you repair.'), pick(IRDO, 'Cut the two servers off', 'Isolation protects the other servers, and keeps the evidence.')),
+      row('Step 5', pick(PHASE, 'Negotiation', 'It is needed only when somebody demands something.'), pick(IRDO, 'Answer the note through one person', 'One trained contact, with lawyers and insurance informed. It is not a promise to pay.')),
+      row('Step 6', pick(PHASE, 'Eradication/recovery', 'Remove the attacker, and then bring the systems back.'), pick(IRDO, 'Close the way in, restore clean data', 'If the way in stays open, the attacker comes back after the restore.')),
+      row('Step 7', pick(PHASE, 'Notification/external reporting', 'The people concerned must know. Legal time limits often start early, so check them on the first day.'), pick(IRDO, 'Tell customers and authorities', 'Contracts and laws say who, and by when.')),
+      row('Step 8', pick(PHASE, 'Post-incident', 'It is the last phase, and it feeds the first one.'), pick(IRDO, 'Hold a review, improve the plan', 'Lessons learned count only when something changes.')),
     ],
   },
   {

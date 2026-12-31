@@ -757,7 +757,7 @@ const SCENARIOS = [
   }]),
   ['secplus.html#pbq', 'every simulation is solved by its fix, and not by a tempting shortcut', async p => {
     p.on('dialog', d => d.accept());
-    assert(await p.locator('.pbq-card').count() === 20 && await p.locator('.pbq-h').count() === 2, 'the page does not list 20 PBQs in two groups');
+    assert(await p.locator('.pbq-card').count() === 24 && await p.locator('.pbq-h').count() === 2, 'the page does not list 24 PBQs in two groups');
     const score = async want => { await p.click('.pbq-host [data-a=check]'); const s = (await p.textContent('.pbq-score')).trim(); assert(s.startsWith(want), `scores "${s}", not ${want}`); };
     const list = async n => {
       if (!await p.locator('[data-w=FW1]').count()) { await p.click('.sim-node[data-n=FW1]'); await p.click('[data-w=FW1] .sim-tabs button:has-text("Access Control List")'); }
