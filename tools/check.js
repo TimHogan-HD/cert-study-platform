@@ -211,7 +211,7 @@ function portalLabs(file, labs, cert) {
         const rows = q => { try { return run(q, DB).rows.length; } catch (e) { return e; } };
         for (const [n, , q] of list) if (q && !WORDS.later.includes(n.replace('()', '')) && !(q[0] === '|' ? tables.map(t => `${t}\n${q}`) : [q]).some(x => rows(x) > 0)) report(file, 'command', `the example of ${n} finds nothing in the practice data`);
         for (const [goal, , q] of (await load('certs/sc200/jobs.js')).JOBS) { const r = rows(q); if (!(r > 0)) report('certs/sc200/jobs.js', 'command', `"${goal}": ${r.message || 'the query finds nothing'}`); }
-      } else {
+      } else if (cert.key === 'ms700') {
         const { CMDS } = await load('js/teams/cmds.js');
         for (const f of walk('js/teams').filter(f => /cmds-/.test(f))) await load(f);
         needs.push(...Object.values(CMDS).map(c => c.name), ...(await load('js/teams/ps.js')).COMMANDS);

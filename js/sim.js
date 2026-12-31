@@ -381,11 +381,11 @@ export function mountSim(el, q, opts = {}) {
   // ---------- grading ----------
   const api = () => { const net = makeNet(N); return { N, ping: (a, ip) => net.reach(a, ip).ok, tcp: (a, ip, port) => net.reach(a, ip, { proto: 'tcp', port }).ok, dns: (a, n) => net.resolve(a, n).ok, name: (a, n) => { const r = net.resolve(a, n); return r.ok && net.reach(a, r.ip).ok; } }; };
   // A check with req only counts once the checks it names pass, so leaving the network untouched earns nothing.
-  const results = () => { const A = api(); const r = q.checks.map(c => { let ok = false; try { ok = !!c.f(A); } catch (e) { ok = false; } return { t: c.t, ok }; }); q.checks.forEach((c, i) => { if (c.req && !c.req.every(j => r[j].ok)) r[i].ok = false; }); return r; };
+  const results = () => { const A = api(); const r = q.checks.map(c => { let ok = false; try { ok = !!c.f(A); } catch (e) { ok = false; } return { t: c.t, why: c.why, ok }; }); q.checks.forEach((c, i) => { if (c.req && !c.req.every(j => r[j].ok)) r[i].ok = false; }); return r; };
   function grade() { const r = results(); return { earned: r.filter(x => x.ok).length, total: r.length }; }
   function reveal() {
     const r = results(), g = { earned: r.filter(x => x.ok).length, total: r.length };
-    el.querySelector('.pbq-fb').innerHTML = `<div class="pbq-fix${g.earned === g.total ? ' ok' : ''}"><b>${g.earned} of ${g.total} parts met</b><ul class="sim-chk">${r.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'} ${esc(x.t)}</li>`).join('')}</ul>${q.explain ? `<details class="deep"><summary>How to solve it</summary>${q.explain}</details>` : ''}</div>`;
+    el.querySelector('.pbq-fb').innerHTML = `<div class="pbq-fix${g.earned === g.total ? ' ok' : ''}"><b>${g.earned} of ${g.total} parts met</b><ul class="sim-chk">${r.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'} ${esc(x.t)}${!x.ok && x.why ? `<span style="display:block">${esc(x.why)}</span>` : ''}</li>`).join('')}</ul>${q.explain ? `<details class="deep"><summary>How to solve it</summary>${q.explain}</details>` : ''}</div>`;
     return g;
   }
   if (!exam) el.querySelector('[data-a=check]').onclick = () => {

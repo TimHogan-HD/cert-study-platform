@@ -188,7 +188,8 @@ const lazy = name => (el, d) => import('./kql/console.js').then(m => m[name](el,
 const forms = name => (el, d) => import('./forms.js').then(m => m[name](el, d));
 const soc = name => (el, d) => import('./soc.js').then(m => m[name](el, d));
 const teams = name => (el, d) => import('./teams/console.js').then(m => m[name](el, d));
-export const WIDGETS = { socket, tcp, ipsec, cast, ports, 'port-drill': (el) => portDrill(el, +(el.dataset.n || 12)), term, kql: lazy('kql'), kqlflow: lazy('kqlflow'), kqltests: lazy('kqltests'), kqlgroup: lazy('kqlgroup'), kqlcode: lazy('kqlcode'), pwsh: teams('pwsh'), pscode: teams('pscode'), steps: forms('steps'), windows: soc('windows'), ruletuner: soc('ruletuner'), liveresp: soc('liveresp'), form: forms('form'), triage: forms('triage'), start, worked, ask, recall };
+const logs = name => (el, d) => import('./logs.js').then(m => m[name](el, d));
+export const WIDGETS = { socket, tcp, ipsec, cast, ports, 'port-drill': (el) => portDrill(el, +(el.dataset.n || 12)), term, kql: lazy('kql'), kqlflow: lazy('kqlflow'), kqltests: lazy('kqltests'), kqlgroup: lazy('kqlgroup'), kqlcode: lazy('kqlcode'), pwsh: teams('pwsh'), pscode: teams('pscode'), steps: forms('steps'), windows: soc('windows'), ruletuner: soc('ruletuner'), liveresp: soc('liveresp'), form: forms('form'), triage: forms('triage'), logdesk: logs('logdesk'), start, worked, ask, recall };
 // `own` holds figures that only one lesson uses. The lesson exports them as `widgets`.
 export function hydrate(root, data = {}, own = {}) {
   root.querySelectorAll('[data-w]').forEach(el => { const f = own[el.dataset.w] || WIDGETS[el.dataset.w] || COMPONENTS[el.dataset.w] || COMPONENTS2[el.dataset.w] || SUBNET[el.dataset.w]; if (f) { try { f(el, data[el.dataset.d], el.dataset.d); } catch (e) { el.innerHTML = `<div class="callout trap"><b>Widget error</b>${esc(e.message)}</div>`; console.error(e); } } });

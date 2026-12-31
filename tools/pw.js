@@ -114,7 +114,7 @@ const ready = page => page.waitForFunction(() => {
 /* Every page of a checkout, read from the files so the list cannot go stale. */
 async function routes(root) {
   const { CERTS } = await import(pathToFileURL(path.join(root, 'certs/index.js')).href);
-  const pages = fs.readdirSync(path.join(root, 'pages')).filter(f => f.endsWith('.html')).map(f => `pages/${f}`);
+  const pages = fs.readdirSync(path.join(root, 'pages')).filter(f => f.endsWith('.html') && !fs.readFileSync(path.join(root, 'pages', f), 'utf8').includes('http-equiv="refresh"')).map(f => `pages/${f}`);
   return ['index.html', ...CERTS.flatMap(c => {
     // Lessons that are not built share one placeholder page, so one of them is enough.
     const built = c.objectives.filter(o => c.lessons[o.id]), next = c.objectives.find(o => !c.lessons[o.id]);

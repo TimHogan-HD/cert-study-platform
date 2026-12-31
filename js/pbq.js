@@ -30,7 +30,7 @@ export function mountPbq(el, q, opts = {}) {
     <div class="pbq-brief"><p>${q.brief}</p>${q.exhibit ? `<div class="pbq-exhibit"><div class="pbq-exl">Exhibit</div>${q.exhibit}</div>` : ''}</div>
     ${q.dnd ? `<div class="dnd-pool" aria-label="Items to place">${shuffle(pool.map((o, i) => i)).map(i => `<button type="button" class="dnd-chip" draggable="true" data-i="${i}">${esc(pool[i])}</button>`).join('')}</div><p class="pbq-note">Drag each item onto its target, or tap an item and then tap the target. Tap a placed item to remove it.</p>` : ''}
     <div class="pbq-grid" style="--n:${q.cols.length}${q.widths ? `;--w:${q.widths}` : ''}"><div class="pbq-hd">${q.cols.map(c => `<span>${esc(c)}</span>`).join('')}</div>
-    ${q.rows.map((row, r) => row.head ? `<div class="pbq-hd pbq-part">${row.head.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : `<div class="pbq-row${row.cells.length === 1 && q.cols.length > 2 ? ' one' : ''}" data-r="${r}"><span class="pbq-lb">${esc(row.label)}</span>${row.cells.map((c, k) => `<span class="pbq-c" data-l="${esc(colsOf(r)[k + 1] || '')}">${cellHtml(c, r, k)}</span>`).join('')}</div>`).join('')}</div>
+    ${q.rows.map((row, r) => row.head ? `<div class="pbq-hd pbq-part${row.head.length > 2 && !row.head.slice(2).join('') ? ' one' : ''}">${row.head.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : `<div class="pbq-row${row.cells.length === 1 && q.cols.length > 2 ? ' one' : ''}" data-r="${r}"><span class="pbq-lb">${esc(row.label)}</span>${row.cells.map((c, k) => `<span class="pbq-c" data-l="${esc(colsOf(r)[k + 1] || '')}">${cellHtml(c, r, k)}</span>`).join('')}</div>`).join('')}</div>
     <div class="pbq-bar">${exam ? '' : '<button class="btn pri" data-a="check">Check answers</button>'}<button class="btn" data-a="reset">Reset All Answers</button><span class="pbq-score" aria-live="polite"></span></div>
     <div class="pbq-fb"></div></div>`;
   el.querySelectorAll('input[data-key],select[data-key]').forEach(i => i.oninput = i.onchange = () => { ans[i.dataset.key] = i.value; opts.onChange && opts.onChange(ans); if (shown) clearMarks(); });
@@ -102,19 +102,19 @@ function mountLab(el, q, opts) {
 
 // ---------- PBQ lab page ----------
 export async function pbqPage(el, cert) {
-  const PBQS = await cert.pbqs();
+  const PBQS = await cert.pbqs(), txt = cert.pbqText || {}; // a course can replace the texts of this page
   function list() {
     const st = store.get().pbq || {};
     const card = q => { const s = st[q.id]; return `<button class="pbq-card" data-id="${q.id}"><span class="pbq-k"><i style="background:light-dark(var(--t${q.obj[0]}),var(--n${q.obj[0]}))">${q.obj.replace('-', '.')}</i>${q.type === 'lab' ? 'Deep lab' : q.type === 'sim' ? 'Simulation' : q.dnd ? 'Drag and drop' : 'Exhibit and answer grid'} · about ${q.mins} min</span><b>${esc(q.title)}</b><span class="pbq-best">${s ? `Best ${s.best}%` : 'Not attempted'}</span></button>`; };
-    const grp = (h, p, qs) => `<h2 class="pbq-h">${h}</h2><p class="pbq-hp">${p}</p><div class="pbq-cards">${qs.map(card).join('')}</div>`;
-    el.innerHTML = `<div class="wrap" style="max-width:980px"><div class="head"><h1>PBQ lab</h1><p class="lead">Performance-based questions (PBQs) ask you to do something, not just pick an answer. CompTIA says partial credit may be given, so answer every part. Candidates report 5 or 6 of them at the start of the exam, and they take the most time.</p></div>
-      ${grp('Network simulations', 'Built like CompTIA\'s official sample: click devices on a diagram, run a few commands, and fix settings in tabbed windows. The command prompt supports only what the task needs, as on the exam.', PBQS.filter(q => q.type === 'sim'))}
-      ${grp('Exhibits, matching, and ordering', 'Read an exhibit and fill in or place the answers. Some use drag and drop.', PBQS.filter(q => q.type === 'grid'))}
+    const grp = (h, p, qs) => !qs.length ? '' : `<h2 class="pbq-h">${h}</h2><p class="pbq-hp">${p}</p><div class="pbq-cards">${qs.map(card).join('')}</div>`;
+    el.innerHTML = `<div class="wrap" style="max-width:980px"><div class="head"><h1>PBQ lab</h1><p class="lead">${txt.lead || 'Performance-based questions (PBQs) ask you to do something, not just pick an answer. CompTIA says partial credit may be given, so answer every part. Candidates report 5 or 6 of them at the start of the exam, and they take the most time.'}</p></div>
+      ${grp('Network simulations', txt.sim || 'Built like CompTIA\'s official sample: click devices on a diagram, run a few commands, and fix settings in tabbed windows. The command prompt supports only what the task needs, as on the exam.', PBQS.filter(q => q.type === 'sim'))}
+      ${grp('Exhibits, matching, and ordering', txt.grid || 'Read an exhibit and fill in or place the answers. Some use drag and drop.', PBQS.filter(q => q.type === 'grid'))}
       ${grp('Deep labs', 'A full command line on every device, including Cisco IOS configuration. Harder than the exam, and good for really learning the fix.', PBQS.filter(q => q.type === 'lab'))}</div>`;
     el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => open(PBQS.find(q => q.id === b.dataset.id)));
   }
   function open(q) {
-    el.innerHTML = `<div class="wrap" style="max-width:${q.type === 'sim' ? 1100 : 980}px"><div class="head"><button class="btn sm" data-a="back" style="align-self:flex-start;justify-self:start;width:auto">← All PBQs</button><h1 style="margin-top:12px">${esc(q.title)}</h1><p class="lead">Objective ${q.obj.replace('-', '.')} · about ${q.mins} minutes</p></div><div class="pbq-host"></div></div>`;
+    el.innerHTML = `<div class="wrap" style="max-width:${q.type === 'sim' ? 1100 : 980}px"><div class="head"><button class="btn sm" data-a="back" style="align-self:flex-start;justify-self:start;width:auto">← All PBQs</button><h1 style="margin-top:12px">${esc(q.title)}</h1><p class="lead">${/[a-z]$/.test(q.obj) ? 'Lesson' : 'Objective'} ${q.obj.replace('-', '.')} · about ${q.mins} minutes</p></div><div class="pbq-host"></div></div>`;
     el.querySelector('[data-a=back]').onclick = list;
     mountPbq(el.querySelector('.pbq-host'), q);
     scrollTo(0, 0);

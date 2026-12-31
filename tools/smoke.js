@@ -67,7 +67,7 @@ async function followLab(p, lab, course) {
 async function exercises(p, id, course = 'sc200') {
   await p.waitForFunction(() => [...document.querySelectorAll('[data-w]')].every(x => x.firstElementChild));
   const right = async (box, name) => assert(/^(Right|All of them)/.test(await box.locator('.kq-msg').textContent()), `${name}: its own answer is not accepted: ${await box.locator('.kq-msg').textContent()}`);
-  for (const [sel, show, go] of [['.kq', 'answer', 'run'], ['.fm', 'show', 'check']]) for (const box of await p.locator(sel).all()) {
+  for (const [sel, show, go] of [['.kq', 'answer', 'run'], ['.fm', 'show', 'check'], ['.lg', 'show', 'check']]) for (const box of await p.locator(sel).all()) {
     if (!await box.locator(`[data-a=${show}]`).count()) continue;
     const tabs = await box.locator('.kq-nav button').all();
     for (const b of tabs.length ? tabs : [null]) { await b?.click(); await box.locator(`[data-a=${show}]`).click(); await box.locator(`[data-a=${go}]`).click(); await right(box, b ? await b.textContent() : sel); }
@@ -344,7 +344,7 @@ const SCENARIOS = [
   }],
   ['index.html', 'links from before the home page still open their Network+ page', async p => {
     const base = new URL('/', p.url()).href;
-    for (const [from, to] of [['index.html#obj-2-2', 'netplus.html#obj-2-2'], ['#exam', 'netplus.html#exam'], ['#/netplus/domain1/obj-1-1', 'netplus.html#obj-1-1'], ['#/az104/x', 'pages/az900.html']]) {
+    for (const [from, to] of [['index.html#obj-2-2', 'netplus.html#obj-2-2'], ['#exam', 'netplus.html#exam'], ['#/netplus/domain1/obj-1-1', 'netplus.html#obj-1-1'], ['#/az104/x', 'pages/az900.html'], ['#/secplus/x', 'secplus.html'], ['pages/secplus.html', 'secplus.html']]) {
       await p.goto('about:blank'); await p.goto(base + from);
       await p.waitForURL(base + to, { timeout: 5000 }).catch(() => { throw new Error(`${from} opened ${p.url()}`); });
     }
@@ -380,7 +380,20 @@ const SCENARIOS = [
     await p.waitForSelector('.kq-nav');
     assert(await p.locator('.kq').nth(1).locator('.kq-nav .done').count() === 1, 'the finished task was not remembered');
   }],
-  ...[...fs.readFileSync(path.join(ROOT, 'certs/index.js'), 'utf8').matchAll(/'\.\/(sc200|ms700)\/obj-([\w-]+)\.js'/g)].map(m => [`${m[1]}.html#obj-${m[2]}`, 'every exercise accepts its own answer', p => exercises(p, m[2], m[1])]),
+  ...[...fs.readFileSync(path.join(ROOT, 'certs/index.js'), 'utf8').matchAll(/'\.\/(sc200|ms700|secplus)\/obj-([\w-]+)\.js'/g)].map(m => [`${m[1]}.html#obj-${m[2]}`, 'every exercise accepts its own answer', p => exercises(p, m[2], m[1])]),
+  ['secplus.html#obj-4-8a', 'the log viewer filters and counts, explains a wrong line, and remembers the right one', async p => {
+    await p.waitForSelector('.lg-o [data-l]');
+    const box = p.locator('.lg'), msg = box.locator('.kq-msg'), check = box.locator('[data-a=check]');
+    await box.locator('[data-src=dns]').click(); await box.locator('[data-by=dns] [data-c="0"]').click();
+    await box.locator('[data-v]').first().click();
+    assert(await box.locator('.lg-o [data-l]').count() === 12, 'tapping the largest count does not list the 12 lookups of the beacon');
+    await box.locator('[data-src=web]').click(); await box.locator('.lg-f input').fill('dana paper -zip');
+    assert(await box.locator('.lg-o [data-l]').count() > 0 && await box.locator('[data-l=zip]').count() === 0, 'a word with a minus does not hide lines');
+    await box.locator('[data-l=page]').click(); await check.click();
+    assert(/does not prove it/.test(await msg.textContent()) && /11 seconds later/.test(await msg.textContent()), `wrong message: ${await msg.textContent()}`);
+    await box.locator('.lg-f input').fill(''); await box.locator('[data-l=zip]').click(); await check.click();
+    assert(/^Right/.test(await msg.textContent()) && (await saved(p)).courses.secplus.labs['log:48a-in'], 'the right line was not accepted and saved');
+  }],
   ['ms700.html#obj-1-3b', 'the PowerShell console explains a mistake, keeps changes, and accepts another way to the goal', async p => {
     await p.waitForSelector('.ps .kq-nav');
     const box = p.locator('.ps'), msg = box.locator('.kq-msg'), ta = box.locator('textarea'), go = async q => { await ta.fill(q); await ta.press('Control+Enter'); return msg.textContent(); };
@@ -455,8 +468,8 @@ const SCENARIOS = [
     await go(p, '#obj-1-3a');
     assert(!await shown('1-1') && await shown('1-2') && await shown('1-3'), 'the menu forgot its state, or hid the open lesson');
   }],
-  ...[...[1, 2, 3, 4].map(n => ['sc200', n]), ...[1, 2, 3, 4, 5].map(n => ['ms700', n])].map(([c, n]) => [`${c}.html#labs`, `portal labs ${n}: every task accepts its own steps, and the result is saved`, async p => {
-    for (const lab of (await import(pathToFileURL(path.join(ROOT, `certs/${c}/labs-${n}.js`)).href)).default) await followLab(p, lab, c);
+  ...[...[1, 2, 3, 4].map(n => ['sc200', `labs-${n}`]), ...[1, 2, 3, 4, 5].map(n => ['ms700', `labs-${n}`]), ['secplus', 'labs']].map(([c, f]) => [`${c}.html#labs`, `portal labs, ${f}.js: every task accepts its own steps, and the result is saved`, async p => {
+    for (const lab of (await import(pathToFileURL(path.join(ROOT, `certs/${c}/${f}.js`)).href)).default) await followLab(p, lab, c);
   }]),
   ['sc200.html#labs', 'a portal lab says what is missing, and what was broken', async p => {
     await p.locator('[data-id=lab-spray]').click();
@@ -630,6 +643,26 @@ const SCENARIOS = [
     await p.locator('.view code i[data-cmd]:text-is("summarize")').first().focus(); await tip('summarize');
     assert(!await p.locator('.q [data-cmd="1"]').count(), 'a quiz question explains its own words');
   }],
+  ['secplus.html#exam', 'the Security+ exam starts with five PBQs, one of them a simulation, and is saved', async p => {
+    p.on('dialog', d => d.accept());
+    await p.click('[data-m=full]');
+    let sims = 0;
+    for (let i = 0; i < 5; i++) { assert(!await p.locator('.ex-body .opt').count(), `question ${i + 1} is not a PBQ`); sims += await p.locator('.ex-body .simx, .ex-body [class*=sim]').count() ? 1 : 0; await p.click('.ex-foot [data-a=next]'); }
+    assert(/6 of 90/.test(await p.textContent('.ex-pos')) && await p.locator('.ex-body .opt').count() >= 4, 'multiple choice does not follow the PBQs');
+    assert(sims === 1, `${sims} simulations instead of one`);
+    await p.locator('.ex-body .opt').first().click();
+    await p.click('.ex-top [data-a=review]');
+    await p.click('.ex-rev [data-a=submit]');
+    await p.waitForFunction(() => (JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').courses?.secplus?.exams || []).length === 1);
+  }],
+  ['secplus.html#commands', 'the command search finds a goal, and a command explains itself', async p => {
+    await p.waitForSelector('#cfindq');
+    await p.locator('#clist code[data-cmd="1"]').first().hover();
+    assert(await p.locator('#cmdtip.on').count() === 1, 'a command in the list does not explain itself');
+    await p.fill('#cfindq', 'has this file been changed');
+    assert(await p.textContent('.cfind-j h3') === 'Check whether a file was changed', 'the wrong job comes first');
+    assert(await p.isHidden('#clist') && await p.locator('.cfind-c dt').count() > 0, 'the results do not take the place of the list');
+  }],
   ['sc200.html#kql', 'the search turns a goal into a query, and Try it runs it', async p => {
     await p.waitForSelector('#cfindq');
     await p.fill('#cfindq', 'who clicked the phishing link');
@@ -709,14 +742,58 @@ const SCENARIOS = [
     const s = (await saved(p)).courses[c];
     assert(s.exams.length === 1 && Object.keys(s.ans).length === 2 && !Object.keys(s.miss).length, 'the answers were not saved, or went to Mixed review');
   }],
-  [`${c}.html#exam`, 'every answer grid scores full marks when solved', async p => {
-    const bad = await p.evaluate(async c => {
-      const GRIDS = await (await import('/certs/index.js')).CERTS.find(x => x.key === c).pbqs(), { mountPbq } = await import('/js/pbq.js');
-      return GRIDS.filter(q => { const h = mountPbq(document.createElement('div'), q, { exam: true, state: Object.fromEntries(q.rows.flatMap((r, i) => (r.cells || []).map((c, k) => [`${i}-${k}`, String(c.a)]))) }), g = h.grade(); return g.earned !== g.total || !h.answered(); }).map(q => q.id);
-    }, c);
-    assert(!bad.length, `cannot be solved: ${bad}`);
-  }],
   ]),
+  ...['ms700.html#exam', 'sc200.html#exam', 'secplus.html#pbq'].map(route =>
+  [route, 'every answer grid scores nothing untouched and full marks when solved', async p => {
+    const bad = await p.evaluate(async c => {
+      const PBQS = await (await import('/certs/index.js')).CERTS.find(x => x.key === c).pbqs(), { mountPbq } = await import('/js/pbq.js');
+      const mount = (q, state) => mountPbq(document.createElement('div'), q, { exam: true, state });
+      return PBQS.filter(q => q.type !== 'sim').filter(q => {
+        const h = mount(q, Object.fromEntries(q.rows.flatMap((r, i) => (r.cells || []).map((c, k) => [`${i}-${k}`, c.input ? c.a[0] : String(c.a)])))), g = h.grade();
+        return g.earned !== g.total || !h.answered() || mount(q, {}).grade().earned;
+      }).map(q => q.id);
+    }, route.split('.')[0]);
+    assert(!bad.length, `cannot be solved, or scores untouched: ${bad}`);
+  }]),
+  ['secplus.html#pbq', 'every simulation is solved by its fix, and not by a tempting shortcut', async p => {
+    p.on('dialog', d => d.accept());
+    assert(await p.locator('.pbq-card').count() === 24 && await p.locator('.pbq-h').count() === 2, 'the page does not list 24 PBQs in two groups');
+    const score = async want => { await p.click('.pbq-host [data-a=check]'); const s = (await p.textContent('.pbq-score')).trim(); assert(s.startsWith(want), `scores "${s}", not ${want}`); };
+    const list = async n => {
+      if (!await p.locator('[data-w=FW1]').count()) { await p.click('.sim-node[data-n=FW1]'); await p.click('[data-w=FW1] .sim-tabs button:has-text("Access Control List")'); }
+      await p.selectOption('[data-w=FW1] [data-a=pick]', n);
+    };
+    const op = (i, o) => p.click(`.sim-acl tr[data-i="${i}"] [data-op=${o}]`);
+    const permit = async (src, dst, port, line) => { // a new rule lands at the bottom, so move it up to `line`
+      await p.selectOption('.sim-add [data-n=proto]', 'tcp');
+      for (const [k, v] of Object.entries({ src, dst, port })) await p.fill(`.sim-add [data-n=${k}]`, v);
+      await p.click('.sim-add [data-op=add]');
+      for (let i = await p.locator('.sim-acl tr[data-i]').count() - 1; i > line; i--) await op(i, 'up');
+    };
+    const start = async id => { if (await p.locator('.pbq-host').count()) await p.click('[data-a=back]'); await p.click(`.pbq-card[data-id="${id}"]`); await score('0 of'); };
+
+    await start('sp-backout');
+    await list('GUEST_IN'); await op(0, 'del');
+    await list('CLINIC_IN'); await op(1, 'del'); await score('4 of 5'); // without the deny, the clinic reaches the backup server
+    await p.click('.sim-bar [data-a=reset]'); await score('0 of 5');
+    await list('GUEST_IN'); await op(0, 'del');
+    await list('CLINIC_IN'); await op(1, 'dn'); await op(2, 'dn'); await score('5 of 5');
+
+    await start('sp-zones');
+    await list('OUTSIDE_IN'); await op(0, 'del'); await permit('any', '172.16.50.10', '443', 0);
+    await list('DMZ_IN'); await op(0, 'del'); await permit('172.16.50.10', '10.1.30.15', '1433', 1); await score('3 of 6'); // the database rule is below the deny
+    await op(1, 'up');
+    await list('LAN_IN'); await op(0, 'del'); await score('4 of 6'); // nobody can use SSH, not even the admin
+    await permit('10.1.10.5', '172.16.50.10', '22', 0); await score('6 of 6');
+
+    await start('sp-remote');
+    await list('CONTRACTOR_IN'); await op(0, 'del'); await permit('10.1.90.0/24', '10.1.70.10', '3389', 0);
+    await list('STAFFVPN_IN'); await op(0, 'del');
+    await p.click('[data-w=FW1] .sim-x'); await p.click('.sim-node[data-n=SW1]');
+    await p.click('[data-w=SW1] tr[data-p="Gi0/9"] [data-f=toggle]'); await score('5 of 6'); // shut down, but not in the parking VLAN
+    await p.selectOption('[data-w=SW1] tr[data-p="Gi0/9"] [data-f=vlan]', '99'); await score('6 of 6');
+    assert((await saved(p)).courses.secplus.pbq['sp-remote'].best === 100, 'the result is not saved');
+  }],
   ['plan', 'an exam date builds a week-by-week plan that persists', async p => {
     const date = new Date(Date.now() + 56 * 864e5).toISOString().slice(0, 10);
     await p.fill('[data-k=date]', date);
