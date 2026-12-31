@@ -88,6 +88,27 @@ const data = {
         note: 'The file server sent 2,411,724,800 bytes, about 2.4 GB, to the address from the DNS log. Port 443 looks like normal web traffic, so the port alone tells you nothing.' },
     ],
   },
+  path: {
+    title: 'The way of the attack through the network',
+    intro: 'This is what the six lines describe. Watch who starts each conversation, and that every request gets a reply.',
+    vb: [700, 300],
+    nodes: [
+      { id: 'pc', x: 110, y: 230, label: 'WS-ACCT-07', sub: '10.20.5.17' }, { id: 'sw', x: 350, y: 230, label: 'Switch' }, { id: 'fs', x: 590, y: 230, label: 'FS-01', sub: '10.20.1.21' },
+      { id: 'fw', x: 350, y: 140, label: 'Firewall' }, { id: 'bait', x: 170, y: 44, label: 'Fake invoice site', sub: '198.51.100.62' }, { id: 'c2', x: 530, y: 44, label: 'Attacker', sub: '203.0.113.44' },
+    ],
+    edges: [['pc', 'sw'], ['sw', 'fs'], ['sw', 'fw'], ['fw', 'bait'], ['fw', 'c2']],
+    mobile: { vb: [330, 400], pos: { bait: [92, 40], c2: [250, 40], fw: [165, 140], sw: [165, 235], pc: [80, 345], fs: [250, 345] } },
+    steps: [
+      { ph: 'Way in', color: '#d4890b', path: ['pc', 'sw', 'fw', 'bait'], l: 'Request', t: 'Dana follows the link in the email. The <b>proxy log</b> has this line.' },
+      { ph: 'Way in', color: '#d4890b', path: ['bait', 'fw', 'sw', 'pc'], l: 'ZIP file', t: 'The reply brings the false invoice, 48 KB. It runs, and the <b>endpoint log</b> shows PowerShell.' },
+      { ph: 'Contact', color: '#8e4ec6', path: ['pc', 'sw', 'fw', 'c2'], l: 'Any orders?', t: 'The laptop asks the attacker for orders, once a minute. The <b>DNS log</b> shows the rhythm.' },
+      { ph: 'Contact', color: '#8e4ec6', path: ['c2', 'fw', 'sw', 'pc'], l: 'Orders', t: 'The orders come back as a <b>reply</b>. So the firewall lets them in: the laptop started the conversation.' },
+      { ph: 'Next computer', color: '#3451d1', path: ['pc', 'sw', 'fs'], l: 'svc-backup', t: 'The laptop signs in to the file server with the stolen account. This traffic never meets the firewall. Only the <b>sign-in log</b> has it.' },
+      { ph: 'Next computer', color: '#3451d1', path: ['fs', 'sw', 'pc'], l: 'Welcome', t: 'The server answers with a success, event 4624.', subs: { fs: '!taken over' } },
+      { ph: 'Way out', color: '#c8333b', path: ['fs', 'sw', 'fw', 'c2'], l: '2.4 GB', t: 'The file server sends the files to the attacker. The <b>firewall log</b> counts the bytes.' },
+      { ph: 'Way out', color: '#c8333b', path: ['c2', 'fw', 'sw', 'fs'], l: 'Received', t: 'Only small confirmations come back. Much out and little in is the typical shape of stolen data.' },
+    ],
+  },
   recall: { id: '48a', items: [
     ['An account signed in at night. Why is that not proof that the person did it?', 'A log shows which <b>account</b> was used. For the person, you need another source, such as the door log, a camera, or the origin of the sign-in.'],
     ['You have 100,000 lines. How do you find the one that matters?', ['In three steps:', '<b>Count</b> by address, user, or result to find the odd one', '<b>Filter</b> for it', '<b>Leave out</b> what failed or what is known']],
@@ -158,11 +179,14 @@ ${T(['Technique', 'What it does', 'Use it when'], [
   ['<b>Correlate</b>', 'Joins logs by a shared value, such as an address', 'One log shows only a part of the story'],
 ])}
 <div data-w="worked" data-d="example"></div>
-<details class="deep"><summary>The same on the command line</summary><div><p>On Linux, small programs are chained with <code>|</code>. Each one passes its result to the next.</p>
-<ul class="dense"><li><code>grep "10.20.5.17" auth.log</code> filters. <code>grep -v</code> excludes.</li>
-<li><code>cut</code> and <code>awk '{print $1}'</code> take one field out of each line.</li>
-<li><code>sort | uniq -c | sort -nr</code> counts equal lines, the most frequent first.</li>
-<li><b>Regular expressions</b> describe a pattern, such as <code>[0-9]+</code> for a number.</li></ul></div></details>` },
+<h3>The same on the command line</h3>
+<p>On Linux, small programs are chained with <code>|</code>. Each one passes its result to the next. Point at one, or tap it, to see its job.</p>
+<pre class="code">$ grep "10.20.5.17" auth.log
+$ grep -v "result=success" auth.log
+$ awk '{print $5}' auth.log | sort | uniq -c | sort -nr</pre>
+<ul><li><b>Line 1</b> filters for one address, and <b>line 2</b> leaves out what worked.</li>
+<li><b>Line 3</b> takes the fifth field of each line and counts equal ones, the most frequent first.</li>
+<li><b>Regular expressions</b> describe a pattern: <code>[0-9]+</code> means one or more digits.</li></ul>` },
     { id: 'desk', title: 'Follow the attack', covers: [0, 2], html: `
 <p class="lede">Now it is your case. Six questions, seven logs, one line each time.</p>
 ${T(['Name', 'Address', 'What it is'], [
@@ -171,6 +195,7 @@ ${T(['Name', 'Address', 'What it is'], [
   ['<b>BK-01</b>', '10.20.1.10', 'Backup server. Each night it signs in to FS-01 as <code>svc-backup</code>'],
 ])}
 <div data-w="logdesk" data-d="desk"></div>
+<div data-w="pflow" data-d="path"></div>
 <div data-w="ask" data-d="askBig"></div>
 <div class="callout trap"><b>One more line</b> At 04:31, <code>svc-backup</code> cleared the audit log of FS-01. The other lines survived only because each log is <b>copied to a central system</b> at once.</div>` },
     { id: 'sources', title: 'More than logs', covers: [1], html: `

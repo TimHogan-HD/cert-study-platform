@@ -56,3 +56,11 @@ export function lossbars(el, d) {
   const top = Math.max(...d.rows.map(r => r[1]));
   el.innerHTML = `<div class="fig"><div class="bar"><b>${esc(d.title)}</b></div><div class="l52b-b">${d.rows.map(([l, n, c]) => `<div><span>${esc(l)}</span><i><u style="width:${n / top * 100}%;--c:${c}"></u></i><b>${usd(n)}</b></div>`).join('')}</div><div class="cap">${d.end}</div></div>`;
 }
+
+// A five by five risk matrix. d: { title, risks: [[letter, name, likelihood 1 to 5, impact 1 to 5]], end }
+export function riskgrid(el, d) {
+  const band = n => (n >= 15 ? 'h' : n >= 8 ? 'm' : 'l'), at = (l, i) => d.risks.filter(r => r[2] === l && r[3] === i);
+  el.innerHTML = `<div class="fig"><div class="bar"><b>${esc(d.title)}</b></div><div class="rg"><table class="rg-t"><tbody>${[5, 4, 3, 2, 1].map(l => `<tr><th scope="row">${l}</th>${[1, 2, 3, 4, 5].map(i => `<td class="${band(l * i)}"><small>${l * i}</small>${at(l, i).map(r => `<b>${esc(r[0])}</b>`).join('')}</td>`).join('')}</tr>`).join('')}<tr><th></th>${[1, 2, 3, 4, 5].map(i => `<th scope="col">${i}</th>`).join('')}</tr></tbody></table>
+<div class="rg-y">Likelihood, up</div><div class="rg-x">Impact, to the right</div>
+<ul class="rg-l">${[...d.risks].sort((a, b) => b[2] * b[3] - a[2] * a[3]).map(r => `<li><b class="${band(r[2] * r[3])}">${esc(r[0])}</b><span>${esc(r[1])}</span><em>${r[2]} x ${r[3]} = ${r[2] * r[3]}</em></li>`).join('')}</ul></div><div class="cap">${d.end}</div></div>`;
+}

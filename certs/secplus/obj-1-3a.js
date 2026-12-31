@@ -19,22 +19,23 @@ const data = {
     ],
   },
   tls: {
-    title: 'How a browser and a website agree on a key', rows: [
-      ['1', 'Hello', 'The browser says which protocols and algorithms it knows, and sends its half of a <b>key exchange</b>.', C.off],
-      ['2', 'The website proves who it is', 'It sends its half of the key exchange and its certificate. It <b>signs</b> with its private key.', C.sign],
-      ['3', 'Both work out the same secret', 'Each side mixes its own private half with the other\'s public half. The secret itself <b>never travels</b>.', C.asym],
-      ['4', 'Data flows, both ways', 'The secret becomes a <b>symmetric</b> session key, usually for AES. Requests and replies are protected with it.', C.sym],
-      ['5', 'The key is thrown away', 'The next connection starts again with new keys.', C.off],
-    ],
-    end: 'This is TLS (Transport Layer Security) 1.3 in short. Asymmetric methods start the conversation, and symmetric encryption carries it.',
+    title: 'How a browser and a website agree on a key',
+    intro: 'This is TLS (Transport Layer Security) 1.3 in short. Two strangers agree on a secret, although everybody can listen.',
+    lanes: ['Browser', 'Website'], scen: [{ name: 'TLS 1.3', steps: [
+      { a: 0, b: 1, l: 'Hello, and my half of a key', t: 'The browser says which protocols and algorithms it knows. It sends its half of a <b>key exchange</b>.' },
+      { a: 1, b: 0, l: 'My half, my certificate, my signature', t: 'The website sends its own half. It proves who it is: it <b>signs</b> with its private key, and the certificate holds the matching public key.' },
+      { a: 0, b: 0, l: 'Works out the secret', t: 'The browser mixes its own private half with the public half of the website. The website does the same and gets the <b>same secret</b>. The secret itself never travels.' },
+      { a: 0, b: 1, l: 'Request, encrypted', t: 'From now on, a <b>symmetric</b> session key protects everything, usually with AES.' },
+      { a: 1, b: 0, l: 'Reply, encrypted', t: 'The same key protects the way back. When the connection ends, both throw the key away. The next one starts with new keys.' },
+    ] }],
   },
   askForward: {
     q: 'An attacker records a year of encrypted traffic. Then they steal the website\'s <b>private key</b>. With TLS 1.3, what can they read?',
     o: [
-      ['Everything they recorded', false, 'That was possible when the private key itself protected the session key. In step 3, was the private key used to send the secret?'],
+      ['Everything they recorded', false, 'That was possible when the private key itself protected the session key. In the third step, was the private key used to send the secret?'],
       ['Only the traffic of the last day', false, 'Nothing here depends on a day. How long does each session key live?'],
       ['None of the old recordings', true, 'The private key only <b>signed</b>. Each session key came from its own exchange and is gone. This is called <b>perfect forward secrecy</b>.'],
-      ['Only the certificates', false, 'Certificates are public anyway. Think about what the private key was used for in step 2.'],
+      ['Only the certificates', false, 'Certificates are public anyway. Think about what the website used its private key for.'],
     ],
   },
   example: {
@@ -120,7 +121,8 @@ ${T(['Strength', 'AES', 'RSA', 'ECC'], [
 <div class="callout trap"><b>Exam trap</b> A 256-bit ECC key is about as strong as a 3072-bit RSA key. Small keys are why phones and smart cards like ECC.</div>` },
     { id: 'exchange', title: 'Key exchange and protocols', covers: [1], html: `
 <p class="lede">So how do two strangers get the same symmetric key, while others are listening?</p>
-<div data-w="steps" data-d="tls"></div>
+<div data-w="ladder" data-d="tls"></div>
+<p>Asymmetric methods start the conversation, and symmetric encryption carries it.</p>
 <div data-w="ask" data-d="askForward"></div>
 <h3>Protocols that protect data on the move</h3>
 ${T(['Protocol', 'Protects', 'You meet it in'], [

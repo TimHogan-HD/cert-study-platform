@@ -3,6 +3,12 @@ const C = { one: '#3451d1', year: '#8e4ec6', ok: '#0e9f8e', cost: '#d4890b', bad
 const T = (cols, rows) => `<div class="scroll"><table class="t stk"><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => `<td${i ? ` data-l="${cols[i]}"` : ''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 const data = {
+  heat: {
+    title: 'A risk matrix, also called a heat map', risks: [
+      ['A', 'Phishing takes over a mailbox', 5, 3], ['B', 'Ransomware on the file server', 3, 5], ['C', 'Laptop left in a taxi', 4, 2], ['D', 'Flood in the server room', 1, 5], ['E', 'Coffee on a keyboard', 4, 1],
+    ],
+    end: 'Score = likelihood x impact. B and A both score 15, so the matrix alone can\'t say which comes first. That needs a decision, or numbers.',
+  },
   start: {
     problem: 'You ask for $22,000 a year for ransomware protection. The owner asks: "It has never happened to us. Why should I pay that every year?" What do you answer?',
     idea: 'Turn the risk into a price for <b>one year</b>. Then it can stand next to the price of the protection, and the owner can compare them.',
@@ -99,7 +105,7 @@ export default {
   id: '5-2b', minutes: 35,
   summary: 'Put a price on a risk and compare it with the price of a control. You work out three cases and decide what the company should buy.',
   data,
-  widgets: { riskcalc: (el, d) => import('./fig-5-2b.js').then(m => m.riskcalc(el, d)), lossbars: (el, d) => import('./fig-5-2b.js').then(m => m.lossbars(el, d)) },
+  widgets: { riskgrid: (el, d) => import('./fig-5-2b.js').then(m => m.riskgrid(el, d)), riskcalc: (el, d) => import('./fig-5-2b.js').then(m => m.riskcalc(el, d)), lossbars: (el, d) => import('./fig-5-2b.js').then(m => m.lossbars(el, d)) },
   sections: [
     { id: 'sum', title: 'What a risk costs in a year', covers: [1], html: `
 <p class="lede">Three short terms carry the whole lesson. Each one answers a plain question.</p>
@@ -127,6 +133,7 @@ ${T(['', 'Qualitative', 'Quantitative'], [
   ['<b>Strong at</b>', 'Speed, and things without a price, such as reputation', 'Comparing a risk with a budget'],
   ['<b>Weak at</b>', 'Two people may judge differently', 'It looks exact, even when the data is a guess'],
 ])}
+<div data-w="riskgrid" data-d="heat"></div>
 <div data-w="ask" data-d="askQual"></div>
 <div data-w="sorter" data-d="sort"></div>
 <div class="callout note"><b>Likelihood or probability?</b> In everyday use they mean the same. In a qualitative analysis you often see <b>likelihood</b> as a level, and in a quantitative one <b>probability</b> as a number.</div>` },

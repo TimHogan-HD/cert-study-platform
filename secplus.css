@@ -41,3 +41,11 @@
 
 /* ---------- 4.8a: one log line ---------- */
 .l48a-line{margin:12px 0 18px;padding:12px 14px;border-radius:9px;background:var(--term);color:var(--termink);font:14px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+/* The risk matrix (5.2) */
+.rg{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:4px 26px;padding:14px 16px 6px;align-items:start}
+.rg-t{grid-row:2;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px}.rg-t th{width:24px;font-size:14px;font-weight:600;color:var(--ink2);text-align:center;padding:2px;background:none}
+.rg-t td{position:relative;height:50px;border-radius:6px;text-align:center;vertical-align:middle;padding:0}.rg-t td small{position:absolute;top:3px;left:6px;font-size:12px;color:var(--ink2)}
+.rg .h{background:color-mix(in srgb,var(--bad) 34%,var(--bg))}.rg .m{background:color-mix(in srgb,#d4890b 34%,var(--bg))}.rg .l{background:color-mix(in srgb,var(--ok) 26%,var(--bg))}
+.rg-t td b{font-size:17px;color:var(--ink)}.rg-y{grid-row:1;grid-column:1;font-size:14px;color:var(--ink2)}.rg-x{grid-row:3;grid-column:1;font-size:14px;color:var(--ink2);text-align:right}
+.rg-l{grid-column:2;grid-row:2;list-style:none;margin:0;padding:0}.rg-l li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;font-size:15px;color:var(--ink)}.rg-l li b{width:30px;height:30px;border-radius:6px;display:grid;place-items:center}.rg-l em{font-style:normal;font-size:14px;color:var(--ink2)}
+@media (max-width:760px){.rg{grid-template-columns:minmax(0,1fr)}.rg-l{grid-column:1;grid-row:4;margin-top:8px}.rg-t td{height:44px}}

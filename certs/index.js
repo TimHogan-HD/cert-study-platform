@@ -71,7 +71,7 @@ export const CERTS = [
     '4-2a': () => import('./ms700/obj-4-2a.js'),
     '4-2b': () => import('./ms700/obj-4-2b.js'),
   } },
-  { ...secplus, acronyms: () => import('./secplus/acronyms.js').then(m => m.ACRONYMS), lessons: {
+  { ...secplus, acronyms: () => import('./secplus/acronyms.js').then(m => m.ACRONYMS), commands: () => import('./secplus/commands.js'), lessons: {
     '1-3a': () => import('./secplus/obj-1-3a.js'),
     '4-8a': () => import('./secplus/obj-4-8a.js'),
     '5-2b': () => import('./secplus/obj-5-2b.js'),
