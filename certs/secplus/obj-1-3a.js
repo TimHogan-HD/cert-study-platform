@@ -23,7 +23,7 @@ const data = {
     intro: 'This is TLS (Transport Layer Security) 1.3 in short. Two strangers agree on a secret, although everybody can listen.',
     lanes: ['Browser', 'Website'], scen: [{ name: 'TLS 1.3', steps: [
       { a: 0, b: 1, l: 'Hello, and my half of a key', t: 'The browser says which protocols and algorithms it knows. It sends its half of a <b>key exchange</b>.' },
-      { a: 1, b: 0, l: 'My half, my certificate, my signature', t: 'The website sends its own half. It proves who it is: it <b>signs</b> with its private key, and the certificate holds the matching public key.' },
+      { a: 1, b: 0, l: 'My half, certificate, signature', t: 'The website sends its own half. It proves who it is: it <b>signs</b> with its private key, and the certificate holds the matching public key.' },
       { a: 0, b: 0, l: 'Works out the secret', t: 'The browser mixes its own private half with the public half of the website. The website does the same and gets the <b>same secret</b>. The secret itself never travels.' },
       { a: 0, b: 1, l: 'Request, encrypted', t: 'From now on, a <b>symmetric</b> session key protects everything, usually with AES.' },
       { a: 1, b: 0, l: 'Reply, encrypted', t: 'The same key protects the way back. When the connection ends, both throw the key away. The next one starts with new keys.' },
