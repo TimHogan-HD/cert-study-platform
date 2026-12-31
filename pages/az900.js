@@ -5,7 +5,6 @@ import { TEACH } from './az900-teach.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
 const icon = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
 const pages = $$('#view > article').map(el => ({
@@ -23,12 +22,12 @@ side.innerHTML = `
 <nav class="nav">
 <a href="#home">${icon('<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>')}Home</a>
 <div class="grp">6-day cram</div>
-${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dataset.d})"><button aria-expanded="false"><span class="num">${p.n}</span><span>${esc(p.title)}</span><span class="pct"></span>${chev}</button><div class="items">${p.heads.map((h, i) => `<a href="#${h.id}"><span class="num">${p.n}.${i + 1}</span><span>${esc(h.text)}</span></a>`).join('')}</div></div>`).join('')}
+${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dataset.d})"><button aria-expanded="false"><span class="dnum">${p.n}</span><span>${esc(p.title)}</span></button><div class="items">${p.heads.map((h, i) => `<a class="one" href="#${h.id}"><span class="num">${p.n}.${i + 1}</span><span>${esc(h.text)}</span></a>`).join('')}</div></div>`).join('')}
 </nav>
 <div class="foot" style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">Progress saved in this browser.</div>`;
 $('.foot').append(themeButton());
 const setOpen = (dom, on) => { dom.classList.toggle('open', on); $('button', dom).setAttribute('aria-expanded', on); };
-for (const b of $$('.dom > button', side)) b.onclick = () => setOpen(b.parentElement, !b.parentElement.classList.contains('open'));
+for (const b of $$('.dom > button', side)) b.onclick = () => { const dom = b.parentElement, on = !dom.classList.contains('open'); setOpen(dom, on); dom.toggleAttribute('data-kept', on); };
 $('.certsel').onclick = e => {
   certMenu(e.currentTarget, null);
   // The menu's links are written for the pages in the root folder.
@@ -65,7 +64,8 @@ function route() {
   document.title = p === pages[0] ? 'AZ-900 6-day cram' : `${nameOf(p)} · AZ-900`;
   $('.top').innerHTML = `${MENU_BUTTON}<div class="crumb">${p === pages[0] ? '<b>AZ-900 6-day cram</b>' : `AZ-900 <span>/</span> <b>${esc(nameOf(p))}</b>`}</div>`;
   wireMenu();
-  $$('.dom', side).forEach(x => x.dataset.p === p.id && setOpen(x, true));
+  // The day being read is open, and so is any day the reader opened by hand.
+  $$('.dom', side).forEach(x => setOpen(x, x.dataset.p === p.id || x.hasAttribute('data-kept')));
   $$('.nav a', side).forEach(a => a.classList.toggle('on', a.hash === `#${id || 'home'}`));
   openDrawer(false);
   if (target?.matches('details')) target.open = true;

@@ -451,19 +451,35 @@ const SCENARIOS = [
     await p.fill('.lr .term input', 'getfile C:\\Users\\sam.ortiz\\Downloads\\RemoteSupport.exe'); await p.press('.lr .term input', 'Enter');
     assert(/no copy to download/.test(await p.textContent('.lr .term')), 'a deleted file could still be downloaded');
   }],
-  ...['home', 'sc200.html#home'].map(r => [r, 'the menu steps each level in, and keeps its numbers, titles and marks in straight columns', async p => {
+  ...['home', 'sc200.html#home'].map(r => [r, 'the menu keeps numbers, titles and marks in straight columns', async p => {
     const bad = await p.evaluate(() => {
-      document.querySelectorAll('.dom, .sgrp').forEach(d => d.classList.add('open'));
-      const nums = [...document.querySelectorAll('.dom .num')];
-      const levels = ['.dom>button', '.sgrp>button', '.dom .items a'].map(s => [...document.querySelectorAll(`${s} .num`)]).filter(l => l.length);
-      const cols = f => levels.map(l => [...new Set(l.map(e => Math.round(f(e).getBoundingClientRect().left)))]);
-      const numbers = cols(e => e), titles = cols(e => e.nextElementSibling);
-      const crooked = c => c.some(l => l.length !== 1), flat = c => c.some((l, i) => i && l[0] <= c[i - 1][0]);
-      const marks = [...document.querySelectorAll('.dom .chk, .dom button svg')].map(e => { const b = e.getBoundingClientRect(); return Math.round(b.left + b.width / 2); });
-      return [crooked(numbers) && 'numbers', crooked(titles) && 'titles', (flat(numbers) || flat(titles)) && 'a level is not further in than the one above', new Set(marks).size !== 1 && 'marks', nums.some(e => e.scrollWidth > e.clientWidth + 1) && 'a number runs into its title'].filter(Boolean);
+      const all = s => [...document.querySelectorAll(s)], edge = (els, side) => new Set(els.map(e => Math.round(e.getBoundingClientRect()[side]))).size;
+      all('.dom').forEach(d => d.classList.add('open'));
+      const out = [];
+      // Once with every objective closed, once with every one open as a card.
+      for (const on of [false, true]) {
+        all('.sgrp').forEach(d => d.classList.toggle('open', on));
+        for (const row of ['.dom>button', on ? '.sgrp>button' : '.sgrp>button, .dom .one', '.sgrp.open .items a']) {
+          const rows = all(row.split(', ').map(r => r + '>:first-child').join(', '));
+          if (rows.length && edge(rows, 'left') !== 1) out.push(`marks or numbers of ${row}`);
+          if (rows.length && edge(rows.map(e => e.nextElementSibling), 'left') !== 1) out.push(`titles of ${row}`);
+        }
+        if (all('.dash').some(e => e.offsetWidth) && edge(all('.dash').filter(e => e.offsetWidth), 'right') !== 1) out.push('dashes');
+        if (all('.dom .num').some(e => e.scrollWidth > e.clientWidth + 1)) out.push('a number runs into its title');
+      }
+      return out;
     });
     assert(!bad.length, `not lined up: ${bad.join(', ')}`);
   }]),
+  ['sc200.html#obj-2-1d', 'the menu lists every part of the open objective and shows which are done', async p => {
+    const parts = p.locator('.sgrp[data-g="2-1"] .items a');
+    assert(await parts.count() === 7 && await parts.first().isVisible(), 'the parts of the open objective are not all listed');
+    assert(await p.locator('.dom.open').count() === 1, 'a domain that is not being read is open');
+    await p.locator('[data-a=done]').first().click();
+    assert(await p.locator('.sgrp[data-g="2-1"] .chk.done').count() === 1 && await p.locator('.sgrp[data-g="2-1"] .pct').textContent() === '1 of 7', 'a finished part is not marked');
+    await go(p, '#obj-2-2a');
+    assert(await p.locator('.sgrp[data-g="2-1"] .dash').isVisible() && await p.locator('.sgrp[data-g="2-1"] .dash .k').count() === 1, 'the closed objective does not show its finished part');
+  }],
   ['sc200.html#home', 'a skill group in the menu opens, closes, and stays that way on the next page', async p => {
     const shown = g => p.locator(`.sgrp[data-g="${g}"] .items`).isVisible(), tap = g => p.click(`.sgrp[data-g="${g}"] > button`);
     assert(await shown('1-1') && !await shown('1-2'), 'only the next group should start open');

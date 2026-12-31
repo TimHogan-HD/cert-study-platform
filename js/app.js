@@ -42,22 +42,32 @@ const PRACTICE = cert.practice;
 
 const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
-const open = new Set([1]);        // domains by number, skill groups by id ('1-1')
-// The heading of a skill group opens and closes its lessons. The group you are reading, or should do next, starts open.
+// What the reader opened (true) or closed (false) by hand: domains by number, objectives by id ('1-1').
+// Otherwise only the lesson being read has its domain and objective open or, on other pages, the next lesson to do.
+const open = new Map();
+const isOpen = (key, objs, route, st) => {
+  if (objs.some(o => route === 'obj-' + o.id)) return true;
+  return open.get(key) ?? (!route.startsWith('obj-') && objs.includes(cert.objectives.find(o => !st.done[o.id]) || cert.objectives[0]));
+};
+// How far a domain is, as a ring, and an objective, as one dash per part.
+const ring = (n, of) => `<svg class="ring" width="20" height="20" viewBox="0 0 20 20" role="img" aria-label="${n} of ${of} done"><circle cx="10" cy="10" r="8"/>${n ? `<circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${n / of * 100} 100"/>` : ''}</svg>`;
+const dashes = (list, st) => { const n = list.filter(o => st.done[o.id]).length; return `<span class="dash" role="img" aria-label="${n} of ${list.length} done">${list.map(o => `<u${st.done[o.id] ? ' class="k"' : ''}></u>`).join('')}</span>`; };
+const num = id => `<span class="num">${id.replace('-', '.')}</span>`;
+/* One objective in the menu. With several parts (1.1a, 1.1b), its heading opens a card that lists every part, so none is missed.
+   With one part, the row is the link to the lesson. */
 function menuGroup(g, list, route, st) {
-  if (!g) return '';
-  const next = cert.objectives.find(o => !st.done[o.id]);
-  if (list.some(o => route === 'obj-' + o.id) || (!route.startsWith('obj-') && list.includes(next) && !open.has('seen'))) open.add(g);
-  const on = open.has(g), done = list.filter(o => st.done[o.id]).length;
-  return `<div class="sgrp${on ? ' open' : ''}" data-g="${g}"><button aria-expanded="${on}"><span class="num">${g.replace('-', '.')}</span><span>${esc(cert.groups[g])}</span><span class="pct">${done}/${list.length}</span>${chev}</button><div class="items">`;
+  const at = o => route === 'obj-' + o.id;
+  if (list.length === 1) return `<a class="one${at(list[0]) ? ' on' : ''}" href="#obj-${list[0].id}">${num(g || list[0].id)}<span>${esc(list[0].title)}</span>${ready(list[0].id) ? dashes(list, st) : ''}</a>`;
+  const on = isOpen(g, list, route, st), done = list.filter(o => st.done[o.id]).length;
+  return `<div class="sgrp${on ? ' open' : ''}" data-g="${g}"><button aria-expanded="${on}">${num(g)}<span>${esc(cert.groups[g])}</span>${dashes(list, st)}<span class="pct" aria-hidden="true">${done} of ${list.length}</span></button><div class="items">${list.map(o => `<a href="#obj-${o.id}" title="${o.id.replace('-', '.')}"${at(o) ? ' class="on"' : ''}>${ready(o.id) ? `<span class="chk${st.done[o.id] ? ' done' : ''}" role="img" aria-label="${st.done[o.id] ? 'Done' : 'Not done'}"></span>` : '<span></span>'}<span>${esc(o.title)}</span></a>`).join('')}</div></div>`;
 }
 function sidebar(route) {
   const st = store.get();
   const doms = cert.domains.map(d => {
     const objs = cert.objectives.filter(o => o.d === d.n);
-    const done = objs.filter(o => st.done[o.id]).length;
-    const isOpen = open.has(d.n) || objs.some(o => route === 'obj-' + o.id);
-    return `<div class="dom${isOpen ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><button aria-expanded="${isOpen}"><span class="num">${d.n}.0</span><span>${esc(d.name)}</span><span class="pct">${done}/${objs.length}</span>${chev}</button><div class="items">${groups(objs).map(([, list, g]) => menuGroup(g, list, route, st) + list.map(o => `<a href="#obj-${o.id}" class="${route === 'obj-' + o.id ? 'on' : ''}"><span class="num">${o.id.replace('-', '.')}</span><span>${esc(o.title)}</span>${st.done[o.id] ? '<span class="chk done"></span>' : ready(o.id) ? '<span class="chk"></span>' : ''}</a>`).join('') + (g ? '</div></div>' : '')).join('')}</div></div>`;
+    const on = isOpen(d.n, objs, route, st);
+    const rows = groups(objs).flatMap(([, list, g]) => g ? [[g, list]] : list.map(o => ['', [o]]));
+    return `<div class="dom${on ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><button aria-expanded="${on}">${ring(objs.filter(o => st.done[o.id]).length, objs.length)}<span>${esc(d.name)}</span></button><div class="items">${rows.map(([g, list]) => menuGroup(g, list, route, st)).join('')}</div></div>`;
   }).join('');
   $('.side').innerHTML = `
 ${SITE ? `<a class="brand" href="index.html" title="All certifications">${BRAND}</a>` : `<div class="brand">${BRAND}</div>`}
@@ -73,8 +83,7 @@ ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${
 <div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
   if (SYNC_API) $('.side').lastElementChild.append(syncButton());
   if (SITE) $('.side').lastElementChild.append(themeButton());
-  open.add('seen');
-  $('.side').querySelectorAll('.dom>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.parentElement, on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; on ? open.add(key) : open.delete(key); b.setAttribute('aria-expanded', on); });
+  $('.side').querySelectorAll('.dom>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.parentElement, on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; open.set(key, on); b.setAttribute('aria-expanded', on); });
   $('.side [data-a=search]').onclick = openSearch;
   $('.side [data-a=cert]').onclick = e => SITE ? certMenu(e.currentTarget, cert) : toast(`More certifications plug in here later: ${COMING.map(c => c.name).join(', ')}.`);
 }
