@@ -6,7 +6,7 @@
 .lg :is(.lg-s,.lg-c) button:hover{border-color:var(--ac)}.lg :is(.lg-s,.lg-c) button.on{background:var(--acbg);border-color:var(--ac);font-weight:600}
 .fig .lg-a{padding:0 16px 10px}.fig .lg-a p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}
 .lg-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:0 16px 12px}
-.lg-f input{width:100%;height:34px;padding:4px 11px;border:1px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--bg));font:14px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.lg-f input{min-width:220px;width:100%;height:34px;padding:4px 11px;border:1px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--bg));font:14px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
 .lg-o{height:330px;overflow-y:auto;background:light-dark(var(--page),var(--bg));border-block:1px solid var(--line)}.lg-o:focus-visible{outline-offset:-2px}
 .lg-o button{display:block;width:100%;padding:6px 16px 6px 12px;border:0;border-left:4px solid transparent;background:none;font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;text-align:left;overflow-wrap:anywhere;color:var(--ink);cursor:pointer}
 .lg-o button:nth-child(even){background:color-mix(in oklab,transparent,var(--panel2) 45%)}.lg-o button:hover{border-left-color:var(--line2)}.lg-o button.on{border-left-color:var(--ac);background:var(--acbg)}.lg-o button:focus-visible{outline-offset:-2px}
