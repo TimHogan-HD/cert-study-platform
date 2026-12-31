@@ -67,7 +67,7 @@ const data = {
         hint: { actor: 'Look at the tool and at the choice of pages. Does this person understand what the tool does?', motive: 'Read the message in the forum. For whom is it written?', side: 'Look at the address. Birchline uses 10.20.x.x.' },
         note: 'A ready-made tool, no preparation, and a lot of noise. The forum post is written for an <b>audience</b>, and that is notoriety. Patches and a web application firewall stop this.' },
       { id: '22-night', t: 'Night copy', q: 'Something happens in the file system on a Tuesday night. <b>Who, why, and from where?</b>',
-        log: '22:47 user=r.haines action=download files=4112 folder=/Purchasing\n23:05 user=r.haines action=delete   files=380  folder=/Purchasing',
+        log: '22:47 user=r.haines action=download files=4112 folder=/Purchasing\n23:05 user=r.haines action=delete files=380 folder=/Purchasing',
         facts: ['R. Haines works in purchasing and was refused a promotion on Monday.', 'The badge log shows Haines in the building until 23:20.', 'A note on the desk: "Good luck without my lists."'],
         actor: 'Insider', side: 'Inside', motive: 'Revenge', motives: ['General curiosity', 'Revenge', 'Ideological', 'Extortion'],
         near: { Accidental: 'One wrong file is an accident. Here are 4,112 downloads, 380 deletions, and a note.', Extortion: 'Extortion comes with a demand: do this, or else. Is there one?', Competitor: 'Nothing leads to another company. Whose account and badge are these?' },
