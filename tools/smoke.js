@@ -67,7 +67,7 @@ async function followLab(p, lab, course) {
 async function exercises(p, id, course = 'sc200') {
   await p.waitForFunction(() => [...document.querySelectorAll('[data-w]')].every(x => x.firstElementChild));
   const right = async (box, name) => assert(/^(Right|All of them)/.test(await box.locator('.kq-msg').textContent()), `${name}: its own answer is not accepted: ${await box.locator('.kq-msg').textContent()}`);
-  for (const [sel, show, go] of [['.kq', 'answer', 'run'], ['.fm', 'show', 'check']]) for (const box of await p.locator(sel).all()) {
+  for (const [sel, show, go] of [['.kq', 'answer', 'run'], ['.fm', 'show', 'check'], ['.lg', 'show', 'check']]) for (const box of await p.locator(sel).all()) {
     if (!await box.locator(`[data-a=${show}]`).count()) continue;
     const tabs = await box.locator('.kq-nav button').all();
     for (const b of tabs.length ? tabs : [null]) { await b?.click(); await box.locator(`[data-a=${show}]`).click(); await box.locator(`[data-a=${go}]`).click(); await right(box, b ? await b.textContent() : sel); }
@@ -344,7 +344,7 @@ const SCENARIOS = [
   }],
   ['index.html', 'links from before the home page still open their Network+ page', async p => {
     const base = new URL('/', p.url()).href;
-    for (const [from, to] of [['index.html#obj-2-2', 'netplus.html#obj-2-2'], ['#exam', 'netplus.html#exam'], ['#/netplus/domain1/obj-1-1', 'netplus.html#obj-1-1'], ['#/az104/x', 'pages/az900.html']]) {
+    for (const [from, to] of [['index.html#obj-2-2', 'netplus.html#obj-2-2'], ['#exam', 'netplus.html#exam'], ['#/netplus/domain1/obj-1-1', 'netplus.html#obj-1-1'], ['#/az104/x', 'pages/az900.html'], ['#/secplus/x', 'secplus.html'], ['pages/secplus.html', 'secplus.html']]) {
       await p.goto('about:blank'); await p.goto(base + from);
       await p.waitForURL(base + to, { timeout: 5000 }).catch(() => { throw new Error(`${from} opened ${p.url()}`); });
     }
@@ -380,7 +380,20 @@ const SCENARIOS = [
     await p.waitForSelector('.kq-nav');
     assert(await p.locator('.kq').nth(1).locator('.kq-nav .done').count() === 1, 'the finished task was not remembered');
   }],
-  ...[...fs.readFileSync(path.join(ROOT, 'certs/index.js'), 'utf8').matchAll(/'\.\/(sc200|ms700)\/obj-([\w-]+)\.js'/g)].map(m => [`${m[1]}.html#obj-${m[2]}`, 'every exercise accepts its own answer', p => exercises(p, m[2], m[1])]),
+  ...[...fs.readFileSync(path.join(ROOT, 'certs/index.js'), 'utf8').matchAll(/'\.\/(sc200|ms700|secplus)\/obj-([\w-]+)\.js'/g)].map(m => [`${m[1]}.html#obj-${m[2]}`, 'every exercise accepts its own answer', p => exercises(p, m[2], m[1])]),
+  ['secplus.html#obj-4-8a', 'the log viewer filters and counts, explains a wrong line, and remembers the right one', async p => {
+    await p.waitForSelector('.lg-o [data-l]');
+    const box = p.locator('.lg'), msg = box.locator('.kq-msg'), check = box.locator('[data-a=check]');
+    await box.locator('[data-src=dns]').click(); await box.locator('[data-by=dns] [data-c="0"]').click();
+    await box.locator('[data-v]').first().click();
+    assert(await box.locator('.lg-o [data-l]').count() === 12, 'tapping the largest count does not list the 12 lookups of the beacon');
+    await box.locator('[data-src=web]').click(); await box.locator('.lg-f input').fill('dana paper -zip');
+    assert(await box.locator('.lg-o [data-l]').count() > 0 && await box.locator('[data-l=zip]').count() === 0, 'a word with a minus does not hide lines');
+    await box.locator('[data-l=page]').click(); await check.click();
+    assert(/does not prove it/.test(await msg.textContent()) && /11 seconds later/.test(await msg.textContent()), `wrong message: ${await msg.textContent()}`);
+    await box.locator('.lg-f input').fill(''); await box.locator('[data-l=zip]').click(); await check.click();
+    assert(/^Right/.test(await msg.textContent()) && (await saved(p)).courses.secplus.labs['log:48a-in'], 'the right line was not accepted and saved');
+  }],
   ['ms700.html#obj-1-3b', 'the PowerShell console explains a mistake, keeps changes, and accepts another way to the goal', async p => {
     await p.waitForSelector('.ps .kq-nav');
     const box = p.locator('.ps'), msg = box.locator('.kq-msg'), ta = box.locator('textarea'), go = async q => { await ta.fill(q); await ta.press('Control+Enter'); return msg.textContent(); };

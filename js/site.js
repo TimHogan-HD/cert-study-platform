@@ -58,7 +58,6 @@ narrow.addEventListener('change', labelMenu);
 // The certifications without a course of their own. js/home.js lists them too.
 export const PAGES = [
   { href: 'pages/az900.html', name: 'Azure Fundamentals: 6-day cram', code: 'AZ-900', note: 'AZ-900, not a full course', blurb: 'Six days to the exam, not a full course: comparison tables, exam traps and a pre-exam checklist.' },
-  { href: 'pages/secplus.html', name: 'Security+', code: 'SY0-701', note: 'SY0-701, exam facts only for now', blurb: 'Exam facts and domain weights only for now. Lessons are still to come.' },
 ];
 export function certMenu(button, cert) {
   const old = document.querySelector('.certmenu');
@@ -91,7 +90,7 @@ export function oldRoute(hash) {
   if (path === 'netplus/study-plans') return '#plan';
   if (path === 'netplus/overview') return '#overview';
   if (path.startsWith('az104/')) return 'pages/az900.html';
-  if (path.startsWith('secplus/')) return 'pages/secplus.html';
+  if (path.startsWith('secplus/')) return 'secplus.html';
   return '#home';
 }
 

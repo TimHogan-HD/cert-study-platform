@@ -1,0 +1,41 @@
+/* Styles only the Security+ course uses. Colours come from the tokens in app.css. */
+
+/* ---------- log viewer (js/logs.js) ---------- */
+.lg-s,.lg-c>div{display:flex;flex-wrap:wrap;gap:6px}.lg-s{padding:0 16px 8px}
+.lg :is(.lg-s,.lg-c) button{min-height:34px;padding:4px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;color:var(--ink);cursor:pointer}
+.lg :is(.lg-s,.lg-c) button:hover{border-color:var(--ac)}.lg :is(.lg-s,.lg-c) button.on{background:var(--acbg);border-color:var(--ac);font-weight:600}
+.fig .lg-a{padding:0 16px 10px}.fig .lg-a p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}
+.lg-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:0 16px 12px}
+.lg-f input{width:100%;height:34px;padding:4px 11px;border:1px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--bg));font:14px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.lg-o{height:330px;overflow-y:auto;background:light-dark(var(--page),var(--bg));border-block:1px solid var(--line)}.lg-o:focus-visible{outline-offset:-2px}
+.lg-o button{display:block;width:100%;padding:6px 16px 6px 12px;border:0;border-left:4px solid transparent;background:none;font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;text-align:left;overflow-wrap:anywhere;color:var(--ink);cursor:pointer}
+.lg-o button:nth-child(even){background:color-mix(in oklab,transparent,var(--panel2) 45%)}.lg-o button:hover{border-left-color:var(--line2)}.lg-o button.on{border-left-color:var(--ac);background:var(--acbg)}.lg-o button:focus-visible{outline-offset:-2px}
+.lg-o mark{padding:1px 0;border-radius:3px;background:var(--warnbg);color:var(--ink);box-shadow:inset 0 -2px var(--warn)}.fig .lg-o p{margin:0;padding:14px 16px;font-size:15px;color:var(--ink)}
+.lg-o .lg-b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 32px;gap:14px;align-items:center;min-height:40px}.lg-b i{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}.lg-b u{display:block;height:100%;border-radius:6px;background:var(--ac)}.lg-b b{text-align:right}
+.lg-n{padding:8px 16px 0;font-size:14px;color:var(--ink2)}.lg .kq-msg{min-height:88px}
+@media (max-width:700px){.lg-f{grid-template-columns:minmax(0,1fr)}.lg-o{height:380px}.lg-o button{padding:8px 12px 8px 10px;font-size:14px}.lg .kq-nav button span{display:none}.lg .kq-nav button.on span{display:inline}.lg .kq-msg{min-height:132px}}
+
+/* ---------- 1.3a: the crypto bench (certs/secplus/fig-1-3a.js) ---------- */
+.l13a-p{padding:0 16px 14px;align-items:start}.l13a-p>div{display:grid;gap:10px}
+.l13a-p label,.l13a-l{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.l13a-p :is(input,select){display:block;width:100%;min-height:38px;margin-top:4px;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;background-color:light-dark(var(--page),var(--bg));font:15px/1.4 Geist,system-ui,sans-serif;color:var(--ink)}
+.l13a-p .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.l13a-x{margin-top:4px;padding:9px 12px;border-radius:8px;background:light-dark(var(--page),var(--bg));font:14px/1.55 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
+.l13a-x mark{border-radius:2px;background:var(--warnbg);color:var(--warn);font-weight:600}.l13a-x.fix{min-height:62px}
+.l13a-p .tick{display:flex;align-items:center;gap:9px;font-size:15px;cursor:pointer}.l13a-p .tick input{width:18px;height:18px;min-height:0;margin:0;flex:none}
+.l13a .kq-msg{min-height:88px}
+@media (max-width:700px){.l13a-p .two{grid-template-columns:minmax(0,1fr)}.l13a .kq-msg{min-height:132px}.l13a-x.fix{min-height:84px}}
+
+/* ---------- 5.2b: is the control worth its price? (certs/secplus/fig-5-2b.js) ---------- */
+.l52b-f{padding:0 16px 6px}.l52b-f dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 22px;margin:0}.l52b-f dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}.l52b-f dt{flex:none;color:var(--ink2)}.l52b-f dd{margin:0;font-weight:600;text-align:right;color:var(--ink)}
+.l52b-i{padding:8px 16px 4px}.l52b-i>div{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;padding:7px 10px;border-radius:8px}.l52b-i label{font-size:15px;color:var(--ink)}.l52b-i label b{display:block}.l52b-i small{font-size:14px;color:var(--ink2)}
+.l52b-i input{width:100%;height:38px;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--bg));font:15px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;text-align:right;color:var(--ink)}
+.l52b-i .ok{background:var(--okbg)}.l52b-i .bad{background:var(--badbg)}
+.l52b-d{display:flex;flex-wrap:wrap;gap:8px;padding:6px 16px 2px}.l52b-d p{flex:1 0 100%;margin:0;font-size:15px;font-weight:600;color:var(--ink)}.l52b-d .chip{font-family:inherit;font-size:14px}.l52b-d .on{border-color:var(--ac);background:var(--acbg)}
+.l52b .kq-msg{min-height:88px}
+@media (max-width:700px){.l52b-f dl{grid-template-columns:minmax(0,1fr);gap:0}.l52b-i>div{grid-template-columns:minmax(0,1fr) 128px}.l52b .kq-msg{min-height:132px}}
+.l52b-b{padding:14px 16px 4px}.l52b-b>div{display:grid;grid-template-columns:210px minmax(0,1fr) 84px;gap:12px;align-items:center;min-height:38px;font-size:15px;color:var(--ink)}.l52b-b i{height:16px;border-radius:5px;background:var(--panel2);overflow:hidden}.l52b-b u{display:block;height:100%;border-radius:5px;background:var(--c)}.l52b-b b{text-align:right}
+@media (max-width:700px){.l52b-b>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:8px}.l52b-b i{grid-column:1/-1;grid-row:2}}
+
+/* ---------- 4.8a: one log line ---------- */
+.l48a-line{margin:12px 0 18px;padding:12px 14px;border-radius:9px;background:var(--term);color:var(--termink);font:14px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
