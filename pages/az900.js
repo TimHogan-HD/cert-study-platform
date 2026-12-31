@@ -28,6 +28,12 @@ ${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dat
 $('.foot').append(themeButton());
 const setOpen = (dom, on) => { dom.classList.toggle('open', on); $('button', dom).setAttribute('aria-expanded', on); };
 for (const b of $$('.dh > button', side)) b.onclick = () => { const dom = b.closest('.dom'), on = !dom.classList.contains('open'); setOpen(dom, on); dom.toggleAttribute('data-kept', on); };
+// A press on a day's name opens its list and the day. A press on an open one closes the list and stays on the page.
+for (const a of $$('.dh > a', side)) a.onclick = e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (a.closest('.dom').classList.contains('open')) e.preventDefault();
+  a.nextElementSibling.click();
+};
 $('.certsel').onclick = e => {
   certMenu(e.currentTarget, null);
   // The menu's links are written for the pages in the root folder.
@@ -74,7 +80,7 @@ function route() {
 }
 addEventListener('hashchange', route);
 // A second press on the current link must still scroll.
-document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { e.preventDefault(); route(); } });
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash && !e.defaultPrevented) { e.preventDefault(); route(); } });
 
 // The teaching figures. Recall answers are saved with the rest of the site's progress.
 for (const p of days) for (const el of $$('[data-w]', p.el)) FIGURES[el.dataset.w](el, TEACH[p.id][el.dataset.d]);

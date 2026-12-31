@@ -480,7 +480,7 @@ const SCENARIOS = [
     const shades = await p.evaluate(() => ['.dom.open>.dh', '.sgrp.open>button', '.dom .items a.on'].map(s => getComputedStyle(document.querySelector(s)).backgroundColor));
     assert(new Set(shades).size === 3, 'two levels of the menu have the same shade');
   }],
-  ...['secplus.html#obj-1-1b', 'obj-1-2'].map(r => [r, 'a domain in the menu opens its overview page, and the arrow only opens its list', async p => {
+  ...['secplus.html#obj-1-1b', 'obj-1-2'].map(r => [r, 'a domain in the menu opens its overview page, a second press closes the list, and the arrow leaves the page alone', async p => {
     const box = p.locator('.dom[data-d="2"]'), hash = () => p.evaluate(() => location.hash), was = await hash();
     await box.locator('.dh > button').click();
     assert(await box.locator('.items').first().isVisible() && await hash() === was, 'the arrow left the page, or did not open the list');
@@ -491,6 +491,10 @@ const SCENARIOS = [
     assert(await hash() === '#dom-2' && await box.locator('.items').first().isVisible(), 'the heading did not open its page and list');
     const [parts, lessons, all] = await p.evaluate(async () => { const { cert } = await import('/js/course.js'), $$ = s => document.querySelectorAll(s).length; return [$$('.dparts>div'), $$('.dparts .dl'), cert.objectives.filter(o => o.d === 2).length]; });
     assert(parts > 1 && lessons === all, `the page lists ${lessons} of ${all} lessons`);
+    await box.locator('.dh > a').click();
+    assert(!await box.locator('.items').first().isVisible() && await hash() === '#dom-2', 'a second press on the heading did not close the list');
+    await box.locator('.dh > a').click();
+    assert(await box.locator('.items').first().isVisible(), 'a third press on the heading did not open the list again');
     await p.click('.dparts .dl');
     await p.waitForURL(/#obj-2-1/);
   }]),
@@ -854,7 +858,11 @@ const SCENARIOS = [
   ['pages/az900.html', 'days, sections and topics open from the menu and by address', async p => {
     const shown = () => p.locator('#view > article:visible').evaluateAll(a => a.map(x => x.id).join());
     assert(await shown() === 'home', 'does not start at home');
-    await p.click('.dom[data-p=day-3] .dh > button');
+    const list = p.locator('.dom[data-p=day-3] .items'), press = () => p.click('.dom[data-p=day-3] .dh > a');
+    await press(); await p.waitForFunction(() => location.hash === '#day-3');
+    assert(await shown() === 'day-3' && await list.isVisible(), 'the heading did not open its day and list');
+    await press(); assert(!await list.isVisible(), 'a second press on the heading did not close the list');
+    await press(); assert(await list.isVisible(), 'a third press on the heading did not open the list again');
     await p.click('.dom[data-p=day-3] a[href="#d3-4"]');
     await p.waitForFunction(() => scrollY > 500);
     assert(await shown() === 'day-3', 'a section link did not open its day');
