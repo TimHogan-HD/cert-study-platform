@@ -1,4 +1,5 @@
 // Objective 1.7: IPv4 addressing and subnetting. Tools live in js/subnet.js.
+import { prefixsteps, prefixtable } from './fig-1-7.js';
 const data = {
   start: {
     problem: 'A PC has 192.168.10.77 with mask 255.255.255.192. A printer has 192.168.10.130. Both addresses start with 192.168.10. Why does the PC send its print jobs to the router?',
@@ -13,14 +14,6 @@ const data = {
       ['Both made up their own address, without a gateway', true, 'No DHCP server answered. APIPA is one large network (/16), so neighbors can talk. Routers do not forward these addresses.'],
       ['The two PCs are in different subnets', false, 'Then the ping between them would fail. How long is the prefix of 169.254.0.0?'],
     ],
-  },
-  bitvals: {
-    title: 'The eight bits of one octet', rows: [
-      { label: 'Value of each bit', parts: [['128', '#3451d1', 1], ['64', '#3451d1', 1], ['32', '#3451d1', 1], ['16', '#3451d1', 1], ['8', '#3451d1', 1], ['4', '#3451d1', 1], ['2', '#3451d1', 1], ['1', '#3451d1', 1]] },
-      { label: 'Mask up to this bit', parts: [['128', '#0e9f8e', 1], ['192', '#0e9f8e', 1], ['224', '#0e9f8e', 1], ['240', '#0e9f8e', 1], ['248', '#0e9f8e', 1], ['252', '#0e9f8e', 1], ['254', '#0e9f8e', 1], ['255', '#0e9f8e', 1]] },
-      { label: 'Prefix, in the last octet', parts: [['/25', '#5b6475', 1], ['/26', '#5b6475', 1], ['/27', '#5b6475', 1], ['/28', '#5b6475', 1], ['/29', '#5b6475', 1], ['/30', '#5b6475', 1], ['/31', '#5b6475', 1], ['/32', '#5b6475', 1]] },
-    ],
-    caption: '<b>The mask is a sum:</b> 128, then 128 + 64 = 192, then 192 + 32 = 224, and so on.<br><b>The bit value is the block size:</b> a /27 mask ends at the 32 bit.',
   },
   lastoctet: {
     title: 'Take an address apart', q: 'Find the network, the broadcast, and the hosts of <code>172.20.5.220/27</code>.',
@@ -123,6 +116,7 @@ export default {
   minutes: 53,
   summary: 'Which addresses are private, public, or special, how classes and CIDR relate, and how to subnet fast and correctly.',
   data,
+  widgets: { prefixsteps, prefixtable },
   sections: [
     { id: 'types', title: 'Public, private, and special', covers: [0, 2], html: `
 <p class="lede">Private ranges are not routed on the Internet and need NAT. APIPA means DHCP failed. Loopback never leaves the host.</p>
@@ -146,7 +140,8 @@ export default {
 <ul class="dense">
 <li>An address is <b>32 bits</b>, in four groups of 8. Each group is an octet, from 0 to 255.</li>
 <li><b>Mask bits that are 1</b> mark the network part. The 0 bits mark the host part.</li></ul>
-<div data-w="layers" data-d="bitvals"></div>
+<div data-w="prefixsteps"></div>
+<div data-w="prefixtable"></div>
 <div data-w="worked" data-d="lastoctet"></div>
 <p>Check it here: type <code>172.20.5.220/27</code>. Then change the prefix.</p>
 <div data-w="calc"></div>

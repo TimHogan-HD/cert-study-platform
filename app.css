@@ -1584,3 +1584,38 @@ table.stk td.num::before{white-space:normal}
 /* On a white card the usual white button for the chosen one does not show. */
 .ex-tabs button.on,.ex-filter button.on,.conf .seg button[data-g=""].on{background:var(--acbg);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--ac)}
 .ex-ctx .t{font-size:14px;table-layout:auto}.ex-ctx .t :is(td,th){padding:7px 6px;white-space:normal;overflow-wrap:anywhere}
+
+/* Lesson 1.7: a prefix in three steps, and the table of prefixes. Network bits are blue, as in the calculator below them. */
+.l17-steps{list-style:none;margin:0;padding:16px;display:grid;gap:22px}
+.l17-steps>li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px}
+.l17-steps i{width:26px;height:26px;border-radius:50%;background:var(--acbg);color:var(--ink);font:600 14px/26px Geist,sans-serif;text-align:center}
+.l17-steps p{margin:1px 0 10px;font-size:15px;line-height:1.5}
+.l17-oct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.l17-oct div{background:var(--panel2);border-radius:6px;padding:6px 4px;text-align:center}
+.l17-oct b,.l17-oct span{display:block;font-size:14px;line-height:1.4}
+.l17-oct span{font-family:"Geist Mono",monospace;color:var(--ink2)}
+.l17-oct .on{background:#3451d1}.l17-oct .on :is(b,span){color:#fff}
+.l17-bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.l17-bits span{height:28px;border-radius:5px;background:var(--panel2);color:var(--ink2);font:600 13px/28px "Geist Mono",monospace;text-align:center}
+.l17-bits .n{background:#3451d1;color:#fff}
+.l17-bits.val span{height:22px;line-height:22px;background:none}
+.l17-out{margin-top:10px;font-size:15px;line-height:1.5}
+.l17-nets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.l17-nets span{background:var(--panel2);border-radius:6px;padding:5px 4px;text-align:center;font:500 14px/1.5 "Geist Mono",monospace}
+/* not a .t table: those turn into cards on phones, and these rows have their own phone layout */
+.l17-t{width:100%;border-collapse:collapse}
+.l17-t th{text-align:left;font-size:14px;font-weight:600;color:var(--lab);padding:8px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.l17-t td{padding:7px 6px;border-bottom:1px solid var(--line)}.l17-t tr:last-child td{border-bottom:0}
+.l17-t td:nth-child(2){width:56%}
+.l17-t :is(th,td):first-child{padding-left:16px}.l17-t :is(th,td):last-child{padding-right:16px}
+.l17-t td:not(:nth-child(2)){font:600 15px "Geist Mono",monospace}
+.l17-t .on{--on:light-dark(#dbe4fd,#2b3550)}.l17-t .on td{background:var(--on)}.l17-t .on .l17-bits span:not(.n){background:light-dark(var(--bg),var(--panel2))}
+@media (max-width:600px){
+  .l17-nets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .l17-t,.l17-t tbody{display:block}.l17-t thead{display:none}
+  .l17-t tr{display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;row-gap:6px;padding:9px 14px;border-bottom:1px solid var(--line)}
+  .l17-t tr.on{background:var(--on)}
+  .l17-t tr td,.l17-t tr td:is(:first-child,:last-child){padding:0;border:0;background:none;width:auto}
+  .l17-t td:nth-child(2){grid-row:2;grid-column:1/-1;width:auto}
+  .l17-t td[data-l]::before{content:attr(data-l) " ";font:500 13px Geist,sans-serif;color:var(--lab)}
+}
