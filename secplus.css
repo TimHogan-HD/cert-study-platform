@@ -49,3 +49,397 @@
 .rg-t td b{font-size:17px;color:var(--ink)}.rg-y{grid-row:1;grid-column:1;font-size:14px;color:var(--ink2)}.rg-x{grid-row:3;grid-column:1;font-size:14px;color:var(--ink2);text-align:right}
 .rg-l{grid-column:2;grid-row:2;list-style:none;margin:0;padding:0}.rg-l li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;font-size:15px;color:var(--ink)}.rg-l li b{width:30px;height:30px;border-radius:6px;display:grid;place-items:center}.rg-l em{font-style:normal;font-size:14px;color:var(--ink2)}
 @media (max-width:760px){.rg{grid-template-columns:minmax(0,1fr)}.rg-l{grid-column:1;grid-row:4;margin-top:8px}.rg-t td{height:44px}}
+
+/* ---------- the frame of the exercises in 4.1c to 4.4 (certs/secplus/fig-tasks.js) ---------- */
+.exw .exw-p{grid-template-columns:minmax(0,1fr)}.exw .kq-msg{min-height:88px}.exw .exw-p>div>pre.code,.exw .exw-x{margin:0 16px 8px;width:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.exw .exw-h{margin:4px 16px 4px;font-size:14px;font-weight:600;color:var(--lab)}
+@media (max-width:700px){.exw .kq-msg{min-height:154px}}
+
+/* ---------- 2.5a, 2.5b, 2.5c: evidence cases (certs/secplus/fig-2-5a.js) ---------- */
+.ev25 .dstk{grid-template-columns:minmax(0,1fr)}
+.ev25-l{background:light-dark(var(--page),var(--bg));border-block:1px solid var(--line);align-items:start}
+.ev25-l button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;width:100%;padding:9px 16px 9px 12px;border:0;border-left:4px solid transparent;background:none;text-align:left;color:var(--ink);cursor:pointer}
+.ev25-l button:nth-child(even){background:color-mix(in oklab,transparent,var(--panel2) 45%)}.ev25-l button:hover{border-left-color:var(--line2)}.ev25-l button.on{border-left-color:var(--ac);background:var(--acbg)}.ev25-l button:focus-visible{outline-offset:-2px}
+.ev25-l button b{font-size:14px;line-height:1.55;font-weight:600;color:var(--lab)}.ev25-l button span{font:14px/1.55 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.ev25-l button span:only-child{grid-column:1/-1}
+.ev25.long .ev25-l>div{height:300px;overflow-y:auto}.ev25.long .ev25-l button{padding-block:5px}
+.ev25-by{padding:0 16px 12px}.ev25-by>div{display:flex;flex-wrap:wrap;gap:6px}.ev25-by button{min-height:34px;padding:4px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;color:var(--ink);cursor:pointer}.ev25-by button:hover{border-color:var(--ac)}.ev25-by button.on{background:var(--acbg);border-color:var(--ac);font-weight:600}
+.ev25-b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 32px;gap:14px;align-items:center;min-height:38px;padding:4px 16px;font:14px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}.ev25-b i{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden}.ev25-b u{display:block;height:100%;border-radius:6px;background:var(--ac)}.ev25-b b{text-align:right}
+.ev25-n{padding:12px 16px 2px}.ev25-n p{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--ink)}.ev25-n .dstk>div{display:flex;flex-wrap:wrap;gap:7px;align-content:start}.ev25-n .chip{font-family:inherit;font-size:14px}.ev25-n .chip.on{border-color:var(--ac);background:var(--acbg);font-weight:600}
+.ev25 .kq-msg{min-height:88px}
+@media (max-width:700px){.ev25 .kq-nav button span{display:none}.ev25 .kq-nav button.on span{display:inline}.ev25-l button{grid-template-columns:minmax(0,1fr);gap:1px;padding:8px 12px 8px 10px}.ev25.long .ev25-l>div{height:400px}.ev25 .kq-msg{min-height:154px}}
+/* A cell of a triage row is one piece, so its text stays together on phones */
+.tg-i em{font-style:normal}
+/* A small colored label under a name in a table */
+.l25-k{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;background:color-mix(in oklab,var(--c) 34%,var(--bg));font-size:13px;font-weight:600;color:var(--ink)}
+
+/* ---------- 3.4a: break a part, and RAID (certs/secplus/fig-3-4a.js) ---------- */
+.l34a-s{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;margin:0 16px 8px;padding:10px 14px;border-radius:9px;font-size:15px;color:var(--ink)}.l34a-s b{font-size:17px}.l34a-s.ok{background:var(--okbg)}.l34a-s.bad{background:var(--badbg)}.l34a-s.ok b{color:var(--ok)}.l34a-s.bad b{color:var(--bad)}
+.l34a-l>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:6px 16px;align-items:center;padding:8px 16px 8px 12px;border-left:4px solid var(--ok)}.l34a-l>.bad{border-left-color:var(--bad)}.l34a-l>div:nth-child(even){background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}
+.l34a-n b{display:block;font-size:15px;color:var(--ink)}.l34a-n small{display:block;font-size:14px;line-height:1.35;color:var(--ink2)}.l34a-l .bad .l34a-n small{color:var(--bad);font-weight:600}
+.l34a-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.l34a-p button{min-height:52px;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;color:var(--ink);cursor:pointer}.l34a-p button:hover:enabled{border-color:var(--ac)}.l34a-p button b{display:block;font-size:14px;line-height:1.3}.l34a-p button small{display:block;font-size:13px;line-height:1.3;color:var(--ink2)}
+.l34a-p .off{border-color:var(--bad);background:var(--badbg)}.l34a-p .off b{text-decoration:line-through}.l34a-p .off small{color:var(--ink)}.l34a-p button:disabled{cursor:default}.l34a-p .add{border-style:dashed;background:none}.l34a-p .add small{color:var(--ac);font-weight:600}
+.l34a .kq-msg{min-height:88px}
+@media (max-width:760px){.l34a-l>div{grid-template-columns:minmax(0,1fr)}.l34a-p{grid-template-columns:repeat(2,minmax(0,1fr))}.l34a .kq-msg{min-height:156px}.l34a-s{min-height:74px;align-content:center}}
+.l34a-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 16px;padding:14px 16px 10px}.l34a-g>div>b{display:block;font-size:16px;color:var(--ink)}.l34a-g>div>span{display:block;min-height:42px;font-size:14px;line-height:1.45;color:var(--ink2)}.l34a-g small{display:block;font-size:14px;line-height:1.4;color:var(--ink)}
+.l34a-d{display:flex;gap:4px;margin:8px 0}.l34a-d i{flex:0 1 38px;display:grid;gap:3px;padding:3px;border-radius:6px;background:var(--panel2);font-style:normal}.l34a-d u{display:block;padding:3px 0;border-radius:4px;background:color-mix(in srgb,#3451d1 30%,var(--bg));font:600 13px/1.4 "Geist Mono",ui-monospace,monospace;text-align:center;text-decoration:none;color:var(--ink)}.l34a-d .p{background:color-mix(in srgb,#d4890b 42%,var(--bg))}
+@media (max-width:900px){.l34a-g{grid-template-columns:repeat(2,minmax(0,1fr))}.l34a-g>div>span{min-height:0}}
+
+/* ---------- the case file (certs/secplus/casefile.js): 1.1a, 1.2, 1.3b ---------- */
+.cf-c{padding:0 16px 4px;align-items:start}
+.cf-c dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin:0 0 6px}.cf-c dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}.cf-c dt{flex:none;color:var(--ink2)}.cf-c dd{margin:0;font-weight:600;text-align:right;color:var(--ink);overflow-wrap:anywhere}
+.fig .cf-h{margin:10px 0 6px;font-size:15px;font-weight:600;color:var(--ink)}
+.cf-r{display:grid;gap:2px;border-radius:9px;overflow:hidden;background:light-dark(var(--page),var(--bg))}
+.cf-r button{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;width:100%;padding:8px 14px 8px 11px;border:0;border-left:4px solid transparent;background:none;font-size:15px;line-height:1.45;text-align:left;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.cf-r.mono button{grid-template-columns:minmax(0,1fr);font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+.cf-r button:nth-child(even){background:color-mix(in oklab,transparent,var(--panel2) 45%)}.cf-r button:hover{border-left-color:var(--line2)}.cf-r small{font-size:14px;font-weight:600;color:var(--lab)}
+.cf-r button.on{border-left-color:var(--ac);background:var(--acbg)}.cf-r button.ok{border-left-color:var(--ok);background:var(--okbg)}.cf-r button.bad{border-left-color:var(--bad);background:var(--badbg)}.cf-r button:focus-visible{outline-offset:-2px}
+.cf-o{display:flex;flex-wrap:wrap;gap:8px}.cf-o .chip{font-family:inherit;font-size:15px;line-height:1.35;padding:8px 12px;text-align:left}.cf-o .chip.on:not(.ok,.bad){border-color:var(--ac);background:var(--acbg)}
+.cf .kq-msg{min-height:88px}
+@media (max-width:700px){.cf-c dl{grid-template-columns:minmax(0,1fr)}.cf-r button{grid-template-columns:minmax(0,1fr);gap:0}.cf .kq-msg{min-height:132px}.cf .kq-nav button span{display:none}.cf .kq-nav button.on span{display:inline}}
+
+/* ---------- 3.2a: devices and systems on the map (certs/secplus/fig-3-2a.js) ---------- */
+.l32a-m{padding:6px 12px 10px}
+.l32a-s{cursor:pointer;outline:none}.l32a-s rect{fill:var(--bg);stroke:var(--line2);stroke-width:1.5;stroke-dasharray:5 4}.l32a-s text{fill:var(--ink)}.l32a-s .l{fill:var(--ac)}
+.l32a-s:not(.full) text:not(.l){fill:var(--ink2)}.l32a-s.full rect{stroke-dasharray:none}.l32a-s:is(:hover,.on,:focus-visible) rect{stroke:var(--ac);stroke-width:2.5}.l32a-s.on rect{fill:var(--acbg)}.l32a-s.on .l{fill:var(--ink)}
+.l32a-s.ok rect{fill:var(--okbg);stroke:var(--ok)}.l32a-s.ok .l{fill:var(--ok)}.l32a-s.bad rect{fill:var(--badbg);stroke:var(--bad)}.l32a-s.bad .l{fill:var(--bad)}
+.l32a-n{margin:0 16px}.fig .l32a-n p{display:flex;gap:10px;margin:0;font-size:15px;line-height:1.45;color:var(--ink)}.l32a-n b{flex:none;color:var(--ac)}
+.l32a-c{padding:10px 16px 0}.l32a-c>div{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}.l32a-c .chip{font-family:inherit;font-size:14px;font-weight:600}.l32a-c .used:not(.sel){background:var(--panel2);border-color:transparent;font-weight:500}
+.l32a .kq-msg{min-height:88px}
+@media (max-width:700px){.l32a .kq-msg{min-height:132px}.l32a-m{padding-inline:4px}}
+
+/* ---------- 5.1 and 5.3: the document desk (certs/secplus/fig-5-1.js) ---------- */
+.dd-b{padding:0 16px 4px}.dd-b.shelf{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.dd-s{display:grid;gap:5px}.dd-s button{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center;min-height:38px;padding:4px 10px 4px 5px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.3;text-align:left;color:var(--ink);cursor:pointer}
+.dd-s button:hover{border-color:var(--ac)}.dd-s button.on{border-color:var(--ac);background:var(--acbg)}.dd-s i{padding:3px 0;border-radius:5px;background:color-mix(in oklab,var(--c) 34%,var(--bg));font-size:13px;font-style:normal;font-weight:600;text-align:center;color:var(--ink)}
+.dd-p>div{align-self:start;border-top:4px solid color-mix(in oklab,var(--c),var(--tone) 20%);border-radius:4px;background:light-dark(var(--page),var(--bg))}.dd-p header{padding:12px 14px 8px}.dd-p header b{display:block;font-size:16px;color:var(--ink)}.dd-p header small{font-size:14px;color:var(--ink2)}
+.dd-p [data-l]{display:block;width:100%;padding:10px 14px 10px 11px;border:0;border-top:1px solid var(--line);border-left:4px solid transparent;background:none;font-size:15px;line-height:1.45;text-align:left;color:var(--ink);cursor:pointer}.dd-p [data-l]:hover{border-left-color:var(--line2)}.dd-p [data-l]:focus-visible{outline-offset:-2px}
+.dd-p [data-l].on{border-left-color:var(--ac);background:var(--acbg)}.dd-p [data-l].ok{border-left-color:var(--ok);background:var(--okbg)}.dd-p [data-l].bad{border-left-color:var(--bad);background:var(--badbg)}
+.dd-k{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 2px}.dd-k p{flex:1 0 100%;margin:0;font-size:15px;font-weight:600;color:var(--ink)}.dd-k .chip{font-family:inherit}.dd-k .on{border-color:var(--ac);background:var(--acbg)}
+.dd .kq-msg{min-height:88px}
+@media (max-width:760px){.dd-b.shelf{grid-template-columns:minmax(0,1fr)}.dd .kq-msg{min-height:132px}}
+@media (min-width:430px) and (max-width:760px){.dd-s{grid-template-columns:1fr 1fr}}
+
+/* ---------- 5.5a: a SOC 2 report on the calendar (certs/secplus/fig-5-5a.js) ---------- */
+.l55a-r{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:center;padding:8px 16px}.l55a-r+.l55a-r{border-top:1px solid var(--line)}
+.l55a-r>span{font-size:14px;line-height:1.4;color:var(--ink2)}.l55a-r>span b{display:block;font-size:15px;color:var(--ink)}
+.l55a-r>div{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;min-height:34px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/var(--n)))}
+.l55a-m>div{min-height:24px}.l55a-m i{font-style:normal;font-size:14px;text-align:center;color:var(--ink2)}
+.l55a-r u{display:flex;align-items:center;justify-content:center;height:28px;border-radius:7px;background:color-mix(in oklab,var(--c) 40%,var(--bg));font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;color:var(--ink)}
+.l55a-r u.day{justify-self:end;width:14px;border-radius:4px;background:var(--c);font-size:0}
+@media (max-width:700px){.l55a-r{grid-template-columns:minmax(0,1fr);gap:6px}.l55a-m>span{display:none}.l55a-m i{font-size:12px}}
+
+/* ---------- practice figures with several cases (certs/secplus/fig-kit.js) ---------- */
+.tkb .tkb-p{align-items:start;grid-template-columns:minmax(0,1fr)}/* A case holds stacked parts of its own, so hiding the case has to hide those too. */
+.tkb-p>:not(.on) *{visibility:hidden!important}.tkb .kq-msg{min-height:88px}
+@media (max-width:700px){.tkb .kq-msg{min-height:154px}}
+
+/* ---------- 4.5a: clean up an account (certs/secplus/fig-4-5a.js) ---------- */
+.l45a-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0;padding:0 16px 10px}.l45a-w div{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}.l45a-w dt{flex:0 0 92px;color:var(--ink2)}.l45a-w dd{margin:0;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.l45a-r{padding:0 8px}.l45a-r>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:8px;border-radius:8px}.l45a-r b{display:block;font-size:15px;color:var(--ink)}.l45a-r small{display:block;font-size:14px;line-height:1.4;color:var(--ink2)}
+.l45a-r [role=radiogroup]{display:flex;flex-wrap:wrap;gap:6px}.l45a-r button{min-height:36px;padding:5px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;color:var(--ink);cursor:pointer}.l45a-r button:hover{border-color:var(--ac)}.l45a-r button.on{border-color:var(--ac);background:var(--acbg);font-weight:600}
+.l45a-r .ok{background:var(--okbg)}.l45a-r .bad{background:var(--badbg)}
+.l45a-x{margin:10px 16px 2px;padding:10px 14px;border-radius:9px;background:color-mix(in oklab,var(--bg),var(--bad) calc(6% + 16%*var(--p,1)))}.l45a-x.low{background:color-mix(in oklab,var(--bg),var(--ok) 16%)}.l45a-x b{font-size:15px;color:var(--ink)}.l45a-x ul{margin:4px 0 0;padding-left:20px}.l45a-x li{margin:0;font-size:15px;line-height:1.5;min-height:1.5em;color:var(--ink)}.l45a-x li.no{visibility:hidden}
+@media (max-width:760px){.l45a-w,.l45a-r>div{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 2.1: the patch queue and the scores (certs/secplus/fig-2-1.js) ---------- */
+.l21-f{margin:0 16px 12px;padding:10px 14px;border-radius:9px;background:light-dark(var(--page),var(--bg))}.l21-f>b{display:block;margin-bottom:4px;font-size:14px;color:var(--lab)}.fig .l21-f p{margin:0;padding:3px 0;font-size:15px;line-height:1.45;color:var(--ink)}.l21-f code{white-space:nowrap}
+.l21-l{list-style:none;margin:0;padding:0 16px;display:grid;gap:8px}
+.l21-l li{display:grid;grid-template-columns:32px minmax(0,1fr) 40px;gap:14px;align-items:center;margin:0;padding:10px 12px;border-radius:10px;border-left:4px solid transparent;background:var(--bg)}
+.l21-l li.ok{background:var(--okbg);border-left-color:var(--ok)}.l21-l li.bad{background:var(--badbg);border-left-color:var(--bad)}
+.l21-n{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);font-size:16px;font-weight:650;color:var(--ink)}
+.l21-c>b{display:block;font-size:16px;color:var(--ink)}.l21-c dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px;margin:5px 0 0}.l21-c dl div{display:flex;flex-wrap:wrap;gap:0 8px;font-size:14px;line-height:1.45}.l21-c dt{color:var(--ink2)}.l21-c dd{margin:0;font-weight:600;color:var(--ink)}
+.l21 .kq-msg{min-height:108px}
+.l21-m{display:grid;gap:6px}.l21-m button{display:grid;place-items:center;width:40px;height:34px;padding:0;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}.l21-m button:hover:not(:disabled){border-color:var(--ac)}.l21-m button:disabled{opacity:.35;cursor:default}
+.l21-b{padding:8px 16px 4px}.l21-b>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 104px;gap:6px 16px;align-items:center;padding:8px 0;font-size:15px;color:var(--ink)}.l21-b>div+div{border-top:1px solid var(--line)}.fig .l21-b p{margin:0;font-size:15px;line-height:1.4}.l21-b p :is(b,span){display:block}.l21-b p span{font-size:14px;color:var(--ink2)}
+.l21-b i{height:16px;border-radius:5px;background:var(--panel2);overflow:hidden}.l21-b u{display:block;height:100%;border-radius:5px;background:var(--c)}.l21-b>div>b{text-align:right}
+@media (max-width:700px){.l21-l{padding:0 10px}.l21-l li{grid-template-columns:28px minmax(0,1fr) 40px;gap:10px;padding:10px}.l21-n{width:28px;height:28px}.l21-c dl{grid-template-columns:minmax(0,1fr)}.l21-b>div{grid-template-columns:minmax(0,1fr) auto}.l21-b i{grid-column:1/-1;grid-row:2}.l21 .kq-msg{min-height:174px}}
+
+/* ---------- 4.1c: the mail desk (certs/secplus/fig-4-1c.js) ---------- */
+.fig .l41c-n{margin:2px 16px 8px;font-size:15px;color:var(--ink)}
+
+/* ---------- 3.2b: the access gate (certs/secplus/fig-3-2b.js) ---------- */
+.l32b-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:2px 16px 10px;align-items:start}
+.l32b h4{margin:0 0 2px;font-size:15px;font-weight:650;color:var(--ink)}.fig .l32b-2 p{margin:0 0 8px;font-size:14px;color:var(--ink2)}
+.l32b-p ol{margin:0;padding-left:22px}.l32b-p li{margin:0 0 7px;font-size:15px;line-height:1.45;color:var(--ink)}
+.l32b-s button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;width:100%;margin-bottom:6px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:15px;line-height:1.4;text-align:left;color:var(--ink);cursor:pointer}
+.l32b-s button>b{font-size:14px;color:var(--lab)}.l32b-s button:hover{border-color:var(--ac)}
+.l32b :is(.l32b-s button,.l32b-g .chip).on{border-color:var(--ac);background:var(--acbg)}.l32b :is(.l32b-s button,.l32b-g .chip).ok{border-color:var(--ok);background:var(--okbg);color:var(--ink)}.l32b :is(.l32b-s button,.l32b-g .chip).bad{border-color:var(--bad);background:var(--badbg);color:var(--ink)}
+.l32b-g{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}.l32b-g p{flex:1 0 100%;margin:0;font-size:15px;font-weight:650;color:var(--ink)}.l32b-g .chip{font-family:inherit;font-size:14px;font-weight:600}
+.l32b .kq-msg{min-height:88px}
+@media (max-width:700px){.l32b-2{grid-template-columns:minmax(0,1fr);gap:12px}.l32b-s button{grid-template-columns:86px minmax(0,1fr)}.l32b .kq-msg{min-height:132px}}
+
+/* ---------- 4.5b: the messages of a sign-in (certs/secplus/fig-4-5b.js) ---------- */
+.l45b-g{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;padding:0 16px;align-items:start}
+.l45b-m{display:grid;gap:6px}.l45b-m button{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:center;width:100%;padding:7px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;color:var(--ink);cursor:pointer}.l45b-m button:hover{border-color:var(--ac)}.l45b-m button.on{border-color:var(--ac);background:var(--acbg)}
+.l45b-m i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);font-style:normal;font-size:13px;font-weight:650}.l45b-m small{display:block;font-size:13px;line-height:1.35;color:var(--ink2)}.l45b-m b{display:block;font-size:14px;line-height:1.35}
+.l45b-l{padding:8px 0;border-radius:9px;background:var(--term)}.l45b-l button{display:block;width:100%;padding:4px 12px 4px 10px;border:0;border-left:4px solid transparent;background:none;font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:var(--termink);cursor:pointer}
+.l45b-l button:hover{border-left-color:color-mix(in srgb,var(--termink) 45%,transparent)}.l45b-l button.on{border-left-color:#8fb0ff;background:rgba(143,176,255,.2)}.l45b-l button.ok{border-left-color:#6fd39a;background:rgba(111,211,154,.2)}.l45b-l button.bad{border-left-color:#ff7b7b;background:rgba(255,123,123,.2)}.l45b-l button:focus-visible{outline-offset:-2px}
+@media (max-width:760px){.l45b-g{grid-template-columns:minmax(0,1fr)}.l45b-m{grid-template-columns:repeat(2,minmax(0,1fr))}.l45b-m button{grid-template-columns:20px minmax(0,1fr);gap:7px;align-items:start;padding:7px}.l45b-m i{width:20px;height:20px}}
+
+/* ---------- 5.5b: one attack in three models (certs/secplus/fig-5-5b.js) ---------- */
+.l55b-d{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:26px 90px;justify-content:center;padding:14px 16px}
+.l55b-d svg{position:absolute;inset:14px 0;width:min(100%,530px);height:calc(100% - 28px);margin:0 auto;fill:none;stroke:var(--line2);stroke-width:2}.l55b-d path{vector-effect:non-scaling-stroke}
+.l55b-d>div{position:relative;padding:10px 12px;border-radius:9px;background:var(--panel2);text-align:center;font-size:14px;line-height:1.4;overflow-wrap:anywhere;color:var(--ink2)}.l55b-d b{display:block;font-size:15px;color:var(--ink)}
+.l55b-d>div:is(.c0,.c3){grid-column:1/-1;justify-self:center;width:min(100%,220px)}.l55b-d>.on{background:var(--acbg);color:var(--ink)}
+.l55b-s{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:6px;margin:0;padding:4px 16px 12px;list-style:none}
+.l55b-s li{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 9px;border-radius:8px;background:var(--panel2);font-size:14px;line-height:1.25;color:var(--ink2)}.l55b-s i{font-style:normal;font-weight:600;color:var(--lab)}.l55b-s span{flex:1}.l55b-s small{min-width:10px;font-size:14px;font-weight:700}
+.l55b-s .on{background:var(--acbg);color:var(--ink)}
+.l55b-r{padding:0 16px 4px}.l55b-r>div{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:center;padding:8px 10px;border-radius:8px}.l55b-r>div+div{margin-top:2px}
+.l55b-r span{font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
+.l55b-r select{width:100%;min-height:38px;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;background-color:light-dark(var(--page),var(--bg));font:15px/1.4 Geist,system-ui,sans-serif;color:var(--ink)}
+.l55b-r .ok{background:var(--okbg)}.l55b-r .bad{background:var(--badbg)}.l55b .kq-msg{min-height:88px}
+@media (max-width:700px){.l55b-d{gap:16px 14px}.l55b-s{grid-template-columns:repeat(2,minmax(0,1fr))}.l55b-r>div{grid-template-columns:minmax(0,1fr);gap:6px}.l55b .kq-msg{min-height:154px}}
+@media (max-width:400px){.l55b-s li{gap:5px;padding:4px 6px;font-size:13px}}
+
+/* ---------- 2.2: case files and the map of actors (certs/secplus/fig-2-2.js) ---------- */
+.l22-e{margin:0 16px 10px;padding:12px 14px;border-radius:9px;background:light-dark(var(--page),var(--bg));grid-template-columns:minmax(0,1fr)}
+.l22-e pre{margin:0 0 8px;font:14px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.fig .l22-e ul{margin:0;padding-left:20px}.fig .l22-e li{margin:3px 0;font-size:15px;line-height:1.45;color:var(--ink)}
+.l22-r{padding:6px 16px}.l22-r>b{display:block;margin-bottom:6px;font-size:15px;color:var(--ink)}.l22-r>div{display:flex;flex-wrap:wrap;gap:7px}
+.l22-r .chip{font-family:inherit;font-size:15px}.l22-r .chip.on{border-color:var(--ac);background:var(--acbg);font-weight:600}.l22-r .chip.on.ok{border-color:var(--ok);background:var(--okbg)}.l22-r .chip.on.bad{border-color:var(--bad);background:var(--badbg)}
+.l22 .kq-msg{min-height:108px}
+.l22-m{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:8px;padding:14px 16px 8px}.l22-m>b{font-size:14px;color:var(--lab);text-align:center}
+.l22-h{align-self:center}.l22-h b,.l22-h span{display:block}.l22-h b{font-size:16px;color:var(--ink)}.l22-h span{font-size:14px;line-height:1.4;color:var(--ink2)}
+.l22-c{display:grid;gap:6px;align-content:center;padding:10px;border-radius:9px;background:var(--bg)}.l22-c span{padding:6px 10px;border-radius:7px;background:color-mix(in srgb,var(--c) 34%,var(--bg));font-size:14px;font-weight:600;text-align:center;color:var(--ink)}.l22-c em{font-style:normal;font-size:14px;text-align:center;color:var(--ink2)}
+@media (max-width:700px){.l22 .kq-msg{min-height:196px}.l22-m{grid-template-columns:minmax(0,1fr)}.l22-m>b,.l22-m>i{display:none}.l22-h{margin-top:6px}.l22-c{grid-template-columns:minmax(0,1fr)}.l22-c:has(em){display:none}.l22-c::before{content:attr(data-l);font-size:14px;color:var(--lab)}}
+
+/* ---------- 3.4b: time line, backup planner, backup sets (certs/secplus/fig-3-4b.js) ---------- */
+.l34b-t{padding:12px 16px 8px}.l34b-h{display:grid;grid-template-columns:1fr auto 1fr;font-size:14px;color:var(--ink2)}.l34b-h b{font-weight:600}.l34b-h b:nth-child(2){color:var(--bad)}.l34b-h b:last-child{text-align:right}
+.l34b-r{position:relative;height:24px;margin-top:5px;border-radius:5px;background:var(--panel2);overflow:hidden}.l34b-r::after{content:"";position:absolute;left:calc(50% - 1.5px);top:0;bottom:0;width:3px;background:var(--bad)}.l34b-r.ok{height:12px}
+.l34b-r i{position:absolute;top:0;bottom:0;background:#0e9f8e}.l34b-r .loss{background:#c8333b}.l34b-r .down{background:#d4890b}
+.l34b-k{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:14px;color:var(--ink)}.l34b-k>span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:3px;vertical-align:-1px;background:#0e9f8e}.l34b-k .k1::before{background:#c8333b}.l34b-k .k2::before{background:#d4890b}
+.l34b-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin:0;padding:0 16px 10px}.l34b-d div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}.l34b-d dt{color:var(--ink2)}.l34b-d dd{margin:0;font-weight:600;text-align:right;color:var(--ink)}
+.fig .l34b-e{padding:0 16px 8px}.fig .l34b-e p{margin:0;font-size:15px;color:var(--ink)}
+.l34b-f>div{padding:8px 16px}.l34b-f>div>b{display:block;margin-bottom:6px;font-size:15px;color:var(--ink)}.l34b-f>div>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.l34b-f button{padding:7px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;color:var(--ink);cursor:pointer}.l34b-f button:hover{border-color:var(--ac)}.l34b-f button.on{border-color:var(--ac);background:var(--acbg);box-shadow:inset 0 0 0 1px var(--ac)}.l34b-f button span{display:block;font-size:14px;font-weight:600;line-height:1.35}.l34b-f button small{display:block;font-size:13px;color:var(--ink2)}
+.l34b-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:4px 16px 4px}.l34b-m>div{padding:9px 12px;border-radius:9px;background:var(--panel2)}.l34b-m .ok{background:var(--okbg)}.l34b-m .bad{background:var(--badbg)}.l34b-m :is(span,small,b){display:block;color:var(--ink)}.l34b-m span,.l34b-m small{font-size:14px;line-height:1.4}.l34b-m b{font-size:18px;line-height:1.35}
+.l34b-m small{min-height:40px}.l34b .kq-msg{min-height:88px}
+@media (max-width:700px){.l34b-d,.l34b-m{grid-template-columns:minmax(0,1fr)}.l34b-d{gap:0}.l34b-f>div>div{grid-template-columns:repeat(2,minmax(0,1fr))}.l34b-m small{min-height:20px}.l34b .kq-msg{min-height:156px}.l34b-o .l34b-k{min-height:72px;align-content:start}}
+.l34b-g{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px 20px;padding:14px 16px 12px;align-items:center}.l34b-g .n>b{display:block;font-size:16px;color:var(--ink)}.l34b-g .n>span{font-size:14px;line-height:1.45;color:var(--ink2)}
+.l34b-g .c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.l34b-g .c>div{padding:8px;border-radius:8px;background:var(--panel2);text-align:center}.l34b-g .c>.need{background:color-mix(in srgb,#3451d1 34%,var(--bg))}
+.l34b-g i{display:flex;align-items:end;justify-content:center;height:54px}.l34b-g u{display:block;width:34px;border-radius:4px 4px 0 0;background:color-mix(in oklab,#5b6475,var(--tone) 20%)}.l34b-g .need u{background:color-mix(in oklab,#3451d1,var(--tone) 30%)}.l34b-g .c b{display:block;border-top:2px solid var(--line2);font-size:14px;color:var(--ink)}.l34b-g .c small{display:block;font-size:13px;line-height:1.35;color:var(--ink)}
+@media (max-width:700px){.l34b-g{grid-template-columns:minmax(0,1fr);gap:8px}.l34b-g .n:not(:first-child){margin-top:12px}.l34b-g .c{gap:5px}.l34b-g .c>div{padding:6px 3px}}
+
+/* ---------- 4.1d: the workshop (certs/secplus/fig-4-1d.js) ---------- */
+.exw .l41d-c{min-height:calc(var(--n)*1.6em + 30px)}
+.fig .l41d-t{list-style:none;margin:0 16px 6px;padding:0}.l41d-t li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 16px;padding:8px 10px;border-left:4px solid var(--line2);border-radius:6px;font-size:15px;line-height:1.4;color:var(--ink)}.l41d-t li+li{margin-top:4px}.l41d-t b{font-weight:600;color:var(--ink2)}
+.l41d-t .ok{border-color:var(--ok);background:var(--okbg)}.l41d-t .bad{border-color:var(--bad);background:var(--badbg)}.l41d-t .ok b{color:var(--ok)}.l41d-t .bad b{color:var(--bad)}
+@media (max-width:700px){.l41d-t li{grid-template-columns:minmax(0,1fr)}.exw .l41d-c{min-height:calc(var(--n)*2.6em + 34px)}}
+
+/* ---------- 1.1b: the board of controls (certs/secplus/fig-1-1b.js) ---------- */
+.l11b-i{padding:0 16px 10px;align-items:start}.l11b-i ol{display:grid;gap:4px;list-style:none;margin:0;padding:0}.l11b-i li{margin:0}
+.l11b-i button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:7px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:15px;line-height:1.4;text-align:left;color:var(--ink);cursor:pointer}
+.l11b-i button:hover{border-color:var(--ac)}.l11b-i button.sel{border-color:var(--ac);background:var(--acbg);box-shadow:0 0 0 1px var(--ac)}.l11b-i button.set:not(.sel,.ok,.bad){border-color:transparent;background:none}
+.l11b-i button.ok{border-color:var(--ok);background:var(--okbg)}.l11b-i button.bad{border-color:var(--bad);background:var(--badbg)}
+.l11b-i b,.l11b-g i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ac);color:var(--acink);font:600 14px/1 Geist,system-ui,sans-serif}
+.l11b-g{display:grid;grid-template-columns:190px repeat(var(--n),minmax(0,1fr));gap:4px;padding:0 16px 6px}
+.l11b-g .h{padding:6px 2px;border-radius:6px;font-size:14px;font-weight:600;text-align:center;color:var(--ink)}.l11b-g .h[style]{background:color-mix(in srgb,var(--c) 34%,var(--bg))}
+.l11b-g .r{align-self:center;font-size:15px;line-height:1.3;color:var(--ink)}.l11b-g .r b{display:block}.l11b-g .r small{font-size:14px;color:var(--ink2)}
+.l11b-g button{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;min-height:48px;padding:4px;border:1px solid var(--line2);border-radius:8px;background:color-mix(in srgb,var(--c) 9%,var(--bg));cursor:pointer}.l11b-g button:hover{border-color:var(--ac)}
+.l11b-g i.ok{background:var(--ok);color:var(--okbg)}.l11b-g i.bad{background:var(--bad);color:var(--badbg)}
+@media (max-width:700px){.l11b-g{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding-inline:12px}.l11b-g .h:first-child{display:none}.l11b-g .h{font-size:12px;position:sticky;top:0}.l11b-g .r{grid-column:1/-1;padding-top:5px}.l11b-g .r b,.l11b-g .r small{display:inline}.l11b-g .r small::before{content:" "}.l11b-g button{min-height:44px}.l11b-i{padding-inline:12px}}
+
+/* ---------- 5.2a: the risk register desk (certs/secplus/fig-5-2a.js) ---------- */
+.l52a-f{padding:0 16px 10px}.l52a-f dl{margin:0}.l52a-f dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}.l52a-f dt{color:var(--ink2)}.l52a-f dd{margin:0;color:var(--ink)}
+.l52a-g{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);grid-template-areas:"s i" "m i";grid-template-rows:auto 1fr;gap:12px 26px;padding:6px 16px 4px;align-items:start}.l52a-s{grid-area:s}.l52a-i{grid-area:i}.l52a-m{grid-area:m}
+.fig .l52a-g p{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--ink)}
+.l52a-s table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35;color:var(--ink)}.l52a-s :is(th,td){padding:5px 8px 5px 0;border-top:1px solid var(--line);font-size:14px;text-align:left;vertical-align:top;background:none}.l52a-s thead th{border-top:0;color:var(--lab)}.l52a-s tbody th{width:22px;color:var(--ink)}
+.l52a-i>div{margin-bottom:10px;padding:6px 8px;border-radius:8px}.l52a-i>p{padding:0 8px}.fig .l52a-i>p{margin-bottom:0}.l52a-c{display:flex;flex-wrap:wrap;gap:6px;align-content:start}.l52a-c .chip{font-family:inherit}.l52a-c .chip.on{border-color:var(--ac);background:var(--acbg)}
+.l52a-i>.l52a-n{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:2px;font-size:15px;color:var(--ink)}.l52a-n div{display:flex;gap:5px}.l52a-n button{width:40px;height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}.l52a-n button:hover{border-color:var(--ac)}.l52a-n button.on{border-color:var(--ac);background:var(--ac);color:var(--acink)}
+.l52a-n+p{margin-top:12px!important}.l52a-n+div:not(.l52a-n){margin-top:12px}.l52a-i .ok{background:var(--okbg)}.l52a-i .bad{background:var(--badbg)}
+.l52a-m .rg{display:flex;flex-direction:column;padding:0}.l52a-m .rg-y{order:-1}.l52a-m .rg-t td{height:38px;padding-right:5px;text-align:right}.l52a-m .rg-t td b{font-size:15px}.l52a-m ul{list-style:none;margin:8px 0 0;padding:0}.l52a-m li{display:flex;gap:9px;padding:3px 0;font-size:14px;color:var(--ink)}.l52a-m em{margin-left:auto;font-style:normal;font-weight:600}
+.l52a .kq-msg{min-height:88px}
+@media (max-width:760px){.l52a-g{grid-template-columns:minmax(0,1fr);grid-template-areas:"s" "i" "m";grid-template-rows:none}.l52a-f dl div{grid-template-columns:minmax(0,1fr);gap:1px}.l52a .kq-msg{min-height:132px}.l52a-n button{width:36px}.l52a-i>.l52a-n{gap:6px}}
+@media (max-width:370px){.l52a-n button{width:33px}}
+/* Text under a block of code keeps a little distance. */
+section>pre.code+:is(p,ul,.callout){margin-top:14px}
+@media (max-width:700px){section>pre.code{white-space:pre-wrap;overflow-wrap:anywhere}}
+
+/* ---------- 4.6: build a workflow (certs/secplus/fig-4-6.js) ---------- */
+.l46 .tkb-p>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding:0 16px 4px;align-items:start}
+.l46-s{display:grid;gap:14px}.l46-s b{display:block;margin-bottom:6px;font-size:15px;color:var(--ink)}.l46-s [role=radiogroup]{display:flex;flex-wrap:wrap;gap:6px}
+.l46-s button{min-height:36px;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;text-align:left;color:var(--ink);cursor:pointer}.l46-s button:hover{border-color:var(--ac)}.l46-s button.on{border-color:var(--ac);background:var(--acbg);font-weight:600}
+.l46-e>b{font-size:15px;color:var(--ink)}.l46-e ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.l46-e li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;margin:0;padding:8px 12px;border-radius:8px;background:var(--bg);font-size:14px;line-height:1.45}
+.l46-e li>span{font-weight:600;color:var(--ink2)}.l46-e p{margin:0;font-size:14px;line-height:1.45;color:var(--ink2)}.l46-e strong{display:block;min-height:2.9em;font-weight:600;color:var(--ink)}.l46-e .ok{background:var(--okbg)}.l46-e .bad{background:var(--badbg)}
+@media (max-width:760px){.l46 .tkb-p>div{grid-template-columns:minmax(0,1fr)}.l46-e strong{min-height:4.35em}}
+/* 2.5b: one web server line */
+.l25b-line{margin:12px 0 18px;padding:12px 14px;border-radius:9px;background:var(--term);color:var(--termink);font:14px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- 3.3a: the data desk (certs/secplus/fig-3-3a.js) ---------- */
+.l33a-r{padding:0 16px 6px}.l33a-r>div{display:grid;grid-template-columns:92px minmax(0,1fr) 164px minmax(0,1.1fr);gap:14px;align-items:center;padding:9px 10px;border-top:1px solid var(--line);font-size:15px;color:var(--ink)}
+.l33a-r .l33a-h{border:0;padding-block:4px;font-size:14px;font-weight:600;color:var(--lab)}.l33a-r .ok{background:var(--okbg)}.l33a-r .bad{background:var(--badbg)}
+.l33a-r code{display:block;padding:0;border:0;background:none;font-size:14px;line-height:1.6;overflow-wrap:anywhere;color:var(--ink)}.l33a-r code.no{color:var(--ink2)}
+.l33a-r select{width:100%;min-height:38px;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;background-color:var(--bg);font:14px/1.4 Geist,system-ui,sans-serif;color:var(--ink)}
+.l33a .kq-msg{min-height:88px}
+@media (max-width:700px){.l33a-r .l33a-h{display:none}.l33a-r>div{grid-template-columns:92px minmax(0,1fr);gap:6px 10px}.l33a-r>div>b{align-self:center}.l33a-r select{grid-column:2;grid-row:1}.l33a-r span[data-l]{grid-column:1/-1;display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:10px}.l33a-r span[data-l]::before{content:attr(data-l);grid-row:1/span 2;font-size:13px;line-height:1.7;color:var(--lab)}.l33a-r span[data-l]>code{grid-column:2}.l33a .kq-msg{min-height:156px}}
+
+/* ---------- 1.2: the maintenance window (certs/secplus/fig-1-2.js) ---------- */
+.l12-w{padding:14px 16px 6px}.l12-w+.l12-w{border-top:1px solid var(--line)}.fig .l12-w p{margin:0 0 8px;font-size:15px;color:var(--ink)}.l12-w em{margin-left:10px;padding:2px 9px;border-radius:6px;font-style:normal;font-size:14px;font-weight:600}.l12-w em.ok{background:var(--okbg);color:var(--ok)}.l12-w em.bad{background:var(--badbg);color:var(--bad)}
+.l12-b{position:relative;display:flex;height:42px;margin-top:4px}.l12-b span{display:grid;place-items:center;border-right:2px solid var(--panel);font-size:14px;font-weight:600;text-align:center;line-height:1.15;color:var(--ink);background:color-mix(in srgb,var(--c) 34%,var(--bg))}.l12-b .free{background:var(--panel2);font-weight:400;color:var(--ink2)}
+.l12-b i{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-3px;border-radius:2px;background:var(--ink)}
+.l12-t{position:relative;height:24px;margin-top:5px;font-size:14px;color:var(--ink2)}.l12-t span{position:absolute;transform:translateX(-50%)}.l12-t span:first-child{transform:none}.l12-t span:last-child{transform:translateX(-100%)}
+.fig .l12-n{margin:4px 0 8px;font-size:15px;color:var(--ink2)}.l12-n b{color:var(--ink)}
+@media (max-width:700px){.l12-b span{font-size:13px}}
+
+/* ---------- 5.6: the phishing test (certs/secplus/fig-5-6.js) ---------- */
+.l56-k{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 16px 2px;font-size:14px;color:var(--ink)}.l56-k span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:3px;vertical-align:-1px;background:var(--c)}
+.l56-b{padding:4px 16px 8px}.l56-b>div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:center;padding:8px 0}.l56-b>div+div{border-top:1px solid var(--line)}
+.l56-b>div>span{font-size:14px;color:var(--ink2)}.l56-b>div>span b{display:block;font-size:15px;color:var(--ink)}
+.fig .l56-b p{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:12px;align-items:center;margin:0;font-size:14px;line-height:1.5;color:var(--ink)}.l56-b p b{text-align:right}
+.l56-b i{height:12px;border-radius:4px;background:var(--panel2);overflow:hidden}.l56-b u{display:block;height:100%;border-radius:4px;background:var(--c)}
+.l56-n{padding:4px 16px}.l56-n>div{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px;align-items:center;padding:7px 10px;border-radius:8px}.l56-n label{font-size:15px;color:var(--ink)}.l56-n label b{display:block}.l56-n small{font-size:14px;color:var(--ink2)}
+.l56-n input{width:100%;height:38px;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--bg));font:15px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;text-align:right;color:var(--ink)}
+.l56-n .ok{background:var(--okbg)}.l56-n .bad{background:var(--badbg)}
+@media (max-width:700px){.l56-b>div{grid-template-columns:minmax(0,1fr);gap:4px}.l56 [data-p]:not(.on){display:none}}
+
+/* ---------- 4.2: one laptop, five stages (certs/secplus/fig-4-2.js) ---------- */
+.l42-f{padding:0 16px}.l42-f table.t{margin:0 0 6px}
+.l42-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin:0 16px 6px}.l42-r div{display:flex;min-height:34px;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}.l42-r dt{flex:none;color:var(--ink2)}.l42-r dd{margin:0;font-weight:600;text-align:right;color:var(--ink)}.l42-r .new{color:var(--ok)}.l42-r .no{font-weight:400;color:var(--mut)}
+@media (max-width:480px){.l42 .kq-nav{min-height:74px;align-content:start}}
+@media (max-width:700px){.l42-r{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 2.3a: inspect the message (certs/secplus/fig-2-3a.js) ---------- */
+.l23a-w{padding:0 16px;grid-template-columns:minmax(0,1fr)}.l23a-w>:not(.on) *{visibility:hidden!important}
+.l23a-m{border-radius:10px;background:var(--bg);overflow:hidden}.l23a-k{display:block;padding:7px 14px;background:var(--panel2);font-size:14px;color:var(--ink)}
+.l23a-h{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:baseline;padding:4px 14px;border-bottom:1px solid var(--line)}.l23a-h small{font-size:14px;color:var(--ink2)}
+.fig .l23a-m p{margin:0;font-size:15px;line-height:1.9;color:var(--ink)}.l23a-b{padding:5px 14px}.l23a-b:last-child{padding-bottom:10px}
+.l23a-m p button{display:inline;padding:3px 7px;border:1px dashed var(--line2);border-radius:6px;background:none;font:inherit;line-height:1.4;text-align:left;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+.l23a-m p button:hover{border-color:var(--ac)}.l23a-m p button.on{border:1px solid var(--ac);background:var(--acbg)}.l23a-m p button.ok{border-color:var(--ok);background:var(--okbg)}.l23a-m p button.bad{border-color:var(--bad);background:var(--badbg)}
+.l23a-s{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.l23a-s li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:center;margin:0;padding:7px 10px;border-radius:8px;background:light-dark(var(--page),var(--bg))}.l23a-s li>span{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);font-size:14px;font-weight:650;color:var(--ink)}
+.fig .l23a-s p{margin:0;font-size:15px;line-height:1.4;color:var(--ink2);align-self:center}.l23a-s .dstk{grid-template-columns:minmax(0,1fr)}.l23a-s li.ok{background:var(--okbg)}.fig .l23a-s li.ok p{color:var(--ink)}
+.l23a-n{padding:12px 16px 0}.l23a-n .chip{font-family:inherit;font-size:15px}.l23a-n .chip.on{border-color:var(--ac);background:var(--acbg);font-weight:600}
+.l23a .kq-msg{min-height:88px}
+@media (max-width:700px){.l23a-w{padding:0 10px}.l23a-h{grid-template-columns:minmax(0,1fr);gap:0}.l23a .kq-msg{min-height:174px}}
+
+/* ---------- 4.7: run the incident (certs/secplus/fig-4-7.js) ---------- */
+.l47 .tkb-p>div{padding:0 16px 4px}.l47-d{padding:2px 0 10px}.l47-d>b{display:block;font-size:14px;color:var(--lab)}.l47-d p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
+.l47-d pre{margin:8px 0 4px;padding:9px 12px;border-radius:8px;background:var(--term);color:var(--termink);font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.l47-o{display:grid;gap:7px}.l47-o button{min-height:42px;padding:8px 13px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);font-size:15px;line-height:1.4;text-align:left;color:var(--ink);cursor:pointer}.l47-o button:hover{border-color:var(--ac)}.l47-o button.on{border-color:var(--ac);background:var(--acbg);font-weight:600}.l47-o button.ok{border-color:var(--ok);background:var(--okbg)}.l47-o button.bad{border-color:var(--bad);background:var(--badbg)}
+.l47-l{margin-top:14px}.l47-l>b{font-size:14px;color:var(--lab)}.l47-l ol{list-style:none;margin:4px 0 0;padding:0}.l47-l li{display:grid;grid-template-columns:172px minmax(0,1fr);gap:12px;margin:0;padding:5px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}.l47-l li span{color:var(--ink2)}.l47-l li:not(.in) span::after{content:": open"}.l47-l li p{margin:0;font-size:14px;line-height:1.45;color:var(--ink);visibility:hidden}.l47-l li.in span{font-weight:600;color:var(--ink)}.on .l47-l li.in p{visibility:visible}
+@media (max-width:760px){.l47-l li{grid-template-columns:minmax(0,1fr);gap:0}}
+
+/* ---------- 3.3b: who is responsible (certs/secplus/fig-3-3b.js) ---------- */
+.l33b-p{padding:0 16px 4px;align-items:start}
+.l33b-p dl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin:0 0 10px}.l33b-p dl div{padding:9px 12px;border-radius:8px;background:var(--panel2)}.l33b-p dt{font-size:15px;font-weight:650;color:var(--ink)}.l33b-p dd{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--ink2)}
+.l33b-p ol{margin:0;padding:0;list-style:none;counter-reset:j}.l33b-p li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:0;padding:8px 10px;border-top:1px solid var(--line);counter-increment:j}.l33b-p li::before{content:counter(j);font-size:14px;font-weight:650;color:var(--lab)}
+.fig .l33b-p li p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}.l33b-p li>div{display:flex;flex-wrap:wrap;gap:6px}.l33b-p .chip{font-family:inherit;font-size:14px}.l33b-p .chip.on{border-color:var(--ac);background:var(--acbg);font-weight:600}
+.l33b-p li.ok{background:var(--okbg)}.l33b-p li.bad{background:var(--badbg)}.l33b-p li.ok .on{border-color:var(--ok);background:var(--bg)}.l33b-p li.bad .on{border-color:var(--bad);background:var(--bg)}
+.l33b .kq-msg{min-height:88px}
+@media (max-width:700px){.l33b-p dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.l33b-p li{grid-template-columns:18px minmax(0,1fr)}.l33b-p li>div{grid-column:2}.l33b .kq-msg{min-height:132px}}
+
+/* ---------- 4.1a: the firewall rule builder (certs/secplus/fig-4-1a.js) ---------- */
+.fig.l41a h4{margin:6px 16px 6px;font-size:15px;font-weight:650;color:var(--ink)}
+.l41a-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin:0;padding:0 16px 8px}.l41a-m div{font-size:14px;line-height:1.4}.l41a-m dt{font-weight:600;color:var(--ink)}.l41a-m dd{margin:0;font:13px/1.4 "Geist Mono",ui-monospace,monospace;color:var(--ink2)}
+.l41a-r{min-height:120px;padding-bottom:6px}.l41a-r>div{display:grid;grid-template-columns:28px 92px repeat(3,minmax(0,1fr)) 108px;gap:8px;align-items:center;padding:7px 16px 7px 12px;border-left:4px solid var(--ok)}.l41a-r>.deny{border-left-color:var(--bad)}.l41a-r>div:nth-child(even){background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}.l41a-r>div>b{font-size:14px;color:var(--ink2)}
+.l41a-r label span{display:block;font-size:13px;color:var(--ink2)}.l41a-r select{display:block;width:100%;height:36px;padding:4px 26px 4px 9px;border:1px solid var(--line2);border-radius:8px;background-color:light-dark(var(--page),var(--bg));font:14px/1.3 Geist,system-ui,sans-serif;text-overflow:ellipsis;color:var(--ink)}
+.l41a-r .allow [data-k=a]{color:var(--ok);font-weight:650}.l41a-r .deny [data-k=a]{color:var(--bad);font-weight:650}
+.l41a-r .x{display:flex;gap:4px;align-self:end}.l41a-r .x button{flex:1;height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:16px;color:var(--ink);cursor:pointer}.l41a-r .x button:hover:enabled{border-color:var(--ac)}.l41a-r .x button:disabled{border-color:var(--line);color:var(--mut);cursor:default}
+.fig .l41a-r p{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0;padding:8px 16px;font-size:14px;color:var(--ink)}
+.l41a-t>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 135px 128px;gap:4px 12px;align-items:center;padding:8px 16px 8px 12px;border-left:4px solid transparent;border-top:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--ink)}.l41a-t code{font-size:13px;background:none;border:0;padding:0}
+.l41a-t .ok{border-left-color:var(--ok);background:var(--okbg)}.l41a-t .bad{border-left-color:var(--bad);background:var(--badbg)}.l41a-t :is(.ok,.bad)>span:last-child{font-weight:650}
+.l41a .kq-msg{min-height:88px}
+@media (max-width:760px){.l41a-m{grid-template-columns:repeat(2,minmax(0,1fr))}.l41a-r{min-height:0}.l41a-r>div{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.l41a-r>div>b{grid-row:1/3}.l41a-r .x{grid-column:2/4}.l41a-t>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.l41a-t>div>:is(b,code){grid-column:1/-1}.l41a .kq-msg{min-height:156px}}
+
+/* ---------- 1.3b: the chain of trust (certs/secplus/fig-1-3b.js) ---------- */
+.l13b-c{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr) 62px minmax(0,1fr);list-style:none;margin:0;padding:16px}
+.l13b-c>li{margin:0;padding:12px 14px;border-radius:9px;border-top:4px solid color-mix(in oklab,var(--c),var(--tone) 20%);background:light-dark(var(--page),var(--bg))}.l13b-c>li>b{display:block;font-size:15px;color:var(--ink)}.l13b-c code{display:inline-block;margin:6px 0;font-size:14px}
+.l13b-c dl{margin:0}.l13b-c dt{margin-top:6px;font-size:13px;font-weight:600;color:var(--lab)}.l13b-c dd{margin:0;font-size:14px;line-height:1.4;color:var(--ink)}
+.l13b-c>.l13b-a{align-self:center;padding:0;border:0;background:none;text-align:center;font-size:14px;color:var(--ink2)}.l13b-a::after{content:"";display:block;width:0;height:0;margin:4px auto 0;border:9px solid transparent;border-left:13px solid var(--lab);border-right:0}
+@media (max-width:700px){.l13b-c{grid-template-columns:minmax(0,1fr)}.l13b-c>.l13b-a{padding:6px 0}.l13b-a::after{border:9px solid transparent;border-top:13px solid var(--lab);border-bottom:0}}
+
+/* ---------- 4.3: work a scan report (certs/secplus/fig-4-3.js) ---------- */
+.l43-l{padding:2px 16px 6px}.l43-r{display:grid;grid-template-columns:26px 74px minmax(0,1.7fr) minmax(0,1fr) minmax(0,1.2fr);gap:4px 14px;align-items:center;width:100%;margin-bottom:6px;padding:9px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);font-size:14px;line-height:1.4;text-align:left;color:var(--ink);cursor:pointer}
+.l43-r.re{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr)}.l43-r:hover{border-color:var(--ac)}.l43-r.on{border-color:var(--ac);background:var(--acbg)}
+.l43-r i{display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--line2);border-radius:6px;font:650 14px/1 Geist,system-ui,sans-serif}.l43-r.on i{border-color:var(--ac);background:var(--ac);color:var(--acink)}
+.l43-r span>b{display:block;font-size:15px}.l43-r small{display:block;font-size:13px;color:var(--lab)}
+.l43-s{padding:4px 0;border-radius:7px;text-align:center;font-size:13px;color:var(--ink)}.l43-s.c{background:color-mix(in srgb,#c8333b 34%,var(--bg))}.l43-s.h{background:color-mix(in srgb,#d4890b 34%,var(--bg))}.l43-s.m{background:color-mix(in srgb,#3451d1 26%,var(--bg))}
+@media (max-width:700px){.l43-r{grid-template-columns:26px 70px minmax(0,1fr)}.l43-r>span:nth-of-type(n+3){grid-column:1/-1;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}.l43-r.re{grid-template-columns:26px minmax(0,1fr)}.l43-r.re>span{grid-column:2}.l43-r small{line-height:20px}}
+
+/* ---------- 2.3b: the attack surface map (certs/secplus/fig-2-3b.js) ---------- */
+.l23b-e{margin:0 16px 12px;padding:12px 14px;border-radius:9px;background:light-dark(var(--page),var(--bg));grid-template-columns:minmax(0,1fr)}
+.l23b-e pre{margin:0 0 6px;font:14px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}.fig .l23b-e p{margin:0;font-size:15px;line-height:1.45;color:var(--ink2)}
+.l23b-t{display:block;padding:2px 16px 8px;font-size:15px;color:var(--ink)}
+.l23b-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 16px 14px}.l23b-z{grid-column:span var(--k);padding:8px 10px 10px;border-radius:10px;background:light-dark(var(--page),var(--bg))}
+.fig .l23b-z p{margin:0 0 7px;font-size:14px;color:var(--ink2)}.fig .l23b-z p b{color:var(--lab)}.l23b-z>div{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:8px}
+.l23b-z button{display:grid;align-content:start;gap:1px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);text-align:left;color:var(--ink);cursor:pointer}
+.l23b-z button b{font-size:15px;line-height:1.3}.l23b-z small{font-size:14px;line-height:1.35;color:var(--ink2)}.l23b-z i{visibility:hidden;margin-top:5px;padding:2px 8px;border-radius:5px;background:color-mix(in srgb,var(--c) 34%,var(--bg));font-size:13px;font-style:normal;font-weight:600;color:var(--ink);justify-self:start}
+.l23b-z button:hover{border-color:var(--ac)}.l23b-z .found i{visibility:visible}.l23b-z .on{border-color:var(--ac);background:var(--acbg)}.l23b-z .ok{border-color:var(--ok);background:var(--okbg)}.l23b-z .bad{border-color:var(--bad);background:var(--badbg)}
+.l23b-x{display:grid;gap:7px;padding:0 16px}.l23b-x .chip{font-family:inherit;font-size:15px;line-height:1.35;text-align:left}.l23b-x .on{border-color:var(--ac);background:var(--acbg)}.l23b-x .on.ok{border-color:var(--ok);background:var(--okbg)}.l23b-x .on.bad{border-color:var(--bad);background:var(--badbg)}
+.l23b .kq-msg{min-height:88px}
+@media (max-width:700px){.l23b-m{grid-template-columns:minmax(0,1fr);padding:0 10px 12px}.l23b-z{grid-column:auto}.l23b-z>div{grid-template-columns:repeat(min(2,var(--k)),minmax(0,1fr))}.l23b .kq-msg{min-height:154px}}
+
+/* ---------- 5.4: the privacy desk (certs/secplus/fig-5-4.js) ---------- */
+.l54 .tkb-p>div{padding:0 16px 4px}
+.l54-m{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:11px 14px 12px;border-radius:9px;background:light-dark(var(--page),var(--bg));color:var(--ink)}.l54-m b{font-size:15px}.l54-m small{font-size:14px;color:var(--ink2)}.fig .l54-m p{flex:1 0 100%;margin:0;font-size:16px;line-height:1.45;color:var(--ink)}
+.fig ul.l54-r{list-style:none;margin:10px 0 0;padding:0}.l54-r li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:10px;border-top:1px solid var(--line);font-size:15px;line-height:1.4;color:var(--ink)}.l54-r li.ok{background:var(--okbg)}.l54-r li.bad{background:var(--badbg)}
+.l54-r li>div:first-child :is(b,span){display:block}.l54-r li>div:first-child>span{font-size:14px;color:var(--ink2)}
+.l54-r [role=radiogroup]{display:flex;flex-wrap:wrap;gap:5px}.l54-r button{min-height:36px;padding:4px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;color:var(--ink);cursor:pointer}.l54-r button:hover{border-color:var(--ac)}.l54-r button.on{border-color:color-mix(in oklab,var(--c),var(--tone) 25%);background:color-mix(in oklab,var(--c) 38%,var(--bg));font-weight:600}
+.l54-q{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 2px;border-top:1px solid var(--line)}.fig .l54-q p{flex:1 0 100%;margin:0;font-size:15px;font-weight:600;color:var(--ink)}.l54-q .chip{font-family:inherit;text-align:left}.l54-q .chip.on:not(.ok,.bad){border-color:var(--ac);background:var(--acbg)}
+@media (max-width:860px){.l54-r li{grid-template-columns:minmax(0,1fr);padding:10px 6px}}
+
+/* ---------- 4.8b: the evidence bench (certs/secplus/fig-4-8b.js) ---------- */
+.l48b .tkb-p>div{padding:0 16px 4px}.l48b-s{display:grid;gap:12px;padding-bottom:12px}.l48b-s b,.l48b-l>b,.l48b-h b,.l48b-c b{display:block;margin-bottom:5px;font-size:15px;color:var(--ink)}.l48b-s [role=radiogroup]{display:flex;flex-wrap:wrap;gap:6px}
+.l48b-s button{min-height:36px;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;color:var(--ink);cursor:pointer}.l48b-s button:hover{border-color:var(--ac)}.l48b-s button.on{border-color:var(--ac);background:var(--acbg);font-weight:600}.l48b-s button.ok{border-color:var(--ok);background:var(--okbg)}.l48b-s button.bad{border-color:var(--bad);background:var(--badbg)}
+.l48b pre{margin:0 0 12px;padding:10px 12px;border-radius:9px;background:var(--term);color:var(--termink);font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.l48b-c pre{min-height:62px}
+.l48b-h{display:grid;gap:10px}.l48b-h b{min-height:1.5em;line-height:1.5}.l48b-h code{display:block;min-height:42px;padding:9px 12px;border:0;border-radius:8px;background:light-dark(var(--page),var(--bg));font:14px/1.6 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}.l48b-h mark{border-radius:2px;background:var(--warnbg);color:var(--warn);font-weight:600}
+.l48b .l48b-f{list-style:none;margin:14px 0 4px;padding:0}.l48b-h+.l48b-s{padding-top:16px}.l48b-f li{margin:0;padding:3px 0 3px 12px;border-left:4px solid var(--line2);font-size:15px;color:var(--ink)}.l48b-f .yes{border-color:var(--ok)}.l48b-f .no{border-color:var(--bad);font-weight:600}
+.l48b-l{margin-top:12px}.l48b-l button{display:block;width:100%;padding:5px 12px 5px 9px;border:0;border-left:4px solid transparent;background:var(--term);font:14px/1.5 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;text-align:left;color:var(--termink);cursor:pointer}.l48b-l button:first-of-type{padding-top:9px;border-top-left-radius:9px;border-top-right-radius:9px}.l48b-l button:last-of-type{margin-bottom:12px;padding-bottom:9px;border-bottom-left-radius:9px;border-bottom-right-radius:9px}
+.l48b-l button:hover{border-left-color:color-mix(in srgb,var(--termink) 45%,transparent)}.l48b-l button.on{border-left-color:#8fb0ff;box-shadow:inset 0 0 0 99px rgba(143,176,255,.2)}.l48b-l button.ok{border-left-color:#6fd39a;box-shadow:inset 0 0 0 99px rgba(111,211,154,.2)}.l48b-l button.bad{border-left-color:#ff7b7b;box-shadow:inset 0 0 0 99px rgba(255,123,123,.2)}
+@media (max-width:760px){.l48b-h code{min-height:64px}.l48b-f li{min-height:3.6em}}
+
+/* ---------- 4.4: tune the alert (certs/secplus/fig-4-4.js) ---------- */
+.l44 input[type=range]{width:100%;accent-color:var(--ac)}
+.l44-s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 16px 10px}.l44-s div{display:flex;align-items:baseline;gap:9px;padding:8px 12px;border-radius:8px;background:var(--bg);font-size:14px;color:var(--ink)}.l44-s b{font-size:20px;line-height:1.2}
+.l44-s .tp{background:var(--okbg)}.l44-s .fn{background:var(--badbg)}.l44-s .fp{background:var(--warnbg)}
+.fig .l44-e{list-style:none;margin:0 16px 8px;padding:0}.l44-e li{display:grid;grid-template-columns:46px minmax(0,1.7fr) minmax(0,1fr) 26px 88px;gap:12px;align-items:center;min-height:40px;padding:4px 10px;border-left:4px solid var(--line2);font-size:14px;line-height:1.35;color:var(--ink)}.l44-e li:nth-child(odd){background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}
+.l44-e time{color:var(--ink2)}.l44-e i{position:relative;height:12px;border-radius:4px;background:var(--panel2)}.l44-e u{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--line2)}.l44-e s{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink)}.l44-e b{text-align:right}.l44-e em{font-style:normal;font-weight:600;text-align:right}
+.l44-e .tp{border-color:var(--ok)}.l44-e .tp u{background:var(--ok)}.l44-e .tp em{color:var(--ok)}.l44-e .fn{border-color:var(--bad)}.l44-e .fn u{background:var(--bad)}.l44-e .fn em{color:var(--bad)}.l44-e .fp{border-color:var(--warn)}.l44-e .fp u{background:var(--warn)}.l44-e .fp em{color:var(--warn)}
+@media (max-width:700px){.l44-s{grid-template-columns:repeat(2,minmax(0,1fr))}.l44-e li{grid-template-columns:46px minmax(0,1fr) 26px;gap:5px 10px;padding:8px 10px}.l44-e li span{grid-column:2/-1;min-height:38px}.l44-e em{grid-column:1/-1;grid-row:3;text-align:left;padding-left:56px}.l44-e i{grid-column:2}}
+
+/* ---------- 3.1: models against needs, and who does what (certs/secplus/fig-3-1.js) ---------- */
+.l31-n{display:grid;gap:4px;list-style:none;counter-reset:n;margin:0;padding:0}.l31-n li{counter-increment:n;display:grid;grid-template-columns:22px minmax(0,1fr) 78px;gap:8px;align-items:center;margin:0;padding:9px 12px;border-radius:8px;background:light-dark(var(--page),var(--bg));font-size:15px;line-height:1.4;color:var(--ink)}
+.l31-n li::before{content:counter(n);font-weight:650;color:var(--lab)}.l31-n em{font-style:normal;font-size:14px;font-weight:600;text-align:right;color:var(--ink2)}
+.l31-n .ok{background:var(--okbg)}.l31-n .ok em{color:var(--ok)}.l31-n .bad{background:var(--badbg)}.l31-n .bad em{color:var(--bad)}
+.l31-d{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px;padding:10px 12px;font-size:15px}.l31-d th{padding:6px 4px;background:none;font-size:14px;font-weight:600;color:var(--ink)}.l31-d thead th{color:var(--lab)}.l31-d th:first-child{width:200px;text-align:left}
+.l31-d td{padding:8px 4px;border-radius:6px;text-align:center;font-weight:600;color:var(--ink)}
+.l31-d .y{background:color-mix(in srgb,#3451d1 34%,var(--bg))}.l31-d .s{background:color-mix(in srgb,#8e4ec6 34%,var(--bg))}.l31-d .p{background:color-mix(in srgb,#0e9f8e 34%,var(--bg))}
+@media (max-width:700px){.l31-d,.l31-d tbody{display:block}.l31-d thead,.l31-d tbody{display:block}.l31-d tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:8px}.l31-d th:first-child{grid-column:1/-1;width:auto;padding:0}.l31-d thead th:first-child{display:none}.l31-d td{font-size:14px}}
+
+/* ---------- 2.6: the practice chatbot (certs/secplus/fig-2-6.js) ---------- */
+.l26 .tkb-p>div{display:grid;gap:12px;padding:0 16px 2px}.l26 .dstk{grid-template-columns:minmax(0,1fr)}
+.l26-h>b,.l26-m>b,.l26-n>b,.l26-w>b,.l26-t>b{display:block;margin-bottom:6px;font-size:14px;font-weight:600;color:var(--lab)}
+.l26-h ul{margin:0;padding:10px 14px 10px 30px;border-radius:9px;background:light-dark(var(--page),var(--bg));font:14px/1.55 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.l26-m{display:grid;gap:6px}.l26-m>b{margin:0}.l26-m button{padding:9px 13px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);font-size:15px;line-height:1.4;text-align:left;color:var(--ink);cursor:pointer}.l26-m button:hover{border-color:var(--ac)}.l26-m button.on{border-color:var(--ac);background:var(--acbg)}
+.l26-c{padding:12px 14px;border-radius:10px;background:light-dark(var(--page),var(--bg));align-items:start}.l26-c>div{display:grid;gap:8px}
+.fig .l26-c p{margin:0;max-width:84%;padding:8px 13px;border-radius:12px;font-size:15px;line-height:1.45;color:var(--ink)}.l26-u{justify-self:end;background:var(--acbg)}.l26-b{justify-self:start;background:light-dark(#fff,var(--panel2))}
+.l26-c code{padding:6px 10px;border-left:4px solid var(--ok);border-radius:0 7px 7px 0;background:var(--okbg);font-size:14px;line-height:1.5;color:var(--ink);white-space:normal;overflow-wrap:anywhere}.l26-c code.bad{border-color:var(--bad);background:var(--badbg)}
+.l26-n>div{display:flex;flex-wrap:wrap;gap:7px}.l26-n .chip{font-family:inherit;font-size:14px}.l26-n .chip.on{border-color:var(--ac);background:var(--acbg);font-weight:600}
+.l26-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}.l26-w{display:grid;gap:6px}
+.l26-w button{display:grid;grid-template-columns:38px minmax(0,1fr);gap:11px;padding:9px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);text-align:left;font-size:14px;line-height:1.4;color:var(--ink2);cursor:pointer}.l26-w button b{display:block;font-size:15px;color:var(--ink)}.l26-w button:hover{border-color:var(--ac)}.l26-w button.on{border-color:var(--ac);background:var(--acbg)}
+.l26-w i{position:relative;width:38px;height:22px;margin-top:2px;border-radius:11px;background:var(--line2)}.l26-w i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.l26-w .on i{background:#1a7f4b}.l26-w .on i::after{left:19px}
+.l26-t ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}.l26-t li{min-height:66px;padding:8px 12px;border-left:4px solid var(--bad);border-radius:0 9px 9px 0;background:var(--badbg);font-size:14px;line-height:1.4;color:var(--ink)}.l26-t li b,.l26-t li span{display:block}.l26-t li b{font-size:15px}.l26-t li.ok{border-color:var(--ok);background:var(--okbg)}
+@media (max-width:760px){.l26-g{grid-template-columns:minmax(0,1fr)}.l26 .kq-nav button span{display:none}.l26 .kq-nav button.on span{display:inline}.fig .l26-c p{max-width:94%}.l26-t li{min-height:82px}}
+/* 2.6: where in the life of a model something goes wrong */
+.l26-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding:14px 16px 16px;margin:0;list-style:none}.l26-p>li{position:relative;padding:11px 13px;border-top:5px solid var(--c);border-radius:4px 4px 10px 10px;background:var(--bg);color:var(--ink)}.l26-p>li:not(:last-child)::after{content:"";position:absolute;right:-19px;top:22px;width:11px;height:11px;border:solid var(--ink2);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.l26-p b,.l26-p span{display:block}.l26-p b{font-size:16px}.l26-p span{margin:2px 0 8px;font-size:14px;line-height:1.4;color:var(--ink2)}.fig .l26-p ul{margin:0;padding-left:17px;font-size:15px;line-height:1.5}
+@media (max-width:760px){.l26-p{grid-template-columns:minmax(0,1fr);gap:24px}.l26-p>li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-17px;transform:translateX(-50%) rotate(135deg)}}
+
+/* ---------- 4.1b: harden the device (certs/secplus/fig-4-1b.js) ---------- */
+.fig.l41b h4{margin:6px 16px 4px;font-size:15px;font-weight:650;color:var(--ink)}
+.l41b-f{min-height:270px;padding-bottom:8px}.l41b-f>div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:6px 16px;align-items:center;padding:7px 16px}.l41b-f>div:nth-child(even){background:color-mix(in oklab,var(--panel),var(--panel2) 38%)}.l41b-f>div>b{font-size:15px;font-weight:600;color:var(--ink)}.l41b-f>div>div{display:flex;flex-wrap:wrap;gap:7px}
+.l41b-f button{min-height:38px;padding:6px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;text-align:left;color:var(--ink);cursor:pointer}.l41b-f button:hover{border-color:var(--ac)}.l41b-f button.on{border-color:var(--ac);background:var(--acbg);box-shadow:inset 0 0 0 1px var(--ac)}
+.l41b-t{min-height:252px}.l41b-t>div{display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:12px;align-items:center;min-height:42px;padding:7px 16px 7px 12px;border-left:4px solid transparent;border-top:1px solid var(--line);font-size:15px;line-height:1.4;color:var(--ink)}
+.l41b-t i{padding:2px 0;border-radius:6px;font-style:normal;font-size:13px;font-weight:600;text-align:center;background:color-mix(in srgb,#c8333b 34%,var(--bg))}.l41b-t i.work{background:color-mix(in srgb,#3451d1 34%,var(--bg))}.l41b-t b{font-size:14px;text-align:right}
+.l41b-t .ok{border-left-color:var(--ok);background:var(--okbg)}.l41b-t .bad{border-left-color:var(--bad);background:var(--badbg)}.l41b-t .ok b{color:var(--ok)}.l41b-t .bad b{color:var(--bad)}
+.l41b .kq-msg{min-height:88px}
+@media (max-width:700px){.l41b-f{min-height:0}.l41b-f>div{grid-template-columns:minmax(0,1fr)}.l41b-t{min-height:0}.l41b-t>div{grid-template-columns:62px minmax(0,1fr) 78px;gap:9px;padding-right:12px}.l41b .kq-msg{min-height:156px}}
+
+/* ---------- 2.4: name the weak spots (certs/secplus/fig-2-4.js) ---------- */
+.l24-w{padding:0 16px;grid-template-columns:minmax(0,1fr)}.l24-w>div{display:grid;gap:8px;align-content:start}
+.l24-r{display:grid;grid-template-columns:minmax(0,1fr) 256px;gap:6px 16px;align-items:center;padding:10px 12px;border-left:4px solid transparent;border-radius:9px;background:var(--bg)}
+.l24-r.ok{background:var(--okbg);border-left-color:var(--ok)}.l24-r.bad{background:var(--badbg);border-left-color:var(--bad)}
+.l24-r b{display:block;font-size:16px;color:var(--ink)}.l24-r code{display:inline-block;margin:3px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.fig .l24-r p{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.l24-r select{width:100%;min-height:40px;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;background-color:light-dark(var(--page),var(--panel));font:15px/1.4 Geist,system-ui,sans-serif;color:var(--ink)}
+.l24 .kq-msg{min-height:108px}
+@media (max-width:700px){.l24-w{padding:0 10px}.l24-r{grid-template-columns:minmax(0,1fr)}.l24 .kq-msg{min-height:196px}}
