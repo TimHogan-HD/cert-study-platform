@@ -53,11 +53,11 @@ const isOpen = (key, objs, route, st) => {
 const ring = (n, of) => `<svg class="ring" width="20" height="20" viewBox="0 0 20 20" role="img" aria-label="${n} of ${of} done"><circle cx="10" cy="10" r="8"/>${n ? `<circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${n / of * 100} 100"/>` : ''}</svg>`;
 const dashes = (list, st) => { const n = list.filter(o => st.done[o.id]).length; return `<span class="dash" role="img" aria-label="${n} of ${list.length} done">${list.map(o => `<u${st.done[o.id] ? ' class="k"' : ''}></u>`).join('')}</span>`; };
 const num = id => `<span class="num">${id.replace('-', '.')}</span>`;
-/* One objective in the menu. With several parts (1.1a, 1.1b), its heading opens a card that lists every part, so none is missed.
-   With one part, the row is the link to the lesson. */
+/* One objective in the menu. Its heading opens a card that lists every lesson in it, so none is missed. An objective with one lesson
+   opens the same way, or it would look broken beside the others. In a course without groups, no objective has parts, and each row is a link. */
 function menuGroup(g, list, route, st) {
   const at = o => route === 'obj-' + o.id;
-  if (list.length === 1) return `<a class="one${at(list[0]) ? ' on' : ''}" href="#obj-${list[0].id}">${num(g || list[0].id)}<span>${esc(list[0].title)}</span>${ready(list[0].id) ? dashes(list, st) : ''}</a>`;
+  if (!g) return `<a class="one${at(list[0]) ? ' on' : ''}" href="#obj-${list[0].id}">${num(list[0].id)}<span>${esc(list[0].title)}</span>${ready(list[0].id) ? dashes(list, st) : ''}</a>`;
   const on = isOpen(g, list, route, st), done = list.filter(o => st.done[o.id]).length;
   return `<div class="sgrp${on ? ' open' : ''}" data-g="${g}"><button aria-expanded="${on}">${num(g)}<span>${esc(cert.groups[g])}</span>${dashes(list, st)}<span class="pct" aria-hidden="true">${done} of ${list.length}</span></button><div class="items">${list.map(o => `<a href="#obj-${o.id}" title="${o.id.replace('-', '.')}"${at(o) ? ' class="on"' : ''}>${ready(o.id) ? `<span class="chk${st.done[o.id] ? ' done' : ''}" role="img" aria-label="${st.done[o.id] ? 'Done' : 'Not done'}"></span>` : '<span></span>'}<span>${esc(o.title)}</span></a>`).join('')}</div></div>`;
 }
