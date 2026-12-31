@@ -10,10 +10,13 @@ import { SCENARIOS } from './net/model.js';
 import { PORTS } from '../certs/netplus/ports.js';
 import { initAcronyms } from './acro.js';
 initAcronyms();
+initTurns();
 if (cert.commands) import('./cmdtips.js').then(m => m.initCommandTips(cert));
 import { initTutor } from './tutor.js'; initTutor();
 import { BRAND, MENU_BUTTON, SITE, SYNC_API, certMenu, oldRoute, openDrawer, themeButton, wireMenu } from './site.js';
 import { startSync, syncButton } from './sync.js';
+import { glideTo, place, swap } from './motion.js';
+import { initTurns } from './turn.js';
 
 {
 const $ = s => document.querySelector(s);
@@ -69,7 +72,7 @@ function sidebar(route) {
     const rows = groups(objs).flatMap(([, list, g]) => g ? [[g, list]] : list.map(o => ['', [o]]));
     return `<div class="dom${on ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><div class="dh"><a href="#dom-${d.n}"${route === 'dom-' + d.n ? ' class="on" aria-current="page"' : ''}>${ring(objs.filter(o => st.done[o.id]).length, objs.length)}<span>${esc(d.name)}</span></a><button aria-expanded="${on}" aria-label="Lessons of ${esc(d.name)}">${chev}</button></div><div class="items">${rows.map(([g, list]) => menuGroup(g, list, route, st)).join('')}</div></div>`;
   }).join('');
-  $('.side').innerHTML = `
+  const html = `
 ${SITE ? `<a class="brand" href="index.html" title="All certifications">${BRAND}</a>` : `<div class="brand">${BRAND}</div>`}
 <button class="certsel" data-a="cert" aria-haspopup="true"><b>${esc(cert.short)}${cert.short === cert.code ? '' : ` <span>${cert.code}</span>`}</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
 <button class="search" data-a="search">${'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'}Search<kbd>${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd></button>
@@ -80,9 +83,13 @@ ${SITE ? `<a class="brand" href="index.html" title="All certifications">${BRAND}
 <div class="grp">Practice</div>
 ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.soon ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="${waitingText(waiting(st))}">${openMisses()}</span>` : ''}</a>`).join('')}
 </nav>
-<div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
-  if (SYNC_API) $('.side').lastElementChild.append(syncButton());
-  if (SITE) $('.side').lastElementChild.append(themeButton());
+<div class="foot">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
+  if ($('.side .foot')) { $('.certmenu')?.remove(); const t = $('.side').cloneNode(); t.innerHTML = html; morph($('.side'), t); }
+  else {
+    $('.side').innerHTML = html;
+    if (SYNC_API) $('.foot').append(syncButton());
+    if (SITE) $('.foot').append(themeButton());
+  }
   $('.side').querySelectorAll('.dh>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.closest('.sgrp,.dom'), on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; open.set(key, on); b.setAttribute('aria-expanded', on); });
   // A press on a domain's name opens its list and its page. A press on an open one closes the list and stays on the page.
   $('.side').querySelectorAll('.dh>a').forEach(a => a.onclick = e => {
@@ -94,8 +101,21 @@ ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${
   $('.side [data-a=cert]').onclick = e => SITE ? certMenu(e.currentTarget, cert) : toast(`More certifications plug in here later: ${COMING.map(c => c.name).join(', ')}.`);
 }
 
+/* Makes the menu on screen match a new one without replacing it, so a list slides open, a ring fills, and the scroll stays put. */
+function morph(now, next) {
+  if (now.className === 'foot') { now.firstChild.data = next.textContent; return; } // its buttons are added by js/site.js and js/sync.js
+  if (now.nodeType === 3) { if (now.data !== next.data) now.data = next.data; return; }
+  for (const { name } of [...now.attributes]) if (!next.hasAttribute(name)) now.removeAttribute(name);
+  for (const { name, value } of [...next.attributes]) if (now.getAttribute(name) !== value) now.setAttribute(name, value);
+  const a = [...now.childNodes], b = [...next.childNodes];
+  if (a.length === b.length && a.every((n, i) => n.nodeName === b[i].nodeName)) a.forEach((n, i) => morph(n, b[i]));
+  else now.replaceChildren(...b);
+}
+
 // ---------- views ----------
-function crumb(html, actions = '') { $('.top').innerHTML = `${MENU_BUTTON}<div class="crumb">${html}</div><span class="sp"></span>${actions}`; wireMenu(); }
+// A page sets its top bar while it is being built. route() puts both on screen in one step.
+let bar = '';
+const crumb = (html, actions = '') => { bar = `${MENU_BUTTON}<div class="crumb">${html}</div><span class="sp"></span>${actions}`; };
 
 function home() {
   crumb(`<b>${NAME}</b>`);
@@ -114,7 +134,7 @@ function home() {
     <h1>${esc(cert.name)} ${cert.code}</h1>
     <p class="lead">${cert.home.lead}</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#obj-${next.id}">${last ? 'Continue' : 'Start'} with ${next.id.replace('-', '.')} ${esc(next.title)}</a><a class="btn" href="#${cert.home.lab[0]}">${cert.home.lab[1]}</a></div>
-    ${has('plan') ? `<a class="plan-strip" href="#plan">${planDays === null ? '<b>No exam date yet.</b> Make a week-by-week study plan →' : planDays > 0 ? `<b>Exam in ${planDays} day${planDays === 1 ? '' : 's'}.</b> Open your study plan →` : '<b>Your exam date has passed.</b> Update your study plan →'}</a>` : ''}
+    ${has('plan') ? `<a class="plan-strip" href="#plan">${planDays === null ? '<b>No exam date yet.</b> Make a week-by-week study&nbsp;plan&nbsp;→' : planDays > 0 ? `<b>Exam in ${planDays} day${planDays === 1 ? '' : 's'}.</b> Open your study plan →` : '<b>Your exam date has passed.</b> Update your study plan →'}</a>` : ''}
     <div class="facts" style="margin-top:8px">
       <div><b>${done}/${total}</b><span>objectives complete</span></div>
       <div><b>${scored ? R.overall + '%' : 'None yet'}</b><span><a href="#ready">exam readiness</a></span></div>
@@ -266,7 +286,8 @@ function afterObjective(id) {
     $('.rail').style.visibility = t === 'learn' ? 'visible' : 'hidden';
     if (t === 'learn') { pane.innerHTML = learnHtml; hydrate(pane, L.data, L.widgets); bindLearn(); }
     else { pane.innerHTML = '<div id="w"></div>'; t === 'quiz' ? quiz($('#w'), L.quiz, id, { onDone: pct => { if (pct >= 85 && !store.get().done[id]) { store.set(s => { s.done[id] = Date.now(); }); toast('85% or better. Objective marked complete.'); sidebar('obj-' + id); paintDone(); } } }) : flashcards($('#w'), L.cards, id); $('#w').focus?.(); }
-    window.scrollTo({ top: 0 });
+    // From a button at the end of the lesson, go up to the tabs. From the tabs themselves, stay.
+    if ($('.tabs').getBoundingClientRect().top < 56) window.scrollTo({ top: 0 });
   };
   const paintDone = () => document.querySelectorAll('[data-a=done]').forEach(b => { const d = !!store.get().done[id]; b.innerHTML = d ? check + ' Completed' : 'Mark complete'; b.classList.toggle('ok', d); b.setAttribute('aria-pressed', d); });
   const toggleDone = () => { store.set(s => { if (s.done[id]) delete s.done[id]; else s.done[id] = Date.now(); }); paintDone(); sidebar('obj-' + id); };
@@ -274,7 +295,7 @@ function afterObjective(id) {
   const bindLearn = () => { pane.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go)); document.querySelectorAll('[data-a=done]').forEach(b => b.onclick = toggleDone); paintDone(); };
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.t));
   bindLearn();
-  document.querySelectorAll('.rail a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); if (!$('#' + a.dataset.s)) setTab('learn'); $('#' + a.dataset.s)?.scrollIntoView({ behavior: 'smooth' }); });
+  document.querySelectorAll('.rail a[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); if (!$('#' + a.dataset.s)) setTab('learn'); const t = $('#' + a.dataset.s); if (t) glideTo(t); });
   const links = [...document.querySelectorAll('.rail a[data-s]')];
   const spy = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.dataset.s === e.target.id)); }); }, { rootMargin: '-80px 0px -70% 0px' });
   pane.querySelectorAll('section[id],h2[id]').forEach(s => spy.observe(s));
@@ -285,7 +306,7 @@ function lab() {
   crumb(`${esc(cert.short)} <span>/</span> <b>Terminal lab</b>`);
   return `<div class="wrap"><div class="head"><h1>Terminal lab</h1><p class="lead">One small office network with four real consoles: a Windows 11 PC (cmd and PowerShell), an Ubuntu admin box, a Catalyst switch, and an ISR router. Every command is answered from the network's live state, so a change on the switch shows up in the PC's ping.</p></div>
 <div class="labgrid"><div class="scen">
-<label for="scn" style="font-size:13.5px;color:var(--mut)">Scenario</label><select id="scn">${SCENARIOS.map(s => `<option value="${s.id}">${esc(s.title)} (${s.level})</option>`).join('')}</select>
+<label for="scn" style="font-size:13px;color:var(--mut)">Scenario</label><select id="scn">${SCENARIOS.map(s => `<option value="${s.id}">${esc(s.title)} (${s.level})</option>`).join('')}</select>
 <div class="brief" id="brief"></div></div>
 <div class="topo"><svg id="topo" role="img" aria-label="Lab topology with live link status"></svg></div></div>
 <div id="console"></div>
@@ -435,18 +456,12 @@ async function openSearch() {
 let tt; function toast(m) { const t = $('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
 
 // ---------- router ----------
+let turn = 0;
+/* Builds the page first, while the old one stays on screen, then puts all of it in place in one step behind a crossfade. */
 async function route() {
   const moved = oldRoute(location.hash);
   if (moved) return location.replace(moved);
-  const h = (location.hash || '#home').slice(1) || 'home';
-  if (window.__off) { window.__off(); window.__off = null; }
-  openDrawer(false);
-  sidebar(h);
-  $('.side a.on')?.scrollIntoView({ block: 'nearest' });
-  document.body.dataset.page = /^(obj|dom)-/.test(h) ? 'lesson' : h;
-  // Lessons and domain pages carry their domain's color (page head, labels, small marks). Every other page uses the first, blue.
-  const n = /^(obj|dom)-/.test(h) ? h[4] : 1;
-  for (const [k, v] of [['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, v);
+  const h = (location.hash || '#home').slice(1) || 'home', mine = ++turn, y = place.get();
   const v = $('.view');
   const pr = PRACTICE.find(p => p.id === h);
   crumb(pr ? `Practice / <b>${esc(pr.t)}</b>` : `<b>${NAME}</b>`);
@@ -466,26 +481,50 @@ async function route() {
   else if (h === 'subnet') html = subnetPage();
   else if (h === 'acronyms') html = await acronymsPage();
   else if (h === 'pbq' || h === 'labs' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
-  v.innerHTML = html;
-  v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
-  if (h.startsWith('obj-')) afterObjective(h.slice(4));
-  else if (pr && !pr.soon) await afterPractice(pr, v);
-  window.scrollTo({ top: 0 });
-  document.title = (h === 'home' ? '' : (document.querySelector('h1')?.textContent || '') + ' · ') + `${cert.short} study guide`;
+  if (mine !== turn) return; // the reader has moved on while this one loaded
+  const show = () => {
+    if (window.__off) { window.__off(); window.__off = null; }
+    openDrawer(false);
+    sidebar(h);
+    document.body.dataset.page = /^(obj|dom)-/.test(h) ? 'lesson' : h;
+    // Lessons and domain pages carry their domain's color (page head, labels, small marks). Every other page uses the first, blue.
+    const n = /^(obj|dom)-/.test(h) ? h[4] : 1;
+    for (const [k, c] of [['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, c);
+    $('.top').innerHTML = bar; wireMenu();
+    v.innerHTML = html;
+    if (h.startsWith('obj-')) afterObjective(h.slice(4));
+    const more = pr && !pr.soon && afterPractice(pr, v);
+    window.scrollTo({ top: y });
+    const title = () => { document.title = (h === 'home' ? '' : (document.querySelector('h1')?.textContent || '') + ' · ') + `${cert.short} study guide`; };
+    title();
+    if (!more) return;
+    const done = more.then(() => { if (mine !== turn) return; title(); if (y && scrollY < y) window.scrollTo({ top: y }); });
+    // A practice page loads more of itself. The crossfade waits a moment for it, so "Loading…" is seldom seen.
+    return Promise.race([done, new Promise(r => setTimeout(r, 350))]);
+  };
+  await (turn === 1 ? show() : swap(show, 'page'));
+  if (y && mine === turn) window.scrollTo({ top: y }); // once more, now that figures and spelled out acronyms have their size
+  // Once its list has slid open, bring the current row into view.
+  setTimeout(() => $('.side a.on')?.scrollIntoView({ block: 'nearest' }), turn === 1 ? 0 : 300);
 }
+// Pointing at a link to a lesson starts loading it, so the press shows it at once.
+for (const on of ['pointerover', 'focusin']) addEventListener(on, e => {
+  const id = e.target.closest?.('a[href^="#obj-"]')?.hash.slice(5);
+  if (id && ready(id)) loadLesson(id).catch(() => { });
+}, { passive: true });
 async function afterPractice({ id: h, page }, v) {
   // A course can bring its own practice page: `page` loads a function that draws into the view.
   if (page) return (await page())(v, cert);
   if (h === 'lab') afterLab();
   if (h === 'ports') afterPorts();
   if (h === 'cards') afterCards();
-  if (h === 'review') afterReview();
+  if (h === 'review') return afterReview();
   if (h === 'subnet') hydrate($('.view'));
   if (h === 'acronyms') afterAcronyms();
-  if (h === 'pbq') (await import('./pbq.js')).pbqPage(v, cert);
-  if (h === 'exam') (await import('./exam.js')).examPage(v, cert);
-  if (h === 'labs') (await import('./labs.js')).labsPage(v, cert);
-  if (h === 'plan') (await import('./plan.js')).planPage(v, cert);
+  if (h === 'pbq') return (await import('./pbq.js')).pbqPage(v, cert);
+  if (h === 'exam') return (await import('./exam.js')).examPage(v, cert);
+  if (h === 'labs') return (await import('./labs.js')).labsPage(v, cert);
+  if (h === 'plan') return (await import('./plan.js')).planPage(v, cert);
 }
 addEventListener('hashchange', route);
 addEventListener('keydown', e => {

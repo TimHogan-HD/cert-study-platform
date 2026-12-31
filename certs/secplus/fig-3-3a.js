@@ -29,6 +29,13 @@ export function datadesk(el, d) {
     el.querySelectorAll('[data-q]').forEach((x, i) => { x.classList.toggle('on', i === cur); x.setAttribute('aria-hidden', i !== cur); });
     d.fields.forEach(f => { el.querySelector(`[data-k="${f.k}"]`).value = s[f.k]; field(f); });
   }
+  // Every row has the room of its longest result from the start.
+  new ResizeObserver(() => d.fields.forEach(f => {
+    const row = el.querySelector(`[data-r="${f.k}"]`), out = row.querySelector('[data-o]'), was = out.innerHTML;
+    row.style.minHeight = '';
+    row.style.minHeight = `${Math.max(...[f.v, f.mask, f.deid, f.v.map(() => cut('0'.repeat(16)))].filter(Boolean).map(v => { out.innerHTML = v.map(x => `<code>${esc(x)}</code>`).join(''); return row.offsetHeight; }))}px`;
+    out.innerHTML = was;
+  })).observe(el);
   const clear = () => el.querySelectorAll('[data-r]').forEach(r => { r.className = ''; });
   function go(i) { cur = i; s = Object.fromEntries(d.fields.map(f => [f.k, 'keep'])); clear(); draw(); idle(); }
   el.querySelectorAll('.kq-nav button').forEach((b, i) => { b.onclick = () => go(i); });

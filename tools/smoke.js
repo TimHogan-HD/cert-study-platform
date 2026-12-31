@@ -136,6 +136,8 @@ const tutorOn = ctx => ctx.route(/\.html/, async r => {
   await r.fulfill({ response: res, body: (await res.text()).replace('name="tutor-api" content=""', 'name="tutor-api" content="/api/explain"') });
 });
 
+/* Every scenario runs with reduced motion, so a press has its result at once. MOTION scenarios see what a reader sees. */
+const MOTION = 'motion on';
 /* Sync is switched off the same way. SYNC scenarios run with it on, and get a second device to use. */
 const SYNC = 'sync on';
 const syncOn = ctx => ctx.route(u => ['/', '/index.html', '/netplus.html'].includes(u.pathname), async r => {
@@ -898,6 +900,51 @@ const SCENARIOS = [
     await p.evaluate(() => document.querySelector('.ai-explain-btn').click());
     await p.waitForFunction(() => /^Stubbed: Explain this topic/.test(document.querySelector('.ai-explain-output').textContent));
   }, TUTOR],
+  ['obj-1-1', 'a question says "Your turn" until it is answered right, and information never does', async p => {
+    const f = p.locator('[data-w=ask] .fig').first(), tag = () => f.evaluate(x => getComputedStyle(x.querySelector('.bar'), '::before').content);
+    assert(await tag() === '"Your turn"', `it opens with ${await tag()}`);
+    assert(!await p.locator(':is([data-w=explorer],[data-w=layers],[data-w=worked]) .turn').count(), 'a figure that only informs asks for a turn');
+    const n = await f.locator('.tc-o button').count(); let right = -1;
+    for (let i = 0; i < n && right < 0; i++) { await f.locator('.tc-o button').nth(i).click(); const ok = await f.locator('.tc-o .ok').count(); assert(!!ok === await f.evaluate(x => x.classList.contains('fin')), 'the title bar does not follow the answer'); if (ok) right = i; }
+    await f.locator('.tc-o button').nth(right ? 0 : 1).click();
+    assert(/Done/.test(await tag()), 'it forgets the right answer');
+    const m = p.locator('[data-w=recall]');
+    for (const b of await m.locator('[data-v=yes]').all()) { assert(!await m.locator('.fin').count(), 'recall is done too early'); await b.click(); }
+    assert(await m.locator('.turn.fin').count(), 'recall is not done after the last answer');
+  }],
+  ['obj-1-2', 'a page change crossfades, and Back returns to the same spot', async p => {
+    const settled = () => p.waitForFunction(() => !document.documentElement.dataset.swap && !document.querySelector('.side').matches(':empty'));
+    await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(400);
+    const spot = await p.evaluate(() => { const e = document.elementFromPoint(700, 300); window.spot = e.textContent.slice(0, 60); return window.spot; });
+    await p.locator('.side a[href="#obj-1-3"]').click();
+    await p.waitForFunction(() => document.documentElement.dataset.swap === 'page', null, { polling: 10 });
+    await settled();
+    assert(await p.evaluate(() => scrollY) === 0 && /cloud/i.test(await p.locator('h1').textContent()), 'the new page does not start at its top');
+    assert(await p.locator('.side a.on[href="#obj-1-3"]').count(), 'the menu does not show the new page');
+    await p.goBack(); await p.waitForFunction(() => /appliances/i.test(document.querySelector('h1').textContent)); await settled(); await p.waitForTimeout(300);
+    const y = await p.evaluate(() => scrollY), now = await p.evaluate(() => document.elementFromPoint(700, 300).textContent.slice(0, 60));
+    assert(Math.abs(y - 1500) < 3 && now === spot, `Back lands at ${y}, on "${now}"`);
+  }, MOTION],
+  ['obj-1-2', 'a figure glides to its new height, and the pill slides', async p => {
+    const r = await p.evaluate(async () => {
+      const b = [...document.querySelectorAll('[data-w=explorer] .bar .seg button:not(.on)')][0], box = b.closest('[data-w]'), hs = [];
+      b.scrollIntoView({ block: 'center' }); hs.push(box.offsetHeight); b.click();
+      let pill = false; const t = performance.now();
+      while (performance.now() - t < 700) { await new Promise(requestAnimationFrame); hs.push(box.offsetHeight); pill ||= !!box.querySelector('.pillx'); }
+      return { hs, pill, left: !!box.querySelector('.pillx,.sliding') };
+    });
+    const [a, z] = [r.hs[0], r.hs.at(-1)];
+    assert(r.pill && !r.left, 'the pill did not slide, or stayed behind');
+    assert(a !== z && r.hs.some(h => h !== a && h !== z), `the figure jumps from ${a} to ${z}`);
+  }, MOTION],
+  ['obj-1-5', 'the menu hides and comes back, and the theme changes, behind a crossfade', async p => {
+    for (const [press, kind] of [['.top .menu', 'menu'], ['.top .menu', 'menu'], ['.themebtn', 'theme']]) {
+      await p.locator(press).click();
+      assert(await p.evaluate(() => document.documentElement.dataset.swap) === kind, `${press} does not crossfade`);
+      await p.waitForFunction(() => !document.documentElement.dataset.swap);
+    }
+    assert(await p.locator('.side').isVisible() && await p.evaluate(() => document.documentElement.dataset.menu) !== 'closed', 'the menu did not come back');
+  }, MOTION],
 ];
 
 /* The real API handlers, with only the outbound calls replaced. */
@@ -952,14 +999,14 @@ async function pool(items, work) {
       await c.route('**/api/explain', async r => { const { status, json } = await api.explain(r.request().postDataJSON()); await r.fulfill({ status, json }); });
       await c.route('**/api/progress', async r => { const q = r.request(), { status, json } = await api.progress(q.method(), q.headers(), q.postDataJSON()); await r.fulfill({ status, json }); });
     };
-    const ctx = await browser.newContext({ viewport });
+    const calm = mode === MOTION ? 'no-preference' : 'reduce', ctx = await browser.newContext({ viewport, reducedMotion: calm });
     try {
       await wire(ctx);
       if (mode === TUTOR) await tutorOn(ctx);
       if (mode === SYNC) await syncOn(ctx);
       const page = await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m));
       await act(page, async () => {
-        const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const other = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
         others.push(other);
         await wire(other); await syncOn(other);
         const q = await open(other, base, route, 'dark', undefined, undefined, m => errors.push(m));

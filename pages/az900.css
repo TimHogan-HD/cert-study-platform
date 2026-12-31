@@ -7,7 +7,7 @@
 a.brand{color:var(--ink)}a.brand:hover{text-decoration:none}
 .weights .wrow{cursor:default}.weights .wrow:hover{background:none}
 .objrow .n{color:color-mix(in oklab,var(--dc),var(--tone) 30%);font-weight:600}
-.ai-explain-btn{justify-self:start;min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;font-weight:550;cursor:pointer}
+.ai-explain-btn{justify-self:start;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;font-weight:550;cursor:pointer}
 .ai-explain-output{white-space:pre-line;margin:0}
 
 /* tables: the row's name is a real header cell */
@@ -43,14 +43,14 @@ abbr[title]{text-decoration:underline dotted color-mix(in srgb,var(--mut) 55%,tr
 .az-tree span{color:var(--ink2);font-size:14px}
 /* defense in depth: from the outside in */
 .az-lay{list-style:none;margin:0;padding:14px;display:grid;gap:4px;counter-reset:l}
-.az-lay li{counter-increment:l;margin:0;display:grid;grid-template-columns:22px 150px minmax(0,1fr);gap:10px;padding:9px 12px;border-radius:7px;background:var(--in);font-size:15px;line-height:1.45}
+.az-lay li{counter-increment:l;margin:0;display:grid;grid-template-columns:22px 150px minmax(0,1fr);gap:10px;padding:9px 12px;border-radius:8px;background:var(--in);font-size:15px;line-height:1.45}
 .az-lay li::before{content:counter(l);font:600 13px/22px "Geist Mono",monospace;color:var(--lab)}
 .az-lay span{color:var(--ink2)}
 /* storage tiers */
 .az-tier>div{display:grid;grid-template-columns:64px minmax(0,1fr) 160px 190px;gap:12px;align-items:center;padding:10px 14px;font-size:14px;color:var(--ink2)}
 .az-tier>div+div,.az-sla>div+div{border-top:1px solid var(--line)}
 .az-tier b{font-size:15px;color:var(--ink)}
-.az-bar{height:14px;border-radius:5px;background:var(--panel2);overflow:hidden}.az-bar i{display:block;height:100%;border-radius:5px;background:var(--d2)}
+.az-bar{height:14px;border-radius:6px;background:var(--panel2);overflow:hidden}.az-bar i{display:block;height:100%;border-radius:6px;background:var(--d2)}
 /* SLA ladder */
 .az-sla>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 14px;padding:12px 14px}
 .az-sla b{font:600 17px/1.5 "Geist Mono",monospace;color:var(--key)}
