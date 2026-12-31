@@ -423,6 +423,8 @@ details.deep .fig,details.deep .scroll{margin-top:4px}
 .dsteps{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
 .dsteps li{color:var(--ink2);border-radius:3px}.dsteps li.on{color:var(--ink);background:var(--acbg);box-shadow:0 0 0 3px var(--acbg)}
 .dret{margin-top:8px;font-size:14px;font-weight:650;color:var(--lab)}.dret span{font-weight:400}
+/* The notes on devices and on traces share one place, so switching between them keeps the height. */
+.dinfo{display:grid;grid-template-columns:minmax(0,1fr)}.dinfo>.dstk{grid-area:1/1}:root .dinfo>.dstk[hidden]{display:grid}:root .dinfo>.dstk[hidden]>*{visibility:hidden}
 .dinfo{container-type:inline-size}.dlegs{display:grid;column-gap:28px}.dnone{margin:6px 0 0;color:var(--ink2)}
 @container (min-width:520px){.dlegs{grid-template-columns:1fr 1fr}}
 .dret-e{stroke-dasharray:7 5}.dret-e.mf{animation:dmf .9s linear infinite}.dret-e.mr{animation:dmr .9s linear infinite}
