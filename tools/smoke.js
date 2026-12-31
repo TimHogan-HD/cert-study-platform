@@ -859,7 +859,7 @@ const SCENARIOS = [
     const shown = () => p.locator('#view > article:visible').evaluateAll(a => a.map(x => x.id).join());
     assert(await shown() === 'home', 'does not start at home');
     const list = p.locator('.dom[data-p=day-3] .items'), press = () => p.click('.dom[data-p=day-3] .dh > a');
-    await press(); await p.waitForFunction(() => location.hash === '#day-3');
+    await press(); await p.waitForSelector('#day-3', { state: 'visible' }); // the address changes a moment before the page does
     assert(await shown() === 'day-3' && await list.isVisible(), 'the heading did not open its day and list');
     await press(); assert(!await list.isVisible(), 'a second press on the heading did not close the list');
     await press(); assert(await list.isVisible(), 'a third press on the heading did not open the list again');
