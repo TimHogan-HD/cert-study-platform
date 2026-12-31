@@ -534,6 +534,8 @@ addEventListener('keydown', e => {
 });
 document.body.insertAdjacentHTML('beforeend', `<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics${has('ports') ? ', ports' : ''}" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>`);
 $('.scrim').onclick = () => openDrawer(false);
+// Diagrams measure their text before they draw it, so every weight of the font has to be here first. After a second, start without.
+await Promise.race([Promise.all([...document.fonts].map(f => f.load())).catch(() => { }), new Promise(r => setTimeout(r, 1000))]);
 route();
 const here = () => (location.hash || '#home').slice(1) || 'home';
 if (SITE) {
