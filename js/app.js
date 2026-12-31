@@ -43,11 +43,11 @@ const PRACTICE = cert.practice;
 const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
 // What the reader opened (true) or closed (false) by hand: domains by number, objectives by id ('1-1').
-// Otherwise only the lesson being read has its domain and objective open or, on other pages, the next lesson to do.
+// Otherwise only the lesson or domain page being read has its box open or, on other pages, the next lesson to do.
 const open = new Map();
 const isOpen = (key, objs, route, st) => {
-  if (objs.some(o => route === 'obj-' + o.id)) return true;
-  return open.get(key) ?? (!route.startsWith('obj-') && objs.includes(cert.objectives.find(o => !st.done[o.id]) || cert.objectives[0]));
+  if (route === 'dom-' + key || objs.some(o => route === 'obj-' + o.id)) return true;
+  return open.get(key) ?? (!/^(obj|dom)-/.test(route) && objs.includes(cert.objectives.find(o => !st.done[o.id]) || cert.objectives[0]));
 };
 // How far a domain is, as a ring, and an objective, as one dash per part.
 const ring = (n, of) => `<svg class="ring" width="20" height="20" viewBox="0 0 20 20" role="img" aria-label="${n} of ${of} done"><circle cx="10" cy="10" r="8"/>${n ? `<circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${n / of * 100} 100"/>` : ''}</svg>`;
@@ -67,7 +67,7 @@ function sidebar(route) {
     const objs = cert.objectives.filter(o => o.d === d.n);
     const on = isOpen(d.n, objs, route, st);
     const rows = groups(objs).flatMap(([, list, g]) => g ? [[g, list]] : list.map(o => ['', [o]]));
-    return `<div class="dom${on ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><button aria-expanded="${on}">${ring(objs.filter(o => st.done[o.id]).length, objs.length)}<span>${esc(d.name)}</span></button><div class="items">${rows.map(([g, list]) => menuGroup(g, list, route, st)).join('')}</div></div>`;
+    return `<div class="dom${on ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><div class="dh"><a href="#dom-${d.n}"${route === 'dom-' + d.n ? ' class="on" aria-current="page"' : ''}>${ring(objs.filter(o => st.done[o.id]).length, objs.length)}<span>${esc(d.name)}</span></a><button aria-expanded="${on}" aria-label="Lessons of ${esc(d.name)}">${chev}</button></div><div class="items">${rows.map(([g, list]) => menuGroup(g, list, route, st)).join('')}</div></div>`;
   }).join('');
   $('.side').innerHTML = `
 ${SITE ? `<a class="brand" href="index.html" title="All certifications">${BRAND}</a>` : `<div class="brand">${BRAND}</div>`}
@@ -83,7 +83,7 @@ ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${
 <div style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
   if (SYNC_API) $('.side').lastElementChild.append(syncButton());
   if (SITE) $('.side').lastElementChild.append(themeButton());
-  $('.side').querySelectorAll('.dom>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.parentElement, on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; open.set(key, on); b.setAttribute('aria-expanded', on); });
+  $('.side').querySelectorAll('.dh>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.closest('.sgrp,.dom'), on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; open.set(key, on); b.setAttribute('aria-expanded', on); });
   $('.side [data-a=search]').onclick = openSearch;
   $('.side [data-a=cert]').onclick = e => SITE ? certMenu(e.currentTarget, cert) : toast(`More certifications plug in here later: ${COMING.map(c => c.name).join(', ')}.`);
 }
@@ -117,7 +117,7 @@ function home() {
   </div>
   <div class="weights" aria-label="Exam weight by domain">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:2px 10px;flex-wrap:wrap"><b style="font-size:15px">Where the points are</b><span style="font-size:13px;color:var(--mut)">Exam weight, with your progress striped</span></div>
-    ${cert.domains.map(d => { const objs = cert.objectives.filter(o => o.d === d.n); const pr = objs.filter(o => st.done[o.id]).length / objs.length; return `<a class="wrow" href="#obj-${objs[0].id}" style="color:inherit;text-decoration:none"><span><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</span><span class="w">${share(d)}</span><span class="bar"><i style="width:${d.weight / top * 100}%;background:var(--${d.color})"></i><u style="width:${d.weight / top * 100 * pr}%;background-color:var(--${d.color})"></u></span></a>`; }).join('')}
+    ${cert.domains.map(d => { const objs = cert.objectives.filter(o => o.d === d.n); const pr = objs.filter(o => st.done[o.id]).length / objs.length; return `<a class="wrow" href="#dom-${d.n}" style="color:inherit;text-decoration:none"><span><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</span><span class="w">${share(d)}</span><span class="bar"><i style="width:${d.weight / top * 100}%;background:var(--${d.color})"></i><u style="width:${d.weight / top * 100 * pr}%;background-color:var(--${d.color})"></u></span></a>`; }).join('')}
     <div style="font-size:13px;color:var(--mut)">${cert.home.weights}</div>
   </div>
 </div>
@@ -125,7 +125,7 @@ ${nextUp(st, R)}
 <h2 style="margin-top:8px">Practice</h2>
 <div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.soon ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
 <h2>All objectives</h2>
-${cert.domains.map(d => `<h3 class="domh" style="--dc:var(--${d.color})"><span class="n">${d.n}.0</span><span>${esc(d.name)}</span><small>${share(d)} of the exam</small></h3><div class="objlist">${groups(cert.objectives.filter(o => o.d === d.n)).map(([head, list]) => head + list.map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}${head ? '' : `<small>${esc(o.verb)}</small>`}</span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')).join('')}</div>`).join('')}
+${cert.domains.map(d => `<h3 class="domh" style="--dc:var(--${d.color})"><span class="n">${d.n}.0</span><a href="#dom-${d.n}">${esc(d.name)}</a><small>${share(d)} of the exam</small></h3><div class="objlist">${groups(cert.objectives.filter(o => o.d === d.n)).map(([head, list]) => head + list.map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}${head ? '' : `<small>${esc(o.verb)}</small>`}</span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')).join('')}</div>`).join('')}
 </div>`;
 }
 
@@ -178,7 +178,7 @@ function overview() {
 <div class="head"><h1>Exam overview</h1><p class="lead">What the ${cert.code} exam looks like, how it is scored, and how to use this guide.</p></div>
 <div class="facts"><div><b>${x.questions}</b><span>questions</span></div><div><b>${x.minutes} min</b><span>${x.minutesNote || 'time limit'}</span></div><div><b>${x.passing}</b><span>passing score on a ${x.scale.join(' to ')} scale</span></div><div><b>${cert.domains.length}</b><span>domains, ${x.count || `${cert.objectives.length} objectives`}</span></div></div>
 <h2>Domains and weights</h2>
-<div class="scroll"><table class="t"><thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">${x.unit || 'Objectives'}</th><th class="num">Questions of ${x.of}, about</th></tr></thead><tbody>${cert.domains.map(d => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span>${d.n}.0 ${esc(d.name)}</td><td class="num">${share(d)}</td><td class="num">${cert.objectives.filter(o => o.d === d.n).length}</td><td class="num">${Math.round(d.weight * x.of / 100)}</td></tr>`).join('')}</tbody></table></div>
+<div class="scroll"><table class="t"><thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">${x.unit || 'Objectives'}</th><th class="num">Questions of ${x.of}, about</th></tr></thead><tbody>${cert.domains.map(d => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--${d.color});margin-right:8px"></span><a href="#dom-${d.n}">${d.n}.0 ${esc(d.name)}</a></td><td class="num">${share(d)}</td><td class="num">${cert.objectives.filter(o => o.d === d.n).length}</td><td class="num">${Math.round(d.weight * x.of / 100)}</td></tr>`).join('')}</tbody></table></div>
 <p style="font-size:14px;color:var(--mut)">${x.countNote}</p>
 <h2>Question types</h2>
 <div class="grid2">${x.types.map(([t, d]) => `<div class="kv"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
@@ -193,11 +193,39 @@ ${x.tips.map(t => `<li>${t}</li>`).join('\n')}
 </div>`;
 }
 
+/* A domain's own page (#dom-1): what it is about, before its lessons. The texts are in the course's domains.js, by domain number:
+   lead, story [title, [[objective, what happens]]], parts { objective: the question it answers }, mix [[a, b, the difference]]
+   and links [[domain, how it connects]]. An objective is the group ('1-1') or, in a course without groups, the lesson. */
+async function domain(n) {
+  const d = cert.domains.find(x => x.n === n);
+  if (!d) return notFound();
+  const D = (await cert.domainPages())[n], st = store.get(), x = cert.exam;
+  const objs = cert.objectives.filter(o => o.d === n), done = objs.filter(o => st.done[o.id]).length;
+  const next = objs.find(o => !st.done[o.id]) || objs[0];
+  const rows = groups(objs).flatMap(([, list, g]) => g ? [[g, cert.groups[g], list]] : list.map(o => [o.id, o.title, [o]]));
+  const first = Object.fromEntries(rows.map(([k, , list]) => [k, list[0].id]));
+  const mark = o => `<span class="chk${st.done[o.id] ? ' done' : ''}" role="img" aria-label="${st.done[o.id] ? 'Done' : 'Not done'}"></span>`;
+  const to = (y, dir) => y ? `<a class="${dir}" href="#dom-${y.n}"><small>${dir === 'prev' ? 'Previous' : 'Next'} domain</small><b>${y.n}.0 ${esc(y.name)}</b></a>` : '<span></span>';
+  crumb(`${esc(cert.short)} <span>/</span> <b>${n}.0 ${esc(d.name)}</b>`);
+  return `<div class="wrap domp" style="max-width:880px">
+<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--${d.color})"></i>Domain ${n}</span><span>${share(d)} of the exam, about ${Math.round(d.weight * x.of / 100)} of ${x.of} questions</span></div><h1>${esc(d.name)}</h1><p class="lead">${esc(D.lead)}</p>
+<div class="dgo"><a class="btn pri" href="#obj-${next.id}">${done && done < objs.length ? 'Continue' : 'Start'} with ${next.id.replace('-', '.')} ${esc(next.title)}</a><span>${done} of ${objs.length} lessons done</span></div></div>
+<section><h2>One story through the domain</h2>
+<div class="fig dstory"><div class="bar"><b>${esc(D.story[0])}</b></div><ol>${D.story[1].map(([k, t]) => `<li><span>${esc(t)}</span><a href="#obj-${first[k]}">${k.replace('-', '.')} ${esc(rows.find(r => r[0] === k)[1])}</a></li>`).join('')}</ol></div></section>
+<section><h2>What you will learn</h2>
+<div class="objlist dparts">${rows.map(([k, name, list]) => `<div><span class="n">${k.replace('-', '.')}</span><div>${cert.groups ? `<b>${esc(name)}</b>` : `<a class="dl" href="#obj-${k}">${mark(list[0])}<b>${esc(name)}</b></a>`}<p>${esc(D.parts[k])}</p>${cert.groups ? list.map(o => `<a class="dl" href="#obj-${o.id}">${mark(o)}<span>${esc(o.title)}</span></a>`).join('') : ''}</div></div>`).join('')}</div></section>
+<section><h2>Easy to mix up</h2>
+<div class="objlist dmix">${D.mix.map(([a, b, t]) => `<div><div><b>${esc(a)}</b><i>or</i><b>${esc(b)}</b></div><p>${esc(t)}</p></div>`).join('')}</div></section>
+<section><h2>How it connects</h2>
+<ul class="dense">${D.links.map(([k, t]) => `<li><a href="#dom-${k}">${esc(cert.domains.find(y => y.n === k).name)}</a> ${esc(t)}</li>`).join('')}</ul></section>
+<nav class="pager" aria-label="Domains">${to(cert.domains.find(y => y.n === n - 1), 'prev')}${to(cert.domains.find(y => y.n === n + 1), 'next')}</nav></div>`;
+}
+
 async function objective(id) {
   const o = cert.objectives.find(x => x.id === id);
   if (!o) return notFound();
   const d = domOf(o);
-  crumb(`${esc(cert.short)} <span>/</span> ${d.n}.0 ${esc(d.name)} <span>/</span> <b>${o.id.replace('-', '.')} ${esc(o.title)}</b>`, ready(id) ? `<button class="btn sm hide-s" data-a="done">${store.get().done[id] ? check + ' Completed' : 'Mark complete'}</button>` : '');
+  crumb(`${esc(cert.short)} <span>/</span> <a href="#dom-${d.n}">${d.n}.0 ${esc(d.name)}</a> <span>/</span> <b>${o.id.replace('-', '.')} ${esc(o.title)}</b>`, ready(id) ? `<button class="btn sm hide-s" data-a="done">${store.get().done[id] ? check + ' Completed' : 'Mark complete'}</button>` : '');
   const headHtml = (extra = '') => `<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--${d.color})"></i>Domain ${d.n}: ${esc(d.name)}</span><span>Objective ${o.id.replace('-', '.')}</span>${extra}</div><h1>${esc(o.title)}</h1><div class="verb">${esc(o.verb)}</div>`;
   if (!ready(id)) {
     return `<div class="wrap" style="max-width:880px">${headHtml(`<span class="tag">Lesson not built yet</span>`)}</div>
@@ -382,6 +410,8 @@ let idx = null;
 async function buildIndex() {
   if (idx) return idx;
   idx = [{ t: 'Home', s: 'Overview and progress', h: '#home' }, { t: 'Exam overview', s: 'Format, scoring, weights', h: '#overview' }, ...PRACTICE.map(p => ({ t: p.t, s: p.d, h: '#' + p.id }))];
+  const D = await cert.domainPages();
+  cert.domains.forEach(d => idx.push({ t: `${d.n}.0 ${d.name}`, s: 'Domain overview', h: '#dom-' + d.n, x: JSON.stringify(D[d.n]) }));
   cert.objectives.forEach(o => { idx.push({ t: `${o.id.replace('-', '.')} ${o.title}`, s: o.verb, h: '#obj-' + o.id, x: o.bullets.join(' ') }); });
   for (const id of Object.keys(cert.lessons)) { const L = await loadLesson(id); L.sections.forEach(s => idx.push({ t: s.title, s: `Objective ${id.replace('-', '.')}`, h: '#obj-' + id, x: s.html.replace(/<[^>]+>/g, ' ') })); }
   if (has('ports')) PORTS.forEach(p => idx.push({ t: `${p[1]} ${p[0]}/${p[3]}`, s: p[7], h: '#obj-1-4' }));
@@ -407,9 +437,9 @@ async function route() {
   openDrawer(false);
   sidebar(h);
   $('.side a.on')?.scrollIntoView({ block: 'nearest' });
-  document.body.dataset.page = h.startsWith('obj-') ? 'lesson' : h;
-  // Lessons carry their domain's color (page head, labels, small marks). Every other page uses the first, blue.
-  const n = h.startsWith('obj-') ? h[4] : 1;
+  document.body.dataset.page = /^(obj|dom)-/.test(h) ? 'lesson' : h;
+  // Lessons and domain pages carry their domain's color (page head, labels, small marks). Every other page uses the first, blue.
+  const n = /^(obj|dom)-/.test(h) ? h[4] : 1;
   for (const [k, v] of [['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, v);
   const v = $('.view');
   const pr = PRACTICE.find(p => p.id === h);
@@ -418,6 +448,7 @@ async function route() {
   if (h === 'home') html = home();
   else if (h === 'overview') html = overview();
   else if (h.startsWith('obj-')) html = await objective(h.slice(4));
+  else if (h.startsWith('dom-')) html = await domain(+h.slice(4));
   else if (pr?.soon) html = soon(h);
   else if (!pr) html = notFound();
   else if (pr.page) html = '<div class="wrap"></div>';

@@ -119,7 +119,7 @@ async function routes(root) {
     // Lessons that are not built share one placeholder page, so one of them is enough.
     const built = c.objectives.filter(o => c.lessons[o.id]), next = c.objectives.find(o => !c.lessons[o.id]);
     const list = [...built, ...(next ? [next] : [])].map(o => `obj-${o.id}`);
-    return ['home', 'overview', ...list, ...c.practice.map(p => p.id)].map(r => (c === CERTS[0] ? r : `${c.page}#${r}`));
+    return ['home', 'overview', ...(c.domainPages ? c.domains.map(d => `dom-${d.n}`) : []), ...list, ...c.practice.map(p => p.id)].map(r => (c === CERTS[0] ? r : `${c.page}#${r}`));
   }), ...pages];
 }
 

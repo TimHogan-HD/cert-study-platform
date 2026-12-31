@@ -459,7 +459,7 @@ const SCENARIOS = [
       // Once with every objective closed, once with every one open as a card.
       for (const on of [false, true]) {
         all('.sgrp').forEach(d => d.classList.toggle('open', on));
-        for (const row of ['.dom>button', on ? '.sgrp>button' : '.sgrp>button, .dom .one', '.sgrp.open .items a']) {
+        for (const row of ['.dh>a', on ? '.sgrp>button' : '.sgrp>button, .dom .one', '.sgrp.open .items a']) {
           const rows = all(row.split(', ').map(r => r + '>:first-child').join(', '));
           if (rows.length && edge(rows, 'left') !== 1) out.push(`marks or numbers of ${row}`);
           if (rows.length && edge(rows.map(e => e.nextElementSibling), 'left') !== 1) out.push(`titles of ${row}`);
@@ -477,9 +477,23 @@ const SCENARIOS = [
     assert(await p.locator('.sgrp[data-g="1-2"] .items a').count() === 1 && await p.locator('.sgrp[data-g="1-2"] .items a').isVisible(), 'its lesson is not shown');
     await p.click('.sgrp[data-g="1-2"] .items a');
     await p.waitForURL(/#obj-1-2$/); await ready(p);
-    const shades = await p.evaluate(() => ['.dom.open>button', '.sgrp.open>button', '.dom .items a.on'].map(s => getComputedStyle(document.querySelector(s)).backgroundColor));
+    const shades = await p.evaluate(() => ['.dom.open>.dh', '.sgrp.open>button', '.dom .items a.on'].map(s => getComputedStyle(document.querySelector(s)).backgroundColor));
     assert(new Set(shades).size === 3, 'two levels of the menu have the same shade');
   }],
+  ...['secplus.html#obj-1-1b', 'obj-1-2'].map(r => [r, 'a domain in the menu opens its overview page, and the arrow only opens its list', async p => {
+    const box = p.locator('.dom[data-d="2"]'), hash = () => p.evaluate(() => location.hash), was = await hash();
+    await box.locator('.dh > button').click();
+    assert(await box.locator('.items').first().isVisible() && await hash() === was, 'the arrow left the page, or did not open the list');
+    await box.locator('.dh > button').click();
+    assert(!await box.locator('.items').first().isVisible(), 'the arrow did not close the list');
+    await box.locator('.dh > a').click();
+    await p.waitForSelector('.domp'); await ready(p);
+    assert(await hash() === '#dom-2' && await box.locator('.items').first().isVisible(), 'the heading did not open its page and list');
+    const [parts, lessons, all] = await p.evaluate(async () => { const { cert } = await import('/js/course.js'), $$ = s => document.querySelectorAll(s).length; return [$$('.dparts>div'), $$('.dparts .dl'), cert.objectives.filter(o => o.d === 2).length]; });
+    assert(parts > 1 && lessons === all, `the page lists ${lessons} of ${all} lessons`);
+    await p.click('.dparts .dl');
+    await p.waitForURL(/#obj-2-1/);
+  }]),
   ['sc200.html#obj-2-1d', 'the menu lists every part of the open objective and shows which are done', async p => {
     const parts = p.locator('.sgrp[data-g="2-1"] .items a');
     assert(await parts.count() === 7 && await parts.first().isVisible(), 'the parts of the open objective are not all listed');
@@ -840,7 +854,7 @@ const SCENARIOS = [
   ['pages/az900.html', 'days, sections and topics open from the menu and by address', async p => {
     const shown = () => p.locator('#view > article:visible').evaluateAll(a => a.map(x => x.id).join());
     assert(await shown() === 'home', 'does not start at home');
-    await p.click('.dom[data-p=day-3] > button');
+    await p.click('.dom[data-p=day-3] .dh > button');
     await p.click('.dom[data-p=day-3] a[href="#d3-4"]');
     await p.waitForFunction(() => scrollY > 500);
     assert(await shown() === 'day-3', 'a section link did not open its day');
