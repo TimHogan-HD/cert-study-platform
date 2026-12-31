@@ -84,6 +84,12 @@ ${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${
   if (SYNC_API) $('.side').lastElementChild.append(syncButton());
   if (SITE) $('.side').lastElementChild.append(themeButton());
   $('.side').querySelectorAll('.dh>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.closest('.sgrp,.dom'), on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; open.set(key, on); b.setAttribute('aria-expanded', on); });
+  // A press on a domain's name opens its list and its page. A press on an open one closes the list and stays on the page.
+  $('.side').querySelectorAll('.dh>a').forEach(a => a.onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (a.closest('.dom').classList.contains('open')) e.preventDefault();
+    a.nextElementSibling.click();
+  });
   $('.side [data-a=search]').onclick = openSearch;
   $('.side [data-a=cert]').onclick = e => SITE ? certMenu(e.currentTarget, cert) : toast(`More certifications plug in here later: ${COMING.map(c => c.name).join(', ')}.`);
 }
