@@ -287,6 +287,18 @@ function portalLabs(file, labs, cert) {
     if (data) teaching('pages/az900-teach.js', [{ html: m[0] }], data, { prose: false, where: `${m[1]}: ` });
   }
 
+  /* Its questions: every group of the outline has some, is taught on a day that exists, and every answer is an option. */
+  {
+    const { default: az } = await load('certs/az900/catalog.js'), BANK = await az.bank(), file = 'certs/az900/bank.js', page = read(az.page), known = id => az.objectives.some(o => o.id === id);
+    for (const o of az.objectives) {
+      if (!(BANK[o.id]?.length > 9)) report(file, 'quiz', `group ${o.id} needs ten or more questions`);
+      if (!page.includes(`id="${o.day}"`)) report('certs/az900/catalog.js', 'route', `${o.id} points to #${o.day}, which does not exist`);
+    }
+    for (const [id, qs] of Object.entries(BANK)) { if (!known(id)) report(file, 'quiz', `"${id}" is not a group`); qs.forEach((q, i) => question(file, `${id} question ${i + 1}`, q)); }
+    for (const g of await az.pbqs()) if (!known(g.obj) || g.rows.some(r => r.cells.some(c => !(c.a >= 0 && c.a < c.opts.length)))) report(file, 'exam', `answer grid "${g.id}" is not complete`);
+    for (const [k, m] of Object.entries(az.exam.modes)) if (m.of !== m.mcq + m.pbq) report('certs/az900/catalog.js', 'exam', `exam mode "${k}" does not add up`);
+  }
+
   /* ── 4. The API answers exactly what the pages can ask ── */
   const TOPICS = html.flatMap(f => [...read(f).matchAll(/<button[^>]*class="ai-explain-btn"[^>]*>/g)].map(m => {
     const t = m[0].match(/data-topic="([^"]+)"/);

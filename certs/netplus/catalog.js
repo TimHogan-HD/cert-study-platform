@@ -71,7 +71,7 @@ export default {
       ['EX-f2', 'exam', 'Second full practice exam', 100, '#exam', 'Aim for 800 or higher before exam day'],
       ['EX-r2', 'review', 'Final review: weak objectives and flashcards', 45, '#cards'],
     ],
-    examDay: 'PBQs usually come first and take the longest. Flag any that stall you, answer the multiple choice, then come back.',
+    examDay: 'PBQs usually come first and take the longest. Flag any that stall you, answer the multiple choice, then come back. Leave no question empty.',
   },
   domains: [
     { n: 1, name: 'Networking concepts', weight: 23, color: 'd1' },

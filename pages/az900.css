@@ -77,12 +77,15 @@ abbr[title]{text-decoration:underline dotted color-mix(in srgb,var(--mut) 55%,tr
 .az-check label:hover{background:var(--in)}
 .az-check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ok)}
 .az-check :checked+span{color:var(--mut);text-decoration:line-through}
+/* practice questions */
+.az-sets{flex-wrap:wrap;max-width:100%;margin-bottom:14px}.az-sets button.on{background:var(--acbg);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--ac)}
 /* day 6 topics */
 .az-topic{margin:8px 0;scroll-margin-top:76px}
 details.az-topic>summary{font-size:16px;font-weight:600;color:var(--ink)}
 .az-topic .fig{border-color:var(--line)}.az-topic .callout,.az-topic .az-trap{background:var(--panel)}
 
 @media (max-width:600px){
+.az-sets{display:grid;grid-template-columns:1fr 1fr}.az-sets button{border-right:0}.az-sets button:first-child{grid-column:1/-1}
 .fig .t:not(.stk) tbody th{min-width:92px}
 .fig .t.stk tbody th{display:block;padding:0 0 5px;border:0}
 .fig .t.stk td{padding-inline:0}.fig .t td{overflow-wrap:anywhere}.fig .t.stk td:first-child{padding-left:0}

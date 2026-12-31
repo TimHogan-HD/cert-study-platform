@@ -18,7 +18,7 @@ async function bank(cert) {
   const mods = await Promise.all(ids.map(id => cert.lessons[id]().then(m => m.default)));
   const qs = mods.flatMap(m => (m.quiz || []).map((q, i) => ({ ...q, obj: m.id, dom: +m.id[0], key: `${m.id}#${i}` })));
   const extra = cert.bank ? await cert.bank() : {};
-  for (const [id, list] of Object.entries(extra)) if (cert.lessons[id]) list.forEach((q, i) => qs.push({ ...q, obj: id, dom: +id[0], key: `${id}#b${i}` }));
+  for (const [id, list] of Object.entries(extra)) list.forEach((q, i) => qs.push({ ...q, obj: id, dom: +id[0], key: `${id}#b${i}` }));
   return qs;
 }
 // A case study or a yes or no set as exam items. `ctx` is what the reader sees beside each question.
@@ -33,9 +33,10 @@ function split(n, doms) {
   raw.map((r, i) => [r - base[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) base[i]++; });
   return Object.fromEntries(doms.map((d, i) => [d.n, base[i]]));
 }
-// Pick k questions from a domain, spread across its objectives.
-function pickDom(qs, k) {
-  const by = {}; shuffle(qs).forEach(q => (by[q.obj] = by[q.obj] || []).push(q));
+// Pick k questions from a domain, spread across its objectives. Questions the reader has never answered come first, then
+// the ones answered longest ago: a score made of remembered questions says little about the real exam.
+function pickDom(qs, k, seen) {
+  const by = {}; shuffle(qs).sort((a, b) => (seen[a.key]?.t || 0) - (seen[b.key]?.t || 0)).forEach(q => (by[q.obj] = by[q.obj] || []).push(q));
   const lists = shuffle(Object.values(by)), out = [];
   for (let r = 0; out.length < k && lists.some(l => l.length); r++) for (const l of lists) if (l.length && out.length < k) out.push(l.shift());
   return out;
@@ -43,7 +44,9 @@ function pickDom(qs, k) {
 
 export async function examPage(el, cert) {
   const [PBQS, BANK, { CASES, SETS }] = await Promise.all([cert.pbqs ? cert.pbqs() : [], bank(cert), cert.cases ? cert.cases() : { CASES: [], SETS: [] }]);
-  const MS = CASES.length > 0;
+  const MS = cert.exam.vendor === 'Microsoft';
+  // The lesson of an objective. In the AZ-900 cram, it is a part of a day.
+  const page = id => `#${cert.objectives.find(o => o.id === id)?.day || `obj-${id}`}`;
   // Vendors say these items may be worth more but publish no weights, so both numbers are our estimate.
   const PBQ_PTS = MS ? 2 : 3;
   const MODES = cert.exam.modes, { passing, scale: [low, high], vendor } = cert.exam;
@@ -54,11 +57,11 @@ export async function examPage(el, cert) {
     clearInterval(timer);
     const hist = (store.get().exams || []).slice(-5).reverse();
     const all = ['', 'one', 'two', 'three', 'four', 'five'][cert.domains.length], shares = cert.domains.map(d => `${d.weight}%`).join(' / ');
-    const size = m => MS ? [m.cases && 'case study', m.mcq && 'single questions', m.sets && 'yes or no set'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()) + ` · ${m.of} questions · ${m.mins} minutes` : `${m.pbq ? `${m.pbq} PBQs + ` : ''}${m.mcq} questions · ${m.mins} minutes`;
+    const size = m => MS ? [m.cases && 'case study', m.mcq && 'single questions', m.pbq && !m.cases && 'answer grids', m.sets && 'yes or no set'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()) + ` · ${m.of} questions · ${m.mins} minutes` : `${m.pbq ? `${m.pbq} PBQs + ` : ''}${m.mcq} questions · ${m.mins} minutes`;
     el.innerHTML = `<div class="wrap" style="max-width:880px"><div class="head"><h1>Practice exam</h1><p class="lead">${MS ? `Built like ${cert.code}, with questions from all ${all} domains in about the official proportions (${shares}). No feedback until you submit.` : `Built like ${cert.code}: performance-based questions first, then multiple choice drawn from all ${all} domains in the official proportions (${shares}). No feedback until you submit. Flag anything to come back to.`}</p></div>
       <div class="ex-modes">${Object.entries(MODES).map(([k, m]) => `<button class="ex-mode" data-m="${k}"><b>${m.name}</b><span>${size(m)}</span></button>`).join('')}</div>
-      ${MS ? `<ul class="ex-rules"><li><b>Case study:</b> read the company's situation in the tabs, then answer. Once you finish it, you can't go back.</li><li><b>Single questions:</b> flag any of them and return until you finish this part.</li><li><b>Yes or no set:</b> one situation with a different fix each time. Every answer is final.</li></ul>
-      <p class="ex-note">${BANK.length} single questions, ${PBQS.length} answer grids, ${CASES.length} case studies and ${SETS.length} yes or no sets, all written for this site. The score is an estimate on ${vendor}'s ${low} to ${high} scale, where ${passing} passes. ${vendor} does not publish how it scales, so treat it as a guide.</p>` : `<p class="ex-note">The question bank has ${BANK.length} questions and ${PBQS.filter(q => q.type !== 'lab').length} exam-style PBQs. The scaled score is an estimate on ${vendor}'s ${low} to ${high} scale, where ${passing} passes. ${vendor} does not publish how it scales or how much each PBQ is worth, so this app counts each PBQ as 3 questions with partial credit. Treat the score as a guide.</p>`}
+      ${CASES.length ? `<ul class="ex-rules"><li><b>Case study:</b> read the company's situation in the tabs, then answer. Once you finish it, you can't go back.</li><li><b>Single questions:</b> flag any of them and return until you finish this part.</li><li><b>Yes or no set:</b> one situation with a different fix each time. Every answer is final.</li></ul>
+      <p class="ex-note">${BANK.length} single questions, ${PBQS.length} answer grids, ${CASES.length} case studies and ${SETS.length} yes or no sets, all written for this site. The score is an estimate on ${vendor}'s ${low} to ${high} scale, where ${passing} passes. ${vendor} does not publish how it scales, so treat it as a guide.</p>` : MS ? `<p class="ex-note">${BANK.length} questions and ${PBQS.length} answer grids, all written for this site. Answer every question: a wrong answer costs nothing. The score is an estimate on ${vendor}'s ${low} to ${high} scale, where ${passing} passes. ${vendor} does not publish how it scales, so treat it as a guide.</p>` : `<p class="ex-note">The question bank has ${BANK.length} questions and ${PBQS.filter(q => q.type !== 'lab').length} exam-style PBQs. The scaled score is an estimate on ${vendor}'s ${low} to ${high} scale, where ${passing} passes. ${vendor} does not publish how it scales or how much each PBQ is worth, so this app counts each PBQ as 3 questions with partial credit. Treat the score as a guide.</p>`}
       ${hist.length ? `<h3>Recent attempts</h3><div class="ex-hist">${hist.map(h => `<div><b class="${h.scaled >= passing ? 'ok' : 'bad'}">${h.scaled}</b><span>${esc(MODES[h.mode]?.name || h.mode)} · ${h.pct}% · ${new Date(h.t).toLocaleDateString()}</span></div>`).join('')}</div>` : ''}</div>`;
     el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => begin(b.dataset.m));
   }
@@ -75,10 +78,12 @@ export async function examPage(el, cert) {
     // Exam-style items only: network simulations plus grid and drag-and-drop items. Deep labs stay in the PBQ lab.
     // Items that share a topic never appear in the same exam.
     const used = new Set();
-    const draw = (type, n) => shuffle(PBQS.filter(q => q.type === type)).filter(q => { if (n < 1 || used.has(q.topic)) return false; if (q.topic) used.add(q.topic); n--; return true; });
+    // Tasks from the latest exams come last.
+    const recent = (store.get().exams || []).flatMap(e => e.pbq || []);
+    const draw = (type, n) => shuffle(PBQS.filter(q => q.type === type)).sort((a, b) => recent.lastIndexOf(a.id) - recent.lastIndexOf(b.id)).filter(q => { if (n < 1 || used.has(q.topic)) return false; if (q.topic) used.add(q.topic); n--; return true; });
     const sims = draw('sim', M.sims || 0), pb = [...sims, ...draw('grid', M.pbq - sims.length)];
-    const mcq = shuffle(cert.domains.flatMap(d => pickDom(BANK.filter(q => q.dom === d.n), n[d.n])));
-    X = { mode, i: 0, flags: new Set(), guess: new Set(), ans: {}, end: Date.now() + M.mins * 60000, t0: Date.now(), floor: 0 };
+    const mcq = shuffle(cert.domains.flatMap(d => pickDom(BANK.filter(q => q.dom === d.n), n[d.n], seen)));
+    X = { mode, i: 0, flags: new Set(), guess: new Set(), ans: {}, end: Date.now() + M.mins * 60000, t0: Date.now(), floor: 0, old: [...cases, ...mcq, ...sets].filter(q => seen[q.key]).length };
     const single = part => q => ({ kind: 'mcq', part, q, ord: optOrder(q) }), grids = pb.map(q => ({ kind: 'pbq', part: 'main', q, st: {} })), main = mcq.map(single('main'));
     X.items = [...cases.map(single('case')), ...(MS ? shuffle([...grids, ...main]) : [...grids, ...main]), ...sets.map(single('set'))];
     X.parts = [...new Set(X.items.map(it => it.part))];
@@ -179,13 +184,13 @@ export async function examPage(el, cert) {
     const dom = {}; for (const r of res) { const d = r.it.q.dom; dom[d] = dom[d] || [0, 0]; dom[d][0] += r.pts; dom[d][1] += r.max; }
     const obj = {}; for (const r of res.filter(r => r.it.kind === 'mcq')) { const o = r.it.q.obj; obj[o] = obj[o] || [0, 0]; obj[o][0] += r.pts; obj[o][1]++; }
     const mins = Math.round((Date.now() - X.t0) / 60000);
-    store.set(s => { s.exams = s.exams || []; s.exams.push({ t: Date.now(), mode: X.mode, scaled, pct, dom: Object.fromEntries(Object.entries(dom).map(([k, v]) => [k, Math.round(v[0] / v[1] * 100)])), obj: Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, Math.round(v[0] / v[1] * 100)])) }); s.exams = s.exams.slice(-30); });
+    store.set(s => { s.exams = s.exams || []; s.exams.push({ t: Date.now(), mode: X.mode, scaled, pct, pbq: X.items.filter(it => it.kind === 'pbq').map(it => it.q.id), dom: Object.fromEntries(Object.entries(dom).map(([k, v]) => [k, Math.round(v[0] / v[1] * 100)])), obj: Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, Math.round(v[0] / v[1] * 100)])) }); s.exams = s.exams.slice(-30); });
     const weak = Object.entries(obj).map(([o, v]) => [o, v[0] / v[1], v[1]]).filter(x => x[1] < .75).sort((a, b) => a[1] - b[1]).slice(0, 6);
     const pass = scaled >= passing;
-    el.innerHTML = `<div class="wrap" style="max-width:920px"><div class="ex-res ${pass ? 'pass' : 'fail'}"><div class="ex-big">${scaled}</div><div><b>${pass ? 'Pass' : 'Below passing'}</b><span>${pct}% of points · ${mins} minutes${timeUp ? ' · time ran out' : ''} · passing is ${passing}</span></div></div>
+    el.innerHTML = `<div class="wrap" style="max-width:920px"><div class="ex-res ${pass ? 'pass' : 'fail'}"><div class="ex-big">${scaled}</div><div><b>${pass ? 'Pass' : 'Below passing'}</b><span>${pct}% of points · ${mins} minutes${timeUp ? ' · time ran out' : ''} · passing is ${passing}</span></div></div>${X.old ? `<p class="ex-back">You had answered ${X.old} of these questions before, so the real exam may feel harder than this score suggests.</p>` : ''}
       <h3>By domain</h3><div class="ex-doms">${cert.domains.map(d => { const v = dom[d.n]; if (!v) return ''; const p = Math.round(v[0] / v[1] * 100); return `<div class="ex-dom"><span>${d.n}.0 ${esc(d.name)}</span><div class="ex-db"><i style="width:${p}%" class="${p >= 75 ? 'ok' : p >= 60 ? 'mid' : 'bad'}"></i></div><b>${p}%</b></div>`; }).join('')}</div>
-      ${weak.length ? `<h3>Study next</h3><div class="ex-weak">${weak.map(([o, f, n]) => { const t = cert.objectives.find(x => x.id === o)?.title || ''; return `<a href="#obj-${o}"><b>${o.replace('-', '.')}</b> ${esc(t)}<span>${Math.round(f * 100)}% of ${n}</span></a>`; }).join('')}</div>` : ''}
-      <h3>Review answers</h3>${back ? `<p class="ex-back">${back} ${MS ? 'single' : 'multiple choice'} question${back === 1 ? '' : 's'} you missed or guessed ${back === 1 ? 'is' : 'are'} now waiting in <a href="#review">Mixed review</a>.</p>` : ''}<div class="seg ex-filter"><button data-f="miss" class="on">Missed</button>${nLucky ? `<button data-f="lucky">Guessed right</button>` : ''}<button data-f="all">All</button></div><div class="ex-list"></div>
+      ${weak.length ? `<h3>Study next</h3><div class="ex-weak">${weak.map(([o, f, n]) => { const t = cert.objectives.find(x => x.id === o)?.title || ''; return `<a href="${page(o)}"><b>${o.replace('-', '.')}</b> ${esc(t)}<span>${Math.round(f * 100)}% of ${n}</span></a>`; }).join('')}</div>` : ''}
+      <h3>Review answers</h3>${back ? `<p class="ex-back">${back} ${MS ? 'single' : 'multiple choice'} question${back === 1 ? '' : 's'} you missed or guessed ${back === 1 ? 'is' : 'are'} now waiting in <a href="#${cert.lessons[cert.objectives[0].id] ? 'review">Mixed review' : 'practice">Practice questions'}</a>.</p>` : ''}<div class="seg ex-filter"><button data-f="miss" class="on">Missed</button>${nLucky ? `<button data-f="lucky">Guessed right</button>` : ''}<button data-f="all">All</button></div><div class="ex-list"></div>
       <div style="margin-top:24px;display:flex;gap:8px"><button class="btn pri" data-a="again">Take another exam</button></div></div>`;
     const list = el.querySelector('.ex-list');
     const draw = f => {
@@ -194,7 +199,7 @@ export async function examPage(el, cert) {
         if (r.it.kind === 'pbq' && MS) return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · Answer grid · ${esc(r.it.q.title)}</div><div>${r.it.q.brief}</div><p>${r.g.earned} of ${r.g.total} parts correct.</p>${r.fix}</div>`;
         if (r.it.kind === 'pbq') return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · PBQ · ${esc(r.it.q.title)}</div><div>${r.g.earned} of ${r.g.total} parts correct (${(r.pts).toFixed(1)} of ${PBQ_PTS} points). <a href="#pbq">Redo it in the PBQ lab</a> to see the answers.</div></div>`;
         const q = r.it.q, a = [].concat(q.a), got = X.ans[r.i] || [];
-        return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · <a href="#obj-${q.obj}">Objective ${q.obj.replace('-', '.')}</a>${q.ctx ? ` · ${PARTS[r.it.part]}: ${esc(q.ctx.title)}` : ''}${r.lucky ? ' · Guessed' : ''}</div>${r.it.part === 'set' ? `<div class="ex-ctx">${q.ctx.stem}<p class="ex-goal"><b>Goal:</b> ${q.ctx.goal}</p></div>` : ''}<div class="qt">${esc(q.q)}</div>${exhibit(q)}<div class="ex-ans"><div class="${r.ok ? 'ok' : 'bad'}"><span>Your answer</span>${got.length ? got.map(k => esc(q.o[k])).join(', ') : '<i>none</i>'}</div>${r.ok ? '' : `<div class="ok"><span>Correct</span>${a.map(k => esc(q.o[k])).join(', ')}</div>`}</div><div class="why">${esc(q.why)}</div></div>`;
+        return `<div class="q ex-rq"><div class="ex-qk">Q${r.i + 1} · <a href="${page(q.obj)}">Objective ${q.obj.replace('-', '.')}</a>${q.ctx ? ` · ${PARTS[r.it.part]}: ${esc(q.ctx.title)}` : ''}${r.lucky ? ' · Guessed' : ''}</div>${r.it.part === 'set' ? `<div class="ex-ctx">${q.ctx.stem}<p class="ex-goal"><b>Goal:</b> ${q.ctx.goal}</p></div>` : ''}<div class="qt">${esc(q.q)}</div>${exhibit(q)}<div class="ex-ans"><div class="${r.ok ? 'ok' : 'bad'}"><span>Your answer</span>${got.length ? got.map(k => esc(q.o[k])).join(', ') : '<i>none</i>'}</div>${r.ok ? '' : `<div class="ok"><span>Correct</span>${a.map(k => esc(q.o[k])).join(', ')}</div>`}</div><div class="why">${esc(q.why)}</div></div>`;
       }).join('') || '<p>Nothing missed. Well done.</p>';
     };
     el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => draw(b.dataset.f));
