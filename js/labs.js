@@ -152,7 +152,7 @@ export async function labsPage(v, cert) {
     v.innerHTML = `<div class="wrap" style="max-width:980px"><div class="head"><h1>${esc(page.t)}</h1><p class="lead">Do real jobs in a practice copy of the portal. Read the tasks, find the right page, and change the settings. Nothing here touches a real system.</p></div>
 ${cert.domains.map(d => { const q = LABS.filter(x => !x.last && +x.obj[0] === d.n); return q.length ? `<h2 class="pbq-h">${esc(d.name)}</h2><div class="pbq-cards">${q.map(card).join('')}</div>` : ''; }).join('')}
 ${LABS.some(x => x.last) ? `<h2 class="pbq-h">Everything together</h2><div class="pbq-cards">${LABS.filter(x => x.last).map(card).join('')}</div>` : ''}
-<p class="ex-note">Real portals have more pages and settings than these copies, and ${esc(cert.exam.vendor)} moves things now and then. The settings are real, but a label can read a little differently.</p></div>`;
+<p class="ex-note">${esc(page.note || `Real portals have more pages and settings than these copies, and ${cert.exam.vendor} moves things now and then. The settings are real, but a label can read a little differently.`)}</p></div>`;
     v.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => open(LABS.find(q => q.id === b.dataset.id)); });
   }
   function open(q) {

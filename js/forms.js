@@ -54,7 +54,7 @@ const nilv = v => v === undefined || v === '' || (Array.isArray(v) && !v.length)
 // d: { id, title, q: what to look for, cols: [names], rows: [{ c: [cells, HTML], hit: true or false, why }], ok: text when all are right, end }
 export function triage(el, d) {
   const pick = new Set();
-  el.innerHTML = `${fig('tg', d.title, `<span class="hintx">Tap the rows that belong</span>`)}<p class="tg-q">${d.q}</p><div class="tg-r">${d.rows.map((r, i) => `<div class="tg-i"><button data-r="${i}" aria-pressed="false" style="--n:${d.cols.length}"><i></i>${r.c.map((c, k) => `<span><small>${esc(d.cols[k])}</small>${c}</span>`).join('')}</button><p>${r.why}</p></div>`).join('')}</div>
+  el.innerHTML = `${fig('tg', d.title, `<span class="hintx">Tap the rows that belong</span>`)}<p class="tg-q">${d.q}</p><div class="tg-r">${d.rows.map((r, i) => `<div class="tg-i"><button data-r="${i}" aria-pressed="false" style="--n:${d.cols.length}"><i></i>${r.c.map((c, k) => `<span><small>${esc(d.cols[k])}</small><em>${c}</em></span>`).join('')}</button><p>${r.why}</p></div>`).join('')}</div>
 <div class="kq-bar"><button class="btn pri" data-a="check">Check</button><button class="btn" data-a="reset">Start over</button></div><div class="kq-msg" role="status"></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
   const msg = el.querySelector('.kq-msg'), items = [...el.querySelectorAll('.tg-i')], total = d.rows.filter(r => r.hit).length;
   const say = (k, h, t) => { msg.className = `kq-msg ${k}`; msg.innerHTML = `<b>${esc(h)}</b><span>${t}</span>`; };

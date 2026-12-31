@@ -146,7 +146,7 @@ ${T(LOGT, [
 <div data-w="steps" data-d="line"></div>
 <div data-w="ask" data-d="askType"></div>
 <h3>Codes worth knowing</h3>
-<p>The exam explains rare codes, but these appear everywhere:</p>
+<p>You can look up rare codes. These appear everywhere, so know them by heart:</p>
 ${T(['Where', 'Code', 'Meaning'], [
   ['<b>Windows security log</b>', '<code>4624</code>, <code>4625</code>', 'Sign-in worked, sign-in failed'],
   ['', '<code>4740</code>', 'Account locked out'],
@@ -157,7 +157,7 @@ ${T(['Where', 'Code', 'Meaning'], [
   ['', '<code>401</code>, <code>403</code>, <code>404</code>', 'Not signed in, not allowed, not found'],
   ['', '<code>500</code>', 'The server failed. Many in a row can mean that somebody is trying things'],
 ])}
-<details class="deep"><summary>Syslog severity, 0 to 7 <span class="tag">beyond</span></summary><div><p>Syslog marks each message with a number. <b>Lower is worse:</b></p><ol start="0">
+<details class="deep"><summary>Syslog severity, 0 to 7</summary><div><p>Syslog marks each message with a number. <b>Lower is worse.</b> It is on the exam: lesson 4.4 has an example for each.</p><ol start="0">
 <li>Emergency</li><li>Alert</li><li>Critical</li><li>Error</li><li>Warning</li><li>Notice</li><li>Informational</li><li>Debug</li></ol></div></details>` },
     { id: 'time', title: 'One clock for all', covers: [0, 2], html: `
 <p class="lede">Two logs can only be compared on the same clock. So convert first, and compare then.</p>

@@ -18,9 +18,9 @@ const data = {
   example: {
     title: 'A flooded store room', q: 'A shop keeps $80,000 of stock in a cellar. A flood ruins half of it. That happens about once in ten years. This case is made up.',
     rows: [
-      ['The stock is worth $80,000. Half of it is lost.', 'The loss is not the whole value. One flood costs $80,000 x 50%.', '<b>SLE = $40,000.</b> This is one single event.'],
-      ['It happens once in ten years.', ['How often is that in <b>one</b> year?', 'Not 10 times', '1 divided by 10'], '<b>ARO = 0.1.</b>'],
-      ['You have both numbers.', 'In most years nothing happens, and in one year $40,000 is gone. Spread over ten years, that is $40,000 x 0.1.', '<b>ALE = $4,000</b> a year.'],
+      ['The stock is worth $80,000. Half of it is lost.', 'The loss is not the whole value. One flood costs $80,000 x 50%.', '<b data-noacr>SLE = $40,000.</b> This is one single event.'],
+      ['It happens once in ten years.', ['How often is that in <b>one</b> year?', 'Not 10 times', '1 divided by 10'], '<b data-noacr>ARO = 0.1.</b>'],
+      ['You have both numbers.', 'In most years nothing happens, and in one year $40,000 is gone. Spread over ten years, that is $40,000 x 0.1.', '<b data-noacr>ALE = $4,000</b> a year.'],
       ['Somebody offers a pump for $6,000 a year.', 'Even a perfect pump saves only $4,000 a year. It costs more than the risk.', 'Look for something cheaper: put the stock on <b>shelves</b>.'],
     ],
     end: 'one event, times events per year, gives the loss per year. A control has to cost less than the loss it takes away.',
@@ -117,7 +117,14 @@ ${T(['Term', 'Question', 'How to get it'], [
 <ul><li><b>Asset value (AV):</b> what the thing is worth to the company. Count more than the price: also lost sales and the work to replace it.</li>
 <li><b>Exposure factor (EF):</b> the share that one event destroys, from 0% to 100%. CompTIA's list does not name it, but you need it for the SLE.</li></ul>
 <div data-w="worked" data-d="example"></div>
-<div data-w="ask" data-d="askAro"></div>` },
+<div data-w="ask" data-d="askAro"></div>
+<h3>Working backwards</h3>
+<p>Some questions give the result and ask for one of the parts. Then divide:</p>
+${T(['You look for', 'Divide', 'Example'], [
+  ['<b>SLE</b>', 'ALE / ARO', '$4,000 / 0.1 = $40,000'],
+  ['<b>ARO</b>', 'ALE / SLE', '$4,000 / $40,000 = 0.1'],
+  ['<b>Exposure factor</b>', 'SLE / asset value', '$40,000 / $80,000 = 50%'],
+])}` },
     { id: 'worth', title: 'Is the control worth it?', covers: [1], html: `
 <p class="lede">A control can make an event rarer, or make it cheaper. Both lower the ALE. Then subtract what it costs.</p>
 <div class="callout note"><b>Value of a control</b> ALE today, minus ALE with the control, minus the yearly cost of the control. Above zero, it pays for itself.</div>
@@ -181,6 +188,7 @@ ${T(['Voice', 'What it adds', 'Effect on the decision'], [
     ['Asset $50,000, exposure factor 20%. What is the SLE?', '$10,000'],
     ['SLE $10,000, once in 2 years. What is the ALE?', '$5,000'],
     ['How do you work out the value of a control?', 'ALE before, minus ALE after, minus the yearly cost of the control.'],
+    ['You know the ALE and the ARO. How do you get the SLE?', 'Divide the ALE by the ARO.'],
     ['What is a qualitative risk analysis?', 'It uses levels such as low, medium, and high, based on judgment.'],
     ['What is a quantitative risk analysis?', 'It uses money and rates, based on data.'],
     ['When is a qualitative analysis the better start?', 'When there are many risks, little time, and no loss data.'],

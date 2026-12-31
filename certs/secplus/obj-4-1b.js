@@ -165,7 +165,8 @@ ${T(['', 'Antivirus', 'EDR', 'XDR'], [
 ])}
 <p>An EDR alert shows a chain, and not only a file name:</p>
 <pre class="code">2026-11-19T14:49:14Z host=WS-SALES-03
-  parent=WINWORD.EXE child=powershell.exe
+  parent=WINWORD.EXE
+  child=powershell.exe
   cmd="-w hidden -enc SQBFAFgA..."
   severity=high action=blocked</pre>
 <div data-w="pflow" data-d="edr"></div>
@@ -196,7 +197,7 @@ ${T(['Command', 'Does', 'Right for'], [
 <p class="lede">Nobody sets 60 computers by hand. In a Windows domain, <b>Group Policy</b> hands out the settings.</p>
 <ul><li><b>A GPO</b> is a set of settings, such as screen lock, password rules, and blocked programs.</li>
 <li><b>You link it</b> to a site, a domain, or an OU. It then holds for all computers and users in there.</li></ul>
-<div data-w="steps" data-d="gpo"></div>
+<div data-w="steps" data-d="gpo" data-noacr></div>
 <div data-w="ask" data-d="askGpo"></div>
 <p>New settings arrive at start, at sign-in, and about every 90 minutes. You can also ask for them, and see which ones came:</p>
 <pre class="code">C:\\> gpupdate /force
@@ -226,8 +227,9 @@ Permissive
 <li><b>A label</b> has four parts, for example <code>system_u:object_r:httpd_sys_content_t:s0</code>. The third one, the <b>type</b>, matters most.</li></ul>
 <div data-w="worked" data-d="example"></div>
 <p>These are the line from the log and the repair, as you see them on the server:</p>
-<pre class="code">type=AVC msg=audit(1797242531.412:318): avc:  denied  { read }
-  for pid=1462 comm="httpd" name="index.html"
+<pre class="code">type=AVC msg=audit(1797242531.412:318):
+  avc:  denied  { read } for  pid=1462
+  comm="httpd" name="index.html"
   scontext=system_u:system_r:httpd_t:s0
   tcontext=unconfined_u:object_r:user_home_t:s0
   tclass=file permissive=0

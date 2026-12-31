@@ -1508,7 +1508,7 @@ table.stk td.num::before{white-space:normal}
 .fm .kq-msg b b,.fm .kq-msg span b{display:inline;color:inherit}
 .tg-q{margin:0;padding:12px 16px 4px;font-size:16px;color:var(--ink)}.tg-r{padding:8px 16px 4px}
 .tg-i{margin-bottom:6px}.tg-i button{display:grid;grid-template-columns:20px repeat(var(--n),minmax(0,1fr));gap:4px 14px;align-items:start;width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);font-size:14px;line-height:1.4;text-align:left;color:var(--ink);cursor:pointer}
-.tg-i button:hover{border-color:var(--ac)}.tg-i span{overflow-wrap:anywhere}.tg-i small{display:block;font-size:12px;color:var(--lab)}.tg-i code{overflow-wrap:anywhere}
+.tg-i button:hover{border-color:var(--ac)}.tg-i span{overflow-wrap:anywhere}.tg-i em{font-style:normal}.tg-i small{display:block;font-size:12px;color:var(--lab)}.tg-i code{overflow-wrap:anywhere}
 .tg-i i{width:18px;height:18px;margin-top:2px;border:2px solid var(--line2);border-radius:5px}.tg-i.on i{border-color:var(--ac);background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tg-i.on i{background-color:#3b5bdb}}:root[data-theme=dark] .tg-i.on i{background-color:#3b5bdb}
 .tg-i p{margin:0;padding:3px 12px 4px 46px;font-size:14px;line-height:1.4;color:var(--ink2);visibility:hidden}.tg-i:is(.ok,.bad,.no) p{visibility:visible}

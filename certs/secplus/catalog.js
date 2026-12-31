@@ -35,15 +35,14 @@ const o = (id, title, bullets) => ({ id, d: +id[0], title, verb: V[id[0] + id[2]
 export default {
   key: 'secplus', code: 'SY0-801', name: 'CompTIA Security+', short: 'Security+',
   page: 'secplus.html', field: 'security',
-  status: 'first three lessons ready',      // shown in the certification menu, and lets tools/check.js accept lessons that are not built
-  blurb: 'How attacks work and how to stop them, from encryption to reading logs and weighing risk. For the new SY0-801 exam. The first three lessons are ready.',
+  blurb: 'How attacks work and how to stop them, from encryption to reading logs and weighing risk. For the new SY0-801 exam.',
   teach: true,      // every lesson has an opening problem, a worked example, questions and recall (js/teach.js)
   exam: {
     vendor: 'CompTIA', questions: 'Up to 90', of: 90, minutes: 90, passing: 750, scale: [100, 900], dateline: 'Launched November 17, 2026',
     unit: 'Lessons', count: '27 objectives',
     modes: {
-      full: { name: 'Full exam', pbq: 5, mcq: 85, mins: 90 },
-      half: { name: 'Half exam', pbq: 3, mcq: 42, mins: 45 },
+      full: { name: 'Full exam', pbq: 5, sims: 1, mcq: 85, mins: 90 },
+      half: { name: 'Half exam', pbq: 3, sims: 1, mcq: 42, mins: 45 },
       sprint: { name: 'Quick 20', pbq: 0, mcq: 20, mins: 20 },
     },
     countNote: 'Question counts are an estimate from the weights. CompTIA does not publish counts for each domain.',
@@ -68,9 +67,15 @@ export default {
     ],
   },
   home: {
-    lead: 'Learn how attacks work and how to stop them, for the new SY0-801 exam. Three finished lessons so far: encryption, reading logs, and risk in numbers.',
+    lead: 'Learn how attacks work and how to stop them, for the new SY0-801 exam. Every lesson starts with a real problem and lets you solve it yourself.',
     lab: ['obj-4-8a', 'Read the logs of an attack'],
     weights: 'Security operations and threats together are half of the exam.',
+  },
+  // Texts of the PBQ page (js/pbq.js).
+  pbqText: {
+    lead: 'Performance-based questions (PBQs) ask you to do something, not just pick an answer. Expect a few of them, usually at the start of the exam. You can skip one and come back, and your work is saved. CompTIA says partial credit may be given, so answer every part.',
+    sim: "In the style of CompTIA's public sample: select devices on a diagram, run a few commands, and correct settings in tabbed windows. Change only what is wrong. More than one way can be right.",
+    grid: 'Read logs, reports, and diagrams, and fill in or place the answers. Everything you need is in the exhibit or in the lesson. Each part counts one point.',
   },
   acronymsLead: n => `All ${n} acronyms from CompTIA's official SY0-801 list and a few more that the lessons use, with what each one means in practice.`,
   practice: [
@@ -78,11 +83,43 @@ export default {
     { id: 'ready', t: 'Readiness', i: 'ready', d: 'A score for every lesson, and what to study next' },
     { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
     { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz' },
-    { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Do whole jobs on practice admin screens', soon: 'Access reviews, device management, data loss prevention, and more, on practice screens. They come after the lessons.' },
-    { id: 'pbq', t: 'PBQ lab', i: 'pbq', d: 'Tasks like the performance-based questions', soon: 'Twenty tasks in the style of the performance-based questions. The log viewer in lesson 4.8a is ready now.' },
-    { id: 'exam', t: 'Practice exam', i: 'exam', d: '90 minutes, performance-based questions first', soon: 'Up to 90 questions in 90 minutes, weighted like the real exam. It comes after the lessons.' },
-    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day', soon: 'A day-by-day plan to your exam date. It opens when there are enough lessons to plan.' },
+    { id: 'commands', t: 'Commands and tools', i: 'term', d: 'Find a command by what you want to do', page: () => import('./fig-commands.js').then(m => m.commandsPage) },
+    { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Do whole jobs on practice admin screens',
+      note: 'The screens are made up, because the exam names no product. Real ones look different, but the terms and the decisions are the same.' },
+    { id: 'pbq', t: 'PBQ lab', i: 'pbq', d: 'Network simulations, log reading, and drag and drop, in the style of the exam' },
+    { id: 'exam', t: 'Practice exam', i: 'exam', d: '90 minutes, performance-based questions first' },
+    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day' },
   ],
+  plan: {
+    after: {
+      1: [['PB-1', 'pbq', 'PBQ lab: undo a change, and choose certificates', 25, '#pbq', 'Such tasks usually come first in the exam']],
+      2: [
+        ['PB-2', 'pbq', 'PBQ lab: web logs, sign-ins, malware, network attacks, and AI', 45, '#pbq', 'A quarter of the exam, and most of it is reading evidence'],
+        ['DR-1', 'drill', 'Log viewer in lesson 4.8a: follow the attack without hints', 20, '#obj-4-8a'],
+      ],
+      3: [['PB-3', 'pbq', 'PBQ lab: zones, device placement, remote access, and recovery', 40, '#pbq']],
+      4: [
+        ['LB-1', 'lab', 'Admin labs: accounts, phones, email, and data loss prevention', 60, '#labs', 'Settings are easier to remember once you have set them'],
+        ['LB-2', 'lab', 'Admin labs: scan findings, alerts, an incident, and network access', 60, '#labs'],
+        ['PB-4', 'pbq', 'PBQ lab: Wi-Fi, scan report, access review, playbook, and five logs', 45, '#pbq', 'This domain has the most questions'],
+        ['CM-1', 'drill', 'Commands: go through the list, and say what each one is for', 20, '#commands'],
+      ],
+      5: [['PB-5', 'pbq', 'PBQ lab: risk in numbers, training topics, and a phishing test', 25, '#pbq']],
+    },
+    practice: [
+      ['EX-s1', 'exam', 'Quick 20 practice exam', 25, '#exam', 'Shows your weak lessons early'],
+      ['PB-6', 'pbq', 'Repeat every hands-on question below full marks', 40, '#pbq'],
+      ['EX-h1', 'exam', 'Half exam, timed', 50, '#exam', 'Practice skipping a long task and coming back'],
+    ],
+    finish: [
+      ['A-1', 'review', 'Acronym list in quiz mode', 25, '#acronyms'],
+      ['EX-f1', 'exam', 'Full practice exam (90 minutes, timed)', 95, '#exam', 'Treat it like the real thing'],
+      ['EX-r1', 'review', 'Review every miss from the full exam, then study the "Study next" list', 60, '#exam'],
+      ['EX-f2', 'exam', 'Second full practice exam', 95, '#exam', 'Aim for 800 or higher before exam day'],
+      ['EX-r2', 'review', 'Final review: weak lessons and flashcards', 45, '#cards'],
+    ],
+    examDay: 'Hands-on questions usually come first. If one takes more than a few minutes, skip it, answer the multiple choice, and come back.',
+  },
   // Short names of the official objectives. They head the lists of lessons.
   groups: {
     '1-1': 'Concepts and controls', '1-2': 'Change management', '1-3': 'Cryptography',

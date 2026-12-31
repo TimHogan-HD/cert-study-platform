@@ -114,7 +114,7 @@ const data = {
     q: 'A company holds each old drive against a strong magnet (<b>degaussing</b>), and then sells it. Last month it switched to SSDs. Why is this a problem?',
     o: [
       ['The magnet damages the case of the SSD', false, 'The case is not the point. How does an SSD store its data?'],
-      ['An SSD does not store data magnetically, so everything is still there', true, 'It stores charges in chips. Use its own <b>sanitize</b> command or cryptographic erase, or shred it.'],
+      ['An SSD does not store data magnetically, so everything is still there', true, 'It stores charges in chips. Use its own <b>sanitize</b> command or cryptographic erase, or destroy it.'],
       ['SSDs must be degaussed twice', false, 'Twice nothing is still nothing. What does a magnet change in a memory chip?'],
       ['SSDs delete themselves when power is off', false, 'They keep data for a long time without power. That is what they are for.'],
     ],
@@ -125,7 +125,7 @@ const data = {
       ['Hard disk degaussed', 'Gone', 'The magnetic data is destroyed, and the drive too.'],
       ['SSD degaussed', 'Can come back', 'Chips do not care about a magnet.'],
       ['Encrypted SSD, key destroyed', 'Gone', 'This is cryptographic erase. Without the key, only noise is left.'],
-      ['SSD shredded into small pieces', 'Gone', 'Physical destruction works for every medium.'],
+      ['SSD melted down', 'Gone', 'Physical destruction works for every medium.'],
       ['Quick format of a USB drive', 'Can come back', 'It writes a new, empty table of contents. The old content is still there.'],
     ],
   },
@@ -142,7 +142,7 @@ const data = {
     ['Owner and custodian: who does what?', ['One decides, one carries it out:', '<b>Owner:</b> classification, who may use it, how long it is kept', '<b>Custodian:</b> storage, permissions, backup, as the owner decided']],
     ['A hosting company of your payroll service leaks data. Who answers to you, and why?', 'The payroll service. You have a contract with it, and it chose the host. It stays fully liable for its subprocessor.'],
     ['Why is keeping data too long a risk?', 'Everything you still have can be stolen, and must be searched in a lawsuit. Some laws also forbid it.'],
-    ['Why does disposal depend on the kind of drive?', 'A magnet clears hard disks only. SSDs need their sanitize command, cryptographic erase, or a shredder.'],
+    ['Why does disposal depend on the kind of drive?', 'A magnet clears hard disks only. SSDs need their sanitize command, cryptographic erase, or destruction.'],
     ['PCI DSS is not a law. Why must a shop follow it?', 'The shop agreed to it in its contract with the card companies or its bank. Breaking it can cost fines, or the right to take cards.'],
   ] },
 };
@@ -213,9 +213,10 @@ ${T(['Kept', 'Risk'], [
 ${T(['Method', 'How', 'Resists'], [
   ['<b>Clear</b>', 'Overwrite the data', 'Simple recovery tools'],
   ['<b>Purge</b>', 'Cryptographic erase, the sanitize command of the drive, or degaussing for magnetic media', 'Recovery in a laboratory'],
-  ['<b>Destroy</b>', 'Shred, melt, or burn', 'Everything. The medium can\'t be used again'],
+  ['<b>Destroy</b>', 'Melt, burn, or shred', 'Everything. The medium can\'t be used again'],
 ])}
-<ul><li><b>SSDs:</b> overwriting misses spare cells, and a magnet does nothing. Use sanitize, cryptographic erase, or a shredder.</li>
+<ul><li><b>SSDs:</b> overwriting misses spare cells, and a magnet does nothing. Use sanitize or cryptographic erase, or destroy the drive.</li>
+<li><b>Shredding:</b> study books name it first. Revision 2 prefers melting or burning for modern drives, because small pieces can still hold data.</li>
 <li><b>Proof:</b> a disposal company gives you a <b>certificate of destruction</b>. Keep it.</li></ul>
 <div data-w="ask" data-d="askSsd"></div>
 <div data-w="sorter" data-d="dispose"></div>` },
@@ -268,7 +269,7 @@ ${T(['', 'Law', 'Standard'], [
     ['What is a legal hold?', 'An order to keep data for a legal case, even past its retention period.'],
     ['Name the three levels of NIST SP 800-88.', 'Clear, purge, and destroy.'],
     ['What is cryptographic erase?', 'Destroying the key of encrypted data, so that the data can never be read again.'],
-    ['How do you dispose of an SSD?', 'With its sanitize command, cryptographic erase, or a shredder.'],
+    ['How do you dispose of an SSD?', 'With its sanitize command or cryptographic erase, or by destroying it. Not with a magnet.'],
     ['What proves that a supplier destroyed your drives?', 'A certificate of destruction.'],
     ['Which rules cover payment cards?', 'PCI DSS.'],
     ['Which US law protects health data?', 'HIPAA.'],

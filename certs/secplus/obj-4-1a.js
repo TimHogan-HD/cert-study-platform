@@ -88,11 +88,11 @@ const data = {
     lanes: ['Laptop (supplicant)', 'Switch (authenticator)', 'Authentication server'], scen: [{ name: '802.1X', steps: [
       { a: 1, b: 0, l: 'Who are you?', s: 'EAP-Request/Identity', t: 'The switch notices a device. The port stays closed for normal traffic.' },
       { a: 0, b: 1, l: 'I am dana', s: 'EAP-Response/Identity', t: 'The laptop gives a user name or a device name.' },
-      { a: 1, b: 2, l: 'Somebody says "dana"', s: 'RADIUS Access-Request, UDP 1812', t: 'The switch does <b>not</b> decide. It packs the answer into a RADIUS message, for the server that knows all accounts.' },
+      { a: 1, b: 2, l: 'It is "dana"', s: 'RADIUS Access-Request, UDP 1812', t: 'The switch does <b>not</b> decide. It packs the answer into a RADIUS message, for the server that knows all accounts.' },
       { a: 2, b: 1, l: 'Ask for proof', s: 'RADIUS Access-Challenge', t: 'The server chooses a method, for example a certificate (EAP-TLS) or a password in an encrypted tunnel (PEAP).' },
-      { a: 1, b: 0, l: 'Please prove it', s: 'EAP-Request', t: 'The switch hands on the question.' },
+      { a: 1, b: 0, l: 'Prove it', s: 'EAP-Request', t: 'The switch hands on the question.' },
       { a: 0, b: 1, l: 'My proof', s: 'EAP-Response', t: 'The laptop answers. These steps repeat until the method is finished.' },
-      { a: 1, b: 2, l: 'Here is the proof', s: 'RADIUS Access-Request', t: 'Again the switch only carries the message.' },
+      { a: 1, b: 2, l: 'The proof', s: 'RADIUS Access-Request', t: 'Again the switch only carries the message.' },
       { a: 2, b: 1, l: 'Accept', s: 'RADIUS Access-Accept', t: 'The <b>server</b> decides. It can also name the VLAN for this user, such as VLAN 10. The other answer would be Access-Reject.' },
       { a: 1, b: 0, l: 'Welcome', s: 'EAP-Success', t: 'Now the switch opens the port. When the cable is pulled, the port closes again.' },
     ] }],
@@ -207,6 +207,7 @@ ${T(['Method', 'Asks', 'Good for', 'Limits'], [
 <li><b>Posture check:</b> the disk is not encrypted. That is not compliant.</li>
 <li><b>Quarantine VLAN:</b> it reaches only the update server and the help page.</li>
 <li><b>Repair and new check:</b> then it moves to the office VLAN.</li></ol>
+<p>The check is done by an installed agent, by a <b>dissolvable</b> agent that runs once and disappears, or without an agent.</p>
 <div class="callout trap"><b>Exam trap</b> The <b>authenticator</b> is the switch or access point, but it does not check the password. The authentication server does, usually over RADIUS.</div>` },
   ],
   traps: [

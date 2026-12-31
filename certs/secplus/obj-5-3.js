@@ -11,9 +11,9 @@ const data = {
   },
   life: {
     title: 'One vendor, from the first call to the last day', rows: [
-      ['Ask', 'RFI, then RFP', 'Birchline knows little about hosting, so it asks for information first. Then it describes the problem and asks for full offers.', C.ask],
-      ['Check', 'NDA and due diligence', 'Before anybody shows plans, both sides sign to keep them secret. Then Priya reads reports, references, and the history of breaches.', C.check],
-      ['Sign', 'MSA, SOW, SLA', 'General terms once, the move of the shop as a project, and the promised availability.', C.sign],
+      ['Ask', 'Information first, then offers', 'Birchline knows little about hosting, so it sends an RFI. Then it describes the problem in an RFP and asks for full offers.', C.ask],
+      ['Check', 'Secrecy and due diligence', 'Before anybody shows plans, both sides sign an NDA. Then Priya reads reports, references, and the history of breaches.', C.check],
+      ['Sign', 'Three papers', 'An MSA for the general terms, an SOW for the move of the shop, and an SLA for the promised availability.', C.sign],
       ['Watch', 'Monitoring', 'Birchline measures the availability itself, and assesses the vendor again every year.', C.watch],
       ['Leave', 'Return and delete', 'The data comes back in an open format. The vendor deletes its copies, and Omar closes its accounts.', C.end],
     ],

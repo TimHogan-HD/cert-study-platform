@@ -237,7 +237,7 @@ ${T(['Part', 'What goes wrong', 'What stops it'], [
   ['<b>Extensions</b>', 'Many may read every page. A good one can be sold, and the next update is bad', 'A list of allowed extensions'],
   ['<b>JavaScript</b>', 'Every site runs its code in your browser. On a hacked shop, it copies card numbers from the form', 'A patched browser. The site owner limits which scripts may run'],
   ['<b>Password managers</b>', 'Malware collects passwords that are saved in the browser. A weak main password opens everything', 'A separate manager with MFA. Still much better than one password for all'],
-  ['<b>Cookies</b>', 'Small pieces of data that a site stores in the browser. Some of them hold the sign-in', 'Settings of the site: <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>'],
+  ['<b>Cookies</b>', 'Small pieces of data that a site stores in the browser. Some of them hold the sign-in', 'Site settings: <code>Secure</code> (only on encrypted pages), <code>HttpOnly</code> (scripts can\'t read it), <code>SameSite</code> (limits use from other sites)'],
   ['<b>Session tokens</b>', 'The value that proves "already signed in", often kept in a cookie. Whoever has it <b>is</b> you', 'Short life, bound to one device, end sessions after a theft'],
 ])}
 <div class="callout note"><b>A password manager also protects</b> It fills in the password only on the right domain. When it stays silent on a sign-in page, look at the address.</div>

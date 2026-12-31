@@ -170,6 +170,8 @@ ${T(['Availability', 'Down in one year'], [
   ['<b>99.99%</b>, "four nines"', '52.6 minutes'],
   ['<b>99.999%</b>, "five nines"', '5.26 minutes'],
 ])}
+<ul><li><b>Work it out:</b> allowed downtime = hours in the period x (100% - availability).</li>
+<li><b>A month of 30 days at 99.9%:</b> 720 hours x 0.1% = 0.72 hours, about 43 minutes.</li></ul>
 <div class="callout note"><b>Why not always five nines?</b> Five minutes a year is less than one restart. Each nine needs more doubled parts, more tests, and more money.</div>` },
     { id: 'power', title: 'When the power goes out', covers: [3], html: `
 <p class="lede">Four devices protect the power, and each one solves a different problem. None of them replaces another.</p>

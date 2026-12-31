@@ -208,8 +208,8 @@ ${T(['Supplier', 'The way in', 'Example'], [
 <li><b>After it:</b> few rights, MFA, an end date, and logs of what they do.</li>
 <li><b>For deliveries:</b> seals that show when a box was opened.</li>
 <li><b>For SaaS:</b> remove connections that nobody uses.</li></ul>` },
-    { id: 'things', title: 'USB, IoT, and OT', covers: [4, 5, 6], html: `
-<p class="lede">Some computers do not look like computers. That is why nobody patches them.</p>
+    { id: 'things', title: 'Sticks, devices, and machines', covers: [4, 5, 6], html: `
+<p class="lede">A USB stick, an IoT camera, and an OT controller do not look like computers. That is why few people patch them.</p>
 <h3>External media-based: malicious USB</h3>
 ${T(['Kind', 'What it does', 'What stops it'], [
   ['<b>Stick with bad files</b>', 'Waits for somebody to open them', 'No autorun, scan, block storage devices'],

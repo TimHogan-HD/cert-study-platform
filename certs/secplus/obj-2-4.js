@@ -221,7 +221,7 @@ ${T(['Layer', 'Typical weaknesses', 'What stops them'], [
 ${T(['Cryptographic vulnerability', 'Examples', 'Use instead'], [
   ['<b>Weak algorithm</b>', 'MD5, SHA-1, DES, 3DES, RC4', 'AES, and SHA-256 or longer'],
   ['<b>Short key</b>', 'RSA with less than 2048 bits', 'RSA with 2048 or more, or ECC with 256'],
-  ['<b>Old protocol</b>', 'SSL, TLS 1.0, TLS 1.1', 'TLS 1.2 or 1.3'],
+  ['<b>Old protocol</b>', 'SSL, and TLS versions 1.0 and 1.1', 'TLS 1.2 or 1.3'],
   ['<b>Bad handling</b>', 'One key used everywhere, an expired certificate, random numbers that can be guessed', 'A key management system'],
   ['<b>None at all</b>', 'Passwords or backups in plain text', 'Encrypt at rest and on the way'],
 ])}
@@ -250,7 +250,7 @@ ${T(['Surface', 'Weak spots', 'What stops them'], [
   ['<b>Low-powered communications</b>', 'Bluetooth LE, Zigbee, and LoRaWAN devices have little power for strong protection. Factory keys, few updates', 'New keys, a network of their own'],
   ['<b>Mobile devices</b>', 'Jailbreak or root removes the protection. Side loading brings unchecked apps. Late updates', 'MDM that checks the phone before it gets company data'],
 ])}` },
-    { id: 'cloud', title: 'Cloud, identity, and AI', covers: [9, 10], html: `
+    { id: 'cloud', title: 'Cloud, identity, and language models', covers: [9, 10], html: `
 <p class="lede">The newest weak spots need no broken software. One wrong setting, one trusted system, and the door is open.</p>
 ${T(['Surface', 'Why it is attacked', 'What stops it'], [
   ['<b>Identity providers</b>', 'One sign-in opens everything, so one break-in does, too. Weak points: resets by phone, old sign-in ways without MFA', 'Strong MFA for administrators, and a check of the caller before each reset'],

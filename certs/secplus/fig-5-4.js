@@ -20,8 +20,8 @@ export function reqdesk(el, d) {
     test(s, c) {
       const bad = c.rows.findIndex((r, k) => s.rows[k] && s.rows[k] !== r.a), open = c.rows.findIndex((r, k) => !s.rows[k]);
       if (bad >= 0) return [`${c.rows[bad].n}: not ${s.rows[bad].toLowerCase()}`, c.rows[bad].no?.[s.rows[bad]] || c.rows[bad].hint];
-      if (open >= 0) return [s.rows.some(Boolean) ? 'Not finished yet' : 'Nothing to check yet', `${s.rows.some(Boolean) ? 'Right so far. ' : ''}Next: ${esc(c.rows[open].n)}.`];
-      if (s.o < 0) return ['Not finished yet', 'The records are right. Now answer the question below them.'];
+      if (open >= 0) return [s.rows.some(Boolean) ? 'Not finished yet' : 'Nothing to check yet', `${s.rows.some(Boolean) ? 'Right so far. ' : ''}Next: ${esc(c.rows[open].n)}.`, 'tip'];
+      if (s.o < 0) return ['Not finished yet', 'The records are right. Now answer the question below them.', 'tip'];
       if (c.ask.o[s.o][1]) return ['Another answer', c.ask.o[s.o][1]];
     },
   });

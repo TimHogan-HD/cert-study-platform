@@ -108,7 +108,7 @@ const data = {
     ],
   },
   askKev: {
-    q: 'A scan finds a flaw with no score in the national database (NVD). The team wants to leave it for later. Why is that a mistake?',
+    q: 'A scan finds a flaw with no score in the NVD, the US list of all CVE numbers. The team wants to leave it for later. Why is that a mistake?',
     o: [
       ['No score means that the flaw is critical', false, 'It means neither high nor low. What does an empty field tell you?'],
       ['Only somebody has not scored it there yet', true, 'Since April 2026, NVD works on the most important entries first, and many others get no score from it. Look for the vendor\'s score, for attacks, and for exposure.'],
@@ -141,7 +141,7 @@ export default {
   widgets: { queue: (el, d) => import('./fig-2-1.js').then(m => m.queue(el, d)), scorebars: (el, d) => import('./fig-2-1.js').then(m => m.scorebars(el, d)) },
   sections: [
     { id: 'words', title: 'Four words that are not the same', covers: [0], html: `
-<p class="lede">The exam mixes these words up on purpose. Keep them apart, and half of the questions become easy.</p>
+<p class="lede">These words often stand next to each other as answers. Each one means something else.</p>
 ${T(['Word', 'Plain meaning', 'At Birchline Books'], [
   ['<b>Vulnerability</b>', 'A weakness', 'The VPN gateway is missing a patch'],
   ['<b>Threat</b>', 'Somebody or something that could use it and do harm', 'A gang that looks for such gateways'],
@@ -155,11 +155,11 @@ ${T(['', 'Likelihood', 'Impact'], [
   ['<b>Goes down with</b>', 'Patches, MFA, fewer open services', 'Backups, separated networks, less data stored'],
 ])}
 <div data-w="ask" data-d="askWord"></div>` },
-    { id: 'cve', title: 'CVE: one name for one flaw', covers: [1], html: `
-<p class="lede">Without a common name, a scanner, a vendor, and the news would call the same flaw three things.</p>
+    { id: 'cve', title: 'One name for one flaw', covers: [1], html: `
+<p class="lede">Without a <b>CVE</b> number, a scanner, a vendor, and the news would call the same flaw three things.</p>
 <pre class="code">CVE-2021-44228
     |    |
-    |    running number, 4 or more digits
+    |    running number, 4+ digits
     year in which it was given out</pre>
 <ul><li><b>It is a name,</b> not a score and not a patch.</li>
 <li><b>The year</b> is not always the year in which the flaw was found.</li>
@@ -176,7 +176,7 @@ ${T(['Type', 'Example', 'Fixed by'], [
   ['<b>Human weakness</b>', 'Somebody trusts a caller too quickly', 'Training and a clear procedure'],
 ])}
 <div class="callout note"><b>Not every weakness has a CVE number.</b> CVE covers flaws in products. Your own wrong setting or weak password will never be in the list.</div>` },
-    { id: 'cvss', title: 'CVSS: how severe is it?', covers: [1], html: `
+    { id: 'cvss', title: 'How severe is it?', covers: [1], html: `
 <p class="lede">CVSS turns the properties of a flaw into a number from 0 to 10. The current version is 4.0.</p>
 ${T(['Severity', 'Score'], [
   ['<b>None</b>', '0.0'], ['<b>Low</b>', '0.1 to 3.9'], ['<b>Medium</b>', '4.0 to 6.9'], ['<b>High</b>', '7.0 to 8.9'], ['<b>Critical</b>', '9.0 to 10.0'],
@@ -212,10 +212,10 @@ ${T(['Group', 'Describes', 'Filled in by', 'Changes the score?'], [
 <ul><li><b>Threat feeds</b> bring bad addresses, domains, and file hashes in a form that a SIEM, a firewall, or EDR loads by itself.</li>
 <li><b>Intelligence sources</b> are all the places from which you learn about threats:</li></ul>
 ${T(['Source', 'Examples', 'Strong at', 'Weak at'], [
-  ['<b>Open source</b> (OSINT)', 'News, vendor blogs, public advisories', 'Free, fast', 'You sort truth from rumor'],
+  ['<b>Open source</b>, OSINT', 'News, vendor blogs, public advisories', 'Free, fast', 'You sort truth from rumor'],
   ['<b>Closed or proprietary</b>', 'Paid feeds and reports', 'Checked, with support', 'Price, and not made for you'],
   ['<b>Government</b>', 'Advisories from CISA', 'Reliable, with clear advice', 'Not always the first'],
-  ['<b>Sharing groups</b>', 'Companies of one industry warn each other', 'Fits your business', 'Works only if members share'],
+  ['<b>Sharing groups</b>', 'Companies of one industry warn each other, often in an ISAC', 'Fits your business', 'Works only if members share'],
   ['<b>Dark web</b>', 'Sites where stolen data is sold', 'Shows whether your data is out', 'Needs experts'],
   ['<b>Your own logs</b>', 'Past incidents, blocked mail', 'Fits you exactly', 'Shows only what has reached you'],
 ])}
@@ -233,7 +233,7 @@ ${T(['Ask in this order', 'Where you find the answer', 'Why it comes here'], [
   ['<b>1. Is it attacked now?</b>', 'Threat feeds, the KEV list of CISA', 'Likelihood is no longer a guess'],
   ['<b>2. Who can reach it?</b>', 'Network plan, firewall rules', 'Millions of attackers, or only people inside'],
   ['<b>3. What is on it?</b>', 'Your inventory', 'This is the impact on you'],
-  ['<b>4. How high is the CVSS?</b>', 'Scan report', 'Decides when the rest is equal'],
+  ['<b data-noacr>4. How high is the CVSS?</b>', 'Scan report', 'Decides when the rest is equal'],
 ])}
 <div data-w="worked" data-d="example"></div>
 <div data-w="queue" data-d="jobs"></div>

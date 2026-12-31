@@ -85,11 +85,11 @@ const data = {
     title: 'Who tells whom what', intro: 'The school district never visits Birchline. It trusts the report, because the firm that wrote it has nothing to gain.',
     lanes: ['Birchline', 'Audit firm', 'School district'], scen: [{ name: 'SOC 2', steps: [
       { a: 2, b: 0, l: 'Prove that our data is safe', t: 'The customer asks for a report. This is why most companies start a SOC 2 at all.' },
-      { a: 0, b: 1, l: 'Assertion', t: 'Management states in writing which controls it has, and that they work.' },
+      { a: 0, b: 1, l: 'Claim', t: 'In a signed <b>assertion</b>, management states which controls it has, and that they work.' },
       { a: 1, b: 0, l: 'Request for a sample', t: 'The auditor chooses which records to see, for example 25 access reviews and changes.' },
       { a: 0, b: 1, l: 'Records', t: 'Birchline sends the tickets, lists, and screenshots. A missing record counts as an exception.' },
       { a: 1, b: 0, l: 'Report with an opinion', t: 'The auditor says whether the assertion holds. This signed opinion is an <b>attestation</b>.' },
-      { a: 0, b: 2, l: 'Report, under NDA', t: 'The report names details of the systems, so it goes only to customers who promise to keep it secret.' },
+      { a: 0, b: 2, l: 'Report', t: 'The report names details of the systems, so it goes only to customers who sign an NDA.' },
     ] }],
   },
   sort: {
@@ -117,9 +117,9 @@ const data = {
         want: { kind: 'third', who: 'firm', yard: 'std', data: 'smp' },
         why: { kind: 'The customer does not trust the company\'s own word. Who has no interest in a good result?', who: 'The district needs somebody outside. An authority does not work for a company that wants a report.', yard: 'The district must be able to read the result without knowing Birchline\'s own rules.', data: 'Six months of real work leave traces. A claim or an answer does not prove them.' },
         note: 'This is a SOC 2 Type 2: an outside firm, public criteria, and records from the whole period.' },
-      { id: '55a-before', t: 'Before', q: 'Next year Birchline wants an ISO 27001 certificate. Marcus asks: <b>"What are we still missing?"</b> His team looks through its own records.',
+      { id: '55a-before', t: 'Before', q: 'Next year Birchline wants an ISO 27001 certificate. Marcus asks: <b>"What are we still missing?"</b> The IT team looks through its own records.',
         want: { kind: 'gap', who: 'team', yard: 'std', data: 'smp' },
-        why: { kind: 'He asks for the distance between today and a target. Which check has exactly this result?', who: 'The text says who looks.', yard: 'What does ISO 27001 belong to?', data: 'The text says what the team looks through.' },
+        why: { kind: 'Marcus asks for the distance between today and a target. Which check has exactly this result?', who: 'The text says who looks.', yard: 'What does ISO 27001 belong to?', data: 'The text says what the team looks through.' },
         note: 'A gap analysis compares today with a target. The team may do it alone, because nobody outside has to believe it yet.' },
       { id: '55a-board', t: 'Board', q: 'The audit committee asks: do our people <b>follow our own access policy</b>? It wants an employee to check it who does not report to the IT manager.',
         want: { kind: 'int', who: 'ia', yard: 'own', data: 'smp' },
@@ -127,7 +127,7 @@ const data = {
         note: 'Internal audit belongs to the company, and still stays independent: it reports to the board, not to IT.' },
       { id: '55a-peers', t: 'Budget', q: 'Theo asks: <b>"Do we spend more on security than other bookshops of our size?"</b> A trade group sends the same 20 questions to all its members. Theo\'s team answers.',
         want: { kind: 'bench', who: 'team', yard: 'peer', data: 'sur' },
-        why: { kind: 'Theo does not ask whether a rule is met. What does he want to compare?', who: 'Who fills in the answers?', yard: 'Look at the bold question. Who are the others?', data: '20 questions, the same for everybody. What is that?' },
+        why: { kind: 'Theo does not ask whether a rule is met. What is the comparison with?', who: 'Who fills in the answers?', yard: 'Look at the bold question. Who are the others?', data: '20 questions, the same for everybody. What is that?' },
         note: 'Benchmarking compares with others. It shows where you stand, but not whether that is good enough.' },
       { id: '55a-gov', t: 'Authority', q: 'After complaints about customer data, a <b>state authority</b> announces a visit. It wants to see how Birchline handled 30 requests for deletion that the law requires.',
         want: { kind: 'reg', who: 'gov', yard: 'law', data: 'smp' },
@@ -205,7 +205,7 @@ ${T(['Way', 'Strong at', 'Weak at'], [
 ])}
 <ul><li><b>Assertion:</b> management makes a claim.</li>
 <li><b>Evidence:</b> records support the claim, or break it.</li>
-<li><b>Attestation:</b> an independent person signs an opinion about the claim.</li></ul>
+<li><b>Attestation:</b> an independent person signs an opinion about the claim. Outside of audits, a manager\'s signed statement has this name too (5.4).</li></ul>
 <div data-w="worked" data-d="example"></div>
 <h3>Now test a claim yourself</h3>
 <div data-w="triage" data-d="sample"></div>
@@ -227,7 +227,7 @@ ${T(['', 'Functional testing', 'Behavioral testing'], [
 <p class="lede">A shared yardstick saves work. One report then answers a hundred customers.</p>
 ${T(['Kind', 'Names', 'Pick it when'], [
   ['<b>Industry-based</b>', '<b>PCI DSS</b> (payment cards), <b>HITRUST</b> (health care), <b>NERC CIP</b> (power grid), <b>SOC 2</b> (service companies)', 'Your line of business or your customers ask for it'],
-  ['<b>International</b>', '<b>ISO/IEC 27001</b> (security), <b>27701</b> (privacy), <b>ISO 22301</b> (business continuity), <b>ISO 31000</b> (risk), <b>IEC 62443</b> (industrial systems)', 'You have customers in many countries'],
+  ['<b>International</b>', 'From ISO and its partner IEC: <b>ISO/IEC 27001</b> (security), <b>27701</b> (privacy), <b data-noacr>ISO 22301</b> (business continuity), <b data-noacr>ISO 31000</b> (risk), <b>IEC 62443</b> (industrial systems)', 'You have customers in many countries'],
   ['<b>Region-specific</b>', '<b>US:</b> FedRAMP (cloud services), CMMC (defense suppliers)<br><b>EU:</b> GDPR (privacy), NIS2 (essential services), DORA (finance)<br><b>UK:</b> Cyber Essentials (basics). <b>Australia:</b> Essential Eight (basics)', 'A law or an authority there asks for it'],
 ])}
 <div data-w="sorter" data-d="sort"></div>
@@ -236,14 +236,14 @@ ${T(['', 'ISO/IEC 27001', 'SOC 2', 'NIST CSF 2.0'], [
   ['<b>What it is</b>', 'Requirements for managing security', 'A report about a service company', 'A voluntary framework'],
   ['<b>Proof</b>', 'A certificate, for three years', 'An opinion by a CPA firm', 'None. You use it yourself'],
   ['<b>Content</b>', '93 controls in four themes: organizational, people, physical, technological', 'Five criteria: security (always), availability, processing integrity, confidentiality, privacy', 'Six functions: Govern, Identify, Protect, Detect, Respond, Recover'],
-  ['<b>Remember</b>', '<b>27002</b> explains the controls. Nobody can be certified against it', 'Shared under NDA. <b>SOC 3</b> is the short public version', '<b>Govern</b> is new in 2.0. It is from the US, and used worldwide'],
+  ['<b>Remember</b>', '<b>27002</b> explains the controls. Nobody can be certified against it', 'Shared under NDA. <b data-noacr>SOC 3</b> is the short public version', '<b>Govern</b> is new in 2.0. It is from the US, and used worldwide'],
 ])}
 <h3>SOC 2: Type 1 or Type 2?</h3>
 <div data-w="soctime" data-d="time"></div>
 <div data-w="ask" data-d="askType"></div>
 <div data-w="ladder" data-d="hand"></div>
 <div class="callout trap"><b>Exam trap</b> SOC 1 and SOC 2 differ in the <b>subject</b>: financial reporting or security. Type 1 and Type 2 differ in the <b>time</b>: one day or a period.</div>
-<details class="deep"><summary>CIS Controls and FedRAMP <span class="tag" style="flex:none">beyond</span></summary><div><ul class="dense">
+<details class="deep"><summary data-noacr>CIS Controls and FedRAMP <span class="tag" style="flex:none">beyond</span></summary><div><ul class="dense">
 <li><b>CIS Controls v8.1:</b> 18 controls with 153 steps, called safeguards. A small company starts with the 56 of Implementation Group 1.</li>
 <li><b>FedRAMP:</b> a cloud service is checked once, and many US agencies reuse the result.</li>
 <li><b>New in 2026:</b> its levels Low, Moderate, and High became Class B, C, and D. Older books show the old names.</li></ul></div></details>` },
@@ -285,7 +285,7 @@ ${T(['', 'ISO/IEC 27001', 'SOC 2', 'NIST CSF 2.0'], [
   ],
   quiz: [
     { q: 'A clinic plans to get certified next year. Its manager wants a list of everything that is still missing. Which of the following should come first?', o: ['A regulatory examination', 'A gap analysis', 'Benchmarking', 'A penetration test'], a: 1, why: 'A gap analysis compares the current state with the target. Benchmarking would compare the clinic with other clinics, which may be missing the same things.' },
-    { q: 'An auditor asks a manager how leavers lose their access. The manager signs a statement: "All accounts are disabled within one day." What does the auditor have now?', o: ['An attestation', 'A certificate', 'An audit charter', 'An assertion'], a: 3, why: 'It is a claim by management, which must still be tested. An attestation is the opinion of an independent person.' },
+    { q: 'An auditor asks a manager how leavers lose their access. The manager signs a statement: "All accounts are disabled within one day." What does the auditor have now?', o: ['An independent opinion', 'A certificate', 'An audit charter', 'An assertion'], a: 3, why: 'It is a claim by management, which must still be tested. An independent opinion can follow only after the test.' },
     { q: 'A customer wants to see that the security controls of a hosting company worked during the whole last year. Which document fits best?', o: ['SOC 2 Type 2', 'SOC 2 Type 1', 'SOC 1 Type 2', 'SOC 3'], a: 0, why: 'Type 2 covers a period and tests whether controls worked. A SOC 1 covers a period too, but its subject is financial reporting.' },
     { q: 'An auditor asks for 25 of 600 change tickets. The IT manager offers to pick them. What should the auditor do?', o: ['Accept, because the manager knows the tickets best', 'Accept, but ask for 50 tickets', 'Choose the 25 tickets from the full list', 'Replace the tickets with an interview'], a: 2, why: 'The team that is checked must not choose the sample. A larger sample does not help if the wrong person picks it.' },
     { q: 'An auditor compares this record with the policy "Approval before access." What is the finding?', x: 'user        approved    access given\na.moss      2026-05-04  2026-05-04\nb.lang      2026-05-11  2026-05-08\nc.ruiz      2026-05-12  2026-05-13\nd.weber     2026-05-20  2026-05-22', o: ['No exceptions', 'One exception: a.moss', 'Two exceptions: c.ruiz and d.weber', 'One exception: b.lang'], a: 3, why: 'b.lang got access three days before the approval. For the others, the approval is on the same day or earlier.' },

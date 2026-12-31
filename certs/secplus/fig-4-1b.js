@@ -83,7 +83,7 @@ export function harden(el, d) {
   let cur = Math.max(0, DEVICES.findIndex(t => !done(t.id))), s = {}, shown = false;
   el.innerHTML = `<div class="fig l41b"><div class="bar"><b>${esc(d.title)}</b><span class="hintx" data-o="name"></span></div>
 <div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Devices">${DEVICES.map((t, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${t.tab}</span></button>`).join('')}</div><div class="dstk kq-q">${DEVICES.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>
-<h4>Settings</h4><div class="l41b-f"></div>
+<h4>Settings</h4><div class="l41b-f" data-noacr></div>
 <h4>What happens to the device</h4><div class="l41b-t" aria-live="polite"></div>
 <div class="kq-bar"><button class="btn pri" data-a="check">Check</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Start over</button></div><div class="kq-msg" role="status"></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
   const msg = el.querySelector('.kq-msg'), say = (k, h, t) => { msg.className = `kq-msg ${k}`; msg.innerHTML = `<b>${esc(h)}</b><span>${t}</span>`; };

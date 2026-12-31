@@ -23,7 +23,7 @@ const data = {
   },
   flow: {
     title: 'SAML: how Dana gets into an app without a password for it',
-    intro: 'The app and the identity provider <b>never talk to each other</b> here. The browser carries every message between them.',
+    intro: 'With SAML, the app and the identity provider <b>never talk to each other</b> here. The browser carries every message between them.',
     vb: [700, 270],
     nodes: [{ id: 'b', x: 110, y: 135, label: 'Dana\'s browser' }, { id: 'app', x: 560, y: 56, label: 'Expenses app', sub: 'tally.example' }, { id: 'idp', x: 560, y: 214, label: 'Identity provider', sub: 'login.birchline.example' }],
     edges: [['b', 'app'], ['b', 'idp']],
@@ -209,7 +209,7 @@ ${T(['', 'Single sign-on', 'Federation'], [
 ])}
 <div class="callout trap"><b>The price of SSO</b> One stolen session opens everything, and if the identity provider is down, nobody can sign in. So protect it with strong MFA.</div>` },
     { id: 'three', title: 'Three protocols, three questions', covers: [1], html: `
-<p class="lede">CompTIA lists all three under SSO, but they answer different questions. That difference is the exam question.</p>
+<p class="lede">CompTIA lists SAML, OAuth, and LDAP under SSO, but each one answers a different question.</p>
 ${T(['', 'SAML', 'OAuth', 'LDAP'], [
   ['<b>Answers</b>', 'Who is this user?', 'What may this app do for the user?', 'What does the directory know about the user?'],
   ['<b>Typical use</b>', 'Company sign-in to web apps', 'One app uses data in another one', 'An app inside the network checks users'],
@@ -223,7 +223,7 @@ ${T(['', 'SAML', 'OAuth', 'LDAP'], [
 <ul><li><b>Port 389</b> is plain LDAP. A simple bind sends the password in clear text.</li>
 <li><b>Port 636</b> is LDAPS, protected with TLS. Port 389 can also switch to TLS (StartTLS).</li>
 <li><b>LDAP alone is not true SSO.</b> It gives all apps the same password, but each one asks for it again.</li></ul>
-<div data-w="sorter" data-d="sort"></div>` },
+<div data-w="sorter" data-d="sort" data-noacr></div>` },
     { id: 'read', title: 'Read the messages yourself', covers: [0, 1], html: `
 <p class="lede">When SSO fails, the messages say why. The app checks three things: signature, audience, and time.</p>
 <div data-w="worked" data-d="example"></div>

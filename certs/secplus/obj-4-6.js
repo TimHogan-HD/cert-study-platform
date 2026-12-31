@@ -11,7 +11,7 @@ const data = {
   },
   drift: {
     title: 'Desired state: the check that repairs', rows: [
-      ['1', 'Describe how it must be', 'A file says: on every web server, <code>root</code> may not sign in over SSH.', C.trig],
+      ['1', 'Describe how it must be', 'A file says: on every Linux server, <code>root</code> may not sign in over SSH.', C.trig],
       ['2', 'Compare', 'Every 30 minutes, the tool compares each server with the file.', C.step],
       ['3', 'Find the drift', 'On WEB-01, somebody has switched it on "just for a test". This difference is called <b>drift</b>.', C.bad],
       ['4', 'Correct it', 'The tool puts the setting back and writes a line in the log. On servers that are right, it changes nothing.', C.act],
@@ -194,8 +194,8 @@ ${T(['Consideration', 'Ask', 'Example of trouble'], [
     { id: 'bench', title: 'Build it, then test it', covers: [0, 1, 2], html: `
 <p class="lede">Now you decide what runs alone. Change a setting and see what each event leads to.</p>
 <div data-w="workflow" data-d="bench"></div>` },
-    { id: 'ai', title: 'AI capabilities', covers: [3], html: `
-<p class="lede">A script follows rules that you wrote. AI finds its own from data. That makes it flexible, and harder to predict.</p>
+    { id: 'ai', title: 'Agents, chatbots, and learned baselines', covers: [3], html: `
+<p class="lede">A script follows your rules. AI finds its own in data, so it is flexible, but harder to predict. CompTIA lists four AI capabilities.</p>
 ${T(['Capability', 'What it does', 'Example', 'Main risk'], [
   ['<b>Agentic</b>', 'Plans steps, uses tools, and <b>acts</b>', 'Examines an alert and isolates a computer', 'A wrong action, fast. Orders hidden in the data it reads'],
   ['<b>Chatbot</b>', 'Answers in a conversation', '"What does this alert mean?"', 'A wrong answer that sounds right. Secrets typed into it'],

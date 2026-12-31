@@ -113,7 +113,7 @@ const data = {
     ],
   },
   askWhich: {
-    q: 'Marcus wants to find out which attacker behavior his alerts would <b>miss</b>. Why does ATT&CK help more here than the Cyber Kill Chain?',
+    q: 'Marcus wants to find out which attacker behavior the alerts would <b>miss</b>. Why does ATT&CK help more here than the Cyber Kill Chain?',
     o: [
       ['ATT&CK shows the exact order of every attack', false, 'It does not. Attackers skip and repeat. Which of the two is a line of steps?'],
       ['The Kill Chain covers only attacks by email', false, 'Delivery can also be a USB stick or a website. How fine are its seven steps?'],
@@ -308,9 +308,9 @@ ${T(['State', 'Meaning', 'Here'], [
   ['<b>filtered</b>', 'No answer. Something, such as a firewall, blocks the way', '997 of the 1,000 ports that nmap tries'],
 ])}
 <p>And this is what the firewall saw. One source, many ports, all within seconds:</p>
-<pre class="code" style="white-space:pre-wrap;overflow-wrap:anywhere">2027-01-12T15:02:07Z fw01 action=deny proto=tcp src=198.51.100.90 dst=192.0.2.12 dport=21
-2027-01-12T15:02:07Z fw01 action=deny proto=tcp src=198.51.100.90 dst=192.0.2.12 dport=22
-2027-01-12T15:02:07Z fw01 action=deny proto=tcp src=198.51.100.90 dst=192.0.2.12 dport=3389</pre>
+<pre class="code" style="white-space:pre-wrap;overflow-wrap:anywhere">2027-02-09T15:02:07Z fw01 action=deny proto=tcp src=198.51.100.90 dst=192.0.2.12 dport=21
+2027-02-09T15:02:07Z fw01 action=deny proto=tcp src=198.51.100.90 dst=192.0.2.12 dport=22
+2027-02-09T15:02:07Z fw01 action=deny proto=tcp src=198.51.100.90 dst=192.0.2.12 dport=3389</pre>
 <div data-w="sorter" data-d="sort"></div>
 <div class="callout note"><b>Gray area</b> A normal DNS lookup or a visit to the public website can leave a trace at the target. Many courses still call them passive.</div>` },
   ],

@@ -68,7 +68,7 @@
 .ev25 .kq-msg{min-height:88px}
 @media (max-width:700px){.ev25 .kq-nav button span{display:none}.ev25 .kq-nav button.on span{display:inline}.ev25-l button{grid-template-columns:minmax(0,1fr);gap:1px;padding:8px 12px 8px 10px}.ev25.long .ev25-l>div{height:400px}.ev25 .kq-msg{min-height:154px}}
 /* A cell of a triage row is one piece, so its text stays together on phones */
-.tg-i em{font-style:normal}
+
 /* A small colored label under a name in a table */
 .l25-k{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;background:color-mix(in oklab,var(--c) 34%,var(--bg));font-size:13px;font-weight:600;color:var(--ink)}
 
@@ -423,7 +423,7 @@ section>pre.code+:is(p,ul,.callout){margin-top:14px}
 /* 2.6: where in the life of a model something goes wrong */
 .l26-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;padding:14px 16px 16px;margin:0;list-style:none}.l26-p>li{position:relative;padding:11px 13px;border-top:5px solid var(--c);border-radius:4px 4px 10px 10px;background:var(--bg);color:var(--ink)}.l26-p>li:not(:last-child)::after{content:"";position:absolute;right:-19px;top:22px;width:11px;height:11px;border:solid var(--ink2);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
 .l26-p b,.l26-p span{display:block}.l26-p b{font-size:16px}.l26-p span{margin:2px 0 8px;font-size:14px;line-height:1.4;color:var(--ink2)}.fig .l26-p ul{margin:0;padding-left:17px;font-size:15px;line-height:1.5}
-@media (max-width:760px){.l26-p{grid-template-columns:minmax(0,1fr);gap:24px}.l26-p>li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-17px;transform:translateX(-50%) rotate(135deg)}}
+@media (max-width:900px){.l26-p{grid-template-columns:minmax(0,1fr);gap:24px}.l26-p>li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-17px;transform:translateX(-50%) rotate(135deg)}}
 
 /* ---------- 4.1b: harden the device (certs/secplus/fig-4-1b.js) ---------- */
 .fig.l41b h4{margin:6px 16px 4px;font-size:15px;font-weight:650;color:var(--ink)}
@@ -443,3 +443,20 @@ section>pre.code+:is(p,ul,.callout){margin-top:14px}
 .l24-r select{width:100%;min-height:40px;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;background-color:light-dark(var(--page),var(--panel));font:15px/1.4 Geist,system-ui,sans-serif;color:var(--ink)}
 .l24 .kq-msg{min-height:108px}
 @media (max-width:700px){.l24-w{padding:0 10px}.l24-r{grid-template-columns:minmax(0,1fr)}.l24 .kq-msg{min-height:196px}}
+/* 3-3b: long names in a message flow stay on one line with the arrow on a phone */
+@media (max-width:600px){.sf-ar{flex-basis:90px;min-width:90px}}
+
+/* PBQ exhibits (certs/secplus/pbq.js): logs as they look on a screen, wrapped with an indent on a phone */
+.sp-logs{display:grid;gap:12px}.sp-logs>div{min-width:0}
+.pbq-exhibit .sp-lt{margin:0 0 5px;font-size:14px;font-weight:600;color:var(--ink)}
+.pbq-exhibit pre.sp-log{padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.sp-log span{display:block;padding-left:1.6em;text-indent:-1.6em}
+.sp-rules ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;line-height:1.45}.sp-rules+.sp-lt{margin-top:14px}
+.sp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:4px 28px;align-items:start}
+.pbq-exhibit table.t{margin:0 0 8px;font-size:15px}.pbq-exhibit table.t+.sp-lt{margin-top:12px}
+.pbq-fix li span{display:block}.pbq-fix li+li{margin-top:4px}
+@media (min-width:701px){.pbq-row.one,.pbq-part.one{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.pbq-row.one .pbq-c{grid-column:auto}.pbq-part.one span:nth-child(n+3){display:none}}
+
+/* Admin labs: a DNS record can be the title of a page */
+.po-main h2{overflow-wrap:anywhere}
+.pbq-exhibit pre.sp-log.wide{white-space:pre;overflow-wrap:normal}.sp-log.wide span{padding-left:0;text-indent:0}

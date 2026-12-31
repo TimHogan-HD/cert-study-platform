@@ -20,7 +20,7 @@ ${m.d ? `DKIM-Signature: v=1; a=rsa-sha256; <b>d=${m.d}</b>; s=${m.s};
   h=from:to:subject:date; bh=Vx3k9u...; b=Jq0Zt7...` : '(no DKIM-Signature)'}
 From: <b>${m.from}</b>
 Subject: ${m.subj}`;
-const panel = m => `<p class="exw-h">The message</p><pre class="code">${raw(m)}</pre><p class="exw-h">What DNS says</p><pre class="code">${m.dns.map(([n, v]) => `<b>${n}</b>  TXT\n  ${esc(v)}`).join('\n')}</pre>${m.d ? `<p class="l41c-n">The server used the public key from DNS on the signature. It is <b>valid</b>.</p>` : '<p class="l41c-n">There is no signature, so there is nothing to check with a key.</p>'}` +
+const panel = m => `<p class="exw-h">The message</p><pre class="code">${raw(m)}</pre><p class="exw-h" data-noacr>What DNS says</p><pre class="code">${m.dns.map(([n, v]) => `<b>${n}</b>  TXT\n  ${esc(v)}`).join('\n')}</pre>${m.d ? `<p class="l41c-n">The server used the public key from DNS on the signature. It is <b>valid</b>.</p>` : '<p class="l41c-n">There is no signature, so there is nothing to check with a key.</p>'}` +
   choices([
     ['spf', 'SPF', 'IP address and Return-Path', [['same', 'Pass, for the From domain'], ['other', 'Pass, for another domain'], ['fail', 'Fail']]],
     ['dkim', 'DKIM', 'The signature and its d=', [['same', 'Valid, by the From domain'], ['other', 'Valid, by another domain'], ['none', 'Not signed']]],

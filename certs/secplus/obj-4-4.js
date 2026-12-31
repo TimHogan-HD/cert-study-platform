@@ -68,7 +68,7 @@ const data = {
     steps: [
       { ph: 'SNMP', color: C.snmp, path: ['nms', 'sw'], l: 'Load of port 1?', t: 'The management system asks every few minutes, on <b>UDP 161</b>. This is called polling.' },
       { ph: 'SNMP', color: C.snmp, path: ['sw', 'nms'], l: '95%', t: 'The switch answers with the value.' },
-      { ph: 'SNMP', color: C.snmp, path: ['sw', 'nms'], l: 'Trap: port down', t: 'A <b>trap</b> comes without a question, on <b>UDP 162</b>. Nobody confirms it, so it can get lost.' },
+      { ph: 'SNMP', color: C.snmp, path: ['sw', 'nms'], l: 'Trap: port down', t: 'A <b>trap</b> comes without a question, on <b>UDP 162</b>. Nobody confirms it, so it can get lost. An <b>inform</b> is confirmed.' },
       { ph: 'syslog', color: C.log, path: ['sw', 'siem'], l: 'Log line', t: 'The switch sends each event as text. Over UDP 514, nothing comes back. With TCP or TLS, the receipt is confirmed.' },
       { ph: 'NetFlow', color: C.flow, path: ['sw', 'col'], l: 'Who with whom', t: 'A summary of each conversation: addresses, ports, bytes. The collector only listens.' },
       { ph: 'Port mirroring', color: C.cap, path: ['sw', 'ids'], l: 'Copy of all', t: 'The switch copies the packets of a port to the IDS. The copy ends here, so the IDS can warn, but <b>not block</b>.' },
@@ -227,12 +227,12 @@ ${T(['Part', 'Job', 'Example'], [
   ['<b>CVE</b>, <b>CCE</b>, <b>CPE</b>', 'Fixed names', 'For weaknesses, settings, and products'],
   ['<b>CVSS</b>', 'The score', 'How bad a weakness is'],
 ])}
-<div data-w="sorter" data-d="sortP"></div>` },
+<div data-w="sorter" data-d="sortP" data-noacr></div>` },
     { id: 'see', title: 'Alerts, mirrors, dashboards, and management systems', covers: [4], html: `
 <p class="lede">The last step brings the information to the right eyes, or to the right sensor.</p>
 ${T(['', 'What it is', 'What it is not'], [
   ['<b>Automated alert</b>', 'A message without a person watching: email, chat, phone, ticket', 'A guarantee that somebody acts. In a full mailbox, nobody sees it'],
-  ['<b>Port mirroring</b> (SPAN)', 'The switch copies the traffic of a port to another port, for an IDS or analyzer', 'A way to block. It is only a copy, and may lose packets under load'],
+  ['<b>Port mirroring</b> (SPAN)', 'The switch copies the traffic of a port or VLAN to another port, for an IDS or analyzer', 'A way to block. It is only a copy, and may lose packets under load'],
   ['<b>Dashboard</b>', 'The state at a glance, made for one role', 'A reaction. It shows, and does nothing'],
   ['<b>Network management system (NMS)</b>', 'Asks devices for their health, draws maps, saves settings', 'A SIEM. The NMS looks at health first, the SIEM at security'],
 ])}

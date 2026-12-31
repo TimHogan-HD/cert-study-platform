@@ -81,7 +81,7 @@ const data = {
     title: 'One false parcel notice meets five layers', rows: [
       ['Layer 1', 'Mail filter: missed', 'The sender is new and on no list, so the message reaches Sam in the warehouse.', C.warn],
       ['Layer 2', 'Training: missed', 'Sam expects a parcel and opens the link. This happens to everybody some day.', C.warn],
-      ['Layer 3', 'DNS filter: missed', 'The website is one hour old. The filter does not know it yet.', C.warn],
+      ['Layer 3', 'Web filter: missed', 'The website is one hour old. The filter does not know it yet.', C.warn],
       ['Layer 4', 'Endpoint protection: held', 'The file tries to start a hidden program. This behavior is blocked, whatever the file is called.', C.a],
       ['Layer 5', 'Least privilege: not needed today', 'Had it run, it would only have had the rights of Sam\'s account, and not those of an administrator.', C.off],
     ],
@@ -152,7 +152,7 @@ export default {
   widgets: { goaldesk: desk },
   sections: [
     { id: 'cia', title: 'Three goals', covers: [1], html: `
-<p class="lede">Confidentiality, integrity, and availability are the three goals of security. Together they are called <b>CIA</b>.</p>
+<p class="lede">Confidentiality, integrity, and availability are the three goals of security. Together they are called <b data-noacr>CIA</b>.</p>
 ${T(['Goal', 'Question', 'Broken by', 'Protected by'], [
   ['<b>Confidentiality</b>', 'Who can <b>read</b> it?', 'A wrong permission, a stolen laptop, someone listening on the network', 'Encryption, access control, MFA'],
   ['<b>Integrity</b>', 'Is it <b>unchanged</b> and correct?', 'A changed invoice, an edited log', 'Hashes, digital signatures, version control'],

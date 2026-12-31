@@ -139,7 +139,7 @@ ${T(['', 'RPO', 'RTO'], [
 <div data-w="worked" data-d="example"></div>
 <div data-w="ask" data-d="askSide"></div>` },
     { id: 'mean', title: 'How often does it break, and how long do we repair?', covers: [3], html: `
-<p class="lede">RPO and RTO are <b>goals</b>. The next two are <b>measured</b>: they show how things really go.</p>
+<p class="lede">A goal says how things should go. MTTR and MTBF are <b>measured</b>: they show how things really go.</p>
 ${T(['', 'MTTR', 'MTBF'], [
   ['<b>Question</b>', 'How long does a repair take on average?', 'How long does it run between two failures, on average?'],
   ['<b>Formula</b>', 'Total repair time / number of repairs', 'Total running time / number of failures'],
@@ -149,9 +149,10 @@ ${T(['', 'MTTR', 'MTBF'], [
 <p>A server in one year (8,760 hours) with 3 failures and 12 hours of repair in total:</p>
 <ul><li><b>MTTR</b> = 12 / 3 = <b>4 hours</b>.</li>
 <li><b>MTBF</b> = (8,760 - 12) / 3 = <b>2,916 hours</b>, about four months.</li>
-<li><b>Availability</b> = MTBF / (MTBF + MTTR) = 2,916 / 2,920 = 99.86%. <span class="tag">beyond</span></li></ul>
+<li><b>Availability</b> = MTBF / (MTBF + MTTR) = 2,916 / 2,920 = 99.86%. <span class="tag">beyond</span></li>
+<li><b>The same from the clock:</b> (total time - downtime) / total time = 8,748 / 8,760 = 99.86%.</li></ul>
 <div data-w="ask" data-d="askMtbf"></div>
-<div class="callout note"><b>Goal and reality</b> If the MTTR is 4 hours and the RTO is 2, the goal is only a wish. Compare the two before a failure does it for you.</div>` },
+<div class="callout note"><b>Goal and reality</b> RPO and RTO are goals. If the MTTR is 4 hours and the RTO is 2, the goal is only a wish. Compare the two before a failure does.</div>` },
     { id: 'backup', title: 'What to copy, and for how long', covers: [0], html: `
 <p class="lede">A backup plan answers four questions. CompTIA names them like this:</p>
 ${T(['Term', 'Question', 'Typical mistake'], [
@@ -177,7 +178,7 @@ ${T(['Protection', 'Means', 'Stops', 'Does not stop'], [
   ['<b>Encrypted</b>', 'Unreadable without the key', 'A thief who wants to read it', 'Deletion'],
 ])}
 <div data-w="pflow" data-d="lock"></div>
-<p>This is how such an attempt looks in the log of a backup system:</p>
+<p>This is how such an attempt looks in the backup log of another company:</p>
 <pre class="code">2026-12-14T02:11:05Z bkp01
   user=svc-backup target=FS01
   action=DeleteRestorePoint result=DENIED

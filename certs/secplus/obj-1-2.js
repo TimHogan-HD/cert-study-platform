@@ -102,7 +102,7 @@ const data = {
     q: 'A program is on the allow list by its <b>hash</b>. On Monday the maker sends an update, and the program no longer starts. Why?',
     o: [
       ['The update is infected', false, 'Possible, but not likely. What happens to the hash of a file with every update?'],
-      ['The new file has a new hash, and that one is not on the list', true, 'To the list, it is an unknown program. So updating the allow list belongs <b>into</b> the change, before the new version arrives.'],
+      ['The new file has a new hash, and that one is not on the list', true, 'To the list, it is an unknown program. So updating the allow list belongs <b>in</b> the change, before the new version arrives.'],
       ['Allow lists only work for addresses', false, 'They work for programs, addresses, and mail senders. What identifies the program here?'],
       ['The list has to be restarted', false, 'The list works, it even works exactly. What does it compare?'],
     ],

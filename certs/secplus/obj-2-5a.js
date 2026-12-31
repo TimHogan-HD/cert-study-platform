@@ -78,7 +78,7 @@ const data = {
         lines: [['Endpoint', '09:02:15 WS-SALES-03 started=updsvc.exe parent=services.exe'], ['IDS', '09:02:31 src=10.20.5.22 tried port 445 on 254 addresses in 40 s'], ['Endpoint', '09:03:10 WS-HELP-01 started=updsvc.exe parent=services.exe'], ['Endpoint', '09:03:12 WS-ACCT-07 started=updsvc.exe parent=services.exe'], ['Sign-ins', '09:00 to 09:05: all three PCs locked, no user active']],
         near: { 0: 'This is where it runs first. It does not show how the others got it.', 2: 'This is a result: it has arrived. Which line shows the way there?', 3: 'This is a result: it has arrived. Which line shows the way there?', 4: 'A strong sign: nobody opened anything. But it shows who did <b>not</b> help. How did it travel?' },
         not: { Virus: 'A virus needs a person who opens an infected file. Were there any people at these PCs?', Trojan: 'A trojan waits for a user who installs it. Look at the last line.', 'Fileless malware': 'There is a program file, updsvc.exe. How did it get to three PCs?' }, tip: 'That name describes what it does or how it hides. This case is about how it moves.', look: 'Look for one PC that talks to many.', note: 'One PC tries the same port on every address, and copies appear without any user. Isolate all three, patch the service, and block port 445 between segments.' },
-      { id: '25a-key', t: 'Finance', q: 'Someone signed in as Theo with the right password. Name what stole it, and tap the line that <b>proves it</b>.', name: 'Keylogger', want: [3],
+      { id: '25a-key', t: 'Finance', q: 'Someone signed in as Theo with the right password. Give the <b>most exact</b> name for what stole it, and tap the line that <b>proves it</b>.', name: 'Keylogger', want: [3],
         lines: [['Help desk', 'Theo Novak: "Somebody read my mail last night. I told nobody my password."'], ['Sign-ins', '22:47 event=4624 user=theo.novak from=198.51.100.77'], ['Antivirus', 'Full scan of Theo\'s PC: 0 threats'], ['Desk check', 'Small adapter between keyboard cable and USB port. Not in the inventory'], ['Email', 'No suspicious message to Theo in the last 90 days']],
         near: { 0: 'This tells you that something happened, not how.', 1: 'This is the use of the stolen password. How was it stolen?', 2: 'Nothing on the disk. So look <b>outside</b> the disk.', 4: 'This rules out phishing. What is left?' },
         not: { Spyware: 'Close: a keylogger is one kind of spyware. Choose the name that says exactly what was recorded.', 'Fileless malware': 'Nothing on the disk fits both. But one line shows a thing that you can touch.' }, tip: 'What did the attacker get, and what would record exactly that?', look: 'One line describes something that does not belong on this desk.', note: 'A hardware keylogger sits between keyboard and PC, so no scan finds it. Keep it as evidence, change the password on another PC, and turn on MFA.' },
@@ -179,15 +179,15 @@ ${T(['', 'Worm', 'Virus', 'Trojan'], [
 ${T(['Indicator', 'What it looks like', 'Be careful'], [
   ['<b>Hash</b>', '<code>SHA256=1af179af... on the list of known malware</code>', 'Exact, but one changed byte gives a new hash. It does not say what the file does'],
   ['<b>Malicious process</b>', '<code>C:\\Users\\Public\\svchost.exe</code>', 'The name is easy to fake. Check place and parent'],
-  ['<b>File system artifacts</b>', 'A ransom note, a new scheduled task, or a run key: <code>HKCU\\...\\Run "Updater"="%AppData%\\up.exe"</code>', 'Compare with a clean PC'],
+  ['<b>File system artifacts</b>', 'A ransom note, a new scheduled task, or an unknown program: <code>C:\\Users\\Public\\up.exe</code>', 'Compare with a clean PC. Check the registry too: a <b>run key</b> there starts a program at each sign-in'],
   ['<b>Timestamp</b>', 'File created 2026, last changed 2009', 'Can be faked, but copying a file also does this. Check the time zone'],
   ['<b>Log manipulation</b>', '<code>event=1102 The audit log was cleared</code>, or a gap of three hours', 'Send logs to another server, so that a copy is left'],
-  ['<b>Excessive resource consumption</b>', '<code>processor 98% process=xmr.exe 03:00</code>', 'A miner, encryption, or stolen data. Or a backup'],
-  ['<b>Plaintext strings</b>', 'Readable text in a program: <code>hxxp://update-check.example/c2</code>', 'Packed malware hides it'],
+  ['<b>Excessive resource consumption</b>', '<code>processor 98% process=xmr.exe 03:00</code>', 'A <b>cryptominer</b>, which makes digital money for the attacker. Encryption. Or only a backup'],
+  ['<b>Plaintext strings</b>', 'Readable text in a program: <code>hxxp://update-check.example/c2</code>', 'Packed (compressed) malware hides it'],
 ])}
 <h3>On the network and in accounts</h3>
 ${T(['Indicator', 'What it looks like', 'Be careful'], [
-  ['<b>IP address</b>', '<code>10.20.5.17 to 203.0.113.44:443 every 60 s</code>', 'Changes fast, and many sites can share one'],
+  ['<b data-noacr>IP address</b>', '<code>10.20.5.17 to 203.0.113.44:443 every 60 s</code>', 'Changes fast, and many sites can share one IP address'],
   ['<b>Domain</b>', '<code>query=k3j9xq2.example</code>', 'Also changes, but more slowly than an address'],
   ['<b>Account lockout</b>', '<code>event=4740 account=omar.reyes</code>', 'Guessing, or a phone with an old password'],
   ['<b>Impossible travel</b>', '<code>08:01 Denver, 08:19 Singapore</code>', 'A VPN or a mobile carrier can cause it'],
@@ -246,7 +246,7 @@ svc-backup:Autumn2025!</pre>
     ['What is an indicator of compromise?', 'Evidence that a system may already have been attacked.'],
     ['What is the limit of a hash as an indicator?', 'One changed byte gives a new hash.'],
     ['Why is an IP address a weak indicator?', 'Attackers change it fast, and harmless sites can share it.'],
-    ['Name three file system artifacts.', 'A ransom note, a new scheduled task, and a run key in the registry.'],
+    ['Name three file system artifacts.', 'A ransom note, a new scheduled task, and an unknown program in a user folder.'],
     ['How do you check a process named svchost.exe?', 'Look at its path and its parent. The real one is in System32.'],
     ['Which Windows event shows log manipulation?', '1102, the audit log was cleared.'],
     ['Which Windows event shows an account lockout?', '4740.'],

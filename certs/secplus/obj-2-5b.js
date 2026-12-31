@@ -209,7 +209,7 @@ ${T(['Attack', 'What is changed', 'Who is hit', 'Stops it'], [
 <pre class="code">query=4d5a90000300.a8f1c2.exfil.example type=TXT</pre>
 <div data-w="ask" data-d="askDns"></div>` },
     { id: 'flood', title: 'Flood, downgrade, and rogue', covers: [1], html: `
-<p class="lede">Three more network attacks, each with a trace that you can spot in one line.</p>
+<p class="lede">DDoS and two more network attacks. Each one has a trace that you can spot in one line.</p>
 ${T(['Attack', 'How', 'Trace', 'Stops it'], [
   ['<b>DDoS</b>', 'Many computers flood one target. With only <b>one</b> source it is a DoS', '<code>SYN_RECV 48,211 from 9,400 sources</code>', 'Protection at the provider or CDN, rate limits, SYN cookies'],
   ['<b>Protocol downgrade</b>', 'Forces both sides to use an old, weak version', '<code>offered TLS1.3, agreed TLS1.0</code>', 'Turn old versions off, HSTS'],
@@ -228,10 +228,11 @@ ${T(['Attack', 'How', 'Trace', 'Stops it'], [
 <pre class="l25b-line">198.51.100.23 10:09:02 "GET /download?file=..%2f..%2fetc%2fpasswd" 200 1874</pre>
 <div data-w="steps" data-d="line"></div>
 <h3>Codes in the text</h3>
-<p>Web addresses write special characters as <code>%</code> and two digits. Six are enough:</p>
+<p>Web addresses write special characters as <code>%</code> and two digits or letters. These are enough:</p>
 ${T(['Code', 'Means', 'Think of'], [
   ['<code>%27</code>', 'A quote', 'SQL injection'],
   ['<code>%20</code>', 'A space', 'Any command'],
+  ['<code>%3B</code>', 'A semicolon', 'A second command'],
   ['<code>%3C</code>, <code>%3E</code>', '&lt; and &gt;', 'Cross-site scripting (XSS)'],
   ['<code>%2f</code>, <code>%2e</code>', 'A slash and a dot, so <code>%2e%2e%2f</code> is <code>../</code>', 'Directory traversal'],
   ['<code>%252e</code>', '<code>%2e</code>, encoded twice', 'Somebody wants to slip past a filter'],

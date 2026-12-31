@@ -9,7 +9,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 //      body(case, i): HTML of one case (all are stacked in one cell, so the height never changes),
 //      fresh(case): the state at the start, solve(state, case): sets the state to the answer,
 //      paint(box, state, case, checked): shows the state,
-//      test(state, case): nothing when right, or [heading, why] }
+//      test(state, case): nothing when right, or [heading, why], with 'tip' as a third part when it is right so far }
 // Returns { change(fn) }: call it with a function that changes the state after the reader did something.
 export function taskbox(el, d, f) {
   const done = id => store.get().labs['task:' + id];
@@ -31,7 +31,7 @@ export function taskbox(el, d, f) {
   el.querySelector('[data-a=check]').onclick = () => {
     const c = d.cases[cur], wrong = f.test(s, c);
     if (!wrong && !done(c.id)) store.set(x => { x.labs['task:' + c.id] = Date.now(); });
-    marks(); paint(true); wrong ? say('bad', ...wrong) : say('ok', 'Right', c.note);
+    marks(); paint(true); wrong ? say(wrong[2] || 'bad', wrong[0], wrong[1]) : say('ok', 'Right', c.note);
   };
   el.querySelector('[data-a=show]').onclick = () => { f.solve(s, d.cases[cur]); paint(); say('tip', 'One way to do it', 'Read through it, then check it.'); };
   el.querySelector('[data-a=reset]').onclick = () => go(cur);

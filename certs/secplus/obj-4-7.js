@@ -110,7 +110,7 @@ const data = {
         see: '<p>FS-01 is still running. The attacker\'s program may be only in memory. Nobody knows yet how the attacker got in.</p>',
         o: [['First we save memory, disk, and logs, and write down who has them', true], ['Good, the sooner the better', false, 'Then you never learn how the attacker came in, and what was stolen. What does a new installation overwrite?'], ['First I sign in and look through the folders', false, 'Every file you open gets a new access time, and your own traces mix with those of the attacker. Work on a copy.']],
         log: '08:25: Memory and disk of FS-01 imaged. Logs saved. Custody form started.',
-        note: 'This is <b>preservation</b>. The <b>chain of custody</b> starts with the first copy: who has it, since when, and why.' },
+        note: 'This is <b>preservation</b>. The <b>chain of custody</b> starts with the first copy. If data were still flowing out, you would isolate FS-01 <b>first</b>: that keeps the memory too.' },
       { id: '47-cont', t: 'Containment', when: 'December 9, 08:50', q: 'The images are safe. <b>How do you stop the attacker?</b>',
         see: '<pre>WS-ACCT-07 looks up:\n08:47:05 cdn-sync.example\n08:48:05 cdn-sync.example\n08:49:05 cdn-sync.example</pre><p>The stolen account <code>svc-backup</code> still works.</p>',
         o: [['Switch off both computers', false, 'The laptop has not been imaged yet, so its memory would be gone. Is there a way to cut it off while it runs?'], ['Isolate both computers, block the address, and disable the account', true], ['Watch for another day, to learn more', false, 'Each minute, the attacker can go to the next computer. Watching is a rare choice, for specialists with approval.']],
@@ -251,9 +251,9 @@ ${T(['Who', 'What they need', 'Who speaks'], [
 <h3>When does the clock start?</h3>
 <p>Three examples show that the starting point matters as much as the number: <span class="tag">beyond</span></p>
 ${T(['Rule', 'Limit', 'Starts when'], [
-  ['<b>GDPR</b> (personal data, EU)', '72 hours to the authority', 'The company becomes aware of the breach'],
-  ['<b>HIPAA</b> (health data, US)', '60 days at most to the people affected', 'The breach is discovered'],
-  ['<b>SEC</b>, the US stock market authority (listed companies)', 'Four business days', 'The company decides that the incident is <b>material</b>, so important for investors'],
+  ['<b>GDPR</b>: personal data in the EU', '72 hours to the authority', 'The company becomes aware of the breach'],
+  ['<b>HIPAA</b>: health data in the US', '60 days at most to the people affected', 'The breach is discovered'],
+  ['<b>SEC</b>, the US stock market authority: listed companies', 'Four business days', 'The company decides that the incident is <b>material</b>, so important for investors'],
 ])}
 <div class="callout trap"><b>Exam trap</b> Paying a ransom does not end the duty to notify. The data was still taken.</div>` },
     { id: 'run', title: 'Run the incident', covers: [0, 1, 2, 3, 4, 5, 6, 7], html: `

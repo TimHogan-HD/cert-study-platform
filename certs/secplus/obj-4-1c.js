@@ -144,8 +144,8 @@ ${T(['', 'Envelope from', 'Header from'], [
   ['<b>Checked by</b>', 'SPF', 'DMARC'],
 ])}
 <div data-w="ask" data-d="askTwo"></div>` },
-    { id: 'three', title: 'SPF, DKIM, and DMARC', covers: [1], html: `
-<p class="lede">All three are short texts in the DNS of the sending domain. Only its owner can write them, so a forger can't.</p>
+    { id: 'three', title: 'Three checks against forged senders', covers: [1], html: `
+<p class="lede">The sending domain publishes three short texts in its DNS. Only its owner can write them, so a forger can't.</p>
 ${T(['Name', 'Question it answers', 'What it checks', 'Record is at'], [
   ['<b>SPF</b>', 'May this server send for the domain?', 'IP address against a list', 'The domain itself'],
   ['<b>DKIM</b>', 'Who signed it, and is it unchanged?', 'A digital signature', '<code>s1._domainkey</code> under the domain'],
@@ -167,7 +167,7 @@ ${T(['Ending', 'All other servers', 'Use'], [
   ['<code>+all</code>', 'Pass, for everybody on the internet', 'Never'],
 ])}
 <ul><li><b><code>include:</code></b> adds the list of a service that sends for you.</li>
-<li><b>One record only.</b> Two SPF records for a domain are an error, and so are more than 10 DNS lookups. Then the check gives no result.</li>
+<li><b>One record only.</b> Two SPF records for a domain are an error, and so are more than 10 DNS lookups. Then the check ends in an error.</li>
 <li><b>Weak point:</b> forwarding. The forwarding server is not on your list.</li></ul>
 <h3>DKIM: a signature on the mail</h3>
 <ul><li><b>The private key</b> stays on the mail server and signs the text and chosen headers. The public key is in DNS.</li>
@@ -196,12 +196,12 @@ Authentication-Results: mx.college.example;
 <div class="callout trap"><b>Exam trap</b> A look-alike domain can pass SPF, DKIM, and DMARC. They prove <b>which domain</b> sent the mail, and not that the sender is honest.</div>` },
     { id: 'roll', title: 'Turn it on without losing mail', covers: [1], html: `
 <p class="lede">A strict policy also blocks your own senders that you forgot. So the order matters.</p>
-<div data-w="steps" data-d="roll"></div>
+<div data-w="steps" data-d="roll" data-noacr></div>
 <div data-w="ask" data-d="askNone"></div>
-<h3>BIMI: the logo beside the mail</h3>
+<h3 data-noacr>BIMI: the logo beside the mail</h3>
 <p>BIMI shows the company's logo next to its mail in the inbox. It is a reward for protected domains, not a filter.</p>
 ${T(['It needs', 'Why'], [
-  ['DMARC with <code>quarantine</code> or <code>reject</code>', 'A logo beside forged mail would help the forger. So <code>none</code> is not enough'],
+  ['<span data-noacr>DMARC</span> with <code>quarantine</code> or <code>reject</code>', 'A logo beside forged mail would help the forger. So <code>none</code> is not enough'],
   ['A DNS record at <code>default._bimi</code>', 'It says where the logo is'],
   ['The logo as an SVG picture over HTTPS', 'The mail program has to fetch it'],
   ['Often a certificate for the logo (VMC or CMC)', 'It proves that the logo is yours. A VMC needs a registered trademark'],

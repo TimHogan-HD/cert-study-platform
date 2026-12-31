@@ -99,12 +99,12 @@ const data = {
     ],
   },
   sse: {
-    title: 'SSE or SASE: which need belongs where?', buckets: ['SSE has it', 'Only SASE adds it'], items: [
-      ['Check web traffic for malware', 'SSE has it', 'This is the secure web gateway.'],
-      ['Steer traffic over the best of three internet lines', 'Only SASE adds it', 'This is SD-WAN, the network part.'],
-      ['Open one private app after a device check', 'SSE has it', 'This is ZTNA.'],
-      ['Stop uploads to a private cloud drive', 'SSE has it', 'This is the cloud access security broker.'],
-      ['Connect 40 branches with each other', 'Only SASE adds it', 'Networking between sites is SD-WAN.'],
+    title: 'Security part (SSE) or network part (only in SASE)?', buckets: ['Security part', 'Network part'], items: [
+      ['Check web traffic for malware', 'Security part', 'This is the secure web gateway.'],
+      ['Steer traffic over the best of three internet lines', 'Network part', 'This is SD-WAN, the network part.'],
+      ['Open one private app after a device check', 'Security part', 'This is ZTNA.'],
+      ['Stop uploads to a personal cloud drive', 'Security part', 'This is the cloud access security broker.'],
+      ['Connect 40 branches with each other', 'Network part', 'Networking between sites is SD-WAN.'],
     ],
   },
   askGmsa: {
@@ -218,13 +218,13 @@ ${T(['', 'TLS to a server', 'End to end'], [
 <p class="lede">Staff work everywhere, and the apps are in the cloud. So the checks move to the cloud too, near the user. That is SSE.</p>
 ${T(['Part', 'Watches', 'Example'], [
   ['<b>SWG</b>', 'Web traffic on its way out', 'Blocks a page with malware'],
-  ['<b>CASB</b>', 'Use of cloud apps', 'Stops an upload of customer data to a private drive'],
+  ['<b>CASB</b>', 'Use of cloud apps', 'Stops an upload of customer data to a personal drive'],
   ['<b>ZTNA</b>', 'Access to private apps', 'Opens the ticket system after a device check'],
   ['<b>FWaaS</b>', 'All other traffic', 'Firewall rules without a box in the office'],
 ])}
 ${T(['', 'SSE', 'SASE'], [
   ['<b>Security from the cloud</b>', 'Yes', 'Yes'],
-  ['<b>Network between sites (SD-WAN)</b>', 'No', 'Yes'],
+  ['<b>Network between sites</b>', 'No', 'Yes, with SD-WAN'],
   ['<b>Fits when</b>', 'The lines between your sites are fine', 'You want network and security from one platform'],
 ])}
 <div class="callout note"><b>Formula</b> SASE = SSE + SD-WAN. The current exam list names only SSE, but the two are easily mixed up.</div>

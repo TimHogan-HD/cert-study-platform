@@ -177,12 +177,13 @@ Status : Valid</pre>
 <p class="lede">A repository holds the code <b>and its whole history</b>. A key that was in it for one minute stays there for good.</p>
 <h3>What a scan finds</h3>
 <p>Secrets scanning searches code for passwords, API keys, tokens, and private keys. A finding looks like this:</p>
-<pre class="code">upload.sh:2   rule=cloud-access-key   commit=9f2c1ab
-              author=nora.patel       match=CK-77******</pre>
+<pre class="code">upload.sh:2   rule=cloud-access-key
+  commit=9f2c1ab  author=nora.patel
+  match=CK-77******</pre>
 ${T(['Where it scans', 'What it can do'], [
   ['<b>On the PC, before a commit</b>', 'The key never enters the history. This is the best moment'],
   ['<b>At the push to the server</b>', 'The server refuses the push. This is called push protection'],
-  ['<b>The whole history</b>', 'Finds old sins. The key was already out, so revoke it'],
+  ['<b>The whole history</b>', 'Finds keys from earlier. They were already out, so revoke them'],
   ['<b>Build logs and container images</b>', 'Finds keys that a script printed or copied'],
 ])}
 <div data-w="order" data-d="leak"></div>

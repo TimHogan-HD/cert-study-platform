@@ -49,7 +49,7 @@ const data = {
       { a: 0, b: 1, l: 'The request (CSR)', t: 'It holds no secret. Even by email it would be harmless.' },
       { a: 1, b: 0, l: 'Prove that the name is yours', t: 'The CA asks for a sign that only the owner can give, such as a code in the DNS of the domain.' },
       { a: 0, b: 1, l: 'The code is in place', t: 'The CA looks it up. This check of the <b>name</b> is what you pay a CA for, or what a free one does by itself.' },
-      { a: 1, b: 0, l: 'Signed certificate', t: 'The CA signs the name and the public key together, and sends the intermediate certificate too.' },
+      { a: 1, b: 0, l: 'Signed and sent', t: 'The CA signs the name and the public key together, and sends the intermediate certificate too.' },
       { a: 0, b: 0, l: 'Installs both', t: 'The server uses the certificate, the intermediate, and its own private key. Then Nora tests it, and sets up the renewal.' },
     ] }],
   },
@@ -231,10 +231,10 @@ ${T(['', 'CRL', 'OCSP'], [
 ])}
 <div data-w="pflow" data-d="ocsp"></div>
 <div data-w="ask" data-d="askSoft"></div>
-<div class="callout note"><b>OCSP stapling</b> The web server fetches the signed answer itself, and hands it over with the certificate. That is faster, and the CA no longer learns who visits. <span class="tag">beyond</span></div>
+<div class="callout note"><b data-noacr>OCSP stapling</b> The web server fetches the signed answer itself, and hands it over with the certificate. That is faster, and the CA no longer learns who visits. <span class="tag">beyond</span></div>
 <h3>What is new in practice <span class="tag">beyond</span></h3>
 <p>The exam lists both CRL and OCSP. Public websites are moving on:</p>
-<ul><li><b>OCSP is optional</b> for public CAs since 2023, and CRLs are required. Let's Encrypt switched its OCSP service off in August 2025. Private CAs still use it.</li>
+<ul><li><b>OCSP is optional</b> for public CAs (rules of 2023), and CRLs are required. Let's Encrypt switched its OCSP service off in August 2025. Private CAs still use it.</li>
 <li><b>Certificates live shorter.</b> For public websites, the limit is 200 days since March 15, 2026.</li>
 <li><b>And even shorter soon:</b> 100 days from March 2027, and 47 days from March 2029.</li>
 <li><b>So automate the renewal.</b> The less time a stolen key works, the less you depend on revocation.</li></ul>` },
