@@ -471,6 +471,15 @@ const SCENARIOS = [
     });
     assert(!bad.length, `not lined up: ${bad.join(', ')}`);
   }]),
+  ['secplus.html#obj-1-1b', 'an objective with one lesson opens in the menu like the others', async p => {
+    assert(await p.locator('.dom .one').count() === 0, 'an objective is a plain link beside others that open');
+    await p.click('.sgrp[data-g="1-2"] > button');
+    assert(await p.locator('.sgrp[data-g="1-2"] .items a').count() === 1 && await p.locator('.sgrp[data-g="1-2"] .items a').isVisible(), 'its lesson is not shown');
+    await p.click('.sgrp[data-g="1-2"] .items a');
+    await p.waitForURL(/#obj-1-2$/); await ready(p);
+    const shades = await p.evaluate(() => ['.dom.open>button', '.sgrp.open>button', '.dom .items a.on'].map(s => getComputedStyle(document.querySelector(s)).backgroundColor));
+    assert(new Set(shades).size === 3, 'two levels of the menu have the same shade');
+  }],
   ['sc200.html#obj-2-1d', 'the menu lists every part of the open objective and shows which are done', async p => {
     const parts = p.locator('.sgrp[data-g="2-1"] .items a');
     assert(await parts.count() === 7 && await parts.first().isVisible(), 'the parts of the open objective are not all listed');
