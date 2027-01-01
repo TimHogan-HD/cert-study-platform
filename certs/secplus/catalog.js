@@ -84,6 +84,7 @@ export default {
     { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
     { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz' },
     { id: 'commands', t: 'Commands and tools', i: 'term', d: 'Find a command by what you want to do', page: () => import('./fig-commands.js').then(m => m.commandsPage) },
+    { id: 'breakin', t: 'Break-in lab', i: 'term', d: 'Attack a practice shop, then repair its code', page: () => import('./breakin.js').then(m => m.breakinPage) },
     { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Do whole jobs on practice admin screens',
       note: 'The screens are made up, because the exam names no product. Real ones look different, but the terms and the decisions are the same.' },
     { id: 'pbq', t: 'PBQ lab', i: 'pbq', d: 'Network simulations, log reading, and drag and drop, in the style of the exam' },
