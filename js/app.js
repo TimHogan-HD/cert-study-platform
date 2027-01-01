@@ -491,6 +491,7 @@ async function route() {
     openDrawer(false);
     sidebar(h);
     document.body.dataset.page = /^(obj|dom)-/.test(h) ? 'lesson' : h;
+    document.body.toggleAttribute('data-hands', !!pr && !pr.g); // no "Your turn" there (js/turn.js)
     // Lessons and domain pages carry their domain's color (page head, labels, small marks). Every other page uses the first, blue.
     const n = /^(obj|dom)-/.test(h) ? h[4] : 1;
     for (const [k, c] of [['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, c);

@@ -8,6 +8,7 @@ export const KINDS = {
   server: { name: 'Server', stem: 'SRV', kind: 'linux', os: 'Ubuntu' },
   switch: { name: 'Switch', stem: 'SW', kind: 'ios-sw', os: 'Catalyst 9200' },
   router: { name: 'Router', stem: 'R', kind: 'ios-rtr', os: 'ISR 4331' },
+  firewall: { name: 'Firewall', stem: 'FW', kind: 'fw', os: 'FortiGate' },
   internet: { name: 'Internet', only: 'Internet', kind: 'inet', os: 'your provider, and the sites behind it' },
 };
 /* The internet of the lab: the sites that answer, and the provider's router between them and every customer line.
@@ -26,7 +27,7 @@ export const LINES = 4;
    DHCP gets one of the last four, so `you` is free for a router that is set up by hand. */
 export const lineOf = n => { const at = ip2n('203.0.113.0') + (n - 1) * 8, a = k => n2ip(at + k); return { net: a(0), prefix: 29, gw: a(1), you: a(2), from: a(3), to: a(6), dns: '8.8.8.8' }; };
 export const kindOf = d => Object.keys(KINDS).find(k => KINDS[k].kind === d.kind);
-export const MAX = 14;
+export const MAX = 18;
 const PORTS = 12;
 
 export const emptyNet = () => ({ v: 1, n: 0, domain: DOMAIN, devices: {}, links: [], zones: {}, dhcpScopes: [], inet: { hosts: {}, names: {}, mx: {}, path: [] } });
@@ -48,6 +49,9 @@ export function addDevice(net, kind, x = .5, y = .5) {
     ports: Object.fromEntries(Array.from({ length: PORTS }, (_, p) => [`Gi1/0/${p + 1}`, { mode: 'access', vlan: 1 }])) });
   if (kind === 'router') Object.assign(d, { model: 'ISR4331', ios: '17.9.4a', arp: {}, routes: [], nat: false,
     ifs: Object.fromEntries([0, 1, 2].map(p => [`Gi0/${p}`, { phys: true, ip: null, shut: true, mac: `7c21.0e${h2(0x40 + m)}.${tail[1]}0${p}` }])) });
+  // A firewall lets nothing through until a policy says so. Every port is up, and answers pings once it has an address.
+  if (kind === 'firewall') Object.assign(d, { arp: {}, routes: [], policies: [], addrs: {}, vips: {},
+    ifs: Object.fromEntries([1, 2, 3, 4].map(p => [`port${p}`, { phys: true, ip: null, shut: false, access: ['ping'], ...(p === 1 ? { role: 'wan' } : {}), mac: `00:09:0f:${tail.join(':')}:0${p}` }])) });
   if (kind === 'internet') Object.assign(d, { arp: {}, ifs: Object.fromEntries(Array.from({ length: LINES }, (_, p) => [`Line ${p + 1}`, { phys: true, ip: lineOf(p + 1).gw, prefix: 29, shut: false, mac: `00:1b:2a:${tail.join(':')}:0${p + 1}` }])) });
   net.devices[label] = d; services(d);
   return label;
@@ -70,34 +74,3 @@ export function connect(net, a, b, pa = freePort(net, a), pb = freePort(net, b))
   const l = { id: `c${++net.n}`, a: [a, pa], b: [b, pb] }; net.links.push(l); return l;
 }
 export function removeDevice(net, dev) { delete net.devices[dev]; net.links = net.links.filter(l => l.a[0] !== dev && l.b[0] !== dev); }
-
-/* A small office that works: two user PCs in VLAN 10, a server in VLAN 20, and one router between them over a trunk. */
-function office() {
-  const net = emptyNet();
-  addDevice(net, 'router', .5, .11); addDevice(net, 'switch', .5, .5); addDevice(net, 'pc', .15, .86); addDevice(net, 'pc', .5, .86); addDevice(net, 'server', .85, .86);
-  const { R1, SW1, SRV1 } = net.devices;
-  connect(net, 'PC1', 'SW1', 'eth0', 'Gi1/0/1'); connect(net, 'PC2', 'SW1', 'eth0', 'Gi1/0/2'); connect(net, 'SRV1', 'SW1', 'eth0', 'Gi1/0/5'); connect(net, 'SW1', 'R1', 'Gi1/0/12', 'Gi0/0');
-  SW1.vlans[10] = 'USERS'; SW1.vlans[20] = 'SERVERS';
-  for (const p of [1, 2, 3, 4]) SW1.ports[`Gi1/0/${p}`].vlan = 10;
-  for (const p of [5, 6]) SW1.ports[`Gi1/0/${p}`].vlan = 20;
-  Object.assign(SW1.ports['Gi1/0/12'], { mode: 'trunk', allowed: [10, 20], native: 1, desc: 'Uplink to R1' }); delete SW1.ports['Gi1/0/12'].vlan;
-  Object.assign(R1.ifs['Gi0/0'], { shut: false, desc: 'Trunk to SW1' });
-  R1.ifs = { 'Gi0/0': R1.ifs['Gi0/0'], 'Gi0/0.10': { parent: 'Gi0/0', dot1q: 10, ip: '192.168.10.1', prefix: 24, helper: '192.168.20.10', desc: 'USERS' }, 'Gi0/0.20': { parent: 'Gi0/0', dot1q: 20, ip: '192.168.20.1', prefix: 24, desc: 'SERVERS' }, 'Gi0/1': R1.ifs['Gi0/1'], 'Gi0/2': R1.ifs['Gi0/2'] };
-  Object.assign(SRV1.nics[0], { ip: '192.168.20.10', prefix: 24, gw: '192.168.20.1', dns: ['192.168.20.10'] });
-  Object.assign(SRV1.svc, { dns: true, dhcp: true, pool: poolFor('192.168.10.1', 24, '192.168.20.10') }); services(SRV1);
-  return net;
-}
-/* The same office with a provider: R1 has a public address, a default route, and NAT for both VLANs. */
-function online() {
-  const net = office(), { R1 } = net.devices; R1.x = .22; addDevice(net, 'internet', .8, .11); connect(net, 'R1', 'Internet', 'Gi0/1', 'Line 1');
-  Object.assign(R1.ifs['Gi0/1'], { ip: lineOf(1).you, prefix: 29, shut: false, nat: 'outside', desc: 'To the provider' }); R1.ifs['Gi0/0.10'].nat = R1.ifs['Gi0/0.20'].nat = 'inside';
-  R1.routes.push({ net: '0.0.0.0', prefix: 0, via: lineOf(1).gw }); R1.nameServer = '192.168.20.10';
-  R1.acls = { NAT_INSIDE: { rules: [{ seq: 10, act: 'permit', src: { ip: '192.168.0.0', wild: '0.0.255.255' } }] } };
-  R1.natRules = [{ list: 'NAT_INSIDE', if: 'Gi0/1' }];
-  return net;
-}
-export const STARTS = [
-  { id: 'office', t: 'Small office', d: 'Two VLANs, a router and a server, all working', make: office },
-  { id: 'online', t: 'Office with internet', d: 'The small office, with NAT and a line to the internet', make: online },
-  { id: 'empty', t: 'Empty', d: 'Build your own from nothing', make: emptyNet },
-];

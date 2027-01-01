@@ -43,7 +43,7 @@ export default {
     { id: 'review', g: 'test', t: 'Mixed review', i: 'mix', d: 'Your misses and lucky guesses first, then a mix from what you have studied' },
     { id: 'ready', g: 'ref', t: 'Readiness', i: 'ready', d: 'A score for every objective that fades until you practice it again' },
     { id: 'lab', t: 'Terminal lab', i: 'term', d: 'Four live consoles on one network, with fault scenarios' },
-    { id: 'netlab', t: 'Network and packet lab', i: 'net', d: 'Build a network, then open every packet that crosses it', page: () => import('../../js/netlab/page.js').then(m => m.netlabPage) },
+    { id: 'netlab', t: 'Network and packet lab', i: 'net', d: 'Build a network, set up its firewall, and open every packet that crosses it', page: () => import('../../js/netlab/page.js').then(m => m.netlabPage) },
     { id: 'ports', g: 'test', t: 'Port trainer', i: 'port', d: 'Adaptive drill plus the full port reference' },
     { id: 'cards', g: 'test', t: 'Flashcards', i: 'cards', d: 'Spaced review of every card in finished lessons' },
     { id: 'subnet', t: 'Subnetting', i: 'grid', d: 'Every question type with practice, plus a drill, calculator, and VLSM planner' },
@@ -63,7 +63,7 @@ export default {
       ['EX-s1', 'exam', 'Quick 20 practice exam', 25, '#exam'],
       ['PB-2', 'pbq', 'PBQ lab: firewall rules and switch ports', 30, '#pbq'],
       ['PB-3', 'pbq', 'PBQ lab: drag-and-drop and exhibit items', 30, '#pbq'],
-      ['NL-1', 'lab', 'Network and packet lab: repair 14 broken networks', 90, '#netlab', 'Troubleshooting is a quarter of the exam'],
+      ['NL-1', 'lab', 'Network and packet lab: repair 18 broken networks', 90, '#netlab', 'Troubleshooting is a quarter of the exam'],
     ],
     finish: [
       ['EX-s2', 'exam', 'Quick 20 practice exam', 25, '#exam'],
