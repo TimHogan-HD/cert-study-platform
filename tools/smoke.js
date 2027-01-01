@@ -647,12 +647,48 @@ const SCENARIOS = [
     await p.click('[data-a=reset]');
     assert(!await p.locator('.po-score').textContent(), 'Start over keeps the old result');
   }],
-  ...[['sc200', 32, 6], ['ms700', 28, 7]].map(([c, lessons, labs]) => [`${c}.html#plan`, 'the plan holds every lesson, the labs, and two full exams', async p => {
+  ...[['sc200', 32, 7], ['ms700', 28, 7]].map(([c, lessons, labs]) => [`${c}.html#plan`, 'the plan holds every lesson, the labs, and two full exams', async p => {
     const d = new Date(Date.now() + 60 * 864e5);
     await p.locator('[data-k=date]').fill(d.toISOString().slice(0, 10)); await p.locator('[data-k=date]').dispatchEvent('change');
     const t = await p.locator('.pl-weeks').textContent();
     assert(await p.locator('.pl-k.learn').count() === lessons && await p.locator('.pl-k.lab').count() === labs && /Second full practice exam/.test(t) && !/PBQ/.test(t), 'the plan is incomplete');
   }]),
+  ['sc200.html#desk', 'every task accepts its own answer, and the incident closes', async p => {
+    await p.waitForSelector('.ds-risk .yes', { state: 'attached' }); const steps = await p.locator('.ds-st button').count(); assert(await p.locator('.ds-risk .yes').count() === 6, 'the attacker starts with less');
+    for (let k = 0; k < steps; k++) {
+      await p.click(`.ds-st [data-lab="${k}"]`);
+      for (let i = 0, n = await p.locator('.kq-nav.now button').count(); i < n; i++) {
+        await p.click(`.kq-nav.now [data-n="${i}"]`); await p.click('.ds-l [data-a=show]');
+        const at = `step ${k + 1}, task ${i + 1}`, how = await p.$$eval('.ds-l>.kq-msg li', l => l.map(x => [x.textContent, x.querySelector('b').textContent]));
+        if (!how.length) for (const t of await p.$$eval('.ds-l>.kq-msg span>b', l => l.map(x => x.textContent))) await p.locator('.ds-q td').getByText(t, { exact: true }).first().click();
+        for (const [line, name] of how) {
+          const no = line.match(/^Select incident (\d+)/)?.[1];
+          if (no) {
+            await p.click(`.ds-ql button:has-text("${no}:")`);
+            for (const [l, key] of [['Assigned to', 'owner'], ['Status', 'status'], ['Classification', 'cls']]) { const x = line.split(`${l}: `)[1]?.replace(/(, (Status|Classification): .*|\. Save\.)$/, ''); if (x) await p.selectOption(`.ds-i [data-k=${key}]`, x); }
+            await p.click('.ds-i [data-a=save]');
+          } else {
+            await p.locator('.ds-g').getByText(line.split(' > ')[0], { exact: true }).click(); await p.locator('.ds-el.on b').getByText(name, { exact: true }).click();
+            await p.locator('.ds-c').getByText(line.split(`${name}: `)[1], { exact: true }).click();
+          }
+        }
+        assert(await p.locator('.kq-nav.now .on.done').count(), `${at} is not done: ${await p.textContent('.ds-l>.kq-msg')}`);
+      }
+    }
+    assert(await p.locator('.ds-st .done').count() === steps && !await p.locator('.ds-risk .yes').count() && !await p.locator('.ds-s .gap').count(), 'something is left open at the end');
+  }],
+  ['sc200.html#desk', 'a wrong choice is explained and changes nothing, and a reload keeps the work', async p => {
+    await p.click('.ds-st [data-lab="2"]'); await p.click('.ds-g button:nth-child(2)');
+    const was = await p.textContent('.ds-el.on .on span'); await p.click('.ds-c .btn:text-is("Switch off")');
+    assert(/memory/.test(await p.textContent('.ds-l>.kq-msg')) && await p.textContent('.ds-el.on .on span') === was, 'switching off is not refused');
+    await p.click('.ds-c .btn:text-is("Isolate device")'); await p.click('.ds-t [data-tab="0"]'); const row = p.locator('.ds-ql button', { hasText: 'Multi-stage' }); await row.click();
+    await p.selectOption('.ds-i [data-k=status]', 'Resolved'); await p.click('.ds-i [data-a=save]');
+    assert(/can still/.test(await p.textContent('.ds-l>.kq-msg')) && /Active/.test(await row.textContent()), 'an open attack can be resolved');
+    const people = await p.textContent('.ds-el'); await p.reload(); await ready(p); await p.waitForSelector('.ds');
+    assert(await p.textContent('.ds-el') === people && await p.locator('.ds-st [data-lab="2"].on').count(), 'the reload lost the incident'); await p.click('.ds-g button:nth-child(2)');
+    assert(/^Isolated/.test(await p.textContent('.ds-el.on .on span')), 'the reload lost an action');
+    p.on('dialog', d => d.accept()); await p.click('[data-a=new]'); assert(await p.textContent('.ds-el') !== people, 'a new incident has the same people');
+  }],
   ['sc200.html#kql', 'the exercise list opens a lesson task that accepts its answer', async p => {
     await p.click('#kqset .lr-g button:nth-child(2)'); await p.waitForSelector('.kq-nav');
     await p.click('.kq [data-a=answer]'); await p.click('.kq [data-a=run]');
@@ -1408,14 +1444,14 @@ const SCENARIOS = [
     assert(a !== z && r.hs.some(h => h !== a && h !== z), `the figure jumps from ${a} to ${z}`);
   }, MOTION],
   // Every kind of page in every guide, at the size of a 14-inch laptop.
-  ...['home', 'obj-1-2', 'lab', 'netlab', 'sc200.html#home', 'sc200.html#obj-2-1b', 'sc200.html#kql', 'ms700.html#home', 'ms700.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#home', 'secplus.html#dom-1', 'secplus.html#packets', 'secplus.html#breakin', 'secplus.html#firewall', 'pages/az900.html#home', 'pages/az900.html#day-1'].map(r => [r, 'the menu hides and comes back in one calm movement, and nothing else changes', async p => {
+  ...['home', 'obj-1-2', 'lab', 'netlab', 'sc200.html#home', 'sc200.html#obj-2-1b', 'sc200.html#kql', 'sc200.html#desk', 'ms700.html#home', 'ms700.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#home', 'secplus.html#dom-1', 'secplus.html#packets', 'secplus.html#breakin', 'secplus.html#firewall', 'pages/az900.html#home', 'pages/az900.html#day-1'].map(r => [r, 'the menu hides and comes back in one calm movement, and nothing else changes', async p => {
     await p.setViewportSize({ width: 1440, height: 810 }); await p.waitForTimeout(500);
     for (const press of ['.side .brand', '.top .menu']) { const bad = await slideMenu(p, press); assert(!bad.length, `${press}: ${bad.slice(0, 4).join('; ')}`); }
   }, MOTION]),
   // [page, what opens a screen inside it]. Without the second, the row only scrolls up.
   ...[
     ...['', 'sc200.html', 'ms700.html', 'secplus.html'].flatMap(c => [...(c ? ['labs'] : []), 'pbq', 'exam', 'acronyms', 'review', 'plan'].map(h => [c ? `${c}#${h}` : h, { pbq: '.pbq-card', labs: '.pbq-card', exam: '.ex-mode', acronyms: '.one-h [data-m=quiz]' }[h]])),
-    ['pages/az900.html#exam', '.ex-mode'], ['pages/az900.html#practice'], ['obj-1-2', '.tabs [data-t=quiz]'], ['secplus.html#packets', '.cs-labs button'], ['secplus.html#breakin', '.bi-labs button'], ['secplus.html#firewall', '.cs-labs button'], ['netlab'], ['sc200.html#kql'], ['ms700.html#pwsh'],
+    ['pages/az900.html#exam', '.ex-mode'], ['pages/az900.html#practice'], ['obj-1-2', '.tabs [data-t=quiz]'], ['secplus.html#packets', '.cs-labs button'], ['secplus.html#breakin', '.bi-labs button'], ['secplus.html#firewall', '.cs-labs button'], ['netlab'], ['sc200.html#kql'], ['sc200.html#desk'], ['ms700.html#pwsh'],
   ].map(([r, inside]) => [r, 'a press on the open page in the menu changes only the page, with motion on', async p => {
     await p.setViewportSize({ width: 1440, height: 810 });
     if (!await p.locator('.side .nav a.on').count()) return; // not a page of this course
@@ -1449,6 +1485,10 @@ const SCENARIOS = [
     ['lab', '#scn button', '#scn button,#scn,#brief,.topo,.labgrid>*,.termbox,.termbox>*'],
     ['netlab', '.nl-labs button', '.nl-kinds button,.nl-labs button,.nl-fix,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'],
     ['netlab', '.nl-kinds button', '.nl-kinds button,.nl-labs,.nl-fix,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'],
+    ['sc200.html#desk', '.ds-st button', '.ds-st button,.ds,.ds-l>*,.ds-l .kq-bar .btn,.ds-t,.ds-t button'],
+    ['sc200.html#desk', '.ds-t [data-tab]', '.ds-st button,.ds,.ds-l>*,.ds-l .kq-bar .btn,.ds-t,.ds-t button'],
+    ['sc200.html#desk', '.ds-ql button', '.ds-st button,.ds,.ds-l>*,.ds-l .kq-bar .btn,.ds-t,.ds-t button,.ds-ql button,.ds-m'],
+    ['sc200.html#desk', '.kq-nav.now button', '.ds-st button,.ds,.ds-l>*,.ds-l .kq-bar .btn,.ds-t,.ds-t button'],
     ['sc200.html#kql', '#kqset .lr-r button', '#kqset button,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
     ['sc200.html#kql', '#kqset .lr-g button', '#kqset .lr-g button,#kqset,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
     ['ms700.html#pwsh', '#psset .lr-r button', '#psset button,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
