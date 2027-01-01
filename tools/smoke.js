@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { loadPlaywright, serve, open, ready, routes } = require('./pw');
+const { loadPlaywright, serve, open, ready, routes, slideMenu } = require('./pw');
 
 const ROOT = path.resolve(__dirname, '..');
 const WORKERS = 4;
@@ -1261,13 +1261,17 @@ const SCENARIOS = [
     assert(r.pill && !r.left, 'the pill did not slide, or stayed behind');
     assert(a !== z && r.hs.some(h => h !== a && h !== z), `the figure jumps from ${a} to ${z}`);
   }, MOTION],
-  ['obj-1-5', 'the menu hides and comes back, and the theme changes, behind a crossfade', async p => {
-    for (const [press, kind] of [['.side .brand', 'menu'], ['.top .menu', 'menu'], ['.themebtn', 'theme']]) {
+  // Every kind of page in every guide, at the size of a 14-inch laptop.
+  ...['home', 'obj-1-2', 'lab', 'netlab', 'sc200.html#home', 'sc200.html#obj-2-1b', 'sc200.html#kql', 'ms700.html#home', 'ms700.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#home', 'secplus.html#dom-1', 'secplus.html#packets', 'secplus.html#breakin', 'pages/az900.html#home', 'pages/az900.html#day-1'].map(r => [r, 'the menu hides and comes back in one calm movement, and nothing else changes', async p => {
+    await p.setViewportSize({ width: 1440, height: 810 }); await p.waitForTimeout(500);
+    for (const press of ['.side .brand', '.top .menu']) { const bad = await slideMenu(p, press); assert(!bad.length, `${press}: ${bad.slice(0, 4).join('; ')}`); }
+  }, MOTION]),
+  ['obj-1-5', 'the theme changes behind a crossfade', async p => {
+    for (const [press, kind] of [['.themebtn', 'theme']]) {
       await p.locator(press).click();
       assert(await p.evaluate(() => document.documentElement.dataset.swap) === kind, `${press} does not crossfade`);
       await p.waitForFunction(() => !document.documentElement.dataset.swap);
     }
-    assert(await p.locator('.side').isVisible() && await p.evaluate(() => document.documentElement.dataset.menu) !== 'closed', 'the menu did not come back');
   }, MOTION],
 ];
 
