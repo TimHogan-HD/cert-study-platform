@@ -137,10 +137,14 @@ export function assist(ta, pre, line, draw) {
 
   /* suggestions */
   function close() { if (owner !== me) return; pop.hidden = true; owner = null; ta.removeAttribute('aria-activedescendant'); ta.removeAttribute('aria-controls'); report(); later(); }
+  // Forgets a list that is still on its way.
+  let turn = 0;
+  const cancel = () => { turn++; };
   function suggest() {
+    const mine = ++turn;
     const q = ta.value, pos = ta.selectionStart;
     ask('suggest', { q, pos }, r => {
-      if (q !== ta.value || pos !== ta.selectionStart || document.activeElement !== ta) return;
+      if (mine !== turn || q !== ta.value || pos !== ta.selectionStart || document.activeElement !== ta) return;
       from = r.start; items = r.items.filter(i => i.kind !== 2).map(i => describe(i, q)); show();
     });
   }
@@ -195,9 +199,11 @@ export function assist(ta, pre, line, draw) {
   ta.addEventListener('input', e => {
     shift(); sure = false; hush(); draw(); report(); later();
     const c = e.data, pos = ta.selectionStart;
-    if (e.inputType === 'insertText' && c && /[\w$|( ]$/.test(c)) {
+    // A number needs no suggestions, whether or not the list was open.
+    if (/(^|\W)\d\w*$/.test(ta.value.slice(0, pos))) { cancel(); close(); }
+    else if (e.inputType === 'insertText' && c && /[\w$|( ]$/.test(c)) {
       // While a word grows, the list it opened with still fits, so it is only filtered.
-      if (open() && /\w$/.test(c) && pos > from && /^[\w$-]*$/.test(typed())) show(); else suggest();
+      if (open() && /\w$/.test(c) && pos > from && /^[\w$-]*$/.test(typed())) show(); else { close(); suggest(); }
     } else if (open() && /^delete/.test(e.inputType) && pos > from) show();
     else if (open() && c === '-') show();
     else close();
@@ -208,6 +214,7 @@ export function assist(ta, pre, line, draw) {
     if (e.isComposing) return;
     if (e.key === ' ' && e.ctrlKey) { e.preventDefault(); return suggest(); }
     if (close1 && e.key === close1 && ta.selectionStart === ta.selectionEnd && ta.value[ta.selectionStart] === close1) { e.preventDefault(); close1 = ''; ta.setSelectionRange(ta.selectionStart + 1, ta.selectionStart + 1); return close(); }
+    if (e.key === 'Escape') cancel();
     if (!open()) return;
     const w = typed(), plain = !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); moved = true; choose(cur + (e.key === 'ArrowDown' ? 1 : -1)); }
