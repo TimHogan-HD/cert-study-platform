@@ -31,7 +31,7 @@ for (const g of G) {
   g.test = s => { const f = first(s); if (s.pick < 0) return 'Tap the gate where this case stops.'; if (s.pick === f) return ''; const [open, why] = GATES[s.pick].test(s.c, s.x); return open ? `${GATES[s.pick].n} is open here. ${why}` : `${GATES[s.pick].n} is closed too, but an earlier one stops it first.`; };
 }
 export function guestgates(el) {
-  board(el, { cls: 'l14b', title: 'Which gate is closed?', hint: 'Read the settings from the top', idle: 'Tap the first gate that stops this case. Then check.', goals: G,
+  board(el, { cls: 'l14b', title: 'Which setting blocks the guest?', hint: 'Read the settings from the top', idle: 'Tap the first gate that stops this case. Then check.', goals: G,
     cap: 'A closed-looking setting is not always the reason. Ask of each gate: does it concern this person, this team, and this action?',
     html: `<ol class="l14b-g">${GATES.map((g, i) => `<li><button data-set="pick=${i}"><i>${i + 1}</i><span><b>${g.n}</b><small></small></span><em></em></button></li>`).join('')}</ol>`,
     draw(s, root, checked) {

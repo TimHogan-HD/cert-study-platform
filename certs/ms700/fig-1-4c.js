@@ -28,7 +28,7 @@ const G = [
 const panel = k => { const [n, o] = CO[k], r = (key, t, a, b) => `<div><span>${t}</span>${seg(`${k}.${key}`, [['true', a], ['false', b]], `${n}: ${t}`)}</div>`;
   return `<div class="l14c-co"><h4>${n}</h4><b>Entra: B2B direct connect with ${o}</b>${r('in', `Inbound: ${o} comes to us`, 'Allow', 'Block')}${r('out', `Outbound: we go to ${o}`, 'Allow', 'Block')}${r('trust', `Trust MFA from ${o}`, 'Yes', 'No')}<b>Entra: Conditional Access</b>${r('ca', 'Outsiders need MFA', 'Yes', 'No')}<b>Teams policy, shared channels</b>${r('inv', 'Invite external users', 'On', 'Off')}${r('join', 'Join external channels', 'On', 'Off')}</div>`; };
 export function twotenants(el) {
-  board(el, { cls: 'l14c', title: 'A door on both sides', hint: 'You run both tenants', idle: 'Follow the five checks from top to bottom. Then check.', goals: G,
+  board(el, { cls: 'l14c', title: 'Inbound and outbound access', hint: 'You run both tenants', idle: 'Follow the five checks from top to bottom. Then check.', goals: G,
     cap: 'Suppliers belongs to Contoso, and Design Review to Fabrikam. A new setting in Entra can take up to 6 hours in real life. Here it counts at once.',
     html: `<div class="l14c-in">${panel('c')}${panel('f')}</div><div class="l14c-r"></div>`,
     draw(s, root) {

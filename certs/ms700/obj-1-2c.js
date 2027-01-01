@@ -14,7 +14,7 @@ const data = {
     know: ['Predict when a message or a file is really gone', 'Say what happens when two retention policies disagree', 'Choose the right label setting for a team and a meeting, and publish it', 'Build a DLP policy that covers chats, channels, and files'],
   },
   example: {
-    title: 'One request, three policies', q: 'Support chats must go after 90 days. Posts in the channels of the Support Desk team, and the files there, must stay for 3 years. This case is made up.',
+    title: 'Plan retention policies', q: 'Support chats must go after 90 days. Posts in the channels of the Support Desk team, and the files there, must stay for 3 years. This case is made up.',
     rows: [
       ['<b>Chats</b> of the support people', ['Where do they belong? To the person', 'So choose people, not teams'], 'Location <b>Teams chats</b>, for the support staff: delete after 90 days.'],
       ['<b>Posts</b> in channels', ['They belong to the team', 'Other period, other action: a policy of its own'], 'Location <b>Teams channel messages</b>, for the team: keep for 3 years.'],

@@ -14,7 +14,7 @@ const data = {
     know: ['Recommend a meeting, an appointment, or an event', 'Tell a default from a rule, and make a rule when you need one', 'Set up Copilot so that it keeps a transcript, or keeps nothing', 'Build a template with locked options, and brand a meeting'],
   },
   example: {
-    title: 'The supplier who has to wait', q: 'People from Litware, a trusted company, wait in the lobby of Ana\'s weekly supplier talk. They should get in directly. This case is made up.',
+    title: 'Let a partner skip the lobby', q: 'People from Litware, a trusted company, wait in the lobby of Ana\'s weekly supplier talk. They should get in directly. This case is made up.',
     rows: [
       ['It happens in this one meeting. In Ana\'s other meetings, Litware gets in.', ['Change the meeting policy?', 'It would affect all her meetings', 'Those are fine'], 'Look only at what belongs to <b>one meeting</b>: options, template, label.'],
       ['Meeting options show <b>My org and guests</b>, and Ana cannot change it.', 'She did not choose this. Something locks it. The meeting has no label.', 'Look at the template she used.'],
@@ -72,7 +72,7 @@ const data = {
     { q: 'The managing director speaks to 2,500 employees. Nobody else should speak.', o: ['A large audience event', 'An ordinary meeting', 'An event up to 1,000'], a: 0, why: 'One speaks, many listen, and there are more than 1,000 people.' },
     { q: 'A clinic wants patients to get a text message before their video visit.', o: ['Town hall and a capacity pack', 'Bookings and Teams Premium', 'Webinar and Copilot'], a: 1, why: 'An appointment fits. Text reminders in Bookings need Teams Premium.' },
   ] },
-  door: { title: 'A stranger opens the meeting link', rows: [
+  door: { title: 'How anonymous join is decided', rows: [
     ['1', 'Meeting settings', '<b>Anonymous users can join a meeting</b> is on for the company. If not, the way ends here.', 'var(--d1)'],
     ['2', 'Meeting policy of the organizer', '<b>Anonymous users can join unverified</b> is on for this organizer.', 'var(--d2)'],
     ['3', 'Lobby', 'The value of the label, the locked template, or the organizer decides: wait, or walk in.', 'var(--d3)'],

@@ -20,7 +20,7 @@ const data = {
     ],
   },
   line: {
-    title: 'One line, taken apart', rows: [
+    title: 'Parts of a log line', rows: [
       ['When', '2026-12-08T15:31:49Z', 'Date, then time. The <b>Z</b> at the end means UTC, the world time.', C.off],
       ['Where', 'FS-01', 'The computer that <b>wrote</b> the line. Here it is the file server, not the attacker\'s computer.', C.host],
       ['What', 'event=4624', 'Windows numbers its events. 4624 is a successful sign-in, 4625 a failed one.', C.net],
@@ -49,7 +49,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A web server under attack', q: 'A shop\'s web server log has 90,000 lines for one day. You suspect an attack. This case is made up.',
+    title: 'Find an attack in a web log', q: 'A shop\'s web server log has 90,000 lines for one day. You suspect an attack. This case is made up.',
     rows: [
       ['A count by address: one address made 41,000 requests. The next one made 300.', 'Large numbers can be harmless, such as a search engine. A count shows where to look, and not what it is.', 'Filter for that <b>one address</b>.'],
       ['A count by status code: 40,980 times 404, and 20 times 200.', ['404 means not found, so it is guessing names.', 'The failures are only noise', 'The <b>200</b> lines are where a guess worked'], 'Leave the noise out: filter for the address, <b>without 404</b>.'],
@@ -67,7 +67,7 @@ const data = {
     ],
   },
   desk: {
-    title: 'Birchline Books: follow the attack', end: 'All names and addresses are made up. Six lines from six logs make one story: the invoice, the script, the hidden contact, the stolen account, the empty chair, and the data.',
+    title: 'Practice: trace an attack in the logs', end: 'All names and addresses are made up. Six lines from six logs make one story: the invoice, the script, the hidden contact, the stolen account, the empty chair, and the data.',
     tasks: [
       { id: '48a-in', t: 'Arrival', src: 'web', q: 'On Tuesday, Dana got an odd invoice by email. <b>Which line shows the file coming in?</b>', want: 'zip', find: ['web', 'dana paper'], hint: 'Look for a download by Dana from a site that belongs to no supplier. The address ends with the name of a file.',
         near: { page: 'Close. This line opens the page. The file came 11 seconds later.', mail: 'This is the bait. The message holds only a link. Which log shows what Dana did with it?', paperworks: 'That is a real invoice from a known supplier. Compare the names of the two sites letter by letter.' },
@@ -89,7 +89,7 @@ const data = {
     ],
   },
   path: {
-    title: 'The way of the attack through the network',
+    title: 'The path of the attack',
     intro: 'This is what the six lines describe. Watch who starts each conversation, and that every request gets a reply.',
     vb: [700, 300],
     nodes: [
@@ -159,7 +159,7 @@ ${T(['Where', 'Code', 'Meaning'], [
 ])}
 <details class="deep"><summary>Syslog severity, 0 to 7</summary><div><p>Syslog marks each message with a number. <b>Lower is worse.</b> It is on the exam: lesson 4.4 has an example for each.</p><ol start="0">
 <li>Emergency</li><li>Alert</li><li>Critical</li><li>Error</li><li>Warning</li><li>Notice</li><li>Informational</li><li>Debug</li></ol></div></details>` },
-    { id: 'time', title: 'One clock for all', covers: [0, 2], html: `
+    { id: 'time', title: 'Time zones in logs', covers: [0, 2], html: `
 <p class="lede">Two logs can only be compared on the same clock. So convert first, and compare then.</p>
 ${T(['Event', 'In the log', 'In UTC'], [
   ['Dana leaves the building', 'Door: 8 Dec, 17:32 CST', '<b>8 Dec, 23:32</b>'],
@@ -168,7 +168,7 @@ ${T(['Event', 'In the log', 'In UTC'], [
 <div data-w="ask" data-d="askTime"></div>
 <ul><li><b>Same time everywhere:</b> let all devices take their time from NTP (Network Time Protocol). A clock that is five minutes off puts events in the wrong order.</li>
 <li><b>One time zone:</b> store logs in UTC. Convert only for people who read them.</li></ul>` },
-    { id: 'parse', title: 'From thousands of lines to one', covers: [2], html: `
+    { id: 'parse', title: 'Filter and count log lines', covers: [2], html: `
 <p class="lede">Nobody reads 90,000 lines. You ask the log to do the work.</p>
 ${T(['Technique', 'What it does', 'Use it when'], [
   ['<b>Filter</b>', 'Shows only lines with a word', 'You know the user, address, or file'],
@@ -187,7 +187,7 @@ $ awk '{print $5}' auth.log | sort | uniq -c | sort -nr</pre>
 <ul><li><b>Line 1</b> filters for one address, and <b>line 2</b> leaves out what worked.</li>
 <li><b>Line 3</b> takes the fifth field of each line and counts equal ones, the most frequent first.</li>
 <li><b>Regular expressions</b> describe a pattern: <code>[0-9]+</code> means one or more digits.</li></ul>` },
-    { id: 'desk', title: 'Follow the attack', covers: [0, 2], html: `
+    { id: 'desk', title: 'Practice: trace an attack', covers: [0, 2], html: `
 <p class="lede">Now it is your case. Six questions, seven logs, one line each time.</p>
 ${T(['Name', 'Address', 'What it is'], [
   ['<b>WS-ACCT-07</b>', '10.20.5.17', 'Laptop of Dana Whitfield, accounts payable'],

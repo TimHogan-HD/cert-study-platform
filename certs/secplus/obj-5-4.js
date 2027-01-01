@@ -10,7 +10,7 @@ const data = {
     know: ['Handle a privacy request record by record, and in time', 'Tell the controller from the processor', 'Explain why a legal hold beats every deletion rule', 'Tell an attestation from an acknowledgement', 'Name the consequence of a violation by looking at who acts'],
   },
   aml: {
-    id: '54-aml', title: 'Dana checks the payments of a week', q: 'Money laundering hides where dirty money comes from. <b>Which payments should Dana report inside the company?</b>', cols: ['Payment', 'Detail'],
+    id: '54-aml', title: 'Find suspicious payments', q: 'Money laundering hides where dirty money comes from. <b>Which payments should Dana report inside the company?</b>', cols: ['Payment', 'Detail'],
     rows: [
       { c: ['Three times $9,500 in cash', 'One customer, three days in a row'], hit: true, why: 'Each one stays just under $10,000, the US limit for a report. Splitting on purpose is called structuring.' },
       { c: ['A school buys books for $12,000', 'By invoice, paid from the account of the school'], hit: false, why: 'A large amount, but the customer, the reason, and the account fit together.' },
@@ -49,7 +49,7 @@ const data = {
     ],
   },
   flow: {
-    title: 'One request travels to every copy', intro: 'A customer asks Birchline to delete the newsletter entry. Birchline is the controller, so it has to reach all the copies.',
+    title: 'How a deletion request is handled', intro: 'A customer asks Birchline to delete the newsletter entry. Birchline is the controller, so it has to reach all the copies.',
     vb: [700, 230],
     nodes: [{ id: 'cu', x: 75, y: 70, label: 'Customer' }, { id: 'bi', x: 260, y: 70, label: 'Birchline', sub: 'controller' }, { id: 'db', x: 260, y: 180, label: 'DB-01', sub: 'own copy' }, { id: 'le', x: 445, y: 70, label: 'Letterbird', sub: 'processor' }, { id: 'cl', x: 615, y: 70, label: 'Postcloud', sub: 'sub-processor' }],
     edges: [['cu', 'bi'], ['bi', 'db'], ['bi', 'le'], ['le', 'cl']],
@@ -82,7 +82,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A gym member wants to be forgotten', q: 'A gym in the EU gets a call on November 3: "Delete all my data." This case is made up.',
+    title: 'A deletion request', q: 'A gym in the EU gets a call on November 3: "Delete all my data." This case is made up.',
     rows: [
       ['The request comes by phone, and not on a form.', 'The way does not matter. But am I talking to the right person? Deleting for a stranger would be a breach.', 'Check the <b>identity</b>. Note the date: the answer is due by <b>December 3</b>.'],
       ['Training diary and photo, saved with consent.', 'The only reason was the consent, and it is gone.', '<b>Delete</b>, also at the maker of the gym app.'],
@@ -92,7 +92,7 @@ const data = {
     end: 'who is asking, what is the reason for each record, and what do I answer by which day?',
   },
   desk: {
-    title: 'The privacy inbox', end: 'All four people live in the EU, so GDPR applies to Birchline, although it is in Chicago: it sells to them.',
+    title: 'Practice: answer privacy requests', end: 'All four people live in the EU, so GDPR applies to Birchline, although it is in Chicago: it sells to them.',
     cases: [
       { id: '54-forget', t: 'Forget me', q: 'Decide what happens to each record, and by when the customer gets an answer.', from: 'Aoife Byrne, Dublin', date: 'Received November 10, 2026', letter: '"I closed my account. Please delete everything that you have about me."',
         rows: [

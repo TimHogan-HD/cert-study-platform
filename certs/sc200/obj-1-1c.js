@@ -29,7 +29,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A rule about PDF files', q: 'The rule <b>Block Adobe Reader from creating child processes</b> stops the PDF reader from starting other programs. Three weeks in audit mode gave 350 events on 9 devices. This case is made up.',
+    title: 'From audit to block', q: 'The rule <b>Block Adobe Reader from creating child processes</b> stops the PDF reader from starting other programs. Three weeks in audit mode gave 350 events on 9 devices. This case is made up.',
     rows: [
       ['350 events.', 'Tempting: "So many! This rule is not for us." But the number says only how <b>often</b> it happens, not whether anyone needs it.', 'Group the events by the program that was started.'],
       ['349 times it was <code>SignPad.exe</code>. The legal team signs contracts with it.', 'One program, one good reason. The rule need not stay off for that. An exclusion from <b>all</b> rules would give more freedom than needed.', 'Exclude SignPad.exe, for this rule only.'],
@@ -94,7 +94,7 @@ const data = {
     ],
   },
   roll: {
-    title: 'Three weeks of audit are over. What may block now?',
+    title: 'Which rules can block now?',
     rules: [
       { t: LS, n: '4,120 events, 14 devices.', found: 'Nearly all come from the browser updater. It touches the memory where Windows keeps passwords, does not need to, and updates fine without it.', ex: 'the browser updater', attack: 'A tool copies passwords from memory', app: 'Browser updates', noWarn: true, breaks: false, opens: false, want: ['block', 'none'], why: { audit: 'This is a standard protection rule, and it is known to be noisy. The number looks bad, but nothing breaks when it blocks.', rule: 'Browser updates work without it. An exclusion you do not need is only a hole.', all: 'Browser updates work without it. This opens all 19 rules for the updater.' } },
       { t: OF, n: '61 events, 4 devices.', found: 'All of them are Excel starting <code>PayExport.exe</code>, the payroll add-in of the finance team.', ex: 'PayExport.exe', attack: 'A Word macro starts PowerShell', app: 'The payroll run', breaks: true, opens: false, want: ['block', 'rule'], why: { audit: 'You know the one good program. Leave it out for this rule and block the rest. In audit mode, the macro still runs.', warn: 'The payroll team would need an administrator every 24 hours. A known program deserves an exclusion.', none: 'Payroll stops working. The audit told you so 61 times.', all: 'It works, but now none of the 19 rules watches PayExport.exe. If someone replaces that file, nothing stops it.' } },
@@ -240,7 +240,7 @@ ${[
 <li>Do not block with the rule about <b>PSExec and WMI commands</b> where Configuration Manager is used, because its client works through WMI.</li>
 <li>Be careful there with the rule about <b>WMI event subscription</b> too.</li></ul>
 <div data-w="pick" data-d="tool"></div>` },
-    { id: 'deploy', title: 'Send it out, and solve conflicts', covers: [0], html: `
+    { id: 'deploy', title: 'Roll out a policy, and solve conflicts', covers: [0], html: `
 <p class="lede">Start small, so that a mistake disturbs twelve people and not 600. And let only one place set the rules, because two places can disagree.</p>
 <div data-w="form" data-d="wiz"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>Two places set a rule</th><th>What happens</th></tr></thead><tbody>

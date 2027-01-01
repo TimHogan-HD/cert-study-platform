@@ -40,7 +40,7 @@ const data = {
     ],
   },
   ransom: {
-    title: 'Ransomware: the note comes last', rows: [
+    title: 'The stages of a ransomware attack', rows: [
       ['Entry', 'Phishing, remote desktop, or VPN', 'One account or one PC is enough.', C.spread],
       ['Passwords', 'Stealing more accounts', 'The attacker looks for one with administrator rights.', C.hide],
       ['Servers', 'Moving to where the data is', 'Sign-ins from a PC that never did this before.', C.hide],
@@ -60,7 +60,7 @@ const data = {
     ],
   },
   example: {
-    title: 'The slow laptop', q: 'Lena\'s laptop is slow, and the fan is loud. You open the list of running programs. This case is made up.',
+    title: 'A slow laptop', q: 'Lena\'s laptop is slow, and the fan is loud. You open the list of running programs. This case is made up.',
     rows: [
       ['The processor is at 95%, day and night. One program uses it all.', 'High load alone proves nothing. A backup or an update does the same.', 'Ask <b>which</b> program it is, and where it lies.'],
       ['<code>C:\\ProgramData\\svhost.exe</code>', ['Windows has <code>svchost.exe</code>, with a <b>c</b>.', 'The real one is in System32', 'So name and place are both wrong'], 'Note it: a <b>malicious process</b>. Look for what started it.'],
@@ -145,7 +145,7 @@ export default {
   data,
   widgets: { evidence: (el, d) => import('./fig-2-5a.js').then(m => m.evidence(el, d)) },
   sections: [
-    { id: 'types', title: 'Ten names, four questions', covers: [0], html: `
+    { id: 'types', title: 'Ten types of malware', covers: [0], html: `
 <p class="lede">Each name answers one question. So one program can have several names: a trojan can bring a rootkit that hides ransomware.</p>
 ${T(['Name', 'What makes it that', 'Typical trace', 'Stops it'], [
   [K('Worm', 'Spreads', 'spread'), 'Copies itself over the network. <b>No user needed</b>', 'Many PCs scan the same port', 'Patches, segmentation'],
@@ -160,7 +160,7 @@ ${T(['Name', 'What makes it that', 'Typical trace', 'Stops it'], [
   [K('Logic bomb', 'Waits', 'time'), 'Does nothing until a <b>condition</b> is true: a date, or a name that leaves the payroll', 'Damage at an exact moment', 'Code review, separation of duties'],
 ])}
 <div class="callout trap"><b>Exam trap</b> Choose the name for what the question <b>stresses</b>. "Spread without any user" is a worm, even if it encrypts files at the end.</div>` },
-    { id: 'spread', title: 'Alone or with help', covers: [0], html: `
+    { id: 'spread', title: 'Worm, virus, and trojan', covers: [0], html: `
 <p class="lede">The most tested difference: does it need a person?</p>
 ${T(['', 'Worm', 'Virus', 'Trojan'], [
   ['<b>Copies itself?</b>', 'Yes', 'Yes, into other files', 'No'],
@@ -173,7 +173,7 @@ ${T(['', 'Worm', 'Virus', 'Trojan'], [
 <p class="lede">The ransom note is the end of an attack, not the beginning. That gives you time, if you know the steps before.</p>
 <div data-w="steps" data-d="ransom"></div>
 <div data-w="ask" data-d="askFileless"></div>` },
-    { id: 'ioc', title: 'Twelve traces', covers: [1], html: `
+    { id: 'ioc', title: 'Twelve indicators of compromise', covers: [1], html: `
 <p class="lede">An indicator of compromise is evidence that something <b>may already have happened</b>. Each one also has harmless causes.</p>
 <h3>On the computer</h3>
 ${T(['Indicator', 'What it looks like', 'Be careful'], [
@@ -211,7 +211,7 @@ This program cannot be run in DOS mode.
 hxxp://update-check.example/c2
 svc-backup:Autumn2025!</pre>
 <div class="callout note"><b>Why hxxp?</b> Analysts write bad addresses this way, so that nobody opens them by accident.</div>` },
-    { id: 'cases', title: 'Six drills', covers: [0, 1], html: `
+    { id: 'cases', title: 'Practice: six cases', covers: [0, 1], html: `
 <p class="lede">First see how the signs of one case are put together. Then it is your turn.</p>
 <div data-w="worked" data-d="example"></div>
 <div data-w="evidence" data-d="cases"></div>` },

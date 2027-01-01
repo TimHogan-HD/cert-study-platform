@@ -36,7 +36,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A rule for a scanning tool', q: 'The security team wants a rule that finds a <b>network scanner</b> and isolates the device. Attackers use such tools, and so do administrators. This made-up case shows what happens before the rule is saved.',
+    title: 'Plan a custom detection', q: 'The security team wants a rule that finds a <b>network scanner</b> and isolates the device. Attackers use such tools, and so do administrators. This made-up case shows what happens before the rule is saved.',
     rows: [
       ['Run by hand over 30 days, the query finds 14 matches on two computers.', 'A dangerous tool, so each match is an attack? No. The query finds <b>programs</b>, not intentions. The action would take both computers offline.', 'Leave the action off, and look at who started the tool.'],
       ['12 of them come from one account of the network team, on one computer, every Friday.', 'Take that computer out of the scope? Then nobody would notice an attacker on it. Only <b>this account on this computer</b> is harmless.', 'Leave out exactly this combination in the query.'],
@@ -116,7 +116,7 @@ const data = {
     ],
   },
   health: {
-    title: 'The Monday check of your rules', items: [
+    title: 'What do you do with this rule?', items: [
       { q: 'A rule isolates the kiosk computers at the gate by mistake, again and again.', o: ['Hide its alerts with an alert tuning rule', 'Turn off the rule, release the computers, repair the query', 'Set the severity to Informational until the query is repaired'], a: 1, why: 'Stop the harm first. Hiding the alert or changing its severity lets the isolation go on.' },
       { q: 'Every run of a rule ends with exactly 150 alerts.', o: ['Run it more often to spread the alerts over the day', 'Leave it, the number is stable', 'Tighten the query'], a: 2, why: '150 is the limit for one run. There are more matches that you do not see.' },
       { q: 'You repaired a daily rule at 09:00. Your manager wants to see results now.', o: ['Use Run', 'Delete the rule and create it again', 'Change the frequency to every hour'], a: 0, why: 'Run starts it at once. A new rule would lose the list of what the old one did.' },
@@ -219,7 +219,7 @@ ${row(A, 'Protection (in preview)', 'Attack disruption, shielding', 'The affecte
 <li>Save it, then choose <b>Run</b>.</li>
 <li>Look at <b>Triggered alerts</b> and <b>Triggered actions</b> again.</li></ol>
 <div data-w="pick" data-d="health"></div>` },
-    { id: 'quiet', title: 'Quiet a noisy rule', covers: [1], html: `
+    { id: 'quiet', title: 'Tune a noisy rule', covers: [1], html: `
 <p class="lede">There are five ways to get fewer alerts. To choose, follow the chain: query, match, action, alert. Repair it where the mistake starts.</p>
 <div data-w="ask" data-d="askHide"></div>
 <div class="scroll"><table class="t stk"><thead><tr><th>Your choice</th><th>What happens</th><th>When it fits</th></tr></thead><tbody>

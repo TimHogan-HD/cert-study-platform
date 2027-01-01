@@ -31,7 +31,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Four hundred failed sign-ins', q: 'A Sentinel rule reports <b>400 failed sign-ins in one hour</b>, for one account, at the VPN gateway: the entrance to the office network from outside, by another maker. This case is made up.',
+    title: 'Many failed sign-ins', q: 'A Sentinel rule reports <b>400 failed sign-ins in one hour</b>, for one account, at the VPN gateway: the entrance to the office network from outside, by another maker. This case is made up.',
     rows: [
       ['All 400 come from the user\'s own company laptop, one every nine seconds.', ['The number looks like an attack. But:', 'somebody who guesses passwords seldom sits at the right laptop', 'an even rhythm looks like a program'], 'Look for the harmless reason: what changed just before the first failure?'],
       ['The user chose a new password five minutes earlier.', 'A program that still has the old password would do exactly this. It fits, but it is not proven yet.', 'Ask the user to update the saved password, and watch the log. The failures stop.'],
@@ -63,7 +63,7 @@ const data = {
     ['When do you make a generic case?', ['When there is work but no alert: a hunt, a better rule, a request.', 'It has an owner, tasks, and a due date', 'You can link the incidents that led to it']],
   ] },
   path: {
-    title: 'How a firewall log becomes your work', rows: [
+    title: 'From a firewall log to an incident', rows: [
       ['Log', 'The firewall reports a connection', 'It is not a Microsoft product, so no Defender product looks at it. Sentinel collects the log.', C.log],
       ['Rule', 'An analytics rule finds something odd', 'Here: a server sent far more data than usual. The rule names the server and the address. These are its entities.', C.rule],
       ['Alert', 'Sentinel raises an alert', 'When the workspace is connected to the Defender portal, the alert goes there.', C.rule],

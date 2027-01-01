@@ -14,7 +14,7 @@ const data = {
     know: ['Choose the kind, license, and pack for an event', 'Decide who may create events, and who may attend', 'Control registration questions and published recordings', 'Explain why an event form is locked, or an event does not start'],
   },
   example: {
-    title: 'The public course that asks for a sign-in', q: 'Hugo plans a course for customers. The registration page asks them to sign in with a Contoso account. This case is made up.',
+    title: 'Open registration to the public', q: 'Hugo plans a course for customers. The registration page asks them to sign in with a Contoso account. This case is made up.',
     rows: [
       ['Customers cannot even register.', ['Is it the lobby?', 'The lobby comes when people join', 'This is weeks earlier'], 'Look at who may <b>attend</b> the event.'],
       ['Hugo cannot choose Public in his form.', 'The form offers only what the policy leaves open. So this is not a mistake of Hugo.', 'Open the events policy he has.'],
@@ -115,7 +115,7 @@ export default {
   id: '3-1b', minutes: 55, widgets: { planner },
   summary: 'Plan webinars and town halls, which are now called events: the policy, the registration, the license, and the network. You can also repair an event form that is locked.',
   sections: [
-    { id: 'kinds', title: 'One event, one switch', covers: [1, 2], html: `
+    { id: 'kinds', title: 'Events, webinars, and town halls', covers: [1, 2], html: `
 <p class="lede">Webinar and town hall used to be two products. Now there is one <b>event</b>, with a switch in the form: <b>Optimize for large audience</b>.</p>
 ${table(WORD, [
     ['<b>Webinar</b>', 'Event up to 1k attendees (switch off)', '<code>AllowWebinars</code>, and names with <code>ForWebinar</code>'],

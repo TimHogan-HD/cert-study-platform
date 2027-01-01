@@ -29,7 +29,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A script in the log: is it the thief?', q: 'One app in the log has <code>python-requests</code> as its UserAgent. That is a script, not a Microsoft product. This case is made up.',
+    title: 'Judge an app in the log', q: 'One app in the log has <code>python-requests</code> as its UserAgent. That is a script, not a Microsoft product. This case is made up.',
     rows: [
       ['<b>Who:</b> the UserId is Ivy Chen. The permission in <code>Scopes</code> is Calendars.Read.', ['Python is what attack tools use, so I want to raise the alarm. But:', 'many honest scripts use it too', 'the sender writes the UserAgent itself, so it is a hint and no proof'], 'Do not decide yet. Read the other columns.'],
       ['<b>From where:</b> the address of the office, and the same one as for Ivy\'s Teams.', 'A thief would normally come from somewhere else. It could still be Ivy\'s own laptop, taken over.', 'Look at what was asked for.'],

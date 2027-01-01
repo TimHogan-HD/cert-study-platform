@@ -38,7 +38,7 @@ const data = {
     ],
   },
   example: {
-    title: 'The number that will not assign', q: 'Ana changed shops and should get a new Seattle number. The button Assign gives an error. This case is made up.',
+    title: 'A number that cannot be assigned', q: 'Ana changed shops and should get a new Seattle number. The button Assign gives an error. This case is made up.',
     rows: [
       ['Ana has Microsoft 365 E3, Teams Phone Standard, and a Domestic Calling Plan.', ['Is a license missing?', 'No. Phone and minutes are both there'], 'Go on to the number.'],
       ['The number is free, and comes from Microsoft. Its use is <b>Voice app</b>.', ['Is it blocked, or in the wrong country?', 'Neither. But it was ordered for a menu, not for a person'], 'Take a free number with the use <b>User</b>.'],
@@ -63,8 +63,8 @@ const data = {
     ['4', 'SBC', 'Teams tries the SBCs of that route in random order. If all fail, it takes the route with the next priority.'],
     ['5', 'Nothing left', 'With a Calling Plan or Operator Connect number, the call goes that way. Without one, it ends.'],
   ], end: 'A usage is only a label that joins a policy with routes. Without Direct Routing, only step 1 matters.' },
-  dialrule: { title: 'Four digits for the shops', q: '# four digits become a whole number\n$rule = New-CsVoiceNormalizationRule -Parent Global -Name ShopFourDigit -Pattern \'^(\\d{4})$\' -Translation \'+1206555$1\' -InMemory\nNew-CsTenantDialPlan -Identity Shops -NormalizationRules @{Add=$rule}\nGrant-CsTenantDialPlan -Identity kira.patel@contoso.com -PolicyName Shops\n\n# what does Teams make of it for Kira?\nTest-CsEffectiveTenantDialPlan -DialedNumber "0177" -Identity kira.patel@contoso.com', out: true },
-  routing: { title: 'A way out through your own SBCs', q: 'Set-CsOnlinePstnUsage -Identity Global -Usage @{Add="US and Canada"}\n\nNew-CsOnlineVoiceRoute -Identity "Seattle" -NumberPattern "^\\+1(425|206)(\\d{7})$" -Priority 1 `\n  -OnlinePstnGatewayList sbc1.contoso.com,sbc2.contoso.com -OnlinePstnUsages "US and Canada"\n\nNew-CsOnlineVoiceRoutingPolicy "US Only" -OnlinePstnUsages "US and Canada"\nGrant-CsOnlineVoiceRoutingPolicy -Identity farid.nasser@contoso.com -PolicyName "US Only"' },
+  dialrule: { title: 'Dial plan for four-digit numbers', q: '# four digits become a whole number\n$rule = New-CsVoiceNormalizationRule -Parent Global -Name ShopFourDigit -Pattern \'^(\\d{4})$\' -Translation \'+1206555$1\' -InMemory\nNew-CsTenantDialPlan -Identity Shops -NormalizationRules @{Add=$rule}\nGrant-CsTenantDialPlan -Identity kira.patel@contoso.com -PolicyName Shops\n\n# what does Teams make of it for Kira?\nTest-CsEffectiveTenantDialPlan -DialedNumber "0177" -Identity kira.patel@contoso.com', out: true },
+  routing: { title: 'Direct Routing voice route', q: 'Set-CsOnlinePstnUsage -Identity Global -Usage @{Add="US and Canada"}\n\nNew-CsOnlineVoiceRoute -Identity "Seattle" -NumberPattern "^\\+1(425|206)(\\d{7})$" -Priority 1 `\n  -OnlinePstnGatewayList sbc1.contoso.com,sbc2.contoso.com -OnlinePstnUsages "US and Canada"\n\nNew-CsOnlineVoiceRoutingPolicy "US Only" -OnlinePstnUsages "US and Canada"\nGrant-CsOnlineVoiceRoutingPolicy -Identity farid.nasser@contoso.com -PolicyName "US Only"' },
   askParis: {
     q: 'Farid uses Direct Routing and has no Calling Plan. He reaches Seattle. When he dials +33 and a number in Paris, the call ends at once. What do you change?',
     o: [
@@ -243,7 +243,7 @@ ${table(LINE, ['<b>How many</b>', '1', '1', 'Up to 9'], ['<b>Calls out</b>', 'Ye
 <li><b>A Calling Plan license</b> should stay until the new number is in place. Without it, the user cannot call.</li>
 <li><b>Older samples</b> write -PhoneNumber and -PhoneNumberType. The names today are -TelephoneNumber and -NumberType, and the old ones still work.</li>
 <li><b>Multiple lines</b> came in May 2026 and are not available in India. Older material says one number for each person.</li></ul></div></details>` },
-    { id: 'rules', title: 'Dial plans and the way out', covers: [2], html: `
+    { id: 'rules', title: 'Dial plans and voice routes', covers: [2], html: `
 <p class="lede">Two settings are mixed up most. A <b>dial plan</b> says which number was meant. A <b>voice routing policy</b> says which way the call leaves.</p>
 <div data-w="steps" data-d="path"></div>
 <h3>Dial plan</h3>

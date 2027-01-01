@@ -82,7 +82,7 @@ const data = {
     ],
   },
   example: {
-    title: 'The page is there, but nobody can open it', q: 'A school moves a new page from a home folder to its web server. The browser shows <b>403 Forbidden</b>. This case is made up.',
+    title: 'A web page blocked by SELinux', q: 'A school moves a new page from a home folder to its web server. The browser shows <b>403 Forbidden</b>. This case is made up.',
     rows: [
       ['<code>ls -l</code> shows that everybody may read the file.', 'So the normal permissions are fine. The tempting fix, <code>chmod 777</code>, would open the file to all and change nothing.', 'Ask the second guard: is SELinux on?'],
       ['<code>getenforce</code> answers <code>Enforcing</code>.', 'Then a wrong <b>label</b> can block the web service, whatever the permissions say.', 'Search the log for what was denied: <code>ausearch -m avc -ts recent</code>'],
@@ -116,7 +116,7 @@ export default {
   data,
   widgets: { harden: (el, d) => import('./fig-4-1b.js').then(m => m.harden(el, d)) },
   sections: [
-    { id: 'hard', title: 'Take away what nobody needs', covers: [0], html: `
+    { id: 'hard', title: 'Hardening steps', covers: [0], html: `
 <p class="lede">Everything that is on can be attacked. <b>Hardening</b> makes that surface smaller.</p>
 ${T(['Step', 'Why', 'On WS-SALES-03'], [
   ['<b>Install updates</b>', 'Attackers use holes that are long known', 'Automatic, at night'],

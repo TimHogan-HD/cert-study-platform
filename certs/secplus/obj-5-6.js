@@ -31,7 +31,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Reading the test of a hotel', q: 'A hotel sends a harmless false email to 200 employees. 190 arrive. This case is made up.',
+    title: 'Evaluate a phishing test', q: 'A hotel sends a harmless false email to 200 employees. 190 arrive. This case is made up.',
     rows: [
       ['19 people followed the link.', ['19 of what? Ten emails never arrived.', 'Nobody can fall for an email that is not there', '19 of <b>190</b>, not of 200'], '<b>Click rate: 10%.</b>'],
       ['8 of them typed their password.', 'This is the real damage. In an attack, eight accounts would be lost.', '8 of 190 is about <b>4%</b>.'],
@@ -110,7 +110,7 @@ const data = {
     ],
   },
   cycle: {
-    title: 'The program, once around', rows: [
+    title: 'The training program cycle', rows: [
       ['Measure', 'Take a baseline first', 'One test before the training shows where you start. Without it, you can\'t prove any progress.', C.see],
       ['Choose', 'Who needs what', 'Look at roles, results, and new kinds of attacks. Then choose type, delivery, and topic.', C.plan],
       ['Train', 'Short and often', 'Five minutes a month stay in mind longer than one hour a year.', C.act],
@@ -119,7 +119,7 @@ const data = {
     end: 'Rates are quantitative. Interviews and comments are qualitative. You need both: the number shows what happens, and people tell you why.',
   },
   bec: {
-    title: 'A false change of bank details', intro: 'The attacker has taken over a mailbox of a real supplier. So the address is right, there is no link, and no filter finds anything.',
+    title: 'How business email compromise works', intro: 'The attacker has taken over a mailbox of a real supplier. So the address is right, there is no link, and no filter finds anything.',
     lanes: ['Attacker', 'Dana', 'Supplier'], scen: [{ name: 'BEC', steps: [
       { a: 0, b: 1, l: '"We have a new bank account"', t: 'The email comes from the real address and answers a real conversation about an invoice.' },
       { a: 1, b: 1, l: 'Stops: money and a change', t: 'Every request to change bank details is checked, also when it looks perfect. That is a <b>rule</b>, so Dana does not have to judge.' },

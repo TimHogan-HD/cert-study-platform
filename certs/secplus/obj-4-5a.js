@@ -28,7 +28,7 @@ const data = {
     ],
   },
   proof: {
-    title: 'Identity proofing: is this person who they say they are?', rows: [
+    title: 'Identity proofing', rows: [
       ['1', 'Resolution: which person is it?', 'Collect enough facts to point to exactly one person: name, date of birth, address.', C.a],
       ['2', 'Validation: is the evidence real?', 'Check that the passport or license is genuine, still valid, and says the same.', C.d],
       ['3', 'Verification: does it belong to this person?', 'Compare the face with the photo, on the spot or by video. A real passport can be a stolen one.', C.b],
@@ -54,7 +54,7 @@ const data = {
     ],
   },
   exWho: {
-    title: 'A contractor account that nobody closed', q: 'You check the accounts of a small clinic. One of them looks odd. This case is made up.',
+    title: 'A dormant contractor account', q: 'You check the accounts of a small clinic. One of them looks odd. This case is made up.',
     rows: [
       ['<code>ext-paint02</code>, a contractor. Last sign-in: eight months ago.', 'It is <b>dormant</b>: nobody uses it. Nobody would notice either if a stranger did.', 'Find out who asked for the account.'],
       ['The person who asked for it left in spring.', 'Now it is also <b>orphaned</b>: nobody is responsible for it.', 'Ask the head of the department. No answer means: <b>not needed</b>.'],
@@ -126,7 +126,7 @@ const data = {
     ],
   },
   policy: {
-    title: 'Rule on paper, or enforced by a system?', buckets: ['Logical/technical', 'Administrative/business'], items: [
+    title: 'Logical or administrative control?', buckets: ['Logical/technical', 'Administrative/business'], items: [
       ['An account locks after 10 wrong passwords', 'Logical/technical', 'The system does it by itself.'],
       ['"Managers answer an access request within two days"', 'Administrative/business', 'People have to follow it.'],
       ['Sign-in from abroad needs a security key', 'Logical/technical', 'The sign-in system checks it each time.'],
@@ -150,7 +150,7 @@ export default {
   data,
   widgets: { access: (el, d) => import('./fig-4-5a.js').then(m => m.access(el, d)) },
   sections: [
-    { id: 'life', title: 'From the first day to the last', covers: [0], html: `
+    { id: 'life', title: 'Provisioning and deprovisioning', covers: [0], html: `
 <p class="lede"><b>Provisioning</b> user accounts gives people access. <b>Deprovisioning</b> takes it away. In between, the job can change.</p>
 <div data-w="steps" data-d="cycle"></div>
 <div data-w="ask" data-d="askDisable"></div>

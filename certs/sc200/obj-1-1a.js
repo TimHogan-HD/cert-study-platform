@@ -28,7 +28,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Twelve alerts from the warehouse', q: 'The alert <b>Suspicious scheduled task</b> came 12 times in two weeks. A scheduled task starts a program at a set time. This case is made up.',
+    title: 'Tune a repeated alert', q: 'The alert <b>Suspicious scheduled task</b> came 12 times in two weeks. A scheduled task starts a program at a set time. This case is made up.',
     rows: [
       ['All 12 come from warehouse computers. Each time, <code>LabelPrint.exe</code> made the task.', ['Tempting: "Always harmless, so hide this alert type." But:', 'attackers make scheduled tasks too, so that their program starts again', 'the type covers them as well'], 'Write the rule about the <b>cause</b>, LabelPrint.exe, not about the alert.'],
       ['Every time the same folder under Program Files, and the same signer: the company that signed the file.', 'Anyone can name a file LabelPrint.exe. The right name in the right folder with the right signature is much harder to copy.', 'Join name, folder, and signer with AND.'],
@@ -119,13 +119,13 @@ const data = {
     ],
   },
   check: {
-    title: 'Before you tune: who set it off?', tasks: [
+    title: 'Try it: find the devices behind an alert', tasks: [
       { id: '11a-who', t: 'Which devices', q: 'The same alert, <code>Suspicious PowerShell command line</code>, fired twice in the practice week. Everybody says "that is just the backup". <b>Show the devices in those alerts.</b> The device rows in AlertEvidence have the entity type <code>Machine</code>.', s: 'AlertEvidence\n| where Title == "Suspicious PowerShell command line"\n', a: 'AlertEvidence\n| where Title == "Suspicious PowerShell command line"\n| where EntityType == "Machine"\n| project Timestamp, DeviceName', need: ['Timestamp', 'DeviceName'], hint: 'Add <code>| where EntityType == "Machine"</code>, then <code>| project Timestamp, DeviceName</code>.', note: 'Two devices, not one. FILE-01 runs the backup. AP-LT-07 is a laptop, and it runs no backup.' },
       { id: '11a-parent', t: 'What started it', q: 'Now look at what started PowerShell with a hidden or encoded command. Count the starts <b>by device and by the program that started it</b> (<code>InitiatingProcessFileName</code>).', s: 'DeviceProcessEvents\n| where FileName =~ "powershell.exe"\n| where ProcessCommandLine has_any ("EncodedCommand", "enc")\n| summarize ', a: 'DeviceProcessEvents\n| where FileName =~ "powershell.exe"\n| where ProcessCommandLine has_any ("EncodedCommand", "enc")\n| summarize Starts = count() by DeviceName, InitiatingProcessFileName', hint: 'Finish the last line: <code>summarize Starts = count() by DeviceName, InitiatingProcessFileName</code>.', note: 'Six starts by BackupAgent.exe are the backup. The one by RemoteSupport.exe is the attack. The starting program is your condition.' },
     ],
   },
   queue: {
-    title: 'Clean this queue without losing the attack',
+    title: 'Practice: tune an alert queue',
     groups: [
       { k: 'ps', t: 'Suspicious PowerShell command line', src: 'Defender for Endpoint', n: 29, attack: 1, about: 'BackupAgent.exe on FILE-01 runs an approved script each night. That explains 28 of them. <b>Nobody needs a record of it.</b>', when: 'BackupAgent.exe started it', want: ['hide', 'cond'], leave: 'You open 29 alerts by hand. After the tenth backup, the odd one is easy to miss.', join: 'Nothing changes. Defender already correlates its own alerts.', all: 'The 29th alert came from RemoteSupport.exe on AP-LT-07: the attack. Your rule hides it too.', cond: { hide: 'The 28 backup alerts are gone. The one from RemoteSupport.exe stays.', resolve: 'The right 28 alerts, but each still makes a resolved incident that nobody asked for.', behavior: 'The right 28 alerts, but the backup now fills the behavior tables that hunters read.' }, hint: 'The backup is pure noise, and nobody needs a record. Hide it, but only when BackupAgent.exe is the cause.' },
       { k: 'scan', t: 'Network scans', src: 'Defender for Endpoint', n: 28, attack: 0, about: 'The team\'s own scanner, SCAN-01, looks for weak spots every night. <b>The manager wants the number of scans every month.</b>', when: 'the device is SCAN-01', want: ['resolve', 'cond'], leave: '28 alerts to open and close by hand, always with the same answer.', join: 'Nothing changes. Defender already correlates its own alerts.', all: 'The scanner is quiet, but so is anyone else who scans your network. The first sign of an attacker would be gone.', cond: { hide: 'Quiet, but hidden alerts make no incident, so the manager\'s list stays empty.', resolve: 'Each scan is closed by itself and still counted. A scan from another device stays open.', behavior: 'Quiet, but there is no alert or incident left to count.' }, hint: 'The manager wants to count them. Resolve keeps a closed record of each one. Limit it to SCAN-01.' },
@@ -147,7 +147,7 @@ const data = {
     ],
   },
   merge: {
-    id: '11a-merge', title: 'Which pairs stay apart?', q: 'Each row is two incidents about the same attack. <b>Tap the pairs that Defender will not merge.</b>', cols: ['First incident', 'Second incident'],
+    id: '11a-merge', title: 'Which alerts does Defender not merge?', q: 'Each row is two incidents about the same attack. <b>Tap the pairs that Defender will not merge.</b>', cols: ['First incident', 'Second incident'],
     rows: [
       { c: ['Email alert about Sam', 'Endpoint alert about Sam\'s laptop'], hit: false, why: 'Merges. Different products are no problem: joining them is the whole point.' },
       { c: ['Assigned to Ana', 'Assigned to Ben'], hit: true, why: 'Stays apart. Two owners mean that two people are working. Give both the same owner.' },
@@ -239,7 +239,7 @@ ${row(['', 'By default', 'Where to change it'], 'Sentinel analytics rules', '<b>
 <li>A change counts for new alerts only.</li>
 <li>When two incidents merge, one is closed and gets the tag <b>Redirected</b>. You cannot choose which one.</li>
 <li>Defender for Endpoint can also keep incidents apart by device group. Microsoft does not recommend it in general.</li></ul>` },
-    { id: 'names', title: 'Three things called suppression', covers: [1], html: `
+    { id: 'names', title: 'Suppression in three products', covers: [1], html: `
 <p class="lede">Read which product the question names. Then ask whether the detection still runs. That is the difference that matters.</p>
 <div class="scroll"><table class="t stk"><thead><tr><th>Where</th><th>What it does</th><th>Is the alert made?</th></tr></thead><tbody>
 ${row(['', 'What it does', 'Is the alert made?'], 'Defender XDR: alert tuning, once called alert suppression', 'Hides, resolves, or turns the alert into a behavior', 'Yes, and hunting still finds it')}

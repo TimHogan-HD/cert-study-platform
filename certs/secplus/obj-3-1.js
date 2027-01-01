@@ -66,7 +66,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A clinic asks for "the cloud"', q: 'A clinic has patient records, an online booking page, and a scanner that runs on old software. It asks for <b>one</b> model for all three. This case is made up.',
+    title: 'Choose a model for a clinic', q: 'A clinic has patient records, an online booking page, and a scanner that runs on old software. It asks for <b>one</b> model for all three. This case is made up.',
     rows: [
       ['By law, the records must stay in the country, and only the clinic may use them.', 'This need can\'t bend. It rules out a cloud without a fixed region.', 'Records: <b>private cloud</b>, or a region in the country.'],
       ['The booking page is overrun every Monday, and quiet otherwise.', 'Own servers for Mondays would idle for six days. The page holds little sensitive data.', 'Booking: <b>public cloud</b>, which grows and shrinks.'],
@@ -175,7 +175,7 @@ ${T(['Term', 'Answers', 'Gain', 'Risk'], [
 Plan: 0 to add, 1 to change, 0 to destroy.</pre>
 <ul><li><b>Drift:</b> reality has moved away from the file. Here the plan would close the storage again.</li>
 <li><b>Keep the files safe:</b> put them under version control, keep a backup offline, and never write passwords into them.</li></ul>` },
-    { id: 'ot', title: 'Machines and gaps', covers: [0], html: `
+    { id: 'ot', title: 'OT, IoT, and air gaps', covers: [0], html: `
 <p class="lede"><b>OT</b> means computers that move real things: pumps, doors, heating, assembly lines. An error there is not a lost file. It can hurt someone.</p>
 ${T(['', 'IT in the office', 'OT in the factory'], [
   ['<b>First worry</b>', 'Keep data secret', 'Safety of people, and keep running'],

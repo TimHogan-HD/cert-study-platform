@@ -20,7 +20,7 @@ const data = {
     ],
   },
   road: {
-    title: 'From a found flaw to a line in your scan',
+    title: 'How a CVE number is made',
     intro: 'A CVE number does not appear by itself. This is the usual way, when everybody cooperates.',
     lanes: ['Finder', 'Vendor', 'CVE list', 'Your scanner'], scen: [{ name: 'CVE', steps: [
       { a: 0, b: 1, l: 'I found a flaw', t: 'A researcher tells the maker of the software first, in private. That gives time for a fix.' },
@@ -31,7 +31,7 @@ const data = {
     ] }],
   },
   bars: {
-    title: 'Log4Shell: one flaw, four scores',
+    title: 'How the CVSS score of Log4Shell changes',
     rows: [
       ['Attacked', 9.3, 'Critical', C.crit, 'E:A. Used in real attacks. Also assumed when nobody fills in E.'],
       ['Proof of concept', 8.9, 'High', C.high, 'E:P. Sample code is public, but no attacks are known.'],
@@ -70,7 +70,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Two findings, one free hour', q: 'A dentist\'s office has a scan report with two rows, and a technician with one hour. This case is made up.',
+    title: 'Choose which finding to fix', q: 'A dentist\'s office has a scan report with two rows, and a technician with one hour. This case is made up.',
     rows: [
       ['Row A: CVSS 9.3, on a lab PC that has no network connection.', 'Critical, so it looks like the first job. But an attacker would have to stand in front of it.', 'Do not decide yet. Look at row B.'],
       ['Row B: CVSS 7.1, on the public booking server.', ['Lower score, but the whole internet can reach it.', 'So the next question: does anybody use it?'], 'Look up the CVE number in a list of <b>exploited</b> flaws.'],
@@ -140,7 +140,7 @@ export default {
   data,
   widgets: { queue: (el, d) => import('./fig-2-1.js').then(m => m.queue(el, d)), scorebars: (el, d) => import('./fig-2-1.js').then(m => m.scorebars(el, d)) },
   sections: [
-    { id: 'words', title: 'Four words that are not the same', covers: [0], html: `
+    { id: 'words', title: 'Vulnerability, exploit, threat, and risk', covers: [0], html: `
 <p class="lede">These words often stand next to each other as answers. Each one means something else.</p>
 ${T(['Word', 'Plain meaning', 'At Birchline Books'], [
   ['<b>Vulnerability</b>', 'A weakness', 'The VPN gateway is missing a patch'],
@@ -155,7 +155,7 @@ ${T(['', 'Likelihood', 'Impact'], [
   ['<b>Goes down with</b>', 'Patches, MFA, fewer open services', 'Backups, separated networks, less data stored'],
 ])}
 <div data-w="ask" data-d="askWord"></div>` },
-    { id: 'cve', title: 'One name for one flaw', covers: [1], html: `
+    { id: 'cve', title: 'CVE numbers', covers: [1], html: `
 <p class="lede">Without a <b>CVE</b> number, a scanner, a vendor, and the news would call the same flaw three things.</p>
 <pre class="code">CVE-2021-44228
     |    |

@@ -100,7 +100,7 @@ export const GRIDS = [
       { label: 'Adatum people can take part in a shared channel of Proseware.', cells: [pick(['Yes', 'No'], 1, 'Outbound direct connect at Adatum is blocked, so its people cannot leave.')] },
       { label: 'Adatum can invite a Proseware employee as a guest to a team.', cells: [pick(['Yes', 'No'], 0, 'Guests use B2B collaboration, which is open. As a guest, the person can also register for MFA at Adatum.')] },
     ] },
-  { id: 'ms-devlic', topic: 'devlic', title: 'License the new floor', obj: '1-5a', dom: 1, mins: 3, type: 'grid', dnd: true, reuse: true,
+  { id: 'ms-devlic', topic: 'devlic', title: 'Choose licenses for an office', obj: '1-5a', dom: 1, mins: 3, type: 'grid', dnd: true, reuse: true,
     brief: 'A company opens a floor. It has no Teams Rooms licenses yet. Give each account the license it needs, at the <b>lowest cost</b>. A license can be used more than once, and one stays unused.',
     cols: ['Account', 'License'],
     rows: [

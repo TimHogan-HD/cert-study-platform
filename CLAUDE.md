@@ -127,7 +127,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Amber title bars mean "your turn", and nothing else.** A figure that asks is amber until it is done, and one that informs never is. Hands-on practice pages have none.
 - **The page being read has an outline in the lesson menu,** in every course and the AZ-900 cram.
 - **Write for beginners,** and spell out acronyms.
-- **Name a lab after its topic or its job,** in a few plain words ("DHCP traffic", "Set up device groups"). No story, joke or riddle. If the plain name gives the answer away, name what the reader looks at.
+- **Name a lab, a figure or a section after its topic or its job,** in a few plain words ("DHCP traffic", "Set up device groups"). No story, joke or riddle. If the plain name gives the answer away, name what the reader looks at.
 - **Colours come from the tokens** at the top of `app.css`, which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels.
 - **Slate blue surfaces, quiet colour.** Plain grey read as monotone, and saturated colour everywhere read as artificial, so stay between the two. The surfaces are the same slate blue on every page: `--page` is behind everything, `--panel` is the inside of a figure, `--bg` is a box on either, and `--panel2` is table heads. The dark page is not near-black.
 - **Colour only where it tells the reader something.** A lesson's page head (`--head`), labels (`--lab`) and small marks take its domain's hue, which `js/app.js` sets on the root (`--dom`, `--deep`, `--tint`). Figure title bars (`--bar`) stay slate.

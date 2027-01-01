@@ -125,7 +125,7 @@ export const GRIDS = [
       { label: 'Audio, source port on the client', cells: [pick(PORTS, 5, 'Client audio starts from 50,000 to 50,019. The next 20 ports are for video.')] },
       { label: 'Signaling from your SBC to Microsoft', cells: [pick(PORTS, 4, 'An SBC speaks SIP over TLS to port 5061.')] },
     ] },
-  { id: 'ms-teamlabel', topic: 'teamlabel', title: 'Bring a team label into service', obj: '1-2c', dom: 1, mins: 3, type: 'grid', dnd: true,
+  { id: 'ms-teamlabel', topic: 'teamlabel', title: 'Set up a sensitivity label for teams', obj: '1-2c', dom: 1, mins: 3, type: 'grid', dnd: true,
     brief: 'In your tenant, the scope Groups &amp; sites is greyed out in the label wizard. You need a label that blocks guests in confidential teams. A pilot group tests it before everybody gets it. Put the steps in order. Two steps are not needed.',
     cols: ['Order', 'Step'], rows: [
       { label: 'Step 1', cells: [pick(LSTEPS, 0, 'Labels for teams are off until this Entra ID setting is on.')] },

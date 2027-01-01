@@ -19,7 +19,7 @@ const data = {
     ],
   },
   example: {
-    title: 'An invoice from Paperworks', q: 'Dana gets a mail from a supplier. The mail server has already written its result into the header. This case is made up.', rows: [
+    title: 'Check an email header', q: 'Dana gets a mail from a supplier. The mail server has already written its result into the header. This case is made up.', rows: [
       ['<code>From: billing@paperworks.example</code>', 'This is the sender that Dana sees. So the question is whether <b>this domain</b> stands behind the mail.', 'Note it: paperworks.example.'],
       ['<code>spf=pass</code> and <code>dkim=pass</code>', 'Two passes look good. But a pass always belongs to <b>some</b> domain. Which one?', 'Read on, up to the names behind each pass.'],
       ['<code>smtp.mailfrom</code> and <code>header.d</code> both say bulk-sender.example.', 'The attacker passed the checks for <b>their own</b> domain. Neither one fits the From line.', 'Count both as worthless here.'],
@@ -28,7 +28,7 @@ const data = {
     end: 'first the From domain, then the domain behind each pass, and only then the word "pass".',
   },
   flow: {
-    title: 'What the receiving server does before anyone sees the mail',
+    title: 'How the receiving server checks email',
     intro: 'Watch two mails. Both claim to be from Birchline. For each one, the receiver asks Birchline\'s DNS records, not the sender.',
     vb: [700, 300],
     nodes: [
@@ -58,7 +58,7 @@ const data = {
     ],
   },
   roll: {
-    title: 'From no protection to reject', rows: [
+    title: 'Roll out DMARC in steps', rows: [
       ['Step 1', 'List every system that sends mail for you', 'The mail server, the shop, the newsletter service, payroll, the ticket system. The forgotten one breaks later.', C.dns],
       ['Step 2', 'Publish SPF and turn on DKIM', 'Each sender must pass at least one check <b>for your domain</b>.', C.dns],
       ['Step 3', 'DMARC with p=none', 'Nothing is blocked. Reports arrive at the <code>rua</code> address and name who sends in your name.', C.warn],
@@ -76,7 +76,7 @@ const data = {
       ['The logo is missing', false, 'A logo decorates mail that already passed. It blocks nothing. What does the policy say?'],
     ],
   },
-  desk: { title: 'The mail desk: real or forged?', end: 'Headers and records are shortened. In a real mailbox, look for "Show original" or "View message source".' },
+  desk: { title: 'Real or forged email?', end: 'Headers and records are shortened. In a real mailbox, look for "Show original" or "View message source".' },
   place: {
     title: 'Agent or proxy?', items: [
       { q: 'Sales staff work in hotels, without a VPN. The same web rules must apply there.', o: ['Agent on each laptop', 'Proxy in the office', 'A sign in the lobby', 'SPF record'], a: 0, why: 'The agent travels with the laptop. Traffic from a hotel never reaches a proxy in the office.' },
@@ -131,7 +131,7 @@ export default {
   data,
   widgets: { maildesk: (el, d) => import('./fig-4-1c.js').then(m => m.maildesk(el, d)) },
   sections: [
-    { id: 'two', title: 'Every email has two senders', covers: [1], html: `
+    { id: 'two', title: 'The two sender addresses of an email', covers: [1], html: `
 <p class="lede">SMTP, the protocol that carries mail, does not check the sender. And one mail can name two different ones.</p>
 <pre class="code">Return-Path: &lt;x91@bulk-sender.example&gt;
 From: Ada Brooks &lt;ada.brooks@birchline.example&gt;
@@ -144,7 +144,7 @@ ${T(['', 'Envelope from', 'Header from'], [
   ['<b>Checked by</b>', 'SPF', 'DMARC'],
 ])}
 <div data-w="ask" data-d="askTwo"></div>` },
-    { id: 'three', title: 'Three checks against forged senders', covers: [1], html: `
+    { id: 'three', title: 'SPF, DKIM, and DMARC', covers: [1], html: `
 <p class="lede">The sending domain publishes three short texts in its DNS. Only its owner can write them, so a forger can't.</p>
 ${T(['Name', 'Question it answers', 'What it checks', 'Record is at'], [
   ['<b>SPF</b>', 'May this server send for the domain?', 'IP address against a list', 'The domain itself'],
@@ -194,7 +194,7 @@ Authentication-Results: mx.college.example;
 <p class="lede">Now you are the mail server. Compare the message with the records, and fill in the results yourself.</p>
 <div data-w="maildesk" data-d="desk"></div>
 <div class="callout trap"><b>Exam trap</b> A look-alike domain can pass SPF, DKIM, and DMARC. They prove <b>which domain</b> sent the mail, and not that the sender is honest.</div>` },
-    { id: 'roll', title: 'Turn it on without losing mail', covers: [1], html: `
+    { id: 'roll', title: 'Turn on DMARC safely', covers: [1], html: `
 <p class="lede">A strict policy also blocks your own senders that you forgot. So the order matters.</p>
 <div data-w="steps" data-d="roll" data-noacr></div>
 <div data-w="ask" data-d="askNone"></div>

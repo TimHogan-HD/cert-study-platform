@@ -50,7 +50,7 @@ const data = {
     ],
   },
   clock: {
-    title: 'The last 35 days of a group nobody uses, and the 30 days after', rows: [
+    title: 'Timeline of an expiring group', rows: [
       ['Day 330', 'A last look for activity', 'With a lifetime of 365 days, Entra checks about 35 days before the end. One use of the group is enough to renew it.', 'var(--ac)'],
       ['Day 335', 'First mail', 'It goes to the owners. Teams also shows them a notice. They can renew.', 'var(--warn)'],
       ['Day 350', 'Second mail', '15 days are left. A visit to a channel still saves the group.', 'var(--warn)'],
@@ -61,7 +61,7 @@ const data = {
     end: 'Owners can renew in the team settings, with <b>Renew now</b>.',
   },
   vanished: {
-    title: 'The archived team that vanished', q: 'Hugo needs a file from the archived team Summer Sale 2025, and the team is gone. Nobody deleted it by hand. This case is made up.',
+    title: 'An archived team that expired', q: 'Hugo needs a file from the archived team Summer Sale 2025, and the team is gone. Nobody deleted it by hand. This case is made up.',
     rows: [
       ['Hugo says: "But it was archived, so it was safe."', ['Archived means <b>read-only</b>', 'It does not stop the lifetime of the group'], 'Ask first <b>when</b> it was deleted. That decides if you can help.'],
       ['It is listed under <b>Deleted groups</b>, deleted 9 days ago.', ['Restore only the SharePoint site?', 'Then the file is back, but no team and no channels', 'The group holds it all together'], 'Restore the <b>group</b>. Everything is back within 24 hours.'],
@@ -79,7 +79,7 @@ const data = {
     ],
   },
   rescue: {
-    title: 'The rescue desk', items: [
+    title: 'Restore a team or a group', items: [
       { q: 'A team was deleted 12 days ago. Its files are needed today.', o: ['Restore the group', 'Restore the SharePoint site', 'Make a new team with that name'], a: 0, why: 'The group brings back team, site, mailbox, and plan together. A new team with the same name is not linked to the old content.' },
       { q: 'A team was deleted 41 days ago. A retention policy covered it.', o: ['Restore the group', 'Search for the content with eDiscovery', 'Restore it from Manage teams'], a: 1, why: 'After 30 days the team is gone. The retained content can still be found and exported.' },
       { q: 'You restored a team an hour ago. Its channels are missing.', o: ['Restore the group again', 'Ask an owner to add them', 'Wait up to 24 hours'], a: 2, why: 'The parts come back one after another. Deleting and restoring again only starts over.' },
@@ -113,7 +113,7 @@ const data = {
     end: 'In the Entra admin center: <b>ID Governance &gt; Access Reviews &gt; New access review</b>.',
   },
   lic: {
-    title: 'What does it take?', buckets: ['Nothing extra', 'Entra ID P1', 'More than P1'],
+    title: 'Which license does it need?', buckets: ['Nothing extra', 'Entra ID P1', 'More than P1'],
     items: [
       ['Archive 60 finished teams', 'Nothing extra', 'Archiving is part of Teams.'], ['Restore a deleted team', 'Nothing extra', 'So is restoring.'],
       ['Delete unused teams by themselves', 'Entra ID P1', 'That is an expiration policy.'], ['Put GRP_ in front of every group name', 'Entra ID P1', 'That is the naming policy.'], ['Let only 12 people create teams', 'Entra ID P1', 'Assigned to the 12, and to the administrator.'],
@@ -142,7 +142,7 @@ export default {
   id: '1-3a', minutes: 60, widgets: { grouplife },
   summary: 'Set the rules for the whole life of a team: who creates it, what it is called, when it expires, how it ends, and how you bring it back.',
   sections: [
-    { id: 'birth', title: 'Birth: who creates it, and its name', covers: [1, 3], html: `
+    { id: 'birth', title: 'Creation and naming', covers: [1, 3], html: `
 <p class="lede">By default, every user can create Microsoft 365 groups. Each new team is one, so teams multiply faster than anybody can sort them.</p>
 <h3>Limit who can create</h3>
 <ul><li><b>One group holds the right.</b> Need more than one? Put the others inside it.</li>
@@ -174,7 +174,7 @@ ${table(RULE, [['<b>Pattern</b>', 'Prefix, then <code>[GroupName]</code> once, t
 <li><b>Exchange has its own group naming policy.</b> If both exist, the one in Entra wins.</li>
 <li><b>New-Team</b> then needs <code>-MailNickName</code>, and it must follow the policy.</li>
 <li><b>Delete policy</b> removes the pattern and the blocked words together.</li></ul></div></details>` },
-    { id: 'expire', title: 'Use it or lose it: expiration', covers: [2], html: `
+    { id: 'expire', title: 'Expiration', covers: [2], html: `
 <p class="lede">An expiration policy gives groups a lifetime. A used group renews itself. An unused one asks its owners, and is deleted if nobody answers.</p>
 <div data-w="steps" data-d="clock"></div>
 <ul><li><b>One policy</b> for the organization. It is <b>off</b> by default.</li>
@@ -193,12 +193,12 @@ ${table(ACT, [['<b>Teams</b>', 'Visit a channel'], ['<b>SharePoint</b>', 'View, 
 <li>Scope <b>None</b> stops expiration. It does not bring back groups that already expired.</li>
 <li>A retention policy keeps the content in the background, even when the group is gone. A mailbox on legal hold is kept too.</li>
 <li>Entra's audit log lists the groups that renewed themselves.</li></ul></div></details>` },
-    { id: 'live', title: 'One life, all rules', covers: [1, 2, 3], html: `
+    { id: 'live', title: 'All group rules together', covers: [1, 2, 3], html: `
 <p class="lede">Now put the rules together. First watch somebody follow a group backwards, from the loss to the rule behind it.</p>
 <div data-w="worked" data-d="vanished"></div>
 <p><b>Your turn.</b> Read from the top to the bottom. Each rule decides what the next one gets to see.</p>
 <div data-w="grouplife"></div>` },
-    { id: 'end', title: 'The end: archive, delete, restore', covers: [4, 5], html: `
+    { id: 'end', title: 'Archive, delete, and restore', covers: [4, 5], html: `
 <p class="lede">Two questions decide how a team should end. Will anybody read it again? And must the law be able to?</p>
 ${table(END, [['<b>Readable in Teams</b>', 'Yes', 'No', 'No', 'Depends on the team'], ['<b>Undo</b>', 'Any time', '30 days', '30 days', 'Not needed'], ['<b>Counts toward a user\'s 1,000 teams</b>', 'Yes', 'No', 'No', 'Yes, while the team exists'], ['<b>Best for</b>', 'Finished, may be read later', 'Made by mistake', 'Dead teams nobody knows', 'Content the law says to keep']])}
 <h3>Archive</h3>
@@ -231,7 +231,7 @@ ${table(SYM, [['Not under Deleted groups', 'More than 30 days, or deleted for go
 <li><b>A single file</b> comes back from the recycle bin of the SharePoint site.</li>
 <li><b>Gone at once:</b> <code>Remove-MgDirectoryDeletedItem</code> deletes a group for good. There is no undo.</li>
 <li><b>A flow</b> that posts to an archived channel fails.</li></ul></div></details>` },
-    { id: 'review', title: 'Access reviews: do these people still belong?', covers: [6], html: `
+    { id: 'review', title: 'Access reviews', covers: [6], html: `
 <p class="lede">All rules so far act on the whole group. An access review acts on its people. It asks a person: should they still have access?</p>
 <div data-w="ask" data-d="askReview"></div>
 ${table(TOOL, [['Guests who never left', '<b>Access review</b>', 'Somebody confirms each one'], ['Teams nobody uses', '<b>Expiration policy</b>', 'Removes the group'], ['Members should always equal a department', '<b>Dynamic membership</b>', 'A rule adds and removes them'], ['Access on request, with approval and an end date', '<b>Access package</b> (entitlement management)', 'Controls the way in'], ['A team lost its owner', '<b>Ownerless group policy</b>', 'Asks active members to take over'], ['Content must be kept', '<b>Retention policy</b>', 'Acts on content, not on people']])}

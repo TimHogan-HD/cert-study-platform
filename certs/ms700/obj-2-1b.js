@@ -68,7 +68,7 @@ const data = {
     notes: ['Entra has to know that groups may carry labels. You use Microsoft Graph PowerShell for this.', 'It copies the labels to Entra. First sign in with Connect-IPPSSession.', 'Without this scope, a label works only for files, emails, or meetings.', 'Users see only labels that a policy brings to them. Wait an hour or more for a new label.', 'The owner does it in Teams, or an administrator in Manage teams.'],
   },
   triage3: {
-    title: 'Three calls before nine', q: 'Dan at the help desk takes three calls. Each time, he first asks who the change is for. The cases are made up.',
+    title: 'Three support calls', q: 'Dan at the help desk takes three calls. Each time, he first asks who the change is for. The cases are made up.',
     rows: [
       ['"Nobody answers join requests in our team."', ['One team', 'Manage teams shows <b>0 owners</b>'], 'Open the team, <b>Members</b>, and make an active member the owner.'],
       ['"We need Box in our teams, but it is not there."', ['Nobody has it, so it is no policy', 'A switch for all'], '<b>Teams settings</b>, section Files. Turn on Box for everybody, or for nobody.'],
@@ -77,7 +77,7 @@ const data = {
     end: 'one team, all people, or some people? Compare two people or two teams, and you see the level.',
   },
   deploy: {
-    title: 'Flexible teams for all shops', steps: ['Clean the location data in Entra', 'Choose the groups of workers', 'Choose the attribute for the location', 'Set the prefix and the template', 'Choose the owners', 'Finish the setup, and wait some hours', 'Deploy the locations you choose'],
+    title: 'Dynamic frontline teams for all shops', steps: ['Clean the location data in Entra', 'Choose the groups of workers', 'Choose the attribute for the location', 'Set the prefix and the template', 'Choose the owners', 'Finish the setup, and wait some hours', 'Deploy the locations you choose'],
     notes: ['Each different value becomes a team. Harbor and Harbour would be two shops.', 'The people who will become members.', 'City, for example, or your own field that starts with extension_.', 'The names become prefix-location. The template must be in US English.', 'Each location needs at least one, with a Teams license.', 'Teams reads the people and their locations.', 'Making the teams takes some hours again.'],
   },
   static: `New-CsBatchTeamsDeployment -TeamsFilePath "C:\\Shops\\Teams.csv" \`

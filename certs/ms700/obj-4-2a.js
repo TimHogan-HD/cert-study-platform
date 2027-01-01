@@ -96,7 +96,7 @@ export default {
   id: '4-2a', minutes: 55, widgets: { helpdesk },
   summary: 'Find out where a Teams fault sits before you repair anything. Collect logs, know when the cache matters, and fix installation, update, and sign-in problems.',
   sections: [
-    { id: 'split', title: 'Halve the problem first', covers: [2, 4], html: `
+    { id: 'split', title: 'Narrow down the problem', covers: [2, 4], html: `
 <p class="lede">The first two questions cost a minute and save an hour. Does it fail on the web too? Is it one person or many?</p>
 ${table(['What you find', 'Look at'], [
   ['The web works, the app fails', 'The PC: version, WebView2, cache, antivirus, drivers'],
@@ -143,7 +143,7 @@ ${table(['', 'MS Teams Support Log Files', 'Weblogs'], [
 <li><b>Remote logs</b> hold no screenshots, memory dumps, or Windows event logs. They fail if a commercial and a government account are both signed in.</li>
 <li><code>Get-CsTeamsRemoteLogCollectionConfiguration</code> shows the setting of your tenant.</li></ul><div data-w="pscode" data-d="roomlog"></div></div></details>
 <details class="deep"><summary>Where the logs lie on the disk</summary><div><div data-w="pscode" data-d="paths"></div><p>Older texts, and some of Microsoft's own pages, still show the last one.</p></div></details>` },
-    { id: 'cache', title: 'The cache: seldom the answer', covers: [1], html: `
+    { id: 'cache', title: 'When to clear the cache', covers: [1], html: `
 <p class="lede">The cache holds local copies, so that Teams starts faster. Think of a photocopy: throwing it away helps only when the copy is wrong, not the original.</p>
 <div data-w="ask" data-d="askCache"></div>
 ${table(['Clearing it helps', 'It does not help'], [

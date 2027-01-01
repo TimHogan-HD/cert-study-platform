@@ -46,7 +46,7 @@ const GOALS = [
     test: s => { const r = outcome(s); return r.no || (s.way === 'scratch' ? '' : 'A template would work too. But the editors asked for no special channels. Take the simplest start.'); }, ok: 'The site stays as it is. Make a new team, and add the news site as a tab.' },
 ];
 export function teamstart(el) {
-  board(el, { cls: 'l21a', title: 'From what do you make this team?', hint: 'Five cases', idle: 'Choose a start, and watch what comes along. Then check.', goals: GOALS,
+  board(el, { cls: 'l21a', title: 'Choose how to create the team', hint: 'Five cases', idle: 'Choose a start, and watch what comes along. Then check.', goals: GOALS,
     cap: 'Private and shared channels are not in a template. A copy leaves out shared channels.',
     html: `<div class="l21a-h dstk">${HAVE.map((h, i) => `<div data-h="${i}"><h4>There is: ${h.name}</h4><dl><dt>What it is</dt><dd>${h.kind}</dd><dt>People</dt><dd>${h.people}</dd><dt>Files</dt><dd>${h.files}</dd><dt>Messages</dt><dd>${h.posts}</dd></dl></div>`).join('')}</div>
 <div class="l21a-w"><h4>Start the new team</h4>${seg('way', WAYS, 'Start the new team')}<div class="dstk">${WAYS.map(([k]) => `<div data-o="${k}">${k === 'team' ? `<b>Copy these parts</b><div class="l21a-p">${PARTS.map(([v, t]) => `<button data-tog="parts=${v}">${t}</button>`).join('')}</div>` : k === 'site' ? `<b>First connect the site to a new Microsoft 365 group?</b>${seg('prep', [['false', 'No'], ['true', 'Yes']], 'Connect the site first')}` : `<p>${NOTE[k]}</p>`}</div>`).join('')}</div></div>
@@ -66,5 +66,5 @@ const TOOLS = [
   ['Microsoft Graph', 'An <b>app</b> makes teams, with nobody watching', '<pre>POST /teams\n{\n  "template@odata.bind": "...",\n  "displayName": "Shop Harbor",\n  "members": [ Ana, owner ]\n}\n202 Accepted: ask again later</pre>'],
 ];
 export function fourtools(el) {
-  el.innerHTML = `<div class="fig l21a-f"><div class="bar"><b>One team, four tools</b><span class="hintx">The team Shop Harbor, with Ana as its owner</span></div><div class="l21a-t">${TOOLS.map(([n, w, how]) => `<div><h4>${n}</h4><p>${w}</p>${how}</div>`).join('')}</div><div class="l21a-e"><b>Always the same result</b><span>One Microsoft 365 group, with a team, a mailbox, and a SharePoint site. The site is made in the background, so files can take a little longer.</span></div></div>`;
+  el.innerHTML = `<div class="fig l21a-f"><div class="bar"><b>Create a team with four tools</b><span class="hintx">The team Shop Harbor, with Ana as its owner</span></div><div class="l21a-t">${TOOLS.map(([n, w, how]) => `<div><h4>${n}</h4><p>${w}</p>${how}</div>`).join('')}</div><div class="l21a-e"><b>Always the same result</b><span>One Microsoft 365 group, with a team, a mailbox, and a SharePoint site. The site is made in the background, so files can take a little longer.</span></div></div>`;
 }

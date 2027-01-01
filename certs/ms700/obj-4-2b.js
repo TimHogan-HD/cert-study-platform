@@ -11,7 +11,7 @@ const data = {
     know: ['Say whose setting decides, before you open a policy', 'Read the two messages that stop people at the door', 'Find the broken link when Copilot, the recap, or Facilitator is missing', 'Choose the diagnostic that fits a complaint'],
   },
   example: {
-    title: 'No Copilot at the supplier', q: 'Liam has a Copilot license. In the weekly meeting of a supplier, the Copilot button is missing. This case is made up.',
+    title: 'Copilot is missing in a meeting', q: 'Liam has a Copilot license. In the weekly meeting of a supplier, the Copilot button is missing. This case is made up.',
     rows: [
       ['In Contoso\'s own meetings, Liam has Copilot.', 'So his license, his account, and his app are fine. Assigning the license again would change nothing.', 'Leave Liam alone.'],
       ['It is missing only in the meetings of this supplier.', ['What do these meetings share?', 'The same organizer', 'The organizer\'s policy and options count for all in the meeting'], 'Look at the organizer. That is somebody at the supplier.'],
@@ -168,7 +168,7 @@ ${table(['You see', 'Reason and repair'], [
 <li><code>Enabled</code>, <code>Disabled</code>, and <code>EnabledExceptAnonymous</code>.</li>
 <li>Only while the meeting runs: <code>EnabledInMeetingOnlyForAll</code>, and the same with <code>ExceptAnonymous</code> at the end.</li>
 <li>The parameter is <code>MeetingChatEnabledType</code>.</li></ul></div></details>` },
-    { id: 'copilot', title: 'Copilot is a chain', covers: [1], html: `
+    { id: 'copilot', title: 'What Copilot needs', covers: [1], html: `
 <p class="lede">Copilot in a meeting works only when every link holds: license, policy, meeting option, words to read, and network. Find the first broken link.</p>
 ${table(['Link', 'Whose', 'How it breaks'], [
   ['License', 'Each person', 'Teams Premium is not Copilot. A new license can need some time to appear'],

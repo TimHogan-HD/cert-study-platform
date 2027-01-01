@@ -19,7 +19,7 @@ const data = {
     ],
   },
   example: {
-    title: 'The parcel scanner nobody can open', q: 'A made-up case. The PC <code>SCAN-PC-2</code> runs the parcel scanner. There is a group <b>Machines</b> for it (name starts with SCAN-). But the technicians of the machines cannot open the device in Defender.',
+    title: 'A device in the wrong group', q: 'A made-up case. The PC <code>SCAN-PC-2</code> runs the parcel scanner. There is a group <b>Machines</b> for it (name starts with SCAN-). But the technicians of the machines cannot open the device in Defender.',
     rows: [
       ['The device page shows the group <b>All Windows PCs</b>, not Machines.', 'Tempting: "The rule of Machines must be wrong." But the name does start with SCAN-. So the device fits <b>both</b> groups.', 'Compare the ranks, not the rules.'],
       ['All Windows PCs has rank 1. Machines has rank 4.', 'The large group is asked first and takes everything. A tag would add another match, and the large group would still come first.', 'Move Machines above All Windows PCs.'],
@@ -169,7 +169,7 @@ const data = {
     ],
   },
   look: {
-    title: 'Look at your own groups', tasks: [
+    title: 'Try it: check the device groups', tasks: [
       { id: '11d-count', t: 'Group sizes', q: 'The column <code>MachineGroup</code> in <code>DeviceInfo</code> holds the device group that won. <b>Count the devices in each group.</b> A device has many rows, so count each name once.', s: 'DeviceInfo\n| summarize ', a: 'DeviceInfo\n| summarize Devices = dcount(DeviceName) by MachineGroup', hint: '<code>dcount(DeviceName)</code> counts different names. Then <code>by MachineGroup</code>.', note: 'The finance laptops are in Staff laptops. There is no group for them yet.' },
       { id: '11d-gap', t: 'Not protected', q: 'Disruption asks devices with a sensor to refuse an attacker. <b>Find the device that is not onboarded.</b> Show its name and <code>OnboardingStatus</code>, once.', s: 'DeviceInfo\n| where ', a: 'DeviceInfo\n| where OnboardingStatus != "Onboarded"\n| distinct DeviceName, OnboardingStatus', hint: '<code>| where OnboardingStatus != "Onboarded"</code>, then <code>distinct</code> with both columns.', note: 'SQL-01 refuses nobody, and it cannot isolate itself. Onboard it before you need it.' },
     ],

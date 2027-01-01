@@ -19,7 +19,7 @@ const data = {
     ],
   },
   burglar: {
-    title: 'A burglar meets the controls of the store', rows: [
+    title: 'Control types during a burglary', rows: [
       ['Before', 'Directive: "Lock the stock room every evening"', 'A rule tells <b>staff</b> what to do. It works only if they follow it.', C.tech],
       ['Before', 'Deterring: a sign and bright lights', 'The burglar reads "Trespassers will be prosecuted" and may go away. Nothing holds them back.', C.tech],
       ['Before', 'Preventive: a steel door with a lock', 'Whoever wants to go in anyway can\'t. The door does not depend on the burglar\'s opinion.', C.tech],
@@ -94,7 +94,7 @@ const data = {
     ],
   },
   pairs: {
-    title: 'Neighbors: which type is it?', items: [
+    title: 'Similar types: which one is it?', items: [
       { q: 'An IPS drops the packets of an attack.', o: ['Detective', 'Preventive', 'Deterring', 'Corrective'], a: 1, why: 'It drops them, so they never arrive. An IDS would only raise an alarm, and that is detective.' },
       { q: '"Wear your badge at all times," says a notice in the hall.', o: ['Deterring', 'Preventive', 'Directive', 'Detective'], a: 2, why: 'It tells people what to do. A deterring sign threatens with something, such as a fine.' },
       { q: 'An infected laptop is moved to quarantine, so that the malware does not spread.', o: ['Corrective', 'Deterring', 'Directive', 'Compensating'], a: 0, why: 'The infection has happened. The quarantine limits the damage.' },
@@ -147,7 +147,7 @@ ${T(['Type', 'Its job', 'When', 'Examples'], [
 <div data-w="worked" data-d="example"></div>
 <div data-w="board" data-d="board"></div>
 <div data-w="ask" data-d="askComp"></div>` },
-    { id: 'near', title: 'Neighbors that look alike', covers: [1], html: `
+    { id: 'near', title: 'Types that look alike', covers: [1], html: `
 <p class="lede">Wrong answers on the exam are usually the neighbor of the right one. One question separates each pair.</p>
 ${T(['Pair', 'Ask this', 'First one', 'Second one'], [
   ['<b>Deterring or preventive</b>', 'Can a determined person ignore it?', 'Yes: a sign', 'No: a locked door'],

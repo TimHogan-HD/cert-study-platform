@@ -17,7 +17,7 @@ const data = {
     ],
   },
   portwork: {
-    title: 'A port that turned itself off', q: 'A desk has no network since this morning. The port is Gi1/0/7. (A made-up case.)',
+    title: 'An err-disabled port', q: 'A desk has no network since this morning. The port is Gi1/0/7. (A made-up case.)',
     rows: [
       ['<code>show interfaces status</code>: <b>err-disabled</b>', 'A bad cable? Then it would say notconnect. Err-disabled means the <b>switch</b> turned it off.', 'Ask why: <code>show port-security interface gi1/0/7</code>'],
       ['Port Status: Secure-shutdown. Maximum MAC Addresses: 1. Security Violation Count: 1.', 'A second MAC address showed up. An attack? Possible, but look at the desk first.', 'Go there.'],

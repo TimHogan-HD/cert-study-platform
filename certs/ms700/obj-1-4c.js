@@ -14,7 +14,7 @@ const data = {
     know: ['Open the two settings that let a partner into a shared channel', 'Say why MFA can block a partner, and repair it', 'Choose between external access, guests, shared channels, and a multitenant organization', 'Set up a multitenant organization in the right order'],
   },
   example: {
-    title: 'The partner who can come, but not invite', q: 'Litware people work in a Contoso channel. Now Litware wants to add Hugo to one of its own, and it fails. This case is made up.',
+    title: 'Access in only one direction', q: 'Litware people work in a Contoso channel. Now Litware wants to add Hugo to one of its own, and it fails. This case is made up.',
     rows: [
       ['Lena works in the Contoso channel every day.', ['So the two companies trust each other?', 'Only in one direction', 'Lena uses Contoso inbound and Litware outbound'], 'Write down the direction that fails: Hugo goes to Litware.'],
       ['Hugo is at home at Contoso, and Litware is the host.', 'That direction needs the other two: Contoso <b>outbound</b> and Litware <b>inbound</b>.', 'Check Contoso outbound first, because you can.'],
@@ -111,7 +111,7 @@ export default {
   id: '1-4c', minutes: 60, widgets: { outways: outways(2), twotenants },
   summary: 'Open a shared channel for another company, with the right setting on each side. You can also choose between all ways to work with outsiders, and join the tenants of one company.',
   sections: [
-    { id: 'room', title: 'A room with two doors', covers: [0], html: `
+    { id: 'room', title: 'How shared channels work', covers: [0], html: `
 <p class="lede">First you talked to Pat (1.4a). Then Pat got a badge for your building (1.4b). Now both companies share <b>one room</b>, and nobody needs a badge.</p>
 <div data-w="outways"></div>
 <p>A <b>shared channel</b> belongs to one of your teams, but people outside the team can join it. With <b>B2B direct connect</b>, that includes people from other companies.</p>
@@ -148,7 +148,7 @@ ${table(POL, [['<b>Create shared channels</b>', 'On', '<code>AllowSharedChannelC
 <li>The sensitivity label of a team can limit which <b>other teams</b> may be invited: internal only, same label only, private teams only. Single people are not affected.</li>
 <li>Not supported between Commercial and GCC, or between Microsoft clouds.</li>
 <li>Apps work as tabs by default. For everything else, the developer must update the app.</li></ul></div></details>` },
-    { id: 'direct', title: 'The two doors in Entra', covers: [1], html: `
+    { id: 'direct', title: 'Inbound and outbound access in Entra', covers: [1], html: `
 <p class="lede">The Teams switches are on, and still nothing works. The reason is Entra: <b>B2B direct connect is blocked in both directions by default</b>.</p>
 ${table(PAIR, [['<b>Fabrikam people</b> to a Contoso channel', '<b>Inbound</b> for Fabrikam', '<b>Outbound</b> for Contoso'], ['<b>Contoso people</b> to a Fabrikam channel', '<b>Outbound</b> for Fabrikam', '<b>Inbound</b> for Contoso']])}
 <p>In and out are always seen from the tenant you are in. Inbound means: somebody comes to <b>us</b>.</p>

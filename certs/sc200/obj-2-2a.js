@@ -13,7 +13,7 @@ const data = {
     know: ['Follow an alert back to its cause and forward to its effects', 'Say why a normal program in an odd place is a clue', 'Choose what to search for on other devices, and why', 'Tell a harmful file from a clean one that was misused'],
   },
   example: {
-    title: 'A program that nobody installed', q: 'At 15:20, an alert says that <code>sysupd.exe</code> on a sales laptop connects to a rare address. This case is made up.',
+    title: 'An unknown program', q: 'At 15:20, an alert says that <code>sysupd.exe</code> on a sales laptop connects to a rare address. This case is made up.',
     rows: [
       ['The program runs, and it has no signer.', 'Delete it and close? Then I never learn <b>what put it there</b>, and that can put it back.', 'Set the timeline to the time before 15:20, and search for the file name.'],
       ['The task scheduler of Windows started it.', 'The scheduler is part of Windows, so all is fine? No, it only carries out orders. <b>Someone made this task.</b>', 'Search further back: which program made the task?'],

@@ -18,7 +18,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Which program talks to this address?', q: 'The firewall team reports 20 connections to <b>203.0.113.80</b>, a known bad address. You must find the <b>program</b> behind them. The numbers come from the practice data.',
+    title: 'Choose a table', q: 'The firewall team reports 20 connections to <b>203.0.113.80</b>, a known bad address. You must find the <b>program</b> behind them. The numbers come from the practice data.',
     rows: [
       ['<code>CommonSecurityLog</code>, the firewall log: 20 rows, all from 10.20.2.154.', ['The rows are here, so I would like to stay here. But the firewall stands at the edge of the network:', 'It sees addresses pass by', 'It does not see which program sent them'], 'Write down what the answer must contain: the <b>device</b>, the <b>program</b>, and the <b>address</b>.'],
       ['<code>DeviceProcessEvents</code> lists programs.', '"Program" sounds right. But this witness writes down that a program <b>started</b>. It has no column for the address it talks to.', 'Drop it. It has two of the three parts.'],
@@ -61,7 +61,7 @@ const data = {
     ['A query is too slow. Where do you change it, and why there?', 'At the start. Each later line works on what the first ones let through, so a short time range and a strong filter save the most.'],
   ] },
   families: {
-    title: 'The first word tells you the source', layout: 'chips',
+    title: 'Table names and their sources', layout: 'chips',
     cmp: { cols: ['Filled by', 'What it knows', 'Time column'], rows: [
       ['Defender for Endpoint', 'Programs, files, connections, and sign-ins on a device', 'Timestamp'],
       ['Defender Vulnerability Management', 'Installed software and its weaknesses', 'None: it is the current state'],

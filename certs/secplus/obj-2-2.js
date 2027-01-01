@@ -11,7 +11,7 @@ const data = {
     know: ['Name eight kinds of actors and tell the close ones apart', 'Work out the motive from what the attacker did and did not do', 'Describe an actor by position, money, and skill', 'Say why a clue points to an actor but does not prove one', 'Choose the defense that fits the actor'],
   },
   map: {
-    title: 'Where the eight actors stand', cols: ['Little money and skill', 'Some', 'A lot'],
+    title: 'Eight threat actors compared', cols: ['Little money and skill', 'Some', 'A lot'],
     rows: [
       ['Inside', 'Has a badge and an account', [[['Insider', C.staff], ['Accidental', C.staff]], [], []]],
       ['Outside', 'Has to get in first', [[['Unskilled attacker', C.low]], [['Hacktivist', C.cause], ['Competitor', C.crime]], [['Organized crime', C.crime], ['State-sponsored', C.state]]]],
@@ -28,7 +28,7 @@ const data = {
     ],
   },
   gang: {
-    title: 'Organized crime works like a chain of companies',
+    title: 'How organized crime divides the work',
     intro: 'No single person here can do everything. Each one sells one part, so an attack needs less skill than it seems.',
     lanes: ['Access seller', 'Partner', 'Ransomware maker', 'Victim'], scen: [{ name: 'Ransomware', steps: [
       { a: 0, b: 3, l: 'Steals a password', t: 'The first group only breaks in. It often does nothing else, so the victim notices nothing.' },
@@ -48,7 +48,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A flood of traffic on ticket day', q: 'A ticket shop is offline for two hours, flooded from thousands of addresses. An email follows. This case is made up.',
+    title: 'Find the actor behind an attack', q: 'A ticket shop is offline for two hours, flooded from thousands of addresses. An email follows. This case is made up.',
     rows: [
       ['The flood starts at the minute when the sale opens.', 'Somebody wants the damage to be large. That fits a rival, an activist, and a gang.', 'Leave all three open. Read the email.'],
       ['"Pay $20,000, or it happens again on Friday."', ['A demand under a threat is <b>extortion</b>.', 'An activist would ask for a change, not for money'], 'Drop the hacktivist.'],

@@ -23,7 +23,7 @@ const data = {
     know: ['Place a clue in the Cyber Kill Chain, in MITRE ATT&CK, and in the Diamond Model', 'Choose the right model for a question', 'Choose between a known, partially known, and unknown environment', 'Tell passive from active reconnaissance, and say what each leaves behind', 'Read the result of a port scan'],
   },
   recon: {
-    title: 'Passive and active, on the wire', intro: 'A tester with permission looks at Birchline\'s test shop. Watch whether the path crosses the <b>firewall</b>, because the firewall writes the log.',
+    title: 'Passive and active reconnaissance', intro: 'A tester with permission looks at Birchline\'s test shop. Watch whether the path crosses the <b>firewall</b>, because the firewall writes the log.',
     vb: [700, 270],
     nodes: [
       { id: 't', x: 100, y: 140, label: 'Tester', sub: '198.51.100.90' }, { id: 'ct', x: 350, y: 46, label: 'Certificate search', sub: 'public website' },
@@ -88,7 +88,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Four clues from a dentist\'s office', q: 'Another company, another attack. Each clue gets a name in the models. This case is made up.',
+    title: 'Sort evidence into the Diamond Model', q: 'Another company, another attack. Each clue gets a name in the models. This case is made up.',
     rows: [
       ['An email with a link lies in the mailbox of the front desk.', ['It has <b>arrived</b>. Nothing has run yet.', 'Kill Chain: Delivery', 'ATT&CK asks why: to get in'], 'Delivery. <b>Initial Access</b>.'],
       ['A new task starts an unknown program every morning.', ['It runs already. The task makes it come <b>back</b>.', 'So it is about staying'], 'Installation. <b>Persistence</b>.'],
@@ -98,7 +98,7 @@ const data = {
     end: 'ask what the attacker <b>gained</b> with this step. Arrived, ran, stayed, looked around, moved on, or took something?',
   },
   dia: {
-    title: 'The Diamond Model, with the dentist\'s case', corners: [
+    title: 'The Diamond Model, with an example', corners: [
       ['Adversary', 'Who? Not known yet'], ['Infrastructure', 'Over what? 198.51.100.77 and the sender\'s domain'], ['Capability', 'With what? The malware and its morning task'], ['Victim', 'Against whom? The front desk PC'],
     ],
     end: 'An <b>adversary</b> uses a <b>capability</b> over <b>infrastructure</b> against a <b>victim</b>. The lines are paths: from one known corner you search for the next.',
@@ -122,7 +122,7 @@ const data = {
     ],
   },
   map: {
-    title: 'December 8 in three models', end: 'The clues are the log lines from lesson 4.8a, shortened. Times are UTC.',
+    title: 'Practice: one attack in three models', end: 'The clues are the log lines from lesson 4.8a, shortened. Times are UTC.',
     tasks: [
       { id: 'chain', t: 'Kill Chain', kind: 'line', places: CHAIN, q: 'For the insurance company: how far did the attacker get? <b>Give each clue its step in the Cyber Kill Chain.</b> A step can fit several clues.',
         idle: 'Go by the question: arrived, ran, stayed, calls home, or reached the goal?',

@@ -22,7 +22,7 @@ const data = {
     know: ['Tell SAML, OAuth, and LDAP apart by what they answer', 'Read the messages of a single sign-on and find why it fails', 'Choose an MFA method and say how it can be beaten', 'Explain why a passkey does not work on a fake website', 'Set password rules that follow current advice, and know the older ones'],
   },
   flow: {
-    title: 'SAML: how Dana gets into an app without a password for it',
+    title: 'SAML sign-in, step by step',
     intro: 'With SAML, the app and the identity provider <b>never talk to each other</b> here. The browser carries every message between them.',
     vb: [700, 270],
     nodes: [{ id: 'b', x: 110, y: 135, label: 'Dana\'s browser' }, { id: 'app', x: 560, y: 56, label: 'Expenses app', sub: 'tally.example' }, { id: 'idp', x: 560, y: 214, label: 'Identity provider', sub: 'login.birchline.example' }],
@@ -47,7 +47,7 @@ const data = {
     ],
   },
   oauth: {
-    title: 'OAuth: an app gets permission, not a password',
+    title: 'OAuth, step by step',
     intro: 'Lena wants a planning app to read the calendar. The app must never see Lena\'s password, and must not read the mail.',
     lanes: ['Lena\'s browser', 'Planning app', 'Authorization server', 'Calendar service'], scen: [{ name: 'OAuth 2.0', steps: [
       { a: 1, b: 0, l: 'Go and ask for permission', t: 'The app sends the browser to the authorization server. The <b>scope</b> says what the app wants.', s: 'scope=calendar.read' },
@@ -59,7 +59,7 @@ const data = {
     ] }],
   },
   ldap: {
-    title: 'LDAP: an app looks somebody up in a directory',
+    title: 'LDAP, step by step',
     intro: 'The door system at the warehouse uses the company directory instead of a user list of its own.',
     lanes: ['Door system', 'DC-01 (directory)'], scen: [{ name: 'LDAP', steps: [
       { a: 0, b: 1, l: 'Bind as a service account', t: 'The app connects and signs in with an account of its own. In LDAP, signing in is called a <b>bind</b>.' },
@@ -79,7 +79,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Nobody gets into the training site any more', q: 'On Monday, all staff of a clinic get an error from their training site. Other apps work. This case is made up.',
+    title: 'Sign-in to one app fails', q: 'On Monday, all staff of a clinic get an error from their training site. Other apps work. This case is made up.',
     rows: [
       ['Everybody fails, but only in <b>one</b> app.', 'If the passwords or the identity provider were the problem, all apps would fail.', 'Look at the trust between <b>this</b> app and the identity provider.'],
       ['The sign-in page works. The error comes afterwards, from the app.', 'So the people are known, and the assertion was made. The app does not <b>accept</b> it.', 'Go through the checks of the app: signature, audience, time.'],
@@ -146,7 +146,7 @@ const data = {
     ],
   },
   passkey: {
-    title: 'A passkey at work', intro: 'The website sends a new random number each time. The device signs it. No secret crosses the network.',
+    title: 'Passkey sign-in, step by step', intro: 'The website sends a new random number each time. The device signs it. No secret crosses the network.',
     lanes: ['Website', 'Device'], scen: [
       { name: 'First time', steps: [
         { a: 0, b: 1, l: 'A random number, and my name', t: 'Lena chooses "Create a passkey".', s: 'domain: birchline.example' },
@@ -196,7 +196,7 @@ export default {
   data,
   widgets: { messages: (el, d) => import('./fig-4-5b.js').then(m => m.messages(el, d)) },
   sections: [
-    { id: 'sso', title: 'One sign-in for everything', covers: [0, 1], html: `
+    { id: 'sso', title: 'Single sign-on and federation', covers: [0, 1], html: `
 <p class="lede">With SSO, you sign in once, and many apps accept it. One place checks who you are: the <b>identity provider</b>. The apps are called <b>service providers</b>.</p>
 <div data-w="pflow" data-d="flow"></div>
 <div data-w="ask" data-d="askNote"></div>

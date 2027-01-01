@@ -43,7 +43,7 @@ const data = {
     ],
   },
   dnswork: {
-    title: 'The right name, the wrong website', q: 'Users type portal.example.com themselves, and land on a strange sign-in page. The real server is 198.51.100.20. (A made-up case.)',
+    title: 'Users reach a false website', q: 'Users type portal.example.com themselves, and land on a strange sign-in page. The real server is 198.51.100.20. (A made-up case.)',
     rows: [
       ['<code>nslookup portal.example.com</code> on one PC returns 203.0.113.66.', 'Phishing? No: they typed the name, and followed no link. The <b>name</b> leads to the wrong address.', 'Ask from other PCs too.'],
       ['Every PC that uses your DNS server gets the wrong address.', 'A changed hosts file? That affects one PC, and nslookup does not read it.', 'Ask another DNS server.'],

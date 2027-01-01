@@ -13,7 +13,7 @@ const data = {
     know: ['Say whose policy decides, the one who writes or the one who reads', 'Choose the settings for a need, and know their defaults', 'Explain why a setting that is on still does nothing', 'Tell a messaging policy from messaging settings and from Purview', 'Create, change, and assign a messaging policy with PowerShell'],
   },
   example: {
-    title: 'The messages that came back changed', q: 'Liam leads the support desk. Agents promise customers a refund in a chat, and later edit the message. This case is made up.',
+    title: 'Stop people from editing messages', q: 'Liam leads the support desk. Agents promise customers a refund in a chat, and later edit the message. This case is made up.',
     rows: [
       ['The agents change their own messages after sending.', ['Tell the agents to stop?', 'The button is still there', 'A policy can remove the button'], 'Look for the setting <b>Edit sent messages</b>.'],
       ['Only the support desk has the problem.', 'If I switch it off in Global, everybody without a custom policy loses it too.', 'Make a <b>custom policy</b>, and assign it to the group of the agents.'],
@@ -108,7 +108,7 @@ export default {
   id: '2-2b', minutes: 45, widgets: { chatwindow },
   summary: 'Create and manage messaging policies: whose policy counts, what each setting does, and when another tool is the right one.',
   sections: [
-    { id: 'who', title: 'Whose buttons?', covers: [0], html: `
+    { id: 'who', title: 'What a messaging policy controls', covers: [0], html: `
 <p class="lede">Every person has exactly one messaging policy. It decides which buttons that person finds next to a message, in chats and in channels.</p>
 <ul><li><b>Everybody starts with Global.</b> A custom policy replaces it, for a user or a group. Lesson 1.3b shows which one wins.</li>
 <li><b>The person who acts counts,</b> not the one who receives.</li></ul>

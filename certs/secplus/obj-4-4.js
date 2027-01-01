@@ -29,7 +29,7 @@ const data = {
     ],
   },
   disk: {
-    title: 'The disk that rings every night', q: 'A rule warns when a disk is more than 80% full. It rings every night at 1:00, for one database server. This case is made up.', rows: [
+    title: 'Tune a disk alert', q: 'A rule warns when a disk is more than 80% full. It rings every night at 1:00, for one database server. This case is made up.', rows: [
       ['Every night at 1:00: 84%. At 3:00: 61% again.', 'It happens at the same time each night and goes away. So something regular fills the disk for a while.', 'Look at what runs at 1:00: the database writes its <b>backup</b> there.'],
       ['The alert has rung 90 times. Nobody opens it any more.', 'This is dangerous. When the disk really fills up, that alert will look the same.', 'Change the rule, and do not get used to it.'],
       ['Three ideas: turn the rule off, limit 95% for all servers, or limit 90% for this one.', 'Off is blind. 95% everywhere is too late for the small disks. The problem is <b>one</b> server.', 'Set 90% for this server only, and write down why.']
@@ -56,7 +56,7 @@ const data = {
     ],
   },
   flow: {
-    title: 'Five ways in which a switch talks',
+    title: 'Five ways to get data from a switch',
     intro: 'One switch, four listeners. Watch who starts. Some messages get a reply, and others are sent without one.',
     vb: [700, 330],
     nodes: [
@@ -94,7 +94,7 @@ const data = {
     ],
   },
   example: {
-    title: 'The slow internet connection', q: 'On Tuesday, everybody complains that the internet is slow. Each tool knows one part. This case is made up.', rows: [
+    title: 'Find the cause of slow internet', q: 'On Tuesday, everybody complains that the internet is slow. Each tool knows one part. This case is made up.', rows: [
       ['The dashboard shows an <b>SNMP</b> value: the internet port is 96% full.', 'So it is real, and it is the line, not the PCs. But a full line does not say who fills it.', 'Look at the flows of this port.'],
       ['<b>NetFlow</b>: one PC in marketing has sent 48 GB to one address since 7:00.', 'Could it be a backup? The baseline says that this PC sends 1 GB a day.', 'Ask what runs on this PC.'],
       ['The <b>SIEM</b> has a line from this PC: a new program was installed at 6:58.', 'The time fits. Two sources tell the same story.', 'Isolate the PC, and tell the security team.'],
@@ -103,7 +103,7 @@ const data = {
     end: 'SNMP says that something is wrong, NetFlow says who, logs say what happened, and a capture shows the details.',
   },
   sev: {
-    title: 'What is worth a call at night?', items: [
+    title: 'Which events are urgent?', items: [
       { q: 'A device sends syslog severity 0.', o: ['Ignore it, 0 is the lowest', 'Read it next week', 'Act at once, 0 is the worst', 'Raise it to 7'], a: 2, why: '0 is Emergency: the system is unusable. Lower numbers are worse.' },
       { q: 'A switch has logging level 4. Which messages does it send?', o: ['0 to 4', 'Only 4', '4 to 7', 'All of them'], a: 0, why: 'A level includes everything that is at least as serious, so Emergency to Warning.' },
       { q: 'A test server floods the SIEM with severity 7.', o: ['An emergency', 'Debug messages: turn them down', 'Critical errors', 'An attack for sure'], a: 1, why: '7 is Debug: details for developers. They fill the storage and hide the rest.' },

@@ -15,7 +15,7 @@ const data = {
     know: ['Find the closed gate from a complaint', 'Decide who may invite guests, and what guests may see', 'Keep guests out of one team and allow them in the others', 'Remove a guest from a team, or from the whole organization'],
   },
   example: {
-    title: 'Invitations to Litware fail', q: 'Hugo adds two new people from Litware to the team Marketing. Both fail. This case is made up.',
+    title: 'Guest invitations that fail', q: 'Hugo adds two new people from Litware to the team Marketing. Both fail. This case is made up.',
     rows: [
       ['Hugo added somebody from Fabrikam an hour ago.', ['Is guest access off?', 'Then Fabrikam would fail too', 'Same team, same Hugo: only the company differs'], 'Look for a setting that knows domains.'],
       ['Lena, also from Litware, still works in Project Falcon.', 'She is in the directory already. So something stops <b>new</b> invitations, not all of Litware.', 'Go to the gate for invitations: Entra.'],
@@ -118,7 +118,7 @@ ${table(['Guests can', 'Guests can never'], [['Chat, post in channels, and call 
 <li>Add a guest straight to the Microsoft 365 group, and it works. But no invitation email is sent.</li>
 <li>Guests cannot search inside files, and cannot make or get calls by external access.</li>
 <li>At sign-in, guests now land on the page of their <b>own</b> organization first. This is complete since the end of 2025.</li></ul></div></details>` },
-    { id: 'gates', title: 'The row of gates', covers: [1], html: `
+    { id: 'gates', title: 'The settings that control guests', covers: [1], html: `
 <p class="lede">Learn this row once. Almost every exam question about guests describes a complaint and asks for the gate.</p>
 ${table(GATE, [['<b>1. Entra</b>', 'External collaboration: who invites, which domains', 'Everybody, any domain', 'New invitations fail'], ['<b>2. Entra</b>', 'Cross-tenant access: B2B collaboration, inbound', 'Allowed', 'People of that tenant are blocked'], ['<b>3. Teams</b>', 'Guest access', 'On', 'No guest can use any team'], ['<b>4. Microsoft 365</b>', 'Groups: owners add outsiders, guests open content', 'Both on', 'Owners cannot add, or guests open nothing'], ['<b>5. Purview or Entra</b>', 'The team\'s label, or its group setting', 'Guests allowed', 'This team refuses new guests'], ['<b>6. SharePoint</b>', 'Sharing for the organization', 'Anyone', 'Files closed in every team'], ['<b>7. SharePoint</b>', 'Sharing for the site of the team', 'New and existing guests', 'Files closed in this team']])}
 <p>The numbers are a teaching order. Microsoft states the rules behind it:</p>
@@ -138,7 +138,7 @@ ${table(GATE, [['<b>1. Entra</b>', 'External collaboration: who invites, which d
 <li><b>The owner adds the guest</b> in Teams: <b>Add member</b>, type the address, edit the name.</li></ol>
 <div data-w="matcher" data-d="symptoms"></div>
 <div class="callout note"><b>After all gates</b> Conditional Access can still stop a guest at sign-in, for example without MFA. That looks like a sign-in message, not like a missing team.</div>` },
-    { id: 'entra', title: 'Gate 1: who may invite', covers: [0], html: `
+    { id: 'entra', title: 'Who may invite guests', covers: [0], html: `
 <p class="lede">Entra keeps your directory, so it has the first word: who may bring in outsiders, from where, and how much they see.</p>
 ${table(INV, [['<b>Anyone,</b> including guests and non-admins. The default', 'Everybody. Guests too, through Entra', '<code>everyone</code>'], ['<b>Member users</b> and specific admin roles', 'Your people, but not guests', '<code>adminsGuestInvitersAndAllMembers</code>'], ['<b>Only specific admin roles</b>', 'User Administrator, Guest Inviter', '<code>adminsAndGuestInviters</code>'], ['<b>No one</b>', 'Nobody, not even administrators', '<code>none</code>']])}
 <p>The role <b>Guest Inviter</b> can invite guests and nothing else. It is the answer when a few people without admin work must invite.</p>
@@ -155,7 +155,7 @@ ${table(SEE, [['<b>Same access as members</b>', 'Everything a member can read'],
 <li><b>Role:</b> Global Administrator can do all of this. For the domain list, one page names only this role.</li>
 <li><b>Twin switch:</b> <b>Let users add new guests to the organization</b> changes the same setting. Microsoft 365 admin center, <b>Org settings &gt; Security &amp; privacy &gt; Sharing</b>.</li>
 <li>These settings do not affect sharing with guests who are already in the directory.</li></ul></div></details>` },
-    { id: 'teams', title: 'Gate 3: what guests may do in Teams', covers: [1], html: `
+    { id: 'teams', title: 'What guests may do in Teams', covers: [1], html: `
 <p class="lede">The Teams page has one main switch and a list of small ones. They are <b>not policies</b>: they count for every guest in the same way.</p>
 ${table(TG, [['<b>All</b>', 'Guest access', 'On'], ['<b>Calling</b>', 'Make private calls', 'On'], ['<b>Meeting</b>', 'Video conferencing', 'On'], ['<b>Meeting</b>', 'Screen sharing', 'Entire screen. Or Single application, Not enabled'], ['<b>Meeting</b>', 'Meet now in channels', 'On'], ['<b>Messaging</b>', 'Edit and delete messages, delete chat, chat', 'On'], ['<b>Messaging</b>', 'Giphy, with a content rating', 'On, Moderate'], ['<b>Messaging</b>', 'Memes, stickers, immersive reader', 'On']])}
 <ul><li><b>Turn it off,</b> and guests lose access. They stay listed in the teams, and can still be mentioned.</li>
@@ -171,7 +171,7 @@ ${table(TG, [['<b>All</b>', 'Guest access', 'On'], ['<b>Calling</b>', 'Make priv
 <li>Meetings: <code>Set-CsTeamsGuestMeetingConfiguration</code></li>
 <li>Messages: <code>Set-CsTeamsGuestMessagingConfiguration</code></li>
 <li>The Microsoft 365 admin center has a diagnostic for guest access: <b>Run Tests</b>.</li></ul></div></details>` },
-    { id: 'team', title: 'Gate 5: an exception for one team', covers: [2], html: `
+    { id: 'team', title: 'An exception for one team', covers: [2], html: `
 <p class="lede">Guests everywhere, except in Finance: the Teams switch cannot do that. You need something that belongs to the team.</p>
 ${table(ONE, [['<b>Where</b>', 'Purview portal', 'Graph PowerShell, beta module'], ['<b>Microsoft recommends</b>', '<b>Yes</b>', 'If you do not use labels'], ['<b>Also sets</b>', 'Privacy, sharing of the site, unmanaged devices', 'Nothing else'], ['<b>New teams</b>', 'The creator can choose the label', 'A script for each group'], ['<b>Site of the team</b>', 'The label can close it', 'You close it yourself'], ['<b>License</b>', 'For labels, and Entra ID P1', 'Entra ID P1']])}
 <h3>With a label</h3>
@@ -191,7 +191,7 @@ ${table(ONE, [['<b>Where</b>', 'Purview portal', 'Graph PowerShell, beta module'
 <li>The article about the group setting names Global Administrator.</li>
 <li>In Teams, only owners of the group change the label of a team.</li>
 <li>For departments that create teams all the time, make the label the default in their label policy.</li></ul></div></details>` },
-    { id: 'remove', title: 'Say goodbye to a guest', covers: [3], html: `
+    { id: 'remove', title: 'Remove a guest', covers: [3], html: `
 <p class="lede">Taking Pat out of a team is like closing one door. The badge still works on the others. Only deleting the account takes the badge back.</p>
 ${table(REM, [['<b>Remove from the team</b>', 'Ends', 'Stay', 'Stay', 'Add again'], ['<b>Block sign-in</b>', 'Ends', 'End', 'End', 'Enable again'], ['<b>Delete the guest</b>', 'Ends', 'End', 'End', 'Restore within 30 days'], ['<b>Turn off guest access in Teams</b>', 'Ends <b>for all guests</b>', 'End', 'Stay', 'Turn on']])}
 <div data-w="ask" data-d="askGone"></div>

@@ -13,7 +13,7 @@ const data = {
     know: ['Choose the right extension for a need, and say why the others are more work', 'Explain what replaced the old connectors', 'Say who buys a paid app and where, and stop staff from buying alone', 'Let testers upload apps, and publish an app for all'],
   },
   example: {
-    title: 'The leave requests of the warehouse', q: 'The warehouse sends leave requests by email. The manager loses them, and wants "an app like the others have". This case is made up.',
+    title: 'Choose a simple solution', q: 'The warehouse sends leave requests by email. The manager loses them, and wants "an app like the others have". This case is made up.',
     rows: [
       ['A person fills in a form. The manager says yes or no.', ['Build a bot, because it feels modern?', 'Nobody has a conversation here', 'It is one step after another'], 'Look for something that runs steps: a workflow.'],
       ['Workflows has templates for approvals. No code is needed.', 'That covers the whole need. A custom app would cost weeks, and somebody must maintain it.', 'Start with the template.'],
@@ -86,7 +86,7 @@ export default {
   id: '2-3b', minutes: 45, widgets: { extmap, uploadlab },
   summary: 'Turn a wish into the right kind of extension, buy paid apps the right way, and bring your own apps safely from a test to the whole company.',
   sections: [
-    { id: 'extend', title: 'From a wish to the right extension', covers: [0], html: `
+    { id: 'extend', title: 'Choose an extension', covers: [0], html: `
 <p class="lede">People ask for "an app". What they need is often smaller. The simplest thing that fits is built sooner, and breaks less.</p>
 ${table(EXT, [['<b>Look at a page</b> that stays in place', 'Tab', 'It pins a web page in a channel, chat, or personal app'], ['<b>Ask,</b> or get answers and alerts in a conversation', 'Bot or agent', 'It talks in personal chats, group chats, and channels'], ['<b>Use another system while writing,</b> or act on a message', 'Messaging extension', 'It sits in the compose box, the command box, and on messages'], ['<b>See or vote on something in a meeting</b>', 'Meeting extension', 'It has a side panel, the stage, and dialogs, and knows the roles'], ['<b>Have a page of their own</b>', 'Personal app', 'Only that person sees it'], ['<b>Have something happen by itself</b>', 'Workflow', 'A trigger or a schedule starts it, without code']])}
 <div data-w="worked" data-d="example"></div>
@@ -191,8 +191,8 @@ ${table(STAT, [['<b>Just submitted</b>', 'Submitted', 'Blocked'], ['<b>After Pub
 <li><code>AppPresetList</code> are the installed apps.</li></ul></div></details>` },
   ],
   data: { ...data,
-    commerce: { title: 'Paid apps from other companies: nobody buys alone', q: 'Import-Module MSCommerce\nConnect-MSCommerce\nGet-MSCommerceProductPolicies -PolicyId AllowSelfServicePurchase -Scope OfferType\nUpdate-MSCommerceProductPolicy -PolicyId AllowSelfServicePurchase -OfferType SaaS -Value "Disabled"' },
-    product: { title: 'One Microsoft product', q: 'Get-MSCommerceProductPolicies -PolicyId AllowSelfServicePurchase\nUpdate-MSCommerceProductPolicy -PolicyId AllowSelfServicePurchase -ProductId $id -Value "Disabled"' },
+    commerce: { title: 'Turn off purchases of third-party apps', q: 'Import-Module MSCommerce\nConnect-MSCommerce\nGet-MSCommerceProductPolicies -PolicyId AllowSelfServicePurchase -Scope OfferType\nUpdate-MSCommerceProductPolicy -PolicyId AllowSelfServicePurchase -OfferType SaaS -Value "Disabled"' },
+    product: { title: 'Turn off self-service purchase for one product', q: 'Get-MSCommerceProductPolicies -PolicyId AllowSelfServicePurchase\nUpdate-MSCommerceProductPolicy -PolicyId AllowSelfServicePurchase -ProductId $id -Value "Disabled"' },
   },
   traps: [
     'An Incoming Webhook connector is no longer a right answer. Connectors are retired, and a workflow takes their place.',

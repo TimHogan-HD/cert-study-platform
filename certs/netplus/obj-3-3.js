@@ -7,7 +7,7 @@ const data = {
     know: ['Turn a business need into an RPO and an RTO', 'Choose a cold, warm, or hot site for a target', 'Calculate availability from MTBF and MTTR', 'Compare active-active with active-passive', 'Explain why a plan needs two kinds of tests'],
   },
   drcase: {
-    title: 'From "we cannot lose much" to a plan', q: 'A shop says: at most <b>30 minutes</b> of orders lost (RPO), and open again within <b>4 hours</b> (RTO). (A made-up case.)',
+    title: 'Plan for an RPO and RTO', q: 'A shop says: at most <b>30 minutes</b> of orders lost (RPO), and open again within <b>4 hours</b> (RTO). (A made-up case.)',
     rows: [
       ['A backup runs every night at midnight.', 'Half a day lost on average? Plan for the <b>worst</b> case: a failure just before midnight loses almost 24 hours.', 'Copy the orders at least every 30 minutes.'],
       ['New hardware takes 2 days. Restoring takes 3 hours.', 'Do frequent copies solve this too? No: the data is safe, but there is nothing to run it on.', 'Have hardware ready at a second site.'],

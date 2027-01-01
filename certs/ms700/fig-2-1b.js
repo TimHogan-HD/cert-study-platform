@@ -37,7 +37,7 @@ const GOALS = [
   { t: 'Some people', q: 'Sales associates such as Ben must not create private channels, <b>in any team</b>. Managers still need them.', ...T({}, { sales: 'no', place: 'policies' }, s => (!s.all ? 'Now the managers cannot create them either.' : s.sales !== 'no' ? (!s.priv ? 'This stops everybody in <b>one</b> team. Ben can go on in all others.' : 'It is about certain people, wherever they are.') : '')), ok: 'A policy follows the person into every team. The other people keep Global.' },
 ];
 export function teamfix(el) {
-  board(el, { cls: 'l21b', title: 'Repair the team Store Opening', hint: 'Five places, six problems', idle: 'Open a place, change something, and watch the team. Then check.', goals: GOALS,
+  board(el, { cls: 'l21b', title: 'Repair a team', hint: 'Five places, six problems', idle: 'Open a place, change something, and watch the team. Then check.', goals: GOALS,
     cap: 'The places are shortened. A mark in the list shows what is different from the start.',
     html: `<div class="l21b-p">${seg('place', PLACES.map(p => [p[0], p[1]]), 'Where do you go?')}<div class="dstk">${PLACES.map(([k, , w, rows]) => `<div data-o="${k}"><p>${w}</p>${rows.map(([p, t, o]) => `<div class="l21b-row"><span>${t}</span>${seg(p, o, t)}</div>`).join('')}</div>`).join('')}</div></div><div class="l21b-v"><h4>The team now</h4><dl></dl></div>`,
     draw(s, root) {
@@ -60,7 +60,7 @@ const DAYS = [
   { t: 'A manager moves', q: '<b>Ana becomes manager of the Airport shop.</b> HR changes her location in Entra.', e: ['Airport', 'Harbor', 'Airport', 'Airport'], s: D(A, B, H, A), a: D(A, B, B, A), no: { ana: 'Ana is an owner. Would Teams take the owner away from the old shop?' }, ok: 'An owner gets the new team and also keeps the old one. Remove her from Harbor by hand, once it has another owner.' },
 ];
 export function shopteams(el) {
-  board(el, { cls: 'l21b-s', title: 'Who is in which team tonight?', hint: 'Five days with flexible teams', idle: 'You see the teams from this morning. Change them to the state of tonight, then check.', cap: 'The location is a field in Entra, for example City. Each value becomes one team.',
+  board(el, { cls: 'l21b-s', title: 'Membership of frontline teams', hint: 'Five days with flexible teams', idle: 'You see the teams from this morning. Change them to the state of tonight, then check.', cap: 'The location is a field in Entra, for example City. Each value becomes one team.',
     goals: DAYS.map((d, i) => ({ t: d.t, q: d.q, s: { ...d.s, day: i }, a: d.a, ok: d.ok, test: s => { const bad = Object.keys(WHO).filter(k => [...s[k]].sort().join() !== [...d.a[k]].sort().join()); const k = bad.find(x => d.no[x]) || bad[0]; return k ? d.no[k] || `Look at ${WHO[k][0]} again. ${d.e[Object.keys(WHO).indexOf(k)]} is the location in Entra.` : ''; } })),
     html: `<table class="t"><thead><tr><th>Person</th><th>Location in Entra</th>${SHOPS.map(x => `<th>Team ${x}</th>`).join('')}</tr></thead><tbody>${Object.entries(WHO).map(([k, [n, j]]) => `<tr><td><b>${n}</b><small>${j}</small></td><td data-e="${k}"></td>${SHOPS.map(x => `<td><button data-tog="${k}=${x}" aria-label="${n} in team ${x}"></button></td>`).join('')}</tr>`).join('')}</tbody></table>`,
     draw(s, root) {

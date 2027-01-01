@@ -26,7 +26,7 @@ const CASES = [
 export function helpdesk(el) {
   let cur = 0, s;
   const done = new Set(), seg = (k, h, o) => `<div class="mon-s"><h4>${h}</h4><div role="radiogroup" aria-label="${h}">${o.map(([v, t]) => `<button role="radio" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
-  el.innerHTML = `<div class="fig mon l42a" data-noacr><div class="bar"><b>The help desk</b><span class="hintx">Test first, then decide</span></div>
+  el.innerHTML = `<div class="fig mon l42a" data-noacr><div class="bar"><b>Solve sign-in and app problems</b><span class="hintx">Test first, then decide</span></div>
 <div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Cases">${CASES.map((c, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${c.t}</span></button>`).join('')}</div><div class="dstk kq-q">${CASES.map((c, i) => `<div data-q="${i}"><p>${c.q}</p></div>`).join('')}</div></div>
 <div class="mon-s"><h4>1. Test</h4><ul class="l42a-t">${TESTS.map(([k, t]) => `<li><button data-t="${k}" aria-pressed="false">${t}</button><div class="dstk"><p data-f="" class="on">Not tested</p>${CASES.map((c, i) => `<p data-f="${i}">${c.f[k]}</p>`).join('')}</div></li>`).join('')}</ul></div>
 ${seg('cause', '2. What is the cause?', CAUSE)}${seg('step', '3. What do you do?', STEP)}

@@ -13,7 +13,7 @@ const data = {
     know: ['Name the ports and addresses that a firewall must allow for Teams', 'Predict which path the sound takes when something is blocked', 'Tell a client port from a port at Microsoft, and choose QoS marks', 'Choose the right network test and read its result'],
   },
   example: {
-    title: 'One call sounds bad, another does not', q: 'Ben and Carla sit in the same shop. Their call to each other is clear. Meetings with the head office sound choppy. This case is made up.',
+    title: 'Bad sound in some calls', q: 'Ben and Carla sit in the same shop. Their call to each other is clear. Meetings with the head office sound choppy. This case is made up.',
     rows: [
       ['Chat works, and calls connect.', ['Signaling is fine', 'So TCP 443 is open', 'It says nothing about media'], 'Ask which path the sound takes in each case.'],
       ['The call inside the shop is clear.', 'On the same network, the two PCs talk directly. The firewall never sees that sound.', 'Blame neither the PCs nor the Wi-Fi yet. Look at the way out.'],
@@ -150,7 +150,7 @@ ${row(EP, '<b><code>*.skype.com</code></b>', 'TCP 443 and 80', 'Older services',
 <ul><li><b>Meetings</b> skip the search for a direct way. Everybody connects to a Microsoft server, in the region where the <b>first participant</b> joined.</li>
 <li><b>Town hall viewers</b> receive a stream over <b>TCP 443</b>. For them, blocked UDP makes no difference.</li></ul>
 <div data-w="worked" data-d="example"></div>` },
-    { id: 'direct', title: 'Straight out, and untouched', covers: [0], html: `
+    { id: 'direct', title: 'Send Teams traffic directly', covers: [0], html: `
 <p class="lede">An open port is not enough. Each device that media passes on the way costs time, and there is little to win from it.</p>
 <div class="scroll"><table class="t stk">${head(CAT)}<tbody>
 ${row(CAT, '<b>Optimize</b>', 'Media, UDP 3478 to 3481', 'Straight to the internet at each site. No VPN, no proxy, no inspection')}
@@ -182,7 +182,7 @@ ${row(SB, '<b>Media bypass, by relay</b>', 'SBC', 'Microsoft relay', '50,000 to 
 <li>The SBC contacts <code>sip.pstnhub.microsoft.com</code> first, then <code>sip2</code>, then <code>sip3</code>.</li>
 <li>Allow at least two media ports for each call at the same time.</li>
 <li>For town hall streams, let these bypass proxy and inspection: <code>*.ml.cdn.office.net</code>, <code>*.ml.teams.microsoft.com</code>, <code>*.ml.communications.svc.cloud.microsoft</code>, <code>*.ml.communications.svc.static.microsoft</code>.</li></ul></div></details>` },
-    { id: 'qos', title: 'Quality of Service: who goes first', covers: [0], html: `
+    { id: 'qos', title: 'Quality of Service (QoS)', covers: [0], html: `
 <p class="lede">When a line is full for a moment, packets wait in a queue. Quality of Service (QoS) lets voice go to the front, like an ambulance.</p>
 <div class="scroll"><table class="t stk">${head(QS)}<tbody>
 ${row(QS, '<b>Audio</b>', '50,000 to 50,019', '<b>46</b>', 'EF, Expedited Forwarding')}
@@ -213,7 +213,7 @@ ${row(OPT, '<b>Effort</b>', 'A policy for each platform', 'Easiest and most reli
 <li>Ranges must not overlap, and should lie next to each other. Too few ports, and calls drop. The admin center cannot set other DSCP values.</li>
 <li>Intune: a custom profile with <code>./Device/Vendor/MSFT/NetworkQoSPolicy/TeamsAudio/...</code>, assigned to a <b>device</b> group. Group Policy: Computer Configuration, Windows Settings, Policy-based QoS.</li>
 <li>Check with <code>gpresult</code> and the key <code>HKLM\\Software\\Policies\\Microsoft\\Windows\\QoS</code>. Then capture packets at the edge of the network, to see if the marks survive.</li></ul></div></details>` },
-    { id: 'tools', title: 'Two tests, two questions', covers: [1], html: `
+    { id: 'tools', title: 'Two network test tools', covers: [1], html: `
 <p class="lede">Test from a PC at the site, before the rollout or after a complaint. Use the <b>Teams Network Assessment Tool</b> or the <b>Microsoft 365 network connectivity test</b>.</p>
 <div class="scroll"><table class="t stk">${head(TOOL)}<tbody>
 ${row(TOOL, '<b>Question</b>', 'Can this PC reach Teams media, and how well?', 'Is the way from here to all of Microsoft 365 well designed?')}

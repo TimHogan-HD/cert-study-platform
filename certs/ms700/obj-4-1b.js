@@ -12,7 +12,7 @@ const data = {
     know: ['Choose the report that has the answer, and read it', 'Explain why a report shows codes instead of names', 'Find out who created or deleted a team', 'Follow guests from invitation to clean-up', 'Decide who may send feedback to Microsoft, and what it may hold'],
   },
   example: {
-    title: '"Nobody in Sales uses Teams"', q: 'A sales manager has 30 people. The Teams usage report shows 4 active users in the Sales team. This case is made up.',
+    title: 'Read a usage report', q: 'A sales manager has 30 people. The Teams usage report shows 4 active users in the Sales team. This case is made up.',
     rows: [
       ['4 active users in the team, for the last 30 days.', ['So 26 people do not use Teams?', 'This report counts people who are active <b>inside the team</b>', 'Chats do not count here'], 'Open Teams user activity, which has a row for each person.'],
       ['27 of the 30 have chats, calls, and meetings.', 'They work in Teams every day. Only the channels are empty.', 'Tell the manager: the tool is used, the team is not.'],
@@ -144,7 +144,7 @@ ${table(['Place', 'Shows'], [
 <li><b>User activity</b> counts the whole meeting as audio or video time, even if someone sent or received it only briefly.</li>
 <li><b>Members and owners</b> see numbers of their own teams in the app: <b>Manage team &gt; Analytics</b>. No admin role needed. Not in GCC High or DoD.</li>
 <li>More reports: events, Teams Premium features, information protection licenses, frontline, Virtual Appointments, Walkie Talkie, user-reported security, and security detections.</li></ul></div></details>` },
-    { id: 'desk', title: 'Your turn: the report desk', covers: [0, 1, 2], html: `
+    { id: 'desk', title: 'Your turn: choose the report', covers: [0, 1, 2], html: `
 <p class="lede">Say first which kind of question it is: count, trace, or look up. Then open the report.</p>
 <div data-w="reportdesk"></div>
 <h3>Reports about one meeting</h3>
@@ -158,7 +158,7 @@ ${table(['Setting', 'Choices', 'Default'], [
 <li>As an administrator, you see joins, leaves, and devices on the user's page, under <b>Meetings &amp; calls</b>.</li></ul>
 <div data-w="pscode" data-d="attendance"></div>
 <p>The other values are <code>Enabled</code> and <code>ForceEnabled</code>.</p>` },
-    { id: 'access', title: 'Codes for names, and who may look', covers: [0], html: `
+    { id: 'access', title: 'Hidden names and report roles', covers: [0], html: `
 <p class="lede">Two locks protect people in reports. A role decides who opens a report. A privacy setting decides whether it shows names.</p>
 <div data-w="ask" data-d="askNames"></div>
 <ul><li><b>Where:</b> Microsoft 365 admin center, <b>Settings &gt; Org settings &gt; Services &gt; Reports</b>.</li>

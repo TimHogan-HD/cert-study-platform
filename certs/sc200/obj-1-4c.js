@@ -20,7 +20,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Who takes our customer data?', q: 'A company fears that an employee who leaves takes customer data along. This case is made up. Watch how one threat makes a large grid small.',
+    title: 'Find a coverage gap', q: 'A company fears that an employee who leaves takes customer data along. This case is made up. Watch how one threat makes a large grid small.',
     rows: [
       ['The grid has a long row of empty cells.', ['Fill them from the top left? No:', 'most have nothing to do with this threat', 'each new rule costs time to tune'], 'Show only what this threat needs. Four techniques are left.'],
       ['Exfiltration Over Web Service (T1567) has no rule. There is a template for it.', ['Turning it on gives the cell a color. But what does the template read?', 'The logs of the web proxy, and nobody sends those to Sentinel'], 'Connect the logs first, and then turn on the rule. The other way round, it only looks good.'],
@@ -55,7 +55,7 @@ const data = {
     ['Why do you tune a copy next to the original?', ['Two reasons:', 'you cannot edit the original', 'both look at the same data, so you see whether the copy still finds the real attack']],
   ] },
   story: {
-    title: 'Monday at Contoso Freight, in ATT&CK words', rows: [
+    title: 'The practice attack in ATT&CK terms', rows: [
       ['08:31', 'Initial Access: Phishing (T1566)', 'Priya follows a link in a message about bank details.', C.ia],
       ['08:34', 'Initial Access: Valid Accounts (T1078)', 'The attacker signs in as Priya from another country.', C.ia],
       ['08:50', 'Defense Evasion: Hide Artifacts (T1564)', 'A new inbox rule moves mail about the bank out of sight.', C.pe],
@@ -66,7 +66,7 @@ const data = {
     end: 'The words before the colon are <b>tactics</b>: what the attacker wants. The words after it are <b>techniques</b>: how it is done. Each technique has a number that starts with T.',
   },
   views: {
-    title: 'Four views of the same grid', layout: 'chips',
+    title: 'Four views of the coverage page', layout: 'chips',
     cmp: { cols: ['What it counts', 'The question it answers'], rows: [
       ['Scheduled and NRT rules that are turned on', 'What do we watch today?'],
       ['Also rules that you have, but do not use', 'What could we watch with what we have?'],
@@ -171,7 +171,7 @@ ${row(S, 'Table', '<code>BehaviorAnalytics</code>', '<code>Anomalies</code>')}
 ${row(S, 'Column', '<code>InvestigationPriority</code>', '<code>AnomalyScore</code>')}
 ${row(S, 'Looks at', 'One event', 'A pattern over many events')}
 </tbody></table></div>` },
-    { id: 'tune', title: 'Tune a rule without going blind', covers: [1], html: `
+    { id: 'tune', title: 'Tune an anomaly rule', covers: [1], html: `
 <p class="lede">An anomaly rule gives each result a score, and reports it from a certain value on. This value is the <b>threshold</b>.</p>
 <ul><li><b>Too low:</b> normal work gets in.</li>
 <li><b>Too high:</b> the rule misses the attack.</li>

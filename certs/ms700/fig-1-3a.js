@@ -49,7 +49,7 @@ const GOALS = [
 export function grouplife(el) {
   let cur = 0, s; const done = new Set();
   const seg = (k, o, t) => `<div class="l13a-seg" role="group" aria-label="${esc(t)}">${o.map(([v, x]) => `<button data-k="${k}" data-v="${esc(v)}">${esc(x)}</button>`).join('')}</div>`;
-  el.innerHTML = `<div class="fig l13a"><div class="bar"><b>One life of a group</b><span class="hintx">Change a rule, and follow the group down</span></div>
+  el.innerHTML = `<div class="fig l13a"><div class="bar"><b>The life cycle of a group</b><span class="hintx">Change a rule, and follow the group down</span></div>
 <div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Goals">${GOALS.map((g, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${g.t}</span></button>`).join('')}</div><div class="dstk kq-q">${GOALS.map((g, i) => `<div data-q="${i}"><p>${g.q}</p></div>`).join('')}</div></div>
 <ol class="l13a-l">${STAGES.map(([k, t, f]) => `<li data-s="${k}"><h4>${t}</h4><div class="l13a-c">${f.map(([x, you, l, o]) => `<div class="${you ? 'you' : ''}"><span><b>${you ? 'Your rule' : 'What happens'}</b>${l}</span>${o ? seg(x, o, l) : `<input data-t="${x}" aria-label="${l}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="90">`}</div>`).join('')}</div><div class="l13a-o" aria-live="polite"></div></li>`).join('')}</ol>
 <div class="kq-bar"><button class="btn pri" data-a="check">Check</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Start over</button></div><div class="kq-msg" role="status"></div>

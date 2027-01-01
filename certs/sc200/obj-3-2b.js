@@ -28,7 +28,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Nothing found?', q: 'This case is made up. You asked the assistant: "Did anybody try to break into Ana\'s account <b>in the last month</b>?" It answers: "No, there were no failed sign-ins."',
+    title: 'Check an answer of the assistant', q: 'This case is made up. You asked the assistant: "Did anybody try to break into Ana\'s account <b>in the last month</b>?" It answers: "No, there were no failed sign-ins."',
     rows: [
       ['A clear, friendly "No".', ['It is tempting to pass it on. But "nothing found" has two possible reasons, and the sentence does not tell you which:', 'Nothing is there', 'The search <b>looked in the wrong place</b>'], 'Open the tool call and read the query.'],
       ['The query has <code>TimeGenerated &gt; ago(7d)</code>.', 'You asked about a month, and it looked at a week. It is correct KQL, so no error came, and the assistant noticed nothing.', 'Ask again with exact dates: "from November 14 to December 14".'],

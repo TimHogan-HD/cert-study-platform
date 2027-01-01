@@ -21,7 +21,7 @@ const data = {
     ],
   },
   path: {
-    title: 'On-path: how somebody gets into the middle',
+    title: 'How an on-path attack works',
     intro: 'Each PC remembers which hardware address belongs to the gateway, its way out. It believes <b>any</b> answer. That is the abused trust.',
     vb: [700, 300],
     nodes: [
@@ -51,7 +51,7 @@ const data = {
     ],
   },
   dns: {
-    title: 'Cache poisoning: one lie for everybody',
+    title: 'DNS cache poisoning',
     intro: 'A resolver asks once and remembers the answer. If a false answer is remembered, <b>everyone</b> who asks it gets the lie.',
     vb: [700, 310],
     nodes: [
@@ -91,7 +91,7 @@ const data = {
     ],
   },
   line: {
-    title: 'A web server line, taken apart', rows: [
+    title: 'Parts of a web server log line', rows: [
       ['Who', '198.51.100.23', 'The address of the visitor. It can be a proxy or a hacked PC.', C.off],
       ['When', '10:09:02', 'Many requests in one second mean a tool, not a person.', C.net],
       ['What', 'GET /download?file=..%2f..%2fetc%2fpasswd', 'The part after <code>?</code> comes from the visitor. <b>Attacks are found here.</b>', C.web],
@@ -101,7 +101,7 @@ const data = {
     end: 'A 200 is a reason to look, not a proof. And a 500 can mean that the attack reached the program.',
   },
   example: {
-    title: 'The printer page', q: 'An old printer server has a web page that pings an address. The log looks odd. This case is made up.',
+    title: 'Command injection in a log', q: 'An old printer server has a web page that pings an address. The log looks odd. This case is made up.',
     rows: [
       ['<code>GET /ping?host=192.0.2.1</code> 200 412', 'This is what the page is for. An answer has about 412 bytes.', 'Keep it as the <b>normal</b> case.'],
       ['<code>GET /ping?host=192.0.2.1%27</code> 500 120', '<code>%27</code> is a quote. The program failed on it, so it does something with the text. Somebody is testing.', 'Not a hit yet. Watch this address.'],
@@ -141,7 +141,7 @@ const data = {
     ],
   },
   match: {
-    title: 'One trace, one name', pairs: [
+    title: 'Name the attack from its trace', pairs: [
       ['48,000 half-open connections from 9,400 addresses', 'DDoS'],
       ['Client offers TLS 1.3, both agree on TLS 1.0', 'Protocol downgrade'],
       ['DHCP offer from 10.20.5.200, but the server is 10.20.1.5', 'Rogue device'],
@@ -174,7 +174,7 @@ export default {
   data,
   widgets: { evidence: (el, d) => import('./fig-2-5a.js').then(m => m.evidence(el, d)) },
   sections: [
-    { id: 'phys', title: 'Attacks in the building', covers: [0], html: `
+    { id: 'phys', title: 'Physical attacks', covers: [0], html: `
 <p class="lede">The simplest attacks need no computer. They abuse politeness, a good view, or a weak door.</p>
 ${T(['Attack', 'How', 'Sign', 'Stops it'], [
   ['<b>Tailgating</b>', 'Follows somebody through a door', 'One badge, two people on camera', 'Access vestibule, guard, staff who ask'],
@@ -184,7 +184,7 @@ ${T(['Attack', 'How', 'Sign', 'Stops it'], [
 ])}
 <div class="callout note"><b>Tailgating or piggybacking?</b> With tailgating, the person in front does not know or agree. If they hold the door, many books call it piggybacking. <span class="tag">beyond</span></div>
 <div data-w="ask" data-d="askDoor"></div>` },
-    { id: 'path', title: 'Listen, pretend, stand between', covers: [1], html: `
+    { id: 'path', title: 'Sniffing, spoofing, and on-path', covers: [1], html: `
 <p class="lede">Three names that get mixed up. Each one builds on the one before.</p>
 ${T(['', 'Sniffing', 'Spoofing', 'On-path'], [
   ['<b>What it does</b>', 'Reads packets that pass by', 'Fakes an identity: IP, MAC, ARP, email, or phone number', 'Sits between two sides, reads <b>and changes</b>'],
@@ -257,7 +257,7 @@ ${T(['Pair', 'First', 'Second'], [
   ['<b>Forgery:</b> the abused trust', 'CSRF: the site trusts the cookie', 'SSRF: the inside network trusts the server'],
 ])}
 <div data-w="ask" data-d="askForge"></div>` },
-    { id: 'drills', title: 'Six drills', covers: [1, 2], html: `
+    { id: 'drills', title: 'Practice: six logs', covers: [1, 2], html: `
 <p class="lede">Read the log like in the printer case: normal line first, then tests, then the hit.</p>
 <div data-w="evidence" data-d="cases"></div>
 <div data-w="matcher" data-d="match"></div>

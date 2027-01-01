@@ -42,7 +42,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A mail to a private address', q: 'A DLP alert: an employee in the travel team sent a file with <b>120 passport numbers</b> to a private mail address. This case is made up.',
+    title: 'A DLP alert', q: 'A DLP alert: an employee in the travel team sent a file with <b>120 passport numbers</b> to a private mail address. This case is made up.',
     rows: [
       ['The policy matched. The numbers are real passport numbers.', 'So the alert is right about the <b>content</b>. It feels like theft, but one match says nothing about the person.', 'Look at the account, and then at what happened before and after.'],
       ['The usual laptop, the office address, and no risky sign-in.', 'Nothing points to a stolen account. Resetting the password would solve a problem that is not there.', 'Leave the account alone.'],
@@ -79,7 +79,7 @@ const data = {
     ],
   },
   which: {
-    title: 'Who raises the alarm?', buckets: ['Data loss prevention', 'Insider risk management', 'Defender for Cloud Apps'], items: [
+    title: 'Which product raises the alert?', buckets: ['Data loss prevention', 'Insider risk management', 'Defender for Cloud Apps'], items: [
       ['A file with 200 card numbers is shared with everybody', 'Data loss prevention', 'It is about the content of one file.'],
       ['Someone resigns, then collects and renames files for a week', 'Insider risk management', 'It is about a pattern over time.'],
       ['One account is active in two distant countries within an hour', 'Defender for Cloud Apps', 'Impossible travel is unusual behavior of an account.'],
@@ -89,7 +89,7 @@ const data = {
     ],
   },
   sig: {
-    title: 'Two settings and a role',
+    title: 'Show insider risk alerts in Defender',
     sets: [
       { k: 'tune', t: 'Built-in tuning rule for DLP', help: 'Defender portal, on since October 2026', o: [['on', 'On'], ['off', 'Off']] },
       { k: 'share', t: 'Data sharing', help: 'A setting of insider risk management', o: [['on', 'On'], ['off', 'Off']] },
@@ -109,14 +109,14 @@ const data = {
     end: 'A simplified model with three roles. The integration of insider risk with Defender is in preview.',
   },
   hunt: {
-    title: 'Try it: Friday evening', tasks: [
+    title: 'Try it: unusual downloads', tasks: [
       { id: '21e-top', t: 'Who stands out?', q: 'Who downloaded the most <b>different</b> files this week? <b>Count them per person as <code>Files</code>, and show only the first.</b>', s: 'CloudAppEvents\n| where ActionType == "FileDownloaded"\n| summarize Files = ', a: 'CloudAppEvents\n| where ActionType == "FileDownloaded"\n| summarize Files = dcount(ObjectName) by AccountDisplayName\n| top 1 by Files', need: ['AccountDisplayName', 'Files'], hint: '<code>dcount(ObjectName) by AccountDisplayName</code>, then <code>| top 1 by Files</code>.', note: 'Raj Patel, by a wide margin. A large number is a reason to look, not a verdict.' },
       { id: '21e-when', t: 'What and when?', q: 'The unusual files are named <code>Customer</code> and a number. <b>Show their number as <code>Files</code>, the first and last time as <code>First</code> and <code>Last</code>, for each address.</b>', s: 'CloudAppEvents\n| where ObjectName startswith "Customer"\n| summarize ', a: 'CloudAppEvents\n| where ObjectName startswith "Customer"\n| summarize Files = count(), First = min(Timestamp), Last = max(Timestamp) by IPAddress', need: ['IPAddress', 'Files', 'First', 'Last'], hint: '<code>Files = count(), First = min(Timestamp), Last = max(Timestamp) by IPAddress</code>', note: '64 files in 24 minutes, on Friday from 21:04 to 21:28. The address is not the one of the office (192.0.2.10).' },
       { id: '21e-addr', t: 'Whose address?', q: 'Who else used the address <code>192.0.2.140</code>? <b>Count the events as <code>Times</code>, for each person and type of action.</b>', s: 'CloudAppEvents\n| where IPAddress == "192.0.2.140"\n| summarize ', a: 'CloudAppEvents\n| where IPAddress == "192.0.2.140"\n| summarize Times = count() by AccountDisplayName, ActionType', hint: '<code>Times = count() by AccountDisplayName, ActionType</code>', note: 'Only Raj, and only downloads. The city is Saint Paul, next to Minneapolis, where the office is. It may be a home. The logs do not say.' },
     ],
   },
   raj: {
-    id: '21e-triage', title: 'What makes you look closer?', q: 'You have ten minutes for Raj Patel\'s week. <b>Tap the facts that are unusual for Raj.</b>', cols: ['When', 'What the logs show'],
+    id: '21e-triage', title: 'Which facts are unusual?', q: 'You have ten minutes for Raj Patel\'s week. <b>Tap the facts that are unusual for Raj.</b>', cols: ['When', 'What the logs show'],
     rows: [
       { c: ['Tue to Fri', 'Opens and changes Rates 2026.xlsx, from the office'], why: 'Daily work of a sales employee, from the office address.' },
       { c: ['Thu 16:51', 'Downloads Holiday rota.docx'], why: 'One harmless file, during working hours.' },
@@ -131,7 +131,7 @@ const data = {
     end: 'Possible innocent reasons: Raj takes over customers from a colleague, or prepares a trip. The logs cannot tell you. Someone has to ask.',
   },
   act: {
-    title: 'Three cases, three answers', cases: [
+    title: 'Practice: decide three cases', cases: [
       { id: '21e-case', t: 'Raj\'s downloads', q: 'Insider risk management has an alert: <b>unusual downloads of 64 customer files</b>. No sign of a stolen account. You do not know the reason.',
         facts: [['Person', 'Shown as a code, not as a name'], ['Status', 'Needs review'], ['Shared outside?', 'Nothing seen']], who: 'The state of things now',
         acts: [
@@ -195,7 +195,7 @@ export default {
   id: '2-1e', minutes: 50, widgets: { respond, signals },
   summary: 'Find out where alerts about data end up, and who may open them. Then judge a colleague\'s late downloads, which may be innocent.',
   sections: [
-    { id: 'kinds', title: 'Two kinds of data alarm', covers: [0], html: `
+    { id: 'kinds', title: 'DLP and insider risk alerts', covers: [0], html: `
 <p class="lede">Microsoft Purview watches data, not malware. One part looks at <b>content</b>, the other at <b>people</b>.</p>
 <ul><li><b>Content:</b> a card number in a file is wrong at first sight. One match is enough, and the product can block it.</li>
 <li><b>People:</b> a person who downloads a file is doing their job. Only many actions together can tell you more.</li></ul>
@@ -227,7 +227,7 @@ ${row(PV, 'True positive', '<b>Confirmed</b>')}
 ${row(PV, 'Benign or false positive', '<b>Dismissed</b>')}
 ${row(PV, 'New, or in progress', '<b>Needs review</b>')}
 </tbody></table></div></div></details>` },
-    { id: 'raj', title: 'A Friday evening', covers: [0], html: `
+    { id: 'raj', title: 'Investigate unusual downloads', covers: [0], html: `
 <p class="lede">Raj Patel works in sales. On Friday evening, the account downloads a lot of files.</p>
 <ul><li>A number means nothing until you know what is usual for this person.</li>
 <li>So compare Raj with Raj, and then with the others.</li></ul>

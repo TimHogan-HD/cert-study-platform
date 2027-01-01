@@ -60,7 +60,7 @@ const data = {
     ],
   },
   aitm: {
-    title: 'Adversary-in-the-middle: MFA works, and the attacker is still in',
+    title: 'Adversary-in-the-middle against MFA',
     intro: 'The fake site passes everything on to the real one. The code is right, and the attacker takes what comes <b>after</b> it: the session cookie.',
     vb: [700, 250],
     nodes: [
@@ -98,7 +98,7 @@ const data = {
     end: 'This is the order of CISA, the US cyber agency. Any MFA is better than none.',
   },
   example: {
-    title: 'The customer sign-in of the shop', q: 'Last night, the shop\'s customer sign-in had 4,100 failures. No account was locked. This case is made up.',
+    title: 'Many failed customer sign-ins', q: 'Last night, the shop\'s customer sign-in had 4,100 failures. No account was locked. This case is made up.',
     rows: [
       ['Count by user: 3,900 different names, almost all of them tried <b>once</b>.', 'So nobody guesses the password of one person. It is not brute force. Spraying?', 'Next: count by <b>address</b>.'],
       ['Count by address: 300 addresses, about 14 tries each.', 'Many addresses hide the attack from a simple limit. The count by address alone would look harmless.', 'Next: look at the <b>successes</b>.'],
@@ -138,7 +138,7 @@ const data = {
     ],
   },
   after: {
-    id: '25c-after', title: 'Grace approved the prompt. What helps now?', q: 'It is 21:30, and the attacker is in Grace\'s account. <b>Pick the steps that throw the attacker out or keep them out.</b>', cols: ['Step'],
+    id: '25c-after', title: 'Respond to an MFA fatigue attack', q: 'It is 21:30, and the attacker is in Grace\'s account. <b>Pick the steps that throw the attacker out or keep them out.</b>', cols: ['Step'],
     rows: [
       { c: ['<em>End all sessions of the account</em>'], hit: true, why: 'The attacker holds a valid session. It keeps working until somebody ends it.' },
       { c: ['<em>Change the password, on a clean device</em>'], hit: true, why: 'The attacker knows the old one. On an infected PC, they would get the new one too.' },
@@ -201,7 +201,7 @@ ${T(['Lever', 'Sounds like'], [
 <li><b>Other signs:</b> the link goes somewhere else than its text says, or somebody wants secrecy or a skipped step.</li></ul>
 <div data-w="ask" data-d="askFake"></div>
 <div class="callout note"><b>The help desk is a target too</b> "I am the new manager. I lost my phone. Reset my MFA." Check the identity in the same way for everybody, whatever their rank.</div>` },
-    { id: 'cred', title: 'Guess it, or reuse it', covers: [1], html: `
+    { id: 'cred', title: 'Password attacks', covers: [1], html: `
 <p class="lede">All of these end in a sign-in log. The difference is in the numbers.</p>
 ${T(['', 'Brute force', 'Password spraying', 'User enumeration'], [
   ['<b>Goal</b>', 'The password of one account', 'Any account with a common password', 'Which names exist'],
@@ -220,7 +220,7 @@ ${T(['', 'Brute force', 'Password spraying', 'User enumeration'], [
 <li><b>Offline:</b> against stolen hashes, on the attacker's own computer. Fast, and you see nothing. Salted, slow hashes help.</li>
 <li><b>Dictionary attack:</b> tries a list of words. <b>Rainbow table:</b> a list worked out in advance, useless against salted hashes.</li>
 <li><b>Credential stuffing:</b> tries names and passwords that leaked from another website.</li></ul></div></details>` },
-    { id: 'mfa', title: 'Around the second factor', covers: [1], html: `
+    { id: 'mfa', title: 'MFA bypass', covers: [1], html: `
 <p class="lede">MFA stops most stolen passwords. So attackers go for the person, the phone, or the session after the sign-in.</p>
 <div data-w="pflow" data-d="aitm"></div>
 <div data-w="ask" data-d="askFido"></div>

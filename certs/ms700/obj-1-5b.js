@@ -110,14 +110,14 @@ ${table(KIND, ['<b>Made in</b>', 'Microsoft 365 admin center, <b>Rooms &amp; equ
 <li>Booking defaults: repeating meetings allowed, accepted by itself, up to 180 days ahead, 24 hours at most.</li>
 <li>The default time zone is Pacific Time. Change it.</li>
 <li>Roles: User Administrator for the account, Exchange Administrator for the mailbox, Billing Administrator to buy licenses, Teams Administrator for the device.</li></ul></div></details>` },
-    { id: 'calendar', title: 'How the room answers', covers: [0], html: `
+    { id: 'calendar', title: 'How a room handles invitations', covers: [0], html: `
 <p class="lede">Nobody in the room reads its mail. So the mailbox follows rules, and one wrong rule can take the Join button away.</p>
 ${table(CP, ['<code>AutomateProcessing</code>', '<code>AutoAccept</code>', 'Invitations wait, and the room is not booked'], ['<code>DeleteComments</code>', '<code>$false</code>', '<b>No Join button.</b> The link was in the text'], ['<code>ProcessExternalMeetingMessages</code>', '<code>$true</code>', 'Invitations from other companies do nothing'], ['<code>AddOrganizerToSubject</code>, <code>DeleteSubject</code>', '<code>$false</code>', 'A wrong title, or none'], ['<code>RemovePrivateProperty</code>', '<code>$false</code>', 'Private meetings lose their private mark'])}
 <p>These rules belong to Exchange, not to Teams. One command sets them all:</p>
 <div data-w="pscode" data-d="cal"></div>
 <div data-w="worked" data-d="title"></div>
 <div class="callout note"><b>Zoom and Webex</b> Rooms can join meetings of both, also with Rooms Basic. It takes <code>DeleteComments $false</code>, invitations from outside, and third-party join switched on for the device.</div>` },
-    { id: 'signin', title: 'Signing in without hands', covers: [0], html: `
+    { id: 'signin', title: 'Sign-in for room accounts', covers: [0], html: `
 <p class="lede">Every sign-in rule for people assumes that somebody can react. A room cannot.</p>
 <ul><li><b>Password:</b> it never expires, and no change is asked at first sign-in.</li>
 <li><b>No prompts:</b> leave rooms out of policies that ask for multifactor authentication.</li>

@@ -65,7 +65,7 @@ const verdict = (r, have) => Object.entries(r.x).find(([l]) => have.includes(l))
 const none = g => Object.fromEntries(DESK[g].rows.map(r => [r.k, []])), best = g => Object.fromEntries(DESK[g].rows.map(r => [r.k, Object.keys(r.w)]));
 export function licdesk(el) {
   lab(el, {
-    cls: 'l15a', title: 'The license desk', hint: 'Tap a license to add or remove it', check: 'Check the desk', idle: 'Add what is missing, and nothing more. Then check.',
+    cls: 'l15a', title: 'Choose the licenses', hint: 'Tap a license to add or remove it', check: 'Check the desk', idle: 'Add what is missing, and nothing more. Then check.',
     goals: [
       { t: 'People', q: 'Mona, Farid and Ben must call customers on ordinary phone numbers. <b>Microsoft is the phone operator.</b>', s: none(0), a: best(0), ok: 'Three things for each call: Teams, Teams Phone, and an operator.' },
       { t: 'Other operator', q: 'Contoso signs with a phone company through <b>Operator Connect</b>. Take away what nobody needs any more.', s: best(0), a: best(1), ok: 'The way out changed, so only the Calling Plan went.' },

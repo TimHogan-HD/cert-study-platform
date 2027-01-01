@@ -253,7 +253,7 @@ export const GRIDS = [
 ];
 
 export const SETS = [
-  { id: 'semi-cells', title: 'Robot cells that must not lose a file', obj: '1-1d',
+  { id: 'semi-cells', title: 'Automation level for critical devices', obj: '1-1d',
     stem: '<p>Fabrikam has 40 computers that control robot cells. They are in the device group <b>Robot cells</b>, which has rank 1 and the level Full. Last month, a needed file was removed from D:\\Robot by mistake, and a cell stopped.</p><p>You plan to change the automation level of the group.</p>',
     goal: 'Every harmful file on these computers waits for approval, and attack disruption still protects them.',
     items: [
@@ -261,7 +261,7 @@ export const SETS = [
       { s: 'Solution: You set the level of the group to Semi, require approval for core folders. Does this meet the goal?', ok: false, why: 'Only files in system folders, such as the Windows folder, would wait. A file in D:\\Robot would still be removed at once.' },
       { s: 'Solution: You set the level of the group to Semi, require approval for all folders. Does this meet the goal?', ok: true, why: 'Each file waits in the Action center. Attack disruption covers groups with a Semi level and does not ask first.' },
     ] },
-  { id: 'approve-close', title: 'Close only after the decision', obj: '1-1e',
+  { id: 'approve-close', title: 'Close an incident after approval', obj: '1-1e',
     stem: '<p>For each new Sentinel incident about a leaked password, the duty manager must approve in Teams before the account is turned off. The answer often takes an hour.</p><p>After an approval, the account is turned off and the incident is closed. After a rejection, the incident stays open. Sentinel has access to all playbooks.</p>',
     goal: 'The whole process starts by itself, and an incident is closed only after the approval.',
     items: [

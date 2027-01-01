@@ -32,7 +32,7 @@ const data = {
     ],
   },
   tests: {
-    title: 'What are they using?', items: [
+    title: 'Which exercise or document is it?', items: [
       { q: 'Six people sit in a room and talk about: "What if the shop is encrypted on Black Friday?" Nobody touches a system.', o: ['Playbook', 'Tabletop exercise', 'Simulation', 'Threat hunting'], a: 1, why: 'They discuss. That is cheap, and it shows gaps in the plan.' },
       { q: 'A test team sends fake phishing, and the analysts react as if it were real.', o: ['Simulation', 'Tabletop exercise', 'Playbook', 'Lessons learned'], a: 0, why: 'People act, and do not only talk.' },
       { q: 'A page says step by step what to do when a laptop is lost.', o: ['Simulation', 'Threat hunting', 'Playbook', 'External advisory'], a: 2, why: 'A playbook holds the steps for one kind of incident.' },
@@ -50,7 +50,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A strange sign-in at a law firm', q: 'Friday, 16:40. A lawyer\'s mailbox sends 200 mails with a link. This case is made up.',
+    title: 'A compromised mailbox', q: 'Friday, 16:40. A lawyer\'s mailbox sends 200 mails with a link. This case is made up.',
     rows: [
       ['200 mails in two minutes, and a sign-in from abroad.', 'No person writes that fast. This is real, and it is still going on.', 'Call it an <b>incident</b>, and note the time.'],
       ['The first idea: delete the mailbox, so that it stops.', 'That stops it, but the sent mails and the rules in the mailbox are the <b>evidence</b>.', 'Save the sign-in log and the mailbox first. It takes 5 minutes.'],
@@ -60,7 +60,7 @@ const data = {
     end: 'save, stop, remove, then bring back. Before each step, ask what it would destroy and what it leaves behind.',
   },
   isolate: {
-    title: 'Isolation: cut off, but still switched on',
+    title: 'How isolation works',
     intro: 'EDR can isolate a computer from anywhere. After that, the computer talks only to the EDR service.',
     vb: [700, 290],
     nodes: [{ id: 'pc', x: 110, y: 226, label: 'WS-ACCT-07', sub: 'infected' }, { id: 'sw', x: 350, y: 226, label: 'Switch' }, { id: 'fs', x: 590, y: 226, label: 'FS-01', sub: 'file server' }, { id: 'fw', x: 350, y: 138, label: 'Firewall' }, { id: 'c2', x: 170, y: 44, label: 'Attacker', sub: '203.0.113.44' }, { id: 'edr', x: 530, y: 44, label: 'EDR service', sub: 'Priya signs in here' }],
@@ -94,7 +94,7 @@ const data = {
     ],
   },
   run: {
-    title: 'Birchline Books: run the incident', end: 'The people, times, and amounts are made up. The case follows the attack in the logs of lesson 4.8a. All times are Chicago time.',
+    title: 'Practice: handle an incident', end: 'The people, times, and amounts are made up. The case follows the attack in the logs of lesson 4.8a. All times are Chicago time.',
     cases: [
       { id: '47-prep', t: 'Preparation', when: 'November 12, a quiet Thursday', q: 'The team talks through a case: "What if the file server is taken over?" <b>What do you change after this exercise?</b>',
         see: '<p>Priya asks: "Whom do we call first?" Marcus answers: "The list is on the file server." Everybody looks at everybody.</p>',
@@ -150,7 +150,7 @@ const data = {
     ],
   },
   whys: {
-    title: 'Ask why until you can fix it', rows: [
+    title: 'Root cause analysis', rows: [
       ['Why 1', 'Why did 2.4 GB leave the company?', 'The attacker was on the file server with <code>svc-backup</code>.', C.stop],
       ['Why 2', 'Why did the attacker have that account?', 'The password was guessed at the fifth try.', C.stop],
       ['Why 3', 'Why was it so weak?', 'It was set by hand in 2019, and never checked.', C.talk],
@@ -256,7 +256,7 @@ ${T(['Rule', 'Limit', 'Starts when'], [
   ['<b>SEC</b>, the US stock market authority: listed companies', 'Four business days', 'The company decides that the incident is <b>material</b>, so important for investors'],
 ])}
 <div class="callout trap"><b>Exam trap</b> Paying a ransom does not end the duty to notify. The data was still taken.</div>` },
-    { id: 'run', title: 'Run the incident', covers: [0, 1, 2, 3, 4, 5, 6, 7], html: `
+    { id: 'run', title: 'Practice: run an incident', covers: [0, 1, 2, 3, 4, 5, 6, 7], html: `
 <p class="lede">Eight phases, eight decisions. You work with Priya, and every right decision goes into the log.</p>
 <div data-w="incident" data-d="run"></div>` },
     { id: 'learn', title: 'Post-incident: learn from it', covers: [7], html: `

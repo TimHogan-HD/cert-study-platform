@@ -16,7 +16,7 @@ const data = {
     know: ['Work out SLE, ARO, and ALE from a short text', 'Say whether a control is worth its price', 'Choose between a qualitative and a quantitative analysis', 'Explain what a business impact analysis adds', 'Tell risk appetite from residual risk'],
   },
   example: {
-    title: 'A flooded store room', q: 'A shop keeps $80,000 of stock in a cellar. A flood ruins half of it. That happens about once in ten years. This case is made up.',
+    title: 'Calculate the loss from a flood', q: 'A shop keeps $80,000 of stock in a cellar. A flood ruins half of it. That happens about once in ten years. This case is made up.',
     rows: [
       ['The stock is worth $80,000. Half of it is lost.', 'The loss is not the whole value. One flood costs $80,000 x 50%.', '<b data-noacr>SLE = $40,000.</b> This is one single event.'],
       ['It happens once in ten years.', ['How often is that in <b>one</b> year?', 'Not 10 times', '1 divided by 10'], '<b data-noacr>ARO = 0.1.</b>'],
@@ -62,7 +62,7 @@ const data = {
     ],
   },
   calc: {
-    title: 'Is the control worth its price?', end: 'The amounts are made up. In real life they are estimates too, so note where each number comes from.',
+    title: 'Calculate the value of a control', end: 'The amounts are made up. In real life they are estimates too, so note where each number comes from.',
     cases: [
       { id: '52b-laptop', t: 'Laptops', q: 'Six laptops are stolen every year. Each one is a full loss. Is the plan worth it?', av: 2000, ef: 1, aro: 6, every: '6 times a year', control: 'Cable locks and training', cost: 3000, aro2: 2, left: '2 thefts a year', decide: 'buy', note: 'The loss falls from $12,000 to $4,000. After the cost of $3,000, the plan still brings $5,000 a year.' },
       { id: '52b-flood', t: 'Flood', q: 'A flood can destroy a part of the server room. Should the room move to the second floor?', av: 400000, ef: .25, aro: .05, every: 'Once in 20 years', control: 'Move and rent a new room', cost: 30000, aro2: 0, left: 'No more floods', decide: 'skip', note: 'One flood costs $100,000, but in an average year only $5,000. Paying $30,000 for that is too much. Insurance (transfer) or a water sensor (mitigate) fits better.' },
@@ -125,7 +125,7 @@ ${T(['You look for', 'Divide', 'Example'], [
   ['<b>ARO</b>', 'ALE / SLE', '$4,000 / $40,000 = 0.1'],
   ['<b>Exposure factor</b>', 'SLE / asset value', '$40,000 / $80,000 = 50%'],
 ])}` },
-    { id: 'worth', title: 'Is the control worth it?', covers: [1], html: `
+    { id: 'worth', title: 'Cost and benefit of a control', covers: [1], html: `
 <p class="lede">A control can make an event rarer, or make it cheaper. Both lower the ALE. Then subtract what it costs.</p>
 <div class="callout note"><b>Value of a control</b> ALE today, minus ALE with the control, minus the yearly cost of the control. Above zero, it pays for itself.</div>
 <div data-w="riskcalc" data-d="calc"></div>
@@ -156,7 +156,7 @@ ${T(['Term', 'Plain meaning', 'Example'], [
 <li><b>Inherent risk</b> is the risk before any control. <span class="tag">beyond</span></li></ul>
 <div data-w="ask" data-d="askZero"></div>
 <div data-w="pick" data-d="terms"></div>` },
-    { id: 'who', title: 'Who has a say', covers: [3], html: `
+    { id: 'who', title: 'Other factors in the decision', covers: [3], html: `
 <p class="lede">A control can cost more than it saves and still be right. The sum is not the only voice.</p>
 ${T(['Voice', 'What it adds', 'Effect on the decision'], [
   ['<b>Stakeholders</b>', 'The people who use, own, or depend on the system', 'They know the real impact, and must live with the control'],

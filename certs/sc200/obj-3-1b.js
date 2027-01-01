@@ -26,7 +26,7 @@ const data = {
     ],
   },
   example: {
-    title: 'What is new since Monday?', q: 'The question: <b>since Monday, who signed in from a country that they had never signed in from before?</b> The numbers are the real row counts of the practice data.',
+    title: 'Find sign-ins from new countries', q: 'The question: <b>since Monday, who signed in from a country that they had never signed in from before?</b> The numbers are the real row counts of the practice data.',
     rows: [
       ['"Since Monday, signed in"', 'First the new rows. Only sign-ins that worked: a failed one shows where someone knocked, and not who got in.', '<code>SigninLogs</code><br><code>| where ResultType == "0"</code><br><code>| where TimeGenerated >= datetime(2026-12-14)</code><br><b>39 rows</b>'],
       ['"Never before"', ['I could look for every country except the US. But that is only my guess of what is normal.', 'The log <b>knows</b> what was normal', 'So I make a second list from the days before'], ['<code>let Before = SigninLogs</code> with the same filter, but:', '<code>TimeGenerated &lt; datetime(2026-12-14)</code>', 'then <code>| distinct UserPrincipalName, Location;</code>', '<b>13 rows</b>: 12 people, and Mei twice, because of Canada']],
@@ -69,7 +69,7 @@ const data = {
     ['How do you tell a beacon from a person?', 'By the gaps. A timer leaves nearly the same gap each time, so the spread is small compared with the average. A person does not.'],
   ] },
   kinds: {
-    title: 'Two small lists, joined seven ways', on: 'User',
+    title: 'Seven kinds of join', on: 'User',
     left: 'SigninLogs\n| where IPAddress != "192.0.2.10" and ResultType == "0"\n| project Time = format_datetime(TimeGenerated, "MM-dd HH:mm"), User = tostring(split(UserPrincipalName, "@")[0]), Location',
     right: 'UrlClickEvents\n| where Url has "contoso-billing.example"\n| project User = tostring(split(AccountUpn, "@")[0]), ActionType',
     names: ['Left: sign-ins from outside the office', 'Right: clicks on the bad link'], hues: PEOPLE,
@@ -95,7 +95,7 @@ const data = {
     ],
   },
   window: {
-    title: 'Who signed in within an hour of a bad click?',
+    title: 'Join two tables by time',
     q: 'UrlClickEvents\n| where ActionType == "ClickAllowed" and ThreatTypes has "Phish"\n| project ClickTime = Timestamp, AccountUpn\n| join kind=inner (\n    SigninLogs\n    | where ResultType == "0"\n    | project SigninTime = TimeGenerated, UserPrincipalName, IPAddress, Location\n) on $left.AccountUpn == $right.UserPrincipalName\n| where SigninTime between (ClickTime .. (ClickTime + 1h))\n| project ClickTime, SigninTime, IPAddress, Location',
     notes: [
       'Every click on a link in email, Teams, and Office apps.',
@@ -167,7 +167,7 @@ const data = {
     ],
   },
   gaps: {
-    title: 'Files that Raj downloaded each day', wide: true, parts: [
+    title: 'Downloads per day for one user', wide: true, parts: [
       { t: '<code>summarize ... by bin(Timestamp, 1d)</code>: days with nothing are missing', chart: 'columnchart', q: 'CloudAppEvents\n| where ActionType == "FileDownloaded" and AccountDisplayName == "Raj Patel"\n| summarize Files = count() by bin(Timestamp, 1d)\n| sort by Timestamp asc' },
       { t: '<code>make-series ... step 1d</code>: days with nothing are 0', chart: 'columnchart', q: 'CloudAppEvents\n| where ActionType == "FileDownloaded" and AccountDisplayName == "Raj Patel"\n| make-series Files = count() default = 0 on Timestamp from datetime(2026-12-07) to datetime(2026-12-16) step 1d\n| mv-expand Timestamp to typeof(datetime), Files to typeof(long)' },
     ],
@@ -189,14 +189,14 @@ const data = {
     end: 'Priya\'s two hours are the attacker reading mail. Raj\'s 64 files on Friday evening may be a long trip, or someone about to leave. Ask before you accuse.',
   },
   beat: {
-    title: 'Monday\'s connections, one mark each', from: '2026-12-14T08:00:00Z', to: '2026-12-14T18:00:00Z', lanes: [
+    title: 'Connections over time', from: '2026-12-14T08:00:00Z', to: '2026-12-14T18:00:00Z', lanes: [
       { t: 'Laptops to the company portal, 192.0.2.60', text: 'People open pages when they need them. The gaps are all different.', q: 'DeviceNetworkEvents\n| where RemoteIP == "192.0.2.60"\n| project Timestamp' },
       { t: 'AP-LT-07 to 203.0.113.80', text: 'A program asks its owner for orders on a timer. The gaps are all the same.', bad: true, q: 'DeviceNetworkEvents\n| where RemoteIP == "203.0.113.80"\n| project Timestamp' },
     ],
     end: 'A steady beat to an outside address is called <b>beaconing</b>. No single connection looks wrong, so you have to measure the gaps.',
   },
   beacon: {
-    title: 'Measure the beat',
+    title: 'Measure the time between connections',
     q: 'DeviceNetworkEvents\n| where RemoteIPType == "Public"\n| sort by DeviceName asc, RemoteIP asc, Timestamp asc\n| extend SamePair = prev(DeviceName) == DeviceName and prev(RemoteIP) == RemoteIP\n| extend Gap = iff(SamePair, datetime_diff("second", Timestamp, prev(Timestamp)), int(null))\n| where isnotnull(Gap)\n| summarize Times = count(), Average = round(avg(Gap), 1), Spread = round(stdev(Gap), 1) by DeviceName, RemoteIP\n| where Times >= 20 and Spread < Average * 0.1',
     notes: [
       'All connections of the week.',
@@ -227,7 +227,7 @@ const data = {
     ],
   },
   hunt: {
-    title: 'Hunt: the harder half of Monday', tasks: [
+    title: 'Hunt: the practice attack, part 2', tasks: [
       { id: '31b-c1', t: 'New programs', q: '<b>Which programs ran in the last day, but never earlier in the week?</b> Compare names in lower case, and list each once.', s: 'let Before = DeviceProcessEvents\n    | where Timestamp < ago(1d)\n    | distinct FileName = tolower(FileName);\nDeviceProcessEvents\n| where Timestamp > ago(1d)\n| ', a: 'let Before = DeviceProcessEvents\n    | where Timestamp < ago(1d)\n    | distinct FileName = tolower(FileName);\nDeviceProcessEvents\n| where Timestamp > ago(1d)\n| distinct FileName = tolower(FileName)\n| join kind=leftanti Before on FileName', hint: 'First the same <code>distinct</code> as above, then <code>leftanti</code> against <code>Before</code>.', note: 'Six names tell the whole story: the tool, three programs that look around, a command window, and the one that deletes backups.' },
       { id: '31b-c2', t: 'Service tickets', q: 'In Kerberoasting, one user asks the domain controller for tickets to many services and then guesses the passwords offline. The service names are a list in <code>AdditionalFields.Spns</code>. <b>Which account asked for how many different services, and from which device?</b>', s: 'IdentityLogonEvents\n| where isnotempty(AdditionalFields.Spns)\n| mv-expand Service = AdditionalFields.Spns to typeof(string)\n| ', a: 'IdentityLogonEvents\n| where isnotempty(AdditionalFields.Spns)\n| mv-expand Service = AdditionalFields.Spns to typeof(string)\n| summarize Services = dcount(Service) by AccountName, DeviceName', hint: 'Count different values: <code>dcount(Service)</code>, by account and device.', note: 'Six services within seconds. One of them, the backup service, runs as svc-backup.' },
       { id: '31b-c3', t: 'New places', q: '<b>On which device did <code>svc-backup</code> sign in during the last day, where it never signed in before?</b>', s: 'let Before = DeviceLogonEvents\n    | where AccountName == "svc-backup" and Timestamp < ago(1d)\n    | distinct DeviceName;\n', a: 'let Before = DeviceLogonEvents\n    | where AccountName == "svc-backup" and Timestamp < ago(1d)\n    | distinct DeviceName;\nDeviceLogonEvents\n| where AccountName == "svc-backup" and Timestamp > ago(1d)\n| distinct DeviceName\n| join kind=leftanti Before on DeviceName', hint: 'Write the same three lines for the last day, then <code>join kind=leftanti</code>.', note: 'JUMP-02. A backup account has no reason to be there, and only a comparison with its past shows it.' },
@@ -304,7 +304,7 @@ ${row('No kind written', 'You get <b>innerunique</b>, not inner')}
 <div data-w="beforeafter" data-d="parse"></div>
 <div data-w="explorer" data-d="tools"></div>
 <div data-w="kql" data-d="open"></div>` },
-    { id: 'series', title: 'Spikes and steady beats', covers: [0], html: `
+    { id: 'series', title: 'Spikes and regular connections', covers: [0], html: `
 <p class="lede">So far you compared one list with another. Now compare each event with the ones before it:</p>
 <ul><li><b>A spike</b> is unusual for <b>this</b> person.</li>
 <li><b>A beat</b> is too regular for <b>any</b> person.</li></ul>

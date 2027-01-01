@@ -72,7 +72,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Only one laptop complains', q: 'Sam\'s laptop shows <code>ERR_CERT_DATE_INVALID</code> on the shop page. All other computers open it without a warning. Is the certificate of the shop expired?',
+    title: 'A certificate warning on one laptop', q: 'Sam\'s laptop shows <code>ERR_CERT_DATE_INVALID</code> on the shop page. All other computers open it without a warning. Is the certificate of the shop expired?',
     rows: [
       ['The certificate is valid from Nov 2, 2026 to May 20, 2027.', 'Today is Dec 31, 2026. That fits. So the certificate is not the problem.', 'Do <b>not</b> renew anything. Look at the other side.'],
       ['Only this laptop fails, and it fails on other websites too.', ['What do all these pages have in common?', 'Not the server', 'The laptop'], 'Compare what the <b>laptop</b> brings: its clock, and its trusted roots.'],
@@ -138,7 +138,7 @@ export default {
   data,
   widgets: { certdesk: (el, d) => import('./fig-1-3b.js').then(m => m.certdesk(el, d)), chain: (el, d) => import('./fig-1-3b.js').then(m => m.chain(el, d)) },
   sections: [
-    { id: 'pki', title: 'Two keys, and who holds them', covers: [0], html: `
+    { id: 'pki', title: 'Public and private keys', covers: [0], html: `
 <p class="lede"><b>PKI</b> is everything that ties a public key to a name: the authorities, their rules, and the certificates.</p>
 ${T(['', 'Public key', 'Private key'], [
   ['<b>Who has it?</b>', 'Everybody. It stands on the certificate', 'Only the owner'],
@@ -220,7 +220,7 @@ ${T(['Names', 'Covers', 'Does not cover', 'Weak point'], [
 ])}
 <div data-w="pick" data-d="match"></div>
 <div class="callout trap"><b>Exam trap</b> Self-signed does not mean weak encryption. The encryption is just as strong. What is missing is someone who vouches for the <b>name</b>.</div>` },
-    { id: 'revoke', title: 'Cancelled before the end', covers: [3], html: `
+    { id: 'revoke', title: 'Certificate revocation', covers: [3], html: `
 <p class="lede">A key is stolen in January, and the certificate runs until May. Somebody must tell the world. There are two ways.</p>
 ${T(['', 'CRL', 'OCSP'], [
   ['<b>What it is</b>', 'A signed <b>list</b> of all revoked serial numbers', 'A <b>question</b> about one certificate'],

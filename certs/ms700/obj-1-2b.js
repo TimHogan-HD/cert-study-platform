@@ -13,7 +13,7 @@ const data = {
     know: ['Say which protection acts when, and what it cannot do', 'Find out why a link, a file, or a message slipped through', 'Build a Conditional Access policy that locks out nobody by mistake', 'Explain why a rule for SharePoint stops people from opening Teams'],
   },
   safeex: {
-    title: 'The new policy that made it worse', q: 'Marketing gets its own, stricter Safe Links policy. Since then, bad links in Teams open for Ines without any check. In email they are still blocked.',
+    title: 'A Safe Links policy without Teams', q: 'Marketing gets its own, stricter Safe Links policy. Since then, bad links in Teams open for Ines without any check. In email they are still blocked.',
     rows: [
       ['Email is protected, Teams is not. Both were fine last week.', ['Is the license missing?', 'Then email would fail too'], 'Look at what changed: the new policy.'],
       ['Before, nobody in Marketing had a policy of their own.', 'Then Built-in protection covered them, and it includes Teams. A custom policy wins over it.', 'Open the new policy and read its settings for Teams.'],
@@ -195,7 +195,7 @@ ${row(TARGET, '<b>Office 365 SharePoint Online</b>', 'Protecting files', 'Also s
 <li><b>Emergency account</b> ("break-glass"): an admin account for the day when nothing else works.</li>
 <li><b>Report-only:</b> the policy writes into the sign-in logs what it would do, and does nothing.</li></ul>
 <div data-w="capolicy"></div>` },
-    { id: 'depend', title: 'Why Teams asks for more than Teams', covers: [1], html: `
+    { id: 'depend', title: 'Conditional Access and related apps', covers: [1], html: `
 <p class="lede">Teams is built on Exchange and SharePoint. So their rules also decide whether Teams opens.</p>
 <div data-w="steps" data-d="signin"></div>
 <div data-w="ask" data-d="askDep"></div>

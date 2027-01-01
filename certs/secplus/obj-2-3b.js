@@ -28,7 +28,7 @@ const data = {
     ],
   },
   chain: {
-    title: 'One supplier, many victims',
+    title: 'A supply chain attack',
     intro: 'Lakeline IT manages the PCs of 40 small companies, with one tool that may install software everywhere. Watch how one break-in becomes 40.',
     vb: [700, 300],
     nodes: [
@@ -56,7 +56,7 @@ const data = {
     ],
   },
   example: {
-    title: 'The printer that signs in', q: 'At a school, the account <code>svc-scan</code> of the hallway printer opens files on the server at 2 am. This case is made up.',
+    title: 'A printer account misused', q: 'At a school, the account <code>svc-scan</code> of the hallway printer opens files on the server at 2 am. This case is made up.',
     rows: [
       ['<code>02:04 FS-3 event=4624 user=svc-scan from=10.8.4.60</code>', 'The account stores scans on the server. But who scans at 2 am?', 'Find out what 10.8.4.60 is.'],
       ['It is the printer. Its web page still has the password from the factory.', ['A printer is a computer that nobody treats as one.', 'It <b>stores</b> the password of svc-scan, so whoever opens it has an account'], 'Vector: <b>IoT-based</b>, not a stolen user password.'],
@@ -74,7 +74,7 @@ const data = {
     ],
   },
   relay: {
-    title: 'An NFC relay: paying with a card that never left the bag',
+    title: 'NFC relay attack',
     intro: 'NFC reaches only a few centimeters, and that seems safe. Two attackers make the way longer.',
     lanes: ['Terminal', 'Thief at the terminal', 'Thief beside the bag', 'Card in the bag'], scen: [{ name: 'Relay', steps: [
       { a: 0, b: 1, l: 'Who are you?', t: 'The terminal asks the card for an answer. In front of it there is only a phone.' },
@@ -208,7 +208,7 @@ ${T(['Supplier', 'The way in', 'Example'], [
 <li><b>After it:</b> few rights, MFA, an end date, and logs of what they do.</li>
 <li><b>For deliveries:</b> seals that show when a box was opened.</li>
 <li><b>For SaaS:</b> remove connections that nobody uses.</li></ul>` },
-    { id: 'things', title: 'Sticks, devices, and machines', covers: [4, 5, 6], html: `
+    { id: 'things', title: 'USB, IoT, and OT', covers: [4, 5, 6], html: `
 <p class="lede">A USB stick, an IoT camera, and an OT controller do not look like computers. That is why few people patch them.</p>
 <h3>External media-based: malicious USB</h3>
 ${T(['Kind', 'What it does', 'What stops it'], [
@@ -230,7 +230,7 @@ ${T(['', 'IoT-based', 'OT-based'], [
 <li><b>Printers:</b> they keep documents, and often the password of an account.</li></ul>
 <div data-w="worked" data-d="example"></div>
 <div data-w="ask" data-d="askOt"></div>` },
-    { id: 'near', title: 'Doors and signals', covers: [7, 8], html: `
+    { id: 'near', title: 'Physical and wireless vectors', covers: [7, 8], html: `
 <p class="lede">Some attackers come close: to the door, or into the range of a radio.</p>
 ${T(['Physical-based', 'What goes wrong', 'What stops it'], [
   ['<b>Lock and key</b>', 'Keys are copied, lost, or never returned. Locks are picked', 'A list of who has which key, new locks after a loss'],
@@ -244,7 +244,7 @@ ${T(['Signal-based', 'Range', 'Attacks', 'What stops it'], [
   ['<b>NFC</b>', 'A few centimeters', 'Skimming, and the relay below', 'Locked phone, limits for payments'],
 ])}
 <div data-w="ladder" data-d="relay"></div>` },
-    { id: 'map', title: 'Draw the map', covers: [0, 1, 2, 3, 4, 5, 6, 7, 8], html: `
+    { id: 'map', title: 'Practice: map the attack surface', covers: [0, 1, 2, 3, 4, 5, 6, 7, 8], html: `
 <p class="lede">Nine clues, nine places. Find the way in for each one, and close it.</p>
 <div data-w="surface" data-d="map"></div>` },
   ],

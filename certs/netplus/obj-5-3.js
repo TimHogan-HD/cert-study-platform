@@ -54,7 +54,7 @@ const data = {
     ],
   },
   dupwork: {
-    title: 'Offline every few minutes', q: 'The badge reader at the door has the fixed address 10.10.20.60. It keeps dropping out. (A made-up case.)',
+    title: 'A device that drops out', q: 'The badge reader at the door has the fixed address 10.10.20.60. It keeps dropping out. (A made-up case.)',
     rows: [
       ['Ping gets replies, then nothing, then replies again.', 'A bad cable? The switch port shows no errors and never goes down.', 'Look one layer up: which MAC address answers? Run <code>arp -a</code> twice, some minutes apart.'],
       ['First <code>00-1b-a9-44-10-2c</code>, later <code>3c-52-82-7d-20-91</code>.', 'One IP address belongs to one MAC address. Two MACs mean <b>two devices</b>.', 'Look for both in the MAC table of the switch.'],

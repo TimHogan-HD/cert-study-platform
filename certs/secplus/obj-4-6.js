@@ -10,7 +10,7 @@ const data = {
     know: ['Name good uses of automation, and say what each one saves', 'Build a workflow and set its guardrails', 'Weigh cost, complexity, and risk before you automate', 'Tell an AI agent from a chatbot, and say what each one may do', 'Explain what a CI/CD pipeline checks before code goes live'],
   },
   drift: {
-    title: 'Desired state: the check that repairs', rows: [
+    title: 'Desired state configuration', rows: [
       ['1', 'Describe how it must be', 'A file says: on every Linux server, <code>root</code> may not sign in over SSH.', C.trig],
       ['2', 'Compare', 'Every 30 minutes, the tool compares each server with the file.', C.step],
       ['3', 'Find the drift', 'On WEB-01, somebody has switched it on "just for a test". This difference is called <b>drift</b>.', C.bad],

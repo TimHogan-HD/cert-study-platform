@@ -11,7 +11,7 @@ const data = {
     know: ['Work out the connector from the table that a rule reads', 'Decide from the kind of source whether you need an agent, a diagnostic setting, or an approval', 'Prove that data arrives, machine by machine', 'Tell apart what is done to an Azure resource and what happens inside it', 'Explain why old resources stay silent after you assign a policy'],
   },
   example: {
-    title: 'A backup program that crashes', q: 'This case is made up. A Windows server <b>in Azure</b> runs a backup program. Crashes go to the <b>Application log</b> of Windows. A rule on the table <code>Event</code> must raise an alert.',
+    title: 'Collect an application log', q: 'This case is made up. A Windows server <b>in Azure</b> runs a backup program. Crashes go to the <b>Application log</b> of Windows. A rule on the table <code>Event</code> must raise an alert.',
     rows: [
       ['The rule reads <code>Event</code>.', ['I start at the end: a plain Azure Monitor rule fills <code>Event</code>.', 'That is a data collection rule made in Azure Monitor, without a Sentinel connector'], 'Check each idea against this table.'],
       ['The Content hub offers <b>Windows Security Events via AMA</b>.', ['It is a Windows server, so this looks right. But the connector:', 'reads the <b>Security</b> log, and the crash is in the Application log', 'fills <code>SecurityEvent</code>'], 'Drop it, and choose the plain Azure Monitor rule.'],
@@ -63,7 +63,7 @@ const data = {
     end: 'So choose backward: which <b>table</b> does the rule read, and which <b>connector</b> fills it?',
   },
   families: {
-    title: 'Four ways in', layout: 'chips',
+    title: 'Four types of connector', layout: 'chips',
     cmp: { cols: ['Use it for', 'You need', 'Examples'], rows: [
       ['Microsoft cloud services', 'To approve it once for the whole organization', 'Microsoft Entra ID, Microsoft 365, Defender XDR'],
       ['Resources in Azure', 'A diagnostic setting, often made by Azure Policy', 'Azure Activity, Key Vault, Azure Firewall'],
@@ -188,7 +188,7 @@ ${row(S, 'Google Cloud', 'GCP Pub/Sub Audit Logs', t('GCPAuditLogs'))}
 <li><b>Microsoft Entra ID and Defender XDR:</b> also Security Administrator in the tenant. Sign-in logs need Entra ID P1 or P2.</li>
 <li><b>Agent:</b> machines reach the internet on port 443. Machines outside Azure need Azure Arc first.</li>
 <li><b>Azure Policy:</b> Owner on every scope where you assign it.</li></ul>` },
-    { id: 'check', title: 'Connected is not proof', covers: [0], html: `
+    { id: 'check', title: 'Check that the data arrives', covers: [0], html: `
 <p class="lede">A green status says that data came once. Only the table shows whether it still comes, and from which machines.</p>
 <div data-w="ask" data-d="askGreen"></div>
 <div data-w="kql" data-d="arrive"></div>

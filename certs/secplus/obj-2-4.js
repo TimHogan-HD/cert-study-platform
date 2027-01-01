@@ -19,7 +19,7 @@ const data = {
     ],
   },
   race: {
-    title: 'One gift card, spent twice',
+    title: 'Race condition (TOC/TOU)',
     intro: 'A gift card holds $50. A thief sends two orders at the same moment. Watch when the shop <b>checks</b> and when it <b>uses</b>.',
     lanes: ['Order 1', 'Shop server', 'Order 2'], scen: [{ name: 'Race', steps: [
       { a: 0, b: 1, l: 'Pay $50 with card 881', t: 'The first order arrives at 10:15:02.114.' },
@@ -68,7 +68,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A key in the code', q: 'A web agency gets an email: "Your cloud key is on a public code site." This case is made up.',
+    title: 'A key in public code', q: 'A web agency gets an email: "Your cloud key is on a public code site." This case is made up.',
     rows: [
       ['The file <code>deploy.sh</code> holds the key. The project has been public since Friday.', 'Deleting the file is the first impulse. But somebody has already read it, and programs search for keys all day.', 'Treat the key as <b>stolen</b>.'],
       ['The key still works.', ['Deleting the line does not change that.', 'Old versions stay in the history of the project'], '<b>Make a new key, and turn the old one off.</b> This comes first.'],
@@ -107,7 +107,7 @@ const data = {
     ],
   },
   walk: {
-    title: 'A walk through Birchline Books', end: 'All items are made up. Not every name in the list is needed.',
+    title: 'Find the vulnerabilities', end: 'All items are made up. Not every name in the list is needed.',
     lists: [
       { id: '24-server', t: 'Server room', q: 'Marcus has written down six things. <b>Name the weakness of each one.</b>',
         names: ['Cryptographic vulnerability', 'Needless service', 'Shadow IT', 'Stale credentials', 'Unmanaged system', 'Unpatched system', 'Unsupported product', 'Zero-day'],
@@ -156,7 +156,7 @@ export default {
   data,
   widgets: { weakspots: (el, d) => import('./fig-2-4.js').then(m => m.weakspots(el, d)) },
   sections: [
-    { id: 'old', title: 'Old, forgotten, and open', covers: [0, 1], html: `
+    { id: 'old', title: 'Unpatched, unsupported, and misconfigured', covers: [0, 1], html: `
 <p class="lede">Four words sound alike and mean four different things. The question is always: can it still be patched, and by whom?</p>
 ${T(['Term', 'Meaning', 'Is there a patch?', 'What to do'], [
   ['<b>Unpatched system</b>', 'The fix exists, but nobody has installed it', 'Yes', 'Install it'],
@@ -235,7 +235,7 @@ ${T(['', 'Unmanaged', 'Stale'], [
 <p>In the log, a stale account looks like this. The person left in May, and the sign-in is from December:</p>
 <pre class="code">2026-12-02T03:18:44Z FS-01 event=4624
   user=j.ortega from=10.20.5.90 logon_type=3 result=success</pre>` },
-    { id: 'hidden', title: 'What IT does not know, and what is in the air', covers: [7, 8], html: `
+    { id: 'hidden', title: 'Unmanaged systems and wireless', covers: [7, 8], html: `
 <p class="lede">You can't protect a thing that you do not know. Three words describe how things slip past IT:</p>
 ${T(['', 'Unmanaged system', 'Rogue device', 'Shadow IT'], [
   ['<b>What it is</b>', 'A system that nobody takes care of', 'A device that is not allowed to be there', 'Apps and services that staff use without IT'],
@@ -266,7 +266,7 @@ ${T(['Surface', 'Why it is attacked', 'What stops it'], [
 <div data-w="ask" data-d="askBucket"></div>
 <div data-w="sorter" data-d="remedy"></div>
 <div class="callout note"><b>Old folders keep old settings</b> Amazon has blocked public access for new buckets by default since April 2023. Buckets from before that date did not change by themselves.</div>` },
-    { id: 'walk', title: 'Walk through the company', covers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], html: `
+    { id: 'walk', title: 'Practice: find the vulnerabilities', covers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], html: `
 <p class="lede">Eighteen things, three places. One word or number in each row tells you what is wrong.</p>
 <div data-w="weakspots" data-d="walk"></div>` },
   ],

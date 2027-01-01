@@ -7,7 +7,7 @@ const data = {
     know: ['Name the seven steps in order, and say what each one needs from the step before', 'Find out where in the OSI model to start looking', 'Decide what to do when a test proves your theory wrong', 'Explain why a plan comes before the fix'],
   },
   ticket: {
-    title: 'One ticket, seven steps', q: 'Floor 2 can no longer scan to the file server. (A made-up case.)',
+    title: 'The seven steps on one ticket', q: 'Floor 2 can no longer scan to the file server. (A made-up case.)',
     rows: [
       ['<b>Identify.</b> It fails for everybody, since Monday.', 'What changed? The file server got a new IP address over the weekend.', 'Send a test scan yourself. It fails too, so you can repeat the problem.'],
       ['<b>Theory.</b> The same machine still prints.', 'A broken scanner? No: its cable and network work. Only the way to the server fails.', 'Theory: the scanner still uses the old address.'],
@@ -37,7 +37,7 @@ const data = {
     ],
   },
   middle: {
-    title: 'Start in the middle', q: 'The intranet page does not load on one PC. The web server is 10.10.10.20. (A made-up case.)',
+    title: 'Divide and conquer', q: 'The intranet page does not load on one PC. The web server is 10.10.10.20. (A made-up case.)',
     rows: [
       ['<code>ping 10.10.10.20</code> gets four replies.', 'The replies crossed the cable, the switches, and the router. So layers 1 to 3 work.', 'Do not check the cable. Go <b>up</b>.'],
       ['PowerShell: <code>Test-NetConnection 10.10.10.20 -Port 443</code> ends with <code>TcpTestSucceeded : False</code>.', 'The server is on, but its web port does not answer. Is it this PC, or the server?', 'Run the same test on a second PC.'],

@@ -28,7 +28,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A list from the insurance company', q: 'Made-up case: Contoso\'s insurer lists <b>file hashes</b> (fingerprints of files) of known malware. The list changes hourly. A web address returns it in the insurer\'s own layout of JSON, a common text format.',
+    title: 'Import threat indicators', q: 'Made-up case: Contoso\'s insurer lists <b>file hashes</b> (fingerprints of files) of known malware. The list changes hourly. A web address returns it in the insurer\'s own layout of JSON, a common text format.',
     rows: [
       ['A list of bad files, from an online service.', ['An online service sounds like a codeless connector. But:', 'that fills a table of my own, where the rules for threat indicators do not look', 'the question is what the data <b>is</b>: threats'], 'Leave out all ways in for ordinary logs.'],
       ['A web address, but no API root and no collection ID.', 'It is not a TAXII server, so Sentinel cannot ask it. A file import would work, but the list is old after an hour.', 'Let something of yours fetch the list and send it: the upload API.'],
@@ -133,7 +133,7 @@ const data = {
     end: 'A <b>transformation</b> is a small query in the collection rule. It runs on each record before it is stored: <code>source | project TimeGenerated = when, DoorEventId = id, door, state</code>',
   },
   reply: {
-    title: 'The script gets an answer. What now?', items: [
+    title: 'What does the API error mean?', items: [
       { q: 'Error 403. The sign-in worked, and the app has Microsoft Sentinel Contributor on the workspace.', o: ['Make a new secret for the app', 'Give the app Monitoring Metrics Publisher on the rule', 'Send fewer records in each of the calls to the service'], a: 1, why: '403 means: I know you, but you may not do this. The right to send is given on the collection rule.' },
       { q: 'Error 413. The script sends the records of a whole day in one call.', o: ['Split the data into calls of less than 1 MB', 'Wait 30 minutes and send the same call again', 'Change the table to the Basic plan'], a: 0, why: '413 means that the call is too big. The limit is 1 MB.' },
       { q: 'Error 429. Some calls work, others do not.', o: ['Rename the columns that are refused', 'Give the app a role with more rights on the workspace', 'Slow down and try again after a pause'], a: 2, why: '429 means too many calls in a short time.' },

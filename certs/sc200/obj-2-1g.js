@@ -20,7 +20,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Two alerts in one department', q: 'At 10:55, a harmful program runs on HR-LT-03, the laptop of Nina Costa. At 11:40, a strange scheduled task appears on the server HR-FS-02. Do they belong together? This case is made up.',
+    title: 'Do two alerts belong together?', q: 'At 10:55, a harmful program runs on HR-LT-03, the laptop of Nina Costa. At 11:40, a strange scheduled task appears on the server HR-FS-02. Do they belong together? This case is made up.',
     rows: [
       ['The laptop and the server both belong to the HR department.', ['So it is one attack? A department is <b>not evidence</b>.', 'To get from the laptop to the server, an attacker usually needs an account that works on both'], 'Look up which account made the task.'],
       ['The account <code>adm-files</code> made the task. Nina\'s name is not in this alert.', ['Another user, so another case? Too fast.', 'One name does not have to run through all the steps', 'Was <code>adm-files</code> ever on Nina\'s laptop?'], 'Search the sign-ins of <code>adm-files</code> for the whole day.'],
@@ -130,7 +130,7 @@ const data = {
     ok: 'Four errors, and each sounded reasonable: wrong person, wrong start, "all", and "contained". These are good places to look in any summary.',
   },
   agent: {
-    title: 'You look after the triage agent', items: [
+    title: 'Manage the triage agent', items: [
       { q: 'The agent keeps calling mail from your benefits provider phishing.', o: ['Turn on a rule that resolves all reported mail', 'Correct it and give feedback that teaches the agent', 'Give the agent the Global Administrator role, so it can check'], a: 1, why: 'Specific feedback changes how it judges. A rule that resolves everything also hides real attacks.' },
       { q: 'The agent does nothing with reported emails.', o: ['Check for a tuning rule that resolves them first', 'Restart the agent each morning', 'Wait until it has learned enough'], a: 0, why: 'It ignores alerts that are already resolved. A built-in tuning rule does exactly that, and must be off.' },
       { q: 'In guided response, the button Isolate device is gray.', o: ['Copilot has run out of capacity', 'The incident is too old', 'You lack the permission'], a: 2, why: 'Copilot cannot do more than you may. Ask someone who has the right.' },
