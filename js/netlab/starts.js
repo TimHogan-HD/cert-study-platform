@@ -1,11 +1,12 @@
 // The networks that a reader can start from in the network lab, and the random one.
 import { emptyNet, addDevice, connect, services, poolFor, lineOf } from './model.js';
 import { LAYOUTS, GUARDED, drawNetwork, rule } from './layouts.js';
+import { WIFI, drawWifi } from './wifilabs.js';
 
 /* A small office that works: two user PCs in VLAN 10, a server in VLAN 20, and one router between them over a trunk. */
 function office() {
   const net = emptyNet();
-  addDevice(net, 'router', .5, .11); addDevice(net, 'switch', .5, .5); addDevice(net, 'pc', .15, .86); addDevice(net, 'pc', .5, .86); addDevice(net, 'server', .85, .86);
+  addDevice(net, 'router', .5, .11); addDevice(net, 'switch', .5, .5); addDevice(net, 'pc', .15, .92); addDevice(net, 'pc', .5, .92); addDevice(net, 'server', .85, .92);
   const { R1, SW1, SRV1 } = net.devices;
   connect(net, 'PC1', 'SW1', 'eth0', 'Gi1/0/1'); connect(net, 'PC2', 'SW1', 'eth0', 'Gi1/0/2'); connect(net, 'SRV1', 'SW1', 'eth0', 'Gi1/0/5'); connect(net, 'SW1', 'R1', 'Gi1/0/12', 'Gi0/0');
   SW1.vlans[10] = 'USERS'; SW1.vlans[20] = 'SERVERS';
@@ -65,7 +66,7 @@ function ring() {
 }
 /* Another network each time: its layout, addresses, VLANs and ports. Everything in it works. */
 export function randomNet(seed = Math.floor(Math.random() * 1e9)) {
-  const all = [...LAYOUTS.flatMap(l => (l === 'chain' ? [[l]] : [[l], [l, { inet: true }]])), ...GUARDED.map(l => [l, { inet: true, visitor: true }])], [l, o] = all[seed % all.length]; return drawNetwork(l, seed, o).net;
+  const all = [...LAYOUTS.flatMap(l => (l === 'chain' ? [[l]] : [[l], [l, { inet: true }]])), ...GUARDED.map(l => [l, { inet: true, visitor: true }]), ...WIFI.flatMap(l => [[l], [l, { inet: true, guest: true }]])], [l, o] = all[seed % all.length]; return (WIFI.includes(l) ? drawWifi : drawNetwork)(l, seed, o).net;
 }
 export const STARTS = [
   { id: 'office', t: 'Small office', d: 'Two VLANs, a router and a server', make: office },
@@ -73,5 +74,8 @@ export const STARTS = [
   { id: 'guarded', t: 'Office with firewall', d: 'A firewall, the users inside, and a web server in a DMZ', make: guarded },
   { id: 'offices', t: 'Two offices', d: 'Two routers with static routes to each other', make: offices },
   { id: 'ring', t: 'Ring of switches', d: 'Spanning tree blocks one cable to stop a loop', make: ring },
+  { id: 'wifi', t: 'Office with Wi-Fi', d: 'One access point and two laptops. Drag a laptop to see its signal change', make: () => drawWifi('cell', 4).net },
+  { id: 'roam', t: 'Two access points', d: 'A laptop that you move changes to the stronger one', make: () => drawWifi('cells', 9).net },
+  { id: 'guest', t: 'Guest Wi-Fi', d: 'Two Wi-Fi networks, each in its own VLAN, and the internet', make: () => drawWifi('floors', 5, { inet: true, guest: true }).net },
   { id: 'empty', t: 'Empty', d: 'Build your own from nothing', make: emptyNet },
 ];

@@ -7,6 +7,7 @@ import { decide, ruleText } from '../net/acl.js';
 import { macDash } from '../net/common.js';
 import { encode, BCAST } from './packets.js';
 import { linkAt, portsOf, SITES, TRANSIT, lineOf } from './model.js';
+import { join, scan } from './wifi.js';
 import { makeNat } from './nat.js';
 import { makeFirewall, what } from './firewall.js';
 
@@ -55,13 +56,27 @@ export function makeSim(net) {
   const drop = (dev, why, p, mild) => { if (!muted) drops.push({ t: clock, dev, why, pid: p?.pid, mild: !!mild }); };
 
   // ---------- cables and ports ----------
-  const adminUp = (dev, port) => { const d = D()[dev]; if (d.nics) return d.nics[0].up && !d.nics[0].adminOff && !d.nics[0].adminDown; if (d.ports) return !d.ports[port].shut && !d.ports[port].err; return !d.ifs[port].shut; };
+  const adminUp = (dev, port) => { const d = D()[dev]; if (d.nics) return d.nics[0].up && !d.nics[0].adminOff && !d.nics[0].adminDown; if (d.kind === 'ap') return true; if (d.ports) return !d.ports[port].shut && !d.ports[port].err; return !d.ifs[port].shut; };
   const far = (l, dev, port) => (l.a[0] === dev && l.a[1] === port ? l.b : l.a);
   const linkUp = l => adminUp(...l.a) && adminUp(...l.b);
   const portUp = (dev, port) => { const l = linkAt(net, dev, port); return !!l && linkUp(l); };
+  /* Wi-Fi: every laptop joins the best access point it can. wave: what join() in wifi.js found for each. A link of its own for each,
+     so the rest of the lab treats it like a cable. */
+  const wave = {};
+  function radio() {
+    const keep = net.links.filter(l => !l.air), now = []; Object.keys(wave).forEach(k => { if (!D()[k]?.wifi) delete wave[k]; });
+    for (const [k, d] of Object.entries(D())) {
+      if (!d.wifi) continue; const w = wave[k] = d.nics[0].adminOff ? { why: 'its Wi-Fi is switched off' } : join(net, k); if (w.ap) now.push({ id: `w-${k}-${w.ap}`, air: true, a: [k, 'eth0'], b: [w.ap, `w:${k}`] });
+    }
+    if (now.length || keep.length < net.links.length) net.links = [...keep, ...now];
+  }
   /* Brings what devices know in line with the cables and the settings, as link lights and time would. Returns the PCs that just came online. */
   function sync() {
-    const woke = [];
+    const woke = []; radio();
+    for (const [k, w] of Object.entries(wave)) { // another network asks for a new address, and after a walk to another access point the switches learn the new way
+      const d = D()[k], key = w.ap && `${w.ssid}|${w.vlan}`, m = norm(d.nics[0].mac); if (!key) continue; if (d.wifi.key && d.wifi.key !== key) d.nics[0].disconnected = true;
+      if (d.wifi.at !== w.ap) for (const t of Object.values(macs)) for (const e of Object.keys(t)) if (e.endsWith(m)) delete t[e]; Object.assign(d.wifi, { key, at: w.ap });
+    }
     for (const [k, d] of Object.entries(D())) {
       if (d.nics) {
         const n = d.nics[0], up = portUp(k, 'eth0'); if (n.disconnected && up && n.dhcp) woke.push(k); n.disconnected = !up;
@@ -107,12 +122,23 @@ export function makeSim(net) {
     for (const o of outs) { const p = d.ports[o]; send(dev, o, { ...f, vlan: p.mode === 'trunk' && vid !== (p.native || 1) ? vid : 0 }); }
   }
 
+  // ---------- access points ----------
+  /* An access point passes frames between its laptops and its cable. Each of its networks can have a VLAN, whose tag the frame then carries on the cable. */
+  function relay(dev, port, f) {
+    const from = port === 'LAN' ? null : port.slice(2), vid = from ? wave[from].vlan : f.vlan || 0, all = f.dst === BCAST;
+    const to = net.links.filter(l => l.air && l.b[0] === dev && l.a[0] !== from && wave[l.a[0]].vlan === vid && (all || norm(D()[l.a[0]].nics[0].mac) === f.dst));
+    to.forEach(l => send(dev, l.b[1], { ...f, vlan: 0 })); if (from ? to.length && !all : to.length) return;
+    if (!from) return drop(dev, D()[dev].ssids.some(s => s.name && (s.vlan || 0) === vid) ? 'nobody on its Wi-Fi has this address' : vid ? `none of its Wi-Fi networks belongs to VLAN ${vid}` : 'the frame came without a VLAN tag, and all of its Wi-Fi networks have one', f, true);
+    if (!portUp(dev, 'LAN')) return drop(dev, 'its cable to the network has no link', f); send(dev, 'LAN', { ...f, vlan: vid });
+  }
+
   // ---------- frames ----------
   function send(dev, port, f) {
     const l = linkAt(net, dev, port); if (!l || !linkUp(l)) return;
     const [to, tp] = far(l, dev, port);
     if (!muted) { frames.push({ no: ++no, t: clock, link: l.id, from: dev, to, pid: f.pid, bytes: encode(f) }); if (frames.length > KEEP) frames.splice(0, frames.length - KEEP); }
-    at(hop(), () => { const d = D()[to]; if (d.ports) return bridge(to, tp, f); take(to, tp, f); });
+    if (l.air) { const k = l.a[0], w = wave[k]; if (Math.random() < w.loss) return drop(dev, `this frame got lost on the Wi-Fi of ${k}. ${w.by.length ? `${w.by.join(' and ')} sends on a channel that overlaps with channel ${w.ch}` : `The signal is weak there (${w.rssi} dBm)`}`, f); }
+    at(l.air ? hop() * 8 : hop(), () => { const d = D()[to]; if (d.ports) return bridge(to, tp, f); if (d.kind === 'ap') return relay(to, tp, f); take(to, tp, f); });
   }
   function take(dev, port, f) {
     const list = ifs(dev).filter(i => i.port === port), i = list.find(x => (x.vlan || 0) === (f.vlan || 0));
@@ -123,7 +149,7 @@ export function makeSim(net) {
   // ---------- addresses and routes ----------
   /* The layer 3 interfaces of a device: a network card, a router's interfaces and subinterfaces, a switch's VLAN interfaces. */
   function ifs(dev) {
-    const d = D()[dev];
+    const d = D()[dev]; if (d.kind === 'ap') return [];
     if (d.nics) { const n = d.nics[0]; return [{ dev, name: n.name, port: 'eth0', vlan: 0, ip: n.ip, prefix: n.prefix, mac: norm(n.mac), up: portUp(dev, 'eth0') }]; }
     if (d.ports) return Object.entries(d.svi).map(([v, s]) => ({ dev, name: 'Vlan' + v, svi: +v, ip: s.ip, prefix: s.prefix, mac: norm(d.mac), up: !s.shut && !!d.vlans[v] && Object.keys(d.ports).some(p => portUp(dev, p) && carries(d, p, +v)) }));
     return Object.entries(d.ifs).filter(([, i]) => i.phys || i.dot1q).map(([name, i]) => { const p = i.parent || name; return { dev, name, port: p, vlan: i.dot1q || 0, ip: i.ip, prefix: i.prefix, mac: norm(d.ifs[p].mac), up: !i.shut && portUp(dev, p), helper: i.helper, nat: i.nat, acl: i.acl, access: i.access }; });
@@ -255,18 +281,19 @@ export function makeSim(net) {
     }
     if (!c || t.flags.includes('R')) return;
     const len = t.data?.length || 0;
-    if (len) {
+    if (len && t.seq < c.ack) { if (c.sent) back('PA', c.sent[0], c.ack, c.sent[1]); } // sent again, because the answer got lost
+    else if (len) {
       c.ack = t.seq + len; back('A', c.seq, c.ack);
       const [, verb, path] = t.data.match(/^(\w+) (\S+)/) || [], ok = path === '/', page = `<h1>${ok ? d.http?.title || dev : '404 Not Found'}</h1>`;
       const r = `HTTP/1.1 ${ok ? '200 OK' : '404 Not Found'}\r\nServer: ${d.http?.server}\r\nContent-Type: text/html\r\nContent-Length: ${page.length}\r\n\r\n${verb === 'HEAD' ? '' : page}`;
-      at(.0008, () => { back('PA', c.seq, c.ack, r); c.seq += r.length; });
+      at(.0008, () => { c.sent = [c.seq, r]; back('PA', c.seq, c.ack, r); c.seq += r.length; });
     }
     if (t.flags.includes('F')) { c.ack = t.seq + len + 1; back('FA', c.seq, c.ack); conns.delete(k); }
   }
   /* The address a device sends from to reach dst. Nothing if it can't send at all. */
   const srcIp = (dev, dst) => {
     const mine = ifs(dev), ip = mine.some(i => i.ip === dst) ? dst : route(dev, dst)?.i.ip, n = D()[dev].nics?.[0]; if (ip) return ip;
-    drop(dev, n && !portUp(dev, 'eth0') ? 'it has no working cable' : !mine.some(i => i.ip && i.up) ? 'it has no address on a working interface' : n && !n.gw ? `${dst} is in another network, and it has no default gateway` : `it has no route to ${dst}`);
+    drop(dev, n && !portUp(dev, 'eth0') ? D()[dev].wifi ? `it is on no Wi-Fi: ${wave[dev]?.why || 'not connected'}` : 'it has no working cable' : !mine.some(i => i.ip && i.up) ? 'it has no address on a working interface' : n && !n.gw ? `${dst} is in another network, and it has no default gateway` : `it has no route to ${dst}`);
   };
   /* Opens a connection, and with opt.http = { host, verb, ua } also fetches the page. state: open, closed, filtered or unreach. */
   const tcp = (dev, dst, port, opt = {}) => op(() => {
@@ -284,7 +311,7 @@ export function makeSim(net) {
     let page = null;
     if (opt.http) {
       const q = `${opt.http.verb || 'GET'} ${opt.http.path || '/'} HTTP/1.1\r\nHost: ${opt.http.host}\r\nUser-Agent: ${opt.http.ua}\r\nAccept: */*\r\n\r\n`;
-      const g = { dev, take: p => (!p.tcp || p.tcp.dport !== sport ? false : p.tcp.data ? { p } : true) }, a = wait(g, () => say('PA', seq, ack, q), [], 5);
+      const g = { dev, take: p => (!p.tcp || p.tcp.dport !== sport ? false : p.tcp.data ? { p } : true) }, a = wait(g, () => say('PA', seq, ack, q), [.4, 1.2, 2.8], 5);
       seq += q.length; if (a.p) { page = a.p.tcp.data; ack = a.p.tcp.seq + page.length; say('A', seq, ack); }
     }
     const e = { dev, take: p => (p.tcp?.dport === sport && p.tcp.flags.includes('F') ? { p } : p.tcp?.dport === sport) }, b = wait(e, () => say('FA', seq, ack), [], 2);
@@ -389,7 +416,7 @@ export function makeSim(net) {
       return sendIp(dev, dhcpPkt(i.ip, i.helper, { ...m, giaddr: i.ip, hops: 1 }, dev));
     }
     const line = d.kind === 'inet' && lineOf(+i.name.split(' ')[1]); if ((!d.svc?.dhcp && !line) || !i.ip) return;
-    const q = line || d.svc.pool, near = m.giaddr || m.ciaddr || i.ip, leases = d.leases ||= {};
+    const near = m.giaddr || m.ciaddr || i.ip, q = line || [d.svc.pool, ...(d.svc.pools || [])].find(x => x && inNet(near, x.net, x.prefix)), leases = d.leases ||= {};
     if (m.msg === 'Release') { delete leases[m.mac]; return; }
     if (!q || !inNet(near, q.net, q.prefix)) return drop(dev, `it has no address pool for the network of ${near}`, p);
     const taken = new Set([...Object.entries(leases).filter(([k]) => k !== m.mac).map(x => x[1]), q.gw]); let ip = leases[m.mac];
@@ -434,7 +461,7 @@ export function makeSim(net) {
   const reverseName = ip => { if (SITES[ip] && hasInternet()) return SITES[ip].name; const o = owner(ip); return D()[o]?.kind === 'inet' ? 'gw.provider.example' : o && Object.values(D()).some(d => d.svc?.dns) ? `${D()[o].hostname.toLowerCase()}.${net.domain}` : null; };
   const neighbours = dev => portsOf(D()[dev]).flatMap(p => { const l = linkAt(net, dev, p); if (!l || !linkUp(l)) return []; const [k, q] = far(l, dev, p); return [{ port: p, dev: k, peer: q }]; });
   return Object.assign(api, {
-    sim: true, net, rand, op, sync, ping, trace, tcp, trip, resolve, ipFor, dhcp, release, owner, reverseName, portUp, linkUp, neighbours, ifs,
+    sim: true, net, rand, op, sync, ping, trace, tcp, trip, resolve, ipFor, dhcp, release, owner, reverseName, portUp, linkUp, neighbours, ifs, radio, air: k => wave[k], scan: k => scan(net, k),
     ifaces: () => allIfs().map(i => ({ ...i, seg: i.up ? 'up' : null })),
     hostSeg: n => { const k = Object.keys(D()).find(x => D()[x].nics?.includes(n)); return k && portUp(k, 'eth0') ? 'up' : null; },
     portState: (n, dev) => { const p = D()[dev]?.ports[n]; return !p ? 'missing' : p.shut ? 'disabled' : p.err ? 'err-disabled' : portUp(dev, n) ? 'connected' : 'notconnect'; },
