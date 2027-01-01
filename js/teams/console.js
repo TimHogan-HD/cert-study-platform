@@ -105,7 +105,7 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function pwshPage(v, cert) {
   const { COMMANDS: LIST, AREAS } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs(), runs = new Set([...Object.values(CMDS).map(c => c.name), ...COMMANDS].map(x => x.toLowerCase()));
-  v.innerHTML = `<div class="wrap one">${tabHead('PowerShell console', ['Console', 'Find a command', 'About this console'])}<div class="one-b one-t">
+  v.innerHTML = `<div class="wrap one" data-phone="scroll">${tabHead('PowerShell console', ['Console', 'Find a command', 'About this console'])}<div class="one-b one-t">
 <div class="kq-pg"><div id="psset"></div><div id="psbox" class="kq-frame"></div></div>
 <div class="one-find" data-list><div id="psfind"></div><div id="pslist"></div></div>
 <div class="one-s one-txt"><p>Practice the commands of a Teams administrator on Contoso, a made-up company. Nothing leaves your browser, and nothing can break.</p><p>The real modules know more commands and settings, and their output can look different.</p></div></div></div>`;

@@ -27,7 +27,7 @@ const want = args[0] || '';
 // Reports and plans: nothing is solved there, so they may be long.
 const LONG = ['ready', 'plan'];
 // A list may scroll inside its box, below a search or a picker that stays in view, and so may the output of a console or a query.
-const LIST = '.scroll,.acr,.one-s,.acr-l,textarea,select,[data-list],.st-nav,.pa-l,.bi-sql,.bi-notes>div,pre,.term';
+const LIST = '.scroll,.acr,.one-s,.acr-l,textarea,select,[data-list],.st-nav,.pa-l,.bi-sql,.bi-notes>div,pre,.term,.nl-ml'; // .nl-ml: on a phone two lines of the instruction show, and More opens the rest
 
 /* Runs in the page. */
 async function walk([kind, LIST]) {
@@ -39,7 +39,8 @@ async function walk([kind, LIST]) {
   let n = 0;
   const look = at => {
     n++;
-    if (root.scrollHeight > innerHeight + 1) out.add(`${at}: the page is ${root.scrollHeight}px high, the window ${innerHeight}`);
+    // On a phone, a page marked data-phone="scroll" may be longer than the window: the one-screen rule is for desktop (one.css, "a phone").
+    if (root.scrollHeight > innerHeight + 1 && !(innerWidth <= 700 && $('.wrap.one[data-phone=scroll]'))) out.add(`${at}: the page is ${root.scrollHeight}px high, the window ${innerHeight}`);
     for (const e of main.querySelectorAll('*')) {
       if (e.scrollHeight <= e.clientHeight + 2 || !e.clientHeight || e.closest(LIST) || !/auto|scroll|hidden/.test(getComputedStyle(e).overflowY) || !seen(e)) continue;
       if (e.matches('.q') && $('.fbk .btn', e)) continue; // an answered question: the reason and Next lie over its end

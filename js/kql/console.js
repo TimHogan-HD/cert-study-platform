@@ -147,7 +147,7 @@ export function kqlgroup(el, d) {
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function kqlPage(v, cert) {
   const { COMMANDS: LIST, AREAS, moduleOf } = await cert.commands(), jobs = await cert.jobs(), runs = c => (moduleOf(c) === 'Table' ? !!TABLES[c] : !WORDS.later.includes(c.replace('()', '')));
-  v.innerHTML = `<div class="wrap one">${tabHead('Query console', ['Console', 'Find a query', 'About this console'])}<div class="one-b one-t">
+  v.innerHTML = `<div class="wrap one" data-phone="scroll">${tabHead('Query console', ['Console', 'Find a query', 'About this console'])}<div class="one-b one-t">
 <div class="kq-pg"><div id="kqset"></div><div id="kqbox" class="kq-frame"></div></div>
 <div class="one-find" data-list><div id="kqfind"></div><div id="kqlist"></div></div>
 <div class="one-s one-txt"><p>Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p><p>It runs the steps the lessons teach: where, project, extend, summarize, distinct, count, take, top, sort, join, lookup, union, mv-expand, let, and the common functions. Table and column names match Microsoft Learn. It also runs parse, make-series, prev and next, search, and render. <code>series_decompose_anomalies()</code> uses a shorter method than the real one, so its scores differ. Rarer steps, such as scan, are named as real but not run.</p><p>The people, addresses and events are invented. In the portal you search up to 30 days of your own data, and results show in your time zone.</p></div></div></div>`;

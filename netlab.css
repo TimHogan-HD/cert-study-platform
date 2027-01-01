@@ -15,7 +15,7 @@
 .nl-mine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:58px}.nl-top .nl-mine>p{grid-column:1/-1;margin:0}.nl-mine>div{position:relative}.nl-mine button:not(.pa-x){min-height:56px;padding-right:44px}.nl-mine b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nl-mine .pa-x{position:absolute;right:6px;top:10px}.nl-mine .pa-x{flex:none;font-size:20px;line-height:20px}
 .nl-fix .nl-do{flex:none;display:grid}.nl-do>div{grid-area:1/1;align-self:center;visibility:hidden}.nl-do>.on{visibility:visible}
 .nl-fb{display:grid;grid-template-columns:repeat(3,auto);gap:6px}.nl-fix .no{visibility:hidden}.nl-one{display:flex;justify-content:flex-end}
-.nl-ml{flex:1;display:grid;align-items:center}.nl-ml p{grid-area:1/1;margin:0;visibility:hidden;font-size:15px;line-height:20px;font-weight:550;color:var(--ink)}.nl-ml p.on{visibility:visible}.nl-ml code{padding:0 .35em}
+.nl-ml{flex:1;display:grid;align-items:center}.nl-ml p{grid-area:1/1;margin:0;visibility:hidden;font-size:15px;line-height:20px;font-weight:550;color:var(--ink)}.nl-ml p.on{visibility:visible}.nl-ml code{padding:0 .35em}.nl-more{display:none}
 .nl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--bar)}
 .nl-tools>span{font-size:14px;font-weight:600;color:var(--lab)}.nl-tools>i{width:1px;height:20px;background:var(--line2)}.nl-tools svg{width:18px;height:18px}.nl-tools .btn{gap:6px}
 .nl-map{position:relative;height:440px;overflow:hidden;background:radial-gradient(circle,color-mix(in oklab,var(--line2) 40%,transparent) 1px,transparent 1.5px) 0 0/24px 24px,var(--panel)}
@@ -144,3 +144,17 @@
 
 @container nl (max-width:620px){.cs-pg .pa-f{flex-wrap:nowrap;padding-block:6px}.cs-pg .pa-f input{flex:1 1 0;min-width:0;order:0}.cs-pg .pa-f .btn{flex:none}}
 .nl .pa{height:100%}.nl .pa-m{flex:1;height:auto;min-height:0}
+
+/* ---------- a phone (see "a phone" in one.css) ---------- */
+@media (max-width:700px){
+/* the Packet lab scrolls: the question stays below the top bar, then the packets, then the answer and its buttons */
+.wrap.one.nl[data-phone=scroll]:has(.cs-pg.on){height:auto;margin-bottom:0}
+.cs-two{display:flex;flex-direction:column;gap:8px}.cs-two>.one-half{display:none}.cs-two .cs{display:contents}
+.cs-two .cs>*{display:block;background:var(--panel)}.cs-two .cs>.bar{min-height:0;padding:0 4px;background:none;border:0}
+.cs-two .cs>.kq-task{order:1;position:sticky;top:52px;z-index:3;padding:8px 12px;border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 12px -8px rgb(0 0 0/.6)}.cs-two .cs .kq-q{margin-bottom:0}
+.cs-two[data-t] .cs-pa{order:2;display:block;height:max(320px,100dvh - 286px)}
+.cs-two .cs>.cs-o{order:3;display:grid;padding:10px 12px;border-radius:12px 12px 0 0}.cs-two .cs>.kq-bar{order:4;display:grid;margin-top:-8px;padding:0 12px 10px}.cs-two .cs>.kq-msg{order:5;flex:none;height:142px;margin-top:-8px;border-radius:0 0 12px 12px}
+/* the Network lab: two lines of instruction, and More lays the rest over the network */
+.fig.nl-fix{min-height:100px!important}.nl-fix .nl-ml{grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:start}.nl-ml p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:38px;overflow:hidden}.nl-more{grid-area:1/2;display:inline-flex;justify-content:center;width:56px;padding-inline:0}
+.nl-fix.open .nl-ml p.on{display:block;box-sizing:border-box;position:absolute;left:-1px;right:-1px;top:-1px;z-index:2;min-height:calc(100% + 2px);max-height:none;padding:8px 76px 12px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bar);box-shadow:var(--sh3)}.nl-fix.open .nl-more{position:relative;z-index:3}
+}

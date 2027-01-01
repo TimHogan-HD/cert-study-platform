@@ -80,7 +80,7 @@ export function pages(box, nav, onTurn) {
 
 // The list page of many labs or questions shows one group at a time: a tab per group, and the same as a menu on a phone.
 //   groups: [{ t: name, p: one line about the group, items: the cards as html, n: how many }], at: the group to open; returns the html, and groupTabs() makes it work
-export const groupList = (title, lead, groups, note = '') => `<div class="wrap one gl"><div class="one-h"><h1>${title}</h1></div><p>${lead}</p>
+export const groupList = (title, lead, groups, note = '') => `<div class="wrap one gl" data-phone="scroll"><div class="one-h"><h1>${title}</h1></div><p>${lead}</p>
 <div class="gl-t"><div class="gl-k"${groups.length < 2 ? ' hidden' : ''} role="group" aria-label="Groups">${groups.map((g, i) => `<button data-g="${i}">${g.t}<i>${g.n}</i></button>`).join('')}</div><select aria-label="Group"${groups.length < 2 ? ' hidden' : ''}>${groups.map((g, i) => `<option value="${i}">${g.t} (${g.n})</option>`).join('')}</select><div class="gl-n"></div></div>
 <div class="one-b gl-b">${groups.map(g => `<section class="gl-g" aria-label="${g.t}">${g.p ? `<p data-stay>${g.p}</p>` : ''}<div class="pbq-cards">${g.items}</div></section>`).join('')}</div>${note ? `<p class="ex-note">${note}</p>` : ''}</div>`;
 export function groupTabs(el, at, onPick) {

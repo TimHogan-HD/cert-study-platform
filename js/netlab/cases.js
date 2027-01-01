@@ -16,7 +16,7 @@ export const casesPage = lab => v => {
   // The texts and answers of every lab lie on top of each other (.dstk), so each box is as high as its longest text from the start,
   // and nothing moves when the reader goes to another lab or question.
   const every = f => lab.cases.map((c, i) => c.steps.map((s, j) => f(s, `${i}-${j}`)).join('')).join('');
-  v.innerHTML = `<div class="wrap one nl">${tabHead(esc(lab.title), ['Labs', ...(lab.end ? [lab.endTab] : [])])}<div class="one-b one-t"><div class="cs-pg"><div class="cs-labs"></div>
+  v.innerHTML = `<div class="wrap one nl" data-phone="scroll">${tabHead(esc(lab.title), ['Labs', ...(lab.end ? [lab.endTab] : [])])}<div class="one-b one-t"><div class="cs-pg"><div class="cs-labs"></div>
 <div class="cs-two" data-t="0">${halves('Question', 'Packets')}<div class="fig cs"><div class="bar"><div class="dstk">${lab.cases.map((c, i) => `<div data-c="${i}"><b>Lab ${i + 1}: ${esc(c.t)}</b><span>${esc(c.from)}</span></div>`).join('')}</div></div>
 <div class="kq-task"><div class="cs-st" role="group" aria-label="Questions">${lab.cases[0].steps.map((_, j) => `<button data-s="${j}">Question ${j + 1}</button>`).join('')}</div><div class="dstk kq-q">${every((s, at) => `<div data-q="${at}"><p>${s.q}</p></div>`)}</div></div>
 <div class="dstk cs-o"><div class="cs-pk" data-o="pk"><p><b></b><span></span></p><button class="btn pri" data-a="check">Check this packet</button></div>${every((s, at) => (s.o ? `<div class="tc-o" data-o="${at}">${s.o.map(([t], j) => `<button data-k="${j}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>` : ''))}</div>
