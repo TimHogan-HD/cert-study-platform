@@ -593,6 +593,38 @@ const SCENARIOS = [
     await p.goto(new URL('/pages/az900.html', p.url()).href);
     await p.waitForFunction(() => !document.querySelector('.ai-explain-btn'));
   }],
+  ['netlab', 'a ping crosses the office network, and the analyzer opens, filters and follows its packets', async p => {
+    await p.waitForSelector('.nl-d'); assert(/Received = 4/.test(await run(p, '.nl-dev', 'ping srv1')), 'PC1 cannot ping the server by name');
+    await p.selectOption('.nl-pk select', { label: 'SW1 to R1' }); await p.fill('.pa-f input', 'icmp && vlan.id == 20');
+    assert(await p.locator('.pa-r[data-no]').count() === 8, 'four pings and their replies should be in VLAN 20');
+    await p.locator('.pa-r[data-no]').first().click(); await p.locator('.pa-t button', { hasText: 'Time to Live: 127' }).click();
+    assert(await p.textContent('.pa-b u.on') === '7f', 'the bytes of the chosen field are not marked'); await p.click('[data-a=by]');
+    assert(await p.inputValue('.pa-f input') === 'ip.ttl == 127', 'Filter by this writes another filter');
+    assert(await p.locator('.pa-p tbody tr').count() === 4, 'the packet should be followed over four cables');
+    await p.fill('.pa-f input', 'ip.addr = 1'); assert(await p.locator('.pa-h.bad').count() && await p.locator('.pa-r[data-no]').count(), 'a wrong filter is not explained, or empties the list');
+  }],
+  ['netlab', 'a new PC gets an address, a broken trunk is explained, and removing can be undone', async p => {
+    await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); await p.click('[data-a=cable]'); await p.click('.nl-d[data-d=PC3]'); await p.click('.nl-d[data-d=SW1]');
+    await p.waitForFunction(() => /192\.168\.10\.102/.test(document.querySelector('.nl-d[data-d=PC3]').textContent));
+    await p.click('.nl-d[data-d=SW1]'); for (const c of ['enable', 'conf t', 'int gi1/0/12', 'switchport trunk allowed vlan remove 20', 'end']) await run(p, '.nl-dev', c);
+    await p.click('.nl-d[data-d=PC3]'); assert(/Lost = 1/.test(await run(p, '.nl-dev', 'ping -n 1 192.168.20.10')), 'the ping passes a trunk that does not allow its VLAN');
+    await p.click('[data-a=why]'); assert(/SW1: Gi1\/0\/12 is a trunk that does not allow VLAN 20/.test(await p.textContent('.nl-say')), 'the reason is missing');
+    await p.click('[data-a=remove]'); assert(!await p.locator('.nl-d[data-d=PC3]').count(), 'PC3 is still there'); await p.click('[data-a=undo]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'PC3 is not back');
+    await p.reload(); await p.waitForSelector('.nl-d[data-d=PC3]');
+  }],
+  ['netlab', 'a network built from nothing works after its settings are typed in', async p => {
+    await p.waitForSelector('.nl-d'); await p.selectOption('.nl-st select', 'empty'); await p.click('[data-a=load]'); assert(!await p.locator('.nl-d').count(), 'the network is not empty');
+    await p.click('[data-add=pc]'); await p.click('[data-add=server]'); await p.click('[data-a=cable]'); await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-d[data-d=SRV1]');
+    for (const [d, ip] of [['PC1', '10.0.0.1'], ['SRV1', '10.0.0.2']]) {
+      await p.click(`.nl-d[data-d=${d}]`); await p.click('.nl-dev [data-t=set]'); await p.check('input[value=static]'); await p.fill('[data-k=ip]', ip); await p.fill('[data-k=mask]', '255.0.255.0'); await p.click('.nl-go .btn');
+      assert(/not a subnet mask/.test(await p.textContent('.nl-go span')), 'a wrong mask is accepted'); await p.fill('[data-k=mask]', '255.255.255.0'); await p.click('.nl-go .btn');
+    }
+    await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-dev [data-t=console]'); assert(/Welcome to SRV1/.test(await run(p, '.nl-dev', 'curl http://10.0.0.2')), 'the page of the web server does not load');
+  }],
+  ['netlab', 'packets travel over the drawing and join the list when they arrive', async p => {
+    await p.waitForSelector('.nl-d'); await p.click('[data-a=clear]'); await p.fill('.nl-dev .term input', 'ping -n 1 192.168.20.10'); await p.press('.nl-dev .term input', 'Enter');
+    await p.waitForSelector('.nl-dot'); await p.waitForFunction(() => !document.querySelector('.nl-dot') && document.querySelectorAll('.pa-r.icmp').length === 2);
+  }, MOTION],
   ['lab', 'all four consoles answer, and a switch change reaches the PC', async p => {
     assert(/Reply from 10\.10\.10\.10/.test(await run(p, '#console', 'ping 10.10.10.10')), 'PC1 cannot ping the server');
     await p.click('#console [data-d=LNX1]');

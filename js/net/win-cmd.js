@@ -129,7 +129,7 @@ export function cmdCommands(E, dev) {
     const tg = target(host);
     if (tg.err) return `Unable to resolve target system name ${host}.`;
     const out = [`\nTracing route to ${tg.name ? `${tg.name} [${tg.ip}]` : tg.ip}\nover a maximum of ${max} hops:\n`];
-    const p = E.ping(dev, tg.ip);
+    const p = E.sim ? E.trace(dev, tg.ip, 'icmp') : E.ping(dev, tg.ip);
     if (p.fail === 'noroute' || p.fail === 'linkdown') return [...out, 'Transmit error: code 1231.', '\nTrace complete.'];
     let acc = 0; const hops = p.hops || [];
     const ms = v => v < 1 ? '  <1 ms' : lpad(v, 4) + ' ms';
@@ -151,7 +151,7 @@ export function cmdCommands(E, dev) {
     const host = a.find(x => !x.startsWith('-'));
     if (!host) return 'Usage: pathping [-n] [-h maximum_hops] target_name';
     const tg = target(host); if (tg.err) return `Unable to resolve target system name ${host}.`;
-    const p = E.ping(dev, tg.ip); const hops = p.hops || [];
+    const p = E.sim ? E.trace(dev, tg.ip, 'icmp') : E.ping(dev, tg.ip); const hops = p.hops || [];
     const me = D().nics.find(x => x.ip && up(x));
     const L = [`\nTracing route to ${tg.name ? `${tg.name} [${tg.ip}]` : tg.ip}\nover a maximum of 30 hops:\n  0  ${D().hostname}.${E.net.domain} [${me ? me.ip : '0.0.0.0'}]`];
     hops.forEach((h, i) => L.push(`${lpad(i + 1, 3)}  ${hopName(h.ip)}`));
@@ -188,7 +188,7 @@ export function cmdCommands(E, dev) {
     const sname = E.reverseName(r.server) || 'UnKnown';
     if (r.err === 'nxdomain') return `${h}\n*** ${sname} can't find ${name}: Non-existent domain`;
     if (r.err === 'servfail') return `${h}\n*** ${sname} can't find ${name}: Server failed`;
-    if (r.err === 'nodata') return `${h}\n${r.qname || name}\n\tprimary name server = srv1.corp.example.com\n\tresponsible mail addr = hostmaster.corp.example.com\n\tserial  = 2026121001`;
+    if (r.err === 'nodata') return `${h}\n${r.qname || name}\n\tprimary name server = srv1.${E.net.domain}\n\tresponsible mail addr = hostmaster.${E.net.domain}\n\tserial  = 2026121001`;
     const L = [h];
     if (!r.auth) L.push('Non-authoritative answer:');
     const A = r.answers;
@@ -251,7 +251,7 @@ export function cmdCommands(E, dev) {
     const m = s.match(/^int(?:erface)? (?:ip|ipv4) set dns(?:servers?)? (?:name=)?"?([\w\- ]+?)"? (?:source=)?(static|dhcp)(?: (?:address=)?([\d.]+))?/);
     if (m) {
       const n = nicByName(a.find(x => /ethernet|wi-fi/i.test(x)) || 'Ethernet'); if (!n) return err('The filename, directory name, or volume label syntax is incorrect.');
-      if (m[2] === 'dhcp') { n.dnsStatic = false; if (n.lease) n.dns = ['10.10.10.10']; return ''; }
+      if (m[2] === 'dhcp') { n.dnsStatic = false; if (n.lease) n.dns = [n.lease.dns || '10.10.10.10']; return ''; }
       if (!m[3] || !isIp(m[3])) return err('The parameter is incorrect.');
       n.dnsStatic = true; n.dns = [m[3]]; return '';
     }
@@ -278,9 +278,11 @@ export function cmdCommands(E, dev) {
     const m = url.match(/^(https?):\/\/([^/:]+)(?::(\d+))?/i) || ['', 'http', url, null];
     const port = +(m[3] || (m[1].toLowerCase() === 'https' ? 443 : 80));
     const tg = target(m[2]); if (tg.err) return err(`curl: (6) Could not resolve host: ${m[2]}`);
-    const c = E.tcp(dev, tg.ip, port);
+    const path = url.replace(/^https?:\/\//i, '').match(/\/\S*/)?.[0] || '/';
+    const c = E.tcp(dev, tg.ip, port, { http: { host: m[2], path, verb: I ? 'HEAD' : 'GET', ua: 'curl/8.9.1' } });
     if (c.state === 'unreach' || c.state === 'filtered') return [wait(2500), err(`curl: (28) Failed to connect to ${m[2]} port ${port} after 21046 ms: Could not connect to server`)];
     if (c.state === 'closed') return err(`curl: (7) Failed to connect to ${m[2]} port ${port} after 2 ms: Could not connect to server`);
+    if (c.page) { const [head, body] = c.page.replace(/\r/g, '').split('\n\n'); return I ? head : body; }
     const o = E.owner(tg.ip); const h = o.startsWith('INET') ? E.net.inet.hosts[tg.ip].http : E.net.devices[o].http;
     const head = `HTTP/1.1 200 OK\nServer: ${h ? h.server : 'unknown'}\nContent-Type: text/html; charset=UTF-8\nContent-Length: 1256\nConnection: keep-alive`;
     return I ? head : `<!doctype html>\n<html><head><title>${h ? h.title : ''}</title></head>\n<body><h1>${h ? h.title : 'It works'}</h1></body></html>`;
