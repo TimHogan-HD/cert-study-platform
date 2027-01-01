@@ -36,7 +36,7 @@ const MINI = [
   ['Block ping on a firewall', 'Ping srv2 from PC1. In the Settings of FW1, open the rule "Inside to web server", take PING away, and ping again.', 'guarded', d => d.PC1 && d.FW1 && d.SRV2],
 ];
 const btn = (k, t, grow) => `<button class="btn sm${k === 'check' ? ' pri' : ''}" data-f="${k}"${grow ? ' data-grow="ok"' : ''}>${t}</button>`;
-const FIX = `<div class="fig nl-fix"><div class="nl-ml" role="status">${MINI.map((m, i) => `<p data-l="${i}">${m[1]}</p>`).join('')}<p data-l="end">All six labs of this group are done. Next, pick another group above and repair a network.</p><p data-l="fix"></p></div><div class="nl-do"><div class="nl-one"><button class="btn sm" data-p="fit">Open its network</button></div><div class="nl-fb">${btn('check', 'Check repair', 1)}${btn('hint', 'Hint', 1)}${btn('how', 'Show me how', 1)}${btn('again', 'Start over', 1)}${btn('new', 'New network', 1)}${btn('leave', 'My network', 1)}</div></div><div class="kq-msg" role="status" hidden></div></div>`;
+const FIX = `<div class="fig nl-fix"><div class="nl-ml" role="status">${MINI.map((m, i) => `<p data-l="${i}">${m[1]}</p>`).join('')}<p data-l="end">All six labs of this group are done. Next, pick another group above and repair a network.</p><p data-l="fix"></p><button class="btn sm nl-more" data-f="more" aria-expanded="false">More</button></div><div class="nl-do"><div class="nl-one"><button class="btn sm" data-p="fit">Open its network</button></div><div class="nl-fb">${btn('check', 'Check repair', 1)}${btn('hint', 'Hint', 1)}${btn('how', 'Show me how', 1)}${btn('again', 'Start over', 1)}${btn('new', 'New network', 1)}${btn('leave', 'My network', 1)}</div></div><div class="kq-msg" role="status" hidden></div></div>`;
 let saved = null; // the network while the page is open, so that leaving it and coming back keeps the consoles too
 
 export function netlabPage(v) {
@@ -73,7 +73,7 @@ export function netlabPage(v) {
   // Where a cable leaves the box of a device, and a point `far` pixels further on.
   function edge(a, b, far = 0) { const dx = b.x - a.x, dy = b.y - a.y, k = Math.min(dx ? (NW / 2 + 1) / Math.abs(dx) : 9, dy ? (NH / 2 + 1) / Math.abs(dy) : 9), len = Math.hypot(dx, dy) || 1; return { x: a.x + dx * k + dx / len * far, y: a.y + dy * k + dy / len * far }; }
   function draw() {
-    NW = W() < 420 ? 92 : 104; NH = H() < 340 ? 46 : 74; map.style.setProperty('--nw', NW + 'px'); map.classList.toggle('low', NH < 74);
+    NW = W() < 420 ? 92 : 104; NH = H() < (W() < 420 ? 430 : 340) ? 46 : 74; /* four rows of narrow devices need more height before the high ones fit */ map.style.setProperty('--nw', NW + 'px'); map.classList.toggle('low', NH < 74);
     svg.setAttribute('width', W()); svg.setAttribute('height', H()); svg.setAttribute('viewBox', `0 0 ${W()} ${H()}`);
     const P = {}, short = W() < 620; for (const [k, d] of Object.entries(net.devices)) P[k] = pos(d);
     const taken = Object.values(P).map(p => [p.x - NW / 2, p.y - NH / 2, NW, NH]), hits = (x, y, w, h) => taken.some(t => x < t[0] + t[2] + 3 && x + w + 3 > t[0] && y < t[1] + t[3] + 2 && y + h + 2 > t[1]);
@@ -320,7 +320,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   fix.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.f;
     if (b.dataset.go) { mode === 'cable' || pickDev(b.dataset.go); $(`.nl-side [data-t=${b.dataset.at || 'set'}]`).click(); return; } // the answer may lie over the device
-    if (a === 'check') checkFix(); else if (a === 'again') begin(mission.id, mission.seed); else if (a === 'new') begin(mission.id); else if (a === 'leave') leave(); else if (a === 'shut') note();
+    if (a === 'check') checkFix(); else if (a === 'again') begin(mission.id, mission.seed); else if (a === 'new') begin(mission.id); else if (a === 'leave') leave(); else if (a === 'shut') note(); else if (a === 'more') more(!fix.classList.contains('open'));
     else if (a === 'hint') tip('Where to look', mission.hint); else if (a === 'how') tip('One way to repair it', repair(mission));
   });
 
@@ -345,8 +345,16 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   function steps() {
     const at = mission ? 'fix' : ended ? 'end' : String(mini); row.show(mission?.id || `m${mini}`);
     v.querySelectorAll('.nl-ml p').forEach(p => p.classList.toggle('on', p.dataset.l === at)); $('.nl-fb').classList.toggle('on', !!mission); $('.nl-one').classList.toggle('on', !mission);
-    $('[data-p=fit]').classList.toggle('no', ended || !!MINI[mini][3](net.devices));
+    $('[data-p=fit]').classList.toggle('no', ended || !!MINI[mini][3](net.devices)); more(false);
   }
+  // On a phone the instruction shows two lines, and More lays the whole text over the network (netlab.css).
+  function more(open) {
+    const b = $('.nl-more'), p = $('.nl-ml p.on'); if (!b) return; /* the page was left */ fix.classList.toggle('open', !!open); b.setAttribute('aria-expanded', !!open); b.textContent = open ? 'Less' : 'More';
+    v.querySelectorAll('.nl-ml p').forEach(x => (open && x === p ? x.setAttribute('data-layer', 1) : x.removeAttribute('data-layer'))); // tells tools/fit.js that it lies over its neighbours
+    const cut = !open && !!p && p.scrollHeight > p.clientHeight + 1; b.classList.toggle('no', !open && !cut);
+    v.querySelectorAll('.nl-ml p').forEach(x => (cut && x === p ? x.setAttribute('data-fit', 'ok') : x.removeAttribute('data-fit'))); // cut on purpose: More shows the rest
+  }
+  new ResizeObserver(() => more(false)).observe($('.nl-ml'));
 
   // ---------- the lists that open over the page ----------
   const mine = () => { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch { return []; } }, put = l => { try { localStorage.setItem(MINE, JSON.stringify(l)); return true; } catch { return false; } };

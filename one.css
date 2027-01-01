@@ -163,9 +163,20 @@ body:has(.wrap.one) .top{--tl:max(3vw,16px,(100% - 1680px)/2)}body:has(.wrap.one
 @container one (max-width:900px){.sn [data-t="1"] .vl~.cap{display:none}}@container one (max-width:700px){.sn .vl{padding-block:10px}.sn .vl tbody tr{padding:2px 0}.sn .vl tbody td{line-height:20px}.sn .vl>.hintx{padding:0!important;line-height:18px}}
 @container one (max-width:900px){.tl .brief{min-height:304px}}@container one (max-width:700px){.tl .brief{min-height:244px}}@container one (max-width:350px){.tl .brief{min-height:284px}}
 @container one (max-width:1000px){.kq-frame .kq-key{display:none}.kq-frame .bar .hintx{font-size:12px}}
-@container one (max-width:640px){.po-ft{grid-template:"pg" 32px "bar" auto/minmax(0,1fr)}.po-ft .po-vp{justify-self:end;height:32px}.po-ft .po-vp button{height:30px}.po-ft .po-bar{min-height:46px;gap:5px;padding-block:2px 6px}.po-ft .po-bar .btn{flex:none;padding-inline:8px;font-size:14px;white-space:nowrap}}
+@container one (max-width:640px){.po-ft{grid-template:"pg" 32px "bar" auto/minmax(0,1fr)}.po-ft .po-vp{justify-self:end;height:32px}.po-ft .po-vp button{height:30px}.po-ft .po-bar{min-height:46px;gap:5px;padding-block:2px 6px;overflow-x:auto;scrollbar-width:none}.po-ft .po-bar .btn{flex:none;padding-inline:8px;font-size:14px;white-space:nowrap}}
 .pbq-two[data-show=fb]>.pbq-l *{visibility:hidden!important}
 @container one (max-width:640px){.one .po-steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.one .po-steps button{flex:none}}
 @media (max-height:740px){@container one (min-width:701px){.kq-frame>.fig{grid-template-rows:minmax(0,1fr) auto 16px 78px 40px}}}
 /* on a laptop the list of commands ends inside the window: the search stays, and the topics and the commands each scroll in their own box. Search results take the place of the list and scroll too */
 @container one (min-width:900px){.one-find{display:flex;flex-direction:column;overflow:hidden}.one-find>*{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}.one-find>.cmdl{overflow:visible;flex:1 1 0;min-height:0;container-type:inline-size}.one-find .cmdl-in{height:100%;grid-template-rows:auto auto minmax(0,1fr)}.one-find :is(.cmdl-i,.cmdl-p){min-height:0;overflow-y:auto;scrollbar-width:thin}}
+
+/* ---------- a phone ---------- */
+/* The one-screen rule is for desktop. On a phone, a page marked data-phone="scroll" is as long as it needs, so the task and the
+   tool are not squeezed into half a screen each. The task stays below the top bar while the page scrolls (position:sticky), and
+   every box still has a fixed height, so a press moves nothing. tools/one.js lets these pages scroll at phone width. */
+@media (max-width:700px){
+.wrap.one.gl[data-phone=scroll]{height:auto;min-height:var(--one);margin-bottom:0}.gl[data-phone=scroll]>.gl-b{flex:none;overflow:visible}
+.wrap.one[data-phone=scroll]:has(.one-t>.kq-pg.on){height:auto;margin-bottom:0}.one[data-phone=scroll] .one-t>:not(.on){height:0;overflow:hidden}
+[data-phone=scroll] .kq-frame{flex:none}[data-phone=scroll] .kq-frame>.fig{height:auto;overflow:clip;grid-template-rows:var(--task,150px) 168px 47px 70px 320px 36px}
+[data-phone=scroll] .kq-frame .kq-task{position:sticky;top:52px;z-index:2;background:var(--panel);box-shadow:0 8px 10px -10px rgb(0 0 0/.55)}
+}
