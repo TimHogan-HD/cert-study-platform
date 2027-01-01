@@ -150,18 +150,23 @@ export function keyfacts(el, d) {
 
 // Scenario picker: "which one fits?" quick checks inline in a lesson.
 export function pick(el, d) {
-  let i = 0, score = 0, tall = 0, wide = 0; const order = shuffle(d.items.map((x, k) => k));
-  // Every question gets the room of the longest one, so going to the next one moves nothing.
-  const face = it => `<div class="pk-q">${esc(it.q)}</div><div class="pk-o">${it.o.map(o => `<button class="chip big">${esc(o)}</button>`).join('')}</div><div class="pk-f"><span class="pk-g"><b>Yes.</b> ${esc(it.why)} <button class="btn sm" style="margin-left:6px">See score</button></span></div>`;
+  let i = 0, score = 0, tall = 0, wide = 0, rows = [0, 0, 0]; const order = shuffle(d.items.map((x, k) => k));
+  // The answers of a question are mixed once and measured in that order, because another order can wrap onto another number of lines.
+  const mix = d.items.map(it => shuffle(it.o.map((o, k) => k)));
+  // Every question gets the room of the longest one, row by row (question, answers, reason), so going to the next one moves nothing.
+  const face = (it, n) => `<div class="pk-q">${esc(it.q)}</div><div class="pk-o">${mix[n].map(k => `<button class="chip big">${esc(it.o[k])}</button>`).join('')}</div><div class="pk-f"><span class="pk-g"><b>Yes.</b> ${esc(it.why)} <button class="btn sm" style="margin-left:6px">See score</button></span></div>`;
   const room = () => {
     const box = el.querySelector('.pk2'); if (!box) return;
     if (wide !== el.offsetWidth) {
       wide = el.offsetWidth; tall = 0;
-      const t = box.cloneNode(); t.style.cssText = 'position:absolute;visibility:hidden;left:0;right:0'; t.inert = true; el.style.position = 'relative'; el.append(t);
-      for (const it of d.items) { t.innerHTML = face(it); spell(t); tall = Math.max(tall, t.offsetHeight); }
+      const t = box.cloneNode(); t.style.cssText = `position:absolute;visibility:hidden;left:0;box-sizing:border-box;width:${box.offsetWidth}px`; t.inert = true; el.style.position = 'relative'; el.append(t);
+      rows = [0, 0, 0];
+      for (const [n, it] of d.items.entries()) { t.innerHTML = face(it, n); spell(t); rows = rows.map((h, k) => Math.max(h, t.children[k].offsetHeight)); }
+      rows.forEach((h, k) => { t.children[k].style.minHeight = `${h}px`; }); tall = t.offsetHeight;
       t.remove();
     }
     box.style.minHeight = `${tall}px`;
+    if (box.querySelector('.pk-o')) rows.forEach((h, k) => { box.children[k].style.minHeight = `${h}px`; });
   };
   new ResizeObserver(room).observe(el);
   document.addEventListener('spelled', () => { wide = 0; if (el.isConnected) room(); }, { once: true });
@@ -171,7 +176,7 @@ export function pick(el, d) {
   function paint() {
     if (i >= order.length) { el.innerHTML = fig(d.title, `<span class="hintx">${score} of ${order.length}</span>`) + `<div class="pk2"><div class="pk-q">${score === order.length ? 'Perfect run.' : 'Run it again to lock it in.'}</div><button class="btn pri" data-a="again">Again</button></div></div>`; el.querySelector('[data-a=again]').onclick = () => { i = 0; score = 0; draw(); }; return; }
     const it = d.items[order[i]];
-    el.innerHTML = fig(d.title, `<span class="hintx">${i + 1} of ${order.length}</span>`) + `<div class="pk2"><div class="pk-q">${esc(it.q)}</div><div class="pk-o">${shuffle(it.o.map((o, k) => k)).map(k => `<button class="chip big" data-k="${k}">${esc(it.o[k])}</button>`).join('')}</div><div class="pk-f" aria-live="polite"><span class="pk-g"><b>Yes.</b> ${esc(it.why)} <button class="btn sm" data-a="next" disabled style="margin-left:6px">Next</button></span></div></div></div>`;
+    el.innerHTML = fig(d.title, `<span class="hintx">${i + 1} of ${order.length}</span>`) + `<div class="pk2"><div class="pk-q">${esc(it.q)}</div><div class="pk-o">${mix[order[i]].map(k => `<button class="chip big" data-k="${k}">${esc(it.o[k])}</button>`).join('')}</div><div class="pk-f" aria-live="polite"><span class="pk-g"><b>Yes.</b> ${esc(it.why)} <button class="btn sm" data-a="next" disabled style="margin-left:6px">Next</button></span></div></div></div>`;
     el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
       const ok = +b.dataset.k === it.a; if (ok) score++;
       el.querySelectorAll('[data-k]').forEach(x => { x.disabled = true; if (+x.dataset.k === it.a) x.classList.add('ok'); else if (x === b) x.classList.add('bad'); });

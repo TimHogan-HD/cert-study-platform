@@ -403,7 +403,7 @@ table.t{font-size:14px}.t th,.t td{padding:6px 6px}
 .facts2 b{font-weight:650;color:var(--key);overflow-wrap:anywhere}
 .pk2{padding:16px;display:grid;gap:12px;align-content:start}
 .pk-q{font-size:16px;font-weight:550}
-.pk-o{display:flex;flex-wrap:wrap;gap:8px}
+.pk-o{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
 .pk-f{font-size:15px;color:var(--ink2);min-height:22px}
 .race{display:block}
 details.deep{border:1px solid var(--line);border-radius:var(--r);margin:12px 0 18px;background:var(--bg)}
@@ -840,6 +840,8 @@ abbr.acr,.acw,.acx{display:inline}
 .pbq-card:hover{border-color:var(--ac)}.pbq-card b{font-size:16px}
 .pbq-k,.pbq-best{font-size:13px;color:var(--mut)}
 @media (max-width:700px){.pbq-hd{display:none}.pbq-row{grid-template-columns:1fr;gap:6px}.pbq-row.one .pbq-c{grid-column:auto}.pbq-lb{font-weight:600}.pbq-c[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut);margin-bottom:3px}}
+/* the start page of the practice exam has the heading of every practice page */
+.ex-start>.one-h{margin-top:-16px;margin-bottom:10px}.ex-start>.lead{max-width:none;margin:0 0 12px;font-size:15px;line-height:21px}@media (max-width:700px){.ex-start>.one-h{margin-top:-12px}}
 .ex-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0 14px}
 .ex-mode{display:grid;gap:4px;text-align:left;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
 .ex-mode:hover{border-color:var(--ac)}.ex-mode b{font-size:18px}.ex-mode span{font-size:14px;color:var(--ink2)}
@@ -1730,4 +1732,4 @@ details[open]::details-content{height:auto}
 :root .pbq-cards .pbq-card{border-color:var(--line2);padding:8px 12px 10px;gap:3px}:root .pbq-cards .pbq-card:hover{border-color:var(--ac)}.pbq-cards .pbq-card b{font-size:15px;line-height:20px}
 .lr-r .done::after,.pbq-card.done::after{content:"✓";position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:50%;background:#1a7f4b;color:#fff;font-size:12px;line-height:16px;font-weight:700;text-align:center}
 /* narrow: the same cards in one line that scrolls sideways */
-@container (max-width:859px){.lr-r{grid-template-columns:repeat(var(--n),minmax(156px,1fr));overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}}
+@container (max-width:959px){.lr-r{grid-template-columns:repeat(var(--n),minmax(156px,1fr));overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}}
