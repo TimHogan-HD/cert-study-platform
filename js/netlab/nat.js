@@ -8,8 +8,8 @@
 import { ip2n, n2ip } from '../net/ip.js';
 
 const LIFE = { tcp: 86400, udp: 300, dns: 60, icmp: 60 }; // seconds without traffic, the defaults of IOS
-const protoOf = p => (p.tcp ? 'tcp' : p.udp ? 'udp' : 'icmp');
-const portAt = (p, side) => (p.icmp ? p.icmp.id : (p.tcp || p.udp)[side === 'src' ? 'sport' : 'dport']);
+export const protoOf = p => (p.tcp ? 'tcp' : p.udp ? 'udp' : 'icmp');
+export const portAt = (p, side) => (p.icmp ? p.icmp.id : (p.tcp || p.udp)[side === 'src' ? 'sport' : 'dport']);
 function rewrite(p, side, ip, port) {
   const k = protoOf(p); return { ...p, [side]: ip, [k]: { ...p[k], [k === 'icmp' ? 'id' : side === 'src' ? 'sport' : 'dport']: port } };
 }

@@ -8,10 +8,11 @@ import { macDash } from '../net/common.js';
 import { encode, BCAST } from './packets.js';
 import { linkAt, portsOf, SITES, TRANSIT, lineOf } from './model.js';
 import { makeNat } from './nat.js';
+import { makeFirewall, what } from './firewall.js';
 
 const norm = m => macDash(m).toLowerCase().replace(/-/g, ':'), ZERO = '00:00:00:00:00:00', ANY = '0.0.0.0', ALL = '255.255.255.255';
 const KEEP = 4000; // frames kept
-const TTL = { win: 128, linux: 64, 'ios-sw': 255, 'ios-rtr': 255, inet: 255 };
+const TTL = { win: 128, linux: 64, 'ios-sw': 255, 'ios-rtr': 255, fw: 255, inet: 255 };
 
 export function makeSim(net) {
   const D = () => net.devices, rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -21,6 +22,8 @@ export function makeSim(net) {
   const hits = {}, hitKey = (dev, name, rule) => `${dev}|${name}|${rule.seq} ${ruleText(rule)}`; // how often each rule of each access list matched
   const api = { frames, drops, epoch, onchange: null };
   const nat = makeNat({ dev: k => D()[k], now: () => Math.max(clock, (Date.now() - epoch) / 1000), ifs: k => ifs(k), listed: (k, list, p) => permits(k, list, p).ok });
+
+  const fw = makeFirewall({ dev: k => D()[k], now: () => Math.max(clock, (Date.now() - epoch) / 1000), ifs: k => ifs(k) }), came = new WeakMap(); // came: what the firewall found out about a packet when it came in
 
   // ---------- time ----------
   const at = (dt, fn) => { const e = { t: clock + dt, o: order++, fn }; queue.push(e); return e; };
@@ -40,8 +43,8 @@ export function makeSim(net) {
   /* Answers a question about the network ("can it reach it?") and leaves no trace: no frames, nothing learned. */
   function quiet(fn) {
     if (muted) return fn();
-    const keep = JSON.stringify([macs, Object.entries(D()).map(([k, d]) => [k, d.arp]), hits, nat.tables]), c = clock;
-    muted = true; try { return op(fn); } finally { muted = false; clock = c; const [m, a, h, t] = JSON.parse(keep); for (const [o, was] of [[macs, m], [hits, h], [nat.tables, t]]) { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, was); } a.forEach(([k, v]) => { D()[k].arp = v; }); }
+    const keep = JSON.stringify([macs, Object.entries(D()).map(([k, d]) => [k, d.arp]), hits, nat.tables, fw.tables, fw.used]), c = clock;
+    muted = true; try { return op(fn); } finally { muted = false; clock = c; const [m, a, h, t, ft, fu] = JSON.parse(keep); for (const [o, was] of [[macs, m], [hits, h], [nat.tables, t], [fw.tables, ft], [fw.used, fu]]) { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, was); } a.forEach(([k, v]) => { D()[k].arp = v; }); }
   }
   /* Waits for the packet that `take` accepts, sending again at the given times. Returns what take returned, or the failure. */
   function wait(w, send, tries, limit) {
@@ -123,15 +126,15 @@ export function makeSim(net) {
     const d = D()[dev];
     if (d.nics) { const n = d.nics[0]; return [{ dev, name: n.name, port: 'eth0', vlan: 0, ip: n.ip, prefix: n.prefix, mac: norm(n.mac), up: portUp(dev, 'eth0') }]; }
     if (d.ports) return Object.entries(d.svi).map(([v, s]) => ({ dev, name: 'Vlan' + v, svi: +v, ip: s.ip, prefix: s.prefix, mac: norm(d.mac), up: !s.shut && !!d.vlans[v] && Object.keys(d.ports).some(p => portUp(dev, p) && carries(d, p, +v)) }));
-    return Object.entries(d.ifs).filter(([, i]) => i.phys || i.dot1q).map(([name, i]) => { const p = i.parent || name; return { dev, name, port: p, vlan: i.dot1q || 0, ip: i.ip, prefix: i.prefix, mac: norm(d.ifs[p].mac), up: !i.shut && portUp(dev, p), helper: i.helper, nat: i.nat, acl: i.acl }; });
+    return Object.entries(d.ifs).filter(([, i]) => i.phys || i.dot1q).map(([name, i]) => { const p = i.parent || name; return { dev, name, port: p, vlan: i.dot1q || 0, ip: i.ip, prefix: i.prefix, mac: norm(d.ifs[p].mac), up: !i.shut && portUp(dev, p), helper: i.helper, nat: i.nat, acl: i.acl, access: i.access }; });
   }
   const allIfs = () => Object.keys(D()).flatMap(ifs).filter(i => i.ip);
-  const isRouter = dev => D()[dev].kind === 'ios-rtr';
+  const isFw = dev => D()[dev].kind === 'fw', isRouter = dev => D()[dev].kind === 'ios-rtr' || isFw(dev);
   function route(dev, dst) {
     const d = D()[dev], mine = ifs(dev).filter(i => i.ip && i.up), on = mine.filter(i => inNet(dst, i.ip, i.prefix)).sort((a, b) => b.prefix - a.prefix)[0];
     const st = isRouter(dev) ? d.routes.filter(r => inNet(dst, r.net, r.prefix)).sort((a, b) => b.prefix - a.prefix) : [{ via: d.nics ? d.nics[0].gw : d.defaultGw }];
     if (on && !(st[0]?.prefix > on.prefix)) return { i: on, nh: dst };
-    for (const r of st) { const i = r.via && mine.find(x => inNet(r.via, x.ip, x.prefix)); if (i) return { i, nh: r.via }; }
+    for (const r of st) { const i = r.via && mine.find(x => inNet(r.via, x.ip, x.prefix) && (!r.device || r.device === x.name)); if (i) return { i, nh: r.via }; }
     return on ? { i: on, nh: dst } : null;
   }
   const pkt = (src, dst, body, dev) => ({ src, dst, ttl: TTL[D()[dev].kind], id: (ipid = (ipid + 1) & 0xffff), ...body, pid: ++pid });
@@ -166,6 +169,14 @@ export function makeSim(net) {
     }
     const was = f.ip; let p = was;
     if (isRouter(dev)) { if (blocks(dev, i, 'in', p, p)) return; if (i.nat === 'outside') p = nat.incoming(dev, i, p); }
+    if (isFw(dev) && p.dst !== ALL) {
+      const e = fw.enter(dev, i, p); p = e.p; came.set(p, e);
+      if (ifs(dev).some(x => x.ip === p.dst) && !p.udp?.data?.dhcp) { // for the firewall itself
+        if (p.icmp?.type === 8 && !i.access?.includes('ping')) return drop(dev, `${i.name} does not answer a ping, because administrative access for PING is off there`, p);
+        if (!p.icmp && !answer(dev, p)) return drop(dev, `the firewall offers nothing on ${what(p)} of its own address, and no port forward fits`, p);
+        return p.icmp ? deliver(dev, i, p) : undefined;
+      }
+    }
     if (p.udp?.data?.dhcp) return dhcpIn(dev, i, p);
     if (ifs(dev).some(x => x.ip === p.dst) || (i.ip && p.dst === bcast(i.ip, i.prefix))) return deliver(dev, i, p);
     if (isRouter(dev)) return forward(dev, i, p, was);
@@ -189,7 +200,9 @@ export function makeSim(net) {
   /* On its way through a router: the route first, then NAT, then the access list of the interface where it leaves. was: as it arrived. */
   function forward(dev, i, p, was = p) {
     if (p.ttl <= 1) { icmpError(dev, i, was, 11, 0); return drop(dev, 'its time to live ran out (TTL 0)', p, true); }
+    if (isFw(dev) && fw.forged(dev, i, was.src)) return drop(dev, `it has no route back to ${was.src} through ${i.name}, so it takes the address for a forged one (reverse path check)`, p);
     const r = route(dev, p.dst); if (!r) { icmpError(dev, i, was, 3, 0); return drop(dev, `it has no route to ${p.dst}`, p); }
+    if (isFw(dev) && !came.get(p)?.s) { const v = fw.judge(dev, i, r.i, came.get(p) || { p }); if (v.why) return drop(dev, v.why, p); p = v.p; }
     p.hops?.push(i.ip); let q = { ...p, ttl: p.ttl - 1 };
     if (i.nat === 'inside' && r.i.nat === 'outside') { q = nat.outgoing(dev, r.i, q); if (q.full) { icmpError(dev, i, was, 3, 1); return drop(dev, `every address of the NAT pool ${q.full} is in use`, p); } }
     if (isRouter(dev) && blocks(dev, r.i, 'out', q, was, i)) return;
@@ -197,7 +210,7 @@ export function makeSim(net) {
   }
   /* The provider and everything behind it. Two routers stand between a customer line and a site. */
   function internet(dev, i, p) {
-    if (isPrivate(p.src)) return drop(dev, `the packet comes from ${p.src}, a private address. No answer could find its way back, so the provider drops it. The router needs NAT`, p);
+    if (isPrivate(p.src)) return drop(dev, `the packet comes from ${p.src}, a private address. No answer could find its way back, so the provider drops it. It needs NAT on its way out`, p);
     if (!SITES[p.dst]) {
       if (ifs(dev).some(x => inNet(p.dst, x.ip, x.prefix))) return forward(dev, i, p); // another customer
       icmpError(dev, i, p, 3, 0); return drop(dev, isPrivate(p.dst) ? `${p.dst} is a private address, and those do not exist on the internet` : `nothing in this lab's internet has the address ${p.dst}`, p);
@@ -437,6 +450,7 @@ export function makeSim(net) {
     /* What a router's console shows of its access lists and translations. */
     hits: (dev, name, rule) => hits[hitKey(dev, name, rule)] || 0, clearHits: dev => Object.keys(hits).forEach(k => { if (k.startsWith(dev + '|')) delete hits[k]; }),
     nat: dev => nat.rows(dev), clearNat: dev => nat.clear(dev),
+    sessions: dev => fw.rows(dev), used: (dev, id) => fw.used[`${dev}|${id}`] || 0, clearSessions: dev => fw.clear(dev),
     time: () => clock, clear: () => { frames.length = 0; drops.length = 0; },
   });
 }

@@ -31,7 +31,7 @@ export const casesPage = lab => v => {
   function open(i, at) {
     c = lab.cases[i]; pick = null; $('.cs .bar b').textContent = `${i + 1}. ${c.t}`; $('.cs .hintx').textContent = c.from;
     $('.cs-st').innerHTML = c.steps.map((_, j) => `<button data-s="${j}" data-grow="ok">Question ${j + 1}</button>`).join(''); $('.kq-q').innerHTML = c.steps.map((s, j) => `<div data-q="${j}"><p>${s.q}</p></div>`).join('');
-    pa = mountAnalyzer($('.cs-pa'), { compact: true, title: c.t, file: `${c.id}.pcap`, epoch: Date.UTC(2026, 11, 1, 14), quick: c.quick, onPick: p => { pick = p; if (!c.steps[k].o) idle(); } }); pa.set(c.make());
+    pa = mountAnalyzer($('.cs-pa'), { title: c.t, file: `${c.id}.pcap`, epoch: Date.UTC(2026, 11, 1, 14), quick: c.quick, onPick: p => { pick = p; if (!c.steps[k].o) idle(); } }); pa.set(c.make());
     const first = c.steps.findIndex((_, j) => !has(key(c, j))); step(at ?? Math.max(0, first));
   }
   const win = text => { const id = key(c, k); if (!has(id)) store.set(s => { s.labs[id] = Date.now(); }); marks(); say('ok', 'Right', text); };

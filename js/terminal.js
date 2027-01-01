@@ -6,6 +6,7 @@ import { cmdCommands, CMD_HELP } from './net/win-cmd.js';
 import { makePs } from './net/win-ps.js';
 import { makeLinux, LINUX_HELP } from './net/linux.js';
 import { makeIos, IOS_HELP, IOS_LAB_HELP } from './net/ios.js';
+import { makeFortios } from './net/fortios.js';
 import { words } from './net/common.js';
 
 const labs = {};
@@ -77,6 +78,7 @@ function shellFor(lab, dev, mode) {
   const E = lab.E, { kind, hostname } = lab.net.devices[dev]; let s;
   if (kind === 'win') s = makeWin(E, mode, dev);
   else if (kind === 'linux') { const l = makeLinux(E, dev); s = { banner: () => 'Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-49-generic x86_64)\n\nLast login: ' + new Date(Date.now() - 36e5).toString().slice(0, 24) + (E.sim ? '' : ' from 10.10.20.115') + '\n', prompt: l.prompt, label: () => 'bash', run: t => { const x = t.trim(); if (x === 'clear') return { clear: true }; if (x === 'help') return LINUX_HELP; if (x === 'exit' || x === 'logout') return { exit: true }; return l.run(t); }, complete: w => { const m = w.match(/^(\S*)$/); return m ? l.complete(m[1]) : []; } }; }
+  else if (kind === 'fw') { const f = makeFortios(E, dev); s = { banner: () => `\n${hostname} login: admin\nPassword:\nWelcome!\n`, prompt: f.prompt, label: () => 'FortiOS', run: f.run, complete: f.complete }; }
   else { const i = makeIos(E, dev); s = { banner: () => `\nUser Access Verification\n\n${hostname} console (${kind === 'ios-sw' ? 'C9200L-24P-4G' : 'ISR4331'}). Type enable to reach privileged mode.\n`, prompt: () => i.prompt(), label: () => 'IOS-XE', run: t => { const x = t.trim().toLowerCase(); if (x === 'help') return IOS_HELP + (E.sim && kind === 'ios-rtr' ? IOS_LAB_HELP : ''); if (x === 'clear' || x === 'cls') return { clear: true }; const r = i.run(t); return r && r.exit ? { exit: true } : r; }, complete: w => i.complete(w) }; }
   lab.shells[dev] = s; return s;
 }
