@@ -726,7 +726,8 @@ const SCENARIOS = [
     for (const [i, re] of [[0, '^The attacker still'], [1, "^Liam O'Brien can't"], [2, '^The attacker still']]) { await p.click(`${B} [data-x="${i}"]`); await act(B, re); }
     await p.fill(`${B} textarea`, 'while (true) {}'); await act(B, '^This code does not run');
     await p.fill(`${B} textarea`, `const e = form.email.replaceAll("'", "''"), u = db.get("SELECT name, role FROM customers WHERE email = '" + e + "' AND pw_hash = '" + hash(form.password) + "'");\nreturn u ? signIn(u) : "No";`);
-    await act(B, '^All five pass');
+    await act(B, '^All tests pass');
+    await p.fill(`${B} textarea`, 'const u = db.get("SELECT name, role FROM customers WHERE email = ?", [form.email]);\nreturn u ? signIn(u) : "No";'); await act(B, '^Any password');
     await p.click(`${B} [data-a=show]`); await act(B, '^Right');
     await p.click(`${B} [data-a=again]`);
     await p.waitForFunction(() => /^Your repair holds/.test(document.querySelector('.bi-1>.kq-msg').textContent));

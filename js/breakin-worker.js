@@ -1,7 +1,7 @@
-// The server of the break-in lab: a real SQLite database (vendor/sqljs, MIT) and the login code, as the reader left it.
+// The server of the break-in lab: a real SQLite database (vendor/sqljs, MIT) and the site's code, as the reader left it.
 // Everything lives in this worker, in the reader's own tab. A worker has no access to the page or to saved progress, and
 // the page can stop it when edited code never ends. Each run gets a fresh database, so nothing can be broken for good.
-importScripts('../../vendor/sqljs/sql-wasm.js');
+importScripts('../vendor/sqljs/sql-wasm.js');
 
 /* A short SHA-256, because the one of the browser can't answer at once, and login.js should stay free of await. */
 const K = [], H0 = [];
@@ -33,12 +33,12 @@ function hash(text) {
   return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('').slice(0, 12); // cut short, to fit on the screen
 }
 
-const ready = initSqlJs({ locateFile: f => `../../vendor/sqljs/${f}` });
+const ready = initSqlJs({ locateFile: f => `../vendor/sqljs/${f}` });
 
-function run(SQL, { code, form, people }) {
+function run(SQL, { code, form, db: d }) {
   const db = new SQL.Database(), log = [];
-  db.run('CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, email TEXT, pw_hash TEXT, role TEXT)');
-  for (const p of people) db.run('INSERT INTO customers (name, email, pw_hash, role) VALUES (?, ?, ?, ?)', [p.name, p.email, hash(p.pw), p.role]);
+  db.run(d.create);
+  for (const row of d.rows) db.run(d.insert, row.map(x => (x?.hash === undefined ? x : hash(x.hash))));
   const api = {
     get(sql, values) {
       const q = { sql: String(sql), values: values === undefined ? null : [].concat(values).map(v => (v == null ? null : String(v))), rows: [] };
@@ -55,15 +55,26 @@ function run(SQL, { code, form, people }) {
   let out;
   try {
     const got = new Function('form', 'db', 'hash', 'signIn', `"use strict";\n${code}`)(form, api, hash, user => ({ user }));
-    out = got?.user ? { user: { ...got.user } } : { text: typeof got === 'string' ? got : '' };
+    out = got?.user ? { user: JSON.parse(JSON.stringify(got.user)) } : { text: typeof got === 'string' ? got : '' };
   } catch (e) { out = e.db ? { dbError: e.message } : { codeError: `${e.name}: ${e.message}` }; }
   db.close();
   return { ...out, log };
 }
 
+// Where the input stands in the command: the same code runs again with marks as input, and the marks show the place.
+function trace(SQL, job, out) {
+  const email = 'zqEmailqz', password = 'zqPasswordqz', marked = run(SQL, { ...job, form: { email, password } }).log;
+  out.log.forEach((q, i) => {
+    const sql = marked[i]?.sql || '', a = sql.indexOf(email);
+    q.glued = a >= 0 || sql.includes(password);
+    q.at = a >= 0 && q.sql.startsWith(job.form.email, a) ? a : -1;
+  });
+  return out;
+}
+
 onmessage = async ({ data }) => {
   let out;
-  try { out = run(await ready, data.job); } catch (e) { out = { codeError: e.message, log: [] }; }
+  try { const SQL = await ready; out = trace(SQL, data.job, run(SQL, data.job)); } catch (e) { out = { codeError: e.message, log: [] }; }
   postMessage({ id: data.id, out });
 };
 ready.then(() => postMessage({ ready: true }), e => postMessage({ failed: e.message }));
