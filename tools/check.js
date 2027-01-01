@@ -262,6 +262,15 @@ function portalLabs(file, labs, cert) {
         }
       }
     }
+    // The list of commands: every topic has an area and a line that says what it is about, both short enough for one line.
+    if (cert.jobs) {
+      const { COMMANDS, AREAS } = await cert.commands(), file = `${dir}/commands.js`, topics = AREAS.flatMap(([, t]) => t), groups = COMMANDS.map(c => c[0]);
+      for (const g of groups) if (topics.filter(t => t[0] === g).length !== 1) report(file, 'topic', `"${g}" has to be in AREAS once`);
+      for (const [t, about] of topics) {
+        if (!groups.includes(t)) report(file, 'topic', `AREAS names "${t}", which has no commands`);
+        if (!about || about.length > 56 || t.length > 38) report(file, 'topic', `"${t}" needs a name of 38 characters or less, and a text of 56 or less`);
+      }
+    }
     // The search for commands: every job uses explained commands, and what people type finds the right job first.
     if (cert.jobs) {
       const m = await cert.jobs(), c = await cert.commands(), file = `${dir}/jobs.js`, names = new Set(c.COMMANDS.flatMap(([, l]) => l).map(x => x[0].toLowerCase()));

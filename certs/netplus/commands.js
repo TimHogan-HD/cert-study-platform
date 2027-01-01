@@ -4,7 +4,7 @@ import { makeMatch } from '../../js/cmdnames.js';
 // words, and the longest one that fits a line counts. check.js fails if a console knows a command that is missing here.
 const PLACES = { w: 'Windows cmd', p: 'PowerShell', l: 'Linux', s: 'Cisco switch', r: 'Cisco router', c: 'Cisco switch and router' };
 const G = [
-  ['ARP and neighbors', [
+  ['See nearby devices (ARP)', [
     ['arp', 'wl', 'Works with the table of IP addresses and the MAC addresses behind them.', 'arp -a'],
     ['arp -a', 'wl', 'Shows which MAC address belongs to each IP address on the local network. One MAC for many addresses can mean ARP poisoning.'],
     ['arp -d', 'wl', 'Deletes entries from the ARP table, so the PC asks again.'],
@@ -15,7 +15,7 @@ const G = [
     ['clear arp-cache', 'c', 'Empties the ARP table of a Cisco device.'],
     ['nbtstat', 'w', 'Shows old-style Windows names (NetBIOS). Rarely needed today.', 'nbtstat -n'],
   ]],
-  ['Cisco: check a switch port', [
+  ['Check a switch port', [
     ['show interfaces', 'c', 'Shows everything about an interface: state, speed, duplex, and error counters such as CRC, runts and drops.', 'show interfaces gi1/0/7'],
     ['show interfaces status', 's', 'One line per port: connected or not, VLAN, duplex, speed. err-disabled means that the switch turned the port off itself.'],
     ['show interfaces trunk', 's', 'Shows the trunks, their native VLAN, and which VLANs they carry.'],
@@ -30,7 +30,7 @@ const G = [
     ['show spanning-tree', 's', 'Shows the root bridge, and the role and state of each port. Run it when you suspect a loop.', 'show spanning-tree vlan 20'],
     ['monitor session', 's', 'Copies the traffic of one port to another (SPAN, port mirroring), so that a capture tool can see it.', 'monitor session 1 source interface gi1/0/7'],
   ]],
-  ['Cisco: interfaces', [
+  ['Set up interfaces', [
     ['interface', 'c', 'Opens one interface, so that the next commands change it.', 'interface gi1/0/7'],
     ['interface range', 's', 'Opens several ports at once.', 'interface range gi1/0/13 - 23'],
     ['interface vlan', 's', 'Opens the switch\'s own address in a VLAN (SVI). On a layer 3 switch, it is the gateway of that VLAN.', 'interface vlan 20'],
@@ -40,7 +40,7 @@ const G = [
     ['ip address', 'c', 'Gives an interface an IP address and a subnet mask.', 'ip address 10.10.20.1 255.255.255.0'],
     ['encapsulation dot1Q', 'r', 'Ties a subinterface to a VLAN, for a router that serves several VLANs over one cable.', 'encapsulation dot1Q 20'],
   ]],
-  ['Cisco: move around', [
+  ['Move between command modes', [
     ['enable', 'c', 'Goes to privileged mode. The prompt changes from > to #.'],
     ['disable', 'c', 'Goes back from privileged mode to user mode.'],
     ['configure terminal', 'c', 'Goes to configuration mode, where you change settings. Short: conf t.'],
@@ -52,7 +52,7 @@ const G = [
     ['terminal length', 'c', 'Sets how many lines show before output pauses. 0 means never.', 'terminal length 0'],
     ['show history', 'c', 'Shows the last commands you typed.'],
   ]],
-  ['Cisco: NAT and access lists', [
+  ['Translate addresses, filter traffic', [
     ['ip nat inside', 'r', 'Marks the interface on the private side for address translation (NAT).'],
     ['ip nat outside', 'r', 'Marks the interface on the internet side for address translation (NAT).'],
     ['ip nat inside source', 'r', 'Says which private addresses to translate. overload lets them all share one public address (PAT).', 'ip nat inside source list NAT_INSIDE interface gi0/1 overload'],
@@ -64,7 +64,7 @@ const G = [
     ['ip access-group', 'c', 'Puts an access list to work on an interface, for traffic coming in or going out.', 'ip access-group HR_IN in'],
     ['show ip access-lists', 'c', 'Shows the rules of the access lists, and how often each one matched.'],
   ]],
-  ['Cisco: network services', [
+  ['Connect to network services', [
     ['ip helper-address', 'c', 'Passes DHCP requests on to a server in another network. Without it, broadcasts stop at the router.', 'ip helper-address 10.10.10.10'],
     ['show ip dhcp binding', 'r', 'Shows the addresses that a Cisco DHCP server gave out.'],
     ['ip name-server', 'c', 'Sets the DNS server that the device itself uses.', 'ip name-server 10.10.10.10'],
@@ -73,7 +73,7 @@ const G = [
     ['logging host', 'c', 'Sends log messages to a syslog server.', 'logging host 10.10.10.30'],
     ['snmp-server', 'c', 'Sets up SNMP, which monitoring tools use to read the device. Version 3 encrypts, and community strings do not.', 'snmp-server group NETOPS v3 priv'],
   ]],
-  ['Cisco: port settings', [
+  ['Protect and tune a port', [
     ['switchport nonegotiate', 's', 'Stops a port from offering to become a trunk. This helps against VLAN hopping.'],
     ['switchport port-security', 's', 'Limits which or how many MAC addresses a port accepts.', 'switchport port-security maximum 2'],
     ['spanning-tree portfast', 's', 'Lets a port work at once, without the spanning tree wait. Only for ports with a PC or printer.'],
@@ -83,7 +83,7 @@ const G = [
     ['speed', 'c', 'Sets the speed of a port. auto agrees on it with the other end.', 'speed auto'],
     ['duplex', 'c', 'Sets whether both ends can send at once (full). A mismatch makes a link slow and full of errors.', 'duplex auto'],
   ]],
-  ['Cisco: secure the device', [
+  ['Secure sign-in to the device', [
     ['enable secret', 'c', 'Sets the password for privileged mode, stored as a hash.'],
     ['service password-encryption', 'c', 'Hides plain passwords in the configuration. It is weak, so use secret where you can.'],
     ['username', 'c', 'Creates a local account.', 'username admin secret <password>'],
@@ -97,7 +97,7 @@ const G = [
     ['banner motd', 'c', 'Shows a message before sign-in, such as a legal warning.', 'banner motd #Authorized users only#'],
     ['show users', 'c', 'Shows who is signed in to the device.'],
   ]],
-  ['Cisco: see and save setup', [
+  ['Show and save the configuration', [
     ['show running-config', 'c', 'Shows the settings that are in use now. Add interface and a port to see only that part.', 'show running-config interface gi0/0.20'],
     ['show startup-config', 'c', 'Shows the saved settings, which load after a restart.'],
     ['copy running-config startup-config', 'c', 'Saves the settings in use, so that they survive a restart.'],
@@ -107,7 +107,7 @@ const G = [
     ['show clock', 'c', 'Shows the time on the device.'],
     ['reload', 'c', 'Restarts the device. Unsaved changes are lost.'],
   ]],
-  ['Cisco: VLANs and trunks', [
+  ['Set up VLANs and trunks', [
     ['show vlan brief', 's', 'Lists the VLANs and the access ports in each. Trunks do not appear here.'],
     ['show vlan', 's', 'Lists the VLANs, their access ports, and details such as the MTU.'],
     ['vlan', 's', 'Creates a VLAN, or opens one that exists, so that you can name it.', 'vlan 30'],
@@ -122,7 +122,7 @@ const G = [
     ['switchport trunk encapsulation', 's', 'Picks 802.1Q tags for a trunk. Only older switches ask for it.', 'switchport trunk encapsulation dot1q'],
     ['switchport voice vlan', 's', 'Gives a desk phone its own VLAN, on the same port as the PC.', 'switchport voice vlan 40'],
   ]],
-  ['DNS names', [
+  ['Look up names with DNS', [
     ['nslookup', 'wl', 'Asks a DNS server for the address of a name. Name a server at the end to ask that one instead.', 'nslookup -type=mx corp.example.com'],
     ['Resolve-DnsName', 'p', 'Looks up a name, with the record type and how long the answer may be kept. -Type picks MX, SRV and others.', 'Resolve-DnsName corp.example.com -Type MX'],
     ['dig', 'l', 'Shows the full DNS answer: the records, how long to keep them, and which server replied. @ picks the server, and -x looks up an address.', 'dig @10.10.10.10 intranet.corp.example.com'],
@@ -136,7 +136,7 @@ const G = [
     ['resolvectl', 'l', 'Shows which DNS server each interface uses, on Linux with systemd.', 'resolvectl status'],
     ['whois', 'l', 'Shows who registered a domain or an address range.'],
   ]],
-  ['IP address: change it', [
+  ['Change or renew an IP address', [
     ['ipconfig /release', 'w', 'Gives the DHCP address back. The PC then has no address until you renew.'],
     ['ipconfig /renew', 'w', 'Asks the DHCP server for an address again. If the PC ends up with 169.254.x.x, no server answered.'],
     ['netsh', 'w', 'Shows and changes network settings from cmd, such as a fixed address or DNS server. netsh wlan shows the Wi-Fi.', 'netsh interface ip show config'],
@@ -150,7 +150,7 @@ const G = [
     ['ip addr del', 'l', 'Takes an IP address off an interface. Its routes go with it.', 'sudo ip addr del 10.10.20.50/24 dev ens18'],
     ['ip link set', 'l', 'Turns an interface on (up) or off (down).', 'sudo ip link set ens18 up'],
   ]],
-  ['IP address: see it', [
+  ['Show your IP address and network card', [
     ['ipconfig', 'w', 'Shows the IP address, subnet mask and default gateway of each network adapter.'],
     ['ipconfig /all', 'w', 'Shows the full settings: MAC address, DNS servers, DHCP server and when the lease ends. Start here on Windows.'],
     ['Get-NetIPConfiguration', 'p', 'Shows address, gateway and DNS server in one short view. The short name is gip.', 'Get-NetIPConfiguration -Detailed'],
@@ -169,7 +169,7 @@ const G = [
     ['show ip interface brief', 'c', 'One line per interface: its IP address, and whether it is up. The first thing to run on a router.'],
     ['show version', 'c', 'Shows the software version, the model, and how long the device has been running.'],
   ]],
-  ['Ports and connections', [
+  ['See open ports and connections', [
     ['netstat', 'wl', 'Shows network connections of this computer.', 'netstat -ano'],
     ['netstat -ano', 'w', 'Shows every connection and open port, as numbers (-n), with the ID of the program that owns it (-o).'],
     ['Get-NetTCPConnection', 'p', 'Shows TCP connections and open ports. -State Listen shows only what waits for connections.', 'Get-NetTCPConnection -State Listen'],
@@ -184,7 +184,7 @@ const G = [
     ['Get-NetFirewallProfile', 'p', 'Shows whether the Windows firewall is on for each kind of network.'],
     ['iperf3', 'l', 'Measures the real speed between two hosts. It must run on both.'],
   ]],
-  ['PowerShell basics', [
+  ['PowerShell: filter and format', [
     ['Where-Object', 'p', 'Keeps only the results that fit a condition.', 'Get-NetTCPConnection | Where-Object State -eq Listen'],
     ['Select-Object', 'p', 'Shows only the properties or the first results you ask for.', 'Get-NetAdapter | Select-Object Name, LinkSpeed'],
     ['Sort-Object', 'p', 'Sorts the results.', 'Get-NetTCPConnection | Sort-Object LocalPort'],
@@ -201,7 +201,7 @@ const G = [
     ['Write-Output', 'p', 'Shows the text that you give it.'],
     ['Write-Host', 'p', 'Shows text on the screen only.'],
   ]],
-  ['Routes', [
+  ['Show and change routes', [
     ['route print', 'w', 'Shows the routing table of a Windows PC. The line 0.0.0.0 is the default gateway.'],
     ['route', 'wl', 'Works with the routing table. On Windows, print shows it and add adds a route. On Linux, use ip route now.'],
     ['Get-NetRoute', 'p', 'Shows the routing table of a Windows PC.', 'Get-NetRoute -DestinationPrefix 0.0.0.0/0'],
@@ -217,7 +217,7 @@ const G = [
     ['network', 'r', 'Inside router ospf: picks the interfaces that take part, with a wildcard mask and an area.', 'network 10.10.0.0 0.0.255.255 area 0'],
     ['show ip ospf neighbor', 'r', 'Shows the routers that OSPF has met. An empty list means that no routes are shared.'],
   ]],
-  ['Shell basics', [
+  ['Windows and Linux: everyday commands', [
     ['ansible-playbook', 'l', 'Runs a file of settings against many devices. --check --diff shows what would change and changes nothing.', 'ansible-playbook access.yml --check --diff'],
     ['help', 'wlpc', 'Lists the commands of the console you are in.'],
     ['cls', 'w', 'Clears the screen.'],
@@ -235,7 +235,7 @@ const G = [
     ['ver', 'w', 'Shows the Windows version.'],
     ['type', 'w', 'Shows a text file.', 'type C:\\Windows\\System32\\drivers\\etc\\hosts'],
   ]],
-  ['Test: does it answer', [
+  ['Check if a device answers', [
     ['ping', 'wlc', 'Asks a host to answer, and times the reply. Windows sends 4 and stops, Linux goes on until Ctrl+C, and Cisco sends 5 (! is a reply, . is none). Firewalls often block it, so no reply does not prove that a host is down.', 'ping 10.10.10.10'],
     ['ping -t', 'w', 'Pings until you press Ctrl+C. Useful while you move a cable or restart a device. On Linux, plain ping already does this.'],
     ['ping -n', 'w', 'Sets how many times to ask. On Linux, the setting for this is -c.', 'ping -n 100 10.10.20.1'],
@@ -246,12 +246,44 @@ const G = [
     ['curl', 'wl', 'Asks a web server for a page. With -I, shows only the headers, which is enough to see that the site works.', 'curl -I https://intranet'],
     ['Invoke-WebRequest', 'p', 'Asks a web server for a page and shows the status code, such as 200 for OK. The short name is iwr.', 'Invoke-WebRequest https://intranet'],
   ]],
-  ['Test: where a path breaks', [
+  ['Find where traffic stops', [
     ['tracert', 'w', 'Lists every router on the way to a host, with the delay to each. A line of * means that this router did not answer, not that it is broken.', 'tracert 8.8.8.8'],
     ['traceroute', 'lc', 'The same as tracert, on Linux and Cisco. Linux sends UDP packets by default, where Windows sends ICMP.', 'traceroute -n 8.8.8.8'],
     ['tracepath', 'l', 'Lists the routers on the way and the largest packet size (MTU) that fits. It needs no administrator rights.'],
     ['mtr', 'l', 'Traceroute and ping together: keeps measuring loss and delay at every router.'],
     ['pathping', 'w', 'Lists the routers, then measures for a while how many packets each one loses.', 'pathping 8.8.8.8'],
+  ]],
+];
+// How the command list (js/cmdlist.js) sorts the categories above: [area, [[category, what it is about, in plain words], ...]].
+export const AREAS = [
+  ['This computer', [
+    ['Change or renew an IP address', 'Get a new address, set one by hand, restart a card'],
+    ['Look up names with DNS', 'Find the IP address behind a name such as a website'],
+    ['See nearby devices (ARP)', 'Match IP and MAC addresses on the local network'],
+    ['Show your IP address and network card', 'Address, mask, gateway, MAC address, device name'],
+    ['Show and change routes', 'Which way traffic leaves for other networks'],
+  ]],
+  ['Test a connection', [
+    ['Check if a device answers', 'Ping it, or try one of its ports'],
+    ['Find where traffic stops', 'List every router on the way to a device'],
+    ['See open ports and connections', 'What this computer listens on and talks to'],
+  ]],
+  ['Cisco switch ports', [
+    ['Check a switch port', 'Is it up, which VLAN, and what is plugged in'],
+    ['Protect and tune a port', 'Port security, spanning tree, speed and duplex'],
+    ['Set up VLANs and trunks', 'Split a switch into networks, and link switches'],
+  ]],
+  ['Cisco device setup', [
+    ['Connect to network services', 'Point the device at DHCP, DNS, time and log servers'],
+    ['Move between command modes', 'Get into and out of the configuration'],
+    ['Secure sign-in to the device', 'Passwords, user names, and SSH instead of Telnet'],
+    ['Set up interfaces', 'Give a port an IP address, turn it on or off'],
+    ['Show and save the configuration', 'Changes are lost at a restart until you save'],
+    ['Translate addresses, filter traffic', 'Share one public address (NAT), and block traffic'],
+  ]],
+  ['Command line basics', [
+    ['PowerShell: filter and format', 'Pick, sort and lay out the output of a command'],
+    ['Windows and Linux: everyday commands', 'Get help, clear the screen, read files'],
   ]],
 ];
 

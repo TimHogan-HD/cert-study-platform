@@ -143,7 +143,7 @@ export function kqlgroup(el, d) {
 
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function kqlPage(v, cert) {
-  const { COMMANDS: LIST, moduleOf } = await cert.commands(), jobs = await cert.jobs(), runs = c => (moduleOf(c) === 'Table' ? !!TABLES[c] : !WORDS.later.includes(c.replace('()', '')));
+  const { COMMANDS: LIST, AREAS, moduleOf } = await cert.commands(), jobs = await cert.jobs(), runs = c => (moduleOf(c) === 'Table' ? !!TABLES[c] : !WORDS.later.includes(c.replace('()', '')));
   const name = ([id, L, x]) => `${id.replace('-', '.')} ${x.title}`;
   v.innerHTML = `<div class="wrap"><div class="head"><h1>Query console</h1><p class="lead">Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p></div>
 <div class="kq-pick"><label for="kqset">Exercises</label><select id="kqset"><option value="free">Write your own query</option></select><button class="btn" data-a="find">Find a query</button></div><div id="kqbox"></div>
@@ -152,7 +152,7 @@ export async function kqlPage(v, cert) {
   const box = v.querySelector('#kqbox'), sel = v.querySelector('#kqset'), sets = [];
   const pick = () => (sel.value === 'free' ? kql(box, { start: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc' }) : kql(box, sets[sel.value][2]));
   sel.onchange = pick; pick();
-  commandList(v.querySelector('#kqlist'), LIST, { no: c => !runs(c), note: 'Point at a word, or tap it, to see what it does and an example. This works in the editor and in the lessons too. Outlined ones are real, but this console can\'t run them.' });
+  commandList(v.querySelector('#kqlist'), LIST, AREAS, { what: 'KQL words', no: c => !runs(c), note: 'Point at a word, or tap it, to see what it does and an example.', out: 'Outlined ones are real, but this console can\'t run them.' });
   findBox(v.querySelector('#kqfind'), v.querySelector('#kqlist'), {
     search: makeSearch({ ...jobs, COMMANDS: LIST }), code, can: () => true, job: 'ready query', command: 'matching word', list: 'KQL for this', none: '"sign-in", "email" or "count"',
     hint: 'Key words, a goal, or a word of KQL',
