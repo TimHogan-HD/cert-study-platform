@@ -30,7 +30,7 @@ const scopeOf = r => (r.scope === 'All device groups' ? 'All' : r.groups.join(',
 const GONE = 'The rule is deleted. This cannot be undone.';
 
 const noise = {
-  id: 'lab-noise', title: 'Quiet the queue, not the attack', obj: '1-1a', mins: 15, portal: 'Microsoft Defender',
+  id: 'lab-noise', title: 'Tune alerts and notifications', obj: '1-1a', mins: 15, portal: 'Microsoft Defender',
   brief: 'The person on call has stopped reading the emails, because most of them do not matter. The alert queue has the same problem. Remove the noise, and make sure that the alerts which matter still reach a person.',
   state: {
     alerts: [
@@ -151,7 +151,7 @@ const dev = (name, os, tag = '') => ({ name, os, tag }), W11 = 'Windows 11', SRV
 const oneIp = x => x.trim().replace(/\/32$/, '') === '192.0.2.25';
 
 const groups = {
-  id: 'lab-groups', title: 'Decide who may act on which device', obj: '1-1d', mins: 15, portal: 'Microsoft Defender',
+  id: 'lab-groups', title: 'Set up device groups', obj: '1-1d', mins: 15, portal: 'Microsoft Defender',
   brief: 'Contoso Freight has sorted its devices into groups, but some land in the wrong one. So the wrong people can open them, and Defender does too much or too little there. Repair the groups, and prepare attack disruption for the warehouse.',
   state: {
     devices: [dev('DC-01', SRV), dev('DC-02', SRV), dev('FILE-01', SRV), dev('JUMP-02', SRV), dev('AP-LT-03', W11, 'Finance'), dev('AP-LT-07', W11, 'Finance'), dev('FIN-LT-05', W11, 'Finance'), dev('FIN-LT-08', W11, 'Finance'), dev('HR-LT-01', W11), dev('IT-LT-02', W11), dev('OPS-LT-19', 'Windows 10'), dev('SCAN-PC-1', W11), dev('SCAN-PC-2', W11), dev('MKT-MAC-04', 'macOS')],
@@ -224,7 +224,7 @@ const TOWHOM = { t: 'Assignments', f: [{ k: 'to', l: 'Microsoft Entra groups', t
 const FEAT = [['autoResolve', 'Automatically resolve alerts'], ['edr', 'Enable EDR in block mode'], ['file', 'Allow or block file'], ['tamper', 'Tamper protection'], ['net', 'Custom network indicators'], ['web', 'Web content filtering'], ['lr', 'Live response'], ['lrs', 'Live response for servers'], ['lru', 'Live response unsigned script execution']];
 
 const asrLab = {
-  id: 'lab-asr', title: 'From watching to blocking', obj: '1-1c', mins: 15, portal: 'Microsoft Defender',
+  id: 'lab-asr', title: 'Turn on attack surface reduction rules', obj: '1-1c', mins: 15, portal: 'Microsoft Defender',
   brief: 'Four attack surface reduction rules have been in audit mode for three weeks. Audit stops no attack, so decide what may block now. Payroll runs tomorrow and must not break. Then turn on the Defender for Endpoint features that the team is missing.',
   state: {
     devices: [
@@ -320,7 +320,7 @@ const give = k => [k, {
 }];
 
 const roles = {
-  id: 'lab-roles', title: 'Give each person the smallest role', obj: '1-2a', mins: 12, portal: 'Microsoft Azure',
+  id: 'lab-roles', title: 'Assign Sentinel roles', obj: '1-2a', mins: 12, portal: 'Microsoft Azure',
   brief: 'New people start at Contoso Freight today, and last night a rule could not run its playbook. You are Owner of the subscription. Give everybody what their job needs, in the right place, and nothing more.',
   state: {
     sub: [as('Platform administrators', 'Owner'), as('Sam Ortiz', CONT)],

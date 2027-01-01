@@ -104,7 +104,7 @@ const place = `<svg viewBox="0 0 320 470" width="320" style="max-width:100%;disp
 export const PBQS = [
   ...SIMS,
   {
-    id: 'sp-change', topic: 'order', dnd: true, title: 'Take a change from request to closed', obj: '1-2', dom: 1, mins: 5, type: 'grid',
+    id: 'sp-change', topic: 'order', dnd: true, title: 'Order the change management steps', obj: '1-2', dom: 1, mins: 5, type: 'grid',
     brief: 'A payment service needs a new version. Put the steps in the order that the company policy in the exhibit demands. Two items are not used.',
     exhibit: list('Change policy (excerpt)', [
       '<b>Closing:</b> a request is closed last, after diagrams and standard operating procedures (SOPs) are updated. They are updated once the result is confirmed.',
@@ -173,7 +173,7 @@ export const PBQS = [
     ],
   },
   {
-    id: 'sp-weblog', title: 'Name five attacks in a web server log', obj: '2-5b', dom: 2, mins: 8, type: 'grid',
+    id: 'sp-weblog', title: 'Identify five attacks in a web server log', obj: '2-5b', dom: 2, mins: 8, type: 'grid',
     brief: 'These lines are from the web server of a small bank. For each case, choose the attack, what the log shows, and the best fix in the application. Each fix fits one case at most. The normal reply to <code>/item</code> has about 2,100 bytes.',
     exhibit: logs(
       log('Normal request, for comparison', '192.0.2.18 - - [18/Nov/2026:13:58:40 +0000] "GET /item?id=7 HTTP/1.1" 200 2104 "-" "Mozilla/5.0"'),
@@ -192,7 +192,7 @@ export const PBQS = [
     ],
   },
   {
-    id: 'sp-signins', topic: 'signins', title: 'Tell five credential attacks apart', obj: '2-5c', dom: 2, mins: 6, type: 'grid',
+    id: 'sp-signins', topic: 'signins', title: 'Identify five credential attacks', obj: '2-5c', dom: 2, mins: 6, type: 'grid',
     brief: 'Five excerpts from the sign-in logs of a travel agency. For each one, choose the attack and the best response. Each response fits one case at most.',
     exhibit: logs(
       log('Case A: 40 users in this list, one try each', '02:00:03 user=a.abbott  src=198.51.100.9 result=fail reason=bad_password\n02:00:09 user=b.adler   src=198.51.100.9 result=fail reason=bad_password\n02:00:15 user=c.amari   src=198.51.100.9 result=fail reason=bad_password\n[36 more users, one failure each]\n02:03:57 user=m.york    src=198.51.100.9 result=success'),
@@ -210,7 +210,7 @@ export const PBQS = [
     ],
   },
   {
-    id: 'sp-spread', title: 'Find where the malware started', obj: '2-5a', dom: 2, mins: 8, type: 'grid',
+    id: 'sp-spread', title: 'Find the source of the malware', obj: '2-5a', dom: 2, mins: 8, type: 'grid',
     brief: 'Malware spread through an insurance office this morning. Compare the known indicators with the notes of the endpoint tool. For each computer, choose its role and the right action.',
     exhibit: logs(
       log('Indicators of compromise', `sha256  ${h(H1)}\ndomain  img-cache.example`),
@@ -401,7 +401,7 @@ last update        9 months ago`, 1), list('What the server needs', [
     ],
   },
   {
-    id: 'sp-helpdesk', title: 'Find out why six people can\'t get in', obj: '4-5b', dom: 4, mins: 7, type: 'grid',
+    id: 'sp-helpdesk', title: 'Diagnose six sign-in problems', obj: '4-5b', dom: 4, mins: 7, type: 'grid',
     brief: 'Six tickets reached the help desk of a bus company. Read the lines from the sign-in system. For each ticket, choose the cause and the smallest fix that keeps the protection.',
     exhibit: logs(
       log('Ticket 1: "The planning folder says access denied."', 'user      a.osei, moved from Sales to Planning on Monday\nsign-in   success, MFA passed\ngroups    Sales\nfolder    Planning: group Planning may read and write'),
@@ -421,7 +421,7 @@ last update        9 months ago`, 1), list('What the server needs', [
     ],
   },
   {
-    id: 'sp-irorder', topic: 'order', title: 'Put an incident response in order', obj: '4-7', dom: 4, mins: 6, type: 'grid',
+    id: 'sp-irorder', topic: 'order', title: 'Order the incident response steps', obj: '4-7', dom: 4, mins: 6, type: 'grid',
     brief: 'Ransomware hits two servers of a print shop, and a note demands money. The plan in the exhibit was written long before. Build the whole response in the order that the plan demands, from before the attack to the end. For each step, choose the phase and what the team does in it.',
     exhibit: list('Incident response plan (excerpt)', [
       '<b>Before any incident:</b> roles are agreed and the plan is practiced.',
@@ -443,7 +443,7 @@ last update        9 months ago`, 1), list('What the server needs', [
     ],
   },
   {
-    id: 'sp-playbook', topic: 'order', dnd: true, title: 'Build a playbook with guardrails', obj: '4-6', dom: 4, mins: 6, type: 'grid',
+    id: 'sp-playbook', topic: 'order', dnd: true, title: 'Build an automated playbook', obj: '4-6', dom: 4, mins: 6, type: 'grid',
     brief: 'The handling of reported phishing is going to be automated. Put the steps in the order that follows all rules in the exhibit. Two items are not used.',
     exhibit: list('Rules for this playbook', [
       '<b>Accounts:</b> an account is disabled only after an analyst approves. The request for approval goes out when the message is already gone from the mailboxes.',
@@ -464,7 +464,7 @@ last update        9 months ago`, 1), list('What the server needs', [
     ], ['Delete the message for good', 'Disable all recipients at once']),
   },
   {
-    id: 'sp-case', topic: 'signins', title: 'Rebuild a break-in from five logs', obj: '4-8a', dom: 4, mins: 9, type: 'grid',
+    id: 'sp-case', topic: 'signins', title: 'Investigate a break-in with five logs', obj: '4-8a', dom: 4, mins: 9, type: 'grid',
     brief: 'Contracts of Tillman Marine in Boston appeared on the internet. Use the logs to answer the questions. All times are in Coordinated Universal Time (UTC), except in the door system. It writes local time, Eastern Standard Time (EST), which is five hours behind UTC. The office uses the public address <code>192.0.2.10</code>.',
     exhibit: logs(
       log('Sign-in log of the virtual private network (VPN)', '2026-11-12T22:38:50Z user=j.marsh src=203.0.113.71 password=ok push=denied\n2026-11-12T22:39:22Z user=j.marsh src=203.0.113.71 password=ok push=denied\n2026-11-12T22:40:31Z user=j.marsh src=203.0.113.71 password=ok push=denied\n2026-11-12T22:41:07Z user=j.marsh src=203.0.113.71 password=ok push=approved assigned=10.8.0.14'),
@@ -486,7 +486,7 @@ last update        9 months ago`, 1), list('What the server needs', [
     ],
   },
   {
-    id: 'sp-risk', title: 'Is the control worth its price?', obj: '5-2b', dom: 5, mins: 8, type: 'grid',
+    id: 'sp-risk', title: 'Calculate the value of a control', obj: '5-2b', dom: 5, mins: 8, type: 'grid',
     brief: 'Calculate both risks, and then decide on the numbers alone. The net benefit is the yearly loss that the control avoids, minus its yearly cost. If the control costs more than it avoids, put a minus in front.',
     exhibit: T(['', 'Shop outage', 'Laptop loss'], [
       ['Asset value', '$360,000', '$1,400 for each laptop'], ['Exposure factor', '20%', '100%, a lost laptop is gone'], ['How often now', 'Once in 5 years', '10 a year'],
@@ -502,7 +502,7 @@ last update        9 months ago`, 1), list('What the server needs', [
     ],
   },
   {
-    id: 'sp-topics', topic: 'aware', dnd: true, title: 'Match what happened to a training topic', obj: '5-6', dom: 5, mins: 4, type: 'grid',
+    id: 'sp-topics', topic: 'aware', dnd: true, title: 'Match events to training topics', obj: '5-6', dom: 5, mins: 4, type: 'grid',
     brief: 'A company looks at seven events of the last quarter. Place the training topic that would have helped most. Two items are not used.',
     cols: ['Event', 'Training topic'], widths: 'minmax(0,1.5fr) minmax(0,1fr)',
     rows: match([
@@ -516,7 +516,7 @@ last update        9 months ago`, 1), list('What the server needs', [
     ], ['Emerging security topics', 'Remote work']),
   },
   {
-    id: 'sp-phish', topic: 'aware', title: 'Read the phishing test and act on it', obj: '5-6', dom: 5, mins: 7, type: 'grid',
+    id: 'sp-phish', topic: 'aware', title: 'Evaluate a phishing test', obj: '5-6', dom: 5, mins: 7, type: 'grid',
     brief: 'A furniture maker sent a phishing test to four groups. Work out both rates from the messages that were delivered. Then choose the next step for each group.',
     exhibit: T(['Group', 'Delivered', 'Opened the link', 'Reported it', 'Notes'], [
       ['Finance', '40', '10', '6', 'Nearly all of the ten opened a fake invoice'], ['Warehouse', '50', '5', '5', 'One shared PC. All meet for five minutes before each shift'],

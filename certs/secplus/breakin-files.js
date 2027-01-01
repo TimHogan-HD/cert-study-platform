@@ -27,15 +27,15 @@ const FIXES = [
 
 /* ---------- part 1: break in ---------- */
 const TASKS = [
-  { id: 'up', t: 'One folder up', q: 'Read <b>config.env</b>. It lies one folder above the public samples.',
+  { id: 'up', t: 'Read config.env', q: 'Read <b>config.env</b>. It lies one folder above the public samples.',
     idle: 'Open a sample first and watch the path on the right. Then change the file name in the address. In a path, two dots mean: one folder up.',
     answer: { file: '../config.env' }, tip: '<b>../</b> goes up one folder, from <code>samples</code> to <code>shop</code>. There lies config.env.',
     won: o => o.leak === CONFIG, note: 'The shop glued your text to its folder and opened whatever that was. Now you have the password of its database. This is <b>directory traversal</b>, also called path traversal.' },
-  { id: 'root', t: 'To the top', q: 'Now read <b>/etc/passwd</b>, the list of accounts on a Linux server.',
+  { id: 'root', t: 'Read /etc/passwd', q: 'Now read <b>/etc/passwd</b>, the list of accounts on a Linux server.',
     idle: 'You start in /var/www/shop/samples/. Count how many folders you must go up before you can go down into etc.',
     answer: { file: '../../../../etc/passwd' }, tip: 'Four times <b>../</b> leads to the top of the disk. More would do no harm, because nothing is above it. So attackers often send many.',
     won: o => o.leak === PASSWD, note: 'You left the website and read a file of the <b>operating system</b>. It holds account names, but no passwords: those are in /etc/shadow. In a log, <code>../../etc/passwd</code> with status 200 means that the attack worked.' },
-  { id: 'filter', t: 'Past the filter', code: FILTER, q: 'The shop now <b>removes every ../</b> from your text. Read <b>config.env</b> anyway.',
+  { id: 'filter', t: 'Bypass the filter', code: FILTER, q: 'The shop now <b>removes every ../</b> from your text. Read <b>config.env</b> anyway.',
     idle: 'Try ../config.env and look at the path. The filter goes through your text only once. What could be left over when it takes something out of the middle?',
     answer: { file: '....//config.env' }, tip: 'The filter cuts the <b>../</b> out of the middle of <b>....//</b>. What is left moves together, and it is ../ again.',
     won: o => o.leak === CONFIG, note: 'The filter built the attack for you. Removing bad parts is a race that the attacker wins sooner or later.' },

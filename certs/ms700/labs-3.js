@@ -28,7 +28,7 @@ const CAL = { auto: 'AutoAccept', comments: '$false', subject: '$false', organiz
 const harbor = s => s.rooms.find(r => norm(r.email) === 'mtr-harbor@contoso.com'), acct = (s, mail) => s.users.find(u => norm(u.upn) === mail);
 const screen = (p, s) => { const l = acct(s, p.account).lic; return l.includes(SPACE) && l.length === 1 ? 'Common area' : l.some(x => /365/.test(x)) ? 'Personal: calendar, people, voicemail' : 'No suitable license'; };
 const room = {
-  id: 'lab-room', title: 'Open a meeting room and a lobby phone', obj: '1-5b', mins: 14, portal: 'Admin centers',
+  id: 'lab-room', title: 'Set up a meeting room and a lobby phone', obj: '1-5b', mins: 14, portal: 'Admin centers',
   brief: 'The Harbor office opens on Monday. Its meeting room has a room system and a panel at the door, and visitors get a phone in the lobby. The offices Airport and Station work well, so you can compare.',
   state: {
     rooms: [{ name: 'Room Airport', email: 'mtr-airport@contoso.com', cap: '10', ...CAL }, { name: 'Room Station', email: 'mtr-station@contoso.com', cap: '6', ...CAL }],
@@ -111,7 +111,7 @@ const room = {
 const STORE = ['General', 'Shift Handoff', 'Store Readiness', 'Learning'], SHOP = [...STORE, 'Returns'], OLD = ['Manage a Store', 'Retail for Managers'];
 const T = (name, channels) => ({ name, by: 'Microsoft', channels }), hides = (s, n) => by(s.pols, by(s.users, n).tp).hide;
 const template = {
-  id: 'lab-template', title: 'Give every new shop the same team', obj: '2-1a', mins: 13, portal: 'Teams admin center and Teams app',
+  id: 'lab-template', title: 'Create a team template', obj: '2-1a', mins: 13, portal: 'Teams admin center and Teams app',
   brief: 'Every shop at Contoso built its team in its own way. From now on, all shops start alike. You are Noor Aziz, a Teams administrator, and the shop at the airport opens next.',
   state: {
     tpls: [T('Bank Branch', ['General', 'Huddles', 'Customer Meetings']), T('Frontline Collaboration', ['General', 'Announcements', 'Shift Handoff', 'Operations', 'Learning']), T('Hospital', ['General', 'Announcements', 'Huddles', 'Rounds']), T('Manage a Project', ['General', 'Announcements', 'Resources', 'Planning']), T('Manage a Store', STORE), T('Retail for Managers', ['General', 'Operations', 'Learning'])],
@@ -186,7 +186,7 @@ const PEOPLE = ['Ana Lima', 'Ben Okafor', 'Carla Reyes', 'Dan Whitlock', 'Farid 
 const M = (name, owners, members, last, guests = []) => ({ name, owners, members, guests, last, status: 'Active', ro: false });
 const EXPIRE = ['Shop Floor', 'Marketing', 'Finance', 'Support Desk', 'Project Falcon', 'Night Shift', 'Old Town Shop', 'Store Training', 'Works Council'];
 const cleanup = {
-  id: 'lab-cleanup', title: 'Clean up teams at the end of the year', obj: '1-3a', mins: 13, portal: 'Admin centers',
+  id: 'lab-cleanup', title: 'Archive and clean up teams', obj: '1-3a', mins: 13, portal: 'Admin centers',
   brief: 'It is the end of December 2026. Some teams at Contoso are finished, some have no owner, and some have the wrong people. Clean up without losing anything that is still needed.',
   state: {
     teams: [
@@ -249,7 +249,7 @@ const tp = (s, u) => (typeof u === 'string' ? tp(s, by(s.users, u)) : Array.isAr
 const mp = (s, u) => (typeof u === 'string' ? mp(s, by(s.users, u)) : Array.isArray(u) ? effective(s.mpol, s.mgrp, u) : effective(s.mpol, s.mgrp, u.groups, u.m));
 const ALLON = { priv: true, shared: true, invite: true, join: true, find: false }, OFFICE = ['Hugo Martin', 'Ines Costa', 'Dan Whitlock'];
 const channels = {
-  id: 'lab-channels', title: 'New rules for the shop floor', obj: '2-2a', mins: 14, portal: 'Teams admin center',
+  id: 'lab-channels', title: 'Channel and messaging policies', obj: '2-2a', mins: 14, portal: 'Teams admin center',
   brief: 'Shop staff made hundreds of private channels, and messages about shifts change after they were read. The shop managers ask for clear rules, also for colleagues who <b>start next year</b>. Office staff must not notice anything.',
   state: {
     tpol: [{ name: G, ...ALLON }, { name: 'Project Builders', ...ALLON, find: true }],
@@ -318,7 +318,7 @@ const KEY = { Microsoft: 'ms', 'Third-party': 'third', Custom: 'custom' };
 const who = (a, s) => (a.avail === SPEC ? a.groups.join(', ') : a.avail || `${s.org[KEY[a.kind]] ? 'Everyone' : 'No one'} (org-wide default)`);
 const sp = (s, u) => (typeof u === 'string' ? sp(s, by(s.users, u)) : Array.isArray(u) ? effective(s.pols, s.grp, u) : effective(s.pols, s.grp, u.groups, u.p)), BAR = ['Chat', 'Shifts', 'Rota Board'];
 const apps = {
-  id: 'lab-apps', title: 'Let the right apps in', obj: '2-3a', mins: 15, portal: 'Admin centers',
+  id: 'lab-apps', title: 'Manage apps', obj: '2-3a', mins: 15, portal: 'Admin centers',
   brief: 'Until now, everybody at Contoso could use every app. Security wants a review first. The shops want <b>Rota Board</b>, an app for swapping shifts that Ben Okafor wrote. You have the roles Teams Administrator and Cloud Application Administrator.',
   state: {
     apps: [

@@ -90,7 +90,7 @@ const pick = (opts, a, why) => ({ opts, a, why });
 const TABLES = ['EntraIdSpnSignInEvents', 'DeviceImageLoadEvents', 'EmailPostDeliveryEvents', 'IdentityDirectoryEvents', 'DeviceTvmSoftwareInventory', 'IdentityQueryEvents', 'DeviceFileEvents'];
 
 export const GRIDS = [
-  { id: 'sc-newip', topic: 'new addresses', title: 'What does this hunt really find?', obj: '3-1b', dom: 3, mins: 3, type: 'grid',
+  { id: 'sc-newip', topic: 'new addresses', title: 'Read a hunting query', obj: '3-1b', dom: 3, mins: 3, type: 'grid',
     brief: 'You hunt for addresses that nobody in the company contacted before. Read the query. For each statement, select <b>Yes</b> if it is true. Otherwise, select <b>No</b>.',
     exhibit: '<pre class="code">let Before = DeviceNetworkEvents\n    | where Timestamp &lt; ago(1d)\n    | distinct RemoteIP;\nDeviceNetworkEvents\n| where Timestamp &gt; ago(1d)\n| join kind=leftanti Before on RemoteIP\n| summarize Connections = count(), First = min(Timestamp)\n    by DeviceName, RemoteIP</pre>',
     cols: ['Statement', 'Answer'], rows: [
@@ -99,7 +99,7 @@ export const GRIDS = [
       { label: 'You limit Before to the last three days. The result can then have more rows, but not fewer.', cells: [pick(['Yes', 'No'], 0, 'A shorter past knows fewer addresses. Some that were contacted a week ago now count as new.')] },
       { label: 'After the query has run, other analysts can use Before in their own queries.', cells: [pick(['Yes', 'No'], 1, 'A let statement works only inside its own query. To share the lines, save them as a function.')] },
     ] },
-  { id: 'sc-tables', topic: 'hunting tables', dnd: true, title: 'Match each question to its table', obj: '3-1c', dom: 3, mins: 3, type: 'grid',
+  { id: 'sc-tables', topic: 'hunting tables', dnd: true, title: 'Match hunting questions to tables', obj: '3-1c', dom: 3, mins: 3, type: 'grid',
     brief: 'You prepare five hunts in advanced hunting. Drag the table that answers each question. Two tables are not used.',
     cols: ['Question', 'Table'], rows: [
       { label: 'Which managed identity signed in from a new address last night?', cells: [pick(TABLES, 0, 'Sign-ins by apps and managed identities have their own table. "Spn" stands for service principal.')] },

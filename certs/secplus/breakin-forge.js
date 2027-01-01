@@ -31,15 +31,15 @@ const FIXES = [
 
 /* ---------- part 1: break in ---------- */
 const TASKS = [
-  { id: 'look', t: 'Watch a real one', from: { email: LUCY }, q: 'Be <b>Lucy</b> first. Change her email to <code>lucy@new-home.example</code> and save.',
+  { id: 'look', t: 'Send a normal request', from: { email: LUCY }, q: 'Be <b>Lucy</b> first. Change her email to <code>lucy@new-home.example</code> and save.',
     idle: 'Lucy is signed in. Her browser keeps a cookie that proves it. Change the address in the form and press Save.',
     answer: { email: NEW }, tip: 'This is the normal way. Look at the request on the right before you save.',
     won: o => o.changed && o.request.origin === SHOP, note: 'Nobody typed the <b>cookie</b>. The browser adds it to <b>every</b> request to this shop, and the shop trusts it. Remember three things for the next step: <b>POST</b>, <b>/account/email</b>, and the field name <b>email</b>.' },
-  { id: 'forge', t: 'Forge it', from: { html: EMPTY }, q: 'Fill your form so that <b>Lucy\'s</b> browser changes her email to <code>mallory@evil.example</code>.',
+  { id: 'forge', t: 'Forge the request', from: { html: EMPTY }, q: 'Fill your form so that <b>Lucy\'s</b> browser changes her email to <code>mallory@evil.example</code>.',
     idle: 'You own another website now. It looks like a prize, but its form goes to the shop. Three things are missing: the end of the address, the name, and the value. Step 1 shows them.',
     answer: { html: POST }, tip: 'The form goes to the same address as the shop\'s own form, with the same field name. Only the value is yours.',
     won: o => o.changed && o.email === MINE, note: 'Lucy pressed a button on <b>your</b> page, and the shop changed <b>her</b> account. You never saw her password or her cookie. Now "Forgot password" sends its mail to you. This is <b>cross-site request forgery (CSRF)</b>.' },
-  { id: 'get', t: 'Past the cookie rule', code: code({ same: 'Lax' }), from: { html: POST }, q: 'The cookie is now <b>SameSite=Lax</b>, and your form fails. Change <b>one word</b> in it.',
+  { id: 'get', t: 'Bypass SameSite', code: code({ same: 'Lax' }), from: { html: POST }, q: 'The cookie is now <b>SameSite=Lax</b>, and your form fails. Change <b>one word</b> in it.',
     idle: 'Send the page as it is and read the reason on the right. With Lax, the browser still sends the cookie when somebody follows a link to the shop. A link uses GET.',
     answer: { html: GET }, tip: 'With <b>method="get"</b>, the form works like a link: the fields go into the address. Lax allows that, and the shop never asks how a request arrives.',
     won: o => o.changed && o.email === MINE, note: 'Lax keeps the cookie back for a <b>POST</b> from another website, but not for a visit by link. So a GET request must <b>never change</b> anything, and this shop breaks that rule.' },

@@ -11,7 +11,7 @@ const by = (list, name) => list.find(x => x.name === name);
 /* ---------- 1: access review ---------- */
 const G = ['All staff', 'Store checkout', 'Weekend shift', 'Warehouse stock', 'Shipping labels', 'Fire wardens', 'Sales orders', 'Finance folder', 'Refund approvers', 'Help desk'];
 const access = {
-  id: 'lab-access-review', title: 'Clean up access after a job change', obj: '4-5a', mins: 15, portal: 'Birchline directory',
+  id: 'lab-access-review', title: 'Review user access', obj: '4-5a', mins: 15, portal: 'Birchline directory',
   brief: 'Today is December 21, 2026. One person changed jobs, one has left, one will leave soon, and nobody has checked the service accounts for a year. Bring the access back to what is needed.',
   state: {
     users: [
@@ -102,7 +102,7 @@ const healthy = (d, p) => parseFloat(d.ver) >= +p.minVer && d.pin >= +p.pin && (
 const dataOf = (d, s) => (d.wiped ? 'Removed' : healthy(d, s.policy) ? 'Allowed' : s.policy.fail === 'Block company data' ? 'Blocked' : 'Allowed, with a warning');
 const APPS = ['Checkout', 'Stock count', 'Management agent', 'Free Flashlight', 'Video stream', 'Card game'];
 const mobile = {
-  id: 'lab-mobile', title: 'Enroll and harden phones and tablets', obj: '4-1b', mins: 15, portal: 'Device management',
+  id: 'lab-mobile', title: 'Manage phones and tablets', obj: '4-1b', mins: 15, portal: 'Device management',
   brief: 'Birchline Books now lets phones read company email. The rules are loose, the store tablets run games, and three people have just called about a missing phone.',
   state: {
     devices: [
@@ -187,7 +187,7 @@ const hits = r => SENT.filter(e => r.where.includes(WAYS[e[1]]) && e[4].some(i =
 const aimed = r => !!r && same(r.where, [WAYS[0], WAYS[2]]) && same(r.what, [WHAT[3], WHAT[4]]);
 const shape = r => JSON.stringify([[...r.where].sort(), [...r.what].sort(), r.except]);
 const dlp = {
-  id: 'lab-dlp', title: 'Stop customer data from leaving', obj: '4-1c', mins: 15, portal: 'Data protection',
+  id: 'lab-dlp', title: 'Set up data loss prevention', obj: '4-1c', mins: 15, portal: 'Data protection',
   brief: 'Last week, customer data left Birchline Books, and only luck brought it to light. Build a data loss prevention (DLP) rule that stops this. Test it first, so that it doesn\'t stop the business too.',
   state: {
     rules: [{ name: 'Passwords in email', where: [WAYS[0]], what: [WHAT[1]], except: 'None', action: 'Block', alert: 'Priya Raman', mode: 'On' }],
@@ -279,7 +279,7 @@ mailState.sources = [
 ].map(x => judge(x, mailState));
 const mine3 = s => ['own', 'news', 'pos'].every(id => judge(s.sources.find(x => x.id === id), s).dmarc === 'Pass');
 const mail = {
-  id: 'lab-mail', title: 'Protect the company\'s name in email', obj: '4-1c', mins: 20, portal: 'Mail security',
+  id: 'lab-mail', title: 'Set up SPF, DKIM, and DMARC', obj: '4-1c', mins: 20, portal: 'Mail security',
   brief: 'Customers got a fake "card locked" mail in the name of Birchline Books. DMARC only watches today (<b>p=none</b>). Before it may act, the company\'s own mail has to pass.',
   state: mailState,
   nav: [['Reports', [['reports', 'DMARC reports'], ['services', 'Services we ordered']]], ['Setup', [['dns', 'DNS records'], ['sign', 'DKIM signing']]]],
@@ -336,7 +336,7 @@ const PROOF = 'The installed version is newer than the repaired one', CONTROL = 
 const PLANS = ['Tonight', 'Saturday', 'January 16'];
 const tick = (s, h) => s.tickets.find(t => t.host === h);
 const vulns = {
-  id: 'lab-vulns', title: 'Work the vulnerability tickets', obj: '4-3', mins: 18, portal: 'Vulnerability desk',
+  id: 'lab-vulns', title: 'Prioritize vulnerabilities', obj: '4-3', mins: 18, portal: 'Vulnerability desk',
   brief: 'The scan of Saturday, December 19, left six tickets. There are only three patch windows until mid-January, each for <b>one</b> server. Decide what is real, what comes first, and prove that it is fixed.',
   state: {
     tickets: [
@@ -418,7 +418,7 @@ const rings = (r, e) => {
 const evs = r => (r.kind === 'sign' ? TRIES : LOADS), perfect = r => r.on && evs(r).every(e => rings(r, e) === !!e[3]);
 const SEVS = ['Critical', 'High', 'Medium', 'Low'];
 const alerts = {
-  id: 'lab-alerts', title: 'Tune the alerts so that people listen', obj: '4-4', mins: 16, portal: 'Alert center',
+  id: 'lab-alerts', title: 'Tune alerts', obj: '4-4', mins: 16, portal: 'Alert center',
   brief: 'The alert center sent 1,100 alerts last week. Nobody read them, and two attacks went by unseen. Remove the noise, find what was missed, and send each alert to somebody who can act.',
   state: {
     rules: [
@@ -487,7 +487,7 @@ const STORE = 'Evidence store: write-protected, two people have access', PC = 'W
 const evid = s => { const i = w => s.evidence.findIndex(e => e.host === PC && e.what === w && e.where === STORE && e.hash && e.chain); return [i('Memory'), i('Disk image')]; };
 const AFTER = 'Changed after the laptop was clean';
 const incident = {
-  id: 'lab-incident', title: 'Contain a break-in and keep the evidence', obj: '4-7', mins: 18, portal: 'Incident desk',
+  id: 'lab-incident', title: 'Respond to an incident', obj: '4-7', mins: 18, portal: 'Incident desk',
   brief: 'It is Monday, December 21, 2026, 07:30. An alert from the weekend is waiting for you. Stop the attacker, keep the evidence, and only then repair. The <b>order</b> matters, and some steps can\'t be undone.',
   state: {
     devices: [['WS-SALES-03', 'Lena Ortiz'], ['WS-ACCT-07', 'Dana Whitfield'], ['WS-HELP-01', 'Omar Reyes'], ['FS-01', 'File server']].map(([name, user]) => ({ name, user, on: true, iso: false, mem: true, built: false, image: '', backup: '' })),
@@ -559,7 +559,7 @@ const NEVER = [['WEB-01', 'FS-01', PORT[2]], ['WEB-01', 'DB-01', PORT[4]], ['WEB
 const GUESTNO = [['Guest network', 'FS-01', PORT[2]], ['Guest network', 'DB-01', PORT[3]], ['Guest network', 'FS-01', PORT[1]], ['Guest network', 'DB-01', PORT[1]], ['Guest network', 'FS-01', PORT[4]]];
 const wifi = (s, n) => by(s.wifi, n);
 const network = {
-  id: 'lab-network', title: 'Secure the firewall and the Wi-Fi', obj: '4-1a', mins: 20, portal: 'Network center',
+  id: 'lab-network', title: 'Secure the firewall and Wi-Fi', obj: '4-1a', mins: 20, portal: 'Network center',
   brief: 'Two years ago, somebody added a firewall rule that allows everything, "only for a day". It is still there, and guests share the office network. Close both holes. The shop and the tills must <b>keep working</b>.',
   state: {
     rules: [

@@ -50,7 +50,7 @@ export const SIMS = [
     explain: '<p>From Workstation 2, <code>ipconfig</code> looks right and <code>ping 10.1.10.1</code> (its gateway) works, but <code>ping 10.1.30.10</code> times out. Workstation 1 gets replies, so the path works and something treats WS2 differently. On R1, the <b>STAFF_IN</b> list applied inbound on Gi0/0.10 has line 2: <code>deny ip host 10.1.10.12 10.1.30.0/24</code>. Remove it. Lines are checked top down and the first match wins, so that one line blocked WS2 before the permit on line 3 was reached. Leave GUEST_IN alone.</p>',
   },
   {
-    id: 'sim-hosts', topic: 'hostcfg', type: 'sim', title: 'Fix three Sales PCs from their settings', obj: '5-3', dom: 5, mins: 8,
+    id: 'sim-hosts', topic: 'hostcfg', type: 'sim', title: 'Fix the network settings of three PCs', obj: '5-3', dom: 5, mins: 8,
     brief: '<p>Three users on the Sales VLAN cannot open the sales app at <code>sales.corp.local</code>. PC-D works. Each broken PC has a different problem in its IPv4 settings.</p>',
     tasks: ['Compare each PC against PC-D and the router\'s interfaces.', 'Correct each PC in its Network Settings tab. Do not change the router.'],
     diagram: {
@@ -84,7 +84,7 @@ export const SIMS = [
     explain: '<p>Compare each PC with PC-D. <b>PC-A</b> has gateway 10.1.20.254, but R1\'s Sales interface is 10.1.20.1, so anything off the subnet times out. <b>PC-B</b> can <code>ping 10.1.30.40</code> by address, but <code>nslookup sales.corp.local</code> times out: its DNS server is 10.1.30.53 instead of 10.1.30.10. <b>PC-C</b> has mask 255.255.0.0, so it thinks 10.1.30.40 is on its own segment and never sends to the gateway. Its ping shows "Destination host unreachable" from its own address.</p>',
   },
   {
-    id: 'sim-switch', type: 'sim', title: 'Fix the switch ports after a desk move', obj: '5-3', dom: 5, mins: 8, hostSettings: false,
+    id: 'sim-switch', type: 'sim', title: 'Fix the switch ports', obj: '5-3', dom: 5, mins: 8, hostSettings: false,
     brief: '<p>After a weekend desk move, nobody on the floor can reach the server, the new hire on PC5 cannot reach anything, and the printer is offline. All host IP settings are correct.</p>',
     tasks: ['Find the three switch port problems on SW1.', 'Fix them in the Ports tab. Leave unused ports shut down in the parking VLAN.'],
     diagram: {
@@ -160,7 +160,7 @@ export const SIMS = [
     explain: '<p>Delete line 1 (SSH to the web server) and line 2 (everything to the LAN). Add <code>permit TCP any → host 172.16.50.10 port 443</code> and <code>permit TCP any → host 172.16.50.20 port 25</code>. New rules land at the bottom, below <code>deny ip any any</code>, where they never match: move them above the deny. Firewalls read rules top down and stop at the first match.</p>',
   },
   {
-    id: 'sim-iface', type: 'sim', title: 'Bring a new VLAN online on the router', obj: '2-1', dom: 2, mins: 6, hostSettings: false,
+    id: 'sim-iface', type: 'sim', title: 'Connect a new VLAN to the router', obj: '2-1', dom: 2, mins: 6, hostSettings: false,
     brief: '<p>A new Engineering VLAN 40 (10.1.40.0/24, gateway 10.1.40.1) went live this morning. Its PCs have correct settings and correct switch ports, but they cannot reach their gateway, the servers, or the internet.</p>',
     tasks: ['Find the problem on R1.', 'Fix it without breaking the Staff VLAN.'],
     diagram: {

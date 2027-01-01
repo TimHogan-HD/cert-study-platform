@@ -223,7 +223,7 @@ const RING = [
 ];
 
 export const GRIDS = [
-  { id: 'sc-mailrules', topic: 'mailrules', title: 'What do these email rules send?', obj: '1-1a', dom: 1, mins: 3, type: 'grid',
+  { id: 'sc-mailrules', topic: 'mailrules', title: 'Read email notification rules', obj: '1-1a', dom: 1, mins: 3, type: 'grid',
     brief: 'Fabrikam has two email notification rules in Microsoft Defender XDR. Use the exhibit. For each statement, choose Yes if it is true. Otherwise, choose No.',
     exhibit: '<pre class="code">Rule 1   Tab            Incidents\n         Severity       High\n         Device groups  Plant servers\n         Only one notification per incident  On\n\nRule 2   Tab            Actions\n         Source         Automated\n         Status         Completed\n         Device groups  All</pre>',
     cols: ['Statement', 'Answer'], rows: [
@@ -233,7 +233,7 @@ export const GRIDS = [
       { label: 'You delete the device group Plant servers. Rule 1 is deleted too.', cells: [pick(YN, 0, 'A deleted group disappears from the rules. A rule that had only this group is deleted.')] },
       { label: 'You add a device group next month. Rule 2 must be changed to cover it.', cells: [pick(YN, 1, 'All covers the groups of today and those that you add later.')] },
     ] },
-  { id: 'sc-permjobs', topic: 'permjobs', title: 'Match the job and the permission', obj: '1-1d', dom: 1, mins: 3, type: 'grid', dnd: true,
+  { id: 'sc-permjobs', topic: 'permjobs', title: 'Match jobs to permissions', obj: '1-1d', dom: 1, mins: 3, type: 'grid', dnd: true,
     brief: 'You build custom roles for four people. <b>Drag the unified permission to each job.</b> Follow least privilege. You will not use every permission.',
     cols: ['Job', 'Permission'], rows: [
       { label: 'Approve a pending action on a device, and isolate devices', cells: [pick(JOBS, 1, 'Acting on devices takes Response (manage). Its older name is Active remediation actions.')] },

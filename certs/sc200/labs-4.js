@@ -136,7 +136,7 @@ const huntState = [{ k: 'hyp', l: 'Hypothesis', type: 'pick', o: ['Unknown', 'Va
 
 export default [
   {
-    id: 'lab-mail', title: 'Remove a phishing campaign and block it', obj: '2-1a', mins: 12, portal: 'Microsoft Defender',
+    id: 'lab-mail', title: 'Respond to a phishing campaign', obj: '2-1a', mins: 12, portal: 'Microsoft Defender',
     brief: 'Noah reports a strange parcel email. The same link hides in other emails, and one of the senders is a real supplier whose mailbox was stolen. Clean up everything, and do not lose the supplier\'s invoices.',
     state: {
       alerts: [
@@ -239,7 +239,7 @@ export default [
   },
 
   {
-    id: 'lab-identity', title: 'One stolen account, one false alarm', obj: '2-1b', mins: 14, portal: 'Microsoft Entra and Microsoft Defender',
+    id: 'lab-identity', title: 'Investigate two risky accounts', obj: '2-1b', mins: 14, portal: 'Microsoft Entra and Microsoft Defender',
     brief: 'Two accounts are at risk this morning. An attacker uses one of them, in the cloud and in the office network. The other belongs to a colleague on a business trip. Find out which is which, and give each what it needs.',
     state: {
       people: [
@@ -319,7 +319,7 @@ export default [
   },
 
   {
-    id: 'lab-audit', title: 'Who did it, and where is it?', obj: '2-3a', mins: 13, portal: 'Microsoft Purview',
+    id: 'lab-audit', title: 'Search the audit log and content', obj: '2-3a', mins: 13, portal: 'Microsoft Purview',
     brief: 'On Monday, December 14, a thief used Priya\'s account. The lawyers ask what the thief did, and where certain content is stored. These are two kinds of questions, and each has its own search. Search only as widely as the question needs.',
     state: {
       jobs: [{ name: 'File deletions, December 14', start: MON, end: MON, ops: ['FileDeleted'], users: [] }],
@@ -380,7 +380,7 @@ export default [
   },
 
   {
-    id: 'lab-hunt', title: 'Hunt for hidden commands, then search a year of logs', obj: '3-1a', mins: 15, portal: 'Microsoft Defender',
+    id: 'lab-hunt', title: 'Hunt in Defender and the data lake', obj: '3-1a', mins: 15, portal: 'Microsoft Defender',
     brief: 'You think that somebody runs hidden commands on Contoso\'s computers. Write the query that shows it, keep the evidence, and then use the data lake to find out how far it goes. The practice data ends on December 15, 2026, at 09:00 UTC.',
     state: {
       queries: [

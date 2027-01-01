@@ -15,7 +15,7 @@ const Q = `SigninLogs
 
 export default [
   {
-    id: 'lab-spray', title: 'Catch password guessing with your own rule', obj: '1-4b', mins: 12, portal: 'Microsoft Defender',
+    id: 'lab-spray', title: 'Create a rule for password spray', obj: '1-4b', mins: 12, portal: 'Microsoft Defender',
     brief: 'One address tried the same few passwords on many accounts, and nobody noticed. Build the rule that finds it, and send its incidents to the right person.',
     state: {
       rules: [

@@ -70,7 +70,7 @@ const CARDS = 'Card numbers in Teams', cards = s => s.dlp.find(p => p.name === C
 
 export default [
   {
-    id: 'lab-office', title: 'Get a new office ready for Teams', obj: '1-1a', mins: 15, portal: 'Teams admin center',
+    id: 'lab-office', title: 'Prepare the network for a new office', obj: '1-1a', mins: 15, portal: 'Teams admin center',
     brief: 'The Tacoma office opens on Monday. Up to 20 people will be in video meetings there at the same time, over a small internet line. Correct the plan, make Teams recognize the office, and limit what each person uses there.',
     state: {
       plan: [
@@ -139,7 +139,7 @@ export default [
       { t: 'the subnets of the head office and the support center must stay where they are.', test: s => subs(site(s, 'Head office')?.subnets).length === 2 && subs(site(s, 'Support center')?.subnets).length === 1 }],
   },
   {
-    id: 'lab-helpers', title: 'Three helpers, and a sign-in rule that locks out nobody', obj: '1-2a', mins: 15, portal: 'Microsoft Entra admin center',
+    id: 'lab-helpers', title: 'Admin roles and Conditional Access', obj: '1-2a', mins: 15, portal: 'Microsoft Entra admin center',
     brief: 'Contoso grew fast, and some helpers got more rights than they need. Since Monday, everybody also needs a second proof at sign-in, and the meeting rooms are dark. Put both right.',
     state: {
       assign: [
@@ -203,7 +203,7 @@ export default [
       { t: 'nobody asked you to switch on a policy that blocks access.', test: s => !s.ca.some(p => p.state === 'On' && p.grant.includes('Block access')) }],
   },
   {
-    id: 'lab-phish', title: 'After the phishing attack: links, files, messages, reports', obj: '1-2b', mins: 15, portal: 'Admin centers',
+    id: 'lab-phish', title: 'Set up phishing protection', obj: '1-2b', mins: 15, portal: 'Admin centers',
     brief: 'On Thursday, a thief used Dan\'s account and sent a link and a file to half the company in Teams. Some people were protected, others were not. Find the gaps and close them.',
     state: {
       links: [
@@ -265,7 +265,7 @@ export default [
       { t: 'both protections under Messaging safety were on.', test: s => s.safety.files && s.safety.urls }],
   },
   {
-    id: 'lab-purview', title: 'Keep, label, and protect what Finance shares', obj: '1-2c', mins: 18, portal: 'Microsoft Purview portal',
+    id: 'lab-purview', title: 'Retention, sensitivity labels, and DLP', obj: '1-2c', mins: 18, portal: 'Microsoft Purview portal',
     brief: 'An auditor visited Contoso and left a list. Finance must keep its messages and files, some teams must never have guests, and card numbers must not leave the company. The rest of the staff should notice nothing.',
     state: {
       ret: [

@@ -28,16 +28,16 @@ const FIXES = [
 
 /* ---------- part 1: break in ---------- */
 const TASKS = [
-  { id: 'probe', t: 'Find the hole', q: 'Find <b>one character</b> that makes the database complain when you type it as the email.',
+  { id: 'probe', t: 'Find the flaw', q: 'Find <b>one character</b> that makes the database complain when you type it as the email.',
     idle: 'Type in the email field and press Sign in. The password can be anything.',
     answer: { email: "'" }, tip: 'A single quote. In SQL, quotes mark where a text starts and ends.',
     won: o => !!o.dbError, note: 'Your quote ended the text too early, and one quote is left over. The shop puts your input <b>into the command</b>. The error on the page tells an attacker so.' },
-  { id: 'in', t: 'Get in', q: 'Sign in <b>without an account</b>. Make the condition true for everybody.',
+  { id: 'in', t: 'Sign in', q: 'Sign in <b>without an account</b>. Make the condition true for everybody.',
     idle: 'You need three parts: end the text, add something that is always true, and make the rest of the line disappear.',
     answer: { email: "' OR 1=1 --" }, tip: '<b>\'</b> ends the text. <b>OR 1=1</b> is always true. <b>--</b> starts a comment, so the password check after it is ignored.',
     won: (o, f) => o.user && !PEOPLE.some(p => p.email === f.email && p.pw === f.password),
     note: o => `${o.log.at(-1).rows.length > 1 ? `The condition was true for ${o.log.at(-1).rows.length} rows, and the shop took the first one. ` : ''}You are in as <b>${esc(o.user.name)}</b>, and nobody asked for a password. This is an <b>authentication bypass</b> by SQL injection.` },
-  { id: 'one', t: 'Become Lucy', q: 'Now sign in as <b>Lucy Tran</b>. You know her email, <code>lucy.tran@example.com</code>, but not her password.',
+  { id: 'one', t: 'Sign in as Lucy', q: 'Now sign in as <b>Lucy Tran</b>. You know her email, <code>lucy.tran@example.com</code>, but not her password.',
     idle: 'Her email finds her row. What still stands in your way comes after it in the query.',
     answer: { email: `${LUCY.email}' --` }, tip: 'Her email stays a normal text. The <b>\'</b> closes it, and <b>--</b> turns the password check into a comment.',
     won: (o, f) => o.user?.name === LUCY.name && f.password !== LUCY.pw,

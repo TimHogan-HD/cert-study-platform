@@ -745,7 +745,7 @@ const SCENARIOS = [
     assert(await p.locator('.nl-cols .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
   }],
   ['netlab', 'the mini labs move on by themselves, go back and forth, and stay hidden, the list of broken networks closes, and a cable opens its packets', async p => {
-    await p.waitForSelector('.nl-d'); const step = () => p.textContent('.nl-ml p.on'); assert(/^1\. Follow/.test(await step()), 'the first step does not show'); await run(p, '.nl-dev', 'ping srv1');
+    await p.waitForSelector('.nl-d'); const step = () => p.textContent('.nl-ml p.on'); assert(/^1\. Ping/.test(await step()), 'the first step does not show'); await run(p, '.nl-dev', 'ping srv1');
     await p.waitForFunction(() => /^2\. /.test(document.querySelector('.nl-ml p.on').textContent)); await p.click('[aria-label="Previous mini lab"]'); assert(/^1\. /.test(await step()), 'the mini labs do not go back'); await p.click('.nl-pips [data-i="5"]'); await p.click('[data-p=fit]'); assert(await p.locator('.nl-d[data-d=FW1]').count(), 'the network of a mini lab does not open');
     await p.click('.nl-first .pa-x'); await p.reload(); await p.waitForSelector('.nl-d'); assert(!await p.locator('.nl-first').isVisible(), 'the hidden steps are back');
     await p.click('[data-p=list]'); assert(await p.locator('.nl-pop[data-for=list]').isVisible(), 'the list does not open'); await p.keyboard.press('Escape'); assert(!await p.locator('.nl-pop[data-for=list]').isVisible(), 'Escape does not close the list');

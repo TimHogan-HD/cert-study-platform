@@ -77,7 +77,7 @@ const KV = ['Ask the owner of the account about the source of the access', 'Limi
 const AD = ['Kerberoasting', 'DCSync', 'Pass-the-ticket', 'Golden ticket', 'Password spray', 'LDAP reconnaissance'];
 const YN = ['Yes', 'No'];
 export const GRIDS = [
-  { id: 'sc-riskpol', topic: 'risk', title: 'Which policy applies?', obj: '2-1b', dom: 2, mins: 3, type: 'grid',
+  { id: 'sc-riskpol', topic: 'risk', title: 'Read risk policies', obj: '2-1b', dom: 2, mins: 3, type: 'grid',
     brief: 'Your tenant has Microsoft Entra ID P2 and the settings below. All accounts are cloud-only and registered for MFA. For each statement, select Yes if it is true. Otherwise, select No.',
     exhibit: '<pre class="code">Policy 1   Condition: sign-in risk High\n           Grant:     require MFA\nPolicy 2   Condition: user risk High\n           Grant:     require password change\n\nUser   User risk   Detection\nAda    High        Leaked credentials\nBo     Medium      Unfamiliar sign-in properties\nCy     High        Confirmed compromised by admin</pre>',
     cols: ['Statement', 'Answer'], rows: [
@@ -94,7 +94,7 @@ export const GRIDS = [
       { label: 'Step 3', cells: [pick(KV, 2, 'Next, measure the impact. The logs show which secrets were read.')] },
       { label: 'Step 4', cells: [pick(KV, 3, 'Replace the secrets last. If the vault were still open, the attacker could read the new ones too.')] },
     ] },
-  { id: 'sc-adattacks', topic: 'identity', title: 'Match the evidence to the attack', obj: '2-1c', dom: 2, mins: 3, type: 'grid', dnd: true,
+  { id: 'sc-adattacks', topic: 'identity', title: 'Match evidence to identity attacks', obj: '2-1c', dom: 2, mins: 3, type: 'grid', dnd: true,
     brief: 'You read alerts from Microsoft Defender for Identity. Drag the attack that fits best to each piece of evidence. Two attacks are not used.',
     cols: ['Evidence', 'Attack'], rows: [
       { label: 'One user requests service tickets for 25 services in eight seconds. No sign-in fails.', cells: [pick(AD, 0, 'Many service tickets at once are taken away and guessed offline. That is Kerberoasting.')] },
