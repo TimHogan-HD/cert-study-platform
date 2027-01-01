@@ -9,7 +9,8 @@ const GLOSS = { ARP: 'arp', ICMP: 'icmp', DNS: 'name', DHCP: 'name', UDP: 'name'
 export const tint = (proto, bad) => (bad ? 'bad' : GLOSS[proto] || '');
 
 /* d: { title, head: HTML for the title bar, path(no): [{ cable, from, to, src, dst, vlan, ttl, on }] for one packet on every
-   cable, epoch: ms since 1970 of time 0, file: name of the saved capture, empty: text, clear(): clears, onFilter(text, packets) } */
+   cable, epoch: ms since 1970 of time 0, file: name of the saved capture, empty: text, clear(): clears, onFilter(text, packets),
+   onPick(packet or undefined), quick: filters to offer } */
 export function mountAnalyzer(el, d) {
   let all = [], view = [], pick = null, sel = null, filter = '', good = makeFilter(''), per = 16;
   const shut = new Set(['Ethernet II', '802.1Q Virtual LAN']); // layers that start closed; the reader's choice is kept from packet to packet
@@ -35,7 +36,7 @@ export function mountAnalyzer(el, d) {
     pick = no; const p = all.find(x => x.no === no);
     list.querySelectorAll('[data-no]').forEach(r => { const on = +r.dataset.no === no; r.classList.toggle('on', on); r.setAttribute('aria-selected', on); });
     if (scroll) { const r = list.querySelector('.on'); if (r) { const top = r.offsetTop - list.querySelector('.hd').offsetHeight; if (top < list.scrollTop) list.scrollTop = top; else if (r.offsetTop + r.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = r.offsetTop + r.offsetHeight - list.clientHeight; } }
-    sel = null; detail(p); path(p);
+    sel = null; detail(p); path(p); d.onPick?.(p);
   }
 
   // ---------- one packet ----------
@@ -76,12 +77,12 @@ export function mountAnalyzer(el, d) {
     const h = $('.pa-h'), word = box.value.match(/([a-z][\w.]*)$/i)?.[1]?.toLowerCase(), near = word ? Object.keys(FIELDS).filter(k => k !== word && k.startsWith(word)).slice(0, 5) : [];
     const chips = (a, k) => a.map(x => `<button class="chip" data-${k}="${esc(x)}"${FIELDS[x] ? ` title="${esc(FIELDS[x])}"` : ''}>${esc(x)}</button>`).join('');
     h.className = `pa-h${good.error && !near.length ? ' bad' : ''}`;
-    h.innerHTML = near.length ? chips(near, 'w') : good.error ? esc(good.error) : chips(QUICK, 'q');
+    h.innerHTML = near.length ? chips(near, 'w') : good.error ? esc(good.error) : chips(d.quick || QUICK, 'q');
   }
   function apply(text, typed) {
     if (!typed) box.value = text; const f = makeFilter(text); filter = f.error ? filter : text.trim(); good = f.error ? { test: good.test, error: f.error } : f;
     box.classList.toggle('bad', !!f.error); box.classList.toggle('good', !f.error && !!text.trim()); $('[data-a=nofilter]').disabled = !text;
-    if (!f.error) { rows(true); if (pick && !view.some(p => p.no === pick)) { pick = null; detail(); path(); } else if (!pick) detail(); d.onFilter?.(filter, view); }
+    if (!f.error) { rows(true); if (pick && !view.some(p => p.no === pick)) { pick = null; detail(); path(); d.onPick?.(); } else if (!pick) detail(); d.onFilter?.(filter, view); }
     hint();
   }
   box.oninput = () => apply(box.value, true);

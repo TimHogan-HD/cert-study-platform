@@ -5,6 +5,7 @@ import { KINDS, MAX, STARTS, kindOf, addDevice, services, poolFor, portsOf, port
 import { makeSim } from './sim.js';
 import { mountAnalyzer, tint } from './analyzer.js';
 import { dissect } from './packets.js';
+import { MISSIONS, breakNet, tryNet } from './missions.js';
 import { mountConsole } from '../terminal.js';
 import { isIp, ip2prefix, mask2ip, inNet } from '../net/ip.js';
 import { store } from '../store.js';
@@ -24,27 +25,29 @@ const FIRST = [
   ['Add a PC', 'Press PC, then Cable, then the new PC and SW1. It asks for an address by itself: filter for <code>dhcp</code>.'],
 ];
 const FIRSTS = `<div class="fig nl-first"><div class="bar"><b>Try this first</b></div><ol>${FIRST.map(([t, h], i) => `<li data-i="${i}"><i></i><div><b>${t}</b><span>${h}</span></div></li>`).join('')}</ol></div>`;
+const FIX = `<div class="fig nl-fix"><div class="bar"><b>Fix a broken network</b><span class="hintx"></span></div><div class="nl-fm"><p class="nl-fi">Each of these networks has one fault. Your own network is kept while you work on them.</p><div class="kq-nav" role="group" aria-label="Broken networks">${MISSIONS.map((m, i) => `<button data-m="${m.id}" data-grow="ok" aria-pressed="false">${i + 1}<span>${m.t}</span></button>`).join('')}</div><div class="dstk kq-q" hidden>${MISSIONS.map(m => `<div data-q="${m.id}"><p>${m.ticket}</p></div>`).join('')}</div></div><div class="nl-fa"></div></div>`;
+const FIXBAR = '<div class="kq-bar"><button class="btn pri" data-f="check">Check my repair</button><button class="btn" data-f="hint" data-grow="ok">Hint</button><button class="btn" data-f="how" data-grow="ok">Show me how</button><button class="btn" data-f="again">Start over</button><button class="btn" data-f="leave" data-grow="ok">Back to my network</button></div><div class="kq-msg" role="status"></div>';
 let saved = null; // the network while the page is open, so that leaving it and coming back keeps the consoles too
 
 export function netlabPage(v) {
   const done = FIRST.every((_, i) => store.get().labs[`netlab:${i + 1}`]); // once done, the first steps move to the end
   v.innerHTML = `<div class="wrap nl"><div class="head"><h1>Network and packet lab</h1><p class="lead">Build a network, set it up in real consoles, and open every packet that crosses a cable.</p></div>
-${done ? '' : FIRSTS}<div class="fig nl-net"><div class="bar"><b>Your network</b><label class="nl-st"><span>Start from</span><select aria-label="Start from">${STARTS.map(s => `<option value="${s.id}">${esc(s.t)}</option>`).join('')}</select></label><button class="btn sm" data-a="load">Load</button></div>
+${done ? '' : FIRSTS}${FIX}<div class="fig nl-net"><div class="bar"><b>Your network</b><label class="nl-st"><span>Start from</span><select aria-label="Start from">${STARTS.map(s => `<option value="${s.id}">${esc(s.t)}</option>`).join('')}</select></label><button class="btn sm" data-a="load">Load</button></div>
 <div class="nl-tools" role="toolbar" aria-label="Add to the network"><span>Add</span>${Object.entries(KINDS).map(([k, K]) => `<button class="btn" data-add="${k}">${icon(k)}${K.name}</button>`).join('')}<button class="btn" data-a="cable" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 19C5 9 19 15 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Cable</button><button class="btn" data-a="remove" disabled>Remove</button></div>
 <div class="nl-map"><svg></svg></div>
 <div class="nl-say" role="status"></div><div class="nl-dev"></div></div>
 <div class="nl-pk"></div>
 ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what it leaves out</summary><div><ul><li><b>Done for real:</b> ARP, switching with MAC tables, VLANs and trunks, spanning tree, routing with static routes, TTL, ping and traceroute, DHCP with a relay, DNS, TCP and HTTP. A packet arrives only if every step on its way works.</li><li><b>Left out for now:</b> the internet, NAT, access lists, Wi-Fi, IPv6, routing protocols and HTTPS.</li><li><b>Simpler than real life:</b> spanning tree is worked out at once and is the same for every VLAN, the DNS server knows every device by its name, and Windows lets pings in.</li></ul></div></details></div>`;
   const $ = s => v.querySelector(s), map = $('.nl-map'), svg = $('.nl-map svg'), dev = $('.nl-dev');
-  let net, sim, lab, sel = null, mode = null, from = null, cable = null, undo = null, tab = 'console', shown = 0 /* the last frame that the list has: a packet appears when its dot arrives */, busy = null, dropsAt = 0, told = 0; // told: how many drops the reader has heard of
+  let net, sim, lab, mission = null /* the broken network being repaired */, sel = null, mode = null, from = null, cable = null, undo = null, tab = 'console', shown = 0 /* the last frame that the list has: a packet appears when its dot arrives */, busy = null, dropsAt = 0, told = 0; // told: how many drops the reader has heard of
 
   // ---------- start, save ----------
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...net, cable })); } catch { } };
+  const keep = () => { if (!mission) try { localStorage.setItem(KEY, JSON.stringify({ ...net, cable })); } catch { } };
   function open(n, state) {
-    net = n; sim = state?.sim || makeSim(net); lab = state?.lab || { net, E: sim, shells: {}, screens: {}, hist: {} }; saved = { net, sim, lab };
+    net = n; sim = state?.sim || makeSim(net); lab = state?.lab || { net, E: sim, shells: {}, screens: {}, hist: {} }; saved = { net, sim, lab, mission };
     sim.onchange = () => { clearTimeout(busy); busy = setTimeout(play, 0); };
     cable = net.links.find(l => l.id === n.cable)?.id || net.links[0]?.id || null; delete net.cable;
-    sel = net.devices.PC1 ? ['dev', 'PC1'] : null; mode = from = null;
+    { const k = mission?.at || 'PC1'; sel = net.devices[k] ? ['dev', k] : null; } mode = from = null;
     if (!state) sim.settle(); // PCs ask for their address before the reader arrives
     shown = sim.frames.at(-1)?.no || 0; dropsAt = told = sim.drops.length; all();
   }
@@ -148,7 +151,7 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
     if (a === 'cable') { mode = mode ? null : 'cable'; from = null; draw(); idle(); }
     if (a === 'remove') remove();
     if (a === 'undo' && undo) { const u = undo; undo = null; const n = JSON.parse(u.net); n.cable = u.cable; stopDots(); open(n); say(`${u.what} is back.`); }
-    if (a === 'load') { const s = STARTS.find(x => x.id === $('.nl-st select').value); before('Your network'); stopDots(); open(s.make()); say(`${s.t}: ${s.d.toLowerCase()}.`, ['undo', 'Undo']); }
+    if (a === 'load') { if (mission) leave(); const s = STARTS.find(x => x.id === $('.nl-st select').value); before('Your network'); stopDots(); open(s.make()); say(`${s.t}: ${s.d.toLowerCase()}.`, ['undo', 'Undo']); }
     if (a === 'why') { const seen = new Set(), t = why().filter(d => !seen.has(d.dev + d.why) && seen.add(d.dev + d.why)).slice(0, 5); $('.nl-say').innerHTML = `<ol>${t.map(d => `<li><b>${esc(d.dev)}</b>: ${esc(d.why)}.</li>`).join('')}</ol>`; }
   });
   const why = () => sim.drops.slice(dropsAt);
@@ -245,7 +248,32 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
     }
     shown = sim.frames.at(-1)?.no || shown; packets(); draw(); result();
   }
-  function result() { tick(); if (why().some(d => !d.mild)) say('A packet did not get through.', ['why', 'Why did it stop?']); else if (/did not get|<ol>/.test($('.nl-say').innerHTML)) idle(); }
+  function result() { tick(); if (why().some(d => !d.mild)) mission ? say('A packet did not get through. Look at the cables one after the other to see how far it came.') : say('A packet did not get through.', ['why', 'Why did it stop?']); else if (/did not get|<ol>/.test($('.nl-say').innerHTML)) idle(); }
+
+  // ---------- broken networks ----------
+  const fix = $('.nl-fix'), fixed = id => !!store.get().labs[`netlab:f-${id}`];
+  function fixDraw() {
+    const n = MISSIONS.filter(m => fixed(m.id)).length, open = !!mission; fix.querySelector('.hintx').textContent = n ? `${n} of ${MISSIONS.length} fixed` : `${MISSIONS.length} faults`;
+    fix.querySelectorAll('[data-m]').forEach(b => { const on = b.dataset.m === mission?.id; b.classList.toggle('on', on); b.classList.toggle('done', fixed(b.dataset.m)); b.setAttribute('aria-pressed', on); });
+    fix.querySelectorAll('[data-q]').forEach(q => { const on = q.dataset.q === mission?.id; q.classList.toggle('on', on); q.setAttribute('aria-hidden', !on); });
+    fix.querySelector('.nl-fm').classList.toggle('kq-task', open); fix.querySelector('.kq-q').hidden = !open; fix.querySelector('.nl-fi').hidden = open;
+    if (!open) fix.querySelector('.nl-fa').innerHTML = ''; else if (!fix.querySelector('.kq-bar')) fix.querySelector('.nl-fa').innerHTML = FIXBAR;
+  }
+  const note = (k, h, t) => { const m = fix.querySelector('.kq-msg'); m.className = `kq-msg ${k}`; m.innerHTML = `<b>${h}</b><span>${t}</span>`; };
+  function begin(m) { mission = m; undo = null; stopDots(); open(breakNet(m)); fixDraw(); note('', 'Find the fault', 'Use the consoles, the settings and the packets below. Then repair it, and check.'); idle(); }
+  function leave() { mission = null; undo = null; stopDots(); open(restore() || STARTS[0].make()); fixDraw(); idle(); }
+  function checkFix() {
+    const r = tryNet(net, mission), list = r.map(x => `${x.t}: <b>${x.ok ? 'yes' : 'no'}</b>`).join('<br>');
+    if (r.every(x => x.ok)) { const id = `netlab:f-${mission.id}`; if (!fixed(mission.id)) store.set(s => { s.labs[id] = Date.now(); }); fixDraw(); return note('ok', 'Fixed', `${mission.why} <br><b>On the exam:</b> ${mission.exam}`); }
+    const old = r.find(x => !x.ok && /^169\.254\./.test(net.devices[x.pc]?.nics[0].ip || ''));
+    note('bad', 'Not fixed yet', list + (old ? `<br>${old.pc} still has an address that it gave itself. After a repair, ask for a new one: <code>ipconfig /renew</code>.` : ''));
+  }
+  const steps = m => `<ol>${m.how.map(([k, ...c]) => `<li>${c[0].say ? `Open <b>${k}</b>, then Settings. ${c[0].say}, and press Apply.` : `In the console of <b>${k}</b>:<pre>${c.map(esc).join('\n')}</pre>`}</li>`).join('')}</ol>`;
+  fix.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const a = b.dataset.f;
+    if (b.dataset.m) begin(MISSIONS.find(m => m.id === b.dataset.m)); else if (a === 'check') checkFix(); else if (a === 'again') begin(mission); else if (a === 'leave') leave();
+    else if (a === 'hint') note('tip', 'Where to look', mission.hint); else if (a === 'how') note('tip', 'One way to repair it', steps(mission));
+  });
 
   // ---------- first steps ----------
   function tick() {
@@ -258,6 +286,6 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   }
 
   new ResizeObserver(() => { if (map.isConnected && net) draw(); }).observe(map);
-  if (saved) open(saved.net, saved); else open(restore() || STARTS[0].make());
-  idle(); tick();
+  mission = saved?.mission || null; if (saved) open(saved.net, saved); else open(restore() || STARTS[0].make());
+  fixDraw(); if (mission) note('', 'Find the fault', 'Your repair so far is kept. Go on, then check.'); idle(); tick();
 }

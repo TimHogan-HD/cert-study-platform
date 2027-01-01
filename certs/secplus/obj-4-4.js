@@ -186,7 +186,7 @@ ${T(['', 'Agent', 'Agentless'], [
 <div data-w="pick" data-d="tools"></div>
 <h3>Record packets on the command line</h3>
 <pre class="code">$ tcpdump -i eth0 -nn -w case.pcap host 203.0.113.44</pre>
-<p>This saves everything to and from one address. Wireshark can open the file. Ask first, because a capture can contain private content.</p>` },
+<p>This saves all traffic of one address, and Wireshark can open it. Ask first, because a capture can contain private content. Practice in the <a href="#packets">packet lab</a>.</p>` },
     { id: 'proto', title: 'The protocols', covers: [3], html: `
 <p class="lede">Four names that sound alike in a question. Each one carries a different kind of information.</p>
 ${T(['Name', 'Carries', 'Think of', 'Port'], [

@@ -657,6 +657,30 @@ const SCENARIOS = [
     }
     await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-dev [data-t=console]'); assert(/Welcome to SRV1/.test(await run(p, '.nl-dev', 'curl http://10.0.0.2')), 'the page of the web server does not load');
   }],
+  ['netlab', 'every broken network is repaired by its own steps, and the network of the reader comes back', async p => {
+    await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); const { MISSIONS } = await import(pathToFileURL(path.join(ROOT, 'js/netlab/missions.js')));
+    for (const m of MISSIONS) {
+      await p.click(`.nl-fix [data-m=${m.id}]`); await p.click('[data-f=check]'); assert(/^Not fixed yet/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: it is not broken`);
+      for (const [k, ...c] of m.how) {
+        await p.click(`.nl-d[data-d=${k}]`); await p.click(`.nl-dev [data-t=${c[0].say ? 'set' : 'console'}]`);
+        if (!c[0].say) { for (const x of c) await run(p, '.nl-dev', x); continue; }
+        for (const [f, val] of Object.entries(c[0].set || {})) await p.fill(`[data-k=${f}]`, val);
+        if (c[0].tick) await p.check(`[data-s=${c[0].tick}]`); await p.click('.nl-go .btn');
+      }
+      await p.click('[data-f=check]'); assert(/^Fixed/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: ${await p.textContent('.nl-fix .kq-msg')}`);
+    }
+    assert(await p.locator('.nl-fix .kq-nav .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
+  }],
+  ['secplus.html#packets', 'every capture: a wrong packet gets a reason, the shown answers are accepted, and the next capture opens', async p => {
+    await p.waitForSelector('.pa-r[data-no]'); const msg = () => p.textContent('.cs>.kq-msg'), n = await p.locator('.kq-nav button').count();
+    await p.locator('.pa-r[data-no]').first().click(); await p.click('[data-a=check]'); assert(/does not prove it/.test(await msg()), 'a wrong packet is accepted');
+    for (let i = 0; i < n * 3; i++) {
+      await p.click('.cs [data-a=show]'); const pick = await p.locator('.cs-o button').count();
+      if (pick) await p.locator('.cs-o button').getByText(await p.textContent('.cs>.kq-msg span b'), { exact: true }).click(); else await p.click('.cs [data-a=check]');
+      assert(/^Right/.test(await msg()), `capture ${Math.floor(i / 3) + 1}, question ${i % 3 + 1}: ${await msg()}`); if (i < n * 3 - 1) await p.click('.cs [data-a=next]');
+    }
+    assert(await p.locator('.kq-nav .done').count() === n && await p.locator('.cs.fin').count(), 'the captures are not marked as done');
+  }],
   ['netlab', 'packets travel over the drawing and join the list when they arrive', async p => {
     await p.waitForSelector('.nl-d'); await p.click('[data-a=clear]'); await p.fill('.nl-dev .term input', 'ping -n 1 192.168.20.10'); await p.press('.nl-dev .term input', 'Enter');
     await p.waitForSelector('.nl-dot'); await p.waitForFunction(() => !document.querySelector('.nl-dot') && document.querySelectorAll('.pa-r.icmp').length === 2);
