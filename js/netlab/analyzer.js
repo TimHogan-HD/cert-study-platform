@@ -1,0 +1,117 @@
+// The packet analyzer: a packet list, the layers of one packet, and its bytes, in the order and with the words of
+// Wireshark. It reads bytes only (packets.js), so any page can show a capture in it, live or ready-made.
+import { readCapture, makeFilter, toPcap, FIELDS } from './packets.js';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const SHOWN = 800; // rows drawn at once
+const QUICK = ['arp', 'icmp', 'dns', 'dhcp', 'http', 'tcp.flags.syn == 1'];
+const GLOSS = { ARP: 'arp', ICMP: 'icmp', DNS: 'name', DHCP: 'name', UDP: 'name', HTTP: 'http', TCP: 'tcp' };
+export const tint = (proto, bad) => (bad ? 'bad' : GLOSS[proto] || '');
+
+/* d: { title, head: HTML for the title bar, path(no): [{ cable, from, to, src, dst, vlan, ttl, on }] for one packet on every
+   cable, epoch: ms since 1970 of time 0, file: name of the saved capture, empty: text, clear(): clears, onFilter(text, packets) } */
+export function mountAnalyzer(el, d) {
+  let all = [], view = [], pick = null, sel = null, filter = '', good = makeFilter(''), per = 16;
+  const shut = new Set(['Ethernet II', '802.1Q Virtual LAN']); // layers that start closed; the reader's choice is kept from packet to packet
+  el.innerHTML = `<div class="fig pa"><div class="bar"><b>${esc(d.title)}</b>${d.head || ''}</div>
+<div class="pa-f"><label><span>Filter</span><input type="text" placeholder="ip.addr == 192.168.20.10" aria-label="Display filter" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn" data-a="nofilter" disabled>Clear filter</button></div>
+<div class="pa-h" role="status"></div>
+<div class="pa-l" tabindex="0" role="listbox" aria-label="Packets"></div>
+<div class="pa-n"><span></span>${d.clear ? '<button class="btn sm" data-a="clear">Clear packets</button>' : ''}<button class="btn sm" data-a="save">Save for Wireshark</button></div>
+<div class="pa-d"><div class="pa-t" aria-label="Layers of the packet"></div><div class="pa-b"><pre tabindex="0" aria-label="Bytes of the packet"></pre></div></div>
+<div class="pa-s"><span></span><button class="btn sm" data-a="by">Filter by this</button></div>${d.path ? '<div class="pa-p"></div>' : ''}</div>`;
+  const $ = s => el.querySelector(s), box = $('.pa-f input'), list = $('.pa-l'), tree = $('.pa-t'), dump = $('.pa-b pre');
+
+  // ---------- the list ----------
+  const line = p => `<div class="pa-r ${tint(p.proto, p.bad)}${p.no === pick ? ' on' : ''}" role="option" aria-selected="${p.no === pick}" data-no="${p.no}"><i>${p.no}</i><i>${p.rel.toFixed(6)}</i><span>${esc(p.src)}</span><span>${esc(p.dst)}</span><b>${p.proto}</b><i>${p.len}</i><em>${esc(p.info)}</em></div>`;
+  function rows(stay) {
+    view = all.filter(p => good.test(p)); const end = list.scrollHeight - list.scrollTop - list.clientHeight < 30;
+    list.innerHTML = `<div class="pa-r hd" aria-hidden="true"><i>No.</i><i>Time</i><span>Source</span><span>Destination</span><b>Protocol</b><i>Length</i><em>Info</em></div>${view.slice(-SHOWN).map(line).join('') || `<p>${all.length ? 'No packet passes this filter.' : esc(d.empty || 'No packets yet.')}</p>`}`;
+    $('.pa-n span').textContent = `${many(all.length, 'packet')}${filter ? `, ${view.length} shown` : ''}${view.length > SHOWN ? `. The last ${SHOWN} are listed.` : ''}`;
+    $('[data-a=save]').disabled = !view.length; if (d.clear) $('[data-a=clear]').disabled = !all.length;
+    if (!stay && end) list.scrollTop = list.scrollHeight;
+  }
+  function choose(no, scroll) {
+    pick = no; const p = all.find(x => x.no === no);
+    list.querySelectorAll('[data-no]').forEach(r => { const on = +r.dataset.no === no; r.classList.toggle('on', on); r.setAttribute('aria-selected', on); });
+    if (scroll) { const r = list.querySelector('.on'); if (r) { const top = r.offsetTop - list.querySelector('.hd').offsetHeight; if (top < list.scrollTop) list.scrollTop = top; else if (r.offsetTop + r.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = r.offsetTop + r.offsetHeight - list.clientHeight; } }
+    sel = null; detail(p); path(p);
+  }
+
+  // ---------- one packet ----------
+  function detail(p) {
+    $('.pa-d').classList.toggle('none', !p);
+    if (!p) { tree.innerHTML = `<p>${view.length ? 'Tap a packet to open it.' : 'The layers of a packet show here, and its bytes beside them.'}</p>`; dump.textContent = ''; return status(); }
+    tree.innerHTML = `<div class="pa-y" data-l="-1"><span>Frame ${p.no}: ${p.len} bytes on wire</span></div>` + p.layers.map((l, i) => { const open = !shut.has(l.name); return `<button class="pa-y" data-l="${i}" aria-expanded="${open}"><span><b>${esc(l.name)}</b>${l.sum ? `, ${esc(l.sum)}` : ''}</span></button><div class="pa-k"${open ? '' : ' hidden'}>${l.rows.map((r, j) => `<button data-r="${i},${j}">${esc(r.t)}</button>`).join('')}</div>`; }).join('');
+    bytes(p); status();
+  }
+  function bytes(p) {
+    const on = sel ? [sel.at, sel.at + sel.len] : null, layer = i => p.layers.reduce((a, l, k) => (i >= l.at && i < l.at + l.len ? k : a), -1), out = [];
+    const mark = (i, t) => `<u data-b="${i}" class="y${layer(i) % 2 ? 1 : 0}${on && i >= on[0] && i < on[1] ? ' on' : ''}">${t}</u>`;
+    for (let r = 0; r < p.bytes.length; r += per) {
+      const ix = Array.from({ length: per }, (_, k) => r + k);
+      out.push(`<i>${r.toString(16).padStart(4, '0')}</i>  ${ix.map((i, k) => (k === 8 ? ' ' : '') + (i < p.bytes.length ? mark(i, p.bytes[i].toString(16).padStart(2, '0')) : '  ')).join(' ')}  ${ix.map(i => (i < p.bytes.length ? mark(i, p.bytes[i] > 32 && p.bytes[i] < 127 ? esc(String.fromCharCode(p.bytes[i])) : '·') : '')).join('')}`);
+    }
+    dump.innerHTML = out.join('\n');
+  }
+  function status() {
+    const s = $('.pa-s span'), b = $('[data-a=by]');
+    b.disabled = !sel?.k; s.innerHTML = !pick ? '&nbsp;' : !sel ? 'Tap a line to see its bytes, or a byte to see what it means.' : `${sel.k ? `<code>${esc(sel.k)}</code> ${esc(FIELDS[sel.k] || '')}. ` : ''}${sel.len === 1 ? `Byte ${sel.at}` : `Bytes ${sel.at} to ${sel.at + sel.len - 1}`}`;
+  }
+  function field(i, j, scroll) {
+    const p = all.find(x => x.no === pick); sel = p.layers[i].rows[j].len === undefined ? null : p.layers[i].rows[j];
+    tree.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', !!sel && b.dataset.r === `${i},${j}`));
+    bytes(p); status(); const t = scroll ? tree.querySelector('.on') : dump.querySelector('.on'), b = scroll ? tree : $('.pa-b'); if (t) { const a = t.getBoundingClientRect(), c = b.getBoundingClientRect(); if (a.top < c.top || a.bottom > c.bottom) b.scrollTop += a.top - c.top - 40; }
+  }
+  // The same packet on every cable it crossed: what a switch and a router change in it, and what stays.
+  function path(p) {
+    const at = $('.pa-p'); if (!at) return; const a = p ? d.path(p.no) : [];
+    if (!a.length) { at.innerHTML = '<h4>This packet on every cable</h4><p>Open a packet to follow it from cable to cable.</p>'; return; }
+    const cell = (k, v, was) => `<td data-k="${k}"${was !== undefined && was !== v ? ' class="ch"' : ''}>${esc(v)}</td>`;
+    at.innerHTML = `<h4>This packet on every cable</h4><div class="scroll"><table class="t"><thead><tr><th>Cable</th><th>From MAC</th><th>To MAC</th><th>VLAN tag</th><th>TTL</th></tr></thead><tbody>${a.map((x, i) => { const w = a[i - 1] || {}; return `<tr${x.on ? ' class="here"' : ''}><td data-k="Cable"><button data-c="${esc(x.cable)}" data-p="${x.no}">${esc(x.from)} → ${esc(x.to)}</button></td>${cell('From MAC', x.src, w.src)}${cell('To MAC', x.dst, w.dst)}${cell('VLAN tag', x.vlan || 'none', i ? w.vlan || 'none' : undefined)}${cell('TTL', x.ttl ?? 'none', i ? w.ttl ?? 'none' : undefined)}</tr>`; }).join('')}</tbody></table></div><p>${a.some((x, i) => i && x.ttl < a[i - 1].ttl) ? 'Coloured cells changed on the way. A switch only adds or removes the VLAN tag. The router writes new MAC addresses and takes 1 off the TTL.' : a.length > 1 ? 'Coloured cells changed on the way. Switches pass the addresses on as they are.' : 'It crossed one cable.'}</p>`;
+  }
+
+  // ---------- the filter ----------
+  function hint() {
+    const h = $('.pa-h'), word = box.value.match(/([a-z][\w.]*)$/i)?.[1]?.toLowerCase(), near = word ? Object.keys(FIELDS).filter(k => k !== word && k.startsWith(word)).slice(0, 5) : [];
+    const chips = (a, k) => a.map(x => `<button class="chip" data-${k}="${esc(x)}"${FIELDS[x] ? ` title="${esc(FIELDS[x])}"` : ''}>${esc(x)}</button>`).join('');
+    h.className = `pa-h${good.error && !near.length ? ' bad' : ''}`;
+    h.innerHTML = near.length ? chips(near, 'w') : good.error ? esc(good.error) : chips(QUICK, 'q');
+  }
+  function apply(text, typed) {
+    if (!typed) box.value = text; const f = makeFilter(text); filter = f.error ? filter : text.trim(); good = f.error ? { test: good.test, error: f.error } : f;
+    box.classList.toggle('bad', !!f.error); box.classList.toggle('good', !f.error && !!text.trim()); $('[data-a=nofilter]').disabled = !text;
+    if (!f.error) { rows(true); if (pick && !view.some(p => p.no === pick)) { pick = null; detail(); path(); } else if (!pick) detail(); d.onFilter?.(filter, view); }
+    hint();
+  }
+  box.oninput = () => apply(box.value, true);
+
+  // ---------- presses ----------
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button,[data-no],[data-b]'); if (!b || !el.contains(b)) return; const s = b.dataset;
+    if (s.no) { choose(+s.no); list.focus({ preventScroll: true }); }
+    else if (s.r) field(...s.r.split(',').map(Number));
+    else if (s.l >= 0) { const p = all.find(x => x.no === pick), n = p.layers[s.l].name, k = b.nextElementSibling, open = k.hidden; k.hidden = !open; b.setAttribute('aria-expanded', open); open ? shut.delete(n) : shut.add(n); }
+    else if (s.b) { // the smallest field that holds this byte
+      const p = all.find(x => x.no === pick); let best = null; p.layers.forEach((l, i) => l.rows.forEach((r, j) => { if (r.len && +s.b >= r.at && +s.b < r.at + r.len && (!best || r.len < best[2])) best = [i, j, r.len]; }));
+      if (!best) return; const y = tree.querySelector(`[data-l="${best[0]}"]`); if (y.getAttribute('aria-expanded') === 'false') { y.setAttribute('aria-expanded', true); y.nextElementSibling.hidden = false; shut.delete(p.layers[best[0]].name); } field(best[0], best[1], true);
+    } else if (s.q) apply(s.q); else if (s.w) { apply(box.value.replace(/[a-z][\w.]*$/i, s.w)); box.focus(); }
+    else if (s.c) d.goTo(s.c, +s.p);
+    else if (s.a === 'nofilter') { apply(''); box.focus({ preventScroll: true }); }
+    else if (s.a === 'by' && sel) apply(`${sel.k} == ${typeof sel.v === 'string' && !/^[\d.:a-f]+$/i.test(sel.v) ? JSON.stringify(sel.v) : sel.v}`);
+    else if (s.a === 'clear') d.clear();
+    else if (s.a === 'save') { const u = URL.createObjectURL(new Blob([toPcap(view.map(p => ({ t: (d.epoch || 0) / 1000 + p.t, bytes: p.bytes })))], { type: 'application/vnd.tcpdump.pcap' })); Object.assign(document.createElement('a'), { href: u, download: d.file || 'capture.pcap' }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  });
+  list.addEventListener('keydown', e => {
+    const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 }[e.key]; if (!step || !view.length) return;
+    e.preventDefault(); const at = view.findIndex(p => p.no === pick); choose(view[Math.max(0, Math.min(view.length - 1, at < 0 ? 0 : at + step))].no, true);
+  });
+  const fit = () => { const n = $('.pa-b').clientWidth < 520 ? 8 : 16; if (n !== per) { per = n; const p = all.find(x => x.no === pick); if (p) bytes(p); } };
+  new ResizeObserver(fit).observe($('.pa-b'));
+  hint(); rows(); detail(); path();
+  return {
+    /* frames: [{ no, t, bytes }], in order. Keeps the chosen packet when it is still there. */
+    set(frames) { const t0 = frames[0]?.t || 0; all = readCapture(frames); all.forEach(p => { p.rel = p.t - t0; }); if (!all.some(p => p.no === pick)) { pick = null; rows(); detail(); path(); } else { rows(); path(all.find(p => p.no === pick)); } if (filter) d.onFilter?.(filter, view); },
+    choose: no => choose(no, true), filter: apply, get packets() { return all; },
+  };
+}

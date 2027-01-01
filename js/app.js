@@ -34,6 +34,7 @@ const ICON = {
   term: '<path d="M4 5h16v14H4z"/><path d="M7 9l3 3-3 3M12 15h5"/>', port: '<path d="M5 8h14v8H5z"/><path d="M8 11h2M14 11h2M9 16v3M15 16v3"/>',
   mix: '<path d="M4 7h3.5l8 10H20M4 17h3.5l2.2-2.8M13.8 9.8L15.5 7H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
   ready: '<path d="M4 20V13M10 20V8M16 20v-5M4 20h16M20 20V4"/>',
+  net: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
   cards: '<path d="M4 7h12v12H4z"/><path d="M8 3h12v12"/>', grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
   pbq: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5M8 17h3"/>', exam: '<path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/>', plan: '<path d="M4 6h16M4 12h16M4 18h10"/>', abc: '<path d="M4 18l4-12 4 12M5.5 14h5M15 6h3a2.5 2.5 0 010 5h-3zm0 5h3.5a2.5 2.5 0 010 5H15z"/>',
 };

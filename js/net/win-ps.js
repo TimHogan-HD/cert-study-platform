@@ -261,7 +261,7 @@ export function makePs(E, dev, cmd) {
       if (lvl === 'detailed') { o.NameResolutionResults = tg.ip; o.MatchingIPsecRules = ''; o.NetworkIsolationContext = 'Private Network'; o.IsAdmin = true; o.NetRoute = str(me.gw || '0.0.0.0', {}); o['NetRoute (NextHop)'] = me.gw || '0.0.0.0'; list.push('NetRoute (NextHop)'); }
       if (!port || !o.TcpTestSucceeded || lvl === 'detailed') { o.PingSucceeded = pg.ok; o.PingReplyDetails = str(pg.ok ? `${pg.rtt} ms` : ''); o['PingReplyDetails (RTT)'] = pg.ok ? `${pg.local ? 0 : jitter(pg.rtt)} ms` : '0 ms'; if (!port || lvl === 'detailed') list.push('PingSucceeded', 'PingReplyDetails (RTT)'); else list.push('PingSucceeded', 'PingReplyDetails (RTT)'); }
       if (port) list.push('TcpTestSucceeded');
-      if (p.named.traceroute) { o.TraceRoute = pg.hops.map(h => h.ip); if (!pg.ok) o.TraceRoute.push('0.0.0.0', '0.0.0.0'); list.push('TraceRoute'); }
+      if (p.named.traceroute) { o.TraceRoute = (E.sim ? E.trace(dev, tg.ip, 'icmp') : pg).hops.map(h => h.ip); if (!pg.ok) o.TraceRoute.push('0.0.0.0', '0.0.0.0'); list.push('TraceRoute'); }
       if (lvl === 'quiet') return [port ? o.TcpTestSucceeded : pg.ok];
       const warn = [];
       if (port && !o.TcpTestSucceeded) warn.push({ __warn: `WARNING: TCP connect to (${tg.ip} : ${port}) failed` });
@@ -289,7 +289,7 @@ export function makePs(E, dev, cmd) {
     'get-dnsclientserveraddress': p => { const v = ['InterfaceAlias', 'Interface Index', 'Address Family', 'ServerAddresses']; let a = []; nics().forEach(n => { a.push(T('DnsServerAddr', { InterfaceAlias: n.name, 'Interface Index': n.ifIndex, InterfaceIndex: n.ifIndex, 'Address Family': 'IPv4', AddressFamily: 'IPv4', ServerAddresses: up(n) ? (n.dns || []).slice() : [] }, v)); if ((p.named.addressfamily || '').toLowerCase() !== 'ipv4') a.push(T('DnsServerAddr', { InterfaceAlias: n.name, 'Interface Index': n.ifIndex, InterfaceIndex: n.ifIndex, 'Address Family': 'IPv6', AddressFamily: 'IPv6', ServerAddresses: up(n) ? ['fec0:0:0:ffff::1', 'fec0:0:0:ffff::2', 'fec0:0:0:ffff::3'] : [] }, v)); }); if (p.named.interfacealias) a = a.filter(x => wild(p.named.interfacealias).test(x.InterfaceAlias)); return a; },
     'set-dnsclientserveraddress': p => {
       const n = nicBy(p.named.interfacealias, p.named.interfaceindex); if (!n) throw new Error(`No MSFT_DNSClientServerAddress objects found with property 'InterfaceAlias' equal to '${p.named.interfacealias}'. Verify the value of the property and retry.`);
-      if (p.named.resetserveraddresses) { n.dnsStatic = false; n.dns = n.lease ? ['10.10.10.10'] : []; return []; }
+      if (p.named.resetserveraddresses) { n.dnsStatic = false; n.dns = n.lease ? [n.lease.dns || '10.10.10.10'] : []; return []; }
       const s = String(p.named.serveraddresses || '').replace(/[()"']/g, '').split(',').map(x => x.trim()).filter(Boolean);
       if (!s.length || !s.every(isIp)) throw new Error('Cannot validate argument on parameter \'ServerAddresses\'. The argument is null or empty, or an element is not a valid IP address.');
       n.dnsStatic = true; n.dns = s; return [];
@@ -307,7 +307,8 @@ export function makePs(E, dev, cmd) {
       const url = p.named.uri || p.pos[0]; if (!url) throw new Error('Cannot process command because of one or more missing mandatory parameters: Uri.');
       const m = url.match(/^(?:(https?):\/\/)?([^/:]+)(?::(\d+))?/i); const port = +(m[3] || ((m[1] || 'http').toLowerCase() === 'https' ? 443 : 80));
       const tg = resolveTarget(m[2]); if (tg.err) throw new Error('The remote name could not be resolved: \'' + m[2] + "'");
-      const c = E.tcp(dev, tg.ip, port); if (c.state !== 'open') throw new Error('Unable to connect to the remote server');
+      const c = E.tcp(dev, tg.ip, port, { http: { host: m[2], ua: 'Mozilla/5.0 (Windows NT; Windows NT 10.0; en-US) WindowsPowerShell/5.1.26100.2161' } }); if (c.state !== 'open') throw new Error('Unable to connect to the remote server');
+      if (c.page) { const [head, body] = c.page.replace(/\r/g, '').split('\n\n'); return [T('WebResponse', { StatusCode: 200, StatusDescription: 'OK', Content: body, RawContent: head.split('\n')[0] + '…', Headers: str('{[Server, nginx]…}'), RawContentLength: body.length }, null, ['StatusCode', 'StatusDescription', 'Content', 'RawContent', 'Headers', 'RawContentLength'], 'list')]; }
       return [T('WebResponse', { StatusCode: 200, StatusDescription: 'OK', Content: '<!doctype html><html><head><title>…', RawContent: 'HTTP/1.1 200 OK…', Headers: str('{[Server, nginx]…}'), RawContentLength: 1256 }, null, ['StatusCode', 'StatusDescription', 'Content', 'RawContent', 'Headers', 'RawContentLength'], 'list')];
     },
     'get-command': p => { const pat = p.pos[0] || p.named.name || '*'; return Object.keys(C).filter(k => k.includes('-') && wild(pat).test(k)).sort().map(k => T('CommandInfo', { CommandType: 'Cmdlet', Name: NAMES[k] || k, Version: '2.0.0.0', Source: /dns/.test(k) ? 'DnsClient' : /net(tcp|udp|adapter|ip|route|neighbor|firewall)/.test(k) ? 'NetTCPIP' : 'Microsoft.PowerShell.Management' }, ['CommandType', 'Name', 'Version', 'Source'])); },

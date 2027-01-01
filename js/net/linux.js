@@ -94,7 +94,7 @@ export function makeLinux(E, dev) {
     if (!host) return `Usage: ${tool} [ -46dFITnreAUDV ] host [ packetlen ]`;
     const tg = target(host); if (tg.err) return err(`${host}: Name or service not known\nCannot handle "host" cmdline arg \`${host}' on position 1 (argc 1)`);
     const n = nic(); if (!n.ip || (!n.gw && !inNet(tg.ip, n.ip, n.prefix))) return err('connect: Network is unreachable');
-    const p = E.ping(dev, tg.ip); const out = [`traceroute to ${host} (${tg.ip}), 30 hops max, 60 byte packets`];
+    const p = E.sim ? E.trace(dev, tg.ip, 'udp') : E.ping(dev, tg.ip); const out = [`traceroute to ${host} (${tg.ip}), 30 hops max, 60 byte packets`];
     let acc = 0;
     const nm = ip => noRes ? ip : `${E.reverseName(ip) || ip} (${ip})`;
     (p.hops || []).forEach((h, i) => { acc += h.ms; const t = () => (acc <= 1 ? 0.3 + Math.random() * .4 : jitter(acc) + Math.random()).toFixed(3) + ' ms'; out.push(wait(350), ` ${i + 1}  ${nm(h.ip)}  ${t()}  ${t()}  ${t()}`); });
@@ -122,7 +122,7 @@ export function makeLinux(E, dev) {
     const q = rev ? rev.split('.').reverse().join('.') + '.in-addr.arpa.' : (r.qname || name) + '.';
     const L = [`\n; <<>> DiG 9.18.28-0ubuntu0.24.04.1-Ubuntu <<>> ${a.join(' ')}`, ';; global options: +cmd', ';; Got answer:', `;; ->>HEADER<<- opcode: QUERY, status: ${st}, id: ${E.rand(1000, 65000)}`, `;; flags: qr ${r.auth ? 'aa ' : ''}rd ra; QUERY: 1, ANSWER: ${ans.length}, AUTHORITY: ${st === 'NXDOMAIN' ? 1 : 0}, ADDITIONAL: 1`, '', ';; OPT PSEUDOSECTION:', '; EDNS: version: 0, flags:; udp: 65494', ';; QUESTION SECTION:', `;${pad(q, 31)}IN\t${type}`];
     if (ans.length) { L.push('', ';; ANSWER SECTION:'); ans.forEach(x => L.push(`${pad(x.name + '.', 32)}${x.ttl}\tIN\t${x.type}\t${x.data}${['CNAME', 'PTR', 'NS'].includes(x.type) || x.type === 'MX' ? '.' : ''}`)); }
-    if (st === 'NXDOMAIN') L.push('', ';; AUTHORITY SECTION:', `corp.example.com.\t3600\tIN\tSOA\tsrv1.corp.example.com. hostmaster.corp.example.com. 2026121001 900 600 86400 3600`);
+    if (st === 'NXDOMAIN') L.push('', ';; AUTHORITY SECTION:', `${E.net.domain}.\t3600\tIN\tSOA\tsrv1.${E.net.domain}. hostmaster.${E.net.domain}. 2026121001 900 600 86400 3600`);
     L.push('', `;; Query time: ${E.rand(1, 30)} msec`, `;; SERVER: ${shown}#53(${shown}) (UDP)`, `;; WHEN: ${new Date().toUTCString().replace('GMT', 'UTC')}`, `;; MSG SIZE  rcvd: ${60 + ans.length * 16}`);
     return L.join('\n');
   }
@@ -191,10 +191,12 @@ export function makeLinux(E, dev) {
     const I = a.includes('-I') || a.includes('--head'); const v = a.includes('-v');
     const m = url.match(/^(?:(https?):\/\/)?([^/:]+)(?::(\d+))?/i); const port = +(m[3] || ((m[1] || 'http').toLowerCase() === 'https' ? 443 : 80));
     const tg = target(m[2]); if (tg.err) return err(`curl: (6) Could not resolve host: ${m[2]}`);
-    const c = E.tcp(dev, tg.ip, port);
+    const path = url.replace(/^https?:\/\//i, '').match(/\/\S*/)?.[0] || '/';
+    const c = E.tcp(dev, tg.ip, port, { http: { host: m[2], path, verb: I ? 'HEAD' : 'GET', ua: 'curl/8.5.0' } });
     const pre = v ? `*   Trying ${tg.ip}:${port}...\n` : '';
     if (c.state === 'unreach' || c.state === 'filtered') return [wait(2500), pre + err(`curl: (28) Failed to connect to ${m[2]} port ${port} after 130012 ms: Couldn't connect to server`)];
     if (c.state === 'closed') return pre + err(`curl: (7) Failed to connect to ${m[2]} port ${port} after 1 ms: Couldn't connect to server`);
+    if (c.page) { const [head, body] = c.page.replace(/\r/g, '').split('\n\n'); return (v ? `${pre}* Connected to ${m[2]} (${tg.ip}) port ${port}\n> ${I ? 'HEAD' : 'GET'} ${path} HTTP/1.1\n> Host: ${m[2]}\n> User-Agent: curl/8.5.0\n>\n< ${head.replace(/\n/g, '\n< ')}\n<\n` : '') + (I ? head : body); }
     const o = E.owner(tg.ip); const h = o.startsWith('INET') ? E.net.inet.hosts[tg.ip].http : E.net.devices[o].http;
     const head = `HTTP/1.1 200 OK\nServer: ${h ? h.server : 'unknown'}\nDate: ${new Date().toUTCString()}\nContent-Type: text/html\nContent-Length: 1256\nConnection: keep-alive`;
     return (v ? pre + `* Connected to ${m[2]} (${tg.ip}) port ${port}\n${port === 443 ? '* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384\n' : ''}> GET / HTTP/1.1\n> Host: ${m[2]}\n> User-Agent: curl/8.5.0\n>\n< ` + head.replace(/\n/g, '\n< ') + '\n<\n' : '') + (I ? head : `<!doctype html>\n<html><head><title>${h ? h.title : ''}</title></head>\n<body><h1>${h ? h.title : 'Welcome'}</h1></body></html>`);
@@ -209,6 +211,7 @@ export function makeLinux(E, dev) {
   }
   function tcpdump(a) {
     if (!sudoOk.v) return err(`tcpdump: ${nic().name}: You don't have permission to perform this capture on that device\n(socket: Operation not permitted)`);
+    if (E.sim) return dim('(In this lab, the packet list on the page shows every frame on a cable. Pick the cable of this server there.)');
     const ci = a.indexOf('-c'); const count = ci >= 0 ? +a[ci + 1] : 10; const filt = a.filter((x, i) => !x.startsWith('-') && a[i - 1] !== '-c' && a[i - 1] !== '-i').join(' ');
     const n = nic(); const me = n.ip; const gw = n.gw;
     let us = E.rand(0, 400000); const now = () => { us += E.rand(400, 90000); const d = new Date(Date.now() + Math.floor(us / 1e6) * 1000); return d.toTimeString().slice(0, 8) + '.' + String(us % 1e6).padStart(6, '0'); };
@@ -235,7 +238,7 @@ export function makeLinux(E, dev) {
   const files = {
     '/etc/resolv.conf': () => `# This is /run/systemd/resolve/stub-resolv.conf managed by man:systemd-resolved(8).\n# Do not edit.\n#\n# This file might be symlinked as /etc/resolv.conf.\n\nnameserver 127.0.0.53\noptions edns0 trust-ad\nsearch ${nic().suffix || ''}`,
     '/etc/hosts': () => Object.entries(D().hosts).map(([k, v]) => `${v}\t${k}`).join('\n') + '\n\n# The following lines are desirable for IPv6 capable hosts\n::1     ip6-localhost ip6-loopback',
-    '/etc/netplan/50-cloud-init.yaml': () => `network:\n  version: 2\n  ethernets:\n    ${nic().name}:\n      dhcp4: false\n      addresses: [${nic().ip}/${nic().prefix}]\n      routes:\n        - to: default\n          via: 10.10.20.1\n      nameservers:\n        search: [corp.example.com]\n        addresses: [10.10.10.10]`,
+    '/etc/netplan/50-cloud-init.yaml': () => `network:\n  version: 2\n  ethernets:\n    ${nic().name}:\n      dhcp4: false\n      addresses: [${nic().ip}/${nic().prefix}]\n      routes:\n        - to: default\n          via: ${nic().gw || '10.10.20.1'}\n      nameservers:\n        search: [${E.net.domain}]\n        addresses: [${nic().dns[0] || '10.10.10.10'}]`,
     '/etc/hostname': () => D().hostname,
   };
   const SVC = { 21: 'ftp', 22: 'ssh', 23: 'telnet', 25: 'smtp', 53: 'domain', 80: 'http', 88: 'kerberos-sec', 110: 'pop3', 135: 'msrpc', 139: 'netbios-ssn', 143: 'imap', 389: 'ldap', 443: 'https', 445: 'microsoft-ds', 636: 'ldapssl', 990: 'ftps', 993: 'imaps', 995: 'pop3s', 1433: 'ms-sql-s', 3306: 'mysql', 3389: 'ms-wbt-server', 5060: 'sip', 5985: 'wsman', 8080: 'http-proxy' };
@@ -250,7 +253,7 @@ export function makeLinux(E, dev) {
     resolvectl: () => `Global\n         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\n  resolv.conf mode: stub\n\nLink 2 (${nic().name})\n    Current Scopes: DNS\n         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported\nCurrent DNS Server: ${nic().dns[0] || ''}\n       DNS Servers: ${nic().dns.join(' ')}\n        DNS Domain: ${nic().suffix || ''}`,
     hostname: a => a[0] === '-I' ? (nic().ip || '') + ' ' : D().hostname,
     whoami: () => sudoOk.v ? 'root' : D().user,
-    uname: a => a[0] === '-a' ? 'Linux lnx-admin 6.8.0-49-generic #49-Ubuntu SMP PREEMPT_DYNAMIC x86_64 x86_64 x86_64 GNU/Linux' : 'Linux',
+    uname: a => a[0] === '-a' ? `Linux ${D().hostname} 6.8.0-49-generic #49-Ubuntu SMP PREEMPT_DYNAMIC x86_64 x86_64 x86_64 GNU/Linux` : 'Linux',
     cat: a => { const f = a[0]; if (!f) return ''; const fn = files[f]; return fn ? fn() : err(`cat: ${f}: No such file or directory`); },
     echo: a => a.join(' '),
     pwd: () => cwd === '~' ? '/home/netadmin' : cwd,

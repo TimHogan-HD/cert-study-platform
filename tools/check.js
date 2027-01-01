@@ -299,6 +299,32 @@ function portalLabs(file, labs, cert) {
     for (const [k, m] of Object.entries(az.exam.modes)) if (m.of !== m.mcq + m.pbq) report('certs/az900/catalog.js', 'exam', `exam mode "${k}" does not add up`);
   }
 
+  /* ── The network lab: its networks work, and its packets can be read and filtered ── */
+  {
+    const [{ makeSim }, M, P] = await Promise.all(['sim', 'model', 'packets'].map(f => load(`js/netlab/${f}.js`))), no = msg => report('js/netlab/sim.js', 'netlab', msg);
+    const office = M.STARTS[0].make(), sim = makeSim(office); sim.settle(); const pc = office.devices.PC1.nics[0];
+    if (!/^192\.168\.10\.1\d\d$/.test(pc.ip)) no(`PC1 got ${pc.ip} from the DHCP server`);
+    if (!sim.ping('PC1', '192.168.20.10').ok) no('PC1 cannot ping SRV1');
+    if (!/Welcome/.test(sim.tcp('PC1', '192.168.20.10', 80, { http: { host: 'srv1', ua: 'curl' } }).page)) no('the web page does not load');
+    if (sim.tcp('PC1', '192.168.20.10', 443).state !== 'closed' || sim.tcp('SRV1', pc.ip, 3389).state !== 'filtered') no('a closed port or a firewall answers wrongly');
+    if (sim.resolve('PC1', 'srv1').answers?.[0].data !== '192.168.20.10' || sim.resolve('PC1', 'nobody').err !== 'nxdomain' || !sim.resolve('PC1', '192.168.20.10', { type: 'PTR' }).ok) no('DNS answers wrongly');
+    for (const how of ['icmp', 'udp']) if (sim.trace('PC1', '192.168.20.10', how).hops.map(h => h.ip).join() !== '192.168.10.1,192.168.20.10') no(`traceroute over ${how} takes the wrong path`);
+    if (sim.ping('PC1', '10.9.9.9').fail !== 'netunreach' || sim.ping('PC1', '192.168.20.99').fail !== 'arp' || sim.ping('PC1', '192.168.10.99').at !== 'PC1') no('an address that does not exist fails for the wrong reason');
+    const count = sim.frames.length; if (!sim.trip('PC1', '192.168.20.10').ok || sim.frames.length !== count) no('trip() leaves packets behind');
+    // Three switches in a ring: spanning tree must stop the loop.
+    const ring = M.emptyNet(); for (const k of ['pc', 'pc', 'switch', 'switch', 'switch']) M.addDevice(ring, k);
+    for (const [a, b] of [['PC1', 'SW1'], ['PC2', 'SW3'], ['SW1', 'SW2'], ['SW2', 'SW3'], ['SW3', 'SW1']]) M.connect(ring, a, b);
+    [1, 2].forEach(n => Object.assign(ring.devices[`PC${n}`].nics[0], { dhcp: false, ip: `10.0.0.${n}`, prefix: 24 }));
+    const loop = makeSim(ring); loop.settle(); if (!loop.ping('PC1', '10.0.0.2').ok || loop.frames.length > 20) no(`a ring of switches: ${loop.frames.length} frames for one ping`);
+
+    const packets = P.readCapture(sim.frames), fields = new Set(packets.flatMap(p => Object.keys(p.f)));
+    for (const f of fields) if (!P.FIELDS[f] && f !== 'http.header') report('js/netlab/packets.js', 'netlab', `field "${f}" is not in FIELDS`);
+    for (const f of Object.keys(P.FIELDS)) if (!fields.has(f) && !['dns.cname'].includes(f)) report('js/netlab/packets.js', 'netlab', `no packet has the field "${f}"`);
+    const bad = packets.find(p => JSON.stringify(p.layers).includes('[incorrect]')); if (bad) report('js/netlab/packets.js', 'netlab', `packet ${bad.no} has a wrong checksum`);
+    for (const [q, n] of [['ip.addr == 192.168.20.0/24 && icmp.type in {8, 0}', 1], ['!(arp or ip)', 0], ['tcp.flags.syn == 1 and not tcp.flags.ack == 1', 1], ['dns.qry.name contains "srv1"', 1], ['ip.ttl < 2', 1]]) { const t = P.makeFilter(q); if (t.error || packets.some(t.test) !== !!n) report('js/netlab/packets.js', 'netlab', `filter "${q}": ${t.error || 'wrong packets'}`); }
+    for (const q of ['ip.adr == 1', 'ip.addr = 1.1.1.1', 'tcp.port ==', '(arp', 'arp dns', '"x']) if (!P.makeFilter(q).error) report('js/netlab/packets.js', 'netlab', `filter "${q}" should be refused`);
+  }
+
   /* ── 4. The API answers exactly what the pages can ask ── */
   const TOPICS = html.flatMap(f => [...read(f).matchAll(/<button[^>]*class="ai-explain-btn"[^>]*>/g)].map(m => {
     const t = m[0].match(/data-topic="([^"]+)"/);

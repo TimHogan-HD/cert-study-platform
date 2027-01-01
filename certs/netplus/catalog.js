@@ -43,6 +43,7 @@ export default {
     { id: 'review', t: 'Mixed review', i: 'mix', d: 'Your misses and lucky guesses first, then a mix from what you have studied' },
     { id: 'ready', t: 'Readiness', i: 'ready', d: 'A score for every objective that fades until you practice it again' },
     { id: 'lab', t: 'Terminal lab', i: 'term', d: 'Four live consoles on one network, with fault scenarios' },
+    { id: 'netlab', t: 'Network and packet lab', i: 'net', d: 'Build a network, then open every packet that crosses it', page: () => import('../../js/netlab/page.js').then(m => m.netlabPage) },
     { id: 'ports', t: 'Port trainer', i: 'port', d: 'Adaptive drill plus the full port reference' },
     { id: 'cards', t: 'Flashcards', i: 'cards', d: 'Spaced review of every card in finished lessons' },
     { id: 'subnet', t: 'Subnetting', i: 'grid', d: 'Every question type with practice, plus a drill, calculator, and VLSM planner' },
