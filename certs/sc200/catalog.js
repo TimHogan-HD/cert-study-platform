@@ -78,7 +78,7 @@ export default {
       ['EX-f2', 'exam', 'Second full practice exam', 110, '#exam', 'Aim for 800 or higher before exam day'],
       ['EX-r2', 'review', 'Final review: weak lessons and flashcards', 45, '#cards'],
     ],
-    examDay: 'You cannot go back to a yes or no set, so finish each one before you move on. Microsoft Learn is open during the exam, but the clock keeps running: use it for a detail, not for a topic.',
+    examDay: 'You cannot go back to a yes or no set, so finish each one before you move on. Microsoft Learn is open during the exam, but the clock keeps running: use it for a detail, not for a topic. If you take a break, you cannot return to questions you saw before it. A wrong answer costs nothing, so leave none empty.',
   },
   teach: true,      // every lesson has an opening problem, a worked example, questions and recall (js/teach.js)
   // Short names of the official skill groups. They head the lists of lessons.
