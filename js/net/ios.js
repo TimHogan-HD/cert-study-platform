@@ -1,5 +1,6 @@
 // Cisco IOS-XE CLI for SW1 (Catalyst 9200L) and R1 (ISR 4331).
 // Abbreviations (sh ip int br), ? help, modes, running-config built from live state.
+// E is the engine of the fixed lab (engine.js) or of a network that the reader built (js/netlab/sim.js, which sets E.sim).
 import { pad, lpad, err, dim, wait, macCisco } from './common.js';
 import { isIp, ip2prefix, mask2ip, inNet, n2ip, ip2n, pmask } from './ip.js';
 
@@ -23,13 +24,15 @@ export function makeIos(E, dev) {
     const v = s.match(/^(v|vl|vla|vlan)\s*(\d+)$/i); if (v) return 'Vlan' + v[2];
     return null;
   }
-  const ifExists = n => isSw() ? !!(D().ports[n] || (n.startsWith('Vlan'))) : !!D().ifs[n] || /^Gi0\/0\.\d+$/.test(n);
+  const ifExists = n => isSw() ? !!(D().ports[n] || (n.startsWith('Vlan'))) : !!D().ifs[n] || newSub(n);
+  const newSub = n => /^Gi0\/\d\.\d+$/.test(n) && !!D().ifs[n.split('.')[0]]; // a subinterface that can be made by naming it
   const allIfs = () => isSw() ? Object.keys(D().ports) : Object.keys(D().ifs);
 
   // ----- state readers -----
-  function swPortStatus(n) { return E.portState(n); }
+  function swPortStatus(n) { return E.portState(n, dev); }
   function swLine(n) { const s = swPortStatus(n); return s === 'connected' ? ['up', 'up'] : s === 'disabled' ? ['administratively down', 'down'] : s === 'err-disabled' ? ['down', 'down (err-disabled)'] : ['down', 'down']; }
   function rLine(n) {
+    if (E.sim) return E.rLine(n, dev);
     const i = D().ifs[n]; if (i.shut) return ['administratively down', 'down'];
     if (i.parent && D().ifs[i.parent].shut) return ['down', 'down'];
     if (i.sw) { const p = E.net.devices.SW1.ports[i.port]; return p.shut || p.err ? ['down', 'down'] : ['up', 'up']; }
@@ -44,7 +47,7 @@ export function makeIos(E, dev) {
     const row = (n, ip, st) => L.push(`${pad(longIf(n), 23)}${pad(ip || 'unassigned', 16)}YES ${pad(ip ? 'NVRAM' : 'unset', 7)}${pad(st[0], 22)}${st[1]}`);
     if (isSw()) {
       row('Vlan1', null, ['administratively down', 'down']);
-      Object.entries(D().svi).forEach(([v, s]) => row('Vlan' + v, s.ip, s.shut ? ['administratively down', 'down'] : E.trunkCarries(+v) ? ['up', 'up'] : ['up', 'down']));
+      Object.entries(D().svi).forEach(([v, s]) => row('Vlan' + v, s.ip, s.shut ? ['administratively down', 'down'] : E.trunkCarries(+v, dev) ? ['up', 'up'] : ['up', 'down']));
       Object.keys(D().ports).forEach(p => row(p, null, swLine(p)));
     } else Object.entries(D().ifs).forEach(([n, i]) => row(n, i.ip, rLine(n)));
     return L.join('\n');
@@ -75,8 +78,8 @@ export function makeIos(E, dev) {
   }
   function macTable(a) {
     const L = ['          Mac Address Table', '-------------------------------------------', '', 'Vlan    Mac Address       Type        Ports', '----    -----------       --------    -----'];
-    const rows = [];
-    Object.entries(D().ports).forEach(([n, p]) => { if (!p.dev || swPortStatus(n) !== 'connected') return; if (p.mode === 'access') rows.push([p.vlan, D().macs[p.dev], n]); else p.allowed.filter(v => D().vlans[v] && v !== 1).forEach(v => rows.push([v, D().macs.R1, n])); });
+    const rows = E.sim ? E.macTable(dev).map(([v, m, p]) => [v, macCisco(m), p]) : [];
+    if (!E.sim) Object.entries(D().ports).forEach(([n, p]) => { if (!p.dev || swPortStatus(n) !== 'connected') return; if (p.mode === 'access') rows.push([p.vlan, D().macs[p.dev], n]); else p.allowed.filter(v => D().vlans[v] && v !== 1).forEach(v => rows.push([v, D().macs.R1, n])); });
     let r = rows; const vi = a.indexOf('vlan'); if (vi >= 0) r = r.filter(x => x[0] === +a[vi + 1]); const ii = a.findIndex(x => /^int/.test(x)); if (ii >= 0) { const nm = normIf(a.slice(ii + 1).join('')); r = r.filter(x => x[2] === nm); }
     r.sort((x, y) => x[0] - y[0]).forEach(x => L.push(`${lpad(x[0], 4)}    ${x[1]}    DYNAMIC     ${x[2]}`));
     L.push(`Total Mac Addresses for this criterion: ${r.length}`);
@@ -96,7 +99,7 @@ export function makeIos(E, dev) {
     return `Name: ${n}\nSwitchport: Enabled\nAdministrative Mode: ${p.mode === 'trunk' ? 'trunk' : 'static access'}\nOperational Mode: ${swPortStatus(n) === 'connected' ? (p.mode === 'trunk' ? 'trunk' : 'static access') : 'down'}\nAdministrative Trunking Encapsulation: dot1q\nNegotiation of Trunking: ${p.mode === 'trunk' ? 'On' : 'Off'}\nAccess Mode VLAN: ${p.mode === 'access' ? p.vlan + ' (' + (D().vlans[p.vlan] || 'Inactive') + ')' : '1 (default)'}\nTrunking Native Mode VLAN: ${p.native || 1} (default)\nVoice VLAN: ${p.voice ? p.voice : 'none'}\nTrunking VLANs Enabled: ${p.mode === 'trunk' ? (p.allowed.length >= 4094 ? 'ALL' : vlist(p.allowed)) : 'ALL'}\nPruning VLANs Enabled: 2-1001`;
   }
   function runCfg(only) {
-    const d = D(); const L = ['Building configuration...', '', `Current configuration : ${isSw() ? 9214 : 4122} bytes`, '!', `! Last configuration change at ${new Date().toTimeString().slice(0, 8)} UTC by console`, '!', 'version 17.9', 'service timestamps debug datetime msec', 'service timestamps log datetime msec', 'service password-encryption', '!', `hostname ${d.hostname}`, '!', 'enable secret 9 $9$Wk3n0pQzL1aR7E$2bX3...', 'aaa new-model', '!', 'ip domain name corp.example.com', ...(d.extra || []), '!'];
+    const d = D(); const L = ['Building configuration...', '', `Current configuration : ${isSw() ? 9214 : 4122} bytes`, '!', `! Last configuration change at ${new Date().toTimeString().slice(0, 8)} UTC by console`, '!', 'version 17.9', 'service timestamps debug datetime msec', 'service timestamps log datetime msec', 'service password-encryption', '!', `hostname ${d.hostname}`, '!', 'enable secret 9 $9$Wk3n0pQzL1aR7E$2bX3...', 'aaa new-model', '!', `ip domain name ${E.net.domain}`, ...(d.extra || []), '!'];
     const ifBlock = n => {
       const B = [`interface ${longIf(n)}`];
       if (isSw()) {
@@ -120,31 +123,32 @@ export function makeIos(E, dev) {
       L.push('spanning-tree mode rapid-pvst', 'spanning-tree extend system-id', '!');
       Object.keys(d.ports).forEach(n => L.push(...ifBlock(n), '!'));
       L.push('interface Vlan1', ' no ip address', ' shutdown', '!'); Object.keys(d.svi).forEach(v => L.push(...ifBlock('Vlan' + v), '!'));
-      L.push(`ip default-gateway ${d.defaultGw}`, '!');
+      if (d.defaultGw) L.push(`ip default-gateway ${d.defaultGw}`, '!');
     } else {
       Object.keys(d.ifs).forEach(n => L.push(...ifBlock(n), '!'));
       if (d.nat) L.push('ip nat inside source list NAT_INSIDE interface GigabitEthernet0/1 overload');
       d.routes.forEach(r => L.push(`ip route ${r.net} ${mask2ip(r.prefix)} ${r.via}`));
-      L.push('!', 'ip access-list standard NAT_INSIDE', ' 10 permit 10.10.0.0 0.0.255.255', '!', `ip name-server ${d.nameServer}`, '!');
+      if (d.nat) L.push('!', 'ip access-list standard NAT_INSIDE', ' 10 permit 10.10.0.0 0.0.255.255'); if (d.nameServer) L.push('!', `ip name-server ${d.nameServer}`); L.push('!');
     }
     L.push('line con 0', ' logging synchronous', 'line vty 0 4', ' transport input ssh', '!', 'end');
     return L.join('\n');
   }
   function ipRoute() {
     const d = D(); const L = ['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP', '       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area', '       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2', '       E1 - OSPF external type 1, E2 - OSPF external type 2, m - OMP', '       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2', '       * - candidate default, U - per-user static route, o - ODR', '       P - periodic downloaded static route, H - NHRP, l - LISP', ''];
-    const up = Object.entries(d.ifs).filter(([n, i]) => i.ip && E.rIfSeg(n));
+    const up = Object.entries(d.ifs).filter(([n, i]) => i.ip && E.rIfSeg(n, dev));
     const def = d.routes.find(r => r.prefix === 0 && up.some(([, i]) => inNet(r.via, i.ip, i.prefix)));
     L.push(def ? `Gateway of last resort is ${def.via} to network 0.0.0.0` : 'Gateway of last resort is not set', '');
     if (def) L.push(`S*    0.0.0.0/0 [1/0] via ${def.via}`);
-    const ten = up.filter(([, i]) => i.ip.startsWith('10.'));
-    if (ten.length) L.push(`      10.0.0.0/8 is variably subnetted, ${ten.length * 2} subnets, 2 masks`);
-    ten.forEach(([n, i]) => L.push(`C        ${n2ip(ip2n(i.ip) & pmask(i.prefix))}/${i.prefix} is directly connected, ${longIf(n)}`, `L        ${i.ip}/32 is directly connected, ${longIf(n)}`));
-    up.filter(([, i]) => !i.ip.startsWith('10.')).forEach(([n, i]) => L.push(`      ${i.ip.split('.')[0]}.0.0.0/8 is variably subnetted, 2 subnets, 2 masks`, `C        ${n2ip(ip2n(i.ip) & pmask(i.prefix))}/${i.prefix} is directly connected, ${longIf(n)}`, `L        ${i.ip}/32 is directly connected, ${longIf(n)}`));
+    // Routes are listed under the classful network that they are part of.
+    const classful = ip => { const p = ip2n(ip) >>> 31 === 0 ? 8 : ip2n(ip) >>> 30 === 2 ? 16 : 24; return `${n2ip((ip2n(ip) & pmask(p)) >>> 0)}/${p}`; }, groups = {};
+    up.forEach(x => (groups[classful(x[1].ip)] ||= []).push(x));
+    Object.entries(groups).sort((a, b) => ip2n(a[0].split('/')[0]) - ip2n(b[0].split('/')[0])).forEach(([g, a]) => { L.push(`      ${g} is variably subnetted, ${a.length * 2} subnets, ${new Set(a.map(x => x[1].prefix)).size + 1} masks`); a.forEach(([n, i]) => L.push(`C        ${n2ip(ip2n(i.ip) & pmask(i.prefix))}/${i.prefix} is directly connected, ${longIf(n)}`, `L        ${i.ip}/32 is directly connected, ${longIf(n)}`)); });
     d.routes.filter(r => r.prefix > 0 && up.some(([, i]) => inNet(r.via, i.ip, i.prefix))).forEach(r => L.push(`S        ${r.net}/${r.prefix} [1/0] via ${r.via}`));
     return L.join('\n');
   }
   function arpTable() {
     const L = ['Protocol  Address          Age (min)  Hardware Addr   Type   Interface'];
+    if (E.sim) { E.arpRows(dev).forEach(r => L.push(`Internet  ${pad(r.ip, 17)}${pad(r.own ? '-' : '0', 11)}${pad(macCisco(r.mac), 16)}ARPA   ${longIf(r.name)}`)); return L.join('\n'); }
     const ifs = E.ifaces();
     const mine = ifs.filter(i => i.dev === dev && i.seg);
     mine.forEach(m => { L.push(`Internet  ${pad(m.ip, 17)}-          ${pad(m.mac, 16)}ARPA   ${longIf(m.name)}`); ifs.filter(o => o.dev !== dev && o.seg === m.seg).forEach(o => L.push(`Internet  ${pad(o.ip, 17)}${pad(E.rand(0, 40), 11)}${pad(o.mac.includes('-') || o.mac.includes(':') ? macCisco(o.mac) : o.mac, 16)}ARPA   ${longIf(m.name)}`)); });
@@ -158,6 +162,11 @@ export function makeIos(E, dev) {
   }
   function cdp() {
     const L = ['Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge', '                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone,', '                  D - Remote, C - CVTA, M - Two-port Mac Relay', '', 'Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID'];
+    if (E.sim) {
+      const near = E.neighbours(dev).filter(x => E.net.devices[x.dev].kind.startsWith('ios')), cisco = p => p.replace('Gi', 'Gig ');
+      near.forEach(x => { const o = E.net.devices[x.dev], r = o.kind === 'ios-rtr'; L.push(`${pad(o.hostname, 17)}${pad(cisco(x.port), 18)}${pad(157, 16)}${pad(r ? 'R B S I' : 'S I', 10)}${pad(r ? 'ISR4331/K' : 'C9200L-24', 10)}${cisco(x.peer)}`); });
+      return [...L, '', `Total cdp entries displayed : ${near.length}`].join('\n');
+    }
     const ok = isSw() ? swPortStatus('Gi1/0/24') === 'connected' : rLine('Gi0/0')[1] === 'up';
     if (ok) L.push(isSw() ? 'R1               Gig 1/0/24        157             R B S I ISR4331/K Gig 0/0' : 'SW1.corp.exampl Gig 0/0           164              S I   C9200L-24 Gig 1/0/24');
     L.push('', `Total cdp entries displayed : ${ok ? 1 : 0}`);
@@ -168,10 +177,11 @@ export function makeIos(E, dev) {
     if (!isSw()) return err('% Invalid input detected.');
     const ports = Object.entries(D().ports).filter(([n, p]) => swPortStatus(n) === 'connected' && ((p.mode === 'access' && p.vlan === v) || (p.mode === 'trunk' && p.allowed.includes(v))));
     if (!D().vlans[v]) return `Spanning tree instance(s) for vlan ${v} does not exist.`;
+    if (E.sim) { const t = E.spanning(dev); return `\nVLAN${String(v).padStart(4, '0')}\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    ${32768 + v}\n             Address     ${t.rootMac}\n${t.root ? '             This bridge is the root\n' : ''}\n  Bridge ID  Priority    ${32768 + v}  (priority 32768 sys-id-ext ${v})\n             Address     ${t.mac}\n\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\n` + ports.map(([n, p]) => `${pad(n, 20)}${t.role(n)} 4         128.${pad(n.split('/').pop(), 5)}P2p${p.portfast ? ' Edge' : ''}`).join('\n'); }
     return `\nVLAN${String(v).padStart(4, '0')}\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    ${32768 + v}\n             Address     70b3.17ff.2a00\n             This bridge is the root\n             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec\n\n  Bridge ID  Priority    ${32768 + v}  (priority 32768 sys-id-ext ${v})\n             Address     70b3.17ff.2a00\n\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\n` + ports.map(([n, p]) => `${pad(n, 20)}Desg FWD 4         128.${n.split('/').pop()}   P2p${p.portfast ? ' Edge' : ''}`).join('\n');
   }
   function version() {
-    return isSw() ? `Cisco IOS XE Software, Version 17.09.05\nCisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_LITE_IOSXE), Version 17.9.5, RELEASE SOFTWARE (fc2)\n\nSW1 uptime is 41 weeks, 2 days, 7 hours, 12 minutes\nSystem image file is "flash:cat9k_lite_iosxe.17.09.05.SPA.bin"\n\ncisco C9200L-24P-4G (ARM64) processor with 1336059K/6147K bytes of memory.\n28 Gigabit Ethernet interfaces\n\nModel Number                       : C9200L-24P-4G\nSystem Serial Number               : JAE24510ABC` : `Cisco IOS XE Software, Version 17.09.04a\nCisco IOS Software [Cupertino], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)\n\nR1 uptime is 8 hours, 40 minutes\nSystem returned to ROM by Reload Command\nSystem image file is "bootflash:isr4300-universalk9.17.09.04a.SPA.bin"\n\ncisco ISR4331/K9 (1RU) processor with 1795979K/6147K bytes of memory.\n3 Gigabit Ethernet interfaces\nConfiguration register is 0x2102`;
+    return isSw() ? `Cisco IOS XE Software, Version 17.09.05\nCisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_LITE_IOSXE), Version 17.9.5, RELEASE SOFTWARE (fc2)\n\n${D().hostname} uptime is 41 weeks, 2 days, 7 hours, 12 minutes\nSystem image file is "flash:cat9k_lite_iosxe.17.09.05.SPA.bin"\n\ncisco C9200L-24P-4G (ARM64) processor with 1336059K/6147K bytes of memory.\n28 Gigabit Ethernet interfaces\n\nModel Number                       : C9200L-24P-4G\nSystem Serial Number               : JAE24510ABC` : `Cisco IOS XE Software, Version 17.09.04a\nCisco IOS Software [Cupertino], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)\n\n${D().hostname} uptime is 8 hours, 40 minutes\nSystem returned to ROM by Reload Command\nSystem image file is "bootflash:isr4300-universalk9.17.09.04a.SPA.bin"\n\ncisco ISR4331/K9 (1RU) processor with 1795979K/6147K bytes of memory.\n3 Gigabit Ethernet interfaces\nConfiguration register is 0x2102`;
   }
   function natTrans() {
     if (!D().nat) return '';
@@ -186,7 +196,7 @@ export function makeIos(E, dev) {
     const rep = +(a[a.indexOf('repeat') + 1]) || 5;
     const res = []; let ok = 0; const times = [];
     for (let i = 0; i < rep; i++) { const p = E.ping(dev, ip); if (p.ok) { ok++; times.push(Math.max(1, Math.round(p.rtt))); res.push('!'); } else res.push(p.fail === 'netunreach' || p.fail === 'arp' && p.at !== dev ? 'U' : '.'); }
-    if (ok === rep && !firstSeen[ip]) { res[0] = '.'; ok--; times.shift(); }
+    if (!E.sim && ok === rep && !firstSeen[ip]) { res[0] = '.'; ok--; times.shift(); }
     firstSeen[ip] = true;
     const out = ['Type escape sequence to abort.', `Sending ${rep}, 100-byte ICMP Echos to ${ip}, timeout is 2 seconds:`];
     res.forEach(c => out.push(wait(c === '.' ? 900 : 120), { inline: c }));
@@ -197,7 +207,7 @@ export function makeIos(E, dev) {
   function iosTrace(a) {
     const host = a[0]; if (!host) return err('% Incomplete command.');
     let ip = host; if (!isIp(host)) { const r = E.ipFor(dev, host); if (r.err) return err('% Unrecognized host or address, or protocol not running.'); ip = r.ip; }
-    const p = E.ping(dev, ip); const out = ['Type escape sequence to abort.', `Tracing the route to ${ip}`, 'VRF info: (vrf in name/id, vrf out name/id)'];
+    const p = E.sim ? E.trace(dev, ip, 'udp') : E.ping(dev, ip); const out = ['Type escape sequence to abort.', `Tracing the route to ${ip}`, 'VRF info: (vrf in name/id, vrf out name/id)'];
     let acc = 0; (p.hops || []).forEach((h, i) => { acc += h.ms; out.push(wait(400), `${lpad(i + 1, 3)} ${h.ip} ${Math.max(1, acc)} msec ${Math.max(1, acc + 1)} msec ${Math.max(1, acc)} msec`); });
     if (!p.ok) { const k = (p.hops || []).length; for (let i = k; i < k + 4; i++) out.push(wait(900), `${lpad(i + 1, 3)}  *  *  *`); out.push(dim('(simulation: trace stopped early)')); }
     return out;
@@ -236,7 +246,7 @@ export function makeIos(E, dev) {
     ['show running-config interface <if>', a => runCfg(a[0])],
     ['show running-config', () => runCfg()],
     ['show startup-config', () => runCfg().replace('Building configuration...\n\n', 'Using 9214 out of 2097152 bytes\n')],
-    ['show ip route', () => isSw() ? `Default gateway is ${D().defaultGw}\n\nHost               Gateway           Last Use    Total Uses  Interface\nICMP redirect cache is empty` : ipRoute()],
+    ['show ip route', () => isSw() ? `Default gateway is ${D().defaultGw || 'not set'}\n\nHost               Gateway           Last Use    Total Uses  Interface\nICMP redirect cache is empty` : ipRoute()],
     ['show ip nat translations', () => isSw() ? err('% Invalid input detected.') : natTrans()],
     ['show arp', () => arpTable()],
     ['show ip arp', () => arpTable()],
@@ -245,7 +255,7 @@ export function makeIos(E, dev) {
     ['show lldp neighbors', () => '% LLDP is not enabled\n' + dim('(Cisco runs CDP by default. LLDP needs "lldp run" in global config. Try show cdp neighbors.)')],
     ['show port-security', () => isSw() ? 'Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action\n                (Count)       (Count)          (Count)\n---------------------------------------------------------------------------\n---------------------------------------------------------------------------\nTotal Addresses in System (excluding one mac per port)     : 0\nMax Addresses limit in System (excluding one mac per port) : 4096\n' + dim('(no ports have port security configured in this lab)') : err('% Invalid input detected.')],
     ['show spanning-tree <rest>', a => stp((a[0] || '').toLowerCase().split(/\s+/))],
-    ['show spanning-tree', () => stp(['vlan', '20'])],
+    ['show spanning-tree', () => stp(['vlan', E.sim && isSw() ? String(Object.values(D().ports).find(p => p.vlan > 1)?.vlan || 1) : '20'])],
     ['show version', () => version()],
     ['show clock', () => `*${new Date().toTimeString().slice(0, 8)}.${E.rand(100, 999)} UTC ${new Date().toDateString()}`],
     ['show logging', () => `Syslog logging: enabled (0 messages dropped, 0 flushes, 0 overruns)\n    Console logging: level debugging\n    Buffer logging:  level debugging, ${log.length + 4} messages logged\n\nLog Buffer (8192 bytes):\n` + [`${ts()}: %SYS-5-RESTART: System restarted --`, ...log].join('\n')],
@@ -272,7 +282,7 @@ export function makeIos(E, dev) {
   const GLOBAL = [
     ['hostname <word>', a => { D().hostname = a[0]; return ''; }],
     ['interface range <rest>', a => { const m = a[0].replace(/\s+/g, '').match(/^([a-z]+)(\d+\/\d+\/)(\d+)-(\d+)$/i); if (!m) return err('% Invalid input detected.'); const list = []; for (let i = +m[3]; i <= +m[4]; i++) { const n = normIf(m[1] + m[2] + i); if (!n || !ifExists(n)) return err('% Invalid input detected.'); list.push(n); } ctx = list; mode = 'if'; return ''; }],
-    ['interface <if>', a => { const n = a[0]; if (!isSw() && /^Gi0\/0\.\d+$/.test(n) && !D().ifs[n]) D().ifs[n] = { parent: 'Gi0/0', ip: null }; if (isSw() && n.startsWith('Vlan') && !D().svi[n.slice(4)]) D().svi[n.slice(4)] = { ip: null, prefix: 24, shut: true }; if (!ifExists(n)) return err('% Invalid input detected.'); ctx = n; mode = 'if'; return ''; }],
+    ['interface <if>', a => { const n = a[0]; if (!isSw() && newSub(n) && !D().ifs[n]) D().ifs[n] = { parent: n.split('.')[0], ip: null }; if (isSw() && n.startsWith('Vlan') && !D().svi[n.slice(4)]) D().svi[n.slice(4)] = { ip: null, prefix: 24, shut: true }; if (!ifExists(n)) return err('% Invalid input detected.'); ctx = n; mode = 'if'; return ''; }],
     ['vlan <n>', a => { if (!isSw()) return err('% Invalid input detected.'); const v = +a[0]; if (!D().vlans[v]) D().vlans[v] = 'VLAN' + String(v).padStart(4, '0'); ctx = v; mode = 'vlan'; return ''; }],
     ['no vlan <n>', a => { if (!isSw()) return err('% Invalid input detected.'); delete D().vlans[+a[0]]; return ''; }],
     ['ip default-gateway <ip>', a => { if (!isSw()) return err('% Invalid input detected.'); D().defaultGw = a[0]; return ''; }],

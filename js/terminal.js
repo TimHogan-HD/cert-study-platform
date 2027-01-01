@@ -14,8 +14,8 @@ export function getLab(key, reset) {
   return labs[key];
 }
 
-function makeWin(E, startMode) {
-  const cmd = cmdCommands(E, 'PC1'); const ps = makePs(E, 'PC1', cmd);
+function makeWin(E, startMode, dev) {
+  const cmd = cmdCommands(E, dev); const ps = makePs(E, dev, cmd);
   let mode = startMode === 'ps' ? 'ps' : 'cmd', ns = { server: null, type: 'A' };
   const PSBANNER = 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n';
   return {
@@ -74,10 +74,10 @@ const PS_HELP = `Cmdlets in this lab (Windows PowerShell 5.1). Pipelines and ali
 
 function shellFor(lab, dev, mode) {
   if (lab.shells[dev]) return lab.shells[dev];
-  const E = lab.E; let s;
-  if (dev === 'PC1') s = makeWin(E, mode);
-  else if (dev === 'LNX1') { const l = makeLinux(E, 'LNX1'); s = { banner: () => 'Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-49-generic x86_64)\n\nLast login: ' + new Date(Date.now() - 36e5).toString().slice(0, 24) + ' from 10.10.20.115\n', prompt: l.prompt, label: () => 'bash', run: t => { const x = t.trim(); if (x === 'clear') return { clear: true }; if (x === 'help') return LINUX_HELP; if (x === 'exit' || x === 'logout') return { exit: true }; return l.run(t); }, complete: w => { const m = w.match(/^(\S*)$/); return m ? l.complete(m[1]) : []; } }; }
-  else { const i = makeIos(E, dev); s = { banner: () => `\nUser Access Verification\n\n${dev === 'SW1' ? 'SW1 console (C9200L-24P-4G).' : 'R1 console (ISR4331).'} Type enable to reach privileged mode.\n`, prompt: () => i.prompt(), label: () => 'IOS-XE', run: t => { const x = t.trim().toLowerCase(); if (x === 'help') return IOS_HELP; if (x === 'clear' || x === 'cls') return { clear: true }; const r = i.run(t); return r && r.exit ? { exit: true } : r; }, complete: w => i.complete(w) }; }
+  const E = lab.E, { kind, hostname } = lab.net.devices[dev]; let s;
+  if (kind === 'win') s = makeWin(E, mode, dev);
+  else if (kind === 'linux') { const l = makeLinux(E, dev); s = { banner: () => 'Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-49-generic x86_64)\n\nLast login: ' + new Date(Date.now() - 36e5).toString().slice(0, 24) + (E.sim ? '' : ' from 10.10.20.115') + '\n', prompt: l.prompt, label: () => 'bash', run: t => { const x = t.trim(); if (x === 'clear') return { clear: true }; if (x === 'help') return LINUX_HELP; if (x === 'exit' || x === 'logout') return { exit: true }; return l.run(t); }, complete: w => { const m = w.match(/^(\S*)$/); return m ? l.complete(m[1]) : []; } }; }
+  else { const i = makeIos(E, dev); s = { banner: () => `\nUser Access Verification\n\n${hostname} console (${kind === 'ios-sw' ? 'C9200L-24P-4G' : 'ISR4331'}). Type enable to reach privileged mode.\n`, prompt: () => i.prompt(), label: () => 'IOS-XE', run: t => { const x = t.trim().toLowerCase(); if (x === 'help') return IOS_HELP; if (x === 'clear' || x === 'cls') return { clear: true }; const r = i.run(t); return r && r.exit ? { exit: true } : r; }, complete: w => i.complete(w) }; }
   lab.shells[dev] = s; return s;
 }
 
@@ -89,12 +89,13 @@ export function mountConsole(el, opt) {
   const lab = opt.lab;
   const devs = opt.devices || ['PC1', 'LNX1', 'SW1', 'R1'];
   let cur = opt.start || devs[0];
-  const screens = {}; const hist = {}; let hidx = 0; let busy = false, abort = false;
-  el.innerHTML = `<div class="termbox"><div class="termtabs">${devs.map(d => `<button data-d="${d}"><span class="led"></span>${NAMES[d]}</button>`).join('')}<span class="sp"></span><button class="tool" data-act="clear" title="Clear screen (Ctrl+L)">Clear</button></div><div class="term${opt.tall ? ' tall' : ''}" tabindex="-1"></div>${opt.cmds && opt.cmds.length ? `<div class="chips">${opt.cmds.map(c => `<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}</div>`;
+  // A page that draws the console again passes screens and hist, to keep what was typed.
+  const screens = opt.screens || {}; const hist = opt.hist || {}; let hidx = 0; let busy = false, abort = false;
+  el.innerHTML = `<div class="termbox"><div class="termtabs">${devs.map(d => `<button data-d="${d}"><span class="led"></span>${opt.names?.[d] || NAMES[d]}</button>`).join('')}<span class="sp"></span><button class="tool" data-act="clear" title="Clear screen (Ctrl+L)">Clear</button></div><div class="term${opt.tall ? ' tall' : ''}" tabindex="-1"></div>${opt.cmds && opt.cmds.length ? `<div class="chips">${opt.cmds.map(c => `<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}</div>`;
   const term = el.querySelector('.term');
   const tabs = el.querySelectorAll('.termtabs button[data-d]');
   function screen(d) {
-    if (!screens[d]) { const sh = shellFor(lab, d, opt.mode); screens[d] = { html: `<span class="d">${esc(sh.banner())}</span>\n` }; hist[d] = []; }
+    if (!screens[d]) { const sh = shellFor(lab, d, opt.mode); screens[d] = { html: `<span class="d">${esc(sh.banner())}</span>\n` }; } hist[d] ||= [];
     return screens[d];
   }
   function draw() {
@@ -108,6 +109,7 @@ export function mountConsole(el, opt) {
   const input = () => term.querySelector('.inl input');
   function refreshLeds() {
     const E = lab.E;
+    if (E.sim) return tabs.forEach(b => b.querySelector('.led').classList.toggle('off', !E.ifs(b.dataset.d).some(i => i.up && (i.ip || lab.net.devices[b.dataset.d].ports)) && !E.neighbours(b.dataset.d).length));
     tabs.forEach(b => { const d = b.dataset.d; const dv = lab.net.devices[d]; let ok = true; if (dv.nics) ok = !!E.hostSeg(dv.nics[0]) && !!dv.nics[0].ip && !String(dv.nics[0].ip).startsWith('169.254'); if (d === 'R1') ok = !!E.rIfSeg('Gi0/1') && !!E.rIfSeg('Gi0/0.20'); b.querySelector('.led').classList.toggle('off', !ok); });
   }
   function append(html) { screen(cur).html += html; const i = term.querySelector('.inl'); i.insertAdjacentHTML('beforebegin', html); term.scrollTop = term.scrollHeight; }
@@ -119,14 +121,14 @@ export function mountConsole(el, opt) {
     append(`<span class="pr">${esc(sh.prompt())}</span>${line.split(/( \| )/).map(x => `<span class="c">${esc(x)}</span>`).join('')}\n`);
     if (line.trim()) { hist[dev].push(line); hidx = hist[dev].length; }
     let out; try { out = sh.run(line); } catch (e) { out = '\u0001' + (e.message || String(e)); }
-    busy = true; abort = false; input().disabled = true;
+    busy = true; abort = false; Object.assign(input(), { disabled: true, value: '' }); term.querySelector('.inl').style.visibility = 'hidden'; // no prompt until the command is done
     const items = Array.isArray(out) ? out : [out];
     for (const it of items) {
       if (abort) { append('^C\n'); break; }
       if (it == null || it === '') continue;
       if (typeof it === 'object' && it.wait) { await sleep(opt.fast ? Math.min(it.wait, 60) : Math.min(it.wait, 1600)); continue; }
       if (typeof it === 'object' && it.clear) { screens[dev].html = ''; draw(); continue; }
-      if (typeof it === 'object' && it.exit) { append(`<span class="d">${dev === 'PC1' ? '' : 'Connection closed. '}Session restarted.</span>\n`); continue; }
+      if (typeof it === 'object' && it.exit) { append(`<span class="d">${lab.net.devices[dev].kind === 'win' ? '' : 'Connection closed. '}Session restarted.</span>\n`); continue; }
       if (typeof it === 'object' && it.inline !== undefined) { append(esc(it.inline)); continue; }
       if (typeof it === 'object' && it.mode) { append(fmt(it.out)); continue; }
       append(fmt(it) + '\n');
@@ -142,7 +144,7 @@ export function mountConsole(el, opt) {
     else if (e.key === 'ArrowDown') { e.preventDefault(); const h = hist[cur]; hidx = Math.min(h.length, hidx + 1); i.value = h[hidx] || ''; }
     else if (e.key === 'Tab') {
       e.preventDefault(); const sh = shellFor(lab, cur, opt.mode); const c = sh.complete ? sh.complete(i.value) : [];
-      if (c.length === 1) { const pre = i.value.replace(/\S*$/, ''); i.value = c[0].startsWith(i.value.trim()) && !i.value.includes(' ') ? c[0] + ' ' : (cur === 'SW1' || cur === 'R1') ? pre + c[0] + ' ' : c[0] + ' '; }
+      if (c.length === 1) { const pre = i.value.replace(/\S*$/, ''); i.value = c[0].startsWith(i.value.trim()) && !i.value.includes(' ') ? c[0] + ' ' : lab.net.devices[cur].kind.startsWith('ios') ? pre + c[0] + ' ' : c[0] + ' '; }
       else if (c.length > 1) append(`<span class="pr">${esc(sh.prompt())}</span>${esc(i.value)}\n<span class="d">${esc(c.join('   '))}</span>\n`);
     }
     else if (e.key === 'c' && e.ctrlKey) { if (busy) { abort = true; e.preventDefault(); } else if (!window.getSelection().toString()) { append(`<span class="pr">${esc(shellFor(lab, cur, opt.mode).prompt())}</span>${esc(i.value)}^C\n`); i.value = ''; e.preventDefault(); } }

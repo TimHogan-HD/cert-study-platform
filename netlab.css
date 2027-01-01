@@ -1,0 +1,68 @@
+/* The network and packet lab (js/netlab/): .nl- is the network, .pa- the packet analyzer. Tokens come from app.css. */
+
+/* ---------- the network ---------- */
+.nl .fig{margin:0 0 22px}
+.nl-st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}.nl-st select{min-height:36px;padding:4px 8px;font-size:14px}
+.nl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.nl-tools>span{font-size:14px;font-weight:600;color:var(--lab)}.nl-tools [data-a=cable]{margin-left:auto}
+.nl-map{position:relative;height:440px;overflow:hidden;background:radial-gradient(circle,color-mix(in oklab,var(--line2) 40%,transparent) 1px,transparent 1.5px) 0 0/24px 24px,var(--panel)}
+.nl-map>svg{position:absolute;inset:0;display:block}
+.nl-d{position:absolute;width:104px;height:74px;padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:1px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);cursor:grab;touch-action:none;user-select:none;box-shadow:var(--sh1)}
+.nl-d:active{cursor:grabbing}.nl-d svg{color:var(--lab)}.nl-d b{font-size:14px;font-weight:650;line-height:1.25}.nl-d span{font-size:12px;line-height:1.3;color:var(--ink2);white-space:nowrap}
+.nl-d:hover{border-color:var(--ac)}.nl-d.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.nl-d.from{box-shadow:0 0 0 3px var(--warn);border-color:var(--warn)}
+.nl-map.wire .nl-d{cursor:crosshair}
+.nl-c{cursor:pointer;outline:0}.nl-c path{fill:none;stroke:var(--line2);stroke-width:2.5}.nl-c path.hit{stroke:transparent;stroke-width:20}
+.nl-c:hover path:not(.hit),.nl-c:focus-visible path:not(.hit){stroke:var(--ink)}.nl-c.on path:not(.hit){stroke:var(--ac);stroke-width:4}.nl-c.down path:not(.hit){stroke-dasharray:6 5}
+.nl-map.wire .nl-c{pointer-events:none}
+.nl-c circle{stroke:var(--panel);stroke-width:1.5}.nl-c .up{fill:var(--ok)}.nl-c .dn{fill:var(--bad)}.nl-c .blk{fill:var(--warn)}
+.nl-p{pointer-events:none}.nl-p rect{fill:var(--panel)}.nl-p text{font:500 12px "Geist Mono",ui-monospace,monospace;fill:var(--ink2);text-anchor:middle}
+.nl-none{position:absolute;inset:0;display:grid;place-content:center;margin:0;color:var(--ink2);pointer-events:none}
+.nl-ghost{position:fixed;z-index:60;width:60px;height:48px;margin:-24px 0 0 -30px;display:grid;place-content:center;border-radius:10px;border:1px solid var(--ac);background:var(--bg);color:var(--lab);box-shadow:var(--sh3);pointer-events:none}
+.nl-dot{position:absolute;left:0;top:0;z-index:2;padding:0 7px;border-radius:10px;font-size:12px;font-weight:650;line-height:20px;pointer-events:none;color:#10131c;background:var(--pk,#c9d2e6);box-shadow:0 1px 4px rgb(0 0 0/.35)}
+.nl-say{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:7px 16px;border-top:1px solid var(--line);background:var(--bg);font-size:15px;color:var(--ink)}
+.nl-say ol{margin:0;padding-left:20px;display:grid;gap:3px}.nl-say .btn{flex:none}
+.nl-t{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 16px;border-top:1px solid var(--line2);background:var(--bar)}.nl-t>b{font-size:16px}.nl-t>span{font-size:14px;color:var(--ink2)}.nl-t .seg,.nl-t .nl-u{margin-left:auto}.nl-t .seg button.on{background:var(--acbg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ac)}
+.nl-x .termbox{margin:0;border:0;border-radius:0}.nl-x .term{height:300px}
+.nl-u{display:inline-flex;align-items:center;gap:7px;color:var(--bad)!important;font-weight:600}.nl-u::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}.nl-u.up{color:var(--ok)!important}
+.nl-g{display:grid;grid-template-columns:minmax(0,1fr) 300px}.nl-pt{max-height:340px;overflow-y:auto}.nl-pt table{margin:0}.nl-pt :is(th,td):first-child{padding-left:16px}.nl-pt thead th{position:sticky;top:0}
+.nl-how{padding:14px 16px;border-left:1px solid var(--line)}.nl-how h4{margin:0 0 4px;font-size:15px}.nl-how p{margin:0 0 8px;font-size:14px;color:var(--ink2)}.nl-how pre{margin:0;padding:10px 12px;border-radius:8px;background:var(--term);color:var(--termink);font-size:13px;line-height:1.6;white-space:pre-wrap}
+.nl-form{padding:14px 16px 16px;display:grid;gap:14px}.nl-form fieldset{border:0;margin:0;padding:0}.nl-form legend{padding:0 0 6px;font-size:15px;font-weight:650}
+.nl-r{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px}.nl-r label{display:flex;align-items:center;gap:8px;min-height:32px}.nl-r input{width:16px;height:16px;margin:0;accent-color:var(--ac)}
+.nl-i{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:end;gap:10px 14px;margin-top:8px}.nl-i[hidden]{display:none}.nl-i label{display:grid;gap:4px}.nl-i label>span{font-size:14px;font-weight:550;color:var(--ink2)}.nl-i input{width:100%;font:15px "Geist Mono",ui-monospace,monospace}.nl-i input:disabled{background:var(--panel2);color:var(--ink2)}.nl-i input.bad{border-color:var(--bad);outline-color:var(--bad)}
+.nl-go{display:flex;align-items:center;gap:12px;min-height:40px;font-size:15px}.nl-go .bad{color:var(--bad)}
+.nl-ends{padding:12px 16px 16px;margin:0;grid-template-columns:repeat(2,minmax(0,220px))}.nl-ends output{display:flex;align-items:center;min-height:40px;font:15px "Geist Mono",ui-monospace,monospace}
+.nl-first ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nl-first li{display:flex;gap:10px;padding:12px 16px;font-size:15px;line-height:1.45}.nl-first li b,.nl-first li span{display:block}.nl-first li span{color:var(--ink2)}
+.nl-first li>i{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:1.5px solid var(--line2)}.nl-first li.ok>i{border-color:#1a7f4b;background:#1a7f4b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}
+
+/* ---------- the analyzer ---------- */
+/* One hue per protocol, close to Wireshark's own: on the list as a quiet tint, on the moving dots at full strength. */
+.arp{--pk:#f0d58c}.icmp{--pk:#f2a9d8}.name{--pk:#9fd0f7}.http{--pk:#a9e6a0}.tcp{--pk:#c6bdf5}.pa-r.bad{--pk:#ff8d8d}
+.pa-f{display:flex;gap:8px;padding:12px 16px 0}.pa-f label{flex:1;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--lab)}.pa-f input{flex:1;font:15px "Geist Mono",ui-monospace,monospace}
+.pa-f input.good{background:var(--okbg)}.pa-f input.bad{background:var(--badbg)}.pa-f .btn{flex:none}
+.pa-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:48px;padding:8px 16px;font-size:14px;color:var(--ink2)}.pa-h.bad{color:var(--bad)}.pa-h .chip{font:13px "Geist Mono",ui-monospace,monospace;min-height:32px;padding:3px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--key);cursor:pointer}.pa-h .chip:hover{border-color:var(--ac)}
+.pa-l{position:relative;height:296px;overflow:auto;border-block:1px solid var(--line2);background:var(--bg);font:13px/1.35 "Geist Mono",ui-monospace,monospace}.pa-l>p{margin:0;padding:24px 16px;font:15px Geist,system-ui,sans-serif;color:var(--ink2)}
+.pa-r{display:grid;grid-template-columns:42px 82px 144px 144px 74px 58px minmax(0,1fr);gap:10px;align-items:center;min-height:26px;padding:2px 16px;color:var(--ink);cursor:default;background:color-mix(in oklab,var(--pk,var(--bg)) 20%,var(--bg))}
+.pa-r>*{font-style:normal;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pa-r>i{text-align:right}.pa-r>b{font-weight:600}
+.pa-r.hd{position:sticky;top:0;z-index:1;min-height:30px;background:var(--panel2);font:600 13px Geist,system-ui,sans-serif;color:var(--lab)}.pa-r.hd>b{font-weight:600}
+.pa-r[data-no]{cursor:pointer}.pa-r[data-no]:hover{background:color-mix(in oklab,var(--pk,var(--bg)) 34%,var(--bg))}.pa-r.on,.pa-r.on:hover{background:var(--ac);color:var(--acink)}
+.pa-n{display:flex;align-items:center;gap:8px;min-height:48px;padding:7px 16px;font-size:14px;color:var(--ink2)}.pa-n span{margin-right:auto}
+.pa-d{display:grid;grid-template-columns:minmax(0,1fr) 600px;height:312px;border-top:1px solid var(--line2)}
+.pa-t{overflow:auto;padding:6px 0;font:13px/1.4 "Geist Mono",ui-monospace,monospace;background:var(--bg)}.pa-t>p{margin:0;padding:16px;font:15px/1.5 Geist,system-ui,sans-serif;color:var(--ink2)}
+.pa-t button{display:block;width:100%;border:0;background:none;text-align:left;font:inherit;color:var(--ink);padding:4px 16px 4px 42px;cursor:pointer;overflow-wrap:anywhere}.pa-t button:hover{background:var(--panel2)}.pa-t .pa-k button.on{background:var(--ac);color:var(--acink)}
+.pa-t .pa-y{padding:5px 16px 5px 34px;position:relative}.pa-y b{font-weight:600;color:var(--lab)}button.pa-y::before{content:"";position:absolute;left:18px;top:10px;width:6px;height:6px;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(-45deg)}button.pa-y[aria-expanded=true]::before{transform:rotate(45deg);top:8px}
+.pa-b{overflow:auto;border-left:1px solid var(--line);background:var(--panel)}.pa-b pre{margin:0;padding:10px 14px;font-size:13px;line-height:1.65;color:var(--ink);width:max-content}.pa-b i{font-style:normal;color:var(--mut)}.pa-b u{text-decoration:none;cursor:pointer;border-radius:3px}.pa-b .y1{color:var(--key)}.pa-b u:hover{background:var(--panel2)}.pa-b u.on{background:var(--ac);color:var(--acink)}
+.pa-s{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2)}.pa-s span{margin-right:auto}.pa-s .btn{flex:none}
+.pa-p{padding:14px 16px 16px;border-top:1px solid var(--line2)}.pa-p h4{margin:0 0 6px;font-size:15px}.pa-p p{margin:8px 0 0;font-size:14px;color:var(--ink2)}.pa-p table{margin:0}.pa-p td{vertical-align:middle;font:13px "Geist Mono",ui-monospace,monospace}.pa-p td button{border:0;background:none;padding:0;min-height:26px;color:var(--ac);font:600 14px Geist,system-ui,sans-serif;cursor:pointer}.pa-p td button:hover{text-decoration:underline}
+.pa-p .ch{color:var(--warn);background:var(--warnbg);font-weight:600}.pa-p .here td:first-child{box-shadow:inset 3px 0 var(--ac)}
+
+@media (max-width:1180px){.nl-first ol{grid-template-columns:1fr 1fr}.pa-d{grid-template-columns:minmax(0,1fr);height:auto}.pa-t{height:280px}.pa-b{height:190px;border-left:0;border-top:1px solid var(--line)}.pa-r{grid-template-columns:36px 78px 120px 120px 66px 48px minmax(0,1fr)}}
+@media (max-width:820px){
+  .nl-g{grid-template-columns:minmax(0,1fr)}.nl-how{border-left:0;border-top:1px solid var(--line)}.nl-first ol{grid-template-columns:minmax(0,1fr)}
+  /* Two lines per packet: protocol and addresses, then what it says. */
+  .pa-r{grid-template-columns:34px 54px minmax(0,1fr) minmax(0,1fr);gap:1px 8px;padding:5px 12px}.pa-r.hd,.pa-r>i:nth-child(2),.pa-r>i:nth-child(6){display:none}.pa-r>b{grid-area:1/2}.pa-r>em{grid-area:2/2/3/-1}.pa-r>i:first-child{text-align:left}
+}
+@media (max-width:620px){
+  .nl-tools{display:grid;grid-template-columns:1fr 1fr 1fr;padding:10px 12px;gap:6px}.nl-tools>span{display:none}.nl-tools .btn{padding-inline:6px}.nl-tools [data-a=cable]{margin:0}
+  .nl-map{height:540px}.nl-t>span:not(.nl-u){display:none}.nl-form,.nl-how{padding-inline:12px}.nl-i{grid-template-columns:minmax(0,1fr)}.nl-ends{grid-template-columns:1fr 1fr}
+  .pa-f{flex-wrap:wrap;padding-inline:12px}.pa-f label{flex:1 1 100%}.pa-f label span{display:none}.pa-h{padding-inline:12px;min-height:84px;align-content:center}.pa-n{flex-wrap:wrap}.pa-n span{flex:1 1 100%}.pa-s{min-height:76px}
+}
