@@ -97,6 +97,10 @@ function paintAsk(box, out, input, plain, live) {
 const askBox = h => `<div class="bi-db"><p class="bi-h">${h}</p><div class="bi-q"><pre class="kc bi-sql"></pre><div class="bi-val"></div></div><p class="bi-key"></p><p class="bi-read" role="status"></p><p class="bi-h">Its answer<span class="bi-n"></span></p><div class="bi-ans"></div></div>`;
 
 const outcome = o => (o.failed ? 'No database' : o.codeError ? 'The code stopped' : o.dbError ? 'Database error' : o.user ? `In as ${o.user.name || 'somebody'}` : 'Turned away');
+// The small signs of a browser window.
+const svg = d => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = { page: svg('M3 3.5h4a1.5 1.5 0 0 1 1 .5 1.5 1.5 0 0 1 1-.5h4v9H9a1.5 1.5 0 0 0-1 .5 1.5 1.5 0 0 0-1-.5H3zM8 4v9'), close: svg('M4.5 4.5l7 7M11.5 4.5l-7 7'), plus: svg('M8 3.5v9M3.5 8h9'), min: svg('M4 8h8'), max: svg('M4.5 4.5h7v7h-7z'), back: svg('M13 8H3.5M7.5 4L3.5 8l4 4'), next: svg('M3 8h9.5M8.5 4l4 4-4 4'), reload: svg('M12.5 8a4.5 4.5 0 1 1-1.4-3.2L12.5 6M12.5 3v3h-3'), lock: svg('M4.5 7.5h7v5h-7zM6 7.5V5.5a2 2 0 0 1 4 0v2') };
+
 /* ---------- the page ---------- */
 export function breakin(v, lab) {
   const { tasks: TASKS, tests: TESTS, fixes: FIXES, start: ORIGINAL } = lab, mem = {}; // mem: the texts that worked in part 1. Part 2 tries exactly these again
@@ -106,7 +110,7 @@ export function breakin(v, lab) {
   v.innerHTML = `<div class="wrap bi" style="max-width:1060px"><div class="head"><h1>${esc(lab.title)}</h1><p class="lead">${lab.lead}</p></div>
 <div class="fig bi-1"><div class="bar"><b>Part 1: break in</b><span class="hintx">${esc(lab.by)}</span></div>
 <div class="kq-task"><div class="bi-top">${nav(TASKS, 'Tasks')}<div class="kq-bar"><button class="btn sm" data-a="show">Show answer</button><button class="btn sm" data-a="reset">Start over</button></div></div><div class="dstk kq-q">${TASKS.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>
-<div class="bi-2col"><div><p class="bi-h">What you see</p><div class="bi-web"><div class="bi-url"><i></i><i></i><i></i><span>${esc(lab.url)}</span></div>
+<div class="bi-2col"><div><p class="bi-h">What you see</p><div class="bi-web"><div class="bi-tabs" aria-hidden="true"><span>${ICON.page}<em>${esc(lab.site)}</em>${ICON.close}</span>${ICON.plus}<i></i>${ICON.min}${ICON.max}${ICON.close}</div><div class="bi-url"><span aria-hidden="true">${ICON.back}${ICON.next}${ICON.reload}</span><b>${ICON.lock}<em>${esc(lab.url)}</em></b></div>
 <div class="dstk bi-pg"><div data-pg="in"><b class="bi-logo">${esc(lab.site)}</b>
 <label>Email<input data-f="email" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true"></label>
 <label>Password<input data-f="password" class="bi-pw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" value="guess123"></label>
