@@ -118,8 +118,8 @@ function show(id, target, p, y, same) {
   document.title = p === pages[0] ? 'AZ-900 6-day cram' : `${nameOf(p)} · AZ-900`;
   $('.top').innerHTML = `${MENU_BUTTON}<a class="cname" href="#home">AZ-900</a><div class="crumb">${p === pages[0] ? '6-day cram' : `<b>${esc(nameOf(p))}</b>`}</div><span class="sp"></span>`;
   $('.top').append(...topButtons('../index.html')); wireMenu();
-  // The day being read is open, and so is any day the reader opened by hand.
-  $$('.dom', side).forEach(x => setOpen(x, x.dataset.p === p.id || x.hasAttribute('data-kept')));
+  // The day being read is open, and so is any day the reader opened by hand. A page that is no day leaves the list as it is.
+  if (p.n) $$('.dom', side).forEach(x => setOpen(x, x.dataset.p === p.id || x.hasAttribute('data-kept')));
   $$('.nav a', side).forEach(a => a.classList.toggle('on', a.hash === `#${id || 'home'}`));
   openDrawer(false);
   if (target?.matches('details')) target.open = true;
