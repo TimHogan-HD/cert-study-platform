@@ -16,9 +16,9 @@ export function blocks(script) {
 
 // run(at, lines) types the lines into the right console.
 export async function commandHelp(el, cert, run) {
-  const { COMMANDS, PLACES, NOT_HERE, IN_NETLAB, moduleOf, match } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs();
-  el.innerHTML = `<h2>The commands, by what they are for</h2><div id="labfind"></div><div id="lablist"></div>`;
-  commandList(el.querySelector('#lablist'), COMMANDS, { no: c => NOT_HERE.has(c), note: 'Point at a command, or tap it, to see what it does and where it runs. Outlined ones are in the lessons, but these consoles don\'t have them.' });
+  const { COMMANDS, AREAS, PLACES, NOT_HERE, IN_NETLAB, moduleOf, match } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs();
+  el.innerHTML = `<h2>Find a command</h2><div id="labfind"></div><div id="lablist"></div>`;
+  commandList(el.querySelector('#lablist'), COMMANDS, AREAS, { no: c => NOT_HERE.has(c), note: 'Point at a command, or tap it, to see what it does and where it runs.', out: 'Outlined ones are in the lessons, but these consoles don\'t have them.' });
   const find = el.querySelector('#labfind');
   findBox(find, el.querySelector('#lablist'), {
     search: makeSearch({ COMMANDS, JOBS, WORDS, RULES }),

@@ -15,8 +15,7 @@ const policy = (noun, name, does, verbs = 'Get New Set Grant Remove') => verbs.s
 const config = (noun, does) => [[`Get-${noun}`, `Shows the settings for the whole company: ${does}.`], [`Set-${noun}`, `Changes the settings for the whole company: ${does}.`]];
 
 export const COMMANDS = [
-  ['Apps', [
-    ...policy('CsTeamsAppSetupPolicy', 'app setup policy', 'It decides which apps are installed and pinned, and who can upload custom apps.'),
+  ['Apps in the company', [
     ['Get-AllM365TeamsApps', 'Lists every app with its state: blocked or not, and who can install it.'],
     ['Get-M365TeamsApp', 'Shows one app: whether it is blocked, and who can install it.'],
     ['Update-M365TeamsApp', 'Blocks or allows an app, or chooses who can install it: everyone, some people and groups, or nobody.'],
@@ -27,6 +26,9 @@ export const COMMANDS = [
     ['Get-MSCommerceProductPolicies', 'Lists the products and apps that people could buy for themselves, and whether that is on.'],
     ['Update-MSCommerceProductPolicy', 'Turns buying one product by the people themselves on or off.'],
     ['Set-MgBetaTeamRscConfiguration', 'Decides whether team owners may let apps read the data of their team.'],
+  ]],
+  ['App setup for people', [
+    ...policy('CsTeamsAppSetupPolicy', 'app setup policy', 'It decides which apps are installed and pinned, and who can upload custom apps.'),
   ]],
   ['Auto attendants', [
     ['Get-CsAutoAttendant', 'Shows auto attendants and their settings.'],
@@ -49,7 +51,7 @@ export const COMMANDS = [
     ['Set-CsCallQueue', 'Changes a call queue.'],
     ['Remove-CsCallQueue', 'Deletes a call queue.'],
   ]],
-  ['Calling', [
+  ['Calling rules', [
     ...policy('CsTeamsCallingPolicy', 'calling policy', 'It decides about private calls, forwarding, voicemail, delegation and call recording.'),
     ['Set-CsUserCallingSettings', 'Changes forwarding, ringing at the same time, delegates and the call group of one person.'],
     ['Grant-CsDialoutPolicy', 'Assigns the policy that decides which outside numbers people can call from meetings and from Teams.'],
@@ -72,7 +74,7 @@ export const COMMANDS = [
     ['Set-DlpCompliancePolicy', 'Changes a DLP policy, for example from test mode to on.'],
     ['New-DlpComplianceRule', 'Adds a rule to a DLP policy: which sensitive information, shared with whom, and whether to block it.'],
   ]],
-  ['Devices, rooms and the app', [
+  ['Rooms, devices and app updates', [
     ...policy('CsTeamsUpdateManagementPolicy', 'update policy', 'It decides who can see preview features.'),
     ['New-CsTeamsIPPhonePolicy', 'Creates a policy for desk phones. It decides how a phone signs in: as a person, a shared area or a meeting room.'],
     ['New-CsTeamsVdiPolicy', 'Creates a policy for Teams on virtual desktops, such as whether calls and video are allowed there.'],
@@ -91,11 +93,11 @@ export const COMMANDS = [
     ['Get-CsEffectiveTenantDialPlan', 'Shows the dial plan a person really gets: the one of their country plus yours.'],
     ['Test-CsEffectiveTenantDialPlan', 'Tests a dialed number for a person, and shows how the dial plan rewrites it.'],
   ]],
-  ['Events', [
+  ['Webinars and town halls', [
     ...policy('CsTeamsEventsPolicy', 'events policy', 'It decides who can create webinars and town halls, and who may attend.'),
     ['Set-CsTeamsMeetingBroadcastConfiguration', 'Changes the company settings of the old live events.'],
   ]],
-  ['External access', [
+  ['Chat with other companies', [
     ...policy('CsExternalAccessPolicy', 'external access policy', 'It decides whether a person can chat and call with people in other companies.'),
     ['Get-CsTenantFederationConfiguration', 'Shows which other companies yours can chat with, and which are blocked.'],
     ['Set-CsTenantFederationConfiguration', 'Changes external access for the whole company: allowed domains, blocked domains, and personal Teams accounts.'],
@@ -104,7 +106,7 @@ export const COMMANDS = [
     ['New-CsEdgeAllowAllKnownDomains', 'Makes the value that allows every domain that you did not block.'],
     ...config('CsTeamsExternalAccessConfiguration', 'the list of single outside people who are blocked, and whether it is used'),
   ]],
-  ['Group expiration', [
+  ['Expire unused groups', [
     ['Get-MgGroupLifecyclePolicy', 'Shows the expiration policy for groups.'],
     ['New-MgGroupLifecyclePolicy', 'Creates the expiration policy: how many days a group lives, which groups it covers, and who is told when no owner is left.'],
     ['Update-MgGroupLifecyclePolicy', 'Changes the expiration policy, such as the number of days.'],
@@ -113,7 +115,7 @@ export const COMMANDS = [
     ['Remove-MgGroupFromLifecyclePolicy', 'Takes one group out of the expiration policy.'],
     ['Invoke-MgRenewGroup', 'Renews a group now, so that its time starts again.'],
   ]],
-  ['Group names and settings', [
+  ['Group naming and defaults', [
     ['Get-MgBetaDirectorySettingTemplate', 'Lists the kinds of company settings you can create, such as Group.Unified for Microsoft 365 groups.'],
     ['Get-MgBetaDirectorySetting', 'Shows the group settings of the company: the naming policy, blocked words, and who can create groups.'],
     ['New-MgBetaDirectorySetting', 'Creates the group settings of the company from a template. You need it only if none exist.'],
@@ -123,7 +125,7 @@ export const COMMANDS = [
     ['New-MgBetaGroupSetting', 'Creates settings for a single group, for example to keep guests out of one team.'],
     ['Update-MgBetaGroupSetting', 'Changes the settings of a single group.'],
   ]],
-  ['Groups', [
+  ['Microsoft 365 groups', [
     ['Get-MgGroup', 'Shows Microsoft 365 groups and security groups.'],
     ['Get-MgBetaGroup', 'Shows groups with the newest properties, from the beta version of Microsoft Graph.'],
     ['Get-MgGroupMember', 'Lists the members of a group.'],
@@ -134,7 +136,7 @@ export const COMMANDS = [
     ['Restore-MgDirectoryDeletedItem', 'Brings back a deleted group, its team included, or a deleted person.'],
     ['Remove-MgDirectoryDeletedItem', 'Deletes a deleted group or person for good. Nobody can bring them back afterwards.'],
   ]],
-  ['Guests and sharing', [
+  ['Guests in your teams', [
     ...config('CsTeamsClientConfiguration', 'guest access, storage from other providers, and mail to channels'),
     ...config('CsTeamsGuestCallingConfiguration', 'whether guests can make private calls'),
     ...config('CsTeamsGuestMeetingConfiguration', 'what guests can do in meetings, such as video, sharing and Meet now'),
@@ -145,10 +147,6 @@ export const COMMANDS = [
     ['Set-SPOTenant', 'Changes SharePoint and OneDrive for the whole company, such as who files can be shared with.'],
   ]],
   ['Information barriers', [
-    ['Get-OrganizationSegment', 'Lists the segments: the groups of people that barriers separate.'],
-    ['New-OrganizationSegment', 'Creates a segment with a filter, such as everyone in the department Sales.'],
-    ['Set-OrganizationSegment', 'Changes the filter of a segment.'],
-    ['Remove-OrganizationSegment', 'Deletes a segment.'],
     ['Get-InformationBarrierPolicy', 'Shows the barrier policies: which segment, whom it blocks or allows, and whether it is active.'],
     ['New-InformationBarrierPolicy', 'Creates a barrier policy for one segment. It has no effect until it is active and applied.'],
     ['Set-InformationBarrierPolicy', 'Changes a barrier policy, for example to make it active.'],
@@ -160,24 +158,32 @@ export const COMMANDS = [
     ['Get-PolicyConfig', 'Shows company settings of Purview, such as the mode of information barriers.'],
     ['Set-PolicyConfig', 'Changes company settings of Purview, such as the mode of information barriers.'],
   ]],
-  ['Meetings', [
+  ['Groups kept apart (segments)', [
+    ['Get-OrganizationSegment', 'Lists the segments: the groups of people that barriers separate.'],
+    ['New-OrganizationSegment', 'Creates a segment with a filter, such as everyone in the department Sales.'],
+    ['Set-OrganizationSegment', 'Changes the filter of a segment.'],
+    ['Remove-OrganizationSegment', 'Deletes a segment.'],
+  ]],
+  ['Meeting rules', [
     ...policy('CsTeamsMeetingPolicy', 'meeting policy', 'It decides about recording, transcription, Copilot, the lobby, video and sharing.'),
-    ...policy('CsTeamsMeetingBrandingPolicy', 'meeting theme policy', 'It puts the logo, colors and pictures of the company into meetings.'),
     ...config('CsTeamsMeetingConfiguration', 'the logo and links in invitations, and the network ports and QoS marking of meetings'),
     ['New-CsTeamsHiddenMeetingTemplate', 'Names a meeting template to hide. You then put it in a policy for meeting templates.'],
   ]],
-  ['Messages and files', [
+  ['Meeting branding', [
+    ...policy('CsTeamsMeetingBrandingPolicy', 'meeting theme policy', 'It puts the logo, colors and pictures of the company into meetings.'),
+  ]],
+  ['Chat and file rules', [
     ...policy('CsTeamsMessagingPolicy', 'messaging policy', 'It decides about editing, deleting, urgent messages, GIFs, and supervised chat.'),
     ...config('CsTeamsMessagingConfiguration', 'warnings about unsafe links, blocked file types, and custom emoji'),
     ['Set-CsTeamsFilesPolicy', 'Changes a files policy, which decides whether people can upload files, and share them in chats with outside people.'],
   ]],
-  ['Multitenant organizations', [
+  ['Linked Microsoft 365 tenants', [
     ['New-MgPolicyCrossTenantAccessPolicyPartner', 'Adds a partner company to the cross-tenant access settings, for example to open shared channels with it.'],
     ['Update-MgTenantRelationshipMultiTenantOrganization', 'Creates or changes a multitenant organization, which joins several companies of one owner.'],
     ['New-MgTenantRelationshipMultiTenantOrganizationTenant', 'Invites a company to your multitenant organization.'],
     ['Update-MgTenantRelationshipMultiTenantOrganizationJoinRequest', 'Joins the multitenant organization that invited your company.'],
   ]],
-  ['People and licenses', [
+  ['User accounts and licenses', [
     ['Get-CsOnlineUser', 'Shows a person as Teams sees them: phone number, assigned policies, voice settings and usage location.'],
     ['Get-MgUser', 'Shows people in Microsoft Entra ID, guests included.'],
     ['Update-MgUser', 'Changes a person in Microsoft Entra ID, such as the usage location that a license needs.'],
@@ -200,7 +206,7 @@ export const COMMANDS = [
     ['Set-CsOnlineDialInConferencingBridge', 'Changes the conference bridge, such as its default phone number.'],
     ['Register-CsOnlineDialInConferencingServiceNumber', 'Adds a service number to the conference bridge, so that people can call into meetings on it.'],
   ]],
-  ['Policies for many people', [
+  ['Assign policies in bulk', [
     ['Get-CsUserPolicyAssignment', 'Shows which policy a person really gets, and whether it came directly or from a group.'],
     ['Get-CsGroupPolicyAssignment', 'Lists the policies assigned to groups, with their rank.'],
     ['New-CsGroupPolicyAssignment', 'Assigns a policy to a group with a rank. For people in two such groups, the lowest number wins. Newer scripts use Grant with -Group.'],
@@ -210,7 +216,7 @@ export const COMMANDS = [
     ['Grant-CsGroupPolicyPackageAssignment', 'Assigns a policy package, a bundle of policies for one job, to a group.'],
     ['New-CsBatchPolicyPackageAssignmentOperation', 'Assigns a policy package to up to 5,000 people at once.'],
   ]],
-  ['PowerShell itself', [
+  ['Filter, sort and export results', [
     ['Where-Object', 'Keeps only the objects that pass a test, such as Where-Object Archived -eq $true.'],
     ['ForEach-Object', 'Does something once for each object that comes in. $_ is the current one.'],
     ['Select-Object', 'Keeps only the properties you name, or only the first few objects (-First).'],
@@ -226,7 +232,7 @@ export const COMMANDS = [
     ['Remove-Item', 'Deletes files or folders. With -Recurse, everything inside them goes too.'],
     ['Get-Content', 'Reads a file, for example a list of names or a package to upload.'],
   ]],
-  ['Reports, audit and network', [
+  ['Reports and logs', [
     ['Search-UnifiedAuditLog', 'Searches the audit log: who did what, and when.'],
     ['Get-AdminAuditLogConfig', 'Shows whether auditing is on for the company.'],
     ['Get-MgAuditLogSignIn', 'Lists sign-ins, with the error code and the Conditional Access policies that applied.'],
@@ -239,6 +245,8 @@ export const COMMANDS = [
     ['New-CsTeamsFeedbackPolicy', 'Creates a feedback policy.'],
     ['Set-CsTeamsFeedbackPolicy', 'Changes a feedback policy.'],
     ['Get-CsTeamsRemoteLogCollectionConfiguration', 'Shows the settings for collecting log files from devices from a distance.'],
+  ]],
+  ['Network sites and priority', [
     ['New-NetQosPolicy', 'Makes Windows mark the traffic of a program, so that the network can put calls first (Quality of Service).'],
     ['New-CsTenantNetworkSubnet', 'Links an IP subnet to a network site, so that Teams knows which office a device is in.'],
     ['Set-CsTenantNetworkSite', 'Changes a network site, such as its emergency policies or its region.'],
@@ -254,7 +262,7 @@ export const COMMANDS = [
     ['New-LabelPolicy', 'Publishes sensitivity labels to people, so that they can use them.'],
     ['Set-Label', 'Changes a sensitivity label, such as the settings for teams and sites.'],
   ]],
-  ['Sign in', [
+  ['Connect to Microsoft 365', [
     ['Connect-MicrosoftTeams', 'Signs in to Teams. Run it before any command with Team or Cs in its name.'],
     ['Connect-MgGraph', 'Signs in to Microsoft Graph, for people, groups and licenses. -Scopes lists the permissions you ask for.'],
     ['Connect-ExchangeOnline', 'Signs in to Exchange Online, for mailboxes, Microsoft 365 group settings and the audit log.'],
@@ -263,7 +271,7 @@ export const COMMANDS = [
     ['Install-Module', 'Downloads a module, such as MicrosoftTeams, from the PowerShell Gallery. You need it once per PC.'],
     ['Import-Module', 'Loads an installed module into the current session.'],
   ]],
-  ['Team members', [
+  ['Team members and owners', [
     ['Get-TeamUser', 'Lists the owners, members and guests of a team.'],
     ['Add-TeamUser', 'Adds somebody to a team, as a member or as an owner (-Role Owner).'],
     ['Remove-TeamUser', 'Takes somebody out of a team. With -Role Owner, they stay as a member.'],
@@ -303,6 +311,55 @@ export const COMMANDS = [
   ['Voicemail', [
     ...policy('CsOnlineVoicemailPolicy', 'voicemail policy', 'It decides about transcription, the length of a message, and editing the answer rules.'),
     ['Set-CsOnlineVoicemailUserSettings', 'Changes the voicemail of one person, such as the greeting.'],
+  ]],
+];
+// How the command list (js/cmdlist.js) sorts the categories above: [area, [[category, what it is about, in plain words], ...]].
+export const AREAS = [
+  ['Teams and channels', [
+    ['Channels', 'Create channels, and decide who can use them'],
+    ['Expire unused groups', 'Delete teams and groups that nobody uses anymore'],
+    ['Group naming and defaults', 'Set name rules, and who can create groups'],
+    ['Microsoft 365 groups', 'The group of people behind every team'],
+    ['Team members and owners', 'Add, remove and list the people in a team'],
+    ['Team templates', 'Ready-made teams with channels and apps in place'],
+    ['Teams', 'Create, change, archive and delete a team'],
+  ]],
+  ['People and guests', [
+    ['Chat with other companies', 'Allow or block chats and calls with outside domains'],
+    ['Guests in your teams', 'What invited people from outside can do and open'],
+    ['Linked Microsoft 365 tenants', 'Join several tenants of one company together'],
+    ['User accounts and licenses', 'Find people, and give them a license or admin role'],
+    ['Assign policies in bulk', 'Give one policy to a group or a long list of people'],
+  ]],
+  ['Meetings and apps', [
+    ['Apps in the company', 'Which apps exist, and who can use or buy them'],
+    ['App setup for people', 'Which apps are installed and pinned for whom'],
+    ['Chat and file rules', 'What people can do in chats, such as delete or edit'],
+    ['Meeting rules', 'Recording, the lobby, video and screen sharing'],
+    ['Meeting branding', 'Your logo, colors and background in meetings'],
+    ['Rooms, devices and app updates', 'Meeting room devices, desk phones, and the Teams app'],
+    ['Webinars and town halls', 'Who can hold large online events'],
+  ]],
+  ['Phone calls', [
+    ['Auto attendants', 'The menu a caller hears: "Press 1 for sales"'],
+    ['Call queues', 'Callers wait in line until someone can answer'],
+    ['Calling rules', 'Who can call, forward calls, and dial outside'],
+    ['Dial plans', 'Turn a short number into a full phone number'],
+    ['Phone numbers', 'Give, take back and block phone numbers'],
+    ['Voicemail', 'Greetings, and messages written out as text'],
+  ]],
+  ['Security and reports', [
+    ['Data loss prevention', 'Stop people from sharing card numbers and the like'],
+    ['Information barriers', 'Keep two departments from contacting each other'],
+    ['Groups kept apart (segments)', 'The departments that information barriers separate'],
+    ['Reports and logs', 'Who used Teams, who signed in, who changed what'],
+    ['Network sites and priority', 'Offices and subnets, and voice before downloads'],
+    ['Retention and labels', 'How long to keep messages, and how secret things are'],
+    ['Threat protection', 'Block harmful links and files, and send alerts'],
+  ]],
+  ['PowerShell', [
+    ['Connect to Microsoft 365', 'Sign in first, or no other command works'],
+    ['Filter, sort and export results', 'Work with what any other command gives you'],
   ]],
 ];
 
