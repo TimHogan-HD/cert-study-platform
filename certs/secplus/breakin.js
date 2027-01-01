@@ -20,7 +20,7 @@ const GLUED = `const sql =
 const TAIL = 'if (user) return signIn(user);\nreturn "Wrong email or password";';
 const ORIGINAL = `${HEAD}\n${GLUED}\nconst user = db.get(sql);\n\n${TAIL}`;
 const FIXES = [
-  ['The code as it is', ORIGINAL],
+  ['Old code', ORIGINAL],
   ['Remove quotes', ORIGINAL.replace('form.email;', 'form.email.replaceAll("\'", "");')],
   ['Hide the error', `${HEAD}\n${GLUED}\nlet user;\ntry { user = db.get(sql); }\ncatch { return "Something went wrong"; }\n\n${TAIL}`],
   ['Use parameters', `${HEAD}\nconst sql =\n  "SELECT name, role FROM customers" +\n  " WHERE email = ? AND pw_hash = ?";\nconst user = db.get(sql, [email, pw]);\n\n${TAIL}`],
@@ -28,7 +28,7 @@ const FIXES = [
 
 /* ---------- part 1: break in ---------- */
 const TASKS = [
-  { id: 'probe', t: 'Find the hole', q: 'Does the shop trust what you type? Find <b>one character</b> in the email field that makes the database complain.',
+  { id: 'probe', t: 'Find the hole', q: 'Find <b>one character</b> that makes the database complain when you type it as the email.',
     idle: 'Type in the email field and press Sign in. The password can be anything.',
     answer: ["'"], tip: 'A single quote. In SQL, quotes mark where a text starts and ends.',
     won: o => !!o.dbError, note: 'Your quote ended the text too early, and one quote is left over. The shop puts your input <b>into the command</b>. The error on the page tells an attacker so.' },
@@ -37,7 +37,7 @@ const TASKS = [
     answer: ["' OR 1=1 --"], tip: '<b>\'</b> ends the text. <b>OR 1=1</b> is always true. <b>--</b> starts a comment, so the password check after it is ignored.',
     won: (o, f) => o.user && !PEOPLE.some(p => p.email === f.email && p.pw === f.password),
     note: o => `${o.log.at(-1).rows.length > 1 ? `The condition was true for ${o.log.at(-1).rows.length} rows, and the shop took the first one. ` : ''}You are in as <b>${esc(o.user.name)}</b>, and nobody asked for a password. This is an <b>authentication bypass</b> by SQL injection.` },
-  { id: 'one', t: 'Become Lucy', q: 'Now choose your target. Sign in as <b>Lucy Tran</b>. You know her email, <code>lucy.tran@example.com</code>, but not her password.',
+  { id: 'one', t: 'Become Lucy', q: 'Now sign in as <b>Lucy Tran</b>. You know her email, <code>lucy.tran@example.com</code>, but not her password.',
     idle: 'Her email finds her row. What still stands in your way comes after it in the query.',
     answer: [`${LUCY.email}' --`], tip: 'Her email stays a normal text. The <b>\'</b> closes it, and <b>--</b> turns the password check into a comment.',
     won: (o, f) => o.user?.name === LUCY.name && f.password !== LUCY.pw,
@@ -59,9 +59,9 @@ const TESTS = [
   { t: 'Your attack: no account', f: s => ({ email: s.in || TASKS[1].answer[0], password: 'x' }), ok: o => !o.user, bad: true },
   { t: 'Your attack: as Lucy', f: s => ({ email: s.one || TASKS[2].answer[0], password: 'x' }), ok: o => !o.user, bad: true },
   { t: 'A single quote', f: () => ({ email: "'", password: 'x' }), ok: o => !o.user && !o.dbError, bad: true },
-  { t: 'Lucy, with a wrong password', f: () => ({ email: LUCY.email, password: 'x' }), ok: o => !o.user, bad: true },
-  { t: 'Lucy, with her password', f: () => ({ email: LUCY.email, password: LUCY.pw }), ok: o => o.user?.name === LUCY.name },
-  { t: "Liam O'Brien, with his password", f: () => ({ email: LIAM.email, password: LIAM.pw }), ok: o => o.user?.name === LIAM.name },
+  { t: 'Lucy, wrong password', f: () => ({ email: LUCY.email, password: 'x' }), ok: o => !o.user, bad: true },
+  { t: 'Lucy, right password', f: () => ({ email: LUCY.email, password: LUCY.pw }), ok: o => o.user?.name === LUCY.name },
+  { t: "O'Brien, right password", f: () => ({ email: LIAM.email, password: LIAM.pw }), ok: o => o.user?.name === LIAM.name },
 ];
 // res: what happened in each test
 function verdict(res, ok) {
@@ -103,6 +103,7 @@ export default {
     insert: 'INSERT INTO customers (name, email, pw_hash, role) VALUES (?, ?, ?, ?)',
     rows: PEOPLE.map(p => [p.name, p.email, { hash: p.pw }, p.role]),
   },
+  plain: 'In plain words: find the customer with this email and this password. The password is stored scrambled, as pw_hash.',
   inside: u => (u.role === 'administrator' ? 'You can see all customers, change prices, and pay out refunds.' : 'You can see past orders, the home address, and the saved card.'),
   tasks: TASKS, hint, start: ORIGINAL, fixes: FIXES, answer: 3, answerTip: 'Each <b>?</b> keeps a place free. The values follow separately, in the square brackets. Now run the tests.', tests: TESTS, verdict, ask: ASK,
   end: `<h2 class="bi-h2">Which control does what</h2><div class="scroll"><table class="t stk"><thead><tr><th>Control</th><th>What it does</th><th>Role</th></tr></thead><tbody>${EXAM.map(r => `<tr><td>${r[0]}</td><td data-l="What it does">${r[1]}</td><td data-l="Role">${r[2]}</td></tr>`).join('')}</tbody></table></div>
