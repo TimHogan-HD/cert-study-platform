@@ -74,8 +74,8 @@ export const fwlogPage = (lab, { store, labRow, tabHead, pageTabs, halves, fwPan
   const kept = new Map(); // what the reader did in each lab, until the page is left
   const fresh = l => { const w = build(l, (Math.random() * 2 ** 32) >>> 0); return { w, d: structuredClone(w.d), k: 0, pick: null, tests: null, won: [], view: ['log', 'rules'], find: '', by: '', raw: false }; };
   // The texts of every lab lie on top of each other (.dstk), so nothing moves from one lab or step to the next.
-  const stack = lab.labs.map((l, i) => { const st = fresh(l); kept.set(l.id, st); return i; });
-  const quest = i => kept.get(lab.labs[i].id).w.ask, rows = (w, res) => w.tests.map((t, j) => `<li class="${res ? (res[j].ok ? 'ok' : 'bad') : ''}"><span>${t.t}</span><b>${res ? (res[j].ok === t.pass ? 'Passes' : 'Stops') : t.pass ? 'Must pass' : 'Must stop'}</b></li>`).join('');
+  const stack = lab.labs.map((l, i) => { kept.set(l.id, fresh(l)); return i; });
+  const rows = (w, res) => w.tests.map((t, j) => `<li class="${res ? (res[j].ok ? 'ok' : 'bad') : ''}"><span>${t.t}</span><b>${res ? (res[j].ok === t.pass ? 'Passes' : 'Stops') : t.pass ? 'Must pass' : 'Must stop'}</b></li>`).join('');
   v.innerHTML = `<div class="wrap one nl fl" data-phone="scroll">${tabHead(esc(lab.title), ['Labs', lab.endTab])}<div class="one-b one-t"><div class="cs-pg"><div class="cs-labs"></div>
 <div class="cs-two" data-t="0">${halves('Task', 'Firewall')}<div class="fig cs">
 <div class="kq-task"><div class="cs-st" role="group" aria-label="Steps"><button data-n="0">1. Find the traffic</button><button data-n="1">2. Change the rules</button></div><div class="dstk kq-q">${stack.flatMap(i => [0, 1].map(k => `<div data-q="${i}-${k}"></div>`)).join('')}</div></div>
