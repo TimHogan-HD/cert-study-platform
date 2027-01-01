@@ -350,7 +350,20 @@ function portalLabs(file, labs, cert) {
     for (const [t, p, want] of [['any', {}, 1], ['10.1.1.5', {}, 1], ['10.1.1.0 0.0.0.3', {}, 0], ['10.1.1.0 0.0.0.255', {}, 1], ['ip host 10.1.1.5 host 10.2.2.9', {}, 1], ['tcp any any eq 23', T(4000, 23), 1], ['tcp any eq 23 any', T(4000, 23), 0], ['tcp any any range 20 25', T(4000, 26), 0], ['tcp any any gt 1023', T(80, 4000, 'SA'), 1], ['tcp any any established', T(80, 4000), 0], ['udp any any', T(1, 2), 0], ['icmp any any echo', { icmp: { type: 0 } }, 0]]) if (fits(t, p) !== !!want) report('js/net/acl.js', 'netlab', `"permit ${t}" should ${want ? '' : 'not '}fit ${JSON.stringify(p)}`);
     for (const t of ['tcp any', 'ip any any eq 80', 'tcp any any eq', 'foo any any', 'tcp any any eq 70000', 'udp any any established']) if (A.parseRule('permit', t.split(' '), true).rule) report('js/net/acl.js', 'netlab', `"permit ${t}" should be refused`);
     const X = await load('js/netlab/missions.js');
-    for (const m of X.MISSIONS) if (X.tryNet(X.breakNet(m), m).every(x => x.ok)) report('js/netlab/missions.js', 'netlab', `"${m.id}" is not broken at the start`);
+    // Every broken network, on every layout it can have: broken at the start, and repaired by its own steps.
+    const looks = new Set();
+    for (const [at, m] of X.MISSIONS.entries()) for (const layout of m.on) for (let i = 1; i <= 4; i++) {
+      const seed = `${layout}-${i * 7919 + at * 104729}`, bad = msg => report('js/netlab/missions.js', m.id, `${seed}: ${msg}`), { net, tests, how, ...texts } = X.breakNet(m.id, seed), E = makeSim(net); E.settle(); looks.add(net.devices.R1.ifs && JSON.stringify(net.devices.R1.ifs));
+      if (X.tryNet(net, tests).every(x => x.ok)) bad('it is not broken at the start');
+      if (/undefined|NaN|\[object/.test(JSON.stringify([texts.ticket, texts.hint, texts.why, how]))) bad('a text names something that is not there');
+      for (const [k, ...c] of how) {
+        const dev = net.devices[k], { set, tick } = c[0];
+        if (c[0].say) { if (set?.gw) dev.nics[0].gw = set.gw; if (set?.mask) dev.nics[0].prefix = 24; if (set?.pdns) dev.svc.pool.dns = set.pdns; if (tick) dev.svc[tick] = true; M.services(dev); } else if (dev.nics) { if (!E.dhcp(k).ok) bad(`${k} gets no address`); } else { const q = makeIos(E, k); for (const line of c) if (/% /.test([q.run(line)].flat().join('\n').replace(/%SYS\S+ /, ''))) bad(`${k} refuses "${line}"`); }
+        E.settle();
+      }
+      for (const x of X.tryNet(net, tests)) if (!x.ok) bad(`after its own repair: ${x.t}: no`);
+    }
+    if (looks.size < 150) report('js/netlab/layouts.js', 'netlab', `only ${looks.size} different routers in all the broken networks`);
     for (const c of (await load('certs/secplus/captures.js')).default.cases) {
       const bad = msg => report('certs/secplus/captures.js', c.id, msg), ps = P.readCapture(c.make()), pass = q => { const t = P.makeFilter(q); if (t.error) bad(`filter ${q}: ${t.error}`); const n = t.error ? [] : ps.filter(t.test); if (!n.length) bad(`filter ${q} finds nothing`); return n; };
       if (ps.some(p => JSON.stringify(p.layers).includes('[incorrect]'))) bad('a packet has a wrong checksum');

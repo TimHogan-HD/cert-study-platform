@@ -5,12 +5,13 @@ import { KINDS, MAX, STARTS, SITES, TRANSIT, LINES, lineOf, kindOf, addDevice, s
 import { makeSim } from './sim.js';
 import { mountAnalyzer, tint } from './analyzer.js';
 import { dissect } from './packets.js';
-import { MISSIONS, breakNet, tryNet } from './missions.js';
+import { MISSIONS, newSeed, breakNet, tryNet } from './missions.js';
 import { mountConsole } from '../terminal.js';
 import { isIp, ip2prefix, mask2ip, inNet } from '../net/ip.js';
 import { store } from '../store.js';
 
-const KEY = 'csp-netlab', calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY = 'csp-netlab', SEEN = 'csp-netlab-seen', // SEEN: the layouts of the last broken networks, so the next ones differ
+   calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const IC = {
   pc: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>', server: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h7"/>',
@@ -18,7 +19,7 @@ const IC = {
   internet: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.6a5 5 0 0 1-.6 9.9z"/>',
 };
 const icon = k => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const NW = 104, NH = 74; // size of a device on the drawing
+const NH = 74; let NW = 104; // size of a device on the drawing, narrower on the smallest phones so that three fit side by side
 const FIRST = [
   ['Ping the server', 'Open PC1, type <code>ping srv1</code>, and watch the packets cross.'],
   ['Look at another cable', 'Tap the cable between SW1 and R1. Each ping is there twice, with two different VLAN tags.'],
@@ -26,7 +27,7 @@ const FIRST = [
   ['Add a PC', 'Press PC, then Cable, then the new PC and SW1. It asks for an address by itself: filter for <code>dhcp</code>.'],
 ];
 const FIRSTS = `<div class="fig nl-first"><div class="bar"><b>Try this first</b></div><ol>${FIRST.map(([t, h], i) => `<li data-i="${i}"><i></i><div><b>${t}</b><span>${h}</span></div></li>`).join('')}</ol></div>`;
-const FIX = `<div class="fig nl-fix"><div class="bar"><b>Fix a broken network</b><span class="hintx"></span></div><div class="nl-fm"><p class="nl-fi">Each of these networks has one fault. Your own network is kept while you work on them.</p><div class="kq-nav" role="group" aria-label="Broken networks">${MISSIONS.map((m, i) => `<button data-m="${m.id}" data-grow="ok" aria-pressed="false">${i + 1}<span>${m.t}</span></button>`).join('')}</div><div class="dstk kq-q" hidden>${MISSIONS.map(m => `<div data-q="${m.id}"><p>${m.ticket}</p></div>`).join('')}</div></div><div class="nl-fa"></div></div>`;
+const FIX = `<div class="fig nl-fix"><div class="bar"><b>Fix a broken network</b><span class="hintx"></span></div><div class="nl-fm"><p class="nl-fi">Each network has one fault. The layout, addresses and ports are new every time you open one. Your own network is kept.</p><div class="kq-nav" role="group" aria-label="Broken networks">${MISSIONS.map((m, i) => `<button data-m="${m.id}" data-grow="ok" aria-pressed="false">${i + 1}<span>${m.t}</span></button>`).join('')}</div><div class="kq-q" hidden><p></p></div></div><div class="nl-fa"></div></div>`;
 const FIXBAR = '<div class="kq-bar"><button class="btn pri" data-f="check">Check my repair</button><button class="btn" data-f="hint" data-grow="ok">Hint</button><button class="btn" data-f="how" data-grow="ok">Show me how</button><button class="btn" data-f="again">Start over</button><button class="btn" data-f="leave" data-grow="ok">Back to my network</button></div><div class="kq-msg" role="status"></div>';
 let saved = null; // the network while the page is open, so that leaving it and coming back keeps the consoles too
 
@@ -62,6 +63,7 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
   // Where a cable leaves the box of a device, and a point `far` pixels further on.
   function edge(a, b, far = 0) { const dx = b.x - a.x, dy = b.y - a.y, k = Math.min(dx ? (NW / 2 + 1) / Math.abs(dx) : 9, dy ? (NH / 2 + 1) / Math.abs(dy) : 9), len = Math.hypot(dx, dy) || 1; return { x: a.x + dx * k + dx / len * far, y: a.y + dy * k + dy / len * far }; }
   function draw() {
+    NW = W() < 350 ? 96 : 104; map.style.setProperty('--nw', NW + 'px');
     svg.setAttribute('width', W()); svg.setAttribute('height', H()); svg.setAttribute('viewBox', `0 0 ${W()} ${H()}`);
     const P = {}, short = W() < 620; for (const [k, d] of Object.entries(net.devices)) P[k] = pos(d);
     const taken = Object.values(P).map(p => [p.x - NW / 2, p.y - NH / 2, NW, NH]), hits = (x, y, w, h) => taken.some(t => x < t[0] + t[2] + 3 && x + w + 3 > t[0] && y < t[1] + t[3] + 2 && y + h + 2 > t[1]);
@@ -78,7 +80,7 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
       for (const [[k, p], X, Y] of [[l.a, A, B], [l.b, B, A]]) {
         if (net.devices[k].nics || net.devices[k].kind === 'inet') continue;
         const t = short ? p.replace('Gi', '') : p, w = t.length * 7.3 + 8; // a port's name slides along its cable until it has room
-        for (let d = 20; d < len / 2; d += 12) { const e = edge(X, Y, d), x = e.x - w / 2, y = e.y - 9; if (x < 2 || x + w > W() - 2 || hits(x, y, w, 18)) continue; taken.push([x, y, w, 18]); tags += `<g class="nl-p"><rect x="${x}" y="${y}" width="${w}" height="18" rx="4"/><text x="${e.x}" y="${e.y + 4.5}">${t}</text></g>`; break; }
+        for (let d = 20; d < len / 2; d += 2) { const e = edge(X, Y, d), x = e.x - w / 2, y = e.y - 9; if (x < 2 || x + w > W() - 2 || hits(x, y, w, 18)) continue; taken.push([x, y, w, 18]); tags += `<g class="nl-p"><rect x="${x}" y="${y}" width="${w}" height="18" rx="4"/><text x="${e.x}" y="${e.y + 4.5}">${t}</text></g>`; break; }
       }
     }
     svg.innerHTML = lines + tags;
@@ -279,23 +281,27 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   function fixDraw() {
     const n = MISSIONS.filter(m => fixed(m.id)).length, open = !!mission; fix.querySelector('.hintx').textContent = n ? `${n} of ${MISSIONS.length} fixed` : `${MISSIONS.length} faults`;
     fix.querySelectorAll('[data-m]').forEach(b => { const on = b.dataset.m === mission?.id; b.classList.toggle('on', on); b.classList.toggle('done', fixed(b.dataset.m)); b.setAttribute('aria-pressed', on); });
-    fix.querySelectorAll('[data-q]').forEach(q => { const on = q.dataset.q === mission?.id; q.classList.toggle('on', on); q.setAttribute('aria-hidden', !on); });
+    fix.dataset.seed = mission?.seed || ''; fix.querySelector('.kq-q p').innerHTML = mission?.ticket || '';
     fix.querySelector('.nl-fm').classList.toggle('kq-task', open); fix.querySelector('.kq-q').hidden = !open; fix.querySelector('.nl-fi').hidden = open;
     if (!open) fix.querySelector('.nl-fa').innerHTML = ''; else if (!fix.querySelector('.kq-bar')) fix.querySelector('.nl-fa').innerHTML = FIXBAR;
   }
   const note = (k, h, t) => { const m = fix.querySelector('.kq-msg'); m.className = `kq-msg ${k}`; m.innerHTML = `<b>${h}</b><span>${t}</span>`; };
-  function begin(m) { mission = m; undo = null; stopDots(); open(breakNet(m)); fixDraw(); note('', 'Find the fault', 'Use the consoles, the settings and the packets below. Then repair it, and check.'); idle(); }
+  /* Without a seed, a network that looks different from the last ones. */
+  function begin(id, seed) {
+    if (!seed) { let seen = []; try { seen = JSON.parse(localStorage.getItem(SEEN)) || []; } catch { } const mine = seen.filter(x => x[0] === id).map(x => x[1]); seed = newSeed(id, [...new Set([...mine.slice(0, 1), ...seen.slice(0, 1).map(x => x[1])])]); try { localStorage.setItem(SEEN, JSON.stringify([[id, seed.split('-')[0]], ...seen].slice(0, 40))); } catch { } }
+    const { net: broken, ...m } = breakNet(id, seed); mission = m; undo = null; stopDots(); open(broken); fixDraw(); note('', 'Find the fault', 'Use the consoles, the settings and the packets below. Then repair it, and check.'); idle();
+  }
   function leave() { mission = null; undo = null; stopDots(); open(restore() || STARTS[0].make()); fixDraw(); idle(); }
   function checkFix() {
-    const r = tryNet(net, mission), list = r.map(x => `${x.t}: <b>${x.ok ? 'yes' : 'no'}</b>`).join('<br>');
-    if (r.every(x => x.ok)) { const id = `netlab:f-${mission.id}`; if (!fixed(mission.id)) store.set(s => { s.labs[id] = Date.now(); }); fixDraw(); return note('ok', 'Fixed', `${mission.why} <br><b>On the exam:</b> ${mission.exam}`); }
+    const r = tryNet(net, mission.tests), list = r.map(x => `${x.t}: <b>${x.ok ? 'yes' : 'no'}</b>`).join('<br>');
+    if (r.every(x => x.ok)) { const id = `netlab:f-${mission.id}`; if (!fixed(mission.id)) store.set(s => { s.labs[id] = Date.now(); }); fixDraw(); return note('ok', 'Fixed', `${mission.why} <br><b>On the exam:</b> ${mission.exam}<br>Press ${MISSIONS.findIndex(m => m.id === mission.id) + 1} again for the same fault in another network.`); }
     const old = r.find(x => !x.ok && /^169\.254\./.test(net.devices[x.pc]?.nics[0].ip || ''));
     note('bad', 'Not fixed yet', list + (old ? `<br>${old.pc} still has an address that it gave itself. After a repair, ask for a new one: <code>ipconfig /renew</code>.` : ''));
   }
   const steps = m => `<ol>${m.how.map(([k, ...c]) => `<li>${c[0].say ? `Open <b>${k}</b>, then Settings. ${c[0].say}, and press Apply.` : `In the console of <b>${k}</b>:<pre>${c.map(esc).join('\n')}</pre>`}</li>`).join('')}</ol>`;
   fix.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.f;
-    if (b.dataset.m) begin(MISSIONS.find(m => m.id === b.dataset.m)); else if (a === 'check') checkFix(); else if (a === 'again') begin(mission); else if (a === 'leave') leave();
+    if (b.dataset.m) begin(b.dataset.m); else if (a === 'check') checkFix(); else if (a === 'again') begin(mission.id, mission.seed); else if (a === 'leave') leave();
     else if (a === 'hint') note('tip', 'Where to look', mission.hint); else if (a === 'how') note('tip', 'One way to repair it', steps(mission));
   });
 

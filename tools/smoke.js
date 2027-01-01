@@ -667,17 +667,20 @@ const SCENARIOS = [
     assert(/^203\.0\.113\.2:/.test(await p.locator('.pa-p .here td[data-k="From address"].ch').textContent()), 'the public address is not marked as changed');
     await p.click('.nl-d[data-d=R1]'); assert(/tcp +203\.0\.113\.2:\d+ +192\.168\.10\.100:\d+ +198\.51\.100\.80:80/.test(await run(p, '.nl-dev', 'show ip nat translations')), 'the NAT table is empty');
   }],
-  ['netlab', 'every broken network is repaired by its own steps, and the network of the reader comes back', async p => {
-    await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); const { MISSIONS } = await import(pathToFileURL(path.join(ROOT, 'js/netlab/missions.js')));
+  ['netlab', 'every broken network is repaired by its own steps, looks different the next time, and the network of the reader comes back', async p => {
+    await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); const { MISSIONS, breakNet } = await import(pathToFileURL(path.join(ROOT, 'js/netlab/missions.js')));
     for (const m of MISSIONS) {
       await p.click(`.nl-fix [data-m=${m.id}]`); await p.click('[data-f=check]'); assert(/^Not fixed yet/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: it is not broken`);
-      for (const [k, ...c] of m.how) {
+      const seed = () => p.getAttribute('.nl-fix', 'data-seed'), was = await seed();
+      for (const [k, ...c] of breakNet(m.id, was).how) {
         await p.click(`.nl-d[data-d=${k}]`); await p.click(`.nl-dev [data-t=${c[0].say ? 'set' : 'console'}]`);
         if (!c[0].say) { for (const x of c) await run(p, '.nl-dev', x); continue; }
         for (const [f, val] of Object.entries(c[0].set || {})) await p.fill(`[data-k=${f}]`, val);
         if (c[0].tick) await p.check(`[data-s=${c[0].tick}]`); await p.click('.nl-go .btn');
       }
       await p.click('[data-f=check]'); assert(/^Fixed/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: ${await p.textContent('.nl-fix .kq-msg')}`);
+      await p.click('[data-f=again]'); assert(await seed() === was, `${m.id}: Start over changes the network`);
+      await p.click(`.nl-fix [data-m=${m.id}]`); assert((await seed()).split('-')[0] !== was.split('-')[0], `${m.id}: it has the same layout again`);
     }
     assert(await p.locator('.nl-fix .kq-nav .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
   }],
