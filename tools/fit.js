@@ -156,7 +156,7 @@ function install() {
         for (const [j] of [...main.querySelectorAll('.sim-win .sim-tabs button')].entries()) { main.querySelectorAll('.sim-win .sim-tabs button')[j].click(); await frame(); note(`${id}, window ${k + 1}`, [...main.querySelectorAll('.sim-win')].flatMap(w => __fit(w)).map(f => ({ ...f, at: id }))); }
         main.querySelectorAll('.sim-win .sim-x').forEach(b => b.click());
       }
-      main.querySelector('[data-a=check]')?.click(); await frame(); note(`${id}, checked`, __fit(main).map(f => ({ ...f, at: id })));
+      main.querySelector('[data-a=check]')?.click(); await frame(); await frame(); await frame(); note(`${id}, checked`, __fit(main).map(f => ({ ...f, at: id })));
       const back = [...main.querySelectorAll('button,a')].find(b => /All PBQs/.test(b.textContent)); if (!back) break;
       back.click(); await frame(); await frame();
     }

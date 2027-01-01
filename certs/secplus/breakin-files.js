@@ -97,5 +97,5 @@ export default {
 <details class="deep"><summary>What a real shop does differently</summary><div><ul><li><b>A number instead of a name:</b> many shops send <code>?id=12</code> and look up the file themselves. Then there is no path to change.</li>
 <li><b>Windows:</b> <code>..\\</code> works there as well, and so does ../ in most programs.</li>
 <li><b>After a real attack:</b> the password in config.env must be changed, even if the hole is closed.</li></ul></div></details>
-<p class="bi-end">The attack is real, so use it only where you have written permission. Lessons <a href="#obj-2-5b">2.5b</a> and <a href="#obj-4-1d">4.1d</a> explain the background.</p>`,
+<p class="bi-end">The shop exists only in this browser tab. The attack is real, so use it only where you have written permission. Lessons <a href="#obj-2-5b">2.5b</a> and <a href="#obj-4-1d">4.1d</a> explain the background.</p>`,
 };

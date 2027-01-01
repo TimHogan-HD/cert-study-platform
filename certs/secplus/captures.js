@@ -116,7 +116,7 @@ function tunnel() {
 }
 
 export default {
-  id: 'cap', title: 'Packet lab', lead: 'Ten labs, each a network capture with an attack in it. Find the packet that proves it, then decide what to do.',
+  id: 'cap', title: 'Packet lab',
   cases: [
     { id: 'scan', t: 'Check which ports answer', from: 'Recorded at the web server, 192.0.2.9', make: scan, quick: ['tcp.flags.syn == 1', 'tcp.flags.reset == 1', `ip.addr == ${SCAN}`, 'http'], steps: [
       { q: `The address ${SCAN} asks the server for one port after the other. Which packet shows that port <b>22</b> is open?`, filter: 'tcp.srcport == 22', want: p => synAck(p) && f(p, 'tcp.srcport') === 22,
@@ -188,7 +188,8 @@ export default {
       { q: 'Web traffic was blocked. Why did this get out?', filter: 'udp.port == 53', o: [['DNS is encrypted', false, 'You can read every name in this capture.'], ['The laptop has two network cards', false, 'All packets leave through the same card. What does every network have to let through?'], ['Nobody checks what DNS carries', true, 'So watch it: a <b>DNS filter</b> blocks unknown domains, and an alert finds long names and many queries for one domain.'], ['The firewall was switched off', false, 'It did its job on web traffic. Which service does it have to allow?']] },
     ] },
   ],
-  end: `<h2 style="margin:28px 0 10px;font-size:22px">Ten attacks, and what gives them away</h2><div class="scroll"><table class="t stk"><thead><tr><th>Attack</th><th>In the capture</th><th>What helps</th></tr></thead><tbody>${[
+  endTab: 'Compare the ten attacks',
+  end: `<div class="scroll"><table class="t stk"><thead><tr><th>Attack</th><th>In the capture</th><th>What helps</th></tr></thead><tbody>${[
     ['Port scan', 'One source, many ports, no data', 'Close what is not needed, and alert on it'], ['SYN flood', 'Many SYN packets, no third step', 'SYN cookies, DDoS protection'], ['Rogue DHCP server', 'Two offers with different gateways', 'DHCP snooping'],
     ['ARP poisoning', 'One IP address, two MAC addresses', 'Dynamic ARP inspection, encryption'], ['DNS spoofing', 'Two answers to one query', 'DNSSEC, HTTPS'], ['Credentials in plain text', 'A password inside a POST', 'TLS'], ['Password spraying', 'One password, many users', 'Multifactor authentication, alerts per source'],
     ['Directory traversal', '<code>../</code> or <code>%2f</code> in a path', 'Input validation, least privilege'], ['Beacon', 'The same small request at a fixed time', 'Isolate the computer'], ['DNS tunnel', 'Long, unreadable names', 'DNS filter'],

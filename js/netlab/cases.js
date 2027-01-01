@@ -1,6 +1,6 @@
 // Questions about ready-made captures, for any course. The reader works in the packet analyzer, and proves an answer with a
 // packet or picks one of four. A course's practice page passes it one lab (certs/secplus/captures.js):
-// { id: prefix for finished questions, title, lead, end: HTML below, cases, each a lab in the row at the top: [{ id, t: what the lab is for, without the answer, from: where it
+// { id: prefix for finished questions, title, end: HTML of a second tab, endTab: its name, cases, each a lab in the row at the top: [{ id, t: what the lab is for, without the answer, from: where it
 //   was recorded, make(): frames from record.js, quick: filters to offer, steps: [question], as many in every case }] }
 // A question is { q, filter: what "Show answer" filters for, and either
 //   want(packet): true for every packet that proves it, no(packet): why not this one, or nothing, hint, note: text when right, or
@@ -8,6 +8,7 @@
 import { mountAnalyzer } from './analyzer.js';
 import { store } from '../store.js';
 import { labRow } from '../labrow.js';
+import { tabHead, pageTabs, halves } from '../pages.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export const casesPage = lab => v => {
@@ -15,12 +16,12 @@ export const casesPage = lab => v => {
   // The texts and answers of every lab lie on top of each other (.dstk), so each box is as high as its longest text from the start,
   // and nothing moves when the reader goes to another lab or question.
   const every = f => lab.cases.map((c, i) => c.steps.map((s, j) => f(s, `${i}-${j}`)).join('')).join('');
-  v.innerHTML = `<div class="wrap nl"><div class="nl-pg cs-pg"><div class="nl-top"><h1>${esc(lab.title)}</h1><p>${lab.lead}</p></div>
-<div class="cs-labs"></div>
-<div class="cs-two"><div class="fig cs"><div class="bar"><div class="dstk">${lab.cases.map((c, i) => `<div data-c="${i}"><b>Lab ${i + 1}: ${esc(c.t)}</b><span>${esc(c.from)}</span></div>`).join('')}</div></div>
+  v.innerHTML = `<div class="wrap one nl">${tabHead(esc(lab.title), ['Labs', ...(lab.end ? [lab.endTab] : [])])}<div class="one-b one-t"><div class="cs-pg"><div class="cs-labs"></div>
+<div class="cs-two" data-t="0">${halves('Question', 'Packets')}<div class="fig cs"><div class="bar"><div class="dstk">${lab.cases.map((c, i) => `<div data-c="${i}"><b>Lab ${i + 1}: ${esc(c.t)}</b><span>${esc(c.from)}</span></div>`).join('')}</div></div>
 <div class="kq-task"><div class="cs-st" role="group" aria-label="Questions">${lab.cases[0].steps.map((_, j) => `<button data-s="${j}">Question ${j + 1}</button>`).join('')}</div><div class="dstk kq-q">${every((s, at) => `<div data-q="${at}"><p>${s.q}</p></div>`)}</div></div>
 <div class="dstk cs-o"><div class="cs-pk" data-o="pk"><p><b></b><span></span></p><button class="btn pri" data-a="check">Check this packet</button></div>${every((s, at) => (s.o ? `<div class="tc-o" data-o="${at}">${s.o.map(([t], j) => `<button data-k="${j}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>` : ''))}</div>
-<div class="kq-bar"><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="next" disabled>Next question</button></div><div class="kq-msg" role="status"></div></div><div class="cs-pa"></div></div></div>${lab.end || ''}</div>`;
+<div class="kq-bar"><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="next" disabled>Next question</button></div><div class="kq-msg" role="status"></div></div><div class="cs-pa"></div></div></div>${lab.end ? `<div class="one-s">${lab.end}</div>` : ''}</div></div>`;
+  pageTabs(v);
   const $ = s => v.querySelector(s), msg = $('.cs>.kq-msg'), all = f => [...v.querySelectorAll(f)];
   const turn = (f, k, now) => all(f).forEach(x => { const on = x.dataset[k] === now; x.classList.toggle('on', on); x.setAttribute('aria-hidden', !on); });
   let c, k = 0, pa, pick = null;

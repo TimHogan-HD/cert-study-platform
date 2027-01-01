@@ -14,6 +14,7 @@
 // out: what happened (see the kind), or { codeError }. Everything but names is HTML.
 import { store } from './store.js';
 import { labRow } from './labrow.js';
+import { tabHead, pageTabs, halves, halfTabs } from './pages.js';
 import { ask } from './teach.js';
 import { esc, colourJs, editor, wireEditor } from './breakin/kit.js';
 import login from './breakin/login.js';
@@ -57,46 +58,47 @@ async function serve(kind, job) {
 const askBox = (h, a) => `<div class="bi-db"><p class="bi-h">${h}</p><div class="bi-q"><pre class="kc bi-sql"></pre><div class="bi-val"></div></div><p class="bi-key"></p><p class="bi-read" role="status"></p><p class="bi-h">${a}<span class="bi-n"></span></p><div class="bi-ans"></div></div>`;
 
 // The page of a course: its labs, one at a time. The last one is open again next time.
-export function breakins(v, { title, lead, labs }) {
+export function breakins(v, { title, labs }) {
   const pick = 'breakin-open';
-  v.innerHTML = `<div class="wrap bi" style="max-width:1060px"><div class="head"><h1>${esc(title)}</h1><p class="lead">${lead}</p></div>
-<div class="bi-labs"></div><div class="bi-lab"></div>
-<div class="bi-all bi-ask">${labs.map(l => `<div data-of="${l.id}"></div>`).join('')}</div><div class="bi-all">${labs.map(l => `<div data-of="${l.id}">${l.end}</div>`).join('')}</div></div>`;
+  const stack = (cls, html) => `<div class="bi-all ${cls}">${labs.map(l => `<div data-of="${l.id}">${html(l)}</div>`).join('')}</div>`;
+  v.innerHTML = `<div class="wrap one bi">${tabHead(esc(title), ['Part 1: break in', 'Part 2: repair it', 'Question and notes'])}
+<div class="bi-labs"></div><div class="one-b one-t"><div class="bi-p1"></div><div class="bi-p2"></div><div class="bi-learn" data-t="0">${halves('Question', 'Exam notes')}${stack('bi-ask', () => '')}${stack('bi-notes', l => l.end)}</div></div></div>`;
+  const tab = pageTabs(v), parts = ['.bi-p1', '.bi-p2'].map(s => v.querySelector(s));
   // The question and the notes of every lab lie on top of each other, row by row, so they stay in place from lab to lab.
   labs.forEach(l => ask(v.querySelector(`.bi-ask [data-of="${l.id}"]`), l.ask));
   const deep = [...v.querySelectorAll('.bi-all details')]; deep.forEach(d => { d.ontoggle = () => deep.forEach(x => { x.open = d.open; }); });
   const byId = id => labs.find(l => l.id === id), row = labRow(v.querySelector('.bi-labs'), [{ t: title, labs: labs.map(l => ({ id: l.id, t: `${l.title}: ${l.short}` })) }], {
     open: id => { store.set(s => { s.labs[pick] = { t: Date.now(), id }; }); open(byId(id)); }, done: id => [...byId(id).tasks.map(t => t.id), 'fix'].every(t => store.get().labs[`${id}:${t}`]),
   }), ticks = () => row.marks();
-  let box, leave = () => { };
+  let leave = () => { };
   const open = l => {
     leave(); row.show(l.id);
     v.querySelectorAll('[data-of]').forEach(x => { const on = x.dataset.of === l.id; x.classList.toggle('on', on); x.setAttribute('aria-hidden', !on); });
-    const next = document.createElement('div'); next.className = 'bi-lab'; v.querySelector('.bi-lab').replaceWith(next); box = next;
-    leave = breakin(box, l, ticks); ticks();
+    tab(0); leave = breakin(parts, l, ticks, tab); ticks();
   };
   open(labs.find(l => l.id === store.get().labs[pick]?.id) || labs[0]);
 }
 
-// Draws one lab into v, and returns a function that saves what the reader typed last. changed: runs when a task is finished or cleared.
-function breakin(v, lab, changed) {
+// Draws one lab into its two parts, and returns a function that saves what the reader typed last. changed: runs when a task is
+// finished or cleared. tab(n): opens a part.
+function breakin([one, two], lab, changed, tab) {
   const { tasks: TASKS, tests: TESTS, fixes: FIXES, start: ORIGINAL } = lab, mem = {}; // mem: what worked in part 1. Part 2 tries exactly this again
   const kind = KINDS[lab.kind], send = (code, form) => serve(lab.kind, { code, form: kind.prepare ? kind.prepare(form, lab) : form, data: lab.data });
   const key = id => `${lab.id}:${id}`, done = id => !!store.get().labs[key(id)], save = id => { if (!done(id)) store.set(s => { s.labs[key(id)] = Date.now(); }); changed(); };
-  v.innerHTML = `<div class="fig bi-1 k-${lab.kind}"><div class="bar"><b>Part 1: break in</b><span class="hintx">${esc(lab.by)}</span></div>
+  one.innerHTML = `<div class="fig bi-1 k-${lab.kind}"><div class="bar"><b>Part 1: break in</b><span class="hintx">${esc(lab.by)}</span></div>
 <div class="kq-task"><div class="bi-top"><div class="kq-nav" role="tablist" aria-label="Tasks">${TASKS.map((t, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${t.t}</span></button>`).join('')}</div><div class="kq-bar"><button class="btn sm" data-a="show">Show answer</button><button class="btn sm" data-a="reset">Start over</button></div></div><div class="dstk kq-q">${TASKS.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>
-<div class="bi-2col"><div class="bi-site">${kind.html(lab)}</div>
+<div class="bi-2col" data-t="0">${halves('The shop', 'Behind the scenes')}<div class="bi-site">${kind.html(lab)}</div>
 ${askBox(kind.heads[0], kind.heads[2])}</div>
-<div class="kq-msg" role="status"></div></div>
-
-<div class="fig bi-fix k-${lab.kind}"><div class="bar"><b>Part 2: repair it</b><span class="hintx">The shop above runs this code</span></div>
+<div class="kq-msg" role="status"></div></div>`;
+  two.innerHTML = `<div class="fig bi-fix k-${lab.kind}"><div class="bar"><b>Part 2: repair it</b><span class="hintx">The shop of part 1 runs this code</span></div>
 <div class="kq-task"><div class="kq-q"><p>Change the code until the attacks fail <b>and</b> customers can still work. Pick a repair, or write your own.</p></div></div>
 <div class="bi-try" role="group" aria-label="Repairs to try"><b>Repairs to try</b>${FIXES.map(([t], i) => `<button class="chip" data-x="${i}" aria-pressed="false">${t}</button>`).join('')}</div>
-<div class="bi-2col bi-3col"><div><p class="bi-h">The code</p>${editor(`Code of ${lab.file}`)}</div>
+<div class="bi-2col bi-3col" data-t="0">${halves('The code', 'Tests', 'Result')}<div><p class="bi-h">The code</p>${editor(`Code of ${lab.file}`)}</div>
 <div><p class="bi-h">${kind.attack}</p><div class="bi-t">${TESTS.map((t, i) => `<button data-t="${i}" aria-pressed="false"><span>${esc(t.t)}</span><b></b></button>`).join('')}</div></div>${askBox(kind.heads[1], kind.short || kind.heads[2])}</div>
 <div class="kq-bar"><button class="btn pri" data-a="check">Run the tests</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Start over</button><button class="btn" data-a="again" disabled>Attack the repaired shop</button></div><div class="kq-msg" role="status"></div></div>`;
 
-  const A = v.querySelector('.bi-1'), B = v.querySelector('.bi-fix'), $a = s => A.querySelector(s), $b = s => B.querySelector(s);
+  const A = one.firstElementChild, B = two.firstElementChild; halfTabs(A); halfTabs(B);
+  const $a = s => A.querySelector(s), $b = s => B.querySelector(s);
   const say = (fig, k, h, t) => { const m = fig.querySelector(':scope>.kq-msg'); m.className = `kq-msg ${k}`; m.innerHTML = `<b>${esc(h)}</b><span>${t}</span>`; };
   let live = ORIGINAL, cur = Math.max(0, TASKS.findIndex(t => !done(t.id))), turn = 0;
 
@@ -159,7 +161,7 @@ ${askBox(kind.heads[0], kind.heads[2])}</div>
   let res = null, pick = 0, run = 0;
   const marks = () => B.querySelectorAll('[data-x]').forEach((b, i) => { const on = FIXES[i][1] === code.get(); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
   const rows = () => {
-    B.querySelectorAll('[data-t]').forEach((b, i) => {
+    B.querySelectorAll('.bi-t button').forEach((b, i) => {
       const ok = res && TESTS[i].ok(res[i]);
       b.className = `${i === pick ? 'on' : ''} ${res ? (ok ? 'ok' : 'bad') : ''}`; b.setAttribute('aria-pressed', i === pick);
       b.querySelector('b').textContent = res ? (res[i].failed ? 'No server' : res[i].codeError ? 'The code stopped' : kind.outcome(res[i])) : `Should ${TESTS[i].bad ? 'fail' : 'work'}`;
@@ -184,20 +186,19 @@ ${askBox(kind.heads[0], kind.heads[2])}</div>
     tested = true; keep();
   }
   B.querySelectorAll('[data-x]').forEach((b, i) => { b.onclick = () => put(FIXES[i][1]); });
-  B.querySelectorAll('[data-t]').forEach((b, i) => { b.onclick = () => { pick = i; rows(); }; });
+  B.querySelectorAll('.bi-t button').forEach((b, i) => { b.onclick = () => { pick = i; rows(); }; });
   $b('[data-a=check]').onclick = test;
   $b('[data-a=show]').onclick = () => { put(FIXES[lab.answer][1]); say(B, 'tip', 'One way to do it', lab.answerTip); };
   $b('[data-a=reset]').onclick = () => { live = ORIGINAL; pick = 0; put(ORIGINAL); store.set(s => { delete s.labs[key('fix')]; }); changed(); };
   $b('[data-a=again]').onclick = () => {
-    const t = TASKS[cur]; Object.assign(steps[cur], { form: mem[t.id] || { ...fresh(t).form, ...t.answer }, out: null }); show(); go();
-    A.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const t = TASKS[cur]; Object.assign(steps[cur], { form: mem[t.id] || { ...fresh(t).form, ...t.answer }, out: null }); show(); go(); tab(0);
   };
   // At the start: what was there last time, or the first step.
   const again = tested, left = old?.code;
   put(typeof left === 'string' ? left : ORIGINAL); clearTimeout(later); later = null; tested = again;
   (async () => {
     for (const [i, st] of steps.entries()) if (st.sent) { const { out, msg } = await attempt(i, TASKS[i].code || ORIGINAL); if (st.sent && !st.out) Object.assign(st, { out, msg }); }
-    if (!v.contains(A)) return;
+    if (!A.isConnected) return;
     show(); if (again && code.get() === left) test();
   })();
   site.show(steps[cur].form); tabs(); $a('.bi-sql').innerHTML = '<i>Starting the server…</i>'; say(A, '', 'Your move', TASKS[cur].idle);

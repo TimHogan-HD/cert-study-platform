@@ -1,4 +1,4 @@
-// Draws the network map of a simulation at full size for the width it gets, so its text is never scaled down.
+// Draws the network map of a simulation for the room it gets, at full size wherever that fits.
 // Wide: devices above, zones in a row along the bottom. Narrow: one list, with a line down the side to each device.
 import { measure, halve } from './diagram-layout.js';
 
@@ -9,14 +9,14 @@ const even = n => Math.ceil(n / 2) * 2;
 const textW = n => Math.max(measure(n.label, LABEL), n.sub ? measure(n.sub, SUB) : 0);
 
 /* Returns { h, zones:[{x,y,w,h,lines,ly}], nodes:[{...node,x,y,w,h,beside}], links:[{d,text,x,y}] }. x and y are top left corners. */
-function layout(D, width) {
-  const zones = (D.zones || []).map(z => ({ ...z })), nodes = D.nodes.map(n => ({ ...n, cx: n.x, cy: n.y }));
+function layout(D, width, tight) { // tight: 1 as drawn, less to move the rows closer together
+  const zones = (D.zones || []).map(z => ({ ...z, low: z.y >= 200, y: z.y * tight, h: z.h * tight })), nodes = D.nodes.map(n => ({ ...n, cx: n.x, cy: n.y * tight }));
   const N = Object.fromEntries(nodes.map(n => [n.id, n]));
   for (const z of zones) z.in = nodes.filter(n => n.cx > z.x && n.cx < z.x + z.w && n.cy > z.y && n.cy < z.y + z.h);
   const core = nodes.filter(n => !zones.some(z => z.in.includes(n)));
-  const top = zones.filter(z => z.y < 200), low = zones.filter(z => z.y >= 200);
+  const top = zones.filter(z => !z.low), low = zones.filter(z => z.low);
   const links = D.links.map(([a, b, text]) => ({ a: N[a], b: N[b], text }));
-  return width < 620 ? narrow() : wide();
+  return width < 480 ? narrow() : wide();
 
   function wide() {
     for (const n of core) { n.beside = true; n.w = even(textW(n) + 62); n.h = ROW; n.x = Math.round(n.cx / D.w * width - n.w / 2); n.y = Math.round(n.cy - ROW / 2); }
@@ -43,7 +43,8 @@ function layout(D, width) {
     }
     for (const l of links) {
       const { a, b } = l, ax = a.x + a.w / 2, bx = b.x + b.w / 2;
-      if (Math.abs(a.cy - b.cy) < 10) { const y = a.beside ? a.y + a.h / 2 : b.y + b.h / 2; l.d = `M${a.x + a.w} ${y}H${b.x}`; const z = top.find(t => t.in.includes(a)); l.x = ((z ? z.x + z.w : a.x + a.w) + b.x) / 2; l.y = y; } // clear of the zone's edge
+      if (Math.abs(a.cy - b.cy) < 10) { const y = a.beside ? a.y + a.h / 2 : b.y + b.h / 2; l.d = `M${a.x + a.w} ${y}H${b.x}`; const z = top.find(t => t.in.includes(a)); l.x = ((z ? z.x + z.w : a.x + a.w) + b.x) / 2; l.y = y; // clear of the zone's edge
+        const w = l.text ? even(measure(l.text, LINK) + 12) : 0, from = z ? z.x + z.w : a.x + a.w; if (w > b.x - from - 2) { l.x = from + 6 + w / 2; l.y = b.y + b.h + 16; } } // no room between the two: below the box it leads to
       else if (Math.abs(ax - bx) < 2) { l.d = `M${ax} ${a.y + a.h}V${b.y}`; l.x = ax; l.y = (a.y + a.h + b.y) / 2; }
       else { const bus = low[0].y - 20; l.d = `M${ax} ${a.y + a.h}V${bus}H${bx}V${b.y}`; l.x = bx; l.y = low[0].y + 28; }
     }
@@ -51,17 +52,17 @@ function layout(D, width) {
   }
 
   function narrow() {
-    const RAIL = 22, COL = 40; let y = PAD;
+    const RAIL = 22, COL = 40, ROW = Math.round(50 - 30 * (1 - tight)), low_ = n => Math.round(n * (1 - 1.6 * (1 - tight))); let y = PAD;
     const row = (n, x, w) => { n.beside = true; n.x = x; n.y = y; n.w = w; n.h = ROW; y += ROW; };
     const zone = (z, x) => {
       z.x = x; z.w = width - x - 8; z.y = y; z.lines = measure(z.label, ZONE) > z.w - 24 ? halve(z.label) : [z.label]; z.ly = y + 20; y += 14 + 16 * z.lines.length;
-      for (const n of z.in) { row(n, x + 8, z.w - 16); y += 8; }
+      for (const n of z.in) { row(n, x + 8, z.w - 16); y += low_(8); }
       z.h = y - z.y;
     };
-    for (const z of top) { zone(z, 8); y += 36; }
+    for (const z of top) { zone(z, 8); y += Math.max(26, low_(36)); }
     core.sort((a, b) => a.cy - b.cy);
-    core.forEach((n, i) => { if (i) y += 40; row(n, 8, even(Math.max(120, textW(n) + 66))); });
-    for (const z of low) { y += 14; zone(z, 38); }
+    core.forEach((n, i) => { if (i) y += Math.max(26, low_(40)); row(n, 8, even(Math.max(120, textW(n) + 66))); });
+    for (const z of low) { y += low_(14); zone(z, 38); }
     for (const l of links) {
       const { a, b } = l;
       if (low.some(z => z.in.includes(b))) { l.d = `M${RAIL} ${a.y + a.h}V${b.y + ROW / 2}H${b.x}`; b.port = l.text; l.text = ''; }
@@ -72,17 +73,20 @@ function layout(D, width) {
   }
 }
 
-export function drawMap(D, width, icons, canOpen) {
-  const L = layout(D, width), p = n => Math.round(n) + .5;
+/* room is the height there is. A higher map first moves its rows closer together, and then gets smaller as a whole. */
+export function drawMap(D, width, room, icons, canOpen) {
+  let L = layout(D, width, 1); for (let k = .95; L.h > room && k > .7; k -= .05) L = layout(D, width, k);
+  const p = n => Math.round(n) + .5;
   const zones = L.zones.map(z => `<g class="sim-zone"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10"/>${z.lines.map((t, i) => `<text x="${z.x + 12}" y="${z.ly + 16 * i}">${esc(t)}</text>`).join('')}</g>`).join('');
   const lines = L.links.map(l => `<path class="sim-link" d="${l.d}"/>`).join('');
   const tags = L.links.filter(l => l.text).map(l => { const w = even(measure(l.text, LINK) + 12); return `<g class="sim-ll"><rect x="${Math.round(l.x - w / 2)}" y="${Math.round(l.y - 10)}" width="${w}" height="20" rx="5"/><text x="${l.x}" y="${l.y + 4.5}">${esc(l.text)}</text></g>`; }).join('');
   const nodes = L.nodes.map(n => {
-    const open = canOpen(n.id), ty = n.beside ? n.y + (n.sub ? 21 : 30) : n.y + (n.sub ? 58 : 66), tx = n.beside ? n.x + 50 : n.x + n.w / 2;
-    const ic = n.beside ? [n.x + 26, n.y + 25] : [n.x + n.w / 2, n.y + (n.sub ? 25 : 30)];
+    const open = canOpen(n.id), ty = n.beside ? n.y + n.h / 2 - 25 + (n.sub ? 21 : 30) : n.y + (n.sub ? 58 : 66), tx = n.beside ? n.x + 50 : n.x + n.w / 2;
+    const ic = n.beside ? [n.x + 26, n.y + n.h / 2] : [n.x + n.w / 2, n.y + (n.sub ? 25 : 30)];
     return `<g class="sim-node${open ? ' click' : ''}${n.beside ? ' beside' : ''}" data-n="${n.id}"${open ? ` tabindex="0" role="button" aria-label="Open ${esc(n.label)}"` : ''}>
       <rect class="sim-hit" x="${p(n.x)}" y="${p(n.y)}" width="${n.w - 1}" height="${n.h - 1}" rx="9"/><g class="sim-ic" transform="translate(${ic})">${icons[n.icon] || icons.pc}</g>
-      <text x="${tx}" y="${ty}">${esc(n.label)}</text>${n.sub ? `<text class="sub" x="${tx}" y="${ty + 18}">${esc(n.sub)}</text>` : ''}${n.port ? `<text class="sub port" x="${n.x + n.w - 12}" y="${n.y + 30}">${esc(n.port)}</text>` : ''}</g>`;
+      <text x="${tx}" y="${ty}">${esc(n.label)}</text>${n.sub ? `<text class="sub" x="${tx}" y="${ty + 18}">${esc(n.sub)}</text>` : ''}${n.port ? `<text class="sub port" x="${n.x + n.w - 12}" y="${n.y + n.h / 2 + 5}">${esc(n.port)}</text>` : ''}</g>`;
   }).join('');
-  return `<svg class="sim-map" width="${width}" height="${L.h}" viewBox="0 0 ${width} ${L.h}" role="img" aria-label="${esc(D.title || 'Network diagram')}">${zones}${lines}${tags}${nodes}</svg>`;
+  const fit = Math.min(1, (room || L.h) / L.h);
+  return `<svg class="sim-map" width="${Math.floor(width * fit)}" height="${Math.floor(L.h * fit)}" viewBox="0 0 ${width} ${L.h}" role="img" aria-label="${esc(D.title || 'Network diagram')}">${zones}${lines}${tags}${nodes}</svg>`;
 }

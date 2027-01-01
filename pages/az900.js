@@ -74,10 +74,12 @@ async function practice(el) {
   const BANK = await cert.bank(), all = Object.entries(BANK).flatMap(([obj, list]) => list.map((q, i) => ({ q, obj, id: `${obj}#b${i}` })));
   const open = () => { const miss = store.get().miss; return all.filter(x => miss[x.id] && !miss[x.id].ok); };
   let set = 'all';
-  el.innerHTML = `<div class="wrap" style="max-width:880px"><div class="head"><h1>Practice questions</h1><p class="lead">${all.length} questions in the style of the exam, ten at a time. New ones come first.</p></div><div class="seg az-sets" role="group" aria-label="Which questions"></div><div class="az-quiz"></div></div>`;
+  el.innerHTML = `<div class="wrap one"><div class="one-h"><h1>Practice questions</h1><p>${all.length} questions, ten at a time, new ones first</p><select class="az-sel" aria-label="Which questions"></select></div><div class="seg az-sets" role="group" aria-label="Which questions"></div><div class="az-quiz one-b"></div></div>`;
   const bar = () => {
     const n = open().length;
     $('.az-sets', el).innerHTML = [['all', 'All domains'], ...cert.domains.map(d => [`${d.n}`, d.name]), ['miss', `To repeat (${n})`]].map(([k, t]) => `<button data-s="${k}" class="${k === set ? 'on' : ''}" aria-pressed="${k === set}">${t}</button>`).join('');
+    const sel = $('.az-sel', el); // on a phone the same choice is one menu, because the row would take three lines
+    sel.innerHTML = $$('[data-s]', el).map(b => `<option value="${b.dataset.s}"${b.dataset.s === set ? ' selected' : ''}>${b.innerHTML}</option>`).join(''); sel.onchange = () => { set = sel.value; run(); };
     for (const b of $$('[data-s]', el)) b.onclick = () => { set = b.dataset.s; run(); };
   };
   function run() {

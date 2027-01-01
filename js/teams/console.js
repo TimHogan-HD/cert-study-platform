@@ -13,7 +13,8 @@ import { makeTenant } from '../../certs/ms700/tenant.js';
 import { COMMANDS as TEXTS } from '../../certs/ms700/commands.js';
 import { store } from '../store.js';
 import { makeSearch, findBox } from '../cmdsearch.js';
-import { commandList, toSearch } from '../cmdlist.js';
+import { commandList } from '../cmdlist.js';
+import { tabHead, pageTabs } from '../pages.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ALL = ['teams', 'graph', 'exchange', 'purview', 'sharepoint'];
 
@@ -72,7 +73,7 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 <div class="kq-ed" style="--rows:${d.frame || Math.min(lines, 14)}"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="PowerShell commands"></textarea></div>
 <div class="kq-bar"><button class="btn pri" data-a="run">Run</button>${tasks.length ? '<button class="btn" data-a="hint">Hint</button><button class="btn" data-a="answer">Show answer</button>' : d.frame ? '<button class="btn" disabled>Hint</button><button class="btn" disabled>Show answer</button>' : ''}<button class="btn" data-a="reset">Start over</button><span class="kq-key">Ctrl and Enter also runs it</span></div>
 <div class="kq-msg" role="status"></div><pre class="ps-o" tabindex="0" aria-label="Output"></pre>
-<details class="kq-sch"><summary>Who and what is in the practice company</summary>${COMPANY()}</details></div>`;
+<details class="kq-sch" data-layer="1"><summary>The practice company</summary>${COMPANY()}</details></div>`;
   const $ = s => el.querySelector(s), ta = $('textarea'), pre = $('.kq-ed pre'), msg = $('.kq-msg'), out = $('.ps-o');
   const draw = () => { pre.innerHTML = paint(ta.value) + '\n'; pre.scrollTop = ta.scrollTop; }, set = q => { ta.value = q; draw(); };
   const say = (kind, head, t = '') => { msg.className = `kq-msg ${kind}`; msg.innerHTML = `<b>${esc(head)}</b>${t ? `<span>${t}</span>` : ''}`; };
@@ -104,20 +105,21 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function pwshPage(v, cert) {
   const { COMMANDS: LIST, AREAS } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs(), runs = new Set([...Object.values(CMDS).map(c => c.name), ...COMMANDS].map(x => x.toLowerCase()));
-  v.innerHTML = `<div class="wrap"><div class="head lab kq-head"><h1>PowerShell console</h1><button class="btn sm" data-a="find">Find a command</button><p class="lead">Practice the commands of a Teams administrator on Contoso, a made-up company. Nothing leaves your browser, and nothing can break.</p></div>
-<div class="kq-pick"><div id="psset"></div></div><div id="psbox" class="kq-frame"></div>
-<h2>Find a command</h2><div id="psfind"></div><div id="pslist"></div><div class="callout note"><b>Practice output</b> The real modules know more commands and settings, and their output can look different.</div></div>`;
+  v.innerHTML = `<div class="wrap one">${tabHead('PowerShell console', ['Console', 'Find a command', 'About this console'])}<div class="one-b one-t">
+<div class="kq-pg"><div id="psset"></div><div id="psbox" class="kq-frame"></div></div>
+<div class="one-find" data-list><div id="psfind"></div><div id="pslist"></div></div>
+<div class="one-s one-txt"><p>Practice the commands of a Teams administrator on Contoso, a made-up company. Nothing leaves your browser, and nothing can break.</p><p>The real modules know more commands and settings, and their output can look different.</p></div></div></div>`;
+  const tab = pageTabs(v);
   const box = v.querySelector('#psbox'), start = q => pwsh(box, { frame: 6, start: q });
   const row = await exerciseRow(v.querySelector('#psset'), cert, { free: 'Write your own commands', key: 'ps:', open: d => (d ? pwsh(box, { ...d, frame: 6 }) : start('Get-Team | Sort-Object DisplayName')) });
   // A script gets the Try it button when it runs from start to end on a fresh practice company.
   const ok = new Map(), can = q => { if (!ok.has(q)) { try { run(q, CMDS, makeContext()); ok.set(q, true); } catch { ok.set(q, false); } } return ok.get(q); };
   commandList(v.querySelector('#pslist'), LIST, AREAS, { no: c => !runs.has(c.toLowerCase()), noun: true, note: 'Point at a command, or tap it, to see what it does.', out: 'Outlined ones are in the lessons, but this console can\'t run them.' });
-  v.querySelector('[data-a=find]').onclick = () => toSearch(v);
   findBox(v.querySelector('#psfind'), v.querySelector('#pslist'), {
     search: makeSearch({ COMMANDS: LIST, JOBS, WORDS, RULES }), code, can,
     hint: 'Key words, a goal, or a command',
     eg: ['stop people from recording', 'who owns a team', 'give someone a phone number', 'block a company', 'someone left the company'],
     intro: 'Names such as Marketing or ana.lima@contoso.com belong to the practice company. Put your own in their place.',
-    pick(q) { row.show('free'); start(q); box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.querySelector('textarea').focus({ preventScroll: true }); },
+    pick(q) { tab(0); row.show('free'); start(q); box.querySelector('textarea').focus({ preventScroll: true }); },
   });
 }

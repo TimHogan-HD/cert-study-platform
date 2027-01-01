@@ -3,6 +3,7 @@
  * tools/smoke.js — open every page and click through every interactive feature.
  *
  *   node tools/smoke.js [filter]      only scenarios whose "route  name" contains filter
+ *   --shard 1/4                       only this part of them
  *
  * First, every route is opened at desktop and phone width: it must render, log no
  * errors, and not scroll sideways. Then each scenario acts the way a student would
@@ -28,8 +29,25 @@ const actor = p => async (fig, re) => { await p.click(`${fig} [data-a=check]`); 
 const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}'));
 const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(100); await ready(p); };
 
+/* Opens the tab, the group and the part that hold an element, by the buttons a reader uses. A page of one screen keeps them apart. */
+async function reveal(loc) {
+  await loc.waitFor({ state: 'attached' });
+  await loc.evaluate(el => {
+    const nth = x => [...x.parentElement.children].indexOf(x), press = (root, s) => root.querySelector(s)?.click(), gone = e => !e.checkVisibility();
+    const pane = el.closest('.one-t>*'); if (pane && !pane.classList.contains('on')) press(pane.closest('.one'), `.one-h [data-tab="${nth(pane)}"]`);
+    const group = el.closest('.gl-g'); if (group && !group.classList.contains('on')) press(group.closest('.one'), `[data-g="${[...group.parentElement.querySelectorAll('.gl-g')].indexOf(group)}"]`);
+    for (const b of el.closest('[data-t]:has(>.one-half)')?.querySelectorAll(':scope>.one-half button') || []) if (gone(el)) b.click();
+    for (const b of el.closest('.one')?.querySelectorAll('[data-sw],[data-v],.pbq-host .seg button') || []) if (gone(el) && !el.closest('.pg-off')) b.click(); // a narrow window shows the task or the tool
+    for (const way of ['first', 'last']) for (let i = 0; i < 9 && el.closest('.pg-off'); i++) el.closest('.one').querySelectorAll(`.pgn.on button:${way}-child`).forEach(b => { if (b.checkVisibility()) b.click(); });
+  });
+  return loc;
+}
+/* Every press and every text of a scenario goes through reveal(). */
+const revealing = p => { for (const m of ['click', 'fill', 'check', 'uncheck', 'hover', 'selectOption']) { const act = p[m].bind(p); p[m] = async (s, ...a) => { if (await p.locator('.wrap.one').count()) await reveal(p.locator(s).first()); return act(s, ...a); }; } return p; };
+
 /* Opens a topic of a command list: an area and a button, or the drop-down menu on a phone. */
 async function openList(p, name) {
+  await reveal(p.locator('.cmdl')).catch(() => {});
   if (!await p.isVisible('.cmdl-a')) return p.selectOption('.cmdl select', { label: name });
   const pick = p.locator('.cmdl-i button', { has: p.locator('b').getByText(name, { exact: true }) });
   await p.locator('.cmdl-a button').nth(await pick.evaluate(b => [...b.closest('.cmdl-i').children].indexOf(b.parentElement))).click();
@@ -45,32 +63,38 @@ async function run(p, scope, cmd) {
   return p.locator(`${scope} .term`).textContent();
 }
 
+/* A form of several parts has its Save button on the last one. */
+const saveForm = async p => { for (let i = 0; i < 9 && !await p.locator('.po-bar [data-a=save]').isVisible(); i++) await p.click('.po-bar [data-a=next]'); await p.click('.po-bar [data-a=save]'); };
+
+/* The menu of a practice portal is a drop-down when the window is small. */
+const menuTo = async (p, a) => { const m = await reveal(p.locator('.po-nav')); if (await m.locator('select').isVisible()) await m.locator('select').selectOption(a); else await p.click(`.po-menu [data-p="${a}"]`); };
+
 /* Follows "Show me how" of every task of a portal lab through the page. Every task must be accepted, and nothing else broken. */
 async function followLab(p, lab, course) {
-  await p.locator(`[data-id="${lab.id}"]`).click();
-  const view = p.locator('.po-view'), step = async ([op, a, v]) => {
-    if (op === 'go') await p.locator(`.po-menu [data-p="${a}"]`).click();
-    if (op === 'row') await view.locator('.po-row', { hasText: a }).first().click();
-    if (op === 'act') await view.locator('[data-act]').getByText(a, { exact: true }).click();
+  await p.click(`[data-id="${lab.id}"]`);
+  const view = p.locator('.po-view'), in_ = async l => (await reveal(l), l), step = async ([op, a, v]) => {
+    if (op === 'go') await menuTo(p, a);
+    if (op === 'row') await (await in_(view.locator('.po-row', { hasText: a }).first())).click();
+    if (op === 'act') await (await in_(p.locator('.po-main [data-act]').getByText(a, { exact: true }))).click();
     if (op === 'set') {
       const f = view.locator(`[data-f="${a}"]`), tab = view.locator(`.po-steps [data-s="${await f.evaluate(x => x.closest('[data-step]').dataset.step)}"]`);
-      if (await tab.count()) await tab.click();
+      if (await tab.count()) await tab.click(); await in_(f);
       if (await f.locator('select').count()) await f.locator('select').selectOption({ label: v });
       else if (Array.isArray(v)) for (const c of await f.locator('.po-many input').all()) await c.setChecked(v.includes(await c.getAttribute('value')));
       else if (typeof v === 'boolean') await f.locator('input').setChecked(v);
       else await f.locator('input,textarea').fill(v);
     }
-    if (op === 'save') { const last = view.locator('.po-steps [data-s]').last(); if (await last.count()) await last.click(); await view.locator('[data-a=save]').click(); }
+    if (op === 'save') { const last = view.locator('.po-steps [data-s]').last(); if (await last.count()) await last.click(); await saveForm(p); }
     assert(!await p.locator('.po-say.bad').count(), `${lab.id}: ${op} ${a || ''} is refused: ${await p.locator('.po-say').textContent()}`);
   };
   for (const [i, t] of lab.tasks.entries()) {
     for (const s of t.how) await step(s);
-    await p.locator('[data-a=check]').click();
+    await p.click('[data-a=check]');
     assert(await p.locator(`.po-tasks [data-t="${i}"].ok`).count(), `${lab.id}: task ${i + 1} is not accepted after its own steps`);
   }
-  assert(await p.locator('.po-tasks>ol>li.ok').count() === lab.tasks.length && !await p.locator('.po-score span').count(), `${lab.id}: ${await p.locator('.po-score').textContent()}`);
+  assert(await p.locator('.po-tb>ol>li.ok').count() === lab.tasks.length && !await p.locator('.po-score span').count(), `${lab.id}: ${await p.locator('.po-score').textContent()}`);
   assert((await saved(p)).courses[course].pbq[lab.id].best === 100, `${lab.id}: the result is not saved`);
-  await p.locator('[data-a=list]').click();
+  await p.click('[data-a=list]');
 }
 
 /* Every query task, settings screen and row picker of a lesson must accept the answer it shows. */
@@ -287,7 +311,7 @@ const SCENARIOS = [
     await p.click('.side .nav a.on');
     assert(await p.evaluate(() => scrollY) === 0, 'the page stayed where it was');
   }],
-  ...['subnet', 'pages/az900.html#day-1'].map(r => [r, 'a long page has buttons to its top and its end, and a short one has none', async p => {
+  ...['obj-1-2', 'pages/az900.html#day-1'].map(r => [r, 'a long page has buttons to its top and its end, and a short one has none', async p => {
     const [up, down] = [p.locator('.jump button').first(), p.locator('.jump button').last()], gap = () => p.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
     assert(await up.isDisabled(), 'it offers the top at the top');
     await down.click(); await p.waitForTimeout(100);
@@ -350,7 +374,7 @@ const SCENARIOS = [
     await p.click('.fbk [data-a=why]');
     await p.waitForFunction(() => /Stubbed: The learner got this practice question wrong/.test(document.querySelector('.tu-log').textContent));
     await go(p, '#review');
-    await p.waitForFunction(() => /1 missed question waiting/.test(document.querySelector('#rvinfo').textContent));
+    await p.waitForFunction(() => /1 missed question waiting/.test(document.querySelector('#rvinfo')?.textContent));
   }, TUTOR],
   ['obj-1-1', 'a lucky guess returns in Mixed review until answered sure', async p => {
     const open = async () => Object.values((await saved(p)).miss).filter(m => !m.ok).length;
@@ -364,7 +388,7 @@ const SCENARIOS = [
     await p.click('.conf [data-g="1"]');
     assert(await open() === 1, 'marking a guess after answering did not reopen it');
     await go(p, '#review');
-    await p.waitForFunction(() => /1 lucky guess waiting/.test(document.querySelector('#rvinfo').textContent));
+    await p.waitForFunction(() => /1 lucky guess waiting/.test(document.querySelector('#rvinfo')?.textContent));
     // The guess is somewhere in the shuffled set; answering the set right and sure clears it.
     while (await p.locator('.q .qhd').count()) { await answer(p, true); await p.click('.fbk [data-a=next]'); }
     assert(await open() === 0, 'a right, sure answer did not clear the guess');
@@ -610,18 +634,17 @@ const SCENARIOS = [
     for (const lab of (await import(pathToFileURL(path.join(ROOT, `certs/${c}/${f}.js`)).href)).default) await followLab(p, lab, c);
   }]),
   ['sc200.html#labs', 'a portal lab says what is missing, and what was broken', async p => {
-    await p.locator('[data-id=lab-spray]').click();
-    await p.locator('.po-menu [data-p=analytics]').click();
-    await p.locator('[data-act="0"]').click();
-    await p.locator('.po-steps [data-s]').last().click();
-    await p.locator('[data-a=save]').click();
+    await p.click('[data-id=lab-spray]');
+    await menuTo(p, 'analytics');
+    await p.click('[data-act="0"]');
+    await p.locator('.po-steps [data-s]').last().click(); await saveForm(p);
     assert(/Name is still empty/.test(await p.locator('.po-say.bad').textContent()), 'an empty form is saved');
-    await p.locator('[data-a=back]').click();
-    await p.locator('.po-row').first().click();
-    await p.locator('.po-view [data-act]').getByText('Disable', { exact: true }).click();
-    await p.locator('[data-a=check]').click();
+    await p.click('[data-a=back]');
+    await p.click('.po-row >> nth=0');
+    await (await reveal(p.locator('.po-main [data-act]').getByText('Disable', { exact: true }))).click();
+    await p.click('[data-a=check]');
     assert(/0 of 4/.test(await p.locator('.po-score').textContent()) && /must stay enabled/.test(await p.locator('.po-score').textContent()), 'turning off a good rule goes unnoticed');
-    await p.locator('[data-a=reset]').click();
+    await p.click('[data-a=reset]');
     assert(!await p.locator('.po-score').textContent(), 'Start over keeps the old result');
   }],
   ...[['sc200', 32, 6], ['ms700', 28, 7]].map(([c, lessons, labs]) => [`${c}.html#plan`, 'the plan holds every lesson, the labs, and two full exams', async p => {
@@ -764,7 +787,7 @@ const SCENARIOS = [
   ['netlab', 'the first labs move on by themselves, open their network, and a cable opens its packets', async p => {
     await p.waitForSelector('.nl-d'); const now = () => p.textContent('.nl-labs .on'); assert(/^Lab 1Ping/.test(await now()), 'the first lab is not marked'); await run(p, '.nl-dev', 'ping srv1');
     await p.waitForFunction(() => /^Lab 2/.test(document.querySelector('.nl-labs .on').textContent)); assert(await p.locator('.nl-labs .done').count() === 1, 'the first lab is not done'); await p.click('[data-lab=m0]'); assert(/^Lab 1/.test(await now()), 'the labs do not go back'); await p.click('[data-lab=m5]'); await p.click('[data-p=fit]'); assert(await p.locator('.nl-d[data-d=FW1]').count(), 'the network of a lab does not open');
-    await p.click('[data-p=nets]'); assert(await p.locator('.nl-pop').isVisible(), 'the networks do not open'); await p.keyboard.press('Escape'); assert(!await p.locator('.nl-pop').isVisible(), 'Escape does not close the networks');
+    await p.click('[data-p=nets]'); assert(await p.locator('[data-for=nets]').isVisible(), 'the networks do not open'); await p.keyboard.press('Escape'); assert(!await p.locator('[data-for=nets]').isVisible(), 'Escape does not close the networks');
     await p.locator('[data-c]').first().press('Enter'); assert(await p.locator('.nl-pk').isVisible() && !await p.locator('.nl-dev').isVisible(), 'a cable does not open its packets');
     await p.click('.nl-side [data-t=set]'); assert(await p.locator('.nl-ends').isVisible(), 'the ports of the cable are missing'); await p.click('.nl-d[data-d=R1]'); assert(/Interface/.test(await p.textContent('.nl-dev')), 'the ports of R1 are missing');
   }],
@@ -787,7 +810,7 @@ const SCENARIOS = [
     const moved = act => p.evaluate(async ([list, sel]) => { const box = () => list.map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }), was = box(), out = new Set(); document.querySelector(sel).click(); for (const t0 = performance.now(); performance.now() - t0 < 500;) { await new Promise(requestAnimationFrame); box().forEach((b, i) => { if (b !== was[i]) out.add(list[i]); }); } return [...out].join(' '); }, [parts, act]);
     for (const t of ['pk', 'set', 'console', 'pk']) { const m = await moved(`.nl-side [data-t=${t}]`); assert(!m, `${m} moves on the way to ${t}`); } const m = await moved('.pa-r[data-no]'); assert(!m, `${m} moves when a packet opens`);
   }, MOTION],
-  ['secplus.html#packets', 'hands-on practice has no amber bars', async p => { await p.waitForSelector('.cs .kq-task'); assert(!await p.locator('.turn').count(), 'the packet lab has an amber bar'); await p.goto(new URL('/netplus.html#subnet', p.url()).href); await p.waitForSelector('[data-w] .fig'); assert(!await p.locator('.turn').count(), 'the subnetting page has an amber bar'); }],
+  ['secplus.html#packets', 'hands-on practice has no amber bars', async p => { await p.waitForSelector('.cs .kq-task'); assert(!await p.locator('.turn').count(), 'the packet lab has an amber bar'); await p.goto(new URL('/netplus.html#subnet', p.url()).href); await p.waitForSelector('.one-t>.on'); assert(!await p.locator('.turn').count(), 'the subnetting page has an amber bar'); }],
   ['secplus.html#packets', 'every capture: a wrong packet gets a reason, the shown answers are accepted, and the next capture opens', async p => {
     await p.waitForSelector('.pa-r[data-no]'); const msg = () => p.textContent('.cs>.kq-msg'), n = await p.locator('.cs-labs .lr-r button').count();
     await p.locator('.pa-r[data-no]').first().click(); await p.click('[data-a=check]'); assert(/does not prove it/.test(await msg()), 'a wrong packet is accepted');
@@ -838,7 +861,7 @@ const SCENARIOS = [
   }],
   ['subnet', 'the calculator recomputes', async p => {
     const calc = p.locator('[data-w=calc]');
-    await calc.locator('input').first().fill('172.16.5.200');
+    await (await reveal(calc.locator('input').first())).fill('172.16.5.200');
     await p.waitForTimeout(150);
     assert(/172\.16\./.test(await calc.textContent()), 'calculator did not use the new address');
   }],
@@ -846,12 +869,12 @@ const SCENARIOS = [
     const n = await p.locator('.pbq-card').count();
     assert(n >= 23, `only ${n} PBQs listed`);
     for (let i = 0; i < n; i++) {
-      await p.locator('.pbq-card').nth(i).click();
+      await p.click(`.pbq-card >> nth=${i}`);
       const check = p.locator('.pbq-host [data-a=check]').first();
       await check.waitFor();
       await check.click();
       await p.click('[data-a=back]');
-      await p.waitForSelector('.pbq-card');
+      await p.waitForSelector('.pbq-card', { state: 'attached' });
     }
   }],
   ['pbq', 'every answer grid scores full marks when solved, and says so', async p => {
@@ -866,7 +889,7 @@ const SCENARIOS = [
       await p.click('.pbq-host [data-a=check]');
       assert(/100%/.test(await p.textContent('.pbq-score')), `${q.id} does not reach 100%`);
       await p.click('[data-a=back]');
-      await p.waitForSelector('.pbq-card');
+      await p.waitForSelector('.pbq-card', { state: 'attached' });
     }
   }],
   ['pbq', 'quarantine: the deny only works above the permits', async p => {
@@ -887,7 +910,7 @@ const SCENARIOS = [
     await p.click('[data-m=full]');
     assert(/1 of 90/.test(await p.textContent('.ex-pos')), 'full exam is not 90 questions');
     for (let i = 0; i < 6; i++) await p.click('.ex-foot [data-a=next]');
-    await p.locator('.ex-body .opt').first().click();
+    await p.click('.ex-body .opt >> nth=0');
     await p.click('.conf [data-g="1"]');
     await p.click('[data-a=flag]');
     await p.click('.ex-top [data-a=review]');
@@ -897,11 +920,11 @@ const SCENARIOS = [
     const s = await saved(p), [[id, a]] = Object.entries(s.ans);
     assert(Object.keys(s.ans).length === 1 && a.v < 1 && s.miss[id] && !s.miss[id].ok, 'the guessed exam answer was not sent to Mixed review');
     await go(p, '#review');
-    await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
+    await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo')?.textContent));
   }],
   ...[['sc200.html#kql'], ['ms700.html#pwsh'], ['netplus.html#lab'], ['secplus.html#commands'], ['ms700.html#pwsh', 'phone']].map(([route, phone]) => [route, `the command list says what each topic is and shows one at a time${phone ? ', from a menu on a phone' : ''}, at one height`, async p => {
     if (phone) await p.setViewportSize({ width: 390, height: 844 });
-    await p.waitForSelector('.cmdl-in');
+    await reveal(p.locator('.cmdl-in'));
     const high = () => p.locator('.cmdl').evaluate(x => x.offsetHeight), before = await high(), names = await p.locator('.cmdl-i b').allTextContents();
     assert(await p.isVisible('.cmdl-a') === !phone && await p.isVisible('.cmdl select') === !!phone, 'the wrong kind of menu shows');
     for (const n of [names[names.length - 1], names[1]]) {
@@ -910,12 +933,10 @@ const SCENARIOS = [
       assert(await high() === before, 'the list changes height');
     }
     if (!phone) assert(before < 660, `the list is ${before}px high`);
-    const find = p.locator('[data-a=find]'); if (!await find.count()) return;
-    await find.click(); await p.waitForFunction(ph => document.querySelector('.cfind').getBoundingClientRect().top >= 52 && (ph || document.querySelector('.cmdl-i').getBoundingClientRect().top < innerHeight / 2), phone);
   }]),
   ['ms700.html#pwsh', 'a command explains itself on hover, on tap, and in the editor', async p => {
     const tip = async what => { await p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 }); };
-    await p.waitForSelector('.cmdl');
+    await reveal(p.locator('.cmdl'));
     await openList(p, 'Teams');
     await p.hover('.ps-k code:text-is("Get-Team")'); await tip('Get-Team');
     await openList(p, 'Call queues');
@@ -927,7 +948,7 @@ const SCENARIOS = [
   }],
   ['sc200.html#kql', 'a word of KQL explains itself in the list, in the editor, and in a lesson, but not in a quiz', async p => {
     const tip = what => p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 });
-    await p.waitForSelector('.cmdl');
+    await reveal(p.locator('.cmdl'));
     await openList(p, 'Count and group');
     await p.hover('.ps-k code:text-is("arg_max()")'); await tip('arg_max()');
     await p.fill('.kq-ed textarea', 'AlertInfo | summarize count()');
@@ -945,7 +966,7 @@ const SCENARIOS = [
     for (let i = 0; i < 5; i++) { assert(!await p.locator('.ex-body .opt').count(), `question ${i + 1} is not a PBQ`); sims += await p.locator('.ex-body .simx, .ex-body [class*=sim]').count() ? 1 : 0; await p.click('.ex-foot [data-a=next]'); }
     assert(/6 of 90/.test(await p.textContent('.ex-pos')) && await p.locator('.ex-body .opt').count() >= 4, 'multiple choice does not follow the PBQs');
     assert(sims === 1, `${sims} simulations instead of one`);
-    await p.locator('.ex-body .opt').first().click();
+    await p.click('.ex-body .opt >> nth=0');
     await p.click('.ex-top [data-a=review]');
     await p.click('.ex-rev [data-a=submit]');
     await p.waitForFunction(() => (JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').courses?.secplus?.exams || []).length === 1);
@@ -1005,7 +1026,7 @@ const SCENARIOS = [
       await p.click(`[data-lab=${lab}]`); await p.waitForFunction(() => document.querySelector('.bi-read').textContent);
       const at = {}, look = async (fig, why) => {
         await p.waitForTimeout(60);
-        const now = await p.evaluate(f => { const F = document.querySelector(f), top = F.getBoundingClientRect().top; return ['.bi-2col', '.bi-db .bi-read', '.bi-db .bi-ans', '.bi-t button:last-child', ':scope>.kq-bar', ':scope>.kq-msg'].map(s => [s, F.querySelector(s)]).filter(([, e]) => e).map(([s, e]) => [s, Math.round(e.getBoundingClientRect().top - top)]); }, fig);
+        const now = await p.evaluate(f => { const F = document.querySelector(f), top = F.getBoundingClientRect().top; return ['.bi-2col', '.bi-db .bi-read', '.bi-db .bi-ans', '.bi-t button:last-child', ':scope>.kq-bar', ':scope>.kq-msg'].map(s => [s, F.querySelector(s)]).filter(([, e]) => e?.checkVisibility()).map(([s, e]) => [s, Math.round(e.getBoundingClientRect().top - top)]); }, fig);
         for (const [s, y] of now) { const k = fig + s; at[k] ??= y; assert(Math.abs(at[k] - y) <= 1, `${lab}: ${k} moved by ${y - at[k]}px (${why})`); }
       };
       for (const i of [0, 1, 2]) {
@@ -1015,13 +1036,13 @@ const SCENARIOS = [
       }
       for (let x = 0; x < await p.locator('[data-x]').count(); x++) {
         await p.click(`[data-x="${x}"]`); await look('.bi-fix', `repair ${x}`); await p.click('.bi-fix [data-a=check]'); await p.waitForSelector('.bi-fix>.kq-msg:is(.ok,.bad,.tip)');
-        for (let t = 0; t < 6; t++) { await p.click(`[data-t="${t}"]`); await look('.bi-fix', `repair ${x}, test ${t + 1}`); }
+        for (let t = 0; t < 6; t++) { await p.click(`.bi-t [data-t="${t}"]`); await look('.bi-fix', `repair ${x}, test ${t + 1}`); }
       }
-      if (width > 1000) for (const f of ['.bi-1', '.bi-fix']) { const h = await p.locator(f).evaluate(x => x.offsetHeight); assert(h <= height - 56, `${lab} ${f} is ${h}px tall`); }
+      if (width > 1000) for (const f of ['.bi-1', '.bi-fix']) { const h = await p.locator(f).evaluate(x => x.offsetHeight); assert(h <= height - 150, `${lab} ${f} is ${h}px tall`); }
     }
   }]),
   ['secplus.html#commands', 'the command search finds a goal, and a command explains itself', async p => {
-    await p.waitForSelector('#cfindq');
+    await reveal(p.locator('#cfindq'));
     await p.locator('#clist .on code[data-cmd="1"]').first().hover();
     assert(await p.locator('#cmdtip.on').count() === 1, 'a command in the list does not explain itself');
     await p.fill('#cfindq', 'has this file been changed');
@@ -1029,7 +1050,7 @@ const SCENARIOS = [
     assert(await p.isHidden('#clist') && await p.locator('.cfind-c dt').count() > 0, 'the results do not take the place of the list');
   }],
   ['sc200.html#kql', 'the search turns a goal into a query, and Try it runs it', async p => {
-    await p.waitForSelector('#cfindq');
+    await reveal(p.locator('#cfindq'));
     await p.fill('#cfindq', 'who clicked the phishing link');
     assert(await p.textContent('.cfind-j h3') === 'Find who clicked a link', 'the wrong goal comes first');
     assert(await p.isHidden('#kqlist') && await p.locator('.cfind-c dt').count() > 0, 'the results do not take the place of the list');
@@ -1039,7 +1060,7 @@ const SCENARIOS = [
     assert(await p.locator('.kq-out tbody tr').count() === 2, 'the query does not find the two clicks');
   }],
   ['ms700.html#pwsh', 'the search turns a goal into commands, and Try it runs them', async p => {
-    await p.waitForSelector('#cfindq');
+    await reveal(p.locator('#cfindq'));
     await p.fill('#cfindq', 'stop people from recording');
     assert(await p.textContent('.cfind-j h3') === 'Stop people from recording meetings', 'the wrong job comes first');
     assert(await p.isHidden('#pslist') && await p.locator('.cfind-c dt').count() > 0, 'the results do not take the place of the list');
@@ -1055,7 +1076,7 @@ const SCENARIOS = [
     assert(await p.locator('.cfind-j').count() > 0, 'an example does not search');
   }],
   ['netplus.html#lab', 'the command search finds a goal, and Run types it in the right console', async p => {
-    await p.waitForSelector('#cfindq');
+    await reveal(p.locator('#cfindq'));
     await p.fill('#cfindq', 'move a pc to another vlan');
     assert(await p.textContent('.cfind-j h3') === 'Put a port in a VLAN', 'the wrong job comes first');
     await p.locator('.cfind-j [data-run]').first().click();
@@ -1064,7 +1085,7 @@ const SCENARIOS = [
     await p.fill('#cfindq', 'what is my ip');
     // PowerShell first, then cmd: each Run starts the right shell on the PC.
     for (const [i, want] of [[1, /PS C:[^>]*>Get-NetIPAddress/], [0, /system32>ipconfig\n[\s\S]*Default Gateway/]]) {
-      await p.locator('.cfind-j').first().locator('[data-run]').nth(i).click();
+      await (await reveal(p.locator('.cfind-j').first().locator('[data-run]').nth(i))).click();
       await p.waitForFunction(r => new RegExp(r).test(document.querySelector('.term').textContent.replace(/> /g, '>')), want.source);
     }
     await p.fill('#cfindq', 'block traffic with an access list');
@@ -1090,7 +1111,7 @@ const SCENARIOS = [
     assert(!/people/.test(await run('Remove-Item people.txt\nGet-ChildItem')), 'the file is still there');
   }],
   ['netplus.html#lab', 'a command explains itself in the console and in the list', async p => {
-    await p.waitForSelector('#lablist [data-cmd="1"]');
+    await reveal(p.locator('#lablist [data-cmd="1"]').first());
     const tip = async name => { await p.waitForSelector('#cmdtip.on'); assert((await p.textContent('#cmdtip b')) === name, `the tip is not about ${name}`); };
     await openList(p, 'Show your IP address and network card');
     await p.locator('#lablist code', { hasText: 'show ip interface brief' }).hover(); await tip('show ip interface brief');
@@ -1109,9 +1130,9 @@ const SCENARIOS = [
     const pos = () => p.textContent('.ex-pos'), next = () => p.click('.ex-foot [data-a=next]');
     await p.click('[data-m=full]');
     assert(/1 of 50.*Case study/.test(await pos()), 'the full exam does not start with a case study');
-    await p.locator('.ex-tabs button').last().click();
+    await p.click('.ex-tabs button:last-child');
     assert(await p.locator('.ex-tab:visible').count() === 1, 'the case shows more than one tab');
-    await p.locator('.ex-body .opt').first().click();
+    await p.click('.ex-body .opt >> nth=0');
     await p.click('.conf [data-g="1"]');
     await p.click('.ex-top [data-a=review]');
     await p.click('.ex-rev [data-a=submit]');
@@ -1119,7 +1140,7 @@ const SCENARIOS = [
     await p.click('.ex-top [data-a=review]');
     assert(await p.locator('.ex-grid button').count() === 41, 'the review shows questions from another part');
     await p.click('.ex-rev [data-a=submit]');
-    await p.locator('.ex-body .opt').first().click();
+    await p.click('.ex-body .opt >> nth=0');
     await next();
     assert(/49 of 50/.test(await pos()) && await p.isDisabled('.ex-foot [data-a=prev]'), 'a yes or no answer can be changed');
     for (let i = 0; i < 3; i++) await next();
@@ -1142,7 +1163,7 @@ const SCENARIOS = [
   }]),
   ['secplus.html#pbq', 'every simulation is solved by its fix, and not by a tempting shortcut', async p => {
     p.on('dialog', d => d.accept());
-    assert(await p.locator('.pbq-card').count() === 24 && await p.locator('.pbq-h').count() === 2, 'the page does not list 24 PBQs in two groups');
+    assert(await p.locator('.pbq-card').count() === 24 && await p.locator('.gl-g').count() === 2, 'the page does not list 24 PBQs in two groups');
     const score = async want => { await p.click('.pbq-host [data-a=check]'); const s = (await p.textContent('.pbq-score')).trim(); assert(s.startsWith(want), `scores "${s}", not ${want}`); };
     const list = async n => {
       if (!await p.locator('[data-w=FW1]').count()) { await p.click('.sim-node[data-n=FW1]'); await p.click('[data-w=FW1] .sim-tabs button:has-text("Access Control List")'); }
@@ -1190,7 +1211,7 @@ const SCENARIOS = [
   ['acronyms', 'search filters the list and quiz mode starts', async p => {
     await p.fill('.acr-q', 'OSPF');
     assert(await p.locator('.acr .ac').count() < 5, 'search did not filter');
-    await p.click('.acr-bar [data-m=quiz]');
+    await p.click('.one-h [data-m=quiz]');
     assert(await p.locator('#acr button').count() > 1, 'quiz mode did not start');
   }],
   ['pages/az900.html', 'days, sections and topics open from the menu and by address', async p => {
@@ -1309,12 +1330,12 @@ const SCENARIOS = [
   }, MOTION]),
   // [page, what opens a screen inside it]. Without the second, the row only scrolls up.
   ...[
-    ...['', 'sc200.html', 'ms700.html', 'secplus.html'].flatMap(c => [...(c ? ['labs'] : []), 'pbq', 'exam', 'acronyms', 'review', 'plan'].map(h => [c ? `${c}#${h}` : h, { pbq: '.pbq-card', labs: '.pbq-card', exam: '.ex-mode', acronyms: '.acr-bar [data-m=quiz]' }[h]])),
+    ...['', 'sc200.html', 'ms700.html', 'secplus.html'].flatMap(c => [...(c ? ['labs'] : []), 'pbq', 'exam', 'acronyms', 'review', 'plan'].map(h => [c ? `${c}#${h}` : h, { pbq: '.pbq-card', labs: '.pbq-card', exam: '.ex-mode', acronyms: '.one-h [data-m=quiz]' }[h]])),
     ['pages/az900.html#exam', '.ex-mode'], ['pages/az900.html#practice'], ['obj-1-2', '.tabs [data-t=quiz]'], ['secplus.html#packets', '.cs-labs button'], ['secplus.html#breakin', '.bi-labs button'], ['netlab'], ['sc200.html#kql'], ['ms700.html#pwsh'],
   ].map(([r, inside]) => [r, 'a press on the open page in the menu changes only the page, with motion on', async p => {
     await p.setViewportSize({ width: 1440, height: 810 });
     if (!await p.locator('.side .nav a.on').count()) return; // not a page of this course
-    if (inside) { await p.locator(inside).nth(1).or(p.locator(inside).first()).first().click(); await p.waitForTimeout(300); }
+    if (inside) { await (await reveal(p.locator(inside).first())).click(); await p.waitForTimeout(300); }
     await p.evaluate(() => scrollTo({ top: 300, behavior: 'instant' })); await p.waitForTimeout(300);
     p.on('dialog', d => d.accept());
     const bad = await goBack(p); assert(!bad.length, bad.join('; '));
@@ -1397,7 +1418,7 @@ async function pool(items, work) {
 }
 
 (async () => {
-  const filter = process.argv[2] || '';
+  const args = process.argv.slice(2), at = args.indexOf('--shard'), SHARD = (at < 0 ? '1/1' : args.splice(at, 2)[1]).split('/').map(Number), filter = args[0] || '';
   const { chromium } = loadPlaywright();
   const server = await serve(ROOT);
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -1417,7 +1438,7 @@ async function pool(items, work) {
       await wire(ctx);
       if (mode === TUTOR) await tutorOn(ctx);
       if (mode === SYNC) await syncOn(ctx);
-      const page = await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m));
+      const page = revealing(await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m)));
       await act(page, async () => {
         const other = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
         others.push(other);
@@ -1464,7 +1485,7 @@ async function pool(items, work) {
       assert(bad.over <= 1, `scrolls sideways by ${bad.over}px`);
     }]));
     const scen = SCENARIOS.map(([route, name, act, mode]) => [`${route}  ${name}`, route, { width: 1280, height: 900 }, act, mode]);
-    await pool([...scen, ...sweep], a => attempt(...a));
+    await pool([...scen, ...sweep].filter((_, i) => i % SHARD[1] === SHARD[0] - 1), a => attempt(...a));
   } finally {
     await browser.close();
     server.close();

@@ -22,6 +22,9 @@ export function bindConf(root, onSet) {
   bs.forEach(b => b.onclick = () => { bs.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); onSet(!!b.dataset.g); });
 }
 
+// On a page of one screen (one.css), a question that is too high gets smaller steps between its parts.
+const tight = q => { if (!q.closest('.one')) return; const over = () => q.scrollHeight > q.clientHeight + 1; if (over()) q.classList.add('tight'); };
+
 export function quiz(el, qs, key, opts = {}) {
   let order = qs.map((_, i) => i), i = 0, pick = new Set(), score = 0, missed = [], lucky = [], guess = false, locked = false;
   const back = opts.back || 'Mixed review'; // where missed questions wait
@@ -31,7 +34,8 @@ export function quiz(el, qs, key, opts = {}) {
   function show() {
     if (i >= order.length) return finish();
     const q = qs[order[i]]; const multi = Array.isArray(q.a); pick = new Set(); guess = false; locked = false;
-    el.innerHTML = `<div class="q"><div class="qhd"><div class="qn">Question ${i + 1} of ${order.length}${multi ? ` · Choose ${q.a.length}` : ''}</div>${confHtml(false)}</div><div class="meter" style="margin-bottom:14px"><i style="width:${Math.max(0, i - 1) / order.length * 100}%"></i></div><div class="qt">${esc(q.q)}</div>${exhibit(q)}${optOrder(q).map((k, n) => `<button class="opt" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}<div class="qa" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${multi ? '<button class="btn pri" data-a="check" disabled>Check answer</button>' : ''}</div><div class="fbk"></div></div>`;
+    el.innerHTML = `<div class="q"><div class="qm"><div class="qhd"><div class="qn">Question ${i + 1} of ${order.length}${multi ? ` · Choose ${q.a.length}` : ''}</div>${confHtml(false)}</div><div class="meter" style="margin-bottom:14px"><i style="width:${Math.max(0, i - 1) / order.length * 100}%"></i></div><div class="qt">${esc(q.q)}</div>${exhibit(q)}${optOrder(q).map((k, n) => `<button class="opt" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}<div class="qa" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${multi ? '<button class="btn pri" data-a="check" disabled>Check answer</button>' : ''}</div></div><div class="fbk"></div></div>`;
+    tight(el.firstElementChild);
     requestAnimationFrame(() => { const m = el.querySelector('.meter>i'); if (m) { m.offsetWidth; m.style.width = `${i / order.length * 100}%`; } }); // the bar grows from where it was
     el.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.k));
     const c = el.querySelector('[data-a=check]'); if (c) c.onclick = grade;
@@ -50,7 +54,7 @@ export function quiz(el, qs, key, opts = {}) {
     el.querySelector('.fbk').innerHTML = `<div class="why"><b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? 'Correct.' : 'Incorrect.'}</b> ${esc(q.why)}${opts.src ? opts.src(order[i]) : ''}</div>${ok ? '<p class="cnote"></p>' : ''}<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="next">${i + 1 < order.length ? 'Next question' : 'See results'}</button>${ok || /#b/.test(qid(order[i])) ? '' : '<button class="btn tutor-only" data-a="why">Ask the tutor why</button>'}</div>`;
     // A right answer can still be marked as a guess afterwards; a wrong one is coming back either way.
     if (ok) lucked(); else { record([[qid(order[i]), 0]]); el.querySelectorAll('.conf button').forEach(b => { b.disabled = true; }); }
-    const c = el.querySelector('[data-a=check]'); if (c) c.remove();
+    const c = el.querySelector('[data-a=check]'); if (c) c.remove(); tight(el.firstElementChild);
     const n = el.querySelector('[data-a=next]'); n.onclick = () => { i++; show(); }; n.focus({ preventScroll: true });
     const w = el.querySelector('[data-a=why]'); if (w) w.onclick = () => { const mine = [...pick].map(x => q.o[x]).join(', '), right = ans.map(x => q.o[x]).join(', '); window.dispatchEvent(new CustomEvent('tutor:ask', { detail: { question: qid(order[i]), text: `I got this practice question wrong. Help me understand why my answer is wrong and why the right one is right.\nQuestion: ${q.q}\nOptions: ${q.o.join(' | ')}\nMy answer: ${mine}\nCorrect answer: ${right}` } })); };
   }
@@ -63,7 +67,7 @@ export function quiz(el, qs, key, opts = {}) {
     const pct = Math.round(score / order.length * 100);
     if (!opts.noSave) store.set(s => { const o = s.quiz[key] || { best: 0, runs: 0 }; s.quiz[key] = { best: Math.max(o.best, pct), last: pct, runs: o.runs + 1, t: Date.now() }; });
     el.innerHTML = `<div class="score"><b>${pct}%</b><div><div style="font-weight:550">${score} of ${order.length} correct${lucky.length ? `, ${lucky.length} by guessing` : ''}</div><div style="color:var(--mut);font-size:14px">${pct >= 85 ? (lucky.length ? `Good score. The guesses come back in ${back}.` : 'Exam ready on this objective.') : pct >= 70 ? 'Close. Review the misses below, then run it again.' : 'Reread the lesson sections tied to the misses, then retry.'}${opts.noSave ? '' : ` Best: ${store.get().quiz[key].best}%`}</div></div><span style="flex:1"></span><button class="btn pri" data-a="again">${opts.againLabel || 'Retake'}</button>${missed.length || lucky.length ? `<button class="btn" data-a="miss">Retry ${!lucky.length ? 'missed' : missed.length ? 'missed and guessed' : 'guessed'} only</button>` : ''}</div>` +
-      (missed.length || lucky.length ? `<h3>Review</h3>` + [...missed, ...lucky].map(k => { const q = qs[k]; const a = Array.isArray(q.a) ? q.a : [q.a]; return `<div class="q">${lucky.includes(k) ? '<div class="qn">Right, but guessed</div>' : ''}<div class="qt">${esc(q.q)}</div>${exhibit(q)}<div style="font-size:15px"><b>Answer:</b> ${a.map(x => esc(q.o[x])).join(', ')}</div><div class="why">${esc(q.why)}</div></div>`; }).join('') : '');
+      (missed.length || lucky.length ? `<div class="qrev" data-list><h3>Review</h3>` + [...missed, ...lucky].map(k => { const q = qs[k]; const a = Array.isArray(q.a) ? q.a : [q.a]; return `<div class="q">${lucky.includes(k) ? '<div class="qn">Right, but guessed</div>' : ''}<div class="qt">${esc(q.q)}</div>${exhibit(q)}<div style="font-size:15px"><b>Answer:</b> ${a.map(x => esc(q.o[x])).join(', ')}</div><div class="why">${esc(q.why)}</div></div>`; }).join('') + '</div>' : '');
     el.querySelector('[data-a=again]').onclick = opts.again || start;
     const m = el.querySelector('[data-a=miss]'); if (m) m.onclick = () => { order = [...missed, ...lucky]; i = 0; score = 0; missed = []; lucky = []; show(); };
     opts.onDone && opts.onDone(pct);

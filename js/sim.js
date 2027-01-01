@@ -1,4 +1,5 @@
 import { drawMap } from './sim-map.js';
+import { pages } from './pages.js';
 // Exam-style network simulation PBQs, modeled on CompTIA's official sample (demosim.comptia.org):
 // a titled network diagram; click a device to open its window (command prompt, network settings,
 // switch ports, router interfaces and access control lists); a movable question panel; Reset.
@@ -205,11 +206,10 @@ export function mountSim(el, q, opts = {}) {
     <div class="sim-bar"><b>${esc(D.title || 'Network diagram')}</b><span style="flex:1"></span><button class="btn sm" data-a="showq">Show Question</button><button class="btn sm" data-a="reset">Reset All Answers</button></div>
     <div class="sim-ws">
       <div class="sim-mapw"></div>
-      <div class="sim-qp" role="dialog" aria-label="Question"><div class="sim-wh" data-drag><b>Question</b><span style="flex:1"></span><button class="sim-x" data-a="minq" aria-label="Minimize question">–</button></div><div class="sim-qb">${q.brief}${q.tasks ? `<ul>${q.tasks.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}<p class="sim-tip">Click a device in the diagram to open it.${exam ? '' : ' Type <code>help</code> in a command prompt for the commands this simulation supports.'}</p></div></div>
+      <div class="sim-qp" data-layer="1" role="dialog" aria-label="Question"><div class="sim-wh" data-drag><b>Question</b><span style="flex:1"></span><button class="sim-x" data-a="minq" aria-label="Minimize question">–</button></div><div class="sim-qb"><div class="pbq-fb"></div>${q.brief}${q.tasks ? `<ul>${q.tasks.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}<p class="sim-tip">Click a device in the diagram to open it.${exam ? '' : ' Type <code>help</code> in a command prompt for the commands this simulation supports.'}</p></div><div class="sim-qn"></div></div>
       <div class="sim-wins"></div>
     </div>
-    ${exam ? '' : `<div class="pbq-bar"><button class="btn pri" data-a="check">Check my work</button><span class="pbq-score" aria-live="polite"></span></div>`}
-    <div class="pbq-fb"></div></div>`;
+    ${exam ? '' : `<div class="pbq-bar"><button class="btn pri" data-a="check">Check my work</button><span class="pbq-score" aria-live="polite"></span></div>`}</div>`;
   const mapw = el.querySelector('.sim-mapw'), ws = el.querySelector('.sim-ws'), wins = el.querySelector('.sim-wins'), qp = el.querySelector('.sim-qp');
   let z = 10;
   const front = w => { w.style.zIndex = ++z; };
@@ -226,13 +226,14 @@ export function mountSim(el, q, opts = {}) {
     w.addEventListener('pointerdown', () => front(w));
   }
   draggable(qp);
+  const ask = pages(el.querySelector('.sim-qb'), el.querySelector('.sim-qn'));
   el.querySelector('[data-a=minq]').onclick = () => { qp.hidden = true; };
   el.querySelector('[data-a=showq]').onclick = () => { qp.hidden = false; front(qp); };
   el.querySelector('[data-a=reset]').onclick = () => {
     if (touched && !confirm('Reset this question? Your changes to this simulation will be cleared.')) return;
     N = clone(q.net); for (const k in logs) delete logs[k]; touched = false;
     if (opts.state) { opts.state.N = N; opts.state.touched = false; }
-    wins.innerHTML = ''; const fb = el.querySelector('.pbq-fb'); fb.innerHTML = ''; const s = el.querySelector('.pbq-score'); if (s) s.textContent = '';
+    wins.innerHTML = ''; const fb = el.querySelector('.pbq-fb'); fb.innerHTML = ''; ask.draw(); const s = el.querySelector('.pbq-score'); if (s) s.textContent = '';
   };
   const mark = () => { touched = true; if (opts.state) opts.state.touched = true; opts.onChange && opts.onChange(); };
 
@@ -260,9 +261,9 @@ export function mountSim(el, q, opts = {}) {
   }
   let drawn = 0;
   const draw = () => {
-    const w = Math.floor(mapw.clientWidth); if (!w || w === drawn) return;
-    drawn = w; const at = mapw.contains(document.activeElement) && document.activeElement.closest('.sim-node');
-    mapw.innerHTML = drawMap(D, w, ICON, id => nodeKind(id) !== 'none');
+    const w = Math.floor(mapw.clientWidth), h = Math.floor(mapw.clientHeight); if (!w || `${w}x${h}` === drawn) return;
+    drawn = `${w}x${h}`; const at = mapw.contains(document.activeElement) && document.activeElement.closest('.sim-node');
+    mapw.innerHTML = drawMap(D, w, h, ICON, id => nodeKind(id) !== 'none');
     mapw.querySelectorAll('.sim-node.click').forEach(g => { g.onclick = () => openWin(g.dataset.n); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openWin(g.dataset.n); } }; });
     if (at) mapw.querySelector(`[data-n="${at.dataset.n}"]`).focus({ preventScroll: true });
   };
@@ -385,10 +386,11 @@ export function mountSim(el, q, opts = {}) {
   function grade() { const r = results(); return { earned: r.filter(x => x.ok).length, total: r.length }; }
   function reveal() {
     const r = results(), g = { earned: r.filter(x => x.ok).length, total: r.length };
-    el.querySelector('.pbq-fb').innerHTML = `<div class="pbq-fix${g.earned === g.total ? ' ok' : ''}"><b>${g.earned} of ${g.total} parts met</b><ul class="sim-chk">${r.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'} ${esc(x.t)}${!x.ok && x.why ? `<span style="display:block">${esc(x.why)}</span>` : ''}</li>`).join('')}</ul>${q.explain ? `<details class="deep"><summary>How to solve it</summary>${q.explain}</details>` : ''}</div>`;
-    return g;
+    el.querySelector('.pbq-fb').innerHTML = `<div class="pbq-fix${g.earned === g.total ? ' ok' : ''}"><h3>${g.earned} of ${g.total} parts met</h3><ul class="sim-chk">${r.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'} ${esc(x.t)}${!x.ok && x.why ? `<span style="display:block">${esc(x.why)}</span>` : ''}</li>`).join('')}</ul>${q.explain ? `<details class="deep"><summary>How to solve it</summary>${q.explain}</details>` : ''}</div>`;
+    ask.draw(); return g;
   }
   if (!exam) el.querySelector('[data-a=check]').onclick = () => {
+    qp.hidden = false; front(qp); // the result stands above the question
     const g = reveal(), pct = Math.round(g.earned / g.total * 100);
     el.querySelector('.pbq-score').innerHTML = `<b>${g.earned} of ${g.total}</b> parts`;
     opts.onScore && opts.onScore(pct);

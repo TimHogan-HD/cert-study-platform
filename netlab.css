@@ -3,11 +3,11 @@
 /* ---------- the network ---------- */
 /* One screen: the drawing on the left, and the console, the settings and the packets as tabs beside it. The sizes follow
    the box of the lab (container), not the window, because the lesson menu can be open or hidden. Narrow: one below the other. */
-.wrap.nl{max-width:1680px;margin-inline:max(0px,(100% - 1680px)/2) auto;container:nl/inline-size}body:has(.nl) .top{--tl:max(3vw,16px,(100% - 1680px)/2)}
+.wrap.nl{container:one nl/inline-size}
 .nl .fig{margin:0}.nl [hidden]{display:none!important}
-.nl-pg{display:flex;flex-direction:column;gap:12px;margin:-12px 0 22px}
+.nl-pg{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}.nl-net>.one-half{margin:6px 12px}
 .nl-top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.nl-top h1{margin:0 auto 0 0;font-size:24px;line-height:32px}.nl-top .btn span{font-weight:450;color:var(--ink2)}.nl-top [aria-expanded=true]{border-color:var(--ac);background:var(--acbg)}
-.nl-kinds{display:flex}.nl-top h1{margin-right:auto}@container nl (max-width:955px){.nl-kinds{order:9;flex:1 1 100%}}
+.nl-kinds{display:flex}.nl-top h1{margin-right:auto}@container nl (min-width:956px){.nl-top{flex-wrap:nowrap}}@container nl (min-width:956px) and (max-width:1060px){.nl-top h1{font-size:18px}.nl-top{gap:6px}.nl-top .btn.sm{padding-inline:9px}}@container nl (max-width:955px){.nl-kinds{order:9;flex:1 1 100%}}
 .nl-pop{outline:0;position:absolute;right:0;top:calc(100% + 8px);z-index:15;width:min(960px,100%);max-height:calc(100dvh - 130px);overflow-y:auto;padding:16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);box-shadow:var(--sh3)}.nl-top .nl-pop p{margin:0 0 12px;font-size:15px;color:var(--ink2)}.nl-pop h2{margin:0 0 8px;font-size:15px;line-height:20px;letter-spacing:0;color:var(--lab)}
 .nl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
 :is(.nl-cards,.nl-mine) button:not(.pa-x){position:relative;display:block;width:100%;min-height:66px;padding:8px 34px 8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;cursor:pointer}:is(.nl-cards,.nl-mine) button:hover{border-color:var(--ac)}:is(.nl-cards,.nl-mine) b{display:block;font-size:15px;line-height:20px;font-weight:600}:is(.nl-cards,.nl-mine) span{display:block;font-size:13px;line-height:17px;color:var(--ink2)}
@@ -23,7 +23,7 @@
 .nl-d{position:absolute;width:var(--nw,104px);height:74px;padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:1px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);cursor:grab;touch-action:none;user-select:none;box-shadow:var(--sh1)}
 .nl-d:active{cursor:grabbing}.nl-d svg{color:var(--lab)}.nl-d b{font-size:14px;font-weight:650;line-height:1.25}.nl-d span{font-size:12px;line-height:1.3;color:var(--ink2);white-space:nowrap}
 .nl-d:hover{border-color:var(--ac)}.nl-d.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.nl-d.from{box-shadow:0 0 0 3px var(--warn);border-color:var(--warn)}
-.nl-map.wire .nl-d{cursor:crosshair}
+.nl-map.wire .nl-d{cursor:crosshair}.nl-map.low .nl-d{height:46px;padding:2px 4px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 5px}.nl-map.low .nl-d svg{width:16px;height:16px;justify-self:end}.nl-map.low .nl-d b{justify-self:start}.nl-map.low .nl-d span{grid-column:1/-1}
 .nl-c{cursor:pointer;outline:0}.nl-c path{fill:none;stroke:var(--line2);stroke-width:2.5}.nl-c path.hit{stroke:transparent;stroke-width:20}
 .nl-c:hover path:not(.hit),.nl-c:focus-visible path:not(.hit){stroke:var(--ink)}.nl-c.on path:not(.hit){stroke:var(--ac);stroke-width:4}.nl-c.down path:not(.hit){stroke-dasharray:6 5}
 .nl-map.wire .nl-c{pointer-events:none}
@@ -65,7 +65,7 @@
 
 /* side by side, as high as the window */
 @container nl (min-width:860px){
-  .nl-pg{height:calc(100dvh - 78px);min-height:600px}.nl-pg>*{flex:none}.nl-net{flex:1 1 0!important;min-height:440px;display:flex;flex-direction:column}
+  .nl-pg>*{flex:none}.nl-net{flex:1 1 0!important;min-height:0;display:flex;flex-direction:column}
   .nl-two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--split,43%)) 9px minmax(0,1fr)}
   .nl-grip{display:block;position:relative;background:var(--panel2);border-inline:1px solid var(--line2);cursor:col-resize;touch-action:none}.nl-grip::after{content:"";position:absolute;left:2px;top:calc(50% - 18px);width:3px;height:36px;border-radius:2px;background:var(--line2)}.nl-grip:is(:hover,.on)::after{background:var(--ac)}.nl-two.wide{grid-template-columns:minmax(0,1fr)}.nl-two.wide>:not(.nl-side){display:none}
   .nl-left,.nl-side{min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -75,7 +75,16 @@
 }
 
 /* a low window: the drawing gets the room */
-@media (max-height:740px){@container nl (min-width:956px){.nl-pg{gap:8px;min-height:0}.nl-net{min-height:440px}.nl-tools{padding-block:4px}}}
+@media (max-height:740px){@container nl (min-width:860px){.nl-pg{gap:6px}.nl-labs .lr{--h:48px}.fig.nl-fix{min-height:58px;padding-block:5px}.nl-tools{padding-block:3px}.nl-leg{display:none}.nl-say{height:48px}}}
+/* a phone: the drawing, or the console beside it, one at a time in one place */
+@container nl (max-width:859px){
+.nl-top h1{font-size:16px;line-height:20px}.nl-kinds .lr-g{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nl-kinds{min-width:0}.nl-kinds .lr-g button{flex:none}.nl-pg{gap:6px}.nl-labs .lr{--h:58px}.nl-labs .lr-r{scrollbar-width:none;padding:0}
+.fig.nl-fix{min-height:160px!important;padding:8px 12px;gap:6px}.nl-ml p{font-size:14px;line-height:19px}.nl-fix .nl-fb{display:flex;overflow-x:auto;scrollbar-width:none}.nl-fix .nl-fb .btn{flex:none;padding-inline:10px}
+.nl-net{flex:1 1 0;min-height:0;display:flex;flex-direction:column}.nl-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 12px}.nl-tools>*{flex:none}.nl-leg{display:none}
+.nl-two{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}.nl-two>*{grid-area:1/1;min-height:0;min-width:0}.nl-left,.nl-side{display:flex;flex-direction:column}.nl-left .nl-map{flex:1;height:auto;min-height:0}.nl-say{font-size:14px;line-height:18px;padding-inline:12px;height:48px}
+.nl-t{flex:none;min-height:44px;padding:3px 12px}.nl-t>span{display:none}.nl-dev,.nl-pk{flex:1;min-height:0;overflow:auto}.nl-x:has(.termbox),.nl-x .termbox{height:100%}.nl-x .termbox{display:flex;flex-direction:column}.nl-x .term{flex:1;height:auto;min-height:0}.nl-pt{max-height:none}
+.nl-net[data-t="0"] .nl-side,.nl-net[data-t="0"] .nl-side *,.nl-net[data-t="1"] .nl-left,.nl-net[data-t="1"] .nl-left *{visibility:hidden!important}.nl-net[data-t="1"] .nl-tools{display:none}}
+@container nl (min-width:641px) and (max-width:859px){.nl-net>.one-half,.cs-two>.one-half{display:flex}}
 
 /* questions about a capture (cases.js): the labs in one row, the question on the left, the packets on the right */
 .cs .bar{padding-block:8px}.cs .bar b{display:block;font-size:16px;line-height:22px}.cs .bar span{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
@@ -85,14 +94,12 @@
 .cs-pk{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;background:var(--bg)}.cs-pk p{margin:0;font-size:15px;line-height:20px}.cs-pk :is(p b,p span){display:block}.cs-pk p span{color:var(--ink2)}
 .cs .kq-bar{padding-block:10px;display:grid;grid-template-columns:1fr 1fr}.cs .kq-msg{height:142px;min-height:0;overflow-y:auto;line-height:20px}.cs .kq-msg span :is(b,code){display:inline;color:inherit}
 
-.nl-top p{flex:1 1 100%;margin:0;font-size:15px;color:var(--ink2)}.cs-two{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.cs-pa>.pa{border:1px solid var(--line2);border-radius:12px;overflow:hidden;box-shadow:var(--sh1)}
-@container nl (min-width:860px){.cs-two{flex:1 1 0!important;min-height:0;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.cs-two>*{min-height:0}.cs{display:flex;flex-direction:column}.cs>*{flex:none}.cs>.kq-msg{flex:1 0 76px;height:auto}:is(.cs-pg,.tl) .nl-top{gap:4px 18px;align-items:baseline}:is(.cs-pg,.tl) .nl-top h1{margin:0}:is(.cs-pg,.tl) .nl-top p{flex:0 1 auto}.tl .nl-top .btn{margin-left:auto}.nl-pg.cs-pg{min-height:590px}}
-/* a low window: a wider left column, so that the texts need fewer lines */
-@media (max-height:740px){@container nl (min-width:960px){.cs-two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.cs .bar{padding-block:5px}.cs .kq-task{padding-top:8px}.cs .kq-q{margin-bottom:8px;padding-block:5px 7px}.cs-st{margin-bottom:6px}.cs .kq-bar{padding-block:8px}.cs .kq-bar .btn{min-height:36px}.nl-pg.cs-pg{gap:8px}.cs-o .tc-o button{min-height:40px;padding-block:2px}.cs>.kq-msg{padding-block:6px}}}
-
-/* the Terminal lab: the same screen, with the scenario and the drawing beside the console */
-.tl #console .termbox{margin:0}
-@container nl (min-width:860px){.nl-pg.tl{height:auto;min-height:0}.tl .labgrid{grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:start}.tl #console{position:sticky;top:64px;height:calc(100dvh - 220px);min-height:400px;grid-template-rows:minmax(0,1fr)}.tl .topo{min-height:0}.tl .topo svg{height:max(290px,min(384px,100dvh - 472px))}.tl .termbox{min-height:0;display:flex;flex-direction:column}.tl .term.tall{flex:1;height:auto;min-height:0}}
+.cs-pg{display:flex;flex-direction:column;gap:10px}.cs-pg .lr{--h:80px}.cs-two{flex:1;min-height:0;display:grid;gap:12px;grid-template:minmax(0,1fr)/minmax(0,5fr) minmax(0,7fr)}.cs-two>*{min-height:0}.cs-pa>.pa{height:100%;border:1px solid var(--line2);border-radius:12px;overflow:hidden;box-shadow:var(--sh1)}
+.cs{display:flex;flex-direction:column}.cs>*{flex:none}.cs>.bar b{display:none}.cs>.kq-msg{flex:1 1 0;min-height:60px;height:auto}
+@media (max-height:740px){.cs .bar{min-height:0;padding-block:4px}.cs .kq-task{padding-top:8px}.cs .kq-q{margin-bottom:8px;padding-block:5px 7px}.cs .kq-q p{font-size:15px;line-height:20px}.cs-st{margin-bottom:6px}.cs .kq-bar{padding-block:6px}.cs .kq-bar .btn{min-height:36px}.cs-pk{padding-block:6px;gap:6px}.cs-pk .btn{min-height:36px}.cs-o .tc-o button{min-height:40px;padding-block:2px}.cs>.kq-msg{padding-block:6px;font-size:14px;line-height:19px}}
+/* a phone: the question, or the packets with the button that checks the chosen one */
+@container nl (max-width:859px){.cs-pg .lr{--h:60px}.cs-pg .lr-r{scrollbar-width:none;padding:0}.cs-pg{gap:8px}.cs-two{grid-template:36px auto minmax(0,1fr)/minmax(0,1fr);gap:8px}.cs-two>.one-half{display:flex;margin:0}.cs-two[data-t="0"] .cs{grid-row:2/4}.cs-two[data-t="0"] .cs-pa{display:none}
+.cs-two[data-t="1"] .cs>:is(.bar,.kq-task,.kq-bar,.kq-msg:not(.ok,.bad)),.cs-two[data-t="1"] .cs:not(:has(.cs-pk.on))>.cs-o{display:none}.cs-two[data-t="1"] .cs{border:0;background:none}.cs-two[data-t="1"] .cs-o{padding:0}.cs-two[data-t="1"] .cs-o>:not(.on){display:none}.cs-two[data-t="1"] .cs-pk{flex-direction:row;align-items:center;justify-content:space-between}.cs-two[data-t="1"] .kq-msg{max-height:84px;flex:none}}
 
 /* ---------- the analyzer ---------- */
 /* Each row has the colour Wireshark gives it: --pk is the strong one for the moving dots, --rw the row. Rows touch each other, and
@@ -127,10 +134,13 @@
 @container nl (max-width:1300px){.nl-g,.nl-in{grid-template-columns:minmax(0,1fr)}.nl-how{border-left:0;border-top:1px solid var(--line)}}
 @container nl (max-width:859px){.nl-x .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nl-x .chips button{flex:none}}
 @media (max-width:620px){
-  .nl-tools{display:grid;grid-template-columns:repeat(6,1fr);padding:10px 12px;gap:6px}.nl-tools>:is(span,i){display:none}.nl-tools .btn{min-height:40px;padding-inline:6px;grid-column:span 2}.nl-tools :is([data-a=cable],[data-a=remove]){grid-column:span 3}
-  .nl-pop{width:100%;padding:12px}.nl-cards,.nl-mine{grid-template-columns:minmax(0,1fr)}.nl-say{height:76px}.nl-t [data-a=wide]{display:none}
+  .nl-tools>:is(span,i){display:none}.nl-tools .btn{min-height:40px;padding-inline:10px}
+  .nl-pop{width:100%;padding:12px}.nl-cards,.nl-mine{grid-template-columns:minmax(0,1fr)}.nl-t [data-a=wide]{display:none}
   .nl-top h1{flex:1 1 auto}.nl-top .btn,.nl-fb .btn{min-height:40px}
-  .nl-map{height:540px}.nl-t{flex-wrap:wrap;padding-inline:12px}.nl-form,.nl-how{padding-inline:12px}.nl-i{grid-template-columns:minmax(0,1fr)}.nl-ends{grid-template-columns:1fr 1fr}
+  .nl-t{flex-wrap:wrap;padding-inline:12px}.nl-form,.nl-how{padding-inline:12px}.nl-i{grid-template-columns:minmax(0,1fr)}.nl-ends{grid-template-columns:1fr 1fr}
   .pa-f{flex-wrap:wrap;padding-inline:12px}.pa-f input{flex:1 1 100%;order:-1;height:40px}.pa-f select{flex:1;max-width:none;height:40px}.pa-h{padding-inline:12px}.pa-m{height:620px}.pa-o{height:72%}.pa:not(.none) .pa-l::after{height:72%}.pa-v{padding-left:12px;gap:6px}.pa-v b{display:none}.pa-v .seg{margin-right:auto}.pa-v .btn{padding-inline:7px}.pa-v .seg button{padding-inline:8px}.pa-n{flex-wrap:wrap;height:84px;padding-inline:12px;align-content:center}.pa-n span{flex:1 1 100%;min-height:34px;align-content:center}
 }
 @media (min-width:821px){.nl-in table.t :is(th,td):first-child{padding-left:16px}}
+
+@container nl (max-width:620px){.cs-pg .pa-f{flex-wrap:nowrap;padding-block:6px}.cs-pg .pa-f input{flex:1 1 0;min-width:0;order:0}.cs-pg .pa-f .btn{flex:none}}
+.nl .pa{height:100%}.nl .pa-m{flex:1;height:auto;min-height:0}

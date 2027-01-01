@@ -283,24 +283,30 @@ const TYPES = [
 
 export function subtypes(el) {
   const norm = v => String(v ?? '').trim().toLowerCase().replace(/,/g, '').replace(/^\//, '').replace(/\s+/g, '');
-  el.innerHTML = `<div class="st-wrap"><div class="st-nav" aria-label="Question types">${TYPES.map((t, i) => `<a href="#subnet" data-go="${t.id}"><span>${i + 1}</span>${esc(t.title)}</a>`).join('')}<a href="#subnet" data-go="vlsm"><span>${TYPES.length + 1}</span>VLSM: different sizes from one block</a></div>
-    ${TYPES.map((t, i) => `<section class="st-card" id="st-${t.id}"><h3><span>${i + 1}</span>${esc(t.title)}</h3><p class="st-ask">Typical wording: “${esc(t.ask)}”</p>
-      <div class="st-cols"><div class="st-m"><b class="st-lbl">Method</b><ol>${t.method.map(m => `<li>${m}</li>`).join('')}</ol></div><div class="st-ex"><b class="st-lbl">Worked example</b><div class="st-exb"></div></div></div>
-      <div class="st-try"><b class="st-lbl">Your turn</b><div class="st-tb"></div></div></section>`).join('')}
-    <section class="st-card" id="st-vlsm"><h3><span>${TYPES.length + 1}</span>VLSM: different sizes from one block</h3><p class="st-ask">Typical wording: “Allocate subnets for 100, 50, 20, and 2 hosts from 192.168.50.0/24 with no overlap.”</p><div class="st-m"><b class="st-lbl">Method</b><ol><li>Sort the needs largest first.</li><li>Give each the smallest subnet that fits (type 3).</li><li>Start each one at the next address that is a multiple of its own block size.</li></ol></div><p>Practice it with the <a href="#subnet" data-go2="vlsm">VLSM planner</a> below.</p></section></div>`;
-  const go = id => { const t = id === 'vlsm' && el.ownerDocument.querySelector('[data-w=vlsm]') && !el.querySelector('#st-vlsm') ? el.ownerDocument.querySelector('[data-w=vlsm]') : el.querySelector('#st-' + id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  el.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
-  el.querySelectorAll('[data-go2]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.querySelector('[data-w=vlsm]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const names = [...TYPES.map(t => [t.id, t.title]), ['vlsm', 'VLSM: different sizes from one block']];
+  const list = m => `<ol>${m.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  // One question type at a time: the question on the left, and the method, a worked example or the solution beside it. On a phone they are tabs.
+  const side = (v, html) => `<div class="st-p" data-p="${v}">${html}</div>`;
+  const tabs = `<div class="seg st-sw" role="group" aria-label="Help with this type">${[['p', 'Practice'], ['m', 'Method'], ['x', 'Example'], ['s', 'Solution']].map(([v, t]) => `<button data-v="${v}"${v === 's' ? ' disabled' : ''}>${t}</button>`).join('')}</div>`;
+  const head = (i, t, ask) => `<div class="st-top"><h3><span>${i + 1}</span>${esc(t)}</h3><p class="st-ask">Typical wording: “${esc(ask)}”</p></div>`;
+  el.innerHTML = `<div class="st-wrap"><nav class="st-nav" aria-label="Question types">${names.map(([id, t], i) => `<button data-go="${id}"><span>${i + 1}</span>${esc(t)}</button>`).join('')}</nav><select class="st-sel" aria-label="Question type">${names.map(([id, t], i) => `<option value="${id}">${i + 1}. ${esc(t)}</option>`).join('')}</select>
+    ${TYPES.map((t, i) => `<section class="st-card" id="st-${t.id}" data-show="p">${head(i, t.title, t.ask)}${tabs}<div class="st-try"><b class="st-lbl">Practice question</b><div class="st-tb"></div></div>${side('m', list(t.method))}${side('x', '<div class="st-exb"></div>')}${side('s', '<div class="st-fb" aria-live="polite"></div>')}</section>`).join('')}
+    <section class="st-card st-one" id="st-vlsm">${head(TYPES.length, names[TYPES.length][1], 'Allocate subnets for 100, 50, 20, and 2 hosts from 192.168.50.0/24 with no overlap.')}<div class="st-p"><b class="st-lbl">Method</b>${list(['Sort the needs largest first.', 'Give each the smallest subnet that fits (type 3).', 'Start each one at the next address that is a multiple of its own block size.'])}</div><div><button class="btn pri" data-go2>Practice with the VLSM planner</button></div></section></div>`;
+  const go = id => { el.querySelectorAll('.st-card').forEach(c => c.classList.toggle('on', c.id === 'st-' + id)); el.querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); el.querySelector('.st-sel').value = id; };
+  const show = (card, v) => { card.dataset.show = v; card.querySelectorAll('[data-v]').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+  el.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => go(b.dataset.go); }); el.querySelector('.st-sel').onchange = e => go(e.target.value); go(TYPES[0].id);
+  el.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => show(b.closest('.st-card'), b.dataset.v); });
+  el.querySelector('[data-go2]').onclick = () => el.dispatchEvent(new CustomEvent('planner', { bubbles: true }));
   TYPES.forEach(t => {
     const card = el.querySelector('#st-' + t.id);
     const E = t.gen();
     card.querySelector('.st-exb').innerHTML = `<p class="st-q">${E.q}</p><ol class="st-steps">${E.st.map(x => `<li>${x}</li>`).join('')}</ol><p class="st-ans">Answer: ${E.f.map(f => `${f.l === 'Answer' ? '' : esc(f.l) + ' '}${code(f.a[0])}`).join(' · ')}</p>`;
-    const tb = card.querySelector('.st-tb');
+    const tb = card.querySelector('.st-tb'), fb = card.querySelector('.st-fb'), sol = card.querySelector('[data-v=s]');
     let Q, done;
-    function fresh() { Q = t.gen(); done = false; draw(); }
-    function draw(res) {
+    function fresh() { Q = t.gen(); done = false; sol.disabled = true; show(card, 'p'); draw(); }
+    function draw() {
       tb.innerHTML = `<p class="st-q">${Q.q}</p><div class="st-f">${Q.f.map((f, i) => f.choices ? `<div class="st-ch" role="group" aria-label="${esc(f.l)}">${f.choices.map(c => `<button type="button" class="chip" data-i="${i}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : `<label><span>${esc(f.l)}</span><input data-i="${i}" placeholder="${esc(f.ph || 'a.b.c.d')}" autocomplete="off" spellcheck="false" inputmode="${f.ph === 'number' ? 'numeric' : 'decimal'}"></label>`).join('')}</div>
-        <div class="sbar" data-grow="ok"><button class="btn sm" data-a="new">New question</button><span style="flex:1"></span><button class="btn sm pri" data-a="check">Check</button></div><div class="st-fb" aria-live="polite"></div>`;
+        <div class="sbar"><button class="btn sm" data-a="new">New question</button><span style="flex:1"></span><button class="btn sm pri" data-a="check">Check</button></div>`;
       const vals = {};
       tb.querySelectorAll('input[data-i]').forEach(i => { i.oninput = () => vals[i.dataset.i] = i.value; i.onkeydown = e => { if (e.key === 'Enter') tb.querySelector('[data-a=check]').click(); }; });
       tb.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { vals[b.dataset.i] = b.dataset.c; tb.querySelectorAll(`[data-c][data-i="${b.dataset.i}"]`).forEach(x => x.classList.toggle('sel', x === b)); });
@@ -313,7 +319,8 @@ export function subtypes(el) {
         tb.querySelectorAll('input[data-i]').forEach(i => i.classList.toggle('bad', !ok[+i.dataset.i]));
         tb.querySelectorAll('input[data-i]').forEach(i => i.classList.toggle('good', ok[+i.dataset.i]));
         tb.querySelector('[data-a=check]').textContent = 'Next question';
-        tb.querySelector('.st-fb').innerHTML = `<div class="callout ${all ? 'tip' : 'trap'}"><b>${all ? 'Correct.' : 'Not quite.'}</b> ${all ? '' : `Answer: ${Q.f.map(f => `${f.l === 'Answer' ? '' : esc(f.l) + ' '}${code(f.a[0])}`).join(' · ')}`}<ol class="st-steps">${Q.st.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
+        sol.disabled = false; show(card, 's');
+        fb.innerHTML = `<div class="callout ${all ? 'tip' : 'trap'}"><b>${all ? 'Correct.' : 'Not quite.'}</b> ${all ? '' : `Answer: ${Q.f.map(f => `${f.l === 'Answer' ? '' : esc(f.l) + ' '}${code(f.a[0])}`).join(' · ')}`}<ol class="st-steps">${Q.st.map(x => `<li>${x}</li>`).join('')}</ol></div>`;
       };
     }
     fresh();

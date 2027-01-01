@@ -110,5 +110,5 @@ export default {
 <details class="deep"><summary>What a real shop does differently</summary><div><ul><li><b>Passwords:</b> this lab shows a short, plain hash so that it fits on the screen. A real shop uses a slow hash with a salt, such as Argon2id.</li>
 <li><b>Comments:</b> in MySQL, <code>--</code> needs a space after it. Other databases, like the one here, don't ask for it.</li>
 <li><b>Names of tables and columns</b> can't be parameters. If a visitor may choose one, the program picks it from a fixed list.</li></ul></div></details>
-<p class="bi-end">The attack is real, so use it only where you have written permission. Lessons <a href="#obj-2-5b">2.5b</a> and <a href="#obj-4-1d">4.1d</a> explain the background.</p>`,
+<p class="bi-end">The shop exists only in this browser tab. The attack is real, so use it only where you have written permission. Lessons <a href="#obj-2-5b">2.5b</a> and <a href="#obj-4-1d">4.1d</a> explain the background.</p>`,
 };

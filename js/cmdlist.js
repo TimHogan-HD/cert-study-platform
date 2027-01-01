@@ -2,7 +2,6 @@
 // a line that says what it is about, and the commands of that topic show beside it. Where the page is narrow, one
 // drop-down menu holds all topics. Topics and commands are always A to Z.
 // Every course uses it, so the lists work the same way everywhere. js/cmdtips.js explains a command on hover or tap.
-import { glideTo } from './motion.js';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const az = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 // Get-Team, New-Team and Set-Team stay together: a PowerShell command is sorted by what it works on.
@@ -28,6 +27,3 @@ export function commandList(el, COMMANDS, areas, { no = () => false, what = 'com
   sel.onchange = () => go(+sel.value);
   go(0);
 }
-
-// Brings the search box and the list under it into view, for a button near a console.
-export function toSearch(v) { const i = v.querySelector('#cfindq'); glideTo(i.closest('.cfind')); i.focus({ preventScroll: true }); }
