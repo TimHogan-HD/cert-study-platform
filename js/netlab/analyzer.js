@@ -12,7 +12,8 @@ const shade = p => (p.proto === 'TCP' && !p.bad && /\[(SYN|FIN)/.test(p.info) ? 
 
 /* d: { title, head: HTML before the filter, path(no): [{ cable, from, to, src, dst, sip, dip, vlan, ttl, on }] for one packet on every
    cable, epoch: ms since 1970 of time 0, file: name of the saved capture, empty: text, clear(): clears, onFilter(text, packets),
-   onPick(packet or undefined), quick: filters to offer }
+   onPick(packet or undefined), quick: filters to offer,
+   still: true for a ready-made capture, which starts at its first packet. A live list follows its newest one }
    It fills the height of its box. A chosen packet opens below the list, over its lower rows, so no row moves. */
 export function mountAnalyzer(el, d) {
   let all = [], view = [], pick = null, sel = null, filter = '', good = makeFilter(''), per = 16;
@@ -33,7 +34,7 @@ export function mountAnalyzer(el, d) {
     list.innerHTML = `<div class="pa-r hd" aria-hidden="true"><i>No.</i><i>Time</i><span>Source</span><span>Destination</span><b>Protocol</b><i>Len</i><em>Info</em></div>${view.slice(-SHOWN).map(line).join('') || `<p>${all.length ? 'No packet passes this filter.' : esc(d.empty || 'No packets yet.')}</p>`}`;
     status();
     $('[data-a=save]').disabled = !view.length; if (d.clear) $('[data-a=clear]').disabled = !all.length;
-    if (!stay && end) list.scrollTop = list.scrollHeight;
+    if (!stay && end && !d.still) list.scrollTop = list.scrollHeight;
   }
   const toRow = () => { const r = list.querySelector('.on'); if (r) { const top = r.offsetTop - list.querySelector('.hd').offsetHeight; if (top < list.scrollTop) list.scrollTop = top; else if (r.offsetTop + r.offsetHeight > list.scrollTop + room()) list.scrollTop = r.offsetTop + r.offsetHeight - room(); } };
   const room = () => list.clientHeight - ($('.pa-o').hidden || getComputedStyle($('.pa-o')).position !== 'absolute' ? 0 : $('.pa-o').offsetHeight - 1); // the part of the list that is in sight

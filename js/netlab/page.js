@@ -302,7 +302,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
     v.querySelectorAll('[data-m]').forEach((b, i) => { b.classList.toggle('on', i === at); b.classList.toggle('done', fixed(b.dataset.m)); b.setAttribute('aria-pressed', i === at); });
     fix.hidden = !mission; fix.dataset.seed = mission?.seed || ''; if (mission) { fix.querySelector('.bar b').textContent = MISSIONS[at].t; fix.querySelector('.kq-task').innerHTML = mission.ticket; } steps();
   }
-  const note = (k, h, t) => { const m = fix.querySelector('.kq-msg'); m.hidden = !h; m.className = `kq-msg ${k || ''}`; m.innerHTML = h ? `<b>${h}</b><span>${t}</span>` : ''; m.scrollTop = 0; };
+  const note = (k, h, t) => { const m = fix.querySelector('.kq-msg'); m.hidden = !h; m.className = `kq-msg ${k || ''}`; m.innerHTML = h ? `<b>${h}</b><span>${t}</span><button class="pa-x" data-f="shut" aria-label="Close" title="Close"></button>` : ''; m.scrollTop = 0; };
   const tip = (h, t) => (fix.querySelector('.kq-msg b')?.textContent === h ? note() : note('tip', h, t)); // a second press closes it
   /* Without a seed, a network that looks different from the last ones. */
   function begin(id, seed) {
@@ -316,10 +316,11 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
     const old = r.find(x => !x.ok && /^169\.254\./.test(net.devices[x.pc]?.nics[0].ip || ''));
     note('bad', 'Not fixed yet', list + (old ? `<br>${old.pc} still has an address that it gave itself. After a repair, ask for a new one: <code>ipconfig /renew</code>.` : ''));
   }
-  const repair = m => `<ol>${m.how.map(([k, ...c]) => `<li>${c[0].say ? `Tap <b>${k}</b>, then Settings. ${c[0].say}, and press Apply.` : `In the console of <b>${k}</b>:<pre>${c.map(esc).join('\n')}</pre>`}</li>`).join('')}</ol>`;
+  const repair = m => `<ol>${m.how.map(([k, ...c]) => `<li>${c[0].say ? `In the settings of <button class="fw-e" data-go="${k}">${k}</button>: ${c[0].say}, and press Apply.` : `In the console of <button class="fw-e" data-go="${k}" data-at="console">${k}</button>:<pre>${c.map(esc).join('\n')}</pre>`}</li>`).join('')}</ol>`;
   fix.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.f;
-    if (a === 'check') checkFix(); else if (a === 'again') begin(mission.id, mission.seed); else if (a === 'new') begin(mission.id); else if (a === 'leave') leave();
+    if (b.dataset.go) { mode === 'cable' || pickDev(b.dataset.go); $(`.nl-side [data-t=${b.dataset.at || 'set'}]`).click(); return; } // the answer may lie over the device
+    if (a === 'check') checkFix(); else if (a === 'again') begin(mission.id, mission.seed); else if (a === 'new') begin(mission.id); else if (a === 'leave') leave(); else if (a === 'shut') note();
     else if (a === 'hint') tip('Where to look', mission.hint); else if (a === 'how') tip('One way to repair it', repair(mission));
   });
 

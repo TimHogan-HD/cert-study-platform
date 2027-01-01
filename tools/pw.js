@@ -163,4 +163,26 @@ async function slideMenu(page, button) {
   }, button);
 }
 
-module.exports = { loadPlaywright, serve, open, ready, routes, slideMenu };
+/* Goes through every lab, exercise or question that `press` names (buttons, or one <select>) the way a reader does, and measures
+   every frame. What stays on the page from one to the next (`stay`) must keep its place and size. Needs a page with motion on. */
+async function switchOver(page, press, stay) {
+  return page.evaluate(async ([press, stay]) => {
+    const out = new Map(), bad = (what, by) => { if (by > .6) out.set(what, Math.max(out.get(what) || 0, Math.round(by * 10) / 10)); };
+    const list = document.querySelector(`select${press}`), all = () => (list ? [...list.options] : [...document.querySelectorAll(press)]), n = all().length;
+    const see = () => stay.split(',').concat('.top .tbtn').flatMap(s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility({ checkVisibilityCSS: true })).map((e, i) => { const r = e.getBoundingClientRect(); return [`${s} ${i + 1}`, [r.left, r.top, r.width, r.height]]; }));
+    const was = new Map(see()), y = scrollY, order = [...all().keys()].reverse().concat(Math.floor(n / 2), 0);
+    if (n < 2) bad('there is nothing to switch to', 1);
+    for (const i of order) {
+      if (list) { list.selectedIndex = i; list.dispatchEvent(new Event('change', { bubbles: true })); } else all()[i].click();
+      for (const t0 = performance.now(); performance.now() - t0 < (n > 12 ? 50 : 320);) {
+        await new Promise(requestAnimationFrame);
+        const now = new Map(see()); bad('the page scrolls', Math.abs(scrollY - y));
+        for (const [k, [l, t, w, h]] of was) { const r = now.get(k); if (!r) bad(`${k} goes away`, 1); else { bad(`${k} moves`, Math.max(Math.abs(r[0] - l), Math.abs(r[1] - t))); bad(`${k} changes size`, Math.max(Math.abs(r[2] - w), Math.abs(r[3] - h))); } }
+        for (const k of now.keys()) if (!was.has(k)) bad(`${k} appears`, 1);
+      }
+    }
+    return [...out].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}: ${v}`);
+  }, [press, stay]);
+}
+
+module.exports = { loadPlaywright, serve, open, ready, routes, slideMenu, switchOver };
