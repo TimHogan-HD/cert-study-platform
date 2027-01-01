@@ -101,7 +101,7 @@ export const WIFI_LABS = [
     how: x => x.aps.map(k => [k, { say: `Under Networks, set the VLAN tag of ${x.guest.name} to ${x.guest.vlan}`, view: 'nets', set: { vlan1: String(x.guest.vlan) } }]),
     why: x => `Both Wi-Fi networks put their laptops into VLAN ${x.users.vlan}, the one of the staff. Another name alone separates nobody: the VLAN does, with the rules of the router for it.`,
     exam: 'One access point can offer several networks (SSIDs). Each one is mapped to its own VLAN, and guests get a VLAN with internet only.' },
-  { id: 'wtrunk', t: 'Set up the switch port of an access point', on: WIFI, at: x => x.pc, draw: draw({}), tests: BOTH,
+  { id: 'wtrunk', t: 'Set up the switch port for Wi-Fi', on: WIFI, at: x => x.pc, draw: draw({}), tests: BOTH,
     harm(net, x, d) { x.ap = d.pick(x.aps); x.cut = x.port[x.ap]; net.devices[x.cut.sw].ports[x.cut.port] = { mode: 'access', vlan: 1 }; x.off = x.aps.length > 1 ? [x.ap === 'AP1' ? 'LAP1' : 'LAP2'] : ['LAP1', 'LAP2']; x.pc = x.off[0]; offline(net, x, ...x.off); },
     ticket: x => `${x.ap} was moved to another port of ${x.cut.sw}. ${aps(x.off)} ${x.off.length > 1 ? 'have' : 'has'} a strong Wi-Fi signal, but no network. PC1, on a cable, works.`,
     hint: x => `The Wi-Fi works, so follow the packets. ${x.ap} marks those of ${x.wifi} with a tag for VLAN ${x.users.vlan}. Open ${x.cut.sw}, then Ports: what kind of port is ${x.cut.port}?`,

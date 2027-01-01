@@ -101,7 +101,7 @@ const same = (...o) => (d, k) => { const n = d.pick(o); return Array.from({ leng
 const lab = (id, t, on, o, more) => ({ id, t, on, at: x => x.pc || 'PC1', draw: (s, seed) => drawPlan(s, seed, o), tests, how, ...more });
 
 export const PLAN_LABS = [
-  lab('p1', 'Give two PCs and a router their addresses', ['legs', 'vlans'], { k: { any: 1 }, needs: d => [d.pick([6, 14, 30, 60, 120])] }, {
+  lab('p1', 'Address two PCs and a router', ['legs', 'vlans'], { k: { any: 1 }, needs: d => [d.pick([6, 14, 30, 60, 120])] }, {
     ticket: x => `This network is cabled, but has no addresses yet. All of ${B(x)} is for ${lans(x)[0].name}. Give R1 the first address, and the next ones to PC1 and PC2.`,
     hint: x => { const s = x.plan.sol[0]; return `A /${s.prefix} has ${2 ** (32 - s.prefix)} addresses. The first is the name of the network and the last is the broadcast, so devices get what is between them. The mask of /${s.prefix} is ${mask2ip(s.prefix)}.`; },
     why: x => { const s = x.plan.sol[0]; return `${B(x)} runs from ${s.net} to ${bcast(s.net, s.prefix)}. Devices can have ${ipAt(s, 1)} to ${ipAt(s, 2 ** (32 - s.prefix) - 2)}.`; },
