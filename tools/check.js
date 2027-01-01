@@ -416,6 +416,16 @@ function portalLabs(file, labs, cert) {
       c.quick.forEach(pass);
       c.steps.forEach((s, i) => { const n = pass(s.filter); if (s.o ? s.o.filter(x => x[1]).length !== 1 : !n.length || n.length === ps.length || !n.some(s.want)) bad(`question ${i + 1}: its own answer does not fit`); });
     }
+    // The firewall log labs, on many drawings: broken at the start, repaired by their own answer, and neither "deny all" nor "allow all" passes.
+    const { build, trial, filter } = await load('js/fwlog.js');
+    for (const l of (await load('certs/secplus/fwlogs.js')).default.labs) for (let i = 1; i <= 40; i++) {
+      const w = build(l, i * 7919), bad = msg => report('certs/secplus/fwlogs.js', l.id, `drawing ${i}: ${msg}`), after = f => { const d = structuredClone(w.d); f(d); return trial(w, d); }, found = w.lines.filter(filter(w.find));
+      const all = act => after(d => d.policies.unshift({ id: 99, from: ['any'], to: ['any'], src: ['all'], dst: ['all'], svc: ['ALL'], act, nat: true })).every(t => t.ok);
+      if (trial(w, w.d).every(t => t.ok)) bad('nothing is wrong at the start'); if (all('deny') || all('accept')) bad('one rule for everything is accepted as a repair');
+      trial(w, w.d).forEach((t, j) => { if (w.tests[j].pass && !t.ok) bad(`"${w.tests[j].t}" fails at the start`); }); after(w.fix).forEach((t, j) => { if (!t.ok) bad(`after its own repair, "${w.tests[j].t}" fails`); });
+      if (!found.some(x => x.pass) || found.some(x => !w.bad.has(x.k))) bad(`the filter "${w.find}" finds the wrong lines`); if (w.lines.some(x => !w.bad.has(x.k) && !w.why[x.k])) bad('a wrong line has no reason');
+      if (/undefined|NaN|\[object/.test(JSON.stringify([w.ask, w.note, w.hint, w.tip, w.done, w.tests, w.lines]))) bad('a text names something that is not there');
+    }
     for (const q of ['ip.adr == 1', 'ip.addr = 1.1.1.1', 'tcp.port ==', '(arp', 'arp dns', '"x']) if (!P.makeFilter(q).error) report('js/netlab/packets.js', 'netlab', `filter "${q}" should be refused`);
   }
 
