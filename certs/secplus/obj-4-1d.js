@@ -130,7 +130,7 @@ ${T(['', 'Allow list', 'Block list'], [
 ])}
 <div data-w="ask" data-d="askClient"></div>
 <div data-w="worked" data-d="example"></div>
-<ul><li><b>Parameterized query:</b> sends the input as pure data. This is the main cure for SQL injection.</li>
+<ul><li><b>Parameterized query:</b> sends the input as pure data. This is the main cure for SQL injection. Attack and repair a shop in the <a href="#breakin">break-in lab</a>.</li>
 <li><b>Output encoding:</b> shows <code>&lt;</code> as a character. This is the main cure for cross-site scripting.</li>
 <li><b>Input validation</b> is a layer in front of both, and does not replace them.</li></ul>` },
     { id: 'cookies', title: 'Secure cookies', covers: [2], html: `
