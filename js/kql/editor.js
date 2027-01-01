@@ -112,9 +112,9 @@ export function assist(ta, pre, line, draw) {
     try { run(ta.value, DB); } catch (e) { if (e.hint && e.at < m.end && Math.max(e.end, e.at + 1) > m.at) m.hint = e.hint; }
     return m;
   }
-  // One line for below the editor: where, which word, and the first sentence of the advice. The underline has the rest.
+  // One line for below the editor: where, which word, and the advice, or its first sentence when it is long. The underline has the rest.
   function brief(m) {
-    const cut = (t, n) => (t.length > n ? `${t.slice(0, n).trimEnd()}...` : t), { hint, say, spot } = explain(m), word = ta.value.slice(m.at, m.end), text = (hint || say).match(/^.*?[.?](?= |$)/)?.[0] || say;
+    const cut = (t, n) => (t.length > n ? `${t.slice(0, n).trimEnd()}...` : t), { hint, say, spot } = explain(m), word = ta.value.slice(m.at, m.end), all = hint || say, text = all.length < 70 ? all : all.match(/^.*?[.?](?= |$)/)?.[0] || all;
     return `Line ${row(m.at)}${spot || text.includes(word) ? '' : `, <code>${esc(cut(word, 24))}</code>`}: ${esc(cut(text, 110))}`;
   }
   function report() {
@@ -122,8 +122,8 @@ export function assist(ta, pre, line, draw) {
     line.classList.toggle('bad', !!n); line.disabled = !n;
     line.innerHTML = n ? `<b>${n === 1 ? '1 mistake' : `${n} mistakes`}</b><span>${brief(m)}</span>` : `<span>${state === 'loading' ? 'Loading suggestions...' : state === 'failed' ? 'Suggestions could not load. You can still write and run queries.' : state === 'on' ? (open() ? (matchMedia('(pointer: coarse)').matches ? 'Tap a suggestion to use it' : 'Tab takes a suggestion, Esc closes the list') : !sure ? 'Checking...' : ta.value.trim() ? 'No mistakes found' : 'Start with the name of a table') : 'Suggestions appear as you type'}</span>`;
   }
-  // Not while the list is open: a step that the reader is still choosing is not a mistake.
-  function check() { const q = ta.value; if (open()) return; ask('check', { q }, r => { if (q !== ta.value || open()) return; sure = true; marks = tidy(r.marks); draw(); report(); }); }
+  // While the list is open, the word that the reader is still choosing is not a mistake yet.
+  function check() { const q = ta.value; ask('check', { q }, r => { if (q !== ta.value) return; sure = true; marks = tidy(r.marks).filter(m => !open() || m.end < ta.value.slice(0, from).trimEnd().length); draw(); report(); }); }
   // Until the next check, underlines move along with the text. One that the edit touched goes away.
   function shift() {
     const q = ta.value, d = q.length - last.length; let a = 0, b = 0;

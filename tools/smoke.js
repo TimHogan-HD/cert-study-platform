@@ -1108,6 +1108,7 @@ async function pool(items, work) {
     }
     const sizes = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
     const sweep = (await routes(ROOT)).flatMap(route => sizes.map(([name, vp]) => [`${route}  opens on ${name}`, route, vp, async p => {
+      await p.waitForSelector('h1, h2', { state: 'attached', timeout: 15000 }).catch(() => {}); // a practice page loads its own module, which takes longer on a busy machine
       await p.waitForTimeout(250);
       const bad = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: /Widget error|Page not found/.test(document.body.textContent), h: !!document.querySelector('h1, h2') }));
       assert(bad.h, 'nothing rendered');
