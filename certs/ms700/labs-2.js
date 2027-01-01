@@ -13,7 +13,7 @@ const SHOP = ['Ana Lima', 'Omar Farah', 'Ben Okafor', 'Carla Reyes'], retail = s
 const blocks = (list, a, b) => list.some(p => eq(p.seg, a) && p.kind === 'Blocked' && p.to.some(x => eq(x, b)));
 const policyCheck = (v, s, row) => { const seg = v.seg || row?.seg; return !row && s.policies.some(p => eq(p.name, v.name)) ? 'A policy with this name exists already.' : v.to.includes(seg) && (v.kind || row?.kind) === 'Blocked' ? 'A segment cannot be blocked from itself.' : ''; };
 const barriers = {
-  id: 'lab-barriers', title: 'Keep Finance and the shops apart', obj: '1-2d', mins: 12, portal: 'Admin centers',
+  id: 'lab-barriers', title: 'Set up information barriers', obj: '1-2d', mins: 12, portal: 'Admin centers',
   brief: 'Finance is planning which shops to sell. Until that is public, nobody in the shops may chat, call, or meet with Finance. A barrier between Finance and Marketing exists already and must stay.',
   state: {
     users: [['Noor Aziz', 'IT', 'Teams administrator'], ['Dan Whitlock', 'IT', 'Help desk technician'], ['Ana Lima', 'Retail', 'Store manager'], ['Omar Farah', 'Stores', 'Store manager'], ['Ben Okafor', 'Retail', 'Sales associate'], ['Carla Reyes', '', 'Sales associate'], ['Mona Haddad', 'Finance', 'Chief financial officer'], ['Farid Nasser', 'Finance', 'Accountant'], ['Ines Costa', 'Marketing', 'Marketing lead'], ['Hugo Martin', 'Marketing', 'Designer'], ['Liam Chen', 'Support', 'Support lead'], ['Kira Patel', 'Support', 'Support agent']].map(([name, dept, title]) => ({ name, dept, title, company: 'Contoso' })),
@@ -91,7 +91,7 @@ const creators = (s, g = 'Group Creators', seen = []) => (s.groups.find(x => x.n
 const m365 = s => s.groups.filter(g => g.type === M365).map(g => g.name), OLD = ['Summer Sale 2025', 'Denver Opening'];
 const pattern = n => [n.preS, n.preA && `[${n.preA}]`, '[GroupName]', n.sufS, n.sufA && `[${n.sufA}]`].filter(Boolean).join(''), ATTR = ['Department', 'Company', 'Office', 'StateOrProvince', 'CountryOrRegion', 'Title'];
 const life = {
-  id: 'lab-group-life', title: 'Bring order to the teams of Contoso', obj: '1-3a', mins: 14, portal: 'Microsoft Entra admin center',
+  id: 'lab-group-life', title: 'Naming, expiration, and team creation', obj: '1-3a', mins: 14, portal: 'Microsoft Entra admin center',
   brief: 'Today is December 20, 2026. Teams have unclear names, finished projects never go away, and one team was deleted by mistake. A script limited the creation of Microsoft 365 groups to the group Group Creators last year. That limit should stay.',
   state: {
     groups: [
@@ -172,7 +172,7 @@ const byGroup = (key, what) => ({ title: `${what} policies: Group policy assignm
 const groupBlade = (key, list) => ({ title: 'Assign policy to group', into: key, save: 'Apply', check: (v, s) => (s[key].some(x => x.group === v.group) ? 'This group has a policy of this type already. Remove that assignment first.' : rankOk(v.rank) ? '' : 'The rank must be a number of 1 or more.'), after: (s, v) => place(s[key], v, v.rank), done: 'The policy is assigned to the group.',
   steps: [{ t: 'Assignment', f: [{ k: 'group', l: 'Select a group', type: 'pick', o: s => s.groups.map(g => g.name) }, { k: 'rank', l: 'Select rank', type: 'text', opt: true, help: 'Without a rank, the assignment comes last.' }, { k: 'policy', l: 'Select a policy', type: 'pick', o: s => s[list].filter(p => p.name !== ALL).map(p => p.name) }] }] });
 const policies = {
-  id: 'lab-who-gets-what', title: 'Give the right policy to the right people', obj: '1-3b', mins: 15, portal: 'Admin centers',
+  id: 'lab-who-gets-what', title: 'Assign policies', obj: '1-3b', mins: 15, portal: 'Admin centers',
   brief: 'The new store managers complain, one person has rights that nobody planned, and two people started for the season. Find out which policy each person really has, then repair the assignments.',
   state: {
     users: [['Ana Lima', 'Store manager'], ['Omar Farah', 'Store manager'], ['Ben Okafor', 'Sales associate'], ['Carla Reyes', 'Sales associate'], ['Rosa Diaz', 'Seasonal associate'], ['Jonas Weber', 'Seasonal associate'], ['Mona Haddad', 'Chief financial officer'], ['Ines Costa', 'Marketing lead'], ['Hugo Martin', 'Designer'], ['Liam Chen', 'Support lead']]
@@ -246,7 +246,7 @@ const person = (name, mail, type = 'Guest') => ({ name, mail, type, tp: type ===
 const invited = (s, d) => (s.collab.mode === INVANY || (s.collab.mode === INVNOT ? !words(s.collab.doms).includes(d) : words(s.collab.doms).includes(d))) && collabIn(s, d);
 const tab = k => o => (o[k] === DEF && o[`${k}a`] === DEF ? 'Default' : o[k] === NO && o[`${k}a`] === NO ? 'Blocked' : `Users: ${o[k]}. Applications: ${o[`${k}a`]}`.replace(/Allow access: /g, '')), INB = ['ci', 'cia', 'di', 'dia'], OUT = ['co', 'coa', 'do', 'doa'], isErik = u => eq(u.mail, 'erik.holm@litware.com');
 const partners = {
-  id: 'lab-partners', title: 'One guest, one shared channel, one goodbye', obj: '1-4c', mins: 15, portal: 'Admin centers',
+  id: 'lab-partners', title: 'Guests and shared channels', obj: '1-4c', mins: 15, portal: 'Admin centers',
   brief: 'Contoso builds its web shop with Litware and Fabrikam. The agency Tailwind lost the contract. Last week an administrator closed several doors in a hurry, and since then no guest gets in.',
   state: {
     users: [person('Ines Costa', 'ines.costa@contoso.com', 'Member'), person('Hugo Martin', 'hugo.martin@contoso.com', 'Member'), person('Farid Nasser', 'farid.nasser@contoso.com', 'Member'), person('Pat Jensen', 'pat@fabrikam.com'), person('Lena Vogel', 'lena@litware.com'), person('Max Stone', `max@${BAD}`)],

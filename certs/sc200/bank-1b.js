@@ -77,7 +77,7 @@ const TABLES = ['SecurityEvent', 'WindowsEvent', 'Event', 'CommonSecurityLog', '
 const STEPS = ['Search SecurityEvent for the new event', 'Change the event set of all servers to All Events', 'Find the event in the Security log of one server', 'Test the filter with Get-WinEvent on that server', 'Install the Log Analytics agent on the servers', 'Create the rule, add the servers, and paste the filter as Custom'];
 
 export const GRIDS = [
-  { id: 'sc-access', topic: 'access', title: 'What can each person do?', obj: '1-2a', dom: 1, mins: 3, type: 'grid',
+  { id: 'sc-access', topic: 'access', title: 'Read role assignments', obj: '1-2a', dom: 1, mins: 3, type: 'grid',
     brief: 'The workspace is in <b>rg-soc</b>, and the playbooks are in <b>rg-playbooks</b>. Both resource groups are in the subscription <b>Production</b>. Nobody has other roles. Is each statement true?',
     exhibit: '<pre class="code">Person  Role                                  Scope\nAna     Microsoft Sentinel Responder          rg-soc\nAna     Microsoft Sentinel Playbook Operator  rg-playbooks\nBen     Microsoft Sentinel Reader             rg-soc\nBen     Workbook Contributor                  rg-soc\nCara    Microsoft Sentinel Contributor        rg-soc\nDana    Microsoft Sentinel Reader             rg-soc\nDana    Contributor                           Production</pre>',
     cols: ['Statement', 'Answer'], rows: [
@@ -87,7 +87,7 @@ export const GRIDS = [
       { label: 'Cara can start a playbook by hand.', cells: [pick(YN, 1, 'Microsoft Sentinel Contributor cannot run playbooks, and Cara has no role on rg-playbooks.')] },
       { label: 'Dana can delete an analytics rule.', cells: [pick(YN, 0, 'Roles add up, and Contributor on the subscription also counts in rg-soc. Reader takes nothing away.')] },
     ] },
-  { id: 'sc-tables', topic: 'tables', title: 'Which table does the data land in?', obj: '1-3a', dom: 1, mins: 3, type: 'grid', dnd: true,
+  { id: 'sc-tables', topic: 'tables', title: 'Match data sources to tables', obj: '1-3a', dom: 1, mins: 3, type: 'grid', dnd: true,
     brief: 'You write analytics rules for these sources. Match each source with its table. Two tables are left over.',
     cols: ['Source', 'Table'], rows: [
       { label: 'Windows Security log, with Windows Security Events via AMA', cells: [pick(TABLES, 0, 'This connector writes to SecurityEvent, the table that most built-in Windows rules read.')] },
@@ -97,7 +97,7 @@ export const GRIDS = [
       { label: 'Secrets that were read from a key vault', cells: [pick(TABLES, 4, 'Reading happens inside the vault. Its resource log goes to AzureDiagnostics.')] },
       { label: 'A virtual machine that was deleted in Azure', cells: [pick(TABLES, 5, 'This is done to a resource, so it is in the activity log.')] },
     ] },
-  { id: 'sc-newevent', topic: 'event collection', title: 'Bring in one more event', obj: '1-3b', dom: 1, mins: 3, type: 'grid', dnd: true,
+  { id: 'sc-newevent', topic: 'event collection', title: 'Collect an extra Windows event', obj: '1-3b', dom: 1, mins: 3, type: 'grid', dnd: true,
     brief: 'All servers send the set <b>Minimal</b>. You also need event <b>4697</b>, service installed, with the least extra volume. You will use a second data collection rule. Prove each step before the next one. Put the four steps in order. Two steps do not belong.',
     cols: ['Order', 'Step'], rows: [
       { label: 'Step 1', cells: [pick(STEPS, 2, 'If Windows does not write the event, no rule can collect it. So look on a server first.')] },

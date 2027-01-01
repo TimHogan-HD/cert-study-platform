@@ -13,7 +13,7 @@ const WEB = 'www.example.com', WEBIP = '192.0.2.80';
 
 export const SIMS = [
   {
-    id: 'sp-backout', topic: 'rules', type: 'sim', title: 'Undo the part of a change nobody approved', obj: '1-2', dom: 1, mins: 9, hostSettings: false,
+    id: 'sp-backout', topic: 'rules', type: 'sim', title: 'Roll back an unapproved change', obj: '1-2', dom: 1, mins: 9, hostSettings: false,
     brief: `<p>Harrow Dental installed change CHG-118 last night. This morning the clinic can't open the file share, and guests can open the new imaging server.</p>
       <p><b>CHG-118, as approved:</b> add one rule. Clinic PCs may open the imaging server <code>10.1.30.25</code> on TCP 443. No other traffic may change.</p>
       <p><b>What was allowed before the change:</b></p><ul><li>Clinic PCs: file share (TCP 445) and DNS (UDP 53) on <code>10.1.30.10</code>, and HTTPS websites. Nothing else in the server VLAN.</li><li>Guests: the internet only.</li></ul><p><b>Instructions</b></p>`,
@@ -57,7 +57,7 @@ export const SIMS = [
       <p>In GUEST_IN, remove line 1. It lets guests open the imaging server, and CHG-118 does not mention guests.</p>`,
   },
   {
-    id: 'sp-zones', topic: 'rules', type: 'sim', title: 'Lock down three zones', obj: '3-2a', dom: 3, mins: 10, hostSettings: false,
+    id: 'sp-zones', topic: 'rules', type: 'sim', title: 'Set firewall rules for three zones', obj: '3-2a', dom: 3, mins: 10, hostSettings: false,
     brief: `<p>A review of Tamsin Outdoor's firewall found that a break-in at the web server would open the whole company. The web server stands in the screened subnet, also called DMZ. The firewall must allow only this:</p>
       <ul><li>Internet to the web server: HTTPS (TCP 443).</li><li>Web server to the database: SQL Server (TCP 1433).</li><li>Admin PC to the web server: SSH (TCP 22).</li><li>All office PCs to the web server: HTTPS, and to the file server: file share (TCP 445).</li></ul><p>Everything else between zones must be blocked.</p><p><b>Instructions</b></p>`,
     tasks: ['Test from the internet tester, the web server, and the office PCs.', 'Correct the three rule lists on FW1: OUTSIDE_IN, DMZ_IN, and LAN_IN.'],
@@ -105,7 +105,7 @@ export const SIMS = [
       <p>Answers to a permitted connection pass by themselves, because the firewall is stateful. So the web server needs no rule to answer the internet. A deny for one user PC is not enough, because every other user PC would still open SSH.</p>`,
   },
   {
-    id: 'sp-remote', topic: 'rules', type: 'sim', title: 'Limit a contractor to one server', obj: '3-2b', dom: 3, mins: 9, hostSettings: false,
+    id: 'sp-remote', topic: 'rules', type: 'sim', title: "Limit a contractor's VPN access", obj: '3-2b', dom: 3, mins: 9, hostSettings: false,
     brief: `<p>Oakline Foods gives a contractor remote access through a virtual private network (VPN). The access is too wide. These are the rules of the company:</p>
       <ul><li>Contractors open remote desktop (TCP 3389) on the jump server, and nothing else.</li><li>Staff on the VPN open the file share (TCP 445), and nothing else.</li><li>The jump server opens SSH (TCP 22) on the app server.</li><li>A line that is not used is shut down and stays in the parking VLAN 99.</li></ul>
       <p>The support line of a former supplier is still connected to SW1, and nobody uses it. Each VPN group has its own VLAN in the diagram.</p><p><b>Instructions</b></p>`,

@@ -26,12 +26,12 @@ const NH = 74; let NW = 104; // size of a device on the drawing, narrower on pho
 /* The mini labs: [title, what to do, the network it needs, does this network fit]. tick() sees when one is done, and moves on. */
 const SMALL = d => d.PC1 && d.SRV1 && d.SW1 && d.R1;
 const MINI = [
-  ['Follow a ping', 'Tap PC1 and type <code>ping srv1</code> in its console. Colored dots show each packet on its way to the server and back.', 'office', SMALL],
-  ['See a VLAN tag', 'Tap the cable between SW1 and R1 to read its packets. Each ping crosses it twice, once in each VLAN.', 'office', SMALL],
+  ['Ping a server', 'Tap PC1 and type <code>ping srv1</code> in its console. Colored dots show each packet on its way to the server and back.', 'office', SMALL],
+  ['View VLAN tags', 'Tap the cable between SW1 and R1 to read its packets. Each ping crosses it twice, once in each VLAN.', 'office', SMALL],
   ['Filter packets', 'In Packets, type <code>icmp</code> in the filter, so only the pings are left. Wireshark uses the same words.', 'office', SMALL],
-  ['Connect a new PC', 'Press PC, then Cable, then the new PC and SW1. Watch the PC ask for an address, and get one.', 'office', SMALL],
-  ['Open a web page on the internet', 'Type <code>curl http://www.example.com</code> on PC1. Compare the source address before and after R1: that is NAT.', 'online', d => d.PC1 && d.Internet],
-  ['Let a firewall block something', 'Ping srv2 from PC1. In the Settings of FW1, open the rule "Inside to web server", take PING away, and ping again.', 'guarded', d => d.PC1 && d.FW1 && d.SRV2],
+  ['Add a PC', 'Press PC, then Cable, then the new PC and SW1. Watch the PC ask for an address, and get one.', 'office', SMALL],
+  ['Open a web page through NAT', 'Type <code>curl http://www.example.com</code> on PC1. Compare the source address before and after R1: that is NAT.', 'online', d => d.PC1 && d.Internet],
+  ['Block ping on a firewall', 'Ping srv2 from PC1. In the Settings of FW1, open the rule "Inside to web server", take PING away, and ping again.', 'guarded', d => d.PC1 && d.FW1 && d.SRV2],
 ];
 const btn = (k, t, grow) => `<button class="btn sm${k === 'check' ? ' pri' : ''}" data-f="${k}"${grow ? ' data-grow="ok"' : ''}>${t}</button>`;
 const FIX = `<div class="fig nl-fix" hidden><div class="bar"><b></b><span class="nl-fb">${btn('check', 'Check my repair', 1)}${btn('hint', 'Hint', 1)}${btn('how', 'Show me how', 1)}${btn('again', 'Start over', 1)}${btn('new', 'New network', 1)}${btn('leave', 'Back to my network', 1)}</span></div><p class="kq-task"></p><div class="kq-msg" role="status" hidden></div></div>`;

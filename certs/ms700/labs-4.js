@@ -79,7 +79,7 @@ const checkMenu = (v, s, row) => (s.menus.some(m => m !== row && same(m.name, v.
 
 export default [
   {
-    id: 'lab-board', title: 'Keep the meetings of the board confidential', obj: '3-1a', mins: 15, portal: 'Admin centers',
+    id: 'lab-board', title: 'Secure confidential meetings', obj: '3-1a', mins: 15, portal: 'Admin centers',
     brief: 'The board of Contoso will talk about a takeover. Mona Haddad and the board secretary, Elena Brandt, plan these meetings. Close every way out, and leave the meetings of everybody else as they are.',
     state: {
       people: [{ name: 'Mona Haddad', job: 'Chief financial officer', lic: ['Microsoft 365 E5', PREM] }, { name: 'Elena Brandt', job: 'Board secretary', lic: ['Microsoft 365 E3'] }, { name: 'Liam Chen', job: 'Support lead', lic: ['Microsoft 365 E5', PREM] }, { name: 'Ines Costa', job: 'Marketing lead', lic: ['Microsoft 365 E3'] }, { name: 'Farid Nasser', job: 'Accountant', lic: ['Microsoft 365 E3'] }],
@@ -142,7 +142,7 @@ export default [
     ],
   },
   {
-    id: 'lab-events', title: 'Public courses, and a talk for 6,000 people', obj: '3-1b', mins: 14, portal: 'Admin centers',
+    id: 'lab-events', title: 'Webinars and town halls', obj: '3-1b', mins: 14, portal: 'Admin centers',
     brief: 'Anybody at Contoso can invite the whole internet to an event today. The managing director wants this for Marketing only. And her assistant Elena Brandt plans a talk for 6,000 employees. Liam in Support has a large event next week, which must still take place.',
     state: {
       people: [['Ines Costa', 'Marketing', 'E3'], ['Hugo Martin', 'Marketing', 'E3'], ['Elena Brandt', 'Head Office', 'F3'], ['Mona Haddad', 'Head Office', 'E5'], ['Liam Chen', 'Support', 'E5'], ['Ana Lima', 'Retail', 'E3']].map(([name, dept, l]) => ({ name, dept, lic: [`Microsoft 365 ${l}`] })),
@@ -197,7 +197,7 @@ export default [
     ],
   },
   {
-    id: 'lab-office-phones', title: 'Phones for the new office in Portland', obj: '3-2a', mins: 15, portal: 'Admin centers',
+    id: 'lab-office-phones', title: 'Set up phone numbers for an office', obj: '3-2a', mins: 15, portal: 'Admin centers',
     brief: 'Contoso opens an office in Portland, Oregon. Ana, Grace and Theo should make and receive phone calls there with numbers from Microsoft. Seattle already works, and it must stay as it is.',
     state: {
       people: [{ name: 'Ana Lima', city: 'Portland', loc: 'United States', lic: ['Microsoft 365 E3'] }, { name: 'Grace Lindholm', city: 'Portland, before in Vancouver', loc: 'Canada', lic: ['Microsoft 365 E3'] }, { name: 'Theo Marsh', city: 'Portland', loc: 'United States', lic: ['Microsoft 365 E5'] }, { name: 'Kira Patel', city: 'Seattle', loc: 'United States', lic: ['Microsoft 365 E5', PLANS[0]] }],
@@ -254,7 +254,7 @@ export default [
     ],
   },
   {
-    id: 'lab-help-line', title: 'Open a help line for customers', obj: '3-2b', mins: 15, portal: 'Admin centers',
+    id: 'lab-help-line', title: 'Set up a call queue and auto attendant', obj: '3-2b', mins: 15, portal: 'Admin centers',
     brief: 'Customers of the web shop get a phone line of their own. Your job is to take a caller from the number to a person, and to lose nobody at night, on New Year\'s Day, or when all agents are gone.',
     state: {
       accounts: [{ name: 'Contoso Main', user: 'main-ra@contoso.com', type: 'Auto attendant', loc: 'United States', lic: [RAL], kind: 'Calling Plan', number: LINE[0] }],

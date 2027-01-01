@@ -57,9 +57,9 @@ export default {
         ['PS-1', 'drill', 'PowerShell console: repeat the tasks of lessons 1.3a, 1.3b and 1.4a without hints', 30, '#pwsh'],
       ],
       2: [['LB-4', 'lab', 'Admin labs: templates, team cleanup, channels, and apps', 55, '#labs']],
-      3: [['LB-5', 'lab', 'Admin labs: board meetings, events, phones, and a help line', 60, '#labs', 'The order of the steps matters most for phones']],
+      3: [['LB-5', 'lab', 'Admin labs: board meetings, events, phones, and call queues', 60, '#labs', 'The order of the steps matters most for phones']],
       4: [
-        ['LB-6', 'lab', 'Admin labs: bad calls, reports, and a morning of support tickets', 45, '#labs', 'Practice finding the evidence before the fix'],
+        ['LB-6', 'lab', 'Admin labs: call quality, reports, and support tickets', 45, '#labs', 'Practice finding the evidence before the fix'],
         ['PS-2', 'drill', 'PowerShell commands: go through the list by job, and say what each one does', 25, '#pwsh'],
       ],
     },

@@ -94,7 +94,7 @@ export const GRIDS = [
       { label: 'C', cells: [pick(['IsActive', 'IsDeleted', 'Revoked'], 0, 'After the newest row is chosen, keep it only if the indicator is still active.')] },
       { label: 'D', cells: [pick(['ObservableValue', 'ObservableKey', 'Pattern'], 0, 'ObservableValue holds the address itself. ObservableKey says only what kind of value it is.')] },
     ] },
-  { id: 'sc-rulesettings', topic: 'Rules', title: 'What will this rule do?', obj: '1-4b', dom: 1, mins: 3, type: 'grid',
+  { id: 'sc-rulesettings', topic: 'Rules', title: 'Read the settings of a scheduled rule', obj: '1-4b', dom: 1, mins: 3, type: 'grid',
     brief: 'The query of this scheduled rule returns <b>one row for each device</b> with more than 20 failed sign-ins in its window. For each statement, choose Yes or No.',
     exhibit: '<pre class="code">Run query every:            1 hour\nLook up data from the last: 2 hours\nThreshold:                  more than 0 results\nEvent grouping:             one alert for each event\nSuppression:                off\nEntity mapping:             DeviceName is the host\nCreate incidents:           on\nAlert grouping:             all entities match, 5 hours</pre>',
     cols: ['Statement', 'Answer'], rows: [

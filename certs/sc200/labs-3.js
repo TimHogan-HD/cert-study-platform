@@ -68,7 +68,7 @@ const saved = s => { const p = s.log.findIndex(x => x.action === 'Collect invest
 
 export default [
   {
-    id: 'lab-tiers', title: 'Cut the log bill without losing a detection', obj: '1-2b', mins: 12, portal: 'Microsoft Defender',
+    id: 'lab-tiers', title: 'Choose log storage tiers', obj: '1-2b', mins: 12, portal: 'Microsoft Defender',
     brief: 'The log bill has doubled, and the manager wants it down this week. Give each table the cheapest storage that still does its job. Contoso does not have Microsoft 365 E5, so Defender keeps its own tables for 30 days.',
     state: {
       tables: [
@@ -135,7 +135,7 @@ export default [
     keep: [{ t: 'every analytics rule must still be able to read its table.', test: s => s.rules.every(r => readable(s, r.table)) }, { t: 'nobody asked for a change to Syslog and SecurityAlert.', test: s => ['Syslog', 'SecurityAlert'].every(n => kept(tab(s, n), '90 days', '90 days')) }],
   },
   {
-    id: 'lab-ingest', title: 'Bring in Windows events and firewall logs', obj: '1-3b', mins: 15, portal: 'Microsoft Sentinel and Azure',
+    id: 'lab-ingest', title: 'Collect Windows events and firewall logs', obj: '1-3b', mins: 15, portal: 'Microsoft Sentinel and Azure',
     brief: 'Contoso cannot detect what it does not collect. Close three gaps: the audit trail on two servers, the Kerberos events, and the firewall. Every event costs money, so bring in what is asked for and no more.',
     state: {
       conns: [
@@ -204,7 +204,7 @@ export default [
     keep: [{ t: 'the domain controllers must keep their audit trail, the set Common, once.', test: s => ['DC-01', 'DC-02'].every(m => same(bySet(s, m), ['Common'])) }, { t: 'nobody asked for more events from SQL-01.', test: s => same(bySet(s, 'SQL-01'), ['Minimal']) }],
   },
   {
-    id: 'lab-custom', title: 'Turn a hunt into a detection that acts', obj: '1-4a', mins: 15, portal: 'Microsoft Defender',
+    id: 'lab-custom', title: 'Create a custom detection rule', obj: '1-4a', mins: 15, portal: 'Microsoft Defender',
     brief: 'On Monday, an attacker deleted the backup copies on FILE-01. The first file was locked 46 seconds later. Make Defender react by itself next time. Another rule reacts too, but to the wrong things: this morning it cut eight laptops off, and they had to be released by hand.',
     state: {
       rules: [
@@ -258,7 +258,7 @@ export default [
     keep: [{ t: 'the rule Bad link was opened works, and must stay on.', test: s => s.rules.some(r => r.id === 2 && r.on && /UrlClickEvents/.test(r.q) && r.freq === NRT && !r.acts.length) }, { t: 'the alerts of the detections must stay visible. A tuning rule hides them, and the action still runs.', test: s => !s.tuning.length }],
   },
   {
-    id: 'lab-incident', title: 'Work one incident to the end', obj: '2-1f', mins: 15, portal: 'Microsoft Defender',
+    id: 'lab-incident', title: 'Respond to an incident', obj: '2-1f', mins: 15, portal: 'Microsoft Defender',
     brief: 'Wednesday, December 16, 10:10. A new incident is in the queue, and nobody has it. The attacker is active right now. Cut them off, keep the evidence, and let everybody else go on working. This case is made up.',
     state: {
       incidents: [

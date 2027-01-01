@@ -38,7 +38,7 @@ const AUDIO = 'Audio quality for in-progress meetings', PREM = 'Microsoft Teams 
 const audio = s => s.rules.find(r => r.name === AUDIO);
 
 const calls = {
-  id: 'lab-badcalls', title: 'A wave of bad calls', obj: '4-1a', mins: 15, portal: 'Admin centers',
+  id: 'lab-badcalls', title: 'Troubleshoot call quality', obj: '4-1a', mins: 15, portal: 'Admin centers',
   brief: 'Four people at Contoso complain about bad sound. Shop 41 opened on December 1, 2026, and the dashboard does not know it yet. Find out what belongs together, and make sure that you hear about the next case first.',
   state: {
     users: [
@@ -153,7 +153,7 @@ const USAGE = {
 };
 
 const reports = {
-  id: 'lab-questions', title: 'Four questions from the finance chief', obj: '4-1b', mins: 15, portal: 'Admin centers',
+  id: 'lab-questions', title: 'Find data in usage reports', obj: '4-1b', mins: 15, portal: 'Admin centers',
   brief: 'Mona Haddad wants facts before the board meeting. Each answer lies in another report. Today is December 14, 2026, and you are signed in as Global Administrator, because one of the settings asks for it.',
   state: {
     org: { hide: true, bi: false }, reply: { gone: '', store: '', idle: [], who: '' }, runs: [], jobs: [], usage: Object.keys(USAGE).map(name => ({ name })),
@@ -226,7 +226,7 @@ const extOf = (s, u) => { const p = s.ext.find(x => x.name === u.ext); return p.
 const solve = (name, cause, step = STEPS[0]) => [['go', 'tickets'], ['row', name], ['act', 'Solve ticket'], ['set', 'cause', cause], ['set', 'step', step], ['save']];
 
 const morning = {
-  id: 'lab-morning', title: 'Support morning: five tickets', obj: '4-2a', mins: 20, portal: 'Admin centers',
+  id: 'lab-morning', title: 'Solve five support tickets', obj: '4-2a', mins: 20, portal: 'Admin centers',
   brief: 'It is Monday, December 14, 2026, and five tickets are open. For each one, find the page that proves the cause. Then make the smallest change that repairs it, and record cause and next step in the ticket.',
   state: {
     tickets: [
@@ -329,7 +329,7 @@ const staff = s => s.groups.find(g => low(g.name) === 'proseware staff');
 const CHANNELS = ['Announcements', 'Repairs', 'Spare parts'], isType = n => n.replace(/^.*\((.*)\)$/, '$1');
 
 const merge = {
-  id: 'lab-merger', last: true, title: 'Capstone: bring a new company into Teams', obj: '4-1a', mins: 25, portal: 'Admin centers',
+  id: 'lab-merger', last: true, title: 'Capstone: add a new company to Teams', obj: '4-1a', mins: 25, portal: 'Admin centers',
   brief: 'Contoso has bought Proseware, a repair company in Denver. The first four people have Contoso accounts, and more follow every week. The others work in the old company\'s Teams until January 31, 2027. Read the project notes first.',
   state: {
     users: [

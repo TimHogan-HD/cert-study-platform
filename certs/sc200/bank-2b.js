@@ -267,7 +267,7 @@ export const GRIDS = [
       { label: 'Defender automatically joins an alert of Rule 1 with an endpoint alert about the same account.', cells: [pick(YN, 1, 'Correlation is off for Rule 1. Its alerts are grouped only by the settings of the rule.')] },
       { label: 'An analyst can run a playbook by hand on an incident of Rule 1 in the Defender portal.', cells: [pick(YN, 0, 'Playbooks can be started by hand on incidents there, but not on alerts or entities.')] },
     ] },
-  { id: 'sc-whichlog', topic: 'Microsoft 365 logs', title: 'Match the question to the place', obj: '2-3b', dom: 2, mins: 3, type: 'grid', dnd: true,
+  { id: 'sc-whichlog', topic: 'Microsoft 365 logs', title: 'Match questions to logs', obj: '2-3b', dom: 2, mins: 3, type: 'grid', dnd: true,
     brief: 'An account was stolen yesterday, and the attacker also planted an app. All logs were on before the attack. For each question, drag the best place to look. Not every place is used.',
     cols: ['Question', 'Where to look'],
     rows: [
