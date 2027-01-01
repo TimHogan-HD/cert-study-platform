@@ -58,7 +58,10 @@
 
 /* broken networks */
 .nl-fix .bar{gap:8px 12px;padding-block:8px}.nl-fb{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.nl-fix>.kq-task{margin:0;padding:10px 16px;font-size:16px;line-height:1.45;font-weight:600}
-.nl-fix .kq-msg{min-height:0;max-height:240px;overflow-y:auto}.nl-fix .kq-msg span :is(b,code){display:inline;color:inherit}.nl-fix .kq-msg ol{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}.nl-fix .kq-msg pre{margin:6px 0 0;padding:10px 12px;border-radius:8px;background:var(--term);color:var(--termink);font-size:13px;line-height:1.6;white-space:pre-wrap}
+/* The answer lies over the tools and the top of the drawing, so the network stays where it is. */
+.fig.nl-fix{position:relative;z-index:6;overflow:visible}.nl-fix .bar{border-radius:11px 11px 0 0}.nl-fix>.kq-task{min-height:66px}@container nl (max-width:960px){.nl-fix .bar b{flex:1 1 100%}.nl-fix .nl-fb{margin:0}.nl-fix>.kq-task{min-height:90px}}@container nl (max-width:400px){.nl-fix>.kq-task{min-height:136px}}@container nl (max-width:340px){.nl-fix>.kq-task{min-height:160px}}
+.nl-fix .kq-msg{position:absolute;left:-1px;top:calc(100% + 4px);width:min(440px,100% + 2px);min-height:0;max-height:240px;overflow-y:auto;padding-right:48px;border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh3)}/* as strong as the text, because the box is coloured */
+.nl-fix .kq-msg .fw-e{min-height:0;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.nl-fix .kq-msg .pa-x{position:absolute;right:4px;top:4px;font-size:20px;line-height:20px}.nl-fix .kq-msg .pa-x::before{content:"×"}.nl-fix .kq-msg span :is(b,code){display:inline;color:inherit}.nl-fix .kq-msg ol{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}.nl-fix .kq-msg pre{margin:6px 0 0;padding:10px 12px;border-radius:8px;background:var(--term);color:var(--termink);font-size:13px;line-height:1.6;white-space:pre-wrap}
 
 /* side by side, as high as the window */
 @container nl (min-width:860px){
@@ -71,16 +74,25 @@
   .nl-pt{max-height:none}
 }
 
-/* questions about a capture (cases.js) */
-.cs-st{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.cs-st button{min-height:32px;padding:3px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:14px;cursor:pointer}.cs-st button.on{background:var(--acbg);border-color:var(--ac);color:var(--ink)}.cs-st button.done{color:var(--ok)}
-.cs-o .tc-o{margin:0}.cs .kq-msg{min-height:90px}.cs .kq-msg span :is(b,code){display:inline;color:inherit}.cs [hidden]{display:none}
+/* questions about a capture (cases.js): the labs in one row, the question on the left, the packets on the right */
+.cs-labs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.cs-labs button{position:relative;height:64px;padding:5px 8px;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;cursor:pointer}.cs-labs b{font-size:13px;line-height:18px;font-weight:600;color:var(--lab)}.cs-labs button>span{font-size:13px;line-height:17px;font-weight:550;color:var(--ink)}
+.cs-labs button:hover{border-color:var(--ac)}.cs-labs .on{background:var(--acbg);border-color:var(--ac)}.cs-labs .done::after{content:"✓";position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:50%;background:#1a7f4b;color:#fff;font-size:12px;line-height:16px;font-weight:700;text-align:center}
+.cs .bar{padding-block:8px}.cs .bar b{display:block;font-size:16px;line-height:22px}.cs .bar span{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
+.cs .kq-task{padding-bottom:0}.cs-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.cs-st button{min-height:32px;padding:3px 4px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:14px;cursor:pointer}.cs-st button.on{background:var(--acbg);border-color:var(--ac);color:var(--ink)}.cs-st button.done{color:var(--ok)}
+.cs .kq-q{margin-bottom:10px;padding-block:8px 10px}.cs .kq-q::before{margin-bottom:2px}.cs .kq-q p{font-size:16px;line-height:22px}
+.cs-o{padding:0 16px}.cs-o .tc-o{margin:0;padding:0;grid-template-columns:1fr 1fr;gap:6px}.cs-o .tc-o button{min-height:44px;padding:4px 10px;font-size:14px;line-height:18px}
+.cs-pk{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;background:var(--bg)}.cs-pk p{margin:0;font-size:15px;line-height:20px}.cs-pk :is(p b,p span){display:block}.cs-pk p span{color:var(--ink2)}
+.cs .kq-bar{padding-block:10px;display:grid;grid-template-columns:1fr 1fr}.cs .kq-msg{height:142px;min-height:0;overflow-y:auto;line-height:20px}.cs .kq-msg span :is(b,code){display:inline;color:inherit}
 
 .nl-top p{flex:1 1 100%;margin:0;font-size:15px;color:var(--ink2)}.cs-two{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.cs-pa>.pa{border:1px solid var(--line2);border-radius:12px;overflow:hidden;box-shadow:var(--sh1)}
-@container nl (min-width:860px){.cs-two{flex:1 1 0!important;min-height:0;grid-template-columns:minmax(0,5fr) minmax(0,9fr)}.cs-two>*{min-height:0}.cs{display:flex;flex-direction:column;overflow-y:auto}.cs>*{flex:none}.cs>.kq-msg{flex:1 0 auto}.cs .kq-q p{font-size:17px}}
+@container nl (max-width:859px){.cs-labs{gap:4px}.cs-labs button{height:44px;padding:0;justify-content:center;align-items:center}.cs-labs button>span,.cs-labs b span{display:none}.cs-labs b{font-size:15px;color:var(--ink)}.cs-labs .done::after{right:2px;top:2px;width:14px;height:14px;font-size:10px;line-height:14px}}
+@container nl (min-width:860px){.cs-two{flex:1 1 0!important;min-height:0;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.cs-two>*{min-height:0}.cs{display:flex;flex-direction:column}.cs>*{flex:none}.cs>.kq-msg{flex:1 0 76px;height:auto}.cs-pg .nl-top{gap:4px 18px;align-items:baseline}.cs-pg .nl-top h1{margin:0}.cs-pg .nl-top p{flex:0 1 auto}.nl-pg.cs-pg{min-height:590px}}
+/* a low window: a wider left column, so that the texts need fewer lines */
+@media (max-height:740px){@container nl (min-width:960px){.cs-two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.cs .bar{padding-block:5px}.cs .kq-task{padding-top:8px}.cs .kq-q{margin-bottom:8px;padding-block:5px 7px}.cs-st{margin-bottom:6px}.cs .kq-bar{padding-block:8px}.cs .kq-bar .btn{min-height:36px}.cs-labs button{height:58px;padding-block:3px}.nl-pg.cs-pg{gap:8px}.cs-o .tc-o button{min-height:40px;padding-block:2px}.cs>.kq-msg{padding-block:6px}}}
 
 /* the Terminal lab: the same screen, with the scenario and the drawing beside the console */
 .tl #console .termbox{margin:0}
-@container nl (min-width:860px){.nl-pg.tl{height:auto;min-height:0}.tl .labgrid{grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:start}.tl #console{position:sticky;top:64px;height:calc(100dvh - 164px);min-height:480px;grid-template-rows:minmax(0,1fr)}.tl .termbox{min-height:0;display:flex;flex-direction:column}.tl .term.tall{flex:1;height:auto;min-height:0}}
+@container nl (min-width:860px){.nl-pg.tl{height:auto;min-height:0}.tl .labgrid{grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:start}.tl #console{position:sticky;top:64px;height:calc(100dvh - 164px);min-height:480px;grid-template-rows:minmax(0,1fr)}.tl .topo{min-height:0}.tl .topo svg{height:max(320px,min(384px,100dvh - 430px))}.tl .termbox{min-height:0;display:flex;flex-direction:column}.tl .term.tall{flex:1;height:auto;min-height:0}}
 
 /* ---------- the analyzer ---------- */
 /* Each row has the colour Wireshark gives it: --pk is the strong one for the moving dots, --rw the row. Rows touch each other, and
@@ -113,7 +125,7 @@
 /* Two lines per packet: protocol and addresses, then what it says. */
 @container pa (max-width:520px){.pa-r{grid-template-columns:28px 50px minmax(0,1fr) minmax(0,1fr);gap:0 8px;padding:4px 12px}.pa-r.hd,.pa-r>i:nth-child(2){display:none}.pa-r>b{grid-area:1/2}.pa-r>em{grid-area:2/2/3/-1}.pa-r>i:first-child{text-align:left}}
 @container nl (max-width:1300px){.nl-g,.nl-in{grid-template-columns:minmax(0,1fr)}.nl-how{border-left:0;border-top:1px solid var(--line)}}
-@container nl (max-width:859px){.nl-first{position:relative;flex-wrap:wrap;padding:8px 12px}.nl-first>.pa-x{position:absolute;right:8px;bottom:8px}.nl-pips{flex:1 1 100%;justify-content:space-between}.nl-pips button{width:36px;height:40px}.nl-ml{flex:1 1 100%}}
+@container nl (max-width:859px){.nl-x .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nl-x .chips button{flex:none}.nl-first{position:relative;flex-wrap:wrap;padding:8px 12px}.nl-first>.pa-x{position:absolute;right:8px;bottom:8px}.nl-pips{flex:1 1 100%;justify-content:space-between}.nl-pips button{width:36px;height:40px}.nl-ml{flex:1 1 100%}}
 @media (max-width:620px){
   .nl-tools{display:grid;grid-template-columns:repeat(6,1fr);padding:10px 12px;gap:6px}.nl-tools>:is(span,i){display:none}.nl-tools .btn{min-height:40px;padding-inline:6px;grid-column:span 2}.nl-tools :is([data-a=cable],[data-a=remove]){grid-column:span 3}
   .nl-pop{width:100%;padding:12px}.nl-cols,.nl-cards,.nl-mine{grid-template-columns:minmax(0,1fr)}.nl-cols{gap:16px}.nl-cols button{height:auto}.nl-say{height:76px}.nl-t [data-a=wide]{display:none}

@@ -215,11 +215,10 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .scen{display:grid;gap:10px}
 .scen select{width:100%}.scen-t{display:flex;gap:8px}.scen-t select{flex:1 1 0;min-width:0}
 .brief{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);font-size:15px}
-.brief .st{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:550}
+.brief{padding:10px 16px}.brief .task{padding-block:8px;font-size:15px;line-height:20px}.brief .task::before{display:none}.brief .task.tip{border-color:var(--warn);background:var(--warnbg)}.brief .dstk{margin-block:8px}.brief .seg button.on{background:var(--acbg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ac)}.brief-b{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.brief .st{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:550}
 .brief .st i{width:9px;height:9px;border-radius:50%;background:var(--warn)}
 .brief .st.ok{color:var(--ok)}.brief .st.ok i{background:var(--ok)}
-.hints{display:grid;gap:6px;margin-top:10px}
-.hints div{font-size:15px;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
 
 /* home */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:stretch;margin-bottom:28px}
@@ -1320,7 +1319,7 @@ body[data-page=lesson] .wrap>.head:first-child{border:0 solid transparent;border
 
 .prose section+section,.prose>h2{border-top:0;margin-top:30px}
 .prose h3{color:var(--lab)}
-.fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.hints div,.topo,.pbq-exhibit,.sd-steps{border-color:light-dark(var(--line),transparent);box-shadow:none}
+.fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.topo,.pbq-exhibit,.sd-steps{border-color:light-dark(var(--line),transparent);box-shadow:none}
 .nx{background:var(--bg)}
 code{border-color:transparent}
 .fig .bar{border-bottom:0}.fig .bar b{color:var(--lab)}
@@ -1392,6 +1391,14 @@ table.stk td.num::before{white-space:normal}
 .kq-cl div{display:flex;flex-wrap:wrap;gap:6px}
 .kq-cl button{display:inline-flex;align-items:baseline;gap:7px;padding:4px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);cursor:pointer}
 .kq-cl button:hover{border-color:var(--ac)}.kq-cl code{background:none;border:0;padding:0;font-size:14px}.kq-cl small{font-size:12px;color:var(--mut)}.kq-cl .off code{color:var(--ink2)}
+.head.lab{margin-top:-16px;margin-bottom:12px}.head.lab h1{font-size:24px;line-height:32px}.head.lab .lead{max-width:none;margin:2px 0 0;font-size:15px;line-height:22px}
+/* The console of a practice page: one frame for every exercise, so the editor and the buttons stay where they are.
+   --t is the height of the longest task at that width; smoke.js says when a new one is longer. */
+.kq-frame{--t:186px}.kq-frame .ps{--t:164px}@media (max-width:1400px){.kq-frame{--t:236px}.kq-frame .ps{--t:192px}}@media (max-width:700px){.kq-frame{--t:258px}.kq-frame .ps{--t:214px}}@media (max-width:599px){.kq-frame{--t:302px}.kq-frame .ps{--t:236px}}@media (max-width:479px){.kq-frame{--t:346px}.kq-frame .ps{--t:258px}}
+.kq-frame .bar{flex-wrap:nowrap}.kq-frame .bar b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kq-frame .bar .hintx{flex:none}@media (max-width:700px){.kq-frame .bar{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}.kq-frame .bar .hintx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.kq-frame .kq-task{box-sizing:border-box;min-height:var(--t);display:flex;flex-direction:column}.kq-frame .kq-q{flex:1;align-content:start}.kq-frame .kq-q{padding-block:8px 10px}.kq-frame .kq-q p{font-size:16px;line-height:22px}.kq-free::before{content:"Free practice"!important;display:block}
+.kq-frame .kq-msg{height:112px;min-height:0;overflow-y:auto}
+@media (max-width:1400px){.kq-frame .kq-nav{flex-wrap:nowrap;position:relative;padding-bottom:28px}.kq-frame .kq-nav button{flex:0 1 40px;min-width:0;padding-inline:4px;justify-content:center}.kq-frame .kq-nav button span,:root .kq-frame .kq-nav button::after{display:none}.kq-frame .kq-nav button.on span{display:block;position:absolute;left:0;right:0;bottom:0;line-height:20px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kq-frame .kq-nav button.done:not(.on){border-color:transparent;background:var(--okbg);color:var(--ok)}.kq-frame .kq-nav button.done.on{box-shadow:inset 0 -3px 0 #1a7f4b}}
 .kq-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 14px}.kq-pick label{font-weight:600;color:var(--ink)}.kq-pick select{flex:0 1 460px;min-width:0;max-width:100%}
 /* A whole query as the editor shows it: line numbers, and a long line wraps under its own start. */
 .kc.kc{padding:10px 14px 12px 0;counter-reset:l;border-radius:8px;background:light-dark(var(--page),var(--bg))}

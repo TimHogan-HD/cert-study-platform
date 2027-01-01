@@ -320,8 +320,8 @@ function afterLab() {
   const box = $('#console');
   function topo() {
     const lb = getLab('lab'); const E = lb.E, N = lb.net.devices; const s = $('#topo'); if (!s) return;
-    const W = s.clientWidth, H = 384;
-    const P = { INET: [W * .82, 40], ISP: [W * .82, 116], R1: [W * .5, 116], SW1: [W * .5, 212], PC1: [W * .14, 298], LNX1: [W * .36, 298], SRV1: [W * .64, 298], WEB1: [W * .86, 298] };
+    const W = s.clientWidth, H = s.clientHeight, low = H - 122, y1 = H * .3, y2 = H * .55, y3 = H - 86; // 320 to 384 high
+    const P = { INET: [W * .82, H * .1], ISP: [W * .82, y1], R1: [W * .5, y1], SW1: [W * .5, y2], PC1: [W * .14, y3], LNX1: [W * .36, y3], SRV1: [W * .64, y3], WEB1: [W * .86, y3] };
     const linkOk = { PC1: E.hostSeg(N.PC1.nics[0]) === 'vlan:20', LNX1: E.hostSeg(N.LNX1.nics[0]) === 'vlan:20', SRV1: E.hostSeg(N.SRV1.nics[0]) === 'vlan:10', WEB1: E.hostSeg(N.WEB1.nics[0]) === 'vlan:10' };
     const trunk = N.SW1.ports['Gi1/0/24']; const tOk = E.portState('Gi1/0/24') === 'connected';
     const wan = !!E.rIfSeg('Gi0/1');
@@ -329,11 +329,11 @@ function afterLab() {
     // `at` is where a link's label goes: [x, y, anchor]. A switch port is named under its host, clear of the lines.
     const port = k => [P[k][0], P[k][1] + 39];
     const ln = (a, b, ok, lbl, at, dash) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${col(ok)}" stroke-width="2.2" ${dash ? 'stroke-dasharray="5 4"' : ''}/>` + (lbl && W > 420 ? `<text x="${at[0]}" y="${at[1]}" text-anchor="${at[2] || 'middle'}" font-size="12" fill="var(--mut)" font-family="Geist Mono,monospace" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${lbl}</text>` : '');
-    let g = `<rect x="${W * .02}" y="262" width="${W * .46}" height="112" rx="10" fill="color-mix(in srgb,var(--d1) 7%,transparent)" stroke="color-mix(in srgb,var(--d1) 30%,transparent)" stroke-dasharray="4 4"/><text x="${W * .25}" y="362" text-anchor="middle" font-size="13" fill="color-mix(in oklab,var(--d1),var(--tone) 40%)">VLAN 20 USERS${W > 440 ? ' 10.10.20.0/24' : ''}</text>`;
-    g += `<rect x="${W * .52}" y="262" width="${W * .46}" height="112" rx="10" fill="color-mix(in srgb,var(--d2) 7%,transparent)" stroke="color-mix(in srgb,var(--d2) 30%,transparent)" stroke-dasharray="4 4"/><text x="${W * .75}" y="362" text-anchor="middle" font-size="13" fill="color-mix(in oklab,var(--d2),var(--tone) 40%)">VLAN 10 SERVERS${W > 440 ? ' 10.10.10.0/24' : ''}</text>`;
+    let g = `<rect x="${W * .02}" y="${low}" width="${W * .46}" height="112" rx="10" fill="color-mix(in srgb,var(--d1) 7%,transparent)" stroke="color-mix(in srgb,var(--d1) 30%,transparent)" stroke-dasharray="4 4"/><text x="${W * .25}" y="${H - 22}" text-anchor="middle" font-size="13" fill="color-mix(in oklab,var(--d1),var(--tone) 40%)">VLAN 20 USERS${W > 440 ? ' 10.10.20.0/24' : ''}</text>`;
+    g += `<rect x="${W * .52}" y="${low}" width="${W * .46}" height="112" rx="10" fill="color-mix(in srgb,var(--d2) 7%,transparent)" stroke="color-mix(in srgb,var(--d2) 30%,transparent)" stroke-dasharray="4 4"/><text x="${W * .75}" y="${H - 22}" text-anchor="middle" font-size="13" fill="color-mix(in oklab,var(--d2),var(--tone) 40%)">VLAN 10 SERVERS${W > 440 ? ' 10.10.10.0/24' : ''}</text>`;
     g += ln('PC1', 'SW1', linkOk.PC1, 'Gi1/0/7', port('PC1')) + ln('LNX1', 'SW1', linkOk.LNX1, 'Gi1/0/8', port('LNX1')) + ln('SRV1', 'SW1', linkOk.SRV1, 'Gi1/0/1', port('SRV1')) + ln('WEB1', 'SW1', linkOk.WEB1, 'Gi1/0/2', port('WEB1'));
-    g += ln('SW1', 'R1', tOk && [10, 20].every(v => trunk.allowed.includes(v)), W > 420 ? 'trunk ' + (trunk.allowed.length > 100 ? 'all' : trunk.allowed.join(',')) : '', [W * .5 + 10, 168, 'start']);
-    g += ln('R1', 'ISP', wan, 'Gi0/1', [(W * 1.32 + 22 - 50) / 2, 107]) + ln('ISP', 'INET', true, '', null, true);
+    g += ln('SW1', 'R1', tOk && [10, 20].every(v => trunk.allowed.includes(v)), W > 420 ? 'trunk ' + (trunk.allowed.length > 100 ? 'all' : trunk.allowed.join(',')) : '', [W * .5 + 10, (y1 + y2) / 2 + 4, 'start']);
+    g += ln('R1', 'ISP', wan, 'Gi0/1', [(W * 1.32 + 22 - 50) / 2, y1 - 9]) + ln('ISP', 'INET', true, '', null, true);
     const dev = (k, label, sub, shape) => { const [x, y] = P[k]; const sel = consoleApi && consoleApi.cur === k; const w = W < 440 ? 58 : Math.min(104, W * .2); return `<g data-dev="${k}" style="cursor:${['PC1', 'LNX1', 'SW1', 'R1'].includes(k) ? 'pointer' : 'default'}">${shape === 'c' ? `<circle cx="${x}" cy="${y}" r="22" fill="var(--bg)" stroke="${sel ? 'var(--ac)' : 'var(--line2)'}" stroke-width="${sel ? 2.5 : 1.5}"/>` : shape === 'cloud' ? `<ellipse cx="${x}" cy="${y}" rx="${w / 2 + 6}" ry="20" fill="var(--panel2)" stroke="var(--line2)"/>` : `<rect x="${x - w / 2}" y="${y - 21}" width="${w}" height="42" rx="8" fill="var(--bg)" stroke="${sel ? 'var(--ac)' : 'var(--line2)'}" stroke-width="${sel ? 2.5 : 1.5}"/>`}<text x="${x}" y="${y + (sub && W >= 440 ? -3 : 4.5)}" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--ink)">${label}</text>${sub && W >= 440 ? `<text x="${x}" y="${y + 13}" text-anchor="middle" font-size="12" fill="var(--mut)" font-family="Geist Mono,monospace">${esc(sub)}</text>` : ''}</g>`; };
     g += dev('INET', 'Internet', '', 'cloud') + dev('ISP', 'ISP', '203.0.113.1') + dev('R1', 'R1', '', 'c') + dev('SW1', 'SW1', 'C9200L') + dev('PC1', 'PC1', N.PC1.nics[0].ip || 'no IP') + dev('LNX1', 'LNX1', N.LNX1.nics[0].ip || 'no IP') + dev('SRV1', 'SRV1', '10.10.10.10') + dev('WEB1', 'WEB1', '10.10.10.20');
     s.innerHTML = g;
@@ -343,10 +343,11 @@ function afterLab() {
     const solved = store.get().labs[scen.id];
     const lb = getLab('lab'); const ok = scen.check ? scen.check(lb.net, lb.E) : null;
     if (ok && !solved && scen.check) { store.set(s => { s.labs[scen.id] = Date.now(); }); toast('Fault fixed. Scenario solved.'); }
-    $('#brief').innerHTML = `<div style="font-weight:600;margin-bottom:4px">${esc(scen.title)}</div>${scen.check ? `<div class="task">${esc(scen.brief)}</div>` : `<div style="color:var(--ink2)">${esc(scen.brief)}</div>`}` +
-      (scen.check ? `<div class="st ${ok ? 'ok' : ''}"><i></i>${ok ? 'Fixed. The check passes.' : 'Fault still present'}${solved && !ok ? ' (solved before)' : ''}</div>` : '') +
-      `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${scen.hint ? `<button class="btn sm" data-a="hint" ${hintN >= scen.hint.length ? 'disabled' : ''}>${hintN ? 'Next hint' : 'Hint'}</button>` : ''}<button class="btn sm" data-a="reset">Reset network</button></div><div class="hints">${(scen.hint || []).slice(0, hintN).map((h, i) => `<div><b>Hint ${i + 1}.</b> ${esc(h)}</div>`).join('')}</div>`;
-    const h = $('#brief [data-a=hint]'); if (h) h.onclick = () => { hintN++; brief(); };
+    // The texts and hints of every scenario lie on top of each other, so the box is as high as the longest and the drawing below stays put.
+    $('#brief').innerHTML = `<div class="seg" role="group" aria-label="Task and hints">${[scen.check ? 'Your task' : 'Free practice', ...(scen.hint || []).map((_, i) => `Hint ${i + 1}`)].map((t, i) => `<button data-h="${i}" class="${i === hintN ? 'on' : ''}" aria-pressed="${i === hintN}">${t}</button>`).join('')}</div>
+<div class="dstk">${SCENARIOS.map(x => [x.brief, ...(x.hint || [])].map((t, i) => `<div class="task${i ? ' tip' : ''}${x === scen && i === hintN ? ' on' : ''}" aria-hidden="${!(x === scen && i === hintN)}">${esc(t)}</div>`).join('')).join('')}</div>
+<div class="brief-b"><div class="st ${ok || !scen.check ? 'ok' : ''}"><i></i>${!scen.check ? 'Everything works' : ok ? 'Fixed. The check passes.' : `Fault still present${solved ? ' (solved before)' : ''}`}</div><button class="btn sm" data-a="reset">Reset network</button></div>`;
+    $('#brief').querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { hintN = +b.dataset.h; brief(); $(`#brief [data-h="${hintN}"]`).focus({ preventScroll: true }); }; });
     $('#brief [data-a=reset]').onclick = () => load(scen.id);
   }
   function load(id) {

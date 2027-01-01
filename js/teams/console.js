@@ -60,15 +60,16 @@ const COMPANY = () => {
   return `<div class="ps-t"><div><h4>People</h4>${li(t.users.map(u => `<code>${esc(u.mail || u.upn)}</code> ${u.type === 'Guest' ? 'guest' : esc(u.title)}`))}</div><div><h4>Teams</h4>${li(of('team'))}<h4>Group without a team</h4>${li(of('m365'))}<h4>Security groups</h4>${li(of('security'))}</div></div>`;
 };
 
-// d: { title, tasks: [{ id, t: short name, q: goal (HTML), s: starting script, a: answer, need: [properties to show], hint, note, setup: script run first, off: true when not signed in }], start }
+// d: { title, tasks: [{ id, t: short name, q: goal (HTML), s: starting script, a: answer, need: [properties to show], hint, note, setup: script run first, off: true when not signed in }], start,
+//   frame: rows of the editor on the practice page, as in js/kql/console.js }
 export function pwsh(el, d) {
   const tasks = d.tasks || [], lines = Math.max(4, ...tasks.flatMap(t => [t.s, t.a]).concat(d.start || '').map(q => (q || '').split('\n').length + 1)), done = id => store.get().labs['ps:' + id];
   let cur = Math.max(0, tasks.findIndex(t => !done(t.id))), ctx;
   el.innerHTML = `<div class="fig kq ps"><div class="bar"><b>${esc(d.title || 'PowerShell console')}</b><span class="hintx">A made-up company. Nothing can break</span></div>
 ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Tasks">${tasks.map((t, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${esc(t.t)}</span></button>`).join('')}</div>
-<div class="dstk kq-q">${tasks.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>` : ''}
-<div class="kq-ed" style="--rows:${Math.min(lines, 14)}"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="PowerShell commands"></textarea></div>
-<div class="kq-bar"><button class="btn pri" data-a="run">Run</button>${tasks.length ? '<button class="btn" data-a="hint">Hint</button><button class="btn" data-a="answer">Show answer</button>' : ''}<button class="btn" data-a="reset">Start over</button><span class="kq-key">Ctrl and Enter also runs it</span></div>
+<div class="dstk kq-q">${tasks.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>` : d.frame ? '<div class="kq-task"><div class="kq-q kq-free"><p>Write any command and run it. For a task, pick an exercise above.</p></div></div>' : ''}
+<div class="kq-ed" style="--rows:${d.frame || Math.min(lines, 14)}"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="PowerShell commands"></textarea></div>
+<div class="kq-bar"><button class="btn pri" data-a="run">Run</button>${tasks.length ? '<button class="btn" data-a="hint">Hint</button><button class="btn" data-a="answer">Show answer</button>' : d.frame ? '<button class="btn" disabled>Hint</button><button class="btn" disabled>Show answer</button>' : ''}<button class="btn" data-a="reset">Start over</button><span class="kq-key">Ctrl and Enter also runs it</span></div>
 <div class="kq-msg" role="status"></div><pre class="ps-o" tabindex="0" aria-label="Output"></pre>
 <details class="kq-sch"><summary>Who and what is in the practice company</summary>${COMPANY()}</details></div>`;
   const $ = s => el.querySelector(s), ta = $('textarea'), pre = $('.kq-ed pre'), msg = $('.kq-msg'), out = $('.ps-o');
@@ -102,11 +103,11 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function pwshPage(v, cert) {
   const { COMMANDS: LIST, AREAS } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs(), runs = new Set([...Object.values(CMDS).map(c => c.name), ...COMMANDS].map(x => x.toLowerCase()));
-  v.innerHTML = `<div class="wrap"><div class="head"><h1>PowerShell console</h1><p class="lead">Practice the commands of a Teams administrator on Contoso, a made-up company. Nothing leaves your browser, and nothing can break.</p></div>
-<div class="kq-pick"><label for="psset">Exercises</label><select id="psset"><option value="free">Write your own commands</option></select><button class="btn" data-a="find">Find a command</button></div><div id="psbox"></div>
+  v.innerHTML = `<div class="wrap"><div class="head lab"><h1>PowerShell console</h1><p class="lead">Practice the commands of a Teams administrator on Contoso, a made-up company. Nothing leaves your browser, and nothing can break.</p></div>
+<div class="kq-pick"><label for="psset">Exercises</label><select id="psset"><option value="free">Write your own commands</option></select><button class="btn" data-a="find">Find a command</button></div><div id="psbox" class="kq-frame"></div>
 <h2>Find a command</h2><div id="psfind"></div><div id="pslist"></div><div class="callout note"><b>Practice output</b> The real modules know more commands and settings, and their output can look different.</div></div>`;
   const box = v.querySelector('#psbox'), sel = v.querySelector('#psset'), sets = [];
-  const pick = () => pwsh(box, sel.value === 'free' ? { start: 'Get-Team | Sort-Object DisplayName' } : sets[sel.value][2]);
+  const pick = () => pwsh(box, { ...(sel.value === 'free' ? { start: 'Get-Team | Sort-Object DisplayName' } : sets[sel.value][2]), frame: 6 });
   sel.onchange = pick; pick();
   // A script gets the Try it button when it runs from start to end on a fresh practice company.
   const ok = new Map(), can = q => { if (!ok.has(q)) { try { run(q, CMDS, makeContext()); ok.set(q, true); } catch { ok.set(q, false); } } return ok.get(q); };
@@ -117,7 +118,7 @@ export async function pwshPage(v, cert) {
     hint: 'Key words, a goal, or a command',
     eg: ['stop people from recording', 'who owns a team', 'give someone a phone number', 'block a company', 'someone left the company'],
     intro: 'Names such as Marketing or ana.lima@contoso.com belong to the practice company. Put your own in their place.',
-    pick(q) { sel.value = 'free'; pwsh(box, { start: q }); box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.querySelector('textarea').focus({ preventScroll: true }); },
+    pick(q) { sel.value = 'free'; pwsh(box, { frame: 6, start: q }); box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.querySelector('textarea').focus({ preventScroll: true }); },
   });
   // The console is usable at once; the exercises of every lesson join the list when they have loaded.
   const all = await Promise.all(Object.entries(cert.lessons).map(async ([id, load]) => [id, (await load()).default]));
