@@ -92,7 +92,7 @@ const EXAM = [
 ];
 
 export default {
-  kind: 'forge', id: 'brc', title: 'Request forgery', short: 'Use a customer\'s browser (CSRF)',
+  kind: 'forge', id: 'brc', title: 'Request forgery', short: 'change a customer\'s email (CSRF)',
   by: 'Birchline Books asked you to test its account page', site: 'Birchline Books', evilSite: 'You won!', file: 'account.js',
   data: {
     shop: SHOP, evil: 'https://prizes.example', blog: 'https://blog.birchline.example', mail: 'https://mail.example', page: '/account', save: '/account/email',

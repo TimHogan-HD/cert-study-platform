@@ -95,7 +95,7 @@ const EXAM = [
 ];
 
 export default {
-  kind: 'login', id: 'brk', title: 'SQL injection', short: 'Sign in without a password',
+  kind: 'login', id: 'brk', title: 'SQL injection', short: 'sign in without a password',
   by: 'Birchline Books asked you to test its login', site: 'Birchline Books', url: 'https://shop.birchline.example/login', file: 'login.js',
   data: {
     create: 'CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, email TEXT, pw_hash TEXT, role TEXT)',

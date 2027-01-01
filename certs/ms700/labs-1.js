@@ -139,7 +139,7 @@ export default [
       { t: 'the subnets of the head office and the support center must stay where they are.', test: s => subs(site(s, 'Head office')?.subnets).length === 2 && subs(site(s, 'Support center')?.subnets).length === 1 }],
   },
   {
-    id: 'lab-helpers', title: 'Admin roles and Conditional Access', obj: '1-2a', mins: 15, portal: 'Microsoft Entra admin center',
+    id: 'lab-helpers', title: 'Correct admin roles and sign-in rules', obj: '1-2a', mins: 15, portal: 'Microsoft Entra admin center',
     brief: 'Contoso grew fast, and some helpers got more rights than they need. Since Monday, everybody also needs a second proof at sign-in, and the meeting rooms are dark. Put both right.',
     state: {
       assign: [
@@ -265,7 +265,7 @@ export default [
       { t: 'both protections under Messaging safety were on.', test: s => s.safety.files && s.safety.urls }],
   },
   {
-    id: 'lab-purview', title: 'Retention, sensitivity labels, and DLP', obj: '1-2c', mins: 18, portal: 'Microsoft Purview portal',
+    id: 'lab-purview', title: 'Set up retention, sensitivity labels, and DLP', obj: '1-2c', mins: 18, portal: 'Microsoft Purview portal',
     brief: 'An auditor visited Contoso and left a list. Finance must keep its messages and files, some teams must never have guests, and card numbers must not leave the company. The rest of the staff should notice nothing.',
     state: {
       ret: [

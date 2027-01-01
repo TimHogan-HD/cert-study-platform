@@ -91,7 +91,7 @@ const creators = (s, g = 'Group Creators', seen = []) => (s.groups.find(x => x.n
 const m365 = s => s.groups.filter(g => g.type === M365).map(g => g.name), OLD = ['Summer Sale 2025', 'Denver Opening'];
 const pattern = n => [n.preS, n.preA && `[${n.preA}]`, '[GroupName]', n.sufS, n.sufA && `[${n.sufA}]`].filter(Boolean).join(''), ATTR = ['Department', 'Company', 'Office', 'StateOrProvince', 'CountryOrRegion', 'Title'];
 const life = {
-  id: 'lab-group-life', title: 'Naming, expiration, and team creation', obj: '1-3a', mins: 14, portal: 'Microsoft Entra admin center',
+  id: 'lab-group-life', title: 'Set rules for naming, expiration, and team creation', obj: '1-3a', mins: 14, portal: 'Microsoft Entra admin center',
   brief: 'Today is December 20, 2026. Teams have unclear names, finished projects never go away, and one team was deleted by mistake. A script limited the creation of Microsoft 365 groups to the group Group Creators last year. That limit should stay.',
   state: {
     groups: [
@@ -246,7 +246,7 @@ const person = (name, mail, type = 'Guest') => ({ name, mail, type, tp: type ===
 const invited = (s, d) => (s.collab.mode === INVANY || (s.collab.mode === INVNOT ? !words(s.collab.doms).includes(d) : words(s.collab.doms).includes(d))) && collabIn(s, d);
 const tab = k => o => (o[k] === DEF && o[`${k}a`] === DEF ? 'Default' : o[k] === NO && o[`${k}a`] === NO ? 'Blocked' : `Users: ${o[k]}. Applications: ${o[`${k}a`]}`.replace(/Allow access: /g, '')), INB = ['ci', 'cia', 'di', 'dia'], OUT = ['co', 'coa', 'do', 'doa'], isErik = u => eq(u.mail, 'erik.holm@litware.com');
 const partners = {
-  id: 'lab-partners', title: 'Guests and shared channels', obj: '1-4c', mins: 15, portal: 'Admin centers',
+  id: 'lab-partners', title: 'Set up guests and shared channels', obj: '1-4c', mins: 15, portal: 'Admin centers',
   brief: 'Contoso builds its web shop with Litware and Fabrikam. The agency Tailwind lost the contract. Last week an administrator closed several doors in a hurry, and since then no guest gets in.',
   state: {
     users: [person('Ines Costa', 'ines.costa@contoso.com', 'Member'), person('Hugo Martin', 'hugo.martin@contoso.com', 'Member'), person('Farid Nasser', 'farid.nasser@contoso.com', 'Member'), person('Pat Jensen', 'pat@fabrikam.com'), person('Lena Vogel', 'lena@litware.com'), person('Max Stone', `max@${BAD}`)],

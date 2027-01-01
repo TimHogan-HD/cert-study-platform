@@ -7,6 +7,7 @@ import { quiz, flashcards } from './ui.js';
 import { readiness, readyPage, waiting, waitingText, share, READY } from './ready.js';
 import { mountConsole, getLab } from './terminal.js';
 import { SCENARIOS } from './net/model.js';
+import { labRow } from './labrow.js';
 import { PORTS } from '../certs/netplus/ports.js';
 import { initAcronyms } from './acro.js';
 initAcronyms();
@@ -311,19 +312,18 @@ function afterObjective(id) {
 // ---------- terminal lab ----------
 function lab() {
   crumb(`<b>Terminal lab</b>`);
-  return `<div class="wrap nl"><div class="nl-pg tl"><div class="nl-top"><h1>Terminal lab</h1><p>A small office network with four real consoles. Every command is answered from its live state, so a change on the switch shows up in the PC's ping.</p></div>
-<div class="labgrid"><div><div class="scen"><div class="scen-t"><select id="scn" aria-label="Scenario">${SCENARIOS.map(s => `<option value="${s.id}">${esc(s.title)} (${s.level})</option>`).join('')}</select>${cert.commands && cert.jobs ? '<button class="btn" data-a="find">Find a command</button>' : ''}</div>
-<div class="brief" id="brief"></div></div>
+  return `<div class="wrap nl"><div class="nl-pg tl"><div class="nl-top"><h1>Terminal lab</h1><p>Repair a small office network with four real consoles.</p>${cert.commands && cert.jobs ? '<button class="btn sm" data-a="find">Find a command</button>' : ''}</div><div id="scn"></div>
+<div class="labgrid"><div><div class="brief" id="brief"></div>
 <div class="topo"><svg id="topo" role="img" aria-label="Lab topology with live link status"></svg></div></div>
 <div id="console"></div></div></div>
 <details class="deep"><summary>What the lab models, and what it does not</summary><div><p>Modeled: interface and port state, VLAN membership, 802.1Q trunks and allowed VLANs, router-on-a-stick subinterfaces, connected and static routes, ARP, ICMP replies and TTL, TCP port state (open, closed, filtered by host firewall), NAT overload to the internet, DNS with suffix search, CNAMEs, SRV and MX records, forwarding, and DHCP DORA through an IP helper with APIPA fallback.</p><p style="margin:0">Not modeled yet: spanning tree changes, ACLs, wireless, IPv6 routing, OSPF. Those arrive with their objectives in later checkpoints.</p></div></details><div id="cmdhelp"></div></div>`;
 }
 function afterLab() {
   let consoleApi = null, scen = SCENARIOS[0], hintN = 0;
-  const box = $('#console');
+  const box = $('#console'), row = labRow($('#scn'), [{ t: 'Terminal lab', labs: SCENARIOS.map(s => ({ id: s.id, t: s.check ? s.title : 'Use a network that works', free: !s.check })) }], { open: id => load(id), done: id => store.get().labs[id] });
   function topo() {
     const lb = getLab('lab'); const E = lb.E, N = lb.net.devices; const s = $('#topo'); if (!s) return;
-    const W = s.clientWidth, H = s.clientHeight, low = H - 122, y1 = H * .3, y2 = H * .55, y3 = H - 86; // 320 to 384 high
+    const W = s.clientWidth, H = s.clientHeight, low = H - 122, y1 = H * (H < 320 ? .26 : .3), y2 = H * (H < 320 ? .47 : .55), y3 = H - 86; // 290 to 384 high
     const P = { INET: [W * .82, H * .1], ISP: [W * .82, y1], R1: [W * .5, y1], SW1: [W * .5, y2], PC1: [W * .14, y3], LNX1: [W * .36, y3], SRV1: [W * .64, y3], WEB1: [W * .86, y3] };
     const linkOk = { PC1: E.hostSeg(N.PC1.nics[0]) === 'vlan:20', LNX1: E.hostSeg(N.LNX1.nics[0]) === 'vlan:20', SRV1: E.hostSeg(N.SRV1.nics[0]) === 'vlan:10', WEB1: E.hostSeg(N.WEB1.nics[0]) === 'vlan:10' };
     const trunk = N.SW1.ports['Gi1/0/24']; const tOk = E.portState('Gi1/0/24') === 'connected';
@@ -345,21 +345,20 @@ function afterLab() {
   function brief() {
     const solved = store.get().labs[scen.id];
     const lb = getLab('lab'); const ok = scen.check ? scen.check(lb.net, lb.E) : null;
-    if (ok && !solved && scen.check) { store.set(s => { s.labs[scen.id] = Date.now(); }); toast('Fault fixed. Scenario solved.'); }
+    if (ok && !solved && scen.check) { store.set(s => { s.labs[scen.id] = Date.now(); }); row.marks(); toast('Fault fixed. Lab solved.'); }
     // The texts and hints of every scenario lie on top of each other, so the box is as high as the longest and the drawing below stays put.
-    $('#brief').innerHTML = `<div class="seg" role="group" aria-label="Task and hints">${[scen.check ? 'Your task' : 'Free practice', ...(scen.hint || []).map((_, i) => `Hint ${i + 1}`)].map((t, i) => `<button data-h="${i}" class="${i === hintN ? 'on' : ''}" aria-pressed="${i === hintN}">${t}</button>`).join('')}</div>
+    $('#brief').innerHTML = `<div class="seg" role="group" aria-label="Task and hints">${[scen.check ? `Your task (${scen.level.toLowerCase()})` : 'Free practice', ...(scen.hint || []).map((_, i) => `Hint ${i + 1}`)].map((t, i) => `<button data-h="${i}" class="${i === hintN ? 'on' : ''}" aria-pressed="${i === hintN}">${t}</button>`).join('')}</div>
 <div class="dstk">${SCENARIOS.map(x => [x.brief, ...(x.hint || [])].map((t, i) => `<div class="task${i ? ' tip' : ''}${x === scen && i === hintN ? ' on' : ''}" aria-hidden="${!(x === scen && i === hintN)}">${esc(t)}</div>`).join('')).join('')}</div>
 <div class="brief-b"><div class="st ${ok || !scen.check ? 'ok' : ''}"><i></i>${!scen.check ? 'Everything works' : ok ? 'Fixed. The check passes.' : `Fault still present${solved ? ' (solved before)' : ''}`}</div><button class="btn sm" data-a="reset">Reset network</button></div>`;
     $('#brief').querySelectorAll('[data-h]').forEach(b => { b.onclick = () => { hintN = +b.dataset.h; brief(); $(`#brief [data-h="${hintN}"]`).focus({ preventScroll: true }); }; });
     $('#brief [data-a=reset]').onclick = () => load(scen.id);
   }
   function load(id) {
-    scen = SCENARIOS.find(s => s.id === id); hintN = 0;
+    scen = SCENARIOS.find(s => s.id === id); hintN = 0; row.show(id);
     const lb = getLab('lab', true); scen.apply(lb.net);
     const api = mountConsole(box, { lab: lb, start: scen.start, tall: true, onRun: () => { topo(); brief(); }, onSwitch: d => { api.cur = d; topo(); } });
     api.cur = scen.start; consoleApi = api; topo(); brief();
   }
-  $('#scn').onchange = e => load(e.target.value);
   new ResizeObserver(topo).observe($('#topo'));
   load('free');
   if (cert.commands && cert.jobs) import('./cmdlab.js').then(m => $('#cmdhelp') && m.commandHelp($('#cmdhelp'), cert, async (at, lines) => {

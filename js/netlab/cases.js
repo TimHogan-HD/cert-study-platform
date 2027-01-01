@@ -1,12 +1,13 @@
 // Questions about ready-made captures, for any course. The reader works in the packet analyzer, and proves an answer with a
 // packet or picks one of four. A course's practice page passes it one lab (certs/secplus/captures.js):
-// { id: prefix for finished questions, title, lead, end: HTML below, cases, each a lab in the row at the top: [{ id, t: short name that gives nothing away, from: where it
+// { id: prefix for finished questions, title, lead, end: HTML below, cases, each a lab in the row at the top: [{ id, t: what the lab is for, without the answer, from: where it
 //   was recorded, make(): frames from record.js, quick: filters to offer, steps: [question], as many in every case }] }
 // A question is { q, filter: what "Show answer" filters for, and either
 //   want(packet): true for every packet that proves it, no(packet): why not this one, or nothing, hint, note: text when right, or
 //   o: [[answer, right, why]] }. Ids are saved, so never rename one. Everything but the answers and names is HTML.
 import { mountAnalyzer } from './analyzer.js';
 import { store } from '../store.js';
+import { labRow } from '../labrow.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export const casesPage = lab => v => {
@@ -15,7 +16,7 @@ export const casesPage = lab => v => {
   // and nothing moves when the reader goes to another lab or question.
   const every = f => lab.cases.map((c, i) => c.steps.map((s, j) => f(s, `${i}-${j}`)).join('')).join('');
   v.innerHTML = `<div class="wrap nl"><div class="nl-pg cs-pg"><div class="nl-top"><h1>${esc(lab.title)}</h1><p>${lab.lead}</p></div>
-<div class="cs-labs" role="tablist" aria-label="Labs">${lab.cases.map((c, i) => `<button role="tab" data-i="${i}" aria-label="Lab ${i + 1}, ${esc(c.t)}"><b><span>Lab </span>${i + 1}</b><span>${esc(c.t)}</span></button>`).join('')}</div>
+<div class="cs-labs"></div>
 <div class="cs-two"><div class="fig cs"><div class="bar"><div class="dstk">${lab.cases.map((c, i) => `<div data-c="${i}"><b>Lab ${i + 1}: ${esc(c.t)}</b><span>${esc(c.from)}</span></div>`).join('')}</div></div>
 <div class="kq-task"><div class="cs-st" role="group" aria-label="Questions">${lab.cases[0].steps.map((_, j) => `<button data-s="${j}">Question ${j + 1}</button>`).join('')}</div><div class="dstk kq-q">${every((s, at) => `<div data-q="${at}"><p>${s.q}</p></div>`)}</div></div>
 <div class="dstk cs-o"><div class="cs-pk" data-o="pk"><p><b></b><span></span></p><button class="btn pri" data-a="check">Check this packet</button></div>${every((s, at) => (s.o ? `<div class="tc-o" data-o="${at}">${s.o.map(([t], j) => `<button data-k="${j}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>` : ''))}</div>
@@ -27,7 +28,7 @@ export const casesPage = lab => v => {
   const chosen = () => { $('.cs-pk b').textContent = pick ? `Packet ${pick.no} is chosen` : 'No packet chosen'; $('.cs-pk span').textContent = pick ? 'Open its layers to be sure.' : 'Tap a packet in the list.'; $('[data-a=check]').disabled = !pick; };
   const idle = () => { chosen(); if (c.steps[k].o) say('', 'Your answer', 'Look at the packets first, then choose.'); else say('', 'Your answer', 'Choose a packet, then check it. A filter makes the list shorter.'); };
   function marks() {
-    all('.cs-labs button').forEach((b, i) => { const on = lab.cases[i] === c; b.classList.toggle('on', on); b.classList.toggle('done', solved(lab.cases[i])); b.setAttribute('aria-selected', on); });
+    row.show(c.id);
     all('.cs-st button').forEach((b, i) => { b.classList.toggle('on', i === k); b.classList.toggle('done', has(key(c, i))); b.setAttribute('aria-pressed', i === k); });
     const last = k === c.steps.length - 1, n = $('[data-a=next]'); n.disabled = !has(key(c, k)) || (last && c === lab.cases.at(-1)); n.textContent = last ? 'Next lab' : 'Next question';
   }
@@ -42,7 +43,7 @@ export const casesPage = lab => v => {
     const first = c.steps.findIndex((_, j) => !has(key(c, j))); step(at ?? Math.max(0, first));
   }
   const win = text => { const id = key(c, k); if (!has(id)) store.set(s => { s.labs[id] = Date.now(); }); marks(); say('ok', 'Right', text); };
-  $('.cs-labs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && lab.cases[b.dataset.i] !== c) open(+b.dataset.i); });
+  const row = labRow($('.cs-labs'), [{ t: lab.title, labs: lab.cases }], { open: id => open(lab.cases.findIndex(x => x.id === id)), done: id => solved(lab.cases.find(x => x.id === id)) });
   $('.cs').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const s = c.steps[k], d = b.dataset;
     if (d.s) step(+d.s);

@@ -86,7 +86,7 @@ const EXAM = [
 ];
 
 export default {
-  kind: 'files', id: 'brf', title: 'Directory traversal', short: 'Read files that are not public',
+  kind: 'files', id: 'brf', title: 'Directory traversal', short: 'read private files',
   by: 'Birchline Books asked you to test its free samples', site: 'Birchline Books', page: 'sample?file=', file: 'sample.js',
   data: { home: HOME, disk: DISK, closed: ['/etc/shadow'] },
   samples: [['the-harbor.txt', 'The Harbor'], ['paper-maps.txt', 'Paper Maps'], ['wait...txt', 'Wait...']],

@@ -249,7 +249,7 @@ const tp = (s, u) => (typeof u === 'string' ? tp(s, by(s.users, u)) : Array.isAr
 const mp = (s, u) => (typeof u === 'string' ? mp(s, by(s.users, u)) : Array.isArray(u) ? effective(s.mpol, s.mgrp, u) : effective(s.mpol, s.mgrp, u.groups, u.m));
 const ALLON = { priv: true, shared: true, invite: true, join: true, find: false }, OFFICE = ['Hugo Martin', 'Ines Costa', 'Dan Whitlock'];
 const channels = {
-  id: 'lab-channels', title: 'Channel and messaging policies', obj: '2-2a', mins: 14, portal: 'Teams admin center',
+  id: 'lab-channels', title: 'Set channel and messaging policies', obj: '2-2a', mins: 14, portal: 'Teams admin center',
   brief: 'Shop staff made hundreds of private channels, and messages about shifts change after they were read. The shop managers ask for clear rules, also for colleagues who <b>start next year</b>. Office staff must not notice anything.',
   state: {
     tpol: [{ name: G, ...ALLON }, { name: 'Project Builders', ...ALLON, find: true }],

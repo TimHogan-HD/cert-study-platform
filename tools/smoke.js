@@ -631,8 +631,7 @@ const SCENARIOS = [
     assert(await p.locator('.pl-k.learn').count() === lessons && await p.locator('.pl-k.lab').count() === labs && /Second full practice exam/.test(t) && !/PBQ/.test(t), 'the plan is incomplete');
   }]),
   ['sc200.html#kql', 'the exercise list opens a lesson task that accepts its answer', async p => {
-    await p.waitForSelector('#kqset optgroup:nth-of-type(3) option', { state: 'attached' });
-    await p.selectOption('#kqset', '0');
+    await p.click('#kqset .lr-g button:nth-child(2)'); await p.waitForSelector('.kq-nav');
     await p.click('.kq [data-a=answer]'); await p.click('.kq [data-a=run]');
     assert(/^Right/.test(await p.textContent('.kq-msg')), 'the task did not accept its answer');
   }],
@@ -748,7 +747,7 @@ const SCENARIOS = [
   ['netlab', 'every broken network is repaired by its own steps, looks different the next time, and the network of the reader comes back', async p => {
     await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); const { MISSIONS, breakNet } = await import(pathToFileURL(path.join(ROOT, 'js/netlab/missions.js')));
     for (const m of MISSIONS) {
-      await p.click('[data-p=list]'); await p.click(`.nl-pop [data-m=${m.id}]`); await p.click('[data-f=check]'); assert(/^Not fixed yet/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: it is not broken`); await p.click('[data-f=shut]');
+      if (!await p.locator(`[data-lab=${m.id}]`).count()) await p.click('.nl-kinds .on + button'); if (!await p.locator(`[data-lab=${m.id}].on`).count()) await p.click(`[data-lab=${m.id}]`); await p.click('[data-f=check]'); assert(/^Not fixed yet/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: it is not broken`); await p.click('[data-f=shut]');
       const seed = () => p.getAttribute('.nl-fix', 'data-seed'), was = await seed();
       for (const [k, ...c] of breakNet(m.id, was).how) {
         await p.click(`.nl-d[data-d=${k}]`); await p.click(`.nl-side [data-t=${c[0].say ? 'set' : 'console'}]`);
@@ -760,13 +759,12 @@ const SCENARIOS = [
       await p.click('[data-f=again]'); assert(await seed() === was, `${m.id}: Start over changes the network`);
       await p.click('[data-f=new]'); assert((await seed()).split('-')[0] !== was.split('-')[0], `${m.id}: it has the same layout again`);
     }
-    assert(await p.locator('.nl-cols .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
+    let n = 0; for (const k of [2, 3, 4]) { await p.click(`.nl-kinds button:nth-child(${k})`); n += await p.locator('.nl-labs .done').count(); } assert(n === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
   }],
-  ['netlab', 'the mini labs move on by themselves, go back and forth, and stay hidden, the list of broken networks closes, and a cable opens its packets', async p => {
-    await p.waitForSelector('.nl-d'); const step = () => p.textContent('.nl-ml p.on'); assert(/^1\. Ping/.test(await step()), 'the first step does not show'); await run(p, '.nl-dev', 'ping srv1');
-    await p.waitForFunction(() => /^2\. /.test(document.querySelector('.nl-ml p.on').textContent)); await p.click('[aria-label="Previous mini lab"]'); assert(/^1\. /.test(await step()), 'the mini labs do not go back'); await p.click('.nl-pips [data-i="5"]'); await p.click('[data-p=fit]'); assert(await p.locator('.nl-d[data-d=FW1]').count(), 'the network of a mini lab does not open');
-    await p.click('.nl-first .pa-x'); await p.reload(); await p.waitForSelector('.nl-d'); assert(!await p.locator('.nl-first').isVisible(), 'the hidden steps are back');
-    await p.click('[data-p=list]'); assert(await p.locator('.nl-pop[data-for=list]').isVisible(), 'the list does not open'); await p.keyboard.press('Escape'); assert(!await p.locator('.nl-pop[data-for=list]').isVisible(), 'Escape does not close the list');
+  ['netlab', 'the first labs move on by themselves, open their network, and a cable opens its packets', async p => {
+    await p.waitForSelector('.nl-d'); const now = () => p.textContent('.nl-labs .on'); assert(/^Lab 1Ping/.test(await now()), 'the first lab is not marked'); await run(p, '.nl-dev', 'ping srv1');
+    await p.waitForFunction(() => /^Lab 2/.test(document.querySelector('.nl-labs .on').textContent)); assert(await p.locator('.nl-labs .done').count() === 1, 'the first lab is not done'); await p.click('[data-lab=m0]'); assert(/^Lab 1/.test(await now()), 'the labs do not go back'); await p.click('[data-lab=m5]'); await p.click('[data-p=fit]'); assert(await p.locator('.nl-d[data-d=FW1]').count(), 'the network of a lab does not open');
+    await p.click('[data-p=nets]'); assert(await p.locator('.nl-pop').isVisible(), 'the networks do not open'); await p.keyboard.press('Escape'); assert(!await p.locator('.nl-pop').isVisible(), 'Escape does not close the networks');
     await p.locator('[data-c]').first().press('Enter'); assert(await p.locator('.nl-pk').isVisible() && !await p.locator('.nl-dev').isVisible(), 'a cable does not open its packets');
     await p.click('.nl-side [data-t=set]'); assert(await p.locator('.nl-ends').isVisible(), 'the ports of the cable are missing'); await p.click('.nl-d[data-d=R1]'); assert(/Interface/.test(await p.textContent('.nl-dev')), 'the ports of R1 are missing');
   }],
@@ -791,7 +789,7 @@ const SCENARIOS = [
   }, MOTION],
   ['secplus.html#packets', 'hands-on practice has no amber bars', async p => { await p.waitForSelector('.cs .kq-task'); assert(!await p.locator('.turn').count(), 'the packet lab has an amber bar'); await p.goto(new URL('/netplus.html#subnet', p.url()).href); await p.waitForSelector('[data-w] .fig'); assert(!await p.locator('.turn').count(), 'the subnetting page has an amber bar'); }],
   ['secplus.html#packets', 'every capture: a wrong packet gets a reason, the shown answers are accepted, and the next capture opens', async p => {
-    await p.waitForSelector('.pa-r[data-no]'); const msg = () => p.textContent('.cs>.kq-msg'), n = await p.locator('.cs-labs button').count();
+    await p.waitForSelector('.pa-r[data-no]'); const msg = () => p.textContent('.cs>.kq-msg'), n = await p.locator('.cs-labs .lr-r button').count();
     await p.locator('.pa-r[data-no]').first().click(); await p.click('[data-a=check]'); assert(/does not prove it/.test(await msg()), 'a wrong packet is accepted');
     for (let i = 0; i < n * 3; i++) {
       await p.click('.cs [data-a=show]'); const pick = await p.locator('.cs-o>.tc-o.on button').count();
@@ -801,8 +799,8 @@ const SCENARIOS = [
     assert(await p.locator('.cs-labs .done').count() === n, 'the captures are not marked as done');
   }],
   ['netlab', 'a hint, the repair and the answer open over the drawing, and nothing moves, with motion on', async p => {
-    await p.click('[data-p=list]'); await p.locator('.nl-cols [data-m]').first().click(); await p.waitForTimeout(400);
-    const bad = await switchOver(p, '.nl-fix :is([data-f=hint],[data-f=how],[data-f=check])', '.nl-fix>.bar .btn,.nl-fix>.kq-task,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'); assert(!bad.length, bad.slice(0, 4).join('; '));
+    await p.click('.nl-kinds button:nth-child(2)'); await p.waitForTimeout(400);
+    const bad = await switchOver(p, '.nl-fix :is([data-f=hint],[data-f=how],[data-f=check])', '.nl-fix .btn,.nl-fix,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'); assert(!bad.length, bad.slice(0, 4).join('; '));
     await p.click('.nl-fix [data-f=how]'); const to = p.locator('.nl-fix [data-go]').first(), k = await to.getAttribute('data-go'); await to.click(); assert(await p.locator(`.nl-d.on[data-d=${k}]`).count(), 'the name of the device does not open it');
     await p.click('.nl-fix [data-f=shut]'); assert(!await p.isVisible('.nl-fix .kq-msg'), 'the answer does not close');
   }, MOTION],
@@ -824,7 +822,7 @@ const SCENARIOS = [
     assert(!/Reply from 10\.10\.10\.10/.test(await run(p, '#console', 'ping 10.10.10.10')), 'PC1 still reaches the server through a shut port');
   }],
   ['lab', 'a fault scenario loads with a brief and a hint', async p => {
-    await p.locator('#scn').selectOption({ index: 1 });
+    await p.click('#scn [data-lab=dns]');
     assert(/Fault still present/.test(await p.textContent('#brief')), 'fault not present');
     await p.click('#brief [data-h="1"]');
     assert(await p.locator('#brief .task.tip.on').count() === 1, 'hint not shown');
@@ -1338,19 +1336,18 @@ const SCENARIOS = [
   }, MOTION]),
   // Every page where the reader goes from one lab or exercise to the next in place: [page, what to press, what must stay].
   ...[
-    ['secplus.html#packets', '.cs-labs button', '.cs-labs button,.cs,.cs>*,.cs-st button,.cs>.kq-bar .btn,.pa,.pa>*,.pa-f>*'],
-    ['secplus.html#packets', '.cs-st button', '.cs-labs button,.cs,.cs>*,.cs-st button,.cs>.kq-bar .btn,.pa,.pa>*'],
-    ['secplus.html#breakin', '.bi-labs button', '.bi-labs button,.bi-1,.bi-1>*,.bi-fix,.bi-fix>*,.bi-1 .kq-nav button,.bi .kq-bar .btn'],
-    ['secplus.html#breakin', '.bi-1 .kq-nav button', '.bi-labs button,.bi-1,.bi-1>*,.bi-fix,.bi-fix>*,.bi-1 .kq-nav button,.bi .kq-bar .btn'],
-    ['lab', '#scn', '#scn,#brief,.topo,.labgrid>*,.termbox,.termbox>*'],
-    ['netlab', '.nl-pips button:not(.nl-ar)', '.nl-pips button,.nl-first,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'],
-    ['netlab', '.nl-cols [data-m]', '.nl-fix>.bar .btn,.nl-fix>.kq-task,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'],
-    ['sc200.html#kql', '#kqset', '#kqset,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
-    ['ms700.html#pwsh', '#psset', '#psset,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
+    ['secplus.html#packets', '.cs-labs .lr-r button', '.cs-labs .lr-r button,.cs,.cs>*,.cs-st button,.cs>.kq-bar .btn,.pa,.pa>*,.pa-f>*'],
+    ['secplus.html#packets', '.cs-st button', '.cs-labs .lr-r button,.cs,.cs>*,.cs-st button,.cs>.kq-bar .btn,.pa,.pa>*'],
+    ['secplus.html#breakin', '.bi-labs .lr-r button', '.bi-labs .lr-r button,.bi-1,.bi-1>*,.bi-fix,.bi-fix>*,.bi-1 .kq-nav button,.bi .kq-bar .btn,.bi-ask .on>.fig,.bi-ask .on>.fig>*,.bi-ask .on .tc-o button,.bi-all>.on>h2,.bi-all>.on>.callout,.bi-all>.on>.deep,.bi-all>.on>.bi-end'],
+    ['secplus.html#breakin', '.bi-1 .kq-nav button', '.bi-labs .lr-r button,.bi-1,.bi-1>*,.bi-fix,.bi-fix>*,.bi-1 .kq-nav button,.bi .kq-bar .btn'],
+    ['lab', '#scn button', '#scn button,#scn,#brief,.topo,.labgrid>*,.termbox,.termbox>*'],
+    ['netlab', '.nl-labs button', '.nl-kinds button,.nl-labs button,.nl-fix,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'],
+    ['netlab', '.nl-kinds button', '.nl-kinds button,.nl-labs,.nl-fix,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'],
+    ['sc200.html#kql', '#kqset .lr-r button', '#kqset button,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
+    ['sc200.html#kql', '#kqset .lr-g button', '#kqset .lr-g button,#kqset,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
+    ['ms700.html#pwsh', '#psset .lr-r button', '#psset button,.kq-frame .fig>*,.kq-frame .kq-bar .btn'],
   ].flatMap(([route, press, stay]) => [[1440, 780], [1366, 650], [768, 1000], [390, 844]].map(([width, height]) => [route, `nothing moves from one lab to the next, ${press}, ${width} px wide, with motion on`, async p => {
     await p.setViewportSize({ width, height }); await p.waitForSelector(press, { state: 'attached' });
-    if (/set$/.test(press)) await p.waitForSelector(`${press} optgroup:last-child option`, { state: 'attached' });
-    if (/data-m/.test(press)) { await p.click('[data-p=list]'); await p.locator(press).first().click(); }
     await p.waitForTimeout(400);
     const bad = await switchOver(p, press, stay); assert(!bad.length, bad.slice(0, 4).join('; '));
   }, MOTION])),
