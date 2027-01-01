@@ -122,4 +122,45 @@ async function routes(root) {
   }), ...pages];
 }
 
-module.exports = { loadPlaywright, serve, open, ready, routes };
+/* Hides or brings back the lesson menu the way a reader does, and measures every frame. Needs a page with motion on.
+   One calm movement means: the menu slides, the page glides along as one block, and nothing else changes. So no text wraps
+   anew, no box changes size, the top bar stands still, and the page keeps its height and scroll position. Returns what broke. */
+async function slideMenu(page, button) {
+  return page.evaluate(async button => {
+    const name = e => `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : ''}`, root = document.documentElement;
+    const seen = e => { const r = e.getBoundingClientRect(); return e.checkVisibility({ checkVisibilityCSS: true }) && r.width && r.bottom > 0 && r.top < innerHeight; };
+    const pick = s => [...document.querySelectorAll(s)].filter(seen), view = pick('.view *').filter(e => !e.ownerSVGElement), bar = pick('.top,.top *,.jump').filter(e => !e.closest('.menu'));
+    const at = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, was = new Map([...view, ...bar].map(e => [e, at(e)]));
+    const page0 = [scrollY, root.scrollHeight], out = new Map(), bad = (what, by) => out.set(what, Math.max(out.get(what) || 0, Math.round(by * 10) / 10)), xs = [];
+    document.querySelector(button).click();
+    const t0 = performance.now();
+    for (let t = t0; t - t0 < 900;) {
+      t = await new Promise(requestAnimationFrame);
+      if (root.dataset.swap) bad('a picture of the old page fades over the new one', 1);
+      if (scrollY !== page0[0]) bad('the page scrolls', Math.abs(scrollY - page0[0]));
+      if (root.scrollHeight !== page0[1]) bad('the page changes height', Math.abs(root.scrollHeight - page0[1]));
+      let x = null;
+      for (const [e, [l, y, w, h]] of was) {
+        if (!e.isConnected) { bad(`${name(e)} is drawn again`, 1); continue; }
+        const n = at(e), still = bar.includes(e);
+        const size = Math.max(Math.abs(n[2] - w), Math.abs(n[3] - h)), up = Math.abs(n[1] - y), dx = n[0] - l;
+        if (size > .6) bad(`${name(e)} changes size`, size);
+        if (up > .6) bad(`${name(e)} moves up or down`, up);
+        if (still) { if (Math.abs(dx) > .6) bad(`${name(e)} in the top bar moves`, Math.abs(dx)); }
+        else if (x === null) x = dx; else if (Math.abs(dx - x) > .6) bad(`${name(e)} moves apart from the page`, Math.abs(dx - x));
+      }
+      xs.push([t - t0, x ?? 0]);
+    }
+    // The glide: one way only, without a jump, and neither abrupt nor slow.
+    const end = xs.at(-1)[1], dir = Math.sign(end), began = xs.find(([, x]) => Math.abs(x) > .5), done = xs.find(([, x]) => Math.abs(x - end) < .5);
+    if (!dir) bad('the page does not use the room', 1);
+    else {
+      const took = done[0] - began[0];
+      if (took < 150 || took > 600) bad('the glide takes too short or too long, in ms', took);
+      for (let i = 1; i < xs.length; i++) { const step = (xs[i][1] - xs[i - 1][1]) * dir, dt = xs[i][0] - xs[i - 1][0]; if (step < -.6) bad('the page glides back', -step); if (step > Math.abs(end) * Math.max(.3, dt / took * 3)) bad('the page jumps', step); }
+    }
+    return [...out].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}: ${v}`);
+  }, button);
+}
+
+module.exports = { loadPlaywright, serve, open, ready, routes, slideMenu };

@@ -41,7 +41,6 @@ export const BRAND = `${LOGO}<b>Cert Study</b>`;
 // data-fit: the list scrolls under this row, so boxes cross its edge on purpose.
 // Its top, with the name of the site, hides it. While it is hidden, the same mark stands at the left of the top bar and brings it back.
 const narrow = matchMedia('(max-width: 900px)'); // the same width as in app.css
-const drawer = () => document.querySelector('.side').classList.contains('open');
 export const MENU_TOP = `<button class="brand" type="button" data-fit="ok" title="Hide menu" aria-label="Cert Study: hide menu" aria-expanded="true">${BRAND}${icon('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M16.5 9.5L14 12l2.5 2.5"/>', 20)}</button>`;
 export const MENU_BUTTON = `<button class="menu" type="button" title="Show menu" aria-label="Menu: show" aria-expanded="false">${LOGO}<span>Menu</span></button>`;
 export function openDrawer(on) {
@@ -49,17 +48,14 @@ export function openDrawer(on) {
   document.body.classList.toggle('nav-open', on);
 }
 function toggleMenu(e) {
-  const press = e.currentTarget;
-  // The pressed button goes away with the change, so the focus moves to the one that undoes it.
-  const then = () => document.querySelector(press.matches('.menu') ? '.side .brand' : '.top .menu').focus({ preventScroll: true });
-  if (narrow.matches) { openDrawer(!drawer()); return then(); }
-  const hide = root.dataset.menu !== 'closed';
-  return swap(() => { showMenu(hide); then(); }, 'menu');
-}
-function showMenu(hide) {
-  if (hide) root.dataset.menu = 'closed'; else delete root.dataset.menu;
-  try { hide ? localStorage.setItem('csp-menu', 'closed') : localStorage.removeItem('csp-menu'); } catch (e) { }
-  if (!hide) document.querySelector('.side a.on')?.scrollIntoView({ block: 'nearest' });
+  const hide = e.currentTarget.matches('.brand');
+  if (narrow.matches) openDrawer(!hide);
+  else { // app.css does the movement
+    if (hide) root.dataset.menu = 'closed'; else delete root.dataset.menu;
+    try { hide ? localStorage.setItem('csp-menu', 'closed') : localStorage.removeItem('csp-menu'); } catch (e) { }
+  }
+  // The pressed button goes away, so the focus moves to the one that undoes it.
+  document.querySelector(hide ? '.top .menu' : '.side .brand').focus({ preventScroll: true });
 }
 // Call it each time the top bar is drawn.
 export function wireMenu() { for (const b of document.querySelectorAll('.top .menu,.side .brand')) b.onclick = toggleMenu; }

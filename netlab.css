@@ -3,7 +3,7 @@
 /* ---------- the network ---------- */
 /* One screen: the drawing on the left, and the console, the settings and the packets as tabs beside it. The sizes follow
    the box of the lab (container), not the window, because the lesson menu can be open or hidden. Narrow: one below the other. */
-.wrap.nl{max-width:1680px;margin-inline:max(0px,(100% - 1680px)/2) auto;container:nl/inline-size}body:has(.nl) .top{padding-left:max(3vw,16px,(100% - 1680px)/2)}
+.wrap.nl{max-width:1680px;margin-inline:max(0px,(100% - 1680px)/2) auto;container:nl/inline-size}body:has(.nl) .top{--tl:max(3vw,16px,(100% - 1680px)/2)}
 .nl .fig{margin:0}.nl [hidden]{display:none!important}
 .nl-pg{display:flex;flex-direction:column;gap:12px;margin:-12px 0 22px}
 .nl-top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.nl-top h1{margin:0 auto 0 0;font-size:24px;line-height:32px}.nl-top .btn span{font-weight:450;color:var(--ink2)}.nl-top [aria-expanded=true]{border-color:var(--ac);background:var(--acbg)}
