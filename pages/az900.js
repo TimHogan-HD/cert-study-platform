@@ -116,7 +116,7 @@ function show(id, target, p, y, same) {
   if (tests.includes(p)) drawTest(p);
   const root = document.documentElement.style, d = p.el.dataset.d || 1;
   for (const [k, v] of [['--dom', `var(--d${d})`], ['--tint', `var(--t${d})`], ['--deep', `var(--n${d})`]]) root.setProperty(k, v);
-  document.body.dataset.page = p === pages[0] ? 'home' : 'lesson';
+  document.body.dataset.page = p === pages[0] ? 'home' : tests.includes(p) ? 'practice' : 'lesson'; // a test page has the frame of a course's practice pages
   document.title = p === pages[0] ? 'AZ-900 6-day cram' : `${nameOf(p)} · AZ-900`;
   $('.top').innerHTML = `${MENU_BUTTON}<a class="cname" href="#home">AZ-900</a><div class="crumb">${p === pages[0] ? '6-day cram' : `<b>${esc(nameOf(p))}</b>`}</div><span class="sp"></span>`;
   $('.top').append(...topButtons('../index.html')); wireMenu();

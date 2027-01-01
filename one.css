@@ -167,3 +167,5 @@ body:has(.wrap.one) .top{--tl:max(3vw,16px,(100% - 1680px)/2)}body:has(.wrap.one
 .pbq-two[data-show=fb]>.pbq-l *{visibility:hidden!important}
 @container one (max-width:640px){.one .po-steps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.one .po-steps button{flex:none}}
 @media (max-height:740px){@container one (min-width:701px){.kq-frame>.fig{grid-template-rows:minmax(0,1fr) auto 16px 78px 40px}}}
+/* on a laptop the list of commands ends inside the window: the search stays, and the topics and the commands each scroll in their own box. Search results take the place of the list and scroll too */
+@container one (min-width:900px){.one-find{display:flex;flex-direction:column;overflow:hidden}.one-find>*{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}.one-find>.cmdl{overflow:visible;flex:1 1 0;min-height:0;container-type:inline-size}.one-find .cmdl-in{height:100%;grid-template-rows:auto auto minmax(0,1fr)}.one-find :is(.cmdl-i,.cmdl-p){min-height:0;overflow-y:auto;scrollbar-width:thin}}
