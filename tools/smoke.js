@@ -654,7 +654,7 @@ const SCENARIOS = [
     assert(await p.locator('.pl-k.learn').count() === lessons && await p.locator('.pl-k.lab').count() === labs && /Second full practice exam/.test(t) && !/PBQ/.test(t), 'the plan is incomplete');
   }]),
   ['sc200.html#desk', 'every task accepts its own answer, and the incident closes', async p => {
-    const steps = await p.locator('.ds-st button').count(); assert(await p.locator('.ds-risk .yes').count() === 6, 'the attacker starts with less');
+    await p.waitForSelector('.ds-risk .yes', { state: 'attached' }); const steps = await p.locator('.ds-st button').count(); assert(await p.locator('.ds-risk .yes').count() === 6, 'the attacker starts with less');
     for (let k = 0; k < steps; k++) {
       await p.click(`.ds-st [data-lab="${k}"]`);
       for (let i = 0, n = await p.locator('.kq-nav.now button').count(); i < n; i++) {

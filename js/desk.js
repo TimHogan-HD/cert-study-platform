@@ -88,7 +88,7 @@ export async function deskPage(v, cert) {
     function queue() {
       const q = I.queue.find(x => x.id === box.inc), st = s.inc[q.id];
       $('.ds-i').innerHTML = `<div class="ds-ql" role="group" aria-label="Incidents">${I.queue.map(x => `<button data-m="${x.id}"><i class="sev ${x.sev}">${x.sev}</i><b>${x.no}: ${esc(x.title)}</b><span>${x.alerts} alert${x.alerts > 1 ? 's' : ''}</span><span>${x.last}</span><em>${s.inc[x.id].status}</em></button>`).join('')}</div>
-<div class="ds-m"><div><h2>Incident ${q.no}</h2><ul>${q.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div><div><label>Assigned to<select data-k="owner">${opt(OWNERS, st.owner)}</select></label><label>Status<select data-k="status">${opt(STATUS, st.status)}</select></label><div class="ds-m2"><label>Classification<select data-k="cls">${opt(CLASSES, st.cls)}</select></label><button class="btn pri" data-a="save">Save</button></div></div></div>`;
+<div class="ds-m"><div class="dstk">${I.queue.map(x => `<div${x === q ? ' class="on"' : ' aria-hidden="true"'}><h2>Incident ${x.no}</h2><ul>${x.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>`).join('')}</div><div><label>Assigned to<select data-k="owner">${opt(OWNERS, st.owner)}</select></label><label>Status<select data-k="status">${opt(STATUS, st.status)}</select></label><div class="ds-m2"><label>Classification<select data-k="cls">${opt(CLASSES, st.cls)}</select></label><button class="btn pri" data-a="save">Save</button></div></div></div>`;
       on('.ds-ql button', b => b.dataset.m === q.id);
       $$('.ds-ql button').forEach(b => { b.onclick = () => { box.inc = b.dataset.m; queue(); $(`.ds-ql [data-m=${box.inc}]`).focus({ preventScroll: true }); }; });
       $('.ds-i [data-a=save]').onclick = () => {
