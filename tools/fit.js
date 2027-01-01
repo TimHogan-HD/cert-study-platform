@@ -192,10 +192,9 @@ function install() {
       const [route, w] = job, width = parseInt(w, 10);
       let page;
       try {
-        page = await open(browser, base, route, 'light', { width, height: 900 }, w.endsWith('w') ? `(${fixed})();try { localStorage.setItem('csp-menu', 'closed'); } catch {}` : `(${fixed})()`, null, true);
+        page = await open(browser, base, route, 'light', { width, height: 900 }, w.endsWith('w') ? `(${fixed})();try { localStorage.setItem('csp-menu', 'closed'); } catch {}` : `(${fixed})()`);
         const real = await page.evaluate(async () => { await document.fonts.ready; const f = [...document.fonts].filter(f => /^\W?Geist/.test(f.family)); return !f.length || f.some(x => x.status === 'loaded'); });
         if (!real && !noted) { noted = true; console.log('Note: Geist did not load, so text is measured in a fallback font and results can differ from what readers see.'); }
-        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
         await page.waitForFunction(() => [...document.querySelectorAll('main [data-w]')].every(x => x.firstElementChild), null, { timeout: 10000 });
         await page.waitForTimeout(150);

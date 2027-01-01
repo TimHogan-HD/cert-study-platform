@@ -1,5 +1,7 @@
 // The AZ-900 6-day cram: shows one day at a time, and builds the menu, the page rail and the pager from its headings.
 import { BRAND, MENU_BUTTON, TUTOR_API, askSite, certMenu, openDrawer, themeButton, wireMenu } from '../js/site.js';
+import { glideTo, place, swap } from '../js/motion.js';
+import { initTurns } from '../js/turn.js';
 import * as FIGURES from '../js/teach.js';
 import { TEACH } from './az900-teach.js';
 import { cert } from '../js/course.js';
@@ -30,7 +32,7 @@ ${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dat
 <div class="grp">Test yourself</div>
 ${tests.map(p => `<a href="#${p.id}">${icon(p.id === 'exam' ? '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>' : '<path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}${p.title}</a>`).join('')}
 </nav>
-<div class="foot" style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">Progress saved in this browser.</div>`;
+<div class="foot">Progress saved in this browser.</div>`;
 $('.foot').append(themeButton());
 const setOpen = (dom, on) => { dom.classList.toggle('open', on); $('button', dom).setAttribute('aria-expanded', on); };
 for (const b of $$('.dh > button', side)) b.onclick = () => { const dom = b.closest('.dom'), on = !dom.classList.contains('open'); setOpen(dom, on); dom.toggleAttribute('data-kept', on); };
@@ -98,9 +100,15 @@ function drawTest(p) {
 }
 
 // ---------- router: #home, #day-3, or a section inside a day ----------
+let shown = null;
 function route() {
   const id = location.hash.slice(1), target = id ? document.getElementById(id) : null;
-  const p = pages.find(x => x.el === target || (target && x.el.contains(target))) || pages[0];
+  const p = pages.find(x => x.el === target || (target && x.el.contains(target))) || pages[0], y = place.get(), same = shown === p;
+  const go = () => show(id, target, p, y, same);
+  if (shown && !same) swap(go, 'page'); else go();
+  shown = p;
+}
+function show(id, target, p, y, same) {
   for (const x of pages) x.el.hidden = x !== p;
   if (tests.includes(p)) drawTest(p);
   const root = document.documentElement.style, d = p.el.dataset.d || 1;
@@ -114,8 +122,9 @@ function route() {
   $$('.nav a', side).forEach(a => a.classList.toggle('on', a.hash === `#${id || 'home'}`));
   openDrawer(false);
   if (target?.matches('details')) target.open = true;
-  if (target && target !== p.el) (target.matches('section') ? $('h2', target) : target).scrollIntoView();
-  else scrollTo({ top: 0, behavior: 'instant' });
+  const to = target && target !== p.el && (target.matches('section') ? $('h2', target) : target);
+  if (y || !to) scrollTo({ top: y, behavior: 'instant' });
+  else if (same) glideTo(to); else to.scrollIntoView();
 }
 addEventListener('hashchange', route);
 // A second press on the current link must still scroll.
@@ -126,6 +135,7 @@ const before = Object.entries(store.all().labs || {}).filter(([k]) => /^rc:az\d:
 if (before.length) store.set(s => { Object.assign(s.labs, Object.fromEntries(before)); });
 // The teaching figures. Recall answers are saved with the rest of the site's progress.
 for (const p of days) for (const el of $$('[data-w]', p.el)) FIGURES[el.dataset.w](el, TEACH[p.id][el.dataset.d]);
+initTurns();
 
 // Tables of three or more columns become one card per row on phones (app.css, .stk).
 for (const t of $$('table.t')) {

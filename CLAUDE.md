@@ -13,7 +13,7 @@ python3 -m http.server 8080
 
 **API function** (`api/explain.js`) runs as a Vercel serverless function. For local testing it requires the `ANTHROPIC_API_KEY` environment variable and the Vercel CLI (`npx vercel dev`).
 
-**`tools/`** holds the dev utilities. `check.js` checks modules, lessons, quizzes, links and the API topic list; `smoke.js` opens every page at two widths and clicks through every interactive feature; `shot.js` screenshots one page in dark, light, and mobile; `snap.js` screenshots every page and compares two snapshot sets pixel by pixel. `fit.js` finds components that fall out of their boxes: it opens every page at five widths, clicks through every figure, and measures boxes and text after each click. CI runs `check.js`, `smoke.js` and `fit.js` on every PR (`.github/workflows/check.yml`). Nothing under `tools/` is part of the site. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
+**`tools/`** holds the dev utilities. `check.js` checks modules, lessons, quizzes, links and the API topic list; `smoke.js` opens every page at two widths and clicks through every interactive feature; `shot.js` screenshots one page in dark, light, and mobile; `snap.js` screenshots every page and compares two snapshot sets pixel by pixel. `fit.js` finds components that fall out of their boxes: it opens every page at five widths, clicks through every figure, and measures boxes and text after each click. `jitter.js` presses every button of every figure and reports a control that moves away from the pointer, a button that changes size, and a figure that jumps to another height (`jitter.js obj-1-7` for one page, `--shard 1/4` to split the run). CI runs `check.js`, `smoke.js` and `fit.js` on every PR (`.github/workflows/check.yml`). Nothing under `tools/` is part of the site. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
 
 ## Architecture
 
@@ -28,6 +28,9 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `js/course.js` | Which course the page shows (`cert`), read from the `course` tag |
 | `js/app.js` | Hash router (`#home`, `#dom-1`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
 | `js/site.js` | The lesson menu's show and hide button. Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
+| `js/motion.js` | Motion for the whole site: the crossfade of a page change (`swap()`), the scroll position that Back returns to (`place`), and one click listener that makes every figure glide to a new height and the picked look slide. No figure needs code for it. The CSS part is under "Motion" in `app.css`. Readers who ask for reduced motion get none of it, and neither do the tools, except the `MOTION` scenarios in `smoke.js` |
+| `js/turn.js` | The amber "Your turn" title bar of a figure that asks something, and the quiet "Done" once it is answered. It reads both from the figure's parts, so a new task figure built from `kq-task`, `kq-bar` and `kq-msg` gets it by itself. A figure of another shape goes in `ASKS` and `done()` |
+| `fonts/` | Geist and Geist Mono, served from the site and preloaded, so text never changes face after it is drawn |
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
 | `js/ui.js` | Quiz and flashcards |
@@ -111,6 +114,11 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Traffic diagrams show the reply too.** Flows loop the request, then the return path; a one-way flow says why.
 - **Everything stays inside its box.** A port, badge or label belongs wholly inside the box it describes or wholly outside it, never across the edge. `fit.js` fails on it.
 - **Nothing changes height when a reader selects or steps.** Put varying captions in `.dstk`, which sizes to the tallest.
+- **One set of sizes.** Controls are 32, 36, 40 or 44px high, corners 6, 8, 10, 12 or 14px, and a figure's side margin is 16px. Text is whole pixels. Times are `--fast` and `--mid`.
+- **A picked button never changes its font weight,** because that changes its width and moves its neighbours. Use `-webkit-text-stroke: var(--bold)`.
+- **Motion has a job:** it shows what changed or where it went. A figure may grow once for its longest text, and `js/motion.js` holds that height. A press that adds or opens something, so it has to change the height, gets `data-grow="ok"` for `jitter.js`.
+- **Amber title bars mean "your turn", and nothing else.** A figure that asks is amber until it is done, and one that informs never is.
+- **The page being read has an outline in the lesson menu,** in every course and the AZ-900 cram.
 - **Write for beginners,** and spell out acronyms.
 - **Colours come from the tokens** at the top of `app.css`, which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels.
 - **Slate blue surfaces, quiet colour.** Plain grey read as monotone, and saturated colour everywhere read as artificial, so stay between the two. The surfaces are the same slate blue on every page: `--page` is behind everything, `--panel` is the inside of a figure, `--bg` is a box on either, and `--panel2` is table heads. The dark page is not near-black.

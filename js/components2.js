@@ -254,12 +254,14 @@ export function aclsim(el, d) {
 export function order(el, d) {
   let done = [], wrong = -1, pool;
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  // Every place is there from the start, as tall as its step will be, and a used step leaves a gap, so nothing moves under the finger.
+  const text = i => `${esc(d.steps[i])}${d.notes?.[i] ? `<small>${esc(d.notes[i])}</small>` : ''}`;
   function reset() { done = []; wrong = -1; pool = shuffle(d.steps.map((_, i) => i)); draw(); }
   function draw() {
     const fin = done.length === d.steps.length;
     el.innerHTML = fig(d.title, `<span class="hintx">${fin ? 'In order' : `${done.length} of ${d.steps.length} placed`}</span>`) +
-      `<div class="ord"><ol class="ord-done">${done.map(i => `<li><b>${i + 1}</b><span>${esc(d.steps[i])}${d.notes?.[i] ? `<small>${esc(d.notes[i])}</small>` : ''}</span></li>`).join('')}${fin ? '' : `<li class="ord-next"><b>${done.length + 1}</b><span>Tap the next step below</span></li>`}</ol>` +
-      `${fin ? '' : `<div class="ord-pool">${pool.filter(i => !done.includes(i)).map(i => `<button data-i="${i}" class="${wrong === i ? 'bad' : ''}">${esc(d.steps[i])}</button>`).join('')}</div>`}` +
+      `<div class="ord"><ol class="ord-done">${done.map(i => `<li><b>${i + 1}</b><span>${text(i)}</span></li>`).join('')}${d.steps.slice(done.length).map((_, k) => `<li class="${k ? 'ord-slot' : 'ord-next'}"><b>${done.length + k + 1}</b><span>${k ? '' : '<em>Tap the next step below</em>'}<span aria-hidden="true">${text(done.length + k)}</span></span></li>`).join('')}</ol>` +
+      `${fin ? '' : `<div class="ord-pool">${pool.map(i => `<button data-i="${i}" class="${wrong === i ? 'bad' : done.includes(i) ? 'gone' : ''}">${esc(d.steps[i])}</button>`).join('')}</div>`}` +
       `<div class="sbar">${fin ? '<span style="color:var(--ok);font-weight:550">All in order.</span>' : '<span class="hintx">Wrong picks flash red and stay in the pool</span>'}<span style="flex:1"></span><button class="btn sm" data-a="reset">Shuffle</button></div></div></div>`;
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i === done.length) { done.push(i); wrong = -1; } else { wrong = i; setTimeout(() => { wrong = -1; draw(); }, 650); } draw(); });
     el.querySelector('[data-a=reset]').onclick = reset;
@@ -292,7 +294,7 @@ import { SCENARIOS } from './net/model.js';
 export function labscen(el) {
   const id = el.dataset.s, scen = SCENARIOS.find(s => s.id === id); if (!scen) return;
   let hintN = 0, solved = false;
-  el.innerHTML = `<div class="fig labscen"><div class="bar"><b>Lab: ${esc(scen.title)}</b><span class="tag">${esc(scen.level)}</span></div><div class="ls-brief"><div class="task">${esc(scen.brief)}</div><div class="ls-st"></div><div class="ls-hints"></div><div class="ls-btns"><button class="btn sm" data-a="hint">Hint</button><button class="btn sm" data-a="reset">Reset lab</button></div></div><div class="ls-con"></div></div>`;
+  el.innerHTML = `<div class="fig labscen"><div class="bar"><b>Lab: ${esc(scen.title)}</b><span class="tag">${esc(scen.level)}</span></div><div class="ls-brief"><div class="task">${esc(scen.brief)}</div><div class="ls-st"></div><div class="ls-btns"><button class="btn sm" data-a="hint" data-grow="ok">Hint</button><button class="btn sm" data-a="reset">Reset lab</button></div><div class="ls-hints"></div></div><div class="ls-con"></div></div>`;
   const st = el.querySelector('.ls-st'), hb = el.querySelector('.ls-hints'), con = el.querySelector('.ls-con');
   let lb;
   function status() {
