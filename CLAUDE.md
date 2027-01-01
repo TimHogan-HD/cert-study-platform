@@ -34,14 +34,14 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
 | `js/ui.js` | Quiz and flashcards |
-| `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them |
+| `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them. It says to book the exam only when the score is high enough and the latest full practice exam scored 800 or more |
 | `js/widgets.js`, `components.js`, `components2.js`, `subnet.js` | Interactive figures, looked up by name from `data-w` |
 | `js/diagram-layout.js`, `js/sim-map.js` | Layout for `diagram()` and for the simulation maps. Both draw at full size for the width they get, so text is never scaled down |
 | `js/teach.js` | Figures that teach: `start` (the problem and the one idea), `worked` (an example with the thinking shown), `ask` (a question after an idea, with a reason for every answer), `recall` (answer from memory) |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/labs.js` | Portal labs for any course: draws a practice admin portal from data and checks the tasks against its state. The format is at the top of the file |
 | `js/pbq.js`, `js/sim.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, study plan, tutor |
-| `js/exam.js` | Practice exam. A course whose entry in `certs/index.js` has `cases` gets the Microsoft style: a case study, single questions with answer grids, and a yes or no set, where a finished part stays closed. The sizes are the catalog's `exam.modes` |
+| `js/exam.js` | Practice exam. A course whose entry in `certs/index.js` has `cases` gets the Microsoft style: a case study, single questions with answer grids, and a yes or no set, where a finished part stays closed. The sizes are the catalog's `exam.modes`. Each exam takes questions the reader has never answered first, then the ones answered longest ago |
 | `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `chart.js` draws their `render` step, `console.js` is the console and the `kql*` figures. Loaded only by pages that use them |
 | `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`. Loaded only by pages that use them |
 | `js/forms.js` | Figures any course can use that need no practice data: `form` (a portal screen to fill in), `triage` (pick the rows that matter), `steps` |
@@ -57,7 +57,8 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `certs/secplus/` | Security+ SY0-801, the same shape. `logs.js` is the practice company of the log viewer: seven logs of one attack. Lessons, labs and questions quote its lines, times and addresses. `bank-*.js` hold the extra exam questions (append only), `sims.js` and `pbq.js` the performance-based questions, `labs.js` the admin labs. `fig-commands.js` is the Commands page: there is no console, so `jobs.js` lines are shown and not run. `casefile.js`, `fig-kit.js` and `fig-tasks.js` are three exercise frames (cases, Check, Show answer, Start over): use one of them for a new figure |
 | `js/logs.js` | The log viewer (`logdesk`): filter, count, and tasks solved by tapping the line that proves it. Loaded only by pages that use it |
 | `sc200.css`, `ms700.css`, `secplus.css` | Styles only that course uses, linked by its page. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
-| `pages/az900.html` | The AZ-900 6-day cram, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900-teach.js` holds what the teaching figures of days 1 to 5 say (`check.js` asks the same of them as of a lesson); `az900.css` holds what `app.css` lacks |
+| `pages/az900.html` | The AZ-900 6-day cram, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900-teach.js` holds what the teaching figures of days 1 to 5 say (`check.js` asks the same of them as of a lesson); `az900.css` holds what `app.css` lacks. `#practice` and `#exam` use the shared quiz and `js/exam.js` |
+| `certs/az900/` | Only for the practice questions and the practice exam of the cram. `catalog.js` has the exam sizes and which day teaches each objective, and is not in `certs/index.js`, because the cram has no lessons. `bank.js` holds the questions and answer grids, append only |
 | `pages/secplus.html` | Sends old bookmarks to `secplus.html` |
 
 ### Adding a course
@@ -78,6 +79,8 @@ A lesson module exports `sections` (each with `covers`, the indexes of the offic
 A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
 
 **Portal labs** are data in `certs/<key>/labs*.js`, switched on by `labs` in `certs/index.js`. A task's `test` looks at the result, never at the way there, and `how` gives the steps that `smoke.js` replays through the page, so "Show me how" is always right. `check.js` checks that nothing is solved at the start.
+
+**The guides exist first of all to get a reader through the exam.** Every topic of the official outline needs exam questions, not just a mention in a lesson. Don't let the right answer be the longest option more often than chance.
 
 **Exam questions** beyond the quizzes are in `certs/sc200/bank-*.js` (questions, grids and yes or no sets) and `case-*.js`. Append only, because progress is saved by position. Before you add some, have someone answer them without the key.
 

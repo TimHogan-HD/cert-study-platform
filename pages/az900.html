@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AZ-900 6-day cram</title>
-<meta name="description" content="A 6-day cram for Microsoft Azure Fundamentals (AZ-900), not a full course: comparison tables, exam traps, and a pre-exam checklist.">
+<meta name="description" content="A 6-day cram for Microsoft Azure Fundamentals (AZ-900), not a full course: comparison tables, exam traps, a pre-exam checklist, practice questions, and a timed practice exam.">
 <!-- Tells js/site.js this is the public site. content is the tutor's endpoint; empty hides the tutor. -->
 <meta name="tutor-api" content="">
+<meta name="course" content="az900">
 <script>try { const t = localStorage.getItem('csp-theme'); if (t) document.documentElement.dataset.theme = t; if (localStorage.getItem('csp-menu') === 'closed') document.documentElement.dataset.menu = 'closed'; } catch (e) { }</script>
 <link rel="icon" href="data:,">
 <link rel="preload" href="../fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,7 +31,7 @@
     <div class="eyebrow"><span class="pill">AZ-900</span><span>Azure Fundamentals</span></div>
     <h1>AZ-900: 6-day cram</h1>
     <p class="lead">A cram for the exam, not a full course. Do one day at a time: four days of topics, one day of numbers and traps, and one day of last-minute review.</p>
-    <div class="az-go"><a class="btn pri" href="#day-1">Start with day 1</a><a class="btn" href="#d5-6">Pre-exam checklist <span id="ticked"></span></a></div>
+    <div class="az-go"><a class="btn pri" href="#day-1">Start with day 1</a><a class="btn" href="#exam">Practice exam</a><a class="btn" href="#d5-6">Pre-exam checklist <span id="ticked"></span></a></div>
     <button class="ai-explain-btn" data-topic="AZ-900 Azure Fundamentals: cloud concepts (CapEx/OpEx, service models, shared responsibility), Azure architecture (resource hierarchy, availability zones, compute services), networking and storage (VPN Gateway, VNet peering, blob tiers, redundancy options), identity and governance (Entra ID, RBAC, Azure Policy, locks), and cost and monitoring tools">Explain differently</button>
   </div>
   <div class="weights" aria-label="Exam weight by domain">
@@ -48,6 +49,11 @@
 <a class="objrow" href="#day-4" style="--dc:var(--d3)"><span class="n">4</span><span>Identity and governance<small>RBAC, Policy, locks, cost, monitoring.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <a class="objrow" href="#day-5" style="--dc:var(--d5)"><span class="n">5</span><span>Key numbers and traps<small>SLA tiers, key numbers, a composite SLA diagram, decision rules, grouped traps, and the pre-exam checklist.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
 <a class="objrow" href="#day-6" style="--dc:var(--d5)"><span class="n">6</span><span>Last-minute review<small>Nine topic clusters that most often trip people up, and the keyword cheat sheet.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
+</div>
+<h2>Test yourself</h2>
+<div class="objlist">
+<a class="objrow" href="#practice" style="--dc:var(--d5)"><span class="n">Q</span><span>Practice questions<small>Ten at a time, with the reason after each answer. Do some after every day.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
+<a class="objrow" href="#exam" style="--dc:var(--d5)"><span class="n">E</span><span>Practice exam<small>40 questions in 45 minutes, with a score at the end. Take one after day 4 and one after day 6.</small></span><span class="ort"></span><span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></a>
 </div>
 </article>
 
@@ -1213,6 +1219,10 @@
 </section>
 </div></div>
 </article>
+
+<!-- Practice questions and the exam: az900.js draws them when they are first opened. The questions are in certs/az900/bank.js. -->
+<article id="practice" data-d="5" data-title="Practice questions" hidden></article>
+<article id="exam" data-d="5" data-title="Practice exam" hidden></article>
     </main>
   </div>
 </div>
