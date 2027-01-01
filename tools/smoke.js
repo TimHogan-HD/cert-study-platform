@@ -821,6 +821,32 @@ const SCENARIOS = [
     }
     assert(await p.locator('.cs-labs .done').count() === n, 'the captures are not marked as done');
   }],
+  ['secplus.html#firewall', 'every firewall log lab: a wrong line gets a reason, the shown answers are accepted, and the next lab opens', async p => {
+    await p.waitForSelector('.fl-l .fl-r'); const msg = () => p.textContent('.cs>.kq-msg'), n = await p.locator('.cs-labs button').count(), act = a => p.click(`.cs [data-a=${a}]`);
+    await p.fill('.pa-f input', 'srcintf=port2'); await p.locator('.fl-l .fl-r').first().click(); await act('check'); assert(/not the one/.test(await msg()), 'a wrong line is accepted');
+    for (let i = 0; i < n * 2; i++) {
+      if (i % 2) { await act('check'); assert(/^Unwanted/.test(await msg()), `lab ${(i + 1) / 2}: the old rules pass: ${await msg()}`); }
+      await act('show'); await act('check'); assert(/^Right/.test(await msg()), `lab ${Math.floor(i / 2) + 1}, step ${i % 2 + 1}: ${await msg()}`); if (i < n * 2 - 1) await act('check');
+    }
+    assert(await p.locator('.cs-labs .done').count() === n, 'the labs are not marked as done');
+  }],
+  ['secplus.html#firewall', 'a rule written by hand: too low in the list, then too wide, then right; the work stays, and Start over draws a new log', async p => {
+    await p.waitForSelector('.fl-l .fl-r'); await p.click('[data-lab=beacon]'); const msg = () => p.textContent('.cs>.kq-msg'), rule = '.fl-rules', test = () => p.click('.cs [data-a=check]');
+    await p.selectOption('.pa-f select', 'dstip'); await p.locator('.fl-l [data-v^="198.51.100."]').click(); await p.locator('.fl-l .fl-r').nth(3).click(); await test(); assert(/^Right.*beacon/.test(await msg()), await msg());
+    const c2 = await p.locator('.fl-l .fl-r span:nth-child(3)').first().textContent(); await test(); await p.click(`${rule} [data-o=""]`);
+    await p.selectOption(`${rule} [data-k=act]`, 'deny'); await p.fill(`${rule} [data-k=dst]`, 'nowhere'); await p.check(`${rule} [data-k="s:ALL"]`); await p.click(`${rule} .pri`); assert(/is no address/.test(await p.textContent(`${rule} .nl-go`)), 'a wrong address is accepted');
+    await p.fill(`${rule} [data-k=dst]`, c2); await p.click(`${rule} .pri`); await test(); assert(/stands further down/.test(await msg()), await msg());
+    await p.click(`${rule} [data-up="2"]`); await p.click(`${rule} [data-up="1"]`); await test(); assert(/^Right/.test(await msg()), await msg());
+    await p.locator(`${rule} .fw-e`).first().click(); await p.fill(`${rule} [data-k=dst]`, 'all'); await p.click(`${rule} .pri`); await test(); assert(/^Needed traffic is blocked/.test(await msg()), await msg());
+    await p.click('[data-lab=guests]'); await p.click('[data-lab=beacon]'); assert(await p.locator(`${rule} .fw-e`).count() === 3, 'the rules are gone after a visit to another lab');
+    await p.click('.cs [data-a=reset]'); assert(await p.locator(`${rule} .fw-e`).count() === 2 && !await p.locator('[data-lab=beacon].done').count(), 'Start over keeps the old rules');
+  }],
+  ...[[1440, 780], [1366, 650], [390, 844]].map(([width, height]) => ['secplus.html#firewall', `nothing moves while the log, the rules and the answers change, ${width} px wide, with motion on`, async p => {
+    await p.setViewportSize({ width, height }); await p.waitForSelector('.fl-l .fl-r'); const stay = '.cs-labs button,.cs,.cs>*,.cs-st button,.cs .kq-bar .btn,.cs-pa,.pa,.fl-v,.fl-v button';
+    for (const press of ['.fl-v button', '.fl .cs :is([data-a=show],[data-a=check],[data-n])']) { const bad = await switchOver(p, press, stay); assert(!bad.length, `${press}: ${bad.slice(0, 4).join('; ')}`); }
+    await p.click('[data-n="1"]'); for (const b of ['.fl-rules .fw-e', '.fl-rules [data-b=back]', '.fl-rules .btn[data-o=""]']) { const [was, now] = [await p.locator('.pa').boundingBox(), (await p.locator(b).first().click(), await p.locator('.pa').boundingBox())]; assert(was.height === now.height, `${b} changes the height`); }
+    if (width > 1000) assert(await p.evaluate(() => { const e = document.querySelector('.fl-rules'); return e.scrollHeight <= e.clientHeight; }), 'the form of a rule does not fit');
+  }, MOTION]),
   ['netlab', 'a hint, the repair and the answer open over the drawing, and nothing moves, with motion on', async p => {
     await p.click('.nl-kinds button:nth-child(2)'); await p.waitForTimeout(400);
     const bad = await switchOver(p, '.nl-fix :is([data-f=hint],[data-f=how],[data-f=check])', '.nl-fix .btn,.nl-fix,.nl-tools,.nl-net,.nl-map,.nl-t,.nl-side'); assert(!bad.length, bad.slice(0, 4).join('; '));
@@ -1324,14 +1350,14 @@ const SCENARIOS = [
     assert(a !== z && r.hs.some(h => h !== a && h !== z), `the figure jumps from ${a} to ${z}`);
   }, MOTION],
   // Every kind of page in every guide, at the size of a 14-inch laptop.
-  ...['home', 'obj-1-2', 'lab', 'netlab', 'sc200.html#home', 'sc200.html#obj-2-1b', 'sc200.html#kql', 'ms700.html#home', 'ms700.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#home', 'secplus.html#dom-1', 'secplus.html#packets', 'secplus.html#breakin', 'pages/az900.html#home', 'pages/az900.html#day-1'].map(r => [r, 'the menu hides and comes back in one calm movement, and nothing else changes', async p => {
+  ...['home', 'obj-1-2', 'lab', 'netlab', 'sc200.html#home', 'sc200.html#obj-2-1b', 'sc200.html#kql', 'ms700.html#home', 'ms700.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#home', 'secplus.html#dom-1', 'secplus.html#packets', 'secplus.html#breakin', 'secplus.html#firewall', 'pages/az900.html#home', 'pages/az900.html#day-1'].map(r => [r, 'the menu hides and comes back in one calm movement, and nothing else changes', async p => {
     await p.setViewportSize({ width: 1440, height: 810 }); await p.waitForTimeout(500);
     for (const press of ['.side .brand', '.top .menu']) { const bad = await slideMenu(p, press); assert(!bad.length, `${press}: ${bad.slice(0, 4).join('; ')}`); }
   }, MOTION]),
   // [page, what opens a screen inside it]. Without the second, the row only scrolls up.
   ...[
     ...['', 'sc200.html', 'ms700.html', 'secplus.html'].flatMap(c => [...(c ? ['labs'] : []), 'pbq', 'exam', 'acronyms', 'review', 'plan'].map(h => [c ? `${c}#${h}` : h, { pbq: '.pbq-card', labs: '.pbq-card', exam: '.ex-mode', acronyms: '.one-h [data-m=quiz]' }[h]])),
-    ['pages/az900.html#exam', '.ex-mode'], ['pages/az900.html#practice'], ['obj-1-2', '.tabs [data-t=quiz]'], ['secplus.html#packets', '.cs-labs button'], ['secplus.html#breakin', '.bi-labs button'], ['netlab'], ['sc200.html#kql'], ['ms700.html#pwsh'],
+    ['pages/az900.html#exam', '.ex-mode'], ['pages/az900.html#practice'], ['obj-1-2', '.tabs [data-t=quiz]'], ['secplus.html#packets', '.cs-labs button'], ['secplus.html#breakin', '.bi-labs button'], ['secplus.html#firewall', '.cs-labs button'], ['netlab'], ['sc200.html#kql'], ['ms700.html#pwsh'],
   ].map(([r, inside]) => [r, 'a press on the open page in the menu changes only the page, with motion on', async p => {
     await p.setViewportSize({ width: 1440, height: 810 });
     if (!await p.locator('.side .nav a.on').count()) return; // not a page of this course
@@ -1359,6 +1385,7 @@ const SCENARIOS = [
   ...[
     ['secplus.html#packets', '.cs-labs .lr-r button', '.cs-labs .lr-r button,.cs,.cs>*,.cs-st button,.cs>.kq-bar .btn,.pa,.pa>*,.pa-f>*'],
     ['secplus.html#packets', '.cs-st button', '.cs-labs .lr-r button,.cs,.cs>*,.cs-st button,.cs>.kq-bar .btn,.pa,.pa>*'],
+    ['secplus.html#firewall', '.cs-labs .lr-r button', '.cs-labs .lr-r button,.cs,.cs>*,.cs-st button,.cs>.kq-bar .btn,.pa,.fl-v,.fl-v button'],
     ['secplus.html#breakin', '.bi-labs .lr-r button', '.bi-labs .lr-r button,.bi-1,.bi-1>*,.bi-fix,.bi-fix>*,.bi-1 .kq-nav button,.bi .kq-bar .btn,.bi-ask .on>.fig,.bi-ask .on>.fig>*,.bi-ask .on .tc-o button,.bi-all>.on>h2,.bi-all>.on>.callout,.bi-all>.on>.deep,.bi-all>.on>.bi-end'],
     ['secplus.html#breakin', '.bi-1 .kq-nav button', '.bi-labs .lr-r button,.bi-1,.bi-1>*,.bi-fix,.bi-fix>*,.bi-1 .kq-nav button,.bi .kq-bar .btn'],
     ['lab', '#scn button', '#scn button,#scn,#brief,.topo,.labgrid>*,.termbox,.termbox>*'],
