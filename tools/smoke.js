@@ -877,6 +877,64 @@ const SCENARIOS = [
       await p.waitForSelector('.pbq-card', { state: 'attached' });
     }
   }],
+  ...['pbq', 'secplus.html#pbq'].flatMap(route => [
+    [route, 'exam-day mode: no help, work is kept, Reset clears one question, and the result is saved', async p => {
+      p.on('dialog', d => d.accept());
+      const key = route === 'pbq' ? 'netplus' : 'secplus', total = key === 'netplus' ? 6 : 5, next = '.xd .ex-foot [data-a=next]', pos = () => p.textContent('.xd .ex-pos');
+      const PBQS = await p.evaluate(async k => (await (await import('/certs/index.js')).CERTS.find(c => c.key === k).pbqs()).map(q => ({ title: q.title, type: q.type, rows: q.rows })), key);
+      const all = s => p.$$eval(`.xd .xd-q ${s}`, l => l.map(e => e.value)), fill = async () => { for (const [i, e] of (await p.$$('.xd .xd-q select[data-key],.xd .xd-q input[data-key]')).entries()) await e.evaluate((x, i) => { x.value = x.matches('input') ? 'x' : String(i % (x.options.length - 1)); x.dispatchEvent(new Event('change')); }, i); };
+      await p.click('[data-a=day]'); await p.click(next);
+      assert(await pos() === `Question 1 of ${total}`, 'the set does not have the size of the exam');
+      let first = -1, second = -1, sims = 0;
+      for (let i = 0; i < total; i++) {
+        assert(!await p.locator('.xd [data-a=check], .xd .pbq-fix').count() && !await p.locator('.xd .xd-q [data-v=fb]').isVisible().catch(() => false), 'there is help');
+        assert(await p.locator('.xd .xd-q [data-a=reset]').count() === 1, 'there is no Reset All Answers');
+        if (await p.locator('.xd .sim').count()) sims++; else if (first < 0) { first = i; await fill(); } else if (second < 0) { second = i; await fill(); }
+        await p.click(next);
+      }
+      assert(sims === (key === 'netplus' ? 2 : 1), `${sims} simulations`);
+      assert(await p.locator('.xd .xd-l .no').count() === total - 2, 'the review does not know what is answered');
+      await p.click(`.xd [data-go="${first}"]`);
+      assert((await all('[data-key]:not(button)')).every(v => v), 'the answers are gone on the way back');
+      await p.evaluate(() => document.querySelector('.xd .xd-q [data-a=reset]').click());
+      assert((await all('[data-key]:not(button)')).every(v => !v), 'Reset leaves answers');
+      while (!/^Review/.test(await pos())) await p.click(next);
+      assert(await p.locator('.xd .xd-l .no').count() === total - 1, 'Reset clears more or less than its own question');
+      await p.click(next);
+      const title = await p.textContent(`.xd .xd-l>div:nth-child(${second + 1}) b`), q = PBQS.find(x => x.title === title), cells = q.rows.flatMap(r => r.cells || []).filter(c => c.fixed == null);
+      assert((await p.textContent(`.xd .xd-l>div:nth-child(${second + 1}) span`)).includes(`of ${cells.length} part`), 'the result counts other parts');
+      await p.click(`.xd [data-go="${second}"]`); assert(await p.locator('.xd .pbq-fix').count() === 1, 'the answers do not show after the end');
+      await p.click('.xd [data-a=prev]'); await p.click('.xd [data-a=prev]');
+      assert(!await p.locator('.xd').count() && /Last time/.test(await p.textContent('.xd-row')), 'the list does not show the result');
+      const s = await saved(p), mine = key === 'netplus' ? s : s.courses[key];
+      assert(mine.pbqDay.runs === 1 && Object.keys(mine.pbq).length === 1, 'the result is not saved, or an untouched question counts as an attempt');
+    }],
+    [route, 'exam-day mode: a question solved in full scores 100%, and the clock ends the work', async p => {
+      const key = route === 'pbq' ? 'netplus' : 'secplus', q = await p.evaluate(async k => { const q = (await (await import('/certs/index.js')).CERTS.find(c => c.key === k).pbqs()).find(q => q.type === 'grid' && !q.dnd); return { id: q.id, mins: q.mins, rows: q.rows }; }, key);
+      await p.click(`.pbq-card[data-id="${q.id}"]`); await p.click('.one-h [data-a=day]'); await p.click('.xd [data-a=next]');
+      for (const [r, row] of q.rows.entries()) for (const [k, c] of (row.cells || []).entries()) {
+        if (c.opts) await p.selectOption(`.xd [data-key="${r}-${k}"]`, String(c.a)); else if (c.input) await p.fill(`.xd [data-key="${r}-${k}"]`, c.a[0]);
+      }
+      await p.evaluate(m => { const now = Date.now; Date.now = () => now() + m * 60000 - 10000; }, q.mins);
+      await p.waitForSelector('.xd .ex-time.low');
+      await p.evaluate(() => { const now = Date.now; Date.now = () => now() + 10000; });
+      await p.waitForSelector('.xd[data-screen=result]');
+      assert(/^100%/.test(await p.textContent('.xd h2')) && /time ran out/.test(await p.textContent('.xd')), 'the work is not graded when the time is up');
+    }],
+    [route, 'exam-day mode: nothing around the question moves, and the page below stays as it was', async p => {
+      const bad = await p.evaluate(async () => {
+        const out = new Set(), rect = s => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(n => Math.round(n * 2) / 2).join(); }).join('|');
+        const watch = async (sel, name, ms) => { const was = rect(sel); for (const t0 = performance.now(); performance.now() - t0 < ms;) { await new Promise(requestAnimationFrame); if (rect(sel) !== was) out.add(name); } };
+        const PAGE = '.side,.top,.top>*,.view *', FRAME = '.xd .ex-top>*,.xd .xd-b,.xd .ex-foot>*';
+        document.querySelector('.view [data-a=day]').click(); await watch(PAGE, 'the page moves when the mode opens', 400);
+        document.querySelector('.xd [data-a=next]').click(); await watch(PAGE, 'the page moves at the start', 200);
+        for (const b of ['flag', 'next', 'next', 'flag', 'next', 'prev', 'next', 'next', 'next']) { const e = document.querySelector(`.xd [data-a=${b}]`), was = rect(FRAME.replace('.xd .ex-top>*', '.xd .ex-top>:not(.ex-pos)')); e.click(); await watch(FRAME, `the frame moves after ${b}`, 250); if (rect(FRAME.replace('.xd .ex-top>*', '.xd .ex-top>:not(.ex-pos)')) !== was) out.add(`the frame jumps on ${b}`); }
+        window.confirm = () => true; const was = rect(PAGE); document.querySelector('.xd [data-a=leave]').click(); await watch(PAGE, 'the page moves after leaving', 300); if (rect(PAGE) !== was) out.add('the page is not as it was');
+        return [...out];
+      });
+      assert(!bad.length, bad.join(', '));
+    }, MOTION],
+  ]),
   ['pbq', 'every answer grid scores full marks when solved, and says so', async p => {
     const grids = await p.evaluate(async () => (await import('/certs/netplus/pbq.js')).PBQS.filter(q => q.type === 'grid' && !q.dnd).map(q => ({ id: q.id, rows: q.rows })));
     assert(grids.length >= 10, `only ${grids.length} answer grids`);

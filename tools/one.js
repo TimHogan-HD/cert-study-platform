@@ -41,7 +41,7 @@ async function walk([kind, LIST]) {
     n++;
     // On a phone, a page marked data-phone="scroll" may be longer than the window: the one-screen rule is for desktop (one.css, "a phone").
     if (root.scrollHeight > innerHeight + 1 && !(innerWidth <= 700 && $('.wrap.one[data-phone=scroll]'))) out.add(`${at}: the page is ${root.scrollHeight}px high, the window ${innerHeight}`);
-    for (const e of main.querySelectorAll('*')) {
+    for (const e of ($('.xd') || main).querySelectorAll('*')) { // exam-day mode lies over the page
       if (e.scrollHeight <= e.clientHeight + 2 || !e.clientHeight || e.closest(LIST) || !/auto|scroll|hidden/.test(getComputedStyle(e).overflowY) || !seen(e)) continue;
       if (e.matches('.q') && $('.fbk .btn', e)) continue; // an answered question: the reason and Next lie over its end
       out.add(`${at}: .${[...e.classList].join('.') || e.tagName} holds ${e.scrollHeight}px in ${e.clientHeight}`);
@@ -82,13 +82,24 @@ async function walk([kind, LIST]) {
   };
 
   const pbq = async () => {
+    window.confirm = () => true;
     await list();
     for (const id of cards()) {
       press(`[data-id="${id}"]`); await frame(); await settle(`${id}, open`);
       if (press('[data-v=do]')) await settle(`${id}, answers`);
       press('.pbq-host [data-a=check]'); await frame(); await settle(`${id}, checked`);
+      // The same one in exam-day mode: the question, the result and its answers.
+      const day = async at => { await frame(); await settle(`${id}, exam-day mode, ${at}`); if (press('.xd [data-v=do]')) await settle(`${id}, exam-day mode, ${at}, answers`); };
+      if (press('.one-h [data-a=day]')) {
+        await day('start'); press('.xd [data-a=next]'); await day('question'); press('.xd [data-a=next]'); await day('result');
+        press('.xd [data-go]'); await day('solution'); press('.xd [data-a=prev]'); press('.xd [data-a=prev]');
+      }
       press('[data-a=back]');
     }
+    // A whole set, for its review and its result.
+    press('[data-a=day]'); await settle('exam-day set, start'); press('.xd [data-a=next]');
+    for (let i = 0; i < 9 && $('.xd').dataset.screen === 'ask'; i++) press('.xd [data-a=next]');
+    await settle('exam-day set, review'); press('.xd [data-a=next]'); await settle('exam-day set, result');
   };
 
   const exam = async () => {
