@@ -39,14 +39,14 @@ export default {
   },
   acronymsLead: n => `The ${n} acronyms this course uses, spelled out, with what each one means in practice. Microsoft does not publish an official list.`,
   practice: [
-    { id: 'review', t: 'Mixed review', i: 'mix', d: 'Questions from finished lessons, missed ones first' },
-    { id: 'ready', t: 'Readiness', i: 'ready', d: 'A score for every lesson, and what to study next' },
+    { id: 'review', g: 'test', t: 'Mixed review', i: 'mix', d: 'Questions from finished lessons, missed ones first' },
+    { id: 'ready', g: 'ref', t: 'Readiness', i: 'ready', d: 'A score for every lesson, and what to study next' },
     { id: 'kql', t: 'Query console', i: 'term', d: 'Write queries against a week of practice data', page: () => import('../../js/kql/console.js').then(m => m.kqlPage) },
-    { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
-    { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
+    { id: 'cards', g: 'test', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
+    { id: 'acronyms', g: 'ref', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
     { id: 'labs', t: 'Portal labs', i: 'pbq', d: 'Do whole jobs in a practice portal' },
-    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
-    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day' },
+    { id: 'exam', g: 'test', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
+    { id: 'plan', g: 'ref', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day' },
   ],
   // Study plan tasks beyond the lessons: [id, kind, title, minutes, link, why]. Ids are saved, so never rename one.
   plan: {

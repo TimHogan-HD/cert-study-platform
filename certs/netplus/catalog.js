@@ -38,19 +38,19 @@ export default {
     weights: 'Troubleshooting and concepts together are almost half the exam. Domain 5 leans on everything in domains 1 to 4.',
   },
   acronymsLead: n => `All ${n} acronyms from CompTIA's official N10-009 list, spelled out the way CompTIA prints them, with what each one means in practice.`,
-  // Practice pages, in sidebar order. Give one a `soon` text to list it before it is built.
+  // Practice pages. `g` is the group in the menu: 'test', 'ref', or hands-on without one. The page sorts each group by name. Give one a `soon` text to list it before it is built.
   practice: [
-    { id: 'review', t: 'Mixed review', i: 'mix', d: 'Your misses and lucky guesses first, then a mix from what you have studied' },
-    { id: 'ready', t: 'Readiness', i: 'ready', d: 'A score for every objective that fades until you practice it again' },
+    { id: 'review', g: 'test', t: 'Mixed review', i: 'mix', d: 'Your misses and lucky guesses first, then a mix from what you have studied' },
+    { id: 'ready', g: 'ref', t: 'Readiness', i: 'ready', d: 'A score for every objective that fades until you practice it again' },
     { id: 'lab', t: 'Terminal lab', i: 'term', d: 'Four live consoles on one network, with fault scenarios' },
     { id: 'netlab', t: 'Network and packet lab', i: 'net', d: 'Build a network, then open every packet that crosses it', page: () => import('../../js/netlab/page.js').then(m => m.netlabPage) },
-    { id: 'ports', t: 'Port trainer', i: 'port', d: 'Adaptive drill plus the full port reference' },
-    { id: 'cards', t: 'Flashcards', i: 'cards', d: 'Spaced review of every card in finished lessons' },
+    { id: 'ports', g: 'test', t: 'Port trainer', i: 'port', d: 'Adaptive drill plus the full port reference' },
+    { id: 'cards', g: 'test', t: 'Flashcards', i: 'cards', d: 'Spaced review of every card in finished lessons' },
     { id: 'subnet', t: 'Subnetting', i: 'grid', d: 'Every question type with practice, plus a drill, calculator, and VLSM planner' },
     { id: 'pbq', t: 'PBQ lab', i: 'pbq', d: 'Network simulations, drag and drop, and exhibits, built like the real exam' },
-    { id: 'exam', t: 'Practice exam', i: 'exam', d: '90 minutes, 6 PBQs first, scaled score estimate' },
-    { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz mode' },
-    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Week-by-week schedule to exam day' },
+    { id: 'exam', g: 'test', t: 'Practice exam', i: 'exam', d: '90 minutes, 6 PBQs first, scaled score estimate' },
+    { id: 'acronyms', g: 'ref', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz mode' },
+    { id: 'plan', g: 'ref', t: 'Study plan', i: 'plan', d: 'Week-by-week schedule to exam day' },
   ],
   // Study plan tasks beyond the lessons: [id, kind, title, minutes, link, why]. Ids are saved, so never rename one.
   plan: {

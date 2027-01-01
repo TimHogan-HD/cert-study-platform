@@ -1073,6 +1073,7 @@ details.deep>summary::before{flex:none;margin:0 3px 0 2px}
 .facts b{font-variant-numeric:tabular-nums;font-weight:620}
 .hero .facts{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tiles{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 8px}
+.tgrp{margin:16px 0 0;font-size:14px;font-weight:600;color:var(--ink2)}.tgrp+.tiles{margin-top:8px}
 .tile{align-content:start;padding:16px 16px 18px;transition:border-color var(--fast),box-shadow var(--mid),transform var(--mid) var(--ease)}
 .tile:hover{background:var(--bg);border-color:var(--line2);box-shadow:var(--sh2);transform:translateY(-1px)}
 .tile .ic{margin-bottom:4px;transition:background-color var(--fast),color var(--fast)}

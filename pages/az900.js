@@ -30,7 +30,7 @@ side.innerHTML = `
 <div class="grp">6-day cram</div>
 ${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dataset.d})"><div class="dh"><a href="#${p.id}"><span class="dnum">${p.n}</span><span>${esc(p.title)}</span></a><button aria-expanded="false" aria-label="Sections of day ${p.n}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="items">${p.heads.map((h, i) => `<a class="one" href="#${h.id}"><span class="num">${p.n}.${i + 1}</span><span>${esc(h.text)}</span></a>`).join('')}</div></div>`).join('')}
 <div class="grp">Test yourself</div>
-${tests.map(p => `<a href="#${p.id}">${icon(p.id === 'exam' ? '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>' : '<path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}${p.title}</a>`).join('')}
+${[...tests].sort((a, b) => a.title.localeCompare(b.title)).map(p => `<a href="#${p.id}">${icon(p.id === 'exam' ? '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>' : '<path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}${p.title}</a>`).join('')}
 </nav>
 <div class="foot">Progress saved in this browser.</div>`;
 $('.foot').append(themeButton());
