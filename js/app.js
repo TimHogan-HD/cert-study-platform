@@ -38,6 +38,7 @@ const ICON = {
   ready: '<path d="M4 20V13M10 20V8M16 20v-5M4 20h16M20 20V4"/>',
   net: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
   cards: '<path d="M4 7h12v12H4z"/><path d="M8 3h12v12"/>', grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  desk: '<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="M12 8v5M12 16v.2"/>',
   pbq: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5M8 17h3"/>', exam: '<path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/>', plan: '<path d="M4 6h16M4 12h16M4 18h10"/>', abc: '<path d="M4 18l4-12 4 12M5.5 14h5M15 6h3a2.5 2.5 0 010 5h-3zm0 5h3.5a2.5 2.5 0 010 5H15z"/>',
 };
 const ic = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;

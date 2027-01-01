@@ -1397,7 +1397,7 @@ table.stk td.num::before{white-space:normal}
   .kq-t,.kq-t tbody,.kq-t tr{display:block}.kq-t thead{display:none}.kq-t tr{padding:9px 14px}.kq-t tbody tr:nth-child(even){background:color-mix(in oklab,var(--bg),var(--panel2) 45%)}
   .kq-t td,.kq-t .r{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;max-width:none;width:auto;padding:2px 0;text-align:left;overflow-wrap:anywhere}.kq-t tbody tr>td{background:none!important}
   .kg .kq-t td{grid-template-columns:108px minmax(0,1fr);gap:6px}
-  .kq-t td::before{content:attr(data-l);color:var(--lab);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+  .kq-t td::before{content:attr(data-l);white-space:normal;color:var(--lab);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
   .kq-t tbody tr[style]{background:color-mix(in oklab,var(--g) 20%,var(--bg))}
 }
 

@@ -198,6 +198,25 @@ function portalLabs(file, labs, cert) {
       for (const k of real) if (!listed.includes(k)) report(`${dir}/exercises.js`, 'labs', `${k} is not in the list of the console`);
       for (const [i, k] of listed.entries()) if (!real.includes(k) || listed.indexOf(k) !== i) report(`${dir}/exercises.js`, 'labs', `${k} is no exercise, or is listed twice`);
     }
+    // The incident desk: whatever names an incident gets, the answers of "Show answer" solve every task in order, and nothing is solved before.
+    if (cert.incident) {
+      const { incident, settle } = await cert.incident(), { run, show } = await load('js/kql/engine.js'), file = `${dir}/incident.js`;
+      for (let seed = 1; seed <= 12; seed++) {
+        const I = incident(seed), s = I.start(), say = m => report(file, 'incident', `seed ${seed}: ${m}`); settle(I, s);
+        for (const t of I.steps.flatMap(x => x.tasks)) {
+          if (s.done[t.id]) say(`"${t.t}" is solved before the reader does anything`);
+          if (t.find) {
+            const r = run(t.a, I.db), cells = new Set(r.rows.flatMap(x => x.map((v, i) => show(v, r.cols[i].t).toLowerCase())));
+            s.found[t.id] = t.find.flatMap((f, i) => (f.some(x => cells.has(x.toLowerCase())) ? [i] : []));
+          } else for (const [op, a, b] of t.how) {
+            if (op === 'act') { const x = I.entities.find(e => e.id === a)?.acts.find(x => x.l === b), m = x && !x.off?.(s) ? x.do(s).no : 'there is no such button'; if (m) say(`"${t.t}", ${a}, ${b}: ${m}`); }
+            else { const next = { ...s.inc[a], ...b }, m = I.queue.find(q => q.id === a).check(next, s, s.inc[a]); if (m) say(`"${t.t}": ${m}`); s.inc[a] = next; }
+          }
+          settle(I, s); if (!s.done[t.id]) say(`the answer of "${t.t}" does not solve it`);
+        }
+        if (I.risks.some(x => x.open(s))) say('the attacker can still do something at the end');
+      }
+    }
     if (cert.labs) portalLabs(`${dir}/labs.js`, await cert.labs(), cert);
     for (const [id, , , , link] of cert.plan ? [...Object.values(cert.plan.after).flat(), ...cert.plan.practice, ...cert.plan.finish] : []) if (!routesOf(cert).has(link.slice(1))) report(`${dir}/catalog.js`, 'plan', `task ${id} links to ${link}, which is not a page`);
     const bank = cert.bank ? await cert.bank() : {};
