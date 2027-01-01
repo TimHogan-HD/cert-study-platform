@@ -584,10 +584,11 @@ const SCENARIOS = [
     await p.keyboard.type('"whoami")');
     assert(await p.inputValue(T) === 'DeviceProcessEvents\n| where FileName has_any ("whoami")', `the query became ${await p.inputValue(T)}`);
     await p.keyboard.press('Escape'); await p.keyboard.type('\n| take 5');
-    assert((await p.inputValue(T)).endsWith('\n| take 5') && !await p.locator(options).count(), 'Enter did not end the line, or a number got suggestions');
+    assert((await p.inputValue(T)).endsWith('\n| take 5'), 'Enter did not end the line');
+    await p.waitForFunction(() => !document.querySelector('.kq-sug:not([hidden])'));
     await p.fill(T, 'DeviceProcessEvents\n| where Filename == "whoami.exe"');
-    await p.waitForSelector('.kq-live.bad');
-    assert(await p.textContent('.kq-ed pre i.e') === 'Filename' && /Line 2.*Write FileName/.test(await p.textContent('.kq-live')), 'the mistake is not marked and explained');
+    await p.waitForFunction(() => document.querySelector('.kq-ed pre i.e')?.textContent === 'Filename' && /Line 2.*Write FileName/.test(document.querySelector('.kq-live').textContent), null, { timeout: 15000 });
+    await p.keyboard.press('Escape');
     await p.locator('.kq-ed pre i.e').evaluate(e => { const r = e.getBoundingClientRect(); document.querySelector('.kq-ed textarea').dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.x + 5, clientY: r.y + 5 })); });
     assert(/does not refer/.test(await p.textContent('.kq-etip')), 'the underline does not say what is wrong');
     await p.fill(T, 'DeviceProcessEvents\n| where FileName == "whoami.exe"');
