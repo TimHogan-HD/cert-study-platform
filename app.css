@@ -1701,7 +1701,7 @@ details[open]::details-content{height:auto}
 [data-cert=netplus]{--ch:270;--cc:1}[data-cert=sc200]{--ch:200;--cc:1}[data-cert=ms700]{--ch:298;--cc:1}[data-cert=secplus]{--ch:22;--cc:1}[data-cert=az900]{--ch:246;--cc:1}
 :root[data-cert] .side{background:linear-gradient(in oklab,var(--cwash),color-mix(in oklab,var(--cwash) 30%,var(--side)) 190px,color-mix(in oklab,var(--cwash) 18%,var(--side)))}
 :root[data-cert] .app::before{content:"";position:fixed;inset:0 0 auto;height:3px;z-index:60;background:var(--cert);pointer-events:none}
-:root[data-cert] .certsel{background:light-dark(color-mix(in oklab,var(--cert) 9%,#fff),color-mix(in oklab,var(--cert) 24%,var(--side)));border-color:color-mix(in oklab,var(--cert) 45%,transparent)}
+:root[data-cert] :is(.certsel,.top .cname){background:light-dark(color-mix(in oklab,var(--cert) 9%,#fff),color-mix(in oklab,var(--cert) 24%,var(--side)));border-color:color-mix(in oklab,var(--cert) 45%,transparent)}
 :root[data-cert] body:not([data-page=lesson]) .top{background:var(--cwash);border-bottom-color:transparent}
 :root[data-cert] body:not([data-page=lesson]) .view{background:linear-gradient(in oklab,var(--cwash),var(--page)) 0 0/100% 190px no-repeat}
 .pk-card[data-cert],.nx[data-cert]{background:linear-gradient(in oklab,var(--cwash),var(--bg) 110px)}
