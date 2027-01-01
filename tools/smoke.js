@@ -631,12 +631,13 @@ const SCENARIOS = [
   }],
   ['netlab', 'a ping crosses the office network, and the analyzer opens, filters and follows its packets', async p => {
     await p.waitForSelector('.nl-d'); assert(/Received = 4/.test(await run(p, '.nl-dev', 'ping srv1')), 'PC1 cannot ping the server by name');
-    await p.selectOption('.nl-pk select', { label: 'SW1 to R1' }); await p.fill('.pa-f input', 'icmp && vlan.id == 20');
+    assert(await p.evaluate(() => document.querySelector('.nl-net').getBoundingClientRect().bottom <= innerHeight), 'the lab does not fit on the screen');
+    await p.click('.nl-side [data-t=pk]'); await p.selectOption('.nl-pk select', { label: 'SW1 to R1' }); await p.fill('.pa-f input', 'icmp && vlan.id == 20');
     assert(await p.locator('.pa-r[data-no]').count() === 8, 'four pings and their replies should be in VLAN 20');
     await p.locator('.pa-r[data-no]').first().click(); await p.locator('.pa-t button', { hasText: 'Time to Live: 127' }).click();
     assert(await p.textContent('.pa-b u.on') === '7f', 'the bytes of the chosen field are not marked'); await p.click('[data-a=by]');
     assert(await p.inputValue('.pa-f input') === 'ip.ttl == 127', 'Filter by this writes another filter');
-    assert(await p.locator('.pa-p tbody tr').count() === 4, 'the packet should be followed over four cables');
+    await p.click('[data-v=path]'); assert(await p.locator('.pa-p:visible tbody tr').count() === 4, 'the packet should be followed over four cables');
     await p.fill('.pa-f input', 'ip.addr = 1'); assert(await p.locator('.pa-h.bad').count() && await p.locator('.pa-r[data-no]').count(), 'a wrong filter is not explained, or empties the list');
   }],
   ['netlab', 'a new PC gets an address, a broken trunk is explained, and removing can be undone', async p => {
@@ -652,10 +653,10 @@ const SCENARIOS = [
     await p.waitForSelector('.nl-d'); await p.selectOption('.nl-st select', 'empty'); await p.click('[data-a=load]'); assert(!await p.locator('.nl-d').count(), 'the network is not empty');
     await p.click('[data-add=pc]'); await p.click('[data-add=server]'); await p.click('[data-a=cable]'); await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-d[data-d=SRV1]');
     for (const [d, ip] of [['PC1', '10.0.0.1'], ['SRV1', '10.0.0.2']]) {
-      await p.click(`.nl-d[data-d=${d}]`); await p.click('.nl-dev [data-t=set]'); await p.check('input[value=static]'); await p.fill('[data-k=ip]', ip); await p.fill('[data-k=mask]', '255.0.255.0'); await p.click('.nl-go .btn');
+      await p.click(`.nl-d[data-d=${d}]`); await p.click('.nl-side [data-t=set]'); await p.check('input[value=static]'); await p.fill('[data-k=ip]', ip); await p.fill('[data-k=mask]', '255.0.255.0'); await p.click('.nl-go .btn');
       assert(/not a subnet mask/.test(await p.textContent('.nl-go span')), 'a wrong mask is accepted'); await p.fill('[data-k=mask]', '255.255.255.0'); await p.click('.nl-go .btn');
     }
-    await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-dev [data-t=console]'); assert(/Welcome to SRV1/.test(await run(p, '.nl-dev', 'curl http://10.0.0.2')), 'the page of the web server does not load');
+    await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-side [data-t=console]'); assert(/Welcome to SRV1/.test(await run(p, '.nl-dev', 'curl http://10.0.0.2')), 'the page of the web server does not load');
   }],
   ['netlab', 'an office gets its internet line by hand: cable, address, route and NAT, and the analyzer shows the translation', async p => {
     await p.waitForSelector('.nl-d'); await p.click('[data-add=internet]'); assert(await p.locator('[data-add=internet]').isDisabled(), 'a second internet can be added');
@@ -663,26 +664,33 @@ const SCENARIOS = [
     const cmds = (await p.textContent('.nl-in pre')).split('\n'); await p.click('.nl-d[data-d=R1]');
     for (const c of [...cmds.slice(0, -1), 'interface gi0/0.20', 'ip nat inside', 'end']) assert(!/% /.test(await run(p, '.nl-dev', c)), `the router refuses "${c}"`);
     await p.click('.nl-d[data-d=PC1]'); assert(/Example website/.test(await run(p, '.nl-dev', 'curl http://www.example.com')), 'the page of the internet does not open');
-    await p.selectOption('.nl-pk select', { label: 'R1 to Internet' }); await p.fill('.pa-f input', 'tcp.flags.syn == 1 && tcp.dstport == 80'); await p.locator('.pa-r[data-no]').first().click();
+    await p.click('.nl-side [data-t=pk]'); await p.selectOption('.nl-pk select', { label: 'R1 to Internet' }); await p.fill('.pa-f input', 'tcp.flags.syn == 1 && tcp.dstport == 80'); await p.locator('.pa-r[data-no]').first().click();
     assert(/^203\.0\.113\.2:/.test(await p.locator('.pa-p .here td[data-k="From address"].ch').textContent()), 'the public address is not marked as changed');
     await p.click('.nl-d[data-d=R1]'); assert(/tcp +203\.0\.113\.2:\d+ +192\.168\.10\.100:\d+ +198\.51\.100\.80:80/.test(await run(p, '.nl-dev', 'show ip nat translations')), 'the NAT table is empty');
   }],
   ['netlab', 'every broken network is repaired by its own steps, looks different the next time, and the network of the reader comes back', async p => {
     await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); const { MISSIONS, breakNet } = await import(pathToFileURL(path.join(ROOT, 'js/netlab/missions.js')));
     for (const m of MISSIONS) {
-      await p.click(`.nl-fix [data-m=${m.id}]`); await p.click('[data-f=check]'); assert(/^Not fixed yet/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: it is not broken`);
+      await p.click('[data-p=list]'); await p.click(`.nl-pop [data-m=${m.id}]`); await p.click('[data-f=check]'); assert(/^Not fixed yet/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: it is not broken`);
       const seed = () => p.getAttribute('.nl-fix', 'data-seed'), was = await seed();
       for (const [k, ...c] of breakNet(m.id, was).how) {
-        await p.click(`.nl-d[data-d=${k}]`); await p.click(`.nl-dev [data-t=${c[0].say ? 'set' : 'console'}]`);
+        await p.click(`.nl-d[data-d=${k}]`); await p.click(`.nl-side [data-t=${c[0].say ? 'set' : 'console'}]`);
         if (!c[0].say) { for (const x of c) await run(p, '.nl-dev', x); continue; }
         for (const [f, val] of Object.entries(c[0].set || {})) await p.fill(`[data-k=${f}]`, val);
         if (c[0].tick) await p.check(`[data-s=${c[0].tick}]`); await p.click('.nl-go .btn');
       }
       await p.click('[data-f=check]'); assert(/^Fixed/.test(await p.textContent('.nl-fix .kq-msg')), `${m.id}: ${await p.textContent('.nl-fix .kq-msg')}`);
       await p.click('[data-f=again]'); assert(await seed() === was, `${m.id}: Start over changes the network`);
-      await p.click(`.nl-fix [data-m=${m.id}]`); assert((await seed()).split('-')[0] !== was.split('-')[0], `${m.id}: it has the same layout again`);
+      await p.click('[data-f=new]'); assert((await seed()).split('-')[0] !== was.split('-')[0], `${m.id}: it has the same layout again`);
     }
-    assert(await p.locator('.nl-fix .kq-nav .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
+    assert(await p.locator('.nl-pop .kq-nav .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
+  }],
+  ['netlab', 'the first steps move on by themselves and stay hidden, the list of broken networks closes, and a cable opens its packets', async p => {
+    await p.waitForSelector('.nl-d'); const step = () => p.textContent('.nl-first p'); assert(/^1\. Ping/.test(await step()), 'the first step does not show'); await run(p, '.nl-dev', 'ping srv1');
+    await p.waitForFunction(() => /^2\. /.test(document.querySelector('.nl-first p').textContent)); await p.click('.nl-first .btn'); await p.reload(); await p.waitForSelector('.nl-d'); assert(!await p.locator('.nl-first').isVisible(), 'the hidden steps are back');
+    await p.click('[data-p=list]'); assert(await p.locator('.nl-pop').isVisible(), 'the list does not open'); await p.keyboard.press('Escape'); assert(!await p.locator('.nl-pop').isVisible(), 'Escape does not close the list');
+    await p.locator('[data-c]').first().press('Enter'); assert(await p.locator('.nl-pk').isVisible() && !await p.locator('.nl-dev').isVisible(), 'a cable does not open its packets');
+    await p.click('.nl-side [data-t=set]'); assert(await p.locator('.nl-ends').isVisible(), 'the ports of the cable are missing'); await p.click('.nl-d[data-d=R1]'); assert(/Interface/.test(await p.textContent('.nl-dev')), 'the ports of R1 are missing');
   }],
   ['secplus.html#packets', 'every capture: a wrong packet gets a reason, the shown answers are accepted, and the next capture opens', async p => {
     await p.waitForSelector('.pa-r[data-no]'); const msg = () => p.textContent('.cs>.kq-msg'), n = await p.locator('.kq-nav button').count();
@@ -695,7 +703,7 @@ const SCENARIOS = [
     assert(await p.locator('.kq-nav .done').count() === n && await p.locator('.cs.fin').count(), 'the captures are not marked as done');
   }],
   ['netlab', 'packets travel over the drawing and join the list when they arrive', async p => {
-    await p.waitForSelector('.nl-d'); await p.click('[data-a=clear]'); await p.fill('.nl-dev .term input', 'ping -n 1 192.168.20.10'); await p.press('.nl-dev .term input', 'Enter');
+    await p.waitForSelector('.nl-d'); await p.click('.nl-side [data-t=pk]'); await p.click('.nl-pk [data-a=clear]'); await p.click('.nl-side [data-t=console]'); await p.fill('.nl-dev .term input', 'ping -n 1 192.168.20.10'); await p.press('.nl-dev .term input', 'Enter');
     await p.waitForSelector('.nl-dot'); await p.waitForFunction(() => !document.querySelector('.nl-dot') && document.querySelectorAll('.pa-r.icmp').length === 2);
   }, MOTION],
   ['lab', 'all four consoles answer, and a switch change reaches the PC', async p => {
