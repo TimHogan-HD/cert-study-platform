@@ -10,15 +10,16 @@ export const tint = (proto, bad) => (bad ? 'bad' : GLOSS[proto] || '');
 
 /* d: { title, head: HTML for the title bar, path(no): [{ cable, from, to, src, dst, sip, dip, vlan, ttl, on }] for one packet on every
    cable, epoch: ms since 1970 of time 0, file: name of the saved capture, empty: text, clear(): clears, onFilter(text, packets),
-   onPick(packet or undefined), quick: filters to offer } */
+   onPick(packet or undefined), quick: filters to offer,
+   compact: no title bar, and it fills the height of its box: the details show once a packet is open, with the path as a second view } */
 export function mountAnalyzer(el, d) {
   let all = [], view = [], pick = null, sel = null, filter = '', good = makeFilter(''), per = 16;
   const shut = new Set(['Ethernet II', '802.1Q Virtual LAN']); // layers that start closed; the reader's choice is kept from packet to packet
-  el.innerHTML = `<div class="fig pa"><div class="bar"><b>${esc(d.title)}</b>${d.head || ''}</div>
-<div class="pa-f"><label><span>Filter</span><input type="text" placeholder="ip.addr == 192.168.20.10" aria-label="Display filter" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn" data-a="nofilter" disabled>Clear filter</button></div>
+  el.innerHTML = `<div class="fig pa${d.compact ? ' pa-c' : ''}">${d.compact ? '' : `<div class="bar"><b>${esc(d.title)}</b>${d.head || ''}</div>`}
+<div class="pa-f">${d.compact ? d.head || '' : ''}<label><span>Filter</span><input type="text" placeholder="ip.addr == 192.168.20.10" aria-label="Display filter" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn" data-a="nofilter" disabled>Clear filter</button></div>
 <div class="pa-h" role="status"></div>
 <div class="pa-l" tabindex="0" role="listbox" aria-label="Packets"></div>
-<div class="pa-n"><span></span>${d.clear ? '<button class="btn sm" data-a="clear">Clear packets</button>' : ''}<button class="btn sm" data-a="save">Save for Wireshark</button></div>
+<div class="pa-n">${d.compact && d.path ? '<div class="seg pa-v" hidden role="group" aria-label="Packet view"><button class="on" data-v="in" aria-pressed="true">Layers and bytes</button><button data-v="path" aria-pressed="false">On every cable</button></div>' : ''}<span></span>${d.clear ? '<button class="btn sm" data-a="clear">Clear packets</button>' : ''}<button class="btn sm" data-a="save">Save for Wireshark</button></div>
 <div class="pa-d"><div class="pa-t" aria-label="Layers of the packet"></div><div class="pa-b"><pre tabindex="0" aria-label="Bytes of the packet"></pre></div></div>
 <div class="pa-s"><span></span><button class="btn sm" data-a="by">Filter by this</button></div>${d.path ? '<div class="pa-p"></div>' : ''}</div>`;
   const $ = s => el.querySelector(s), box = $('.pa-f input'), list = $('.pa-l'), tree = $('.pa-t'), dump = $('.pa-b pre');
@@ -32,16 +33,16 @@ export function mountAnalyzer(el, d) {
     $('[data-a=save]').disabled = !view.length; if (d.clear) $('[data-a=clear]').disabled = !all.length;
     if (!stay && end) list.scrollTop = list.scrollHeight;
   }
+  const toRow = () => { const r = list.querySelector('.on'); if (r) { const top = r.offsetTop - list.querySelector('.hd').offsetHeight; if (top < list.scrollTop) list.scrollTop = top; else if (r.offsetTop + r.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = r.offsetTop + r.offsetHeight - list.clientHeight; } };
   function choose(no, scroll) {
     pick = no; const p = all.find(x => x.no === no);
     list.querySelectorAll('[data-no]').forEach(r => { const on = +r.dataset.no === no; r.classList.toggle('on', on); r.setAttribute('aria-selected', on); });
-    if (scroll) { const r = list.querySelector('.on'); if (r) { const top = r.offsetTop - list.querySelector('.hd').offsetHeight; if (top < list.scrollTop) list.scrollTop = top; else if (r.offsetTop + r.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = r.offsetTop + r.offsetHeight - list.clientHeight; } }
-    sel = null; detail(p); path(p); d.onPick?.(p);
+    sel = null; detail(p); path(p); if (scroll || d.compact) toRow(); d.onPick?.(p);
   }
 
   // ---------- one packet ----------
   function detail(p) {
-    $('.pa-d').classList.toggle('none', !p);
+    $('.pa').classList.toggle('none', !p); if ($('.pa-v')) $('.pa-v').hidden = !p;
     if (!p) { tree.innerHTML = `<p>${view.length ? 'Tap a packet to open it.' : 'The layers of a packet show here, and its bytes beside them.'}</p>`; dump.textContent = ''; return status(); }
     tree.innerHTML = `<div class="pa-y" data-l="-1"><span>Frame ${p.no}: ${p.len} bytes on wire</span></div>` + p.layers.map((l, i) => { const open = !shut.has(l.name); return `<button class="pa-y" data-l="${i}" aria-expanded="${open}"><span><b>${esc(l.name)}</b>${l.sum ? `, ${esc(l.sum)}` : ''}</span></button><div class="pa-k"${open ? '' : ' hidden'}>${l.rows.map((r, j) => `<button data-r="${i},${j}">${esc(r.t)}</button>`).join('')}</div>`; }).join('');
     bytes(p); status();
@@ -91,7 +92,8 @@ export function mountAnalyzer(el, d) {
   // ---------- presses ----------
   el.addEventListener('click', e => {
     const b = e.target.closest('button,[data-no],[data-b]'); if (!b || !el.contains(b)) return; const s = b.dataset;
-    if (s.no) { choose(+s.no); list.focus({ preventScroll: true }); }
+    if (s.v) { $('.pa').classList.toggle('way', s.v === 'path'); el.querySelectorAll('[data-v]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }
+    else if (s.no) { choose(+s.no); list.focus({ preventScroll: true }); }
     else if (s.r) field(...s.r.split(',').map(Number));
     else if (s.l >= 0) { const p = all.find(x => x.no === pick), n = p.layers[s.l].name, k = b.nextElementSibling, open = k.hidden; k.hidden = !open; b.setAttribute('aria-expanded', open); open ? shut.delete(n) : shut.add(n); }
     else if (s.b) { // the smallest field that holds this byte
@@ -114,6 +116,8 @@ export function mountAnalyzer(el, d) {
   return {
     /* frames: [{ no, t, bytes }], in order. Keeps the chosen packet when it is still there. */
     set(frames) { const t0 = frames[0]?.t || 0; all = readCapture(frames); all.forEach(p => { p.rel = p.t - t0; }); if (!all.some(p => p.no === pick)) { pick = null; rows(); detail(); path(); } else { rows(); path(all.find(p => p.no === pick)); } if (filter) d.onFilter?.(filter, view); },
+    /* After the analyzer was hidden: the list is back at the chosen packet, or at the newest one. */
+    shown() { if (pick) toRow(); else list.scrollTop = list.scrollHeight; },
     choose: no => choose(no, true), filter: apply, get packets() { return all; },
   };
 }

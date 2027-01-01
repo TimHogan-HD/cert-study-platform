@@ -57,7 +57,7 @@ function install() {
       if (!e || e === document.documentElement) return { box: { l: -1e6, t: -1e6, r: 1e6, b: 1e6 }, layer: null };
       if (clips.has(e)) return clips.get(e);
       const up = clip(e.parentElement), s = css(e), out = { ...up };
-      if (/fixed|sticky/.test(s.position) || s.backfaceVisibility === 'hidden') out.layer = e; // the two faces of a flashcard share one place
+      if (/fixed|sticky/.test(s.position) || e.dataset.layer || s.backfaceVisibility === 'hidden') out.layer = e; // data-layer: a list that opens over the page; and the two faces of a flashcard share one place
       if (!(e instanceof SVGElement) && s.display !== 'inline') {
         const r = rect(e.getBoundingClientRect()), x = s.overflowX !== 'visible', y = s.overflowY !== 'visible';
         out.box = cut(up.box, { l: x ? r.l : -1e6, r: x ? r.r : 1e6, t: y ? r.t : -1e6, b: y ? r.b : 1e6 });
@@ -77,7 +77,7 @@ function install() {
       if (line < .05 && fill < .05 && s.backgroundImage === 'none' || !shown(e)) continue;
       const full = rect(e.getBoundingClientRect()), c = clip(svg ? svg : e.parentElement), r = cut(full, c.box);
       if (r.r - r.l < 9 || r.b - r.t < 9) continue; // dots, bars and rules are not boxes
-      boxes.push({ e, r, full, svg, layer: c.layer || (/fixed|sticky/.test(s.position) ? e : null), fill });
+      boxes.push({ e, r, full, svg, layer: c.layer || (/fixed|sticky/.test(s.position) || e.dataset.layer ? e : null), fill });
     }
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());) {

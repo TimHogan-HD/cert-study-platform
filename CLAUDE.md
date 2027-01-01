@@ -105,12 +105,13 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 
 ### Storage keys
 
-`certstudy.progress.v1` holds progress, `certstudy.sync.v1` the sync code and last agreed copy, `csp-theme` the theme, `csp-menu` whether the reader hid the lesson menu, `csp-ai-calls` the daily tutor count, `csp-netlab` the network built in the network lab, `csp-netlab-seen` the layouts of its last broken networks. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
+`certstudy.progress.v1` holds progress, `certstudy.sync.v1` the sync code and last agreed copy, `csp-theme` the theme, `csp-menu` whether the reader hid the lesson menu, `csp-ai-calls` the daily tutor count, `csp-netlab` the network built in the network lab, `csp-netlab-seen` the layouts of its last broken networks, `csp-netlab-steps` whether the reader hid its first steps. The AZ-900 checklists use their `data-store` value verbatim as the key (`az900v2-cloud`, …). Renaming any of these loses readers' saved progress.
 
 ## Design and content rules
 
 - **Interactive first, few words.** One-line `lede` per section, with the content carried by figures. Long text goes in `<details class="deep">`.
 - **Short pieces, not paragraphs.** One idea in a block of text, then a figure, list or table, and never two paragraphs in a row. Comparisons become tables, sequences become numbered lists, reasons and conditions become 2 to 4 bullets with a bold lead. Keep the "why" and every fact. In lessons with `data.start`, `check.js` enforces word limits. A `worked` cell or `recall` answer can be a list: the point, then its bullets.
+- **A lab fits on one screen.** On a laptop, what a reader uses together is visible together: the network lab, the packet lab and the Terminal lab share the frame `.nl-pg` in `netlab.css` (as high as the window, two columns, tabs on the right). Start with a small heading, and keep instructions in one line or behind a button. The frame follows its container, not the window.
 - **Comparable things show side by side.** Don't hide a comparison behind clicks: start with the table view.
 - **Sequences are static.** Message flows (TCP, DHCP, …) show every step and its explanation top to bottom. Don't turn them into click-to-advance steppers.
 - **Show a query whole, the way the editor shows it.** A figure that takes a query apart (`kqlflow`, a `worked` example with `query`) also shows it in one block with line numbers. For a query on its own, use `kqlcode`, not one line of inline code.
