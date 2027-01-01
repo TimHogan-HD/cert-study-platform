@@ -1,6 +1,7 @@
 // Figures of lesson 1.2c: a small working workbook on the practice data, and SOC optimization cards to settle.
 import { run, show } from '../../js/kql/engine.js';
 import { paint } from '../../js/kql/console.js';
+import { assist } from '../../js/kql/editor.js';
 import { chart } from '../../js/kql/chart.js';
 import { store } from '../../js/store.js';
 import { DB } from './data.js';
@@ -40,13 +41,14 @@ export function workbook(el, d) {
 <div class="kq-msg" role="status"></div>
 <div class="l12c-p"><label><span>TimeRange</span><select data-p="time">${TIMES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label><label><span>User</span><select data-p="user">${USERS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label></div>
 <div class="l12c-g">${TILES.map((t, i) => `<button class="l12c-t" data-t="${i}"><b>${esc(t.n)}</b><span class="l12c-o"></span><small></small></button>`).join('')}</div>
-<div class="l12c-e"><h4></h4><div class="kq-ed" style="--rows:7"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Query of the tile"></textarea></div>
+<div class="l12c-e"><h4></h4><div class="kq-ed" style="--rows:7"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Query of the tile"></textarea></div><button class="kq-live" disabled></button>
 <div class="l12c-v"><b>Visualization</b><div class="fm-o">${VIS.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div></div></div>
 <div class="kq-bar"><button class="btn pri" data-a="run">Run query</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Start over</button></div>${d.end ? `<div class="cap">${d.end}</div>` : ''}</div>`;
   const $ = q => el.querySelector(q), ta = $('textarea'), pre = $('.kq-ed pre'), msg = $('.kq-msg');
   const say = (k, h, t) => { msg.className = `kq-msg ${k}`; msg.innerHTML = `<b>${esc(h)}</b><span>${esc(t)}</span>`; };
   const idle = () => say('', `Task ${cur + 1} of ${WB.length}`, ['Change the two lists and watch the tiles.', 'Tap a tile to see its query below.', 'Tap the tile, then choose a visualization below.', 'Start with SigninLogs. Look at the other tiles for the two parameter lines.'][cur]);
-  const color = () => { let h; try { h = paint(ta.value); } catch { h = esc(ta.value); } pre.innerHTML = h.replace(/\{(TimeRange|User)\}/g, '<mark>{$1}</mark>') + '\n'; pre.scrollTop = ta.scrollTop; };
+  let help = null;
+  const color = () => { help?.sync(); let h; try { h = paint(ta.value, help?.marks()); } catch { h = esc(ta.value); } pre.innerHTML = h.replace(/\{(TimeRange|User)\}/g, '<mark>{$1}</mark>') + '\n'; pre.scrollTop = ta.scrollTop; };
   function tile(i) {
     const t = tiles[i], box = el.querySelector(`[data-t="${i}"]`), out = box.querySelector('.l12c-o'), uses = ['TimeRange', 'User'].filter(k => t.q.includes(`{${k}}`));
     box.classList.toggle('on', i === sel); box.setAttribute('aria-pressed', i === sel);
@@ -81,7 +83,8 @@ export function workbook(el, d) {
   el.querySelectorAll('[data-p]').forEach(s => { s.onchange = () => { p[s.dataset.p] = s.value; tiles.forEach((_, k) => tile(k)); }; });
   el.querySelectorAll('[data-t]').forEach((b, i) => { b.onclick = () => { pick(i); if (cur !== 0) return idle(); if (p.user === 'All') return say('tip', 'Choose a user first', 'While the list says All, every tile looks right. Choose Priya Nair and compare.'); i === 2 ? win('Found it', 'Its bars did not change. Its query below has {TimeRange} but not {User}. A parameter does nothing until a query uses it.') : say('bad', i === 3 ? 'That one is still empty' : 'This one follows', i === 3 ? 'You will fill it in later.' : 'Its query below contains {User}, so it changed with your choice.'); }; });
   el.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { tiles[sel].vis = b.dataset.v; tiles[sel].q = ta.value; pick(sel); tile(sel); if (cur > 1) check(); }; });
-  ta.addEventListener('input', color); ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; });
+  // {TimeRange} stands for a test such as "> ago(7d)", padded here to the same length.
+  help = assist(ta, pre, $('.kq-live'), color, q => q.replaceAll('{TimeRange}', '> ago(7d)  ')); ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; });
   const exec = () => { tiles[sel].q = ta.value; tile(sel); check('run'); };
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); exec(); } });
   $('[data-a=run]').onclick = exec; $('[data-a=reset]').onclick = () => go(cur);

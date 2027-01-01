@@ -572,6 +572,42 @@ const SCENARIOS = [
     await p.click('.kq-cl [data-c=IPAddress]');
     assert(await p.inputValue('.kq textarea') === 'IPAddress', 'the column was not added');
   }],
+  ['sc200.html#kql', 'the editor suggests as you type, underlines a mistake, and clears it when it is fixed', async p => {
+    const T = '.kq-ed textarea', options = '.kq-sug:not([hidden]) [role=option]', first = n => p.waitForFunction(w => document.querySelector('.kq-sug:not([hidden]) [aria-selected=true] span')?.textContent === w, n, { timeout: 15000 });
+    await p.waitForSelector(T); await p.fill(T, ''); await p.focus(T);
+    await p.keyboard.type('DeviceP'); await first('DeviceProcessEvents'); await p.keyboard.press('Tab');
+    await first('where');
+    assert(/^Tab takes/.test(await p.textContent('.kq-live')), 'an open list does not say how to use it, or calls an unfinished step a mistake'); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => !document.querySelector('.kq-sug:not([hidden])') || document.querySelector('.kq-sug small').textContent === 'column');
+    await p.keyboard.type('filen'); await first('FileName'); await p.keyboard.press('Tab'); await first('contains');
+    await p.keyboard.type('has_any'); await first('has_any'); await p.locator(options).first().click();
+    await p.keyboard.type('"whoami")');
+    assert(await p.inputValue(T) === 'DeviceProcessEvents\n| where FileName has_any ("whoami")', `the query became ${await p.inputValue(T)}`);
+    await p.keyboard.press('Escape'); await p.keyboard.type('\n| take 5');
+    assert((await p.inputValue(T)).endsWith('\n| take 5'), 'Enter did not end the line');
+    await p.waitForFunction(() => !document.querySelector('.kq-sug:not([hidden])'));
+    await p.fill(T, 'DeviceProcessEvents\n| where Filename == "whoami.exe"');
+    await p.waitForFunction(() => document.querySelector('.kq-ed pre i.e')?.textContent === 'Filename' && /Line 2.*Write FileName/.test(document.querySelector('.kq-live').textContent), null, { timeout: 15000 });
+    await p.keyboard.press('Escape');
+    await p.locator('.kq-ed pre i.e').evaluate(e => { const r = e.getBoundingClientRect(); document.querySelector('.kq-ed textarea').dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.x + 5, clientY: r.y + 5 })); });
+    assert(/does not refer/.test(await p.textContent('.kq-etip')), 'the underline does not say what is wrong');
+    await p.fill(T, 'DeviceProcessEvents\n| where FileName == "whoami.exe"');
+    await p.waitForFunction(() => /^No mistakes/.test(document.querySelector('.kq-live').textContent));
+    assert(!await p.locator('.kq-ed pre i.e').count(), 'the underline stays after the fix');
+  }],
+  ['sc200.html#kql', 'the editor never says a query is fine when the console can not run it', async p => {
+    await p.waitForSelector('.kq-ed textarea'); await p.fill('.kq-ed textarea', 'print hash_sha256("a")');
+    await p.waitForFunction(() => /does not have it/.test(document.querySelector('.kq-live').textContent), null, { timeout: 15000 });
+  }],
+  ['sc200.html#kql', 'without its engine, the editor still runs a query', async p => {
+    await p.route(/vendor\/kusto/, r => r.fulfill({ contentType: 'text/javascript', body: 'throw new Error()' }));
+    await p.waitForSelector('.kq-ed textarea'); await p.fill('.kq-ed textarea', 'DeviceInfo | count'); await p.click('.kq [data-a=run]');
+    assert(await p.textContent('.kq-out td') === '102', 'the query did not run');
+  }],
+  ...[['1-2c', '.l12c:has(textarea)', 'SigninLogs\n| where TimeGenerated {TimeRange}\n| where Locaton == "US"', 'Locaton', 'Location'], ['1-4a', '.l14a', 'DeviceProcessEvents\n| where Filename == "a"', 'Filename', 'FileName']].map(([id, box, q, bad, good]) => [`sc200.html#obj-${id}`, 'the query box in the lesson underlines only the mistake', async p => {
+    await p.locator(`${box} textarea`).fill(q);
+    await p.waitForFunction(([b, w, g]) => { const f = document.querySelector(b), e = f.querySelectorAll('.kq-ed pre i.e'); return e.length === 1 && e[0].textContent === w && f.querySelector('.kq-live').textContent.includes(g); }, [box, bad, good], { timeout: 15000 });
+  }]),
   ['obj-3-4', 'every tutor starter gets an answer, and free text is off', async p => {
     await p.click('.tu-fab');
     assert(!(await p.locator('.tu-f').isVisible()), 'free-text box is visible on the site');
@@ -1133,6 +1169,7 @@ async function pool(items, work) {
     }
     const sizes = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
     const sweep = (await routes(ROOT)).flatMap(route => sizes.map(([name, vp]) => [`${route}  opens on ${name}`, route, vp, async p => {
+      await p.waitForSelector('h1, h2', { state: 'attached', timeout: 15000 }).catch(() => {}); // a practice page loads its own module, which takes longer on a busy machine
       await p.waitForTimeout(250);
       const bad = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: /Widget error|Page not found/.test(document.body.textContent), h: !!document.querySelector('h1, h2') }));
       assert(bad.h, 'nothing rendered');

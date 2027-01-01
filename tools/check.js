@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
@@ -221,6 +222,14 @@ function portalLabs(file, labs, cert) {
         const rows = q => { try { return run(q, DB).rows.length; } catch (e) { return e; } };
         for (const [n, , q] of list) if (q && !WORDS.later.includes(n.replace('()', '')) && !(q[0] === '|' ? tables.map(t => `${t}\n${q}`) : [q]).some(x => rows(x) > 0)) report(file, 'command', `the example of ${n} finds nothing in the practice data`);
         for (const [goal, , q] of (await load('certs/sc200/jobs.js')).JOBS) { const r = rows(q); if (!(r > 0)) report('certs/sc200/jobs.js', 'command', `"${goal}": ${r.message || 'the query finds nothing'}`); }
+        // The editor underlines what Microsoft's engine calls a mistake, so the engine has to accept every query the course gives as right.
+        const heard = [], box = vm.createContext({ postMessage: m => heard.push(m) });
+        box.importScripts = (...l) => l.forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/kql', f), 'utf8'), box));
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/kql/lang-worker.js'), 'utf8'), box);
+        box.onmessage({ data: { tables: (await load('certs/sc200/data.js')).COLS } });
+        const right = (await load('certs/sc200/jobs.js')).JOBS.map(([g, , q]) => [g, q]);
+        for (const [id, get] of Object.entries(cert.lessons)) for (const x of Object.values((await get()).default.data)) for (const t of x?.tasks || []) if (String(t.a).includes('|')) right.push([`${id} ${t.id}`, t.a]);
+        for (const [n, q] of right) { box.onmessage({ data: { id: 1, q } }); const m = heard.pop().marks[0]; if (m) report('js/kql/lang-worker.js', 'editor', `"${n}" is right, but the editor underlines "${q.slice(m.at, m.end)}": ${m.text}`); }
       } else if (cert.key === 'ms700') {
         const { CMDS } = await load('js/teams/cmds.js');
         for (const f of walk('js/teams').filter(f => /cmds-/.test(f))) await load(f);
