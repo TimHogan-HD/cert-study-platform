@@ -209,7 +209,6 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .chips button:hover{border-color:#4a5262;color:#fff}
 
 /* lab */
-.labgrid,.labgrid>div{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
 .topo{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:384px}
 .topo svg{display:block;width:100%;height:384px}
 .brief{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);font-size:15px}
@@ -972,29 +971,11 @@ abbr.acr,.acw,.acx{display:inline}
 .pbq-c.right .dnd-slot{border-color:var(--ok);background:var(--okbg)}.pbq-c.wrong .dnd-slot{border-color:var(--bad);background:var(--badbg)}
 
 /* ===== Subnetting question types (js/subnet.js subtypes) ===== */
-.st-h{font-size:22px;margin:32px 0 4px}.st-hp{color:var(--ink2);margin:0 0 12px;max-width:760px}
-.st-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-bottom:18px}
-.st-nav a{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
-.st-nav a:hover{border-color:var(--ac)}
-.st-nav span,.st-card h3 span{font:600 13px "Geist Mono",monospace;color:var(--mut);min-width:18px}
-.st-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;scroll-margin-top:72px;background:var(--bg)}
-.st-card h3{display:flex;gap:8px;align-items:baseline;margin:0 0 4px;font-size:18px}
-.st-ask{color:var(--ink2);font-size:15px;margin:0 0 12px}
-.st-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.st-m,.st-ex,.st-try{border-radius:10px;padding:12px 14px;background:var(--panel2);min-width:0}
-.st-try{margin-top:12px;background:none;border:1px solid var(--line)}
 .st-lbl{display:block;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
 .st-m ol,.st-steps{margin:0;padding-left:20px;display:grid;gap:5px;font-size:15px;line-height:1.5}
 .st-q{margin:0 0 8px;font-size:15px}
 .st-ans{margin:8px 0 0;font-size:15px}
-.st-f{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
-.st-f label{display:grid;gap:4px;font-size:14px;color:var(--ink2)}
-.st-f input{min-height:40px;padding:7px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:15px "Geist Mono",monospace;width:200px;max-width:100%}
-.st-f input.good{border-color:var(--ok);background:var(--okbg)}.st-f input.bad{border-color:var(--bad);background:var(--badbg)}
-.st-ch{display:flex;flex-wrap:wrap;gap:6px}.st-ch .chip{font-family:inherit;font-size:15px}
-.st-fb .callout{margin:10px 0 0}.st-card .st-steps b,.st-card .st-fb .st-steps b{display:inline;font-size:inherit;margin:0;color:inherit}.st-fb .st-steps{margin-top:6px}
 .st-card code{overflow-wrap:anywhere}
-@media (max-width:700px){.st-cols{grid-template-columns:1fr}.st-card{padding:14px}.st-f label,.st-f input{width:100%}}
 
 /* ===== Polish pass: one layer for rhythm, states and motion. Tokens for it (--ring, --sh1..3, --ease) are in :root. ===== */
 /* base */
@@ -1223,9 +1204,8 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .racectl+.cap{min-height:5em}
 .sc-res>div{min-height:75px;align-content:start}
 .sc-how{min-height:104px}
-.st-q{min-height:3em}
 .drill .fb{min-height:48px}
-@media (max-width:600px){.rb-out{min-height:100px}.drill .fb{min-height:72px}.racectl+.cap{min-height:7.4em}.sc-how{min-height:156px}.st-q{min-height:4.6em}}
+@media (max-width:600px){.rb-out{min-height:100px}.drill .fb{min-height:72px}.racectl+.cap{min-height:7.4em}.sc-how{min-height:156px}}
 /* Next up row (home), Mixed review */
 .nxrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 30px}
 .nx{position:relative;display:grid;gap:3px;align-content:start;padding:14px 40px 15px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);transition:border-color var(--fast),background-color var(--fast)}
@@ -1317,7 +1297,7 @@ body[data-page=lesson] .wrap>.head:first-child{border:0 solid transparent;border
 
 .prose section+section,.prose>h2{border-top:0;margin-top:30px}
 .prose h3{color:var(--lab)}
-.fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.st-card,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.topo,.pbq-exhibit,.sd-steps{border-color:light-dark(var(--line),transparent);box-shadow:none}
+.fig,.facts2,.card,.q,.score,.kv,.stat,.callout,details.deep,.weights,.facts div,.tile,.objlist,.nx,.pbq-card,.ex-mode,.pager a,.ex-facts div,.sc-res div,.poe-row,.qs-app,.bn-row,.ac,.pl-week,.pl-sum div,.rd-top,.brief,.topo,.pbq-exhibit,.sd-steps{border-color:light-dark(var(--line),transparent);box-shadow:none}
 .nx{background:var(--bg)}
 code{border-color:transparent}
 .fig .bar{border-bottom:0}.fig .bar b{color:var(--lab)}
@@ -1392,12 +1372,6 @@ table.stk td.num::before{white-space:normal}
 .head.lab{margin-top:-16px;margin-bottom:12px}.head.lab h1{font-size:24px;line-height:32px}.head.lab .lead{max-width:none;margin:2px 0 0;font-size:15px;line-height:22px}
 /* The console of a practice page: one frame for every exercise, so the editor and the buttons stay where they are.
    --t is the height of the longest task at that width; smoke.js says when a new one is longer. */
-.kq-frame{--t:186px}.kq-frame .ps{--t:164px}@media (max-width:1400px){.kq-frame{--t:236px}.kq-frame .ps{--t:192px}}@media (max-width:700px){.kq-frame{--t:258px}.kq-frame .ps{--t:214px}}@media (max-width:599px){.kq-frame{--t:302px}.kq-frame .ps{--t:236px}}@media (max-width:479px){.kq-frame{--t:346px}.kq-frame .ps{--t:258px}}
-.kq-frame .bar{flex-wrap:nowrap}.kq-frame .bar b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kq-frame .bar .hintx{flex:none}@media (max-width:700px){.kq-frame .bar{display:grid;gap:0;grid-template-columns:minmax(0,1fr)}.kq-frame .bar .hintx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.kq-frame .kq-task{box-sizing:border-box;min-height:var(--t);display:flex;flex-direction:column}.kq-frame .kq-q{flex:1;align-content:start}.kq-frame .kq-q{padding-block:8px 10px}.kq-frame .kq-q p{font-size:16px;line-height:22px}.kq-free::before{content:"Free practice"!important;display:block}
-.kq-frame .kq-msg{height:112px;min-height:0;overflow-y:auto}
-@media (max-width:1400px){.kq-frame .kq-nav{flex-wrap:nowrap;position:relative;padding-bottom:28px}.kq-frame .kq-nav button{flex:0 1 40px;min-width:0;padding-inline:4px;justify-content:center}.kq-frame .kq-nav button span,:root .kq-frame .kq-nav button::after{display:none}.kq-frame .kq-nav button.on span{display:block;position:absolute;left:0;right:0;bottom:0;line-height:20px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kq-frame .kq-nav button.done:not(.on){border-color:transparent;background:var(--okbg);color:var(--ok)}.kq-frame .kq-nav button.done.on{box-shadow:inset 0 -3px 0 #1a7f4b}}
-.kq-pick{margin:4px 0 14px}:is(.kq-pick,.tl,.cs-pg) .lr{--h:80px}.kq-head{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.kq-head h1{margin:0 auto 0 0}.head.kq-head .lead{flex:1 1 100%}
 /* A whole query as the editor shows it: line numbers, and a long line wraps under its own start. */
 .kc.kc{padding:10px 14px 12px 0;counter-reset:l;border-radius:8px;background:light-dark(var(--page),var(--bg))}
 .kc>span{display:block;position:relative;padding-left:calc(46px + var(--i)*1ch);text-indent:calc(var(--i)*-1ch);counter-increment:l}

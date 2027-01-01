@@ -7,8 +7,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 export async function commandsPage(v, cert) {
   const { COMMANDS, AREAS, PLACES, moduleOf } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs();
-  v.innerHTML = `<div class="wrap" style="max-width:980px"><div class="head"><h1>Commands and tools</h1><p class="lead">Say what you want to do, and get the command. Questions can show a command and its output, so learn what each one is for.</p></div>
-<div id="cfind"></div><div id="clist"></div></div>`;
+  v.innerHTML = `<div class="wrap one"><div class="one-h"><h1>Commands and tools</h1><p>Questions can show a command and its output, so learn what each one is for.</p></div>
+<div class="one-b"><div class="one-find" data-list><div id="cfind"></div><div id="clist"></div></div></div></div>`;
   commandList(v.querySelector('#clist'), COMMANDS, AREAS, { note: 'Point at a command, or tap it, to see what it does and where it runs.' });
   findBox(v.querySelector('#cfind'), v.querySelector('#clist'), {
     search: makeSearch({ COMMANDS, JOBS, WORDS, RULES }),

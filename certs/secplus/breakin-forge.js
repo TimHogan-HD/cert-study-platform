@@ -92,7 +92,7 @@ const EXAM = [
 ];
 
 export default {
-  kind: 'forge', id: 'brc', title: 'Request forgery', short: 'change a customer\'s email (CSRF)',
+  kind: 'forge', id: 'brc', title: 'Request forgery', short: 'change a user\'s email',
   by: 'Birchline Books asked you to test its account page', site: 'Birchline Books', evilSite: 'You won!', file: 'account.js',
   data: {
     shop: SHOP, evil: 'https://prizes.example', blog: 'https://blog.birchline.example', mail: 'https://mail.example', page: '/account', save: '/account/email',
@@ -105,5 +105,5 @@ export default {
 <details class="deep"><summary>What real browsers and shops do differently</summary><div><ul><li><b>No SameSite setting:</b> Chrome then uses Lax by itself. Don't rely on it, because not every browser does.</li>
 <li><b>Frameworks:</b> most web frameworks can add and check such tokens for you. Use theirs, and don't write your own.</li>
 <li><b>Cross-site scripting</b> beats all of this. A script that runs on the shop's own page can read the token.</li></ul></div></details>
-<p class="bi-end">The attack is real, so use it only where you have written permission. Lessons <a href="#obj-2-5b">2.5b</a> and <a href="#obj-4-1d">4.1d</a> explain the background.</p>`,
+<p class="bi-end">The shop exists only in this browser tab. The attack is real, so use it only where you have written permission. Lessons <a href="#obj-2-5b">2.5b</a> and <a href="#obj-4-1d">4.1d</a> explain the background.</p>`,
 };

@@ -5,6 +5,5 @@ import forge from './breakin-forge.js';
 
 export default {
   title: 'Break-in labs',
-  lead: 'Break into a made-up shop, then repair its code and watch the same attack fail. The shop exists only in this browser tab.',
   labs: [login, files, forge],
 };

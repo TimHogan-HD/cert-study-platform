@@ -12,6 +12,7 @@ import { MISSIONS, GROUPS, newSeed, breakNet, tryNet } from './missions.js';
 import { mountConsole } from '../terminal.js';
 import { isIp, ip2prefix, mask2ip, inNet } from '../net/ip.js';
 import { store } from '../store.js';
+import { halves, halfTabs } from '../pages.js';
 
 const KEY = 'csp-netlab', SEEN = 'csp-netlab-seen', MINE = 'csp-netlab-saved', SPLIT = 'csp-netlab-split', // SEEN: the layouts of the last broken networks, so the next ones differ. STEPS: 'off' when the reader hid the mini labs. MINE: [{ name, net }]. SPLIT: how much of the width the drawing has
    calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +24,7 @@ const IC = {
   internet: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.6a5 5 0 0 1-.6 9.9z"/>',
 };
 const icon = k => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const NH = 74; let NW = 104; // size of a device on the drawing, narrower on phones, so that three fit side by side with cables between them
+let NH = 74, NW = 104; // size of a device on the drawing: narrower on phones, so that three fit side by side with cables between them, and lower in a low window
 /* The mini labs: [title, what to do, the network it needs, does this network fit]. tick() sees when one is done, and moves on. */
 const SMALL = d => d.PC1 && d.SRV1 && d.SW1 && d.R1;
 const MINI = [
@@ -40,16 +41,15 @@ let saved = null; // the network while the page is open, so that leaving it and 
 
 export function netlabPage(v) {
   const card = (attr, t, d) => `<button ${attr}><b>${t}</b><span>${d}</span></button>`, size = MISSIONS.length / GROUPS.length;
-  v.innerHTML = `<div class="wrap nl"><div class="nl-pg"><div class="nl-top"><h1>Network and packet lab</h1><div class="nl-kinds"></div><button class="btn sm" data-p="nets" aria-expanded="false">Networks</button>
-<div class="nl-pop" data-for="nets" data-layer="1" tabindex="-1" hidden><h2>Ready to use</h2><div class="nl-cards">${STARTS.map(s => card(`data-s="${s.id}"`, s.t, s.d)).join('')}</div><div class="nl-rnd"><p><b>Random network.</b> Another layout, other addresses, VLANs and ports each time. Everything in it works.</p><button class="btn sm" data-s="random">Make one</button></div><h2>Your saved networks</h2><form class="nl-save"><input type="text" maxlength="30" aria-label="Name of the network" placeholder="Name for the network you have open"><button class="btn sm">Save</button></form><div class="nl-mine"></div></div></div>
-<div class="nl-labs"></div>${FIX}<div class="fig nl-net">
+  v.innerHTML = `<div class="wrap one nl"><div class="nl-pg"><div class="nl-top"><h1>Network and packet lab</h1><div class="nl-kinds"></div><button class="btn sm" data-p="nets" aria-expanded="false">Networks</button><button class="btn sm" data-p="about" aria-expanded="false">About</button>
+<div class="nl-pop" data-for="about" data-layer="1" tabindex="-1" hidden><h2>What this lab does, and what it leaves out</h2><ul><li><b>Done for real:</b> ARP, switching with MAC tables, VLANs and trunks, spanning tree, routing with static routes, TTL, ping and traceroute, DHCP with a relay, DNS, TCP, HTTP, NAT with its table, access lists, and a firewall with zones, rules, sessions and port forwarding. A packet arrives only if every step on its way works.</li><li><b>The internet here</b> is one provider and a few sites. Their web pages, names and addresses are examples, except 8.8.8.8 and 1.1.1.1, and no packet leaves your browser.</li><li><b>Left out for now:</b> Wi-Fi, IPv6, routing protocols and HTTPS.</li><li><b>Simpler than real life:</b> spanning tree is worked out at once and is the same for every VLAN, the DNS server knows every device by its name and asks 8.8.8.8 for the rest, Windows lets pings in, and the firewall judges addresses and ports but does not look inside the traffic.</li></ul></div><div class="nl-pop" data-for="nets" data-layer="1" tabindex="-1" hidden><h2>Ready to use</h2><div class="nl-cards">${STARTS.map(s => card(`data-s="${s.id}"`, s.t, s.d)).join('')}</div><div class="nl-rnd"><p><b>Random network.</b> Another layout, other addresses, VLANs and ports each time. Everything in it works.</p><button class="btn sm" data-s="random">Make one</button></div><h2>Your saved networks</h2><form class="nl-save"><input type="text" maxlength="30" aria-label="Name of the network" placeholder="Name for the network you have open"><button class="btn sm">Save</button></form><div class="nl-mine"></div></div></div>
+<div class="nl-labs"></div>${FIX}<div class="fig nl-net" data-t="0">${halves('Network', 'Console and packets')}
 <div class="nl-tools" role="toolbar" aria-label="Add to the network"><span>Add</span>${Object.entries(KINDS).map(([k, K]) => `<button class="btn sm" data-add="${k}">${icon(k)}${K.name}</button>`).join('')}<i></i><button class="btn sm" data-a="cable" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 19C5 9 19 15 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Cable</button><button class="btn sm" data-a="remove" disabled>Remove</button></div>
 <div class="nl-two"><div class="nl-left"><div class="nl-map"><svg></svg></div>
 <div class="nl-say" role="status"></div></div>
 <div class="nl-grip" role="separator" aria-orientation="vertical" aria-label="Width of the drawing" aria-valuemin="20" aria-valuemax="75" tabindex="0"></div>
 <div class="nl-side"><div class="nl-t"><div class="seg" role="group" aria-label="View"><button data-t="console">Console</button><button data-t="set">Settings</button><button data-t="pk">Packets<i></i></button></div><span></span><button class="btn sm" data-a="wide" aria-pressed="false">Full width</button></div><div class="nl-dev"></div><div class="nl-pk"></div></div></div>
-<div class="nl-leg" aria-label="Legend"><span><i class="bx"></i>Device: tap or drag</span><span><i class="ln"></i>Cable: tap for packets</span><span><i class="ln off"></i>No link</span><span><i class="dt up"></i>Port up</span><span><i class="dt dn"></i>Port down</span><span title="Spanning tree blocks it to stop a loop"><i class="dt blk"></i>Blocked port</span><span class="pks">Packets: ${[['arp', 'ARP'], ['icmp', 'Ping'], ['name', 'DNS, DHCP'], ['tcp', 'TCP'], ['http', 'Web']].map(([c, t]) => `<em class="${c}">${t}</em>`).join('')}</span></div></div></div>
-<details class="deep"><summary>What this lab does, and what it leaves out</summary><div><ul><li><b>Done for real:</b> ARP, switching with MAC tables, VLANs and trunks, spanning tree, routing with static routes, TTL, ping and traceroute, DHCP with a relay, DNS, TCP, HTTP, NAT with its table, access lists, and a firewall with zones, rules, sessions and port forwarding. A packet arrives only if every step on its way works.</li><li><b>The internet here</b> is one provider and a few sites. Their web pages, names and addresses are examples, except 8.8.8.8 and 1.1.1.1, and no packet leaves your browser.</li><li><b>Left out for now:</b> Wi-Fi, IPv6, routing protocols and HTTPS.</li><li><b>Simpler than real life:</b> spanning tree is worked out at once and is the same for every VLAN, the DNS server knows every device by its name and asks 8.8.8.8 for the rest, Windows lets pings in, and the firewall judges addresses and ports but does not look inside the traffic.</li></ul></div></details></div>`;
+<div class="nl-leg" aria-label="Legend"><span><i class="bx"></i>Device: tap or drag</span><span><i class="ln"></i>Cable: tap for packets</span><span><i class="ln off"></i>No link</span><span><i class="dt up"></i>Port up</span><span><i class="dt dn"></i>Port down</span><span title="Spanning tree blocks it to stop a loop"><i class="dt blk"></i>Blocked port</span><span class="pks">Packets: ${[['arp', 'ARP'], ['icmp', 'Ping'], ['name', 'DNS, DHCP'], ['tcp', 'TCP'], ['http', 'Web']].map(([c, t]) => `<em class="${c}">${t}</em>`).join('')}</span></div></div></div></div>`;
   const $ = s => v.querySelector(s), map = $('.nl-map'), svg = $('.nl-map svg'), dev = $('.nl-dev');
   let net, sim, lab, mission = null /* the broken network being repaired */, sel = null, who = null /* the device whose console is open */, mode = null, from = null, cable = null, undo = null, tab = 'console', shown = 0 /* the last frame that the list has: a packet appears when its dot arrives */, busy = null, dropsAt = 0, told = 0; // told: how many drops the reader has heard of
 
@@ -73,7 +73,7 @@ export function netlabPage(v) {
   // Where a cable leaves the box of a device, and a point `far` pixels further on.
   function edge(a, b, far = 0) { const dx = b.x - a.x, dy = b.y - a.y, k = Math.min(dx ? (NW / 2 + 1) / Math.abs(dx) : 9, dy ? (NH / 2 + 1) / Math.abs(dy) : 9), len = Math.hypot(dx, dy) || 1; return { x: a.x + dx * k + dx / len * far, y: a.y + dy * k + dy / len * far }; }
   function draw() {
-    NW = W() < 420 ? 92 : 104; map.style.setProperty('--nw', NW + 'px');
+    NW = W() < 420 ? 92 : 104; NH = H() < 340 ? 46 : 74; map.style.setProperty('--nw', NW + 'px'); map.classList.toggle('low', NH < 74);
     svg.setAttribute('width', W()); svg.setAttribute('height', H()); svg.setAttribute('viewBox', `0 0 ${W()} ${H()}`);
     const P = {}, short = W() < 620; for (const [k, d] of Object.entries(net.devices)) P[k] = pos(d);
     const taken = Object.values(P).map(p => [p.x - NW / 2, p.y - NH / 2, NW, NH]), hits = (x, y, w, h) => taken.some(t => x < t[0] + t[2] + 3 && x + w + 3 > t[0] && y < t[1] + t[3] + 2 && y + h + 2 > t[1]);
@@ -358,7 +358,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
     if (d.s) { popOpen(); const s = STARTS.find(x => x.id === d.s); load(s ? s.make : () => randomNet(), s ? `${s.t} is open.` : 'A random network is open. Tap its devices to see how it is set up.'); steps(); }
     else if (d.own) { popOpen(); const m = mine()[d.own]; load(() => structuredClone(m.net), `${esc(m.name)} is open.`); steps(); }
     else if (d.del) { put(mine().filter((_, i) => i !== +d.del)); mineDraw(); pop.focus({ preventScroll: true }); }
-    else if (d.p === 'nets') popOpen($('.nl-pop').hidden ? 'nets' : undefined); else if (!pop && e.target.isConnected) popOpen();
+    else if (d.p === 'nets' || d.p === 'about') popOpen($(`[data-for=${d.p}]`).hidden ? d.p : undefined); else if (!pop && e.target.isConnected) popOpen();
   });
   $('.nl-save').onsubmit = e => { e.preventDefault(); const i = $('.nl-save input'), name = i.value.trim(); if (!name) return i.focus(); const ok = put([{ name, net: JSON.parse(JSON.stringify({ ...net, cable })) }, ...mine().filter(m => m.name !== name)].slice(0, 20)); i.value = ''; mineDraw(); if (!ok) $('.nl-mine').innerHTML = '<p>This browser has no room left to save it.</p>'; };
   $('.nl-top').addEventListener('keydown', e => { const p = v.querySelector('.nl-pop:not([hidden])'); if (e.key === 'Escape' && p) { popOpen(); $(`[data-p=${p.dataset.for}]`).focus(); } });
@@ -371,7 +371,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   grip.onpointerup = grip.onpointercancel = () => { grip.classList.remove('on'); split(wide, true); }; grip.ondblclick = () => { wide = split(43, true); };
   grip.onkeydown = e => { const m = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (m) { e.preventDefault(); wide = split(wide + m, true); } };
 
-  new ResizeObserver(() => { if (map.isConnected && net) draw(); }).observe(map);
+  new ResizeObserver(() => { if (map.isConnected && net) draw(); }).observe(map); halfTabs(v);
   mission = saved?.mission || null; if (saved) open(saved.net, saved); else open(restore() || STARTS[0].make());
   fixDraw(); idle(); tick();
 }

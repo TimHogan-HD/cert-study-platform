@@ -7,6 +7,7 @@ import { store } from './store.js';
 import { optOrder, exhibit, confHtml, bindConf } from './ui.js';
 import { grade, record } from './ready.js';
 import { mountPbq } from './pbq.js';
+import { pages } from './pages.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEYS = 'ABCDEFG';
@@ -98,7 +99,7 @@ export async function examPage(el, cert) {
     if (left <= 0) submit(true);
   }
   function shell() {
-    el.innerHTML = `<div class="ex-shell"><div class="ex-top"><b>${esc(MODES[X.mode].name)}</b><span class="ex-pos"></span><span class="ex-time" aria-label="Time left"></span><button class="btn sm" data-a="flag">Flag</button><button class="btn sm" data-a="review">${X.parts.length > 1 ? 'Review part' : 'Review all'}</button></div><div class="ex-body"></div><div class="ex-foot"><button class="btn" data-a="prev">Previous</button><span style="flex:1"></span><button class="btn pri" data-a="next">Next</button></div></div>`;
+    el.innerHTML = `<div class="wrap one ex-shell"><div class="ex-top"><b>${esc(MODES[X.mode].name)}</b><span class="ex-pos"></span><span class="ex-time" aria-label="Time left"></span><button class="btn sm" data-a="flag">Flag</button><button class="btn sm" data-a="review">${X.parts.length > 1 ? 'Review part' : 'Review all'}</button></div><div class="ex-body"></div><div class="ex-foot"><button class="btn" data-a="prev">Previous</button><span style="flex:1"></span><button class="btn pri" data-a="next">Next</button></div></div>`;
     X.shell = el.firstElementChild;
     el.querySelector('[data-a=prev]').onclick = () => show(X.i - 1);
     el.querySelector('[data-a=next]').onclick = () => {
@@ -133,9 +134,18 @@ export async function examPage(el, cert) {
     } else {
       const q = it.q, multi = Array.isArray(q.a), a = X.ans[i] || [];
       const c = q.ctx, set = it.part === 'set';
-      const side = !c ? '' : set ? `<div class="ex-ctx"><div class="ex-qk">Situation</div>${c.stem}<p class="ex-goal"><b>Goal:</b> ${c.goal}</p></div>` : `<div class="ex-ctx"><div class="ex-qk">Case study · ${esc(c.title)}</div><div class="seg ex-tabs" role="tablist">${c.tabs.map(([t], n) => `<button role="tab" data-t="${n}">${esc(t)}</button>`).join('')}</div>${c.tabs.map(([, h], n) => `<div class="ex-tab" role="tabpanel" data-p="${n}">${h}</div>`).join('')}</div>`;
-      body.innerHTML = `${c ? `<div class="ex-two">${side}` : ''}<div class="q ex-q"><div class="qhd"><div class="ex-qk">${set ? 'Yes or no' : 'Multiple choice'}${multi ? ` · Choose ${q.a.length}` : ''}</div>${confHtml(X.guess.has(i))}</div><div class="qt">${esc(q.q)}</div>${exhibit(q)}${it.ord.map((k, n) => `<button class="opt${a.includes(k) ? ' sel' : ''}" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}</div>${c ? '</div>' : ''}`;
-      const tab = n => { X.tab = n; body.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('on', +b.dataset.t === n); b.setAttribute('aria-selected', +b.dataset.t === n); }); body.querySelectorAll('[data-p]').forEach(p => { p.hidden = +p.dataset.p !== n; }); };
+      // What to read stands beside the question. Where the page is too narrow for both, the two are tabs (one.css).
+      const name = c ? set ? 'Situation' : 'Case study' : 'Exhibit';
+      const side = c ? set ? `<div class="ex-ctx"><div class="ex-ch"><div class="ex-qk">Situation</div><div class="ex-cn"></div></div><div class="ex-cb">${c.stem}<p class="ex-goal"><b>Goal:</b> ${c.goal}</p></div></div>` : `<div class="ex-ctx"><div class="ex-ch"><div class="ex-qk">Case study · ${esc(c.title)}</div><div class="ex-cn"></div></div><div class="seg ex-tabs" role="tablist">${c.tabs.map(([t], n) => `<button role="tab" data-t="${n}">${esc(t)}</button>`).join('')}</div><div class="ex-cb">${c.tabs.map(([, h], n) => `<div class="ex-tab" role="tabpanel" data-p="${n}">${h}</div>`).join('')}</div></div>`
+        : q.x ? `<div class="ex-ctx"><div class="ex-ch"><div class="ex-qk">Exhibit</div><div class="ex-cn"></div></div><div class="ex-cb">${exhibit(q)}</div></div>` : '';
+      body.innerHTML = `<div class="ex-two${side ? '' : ' alone'}${c ? ' tabbed' : ''}" data-show="${c && !X.read?.has(c.id) ? 'side' : 'ask'}">${side ? `<div class="ex-sw seg" role="tablist"><button role="tab" data-v="side">${name}</button><button role="tab" data-v="ask">Question</button></div>${side}` : ''}<div class="q ex-q"><div class="qhd"><div class="ex-qk">${set ? 'Yes or no' : 'Multiple choice'}${multi ? ` · Choose ${q.a.length}` : ''}</div>${confHtml(X.guess.has(i))}</div><div class="qt">${esc(q.q)}</div>${it.ord.map((k, n) => `<button class="opt${a.includes(k) ? ' sel' : ''}" data-k="${k}" data-n="${n}"><span class="k">${KEYS[n]}</span><span>${esc(q.o[k])}</span></button>`).join('')}</div></div>`;
+      const two = body.firstElementChild, ask = two.querySelector('.ex-q'), cp = side && pages(two.querySelector('.ex-cb'), two.querySelector('.ex-cn'));
+      const view = to => { two.dataset.show = to; if (to === 'ask' && c) (X.read ||= new Set()).add(c.id); two.querySelectorAll('[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === to); b.setAttribute('aria-selected', b.dataset.v === to); }); };
+      two.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => view(b.dataset.v); }); view(two.dataset.show);
+      // A long question gets smaller steps between its parts, and an exhibit that does not fit above it becomes a tab.
+      const fit = () => { const over = e => e.scrollHeight > e.clientHeight + 1; two.classList.remove('tight'); if (!c) two.classList.remove('tabbed'); if (over(ask)) two.classList.add('tight'); if (q.x && two.clientWidth < 900 && (over(two) || over(ask))) { two.classList.remove('tight'); two.classList.add('tabbed'); if (over(ask)) two.classList.add('tight'); } };
+      fit(); new ResizeObserver(fit).observe(body);
+      const tab = n => { X.tab = n; body.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('on', +b.dataset.t === n); b.setAttribute('aria-selected', +b.dataset.t === n); }); body.querySelectorAll('[data-p]').forEach(p => { p.hidden = +p.dataset.p !== n; }); cp.draw(); };
       if (c && !set) { body.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => tab(+b.dataset.t); }); tab(X.tab || 0); }
       bindConf(body, g => { g ? X.guess.add(i) : X.guess.delete(i); });
       body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
@@ -144,14 +154,15 @@ export async function examPage(el, cert) {
         X.ans[i] = cur; body.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', cur.includes(+o.dataset.k)));
       });
     }
-    bar(); el.querySelector('.ex-shell').scrollIntoView({ block: 'start' });
+    bar(); scrollTo(0, 0);
   }
   const done = i => X.items[i].kind === 'pbq' ? (X.handles[i] ? X.handles[i].h.answered() : false) : (X.ans[i] || []).length > 0;
   function review() {
     const body = el.querySelector('.ex-body'), last = lastPart(), set = part() === 'set', mine = X.items.map((it, i) => i).filter(i => X.items[i].part === part() && i >= X.floor);
     const un = mine.filter(i => !done(i)).length, flags = mine.filter(i => X.flags.has(i)).length, close = last ? 'Submit exam' : 'Finish this part';
     body.innerHTML = set ? `<div class="ex-rev"><h2>All done</h2><p>Yes or no answers are final, so there is nothing to review here.</p><button class="btn pri" data-a="submit">${close}</button></div>`
-      : `<div class="ex-rev"><h2>Review${X.parts.length > 1 ? `: ${PARTS[part()].toLowerCase()}` : ''}</h2><p>${un ? `<b>${un} unanswered.</b> ` : 'Everything is answered. '}${flags ? `${flags} flagged. ` : ''}Tap a number to go back to it.${last ? '' : ' After you finish this part, you cannot return to it.'}</p><div class="ex-grid">${mine.map(i => `<button data-g="${i}" class="${done(i) ? 'done' : ''}${X.flags.has(i) ? ' flag' : ''}${X.items[i].kind === 'pbq' ? ' pbq' : ''}">${i + 1}</button>`).join('')}</div><div class="ex-legend"><span><i class="done"></i>Answered</span><span><i></i>Unanswered</span><span><i class="flag"></i>Flagged</span>${mine.some(i => X.items[i].kind === 'pbq') ? `<span><i class="pbq"></i>${MS ? 'Answer grid' : 'PBQ'}</span>` : ''}</div><button class="btn pri" data-a="submit">${close}</button></div>`;
+      : `<div class="ex-rev"><h2>Review${X.parts.length > 1 ? `: ${PARTS[part()].toLowerCase()}` : ''}</h2><p>${un ? `<b>${un} unanswered.</b> ` : 'Everything is answered. '}${flags ? `${flags} flagged. ` : ''}Tap a number to go back to it.${last ? '' : ' After you finish this part, you cannot return to it.'}</p><div class="ex-gb"><div class="ex-grid">${mine.map(i => `<button data-g="${i}" class="${done(i) ? 'done' : ''}${X.flags.has(i) ? ' flag' : ''}${X.items[i].kind === 'pbq' ? ' pbq' : ''}">${i + 1}</button>`).join('')}</div></div><div class="ex-gn"></div><div class="ex-legend"><span><i class="done"></i>Answered</span><span><i></i>Unanswered</span><span><i class="flag"></i>Flagged</span>${mine.some(i => X.items[i].kind === 'pbq') ? `<span><i class="pbq"></i>${MS ? 'Answer grid' : 'PBQ'}</span>` : ''}</div><button class="btn pri" data-a="submit">${close}</button></div>`;
+    if (!set) pages(body.querySelector('.ex-gb'), body.querySelector('.ex-gn'));
     body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => show(+b.dataset.g));
     body.querySelector('[data-a=submit]').onclick = () => {
       if (un && !confirm(`${un} question${un === 1 ? ' is' : 's are'} unanswered and will be marked wrong. ${last ? 'Submit' : 'Go on'} anyway?`)) return;
@@ -172,7 +183,7 @@ export async function examPage(el, cert) {
         if (!h && MS) { const host = document.createElement('div'); h = { host, h: mountPbq(host, it.q, { exam: true, state: it.st }) }; }
         const g = h ? h.h.grade() : { earned: 0, total: 1 };
         if (MS) h.h.reveal();
-        return { it, i, pts: PBQ_PTS * g.earned / g.total, max: PBQ_PTS, g, fix: MS ? h.host.querySelector('.pbq-fb').innerHTML : '' };
+        return { it, i, pts: PBQ_PTS * g.earned / g.total, max: PBQ_PTS, g, fix: MS ? h.host.querySelector('.pbq-fbb').innerHTML : '' };
       }
       const a = [].concat(it.q.a), got = X.ans[i] || [], ok = a.length === got.length && a.every(x => got.includes(x));
       return { it, i, pts: ok ? 1 : 0, max: 1, ok, lucky: ok && X.guess.has(i) };

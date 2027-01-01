@@ -4,6 +4,7 @@ import { cert, groups } from './course.js';
 import { store } from './store.js';
 import { hydrate, portDrill, WIDGETS } from './widgets.js';
 import { quiz, flashcards } from './ui.js';
+import { tabHead, halves, pageTabs } from './pages.js';
 import { readiness, readyPage, waiting, waitingText, share, READY } from './ready.js';
 import { mountConsole, getLab } from './terminal.js';
 import { SCENARIOS } from './net/model.js';
@@ -177,13 +178,14 @@ function nextUp(st, R) {
         : card('#ready', 'Find your weak spots', 'See your readiness', 'A score for every objective, built from your quiz answers.')}</div>`;
 }
 
+const reviewBank = () => Promise.all([cert.bank ? cert.bank() : {}, ...Object.keys(cert.lessons).map(loadLesson)]);
 async function reviewPage() {
+  await reviewBank();
   crumb(`<b>Mixed review</b>`);
-  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Mixed review</h1><p class="lead">Up to fifteen questions. The ones you missed or guessed come back first, then a mix from the objectives you have studied, weakest first. Mixed topics feel harder than drilling one lesson, and that is how the exam asks them.</p></div><p id="rvinfo" class="rvinfo"></p><div id="rvw"></div></div>`;
+  return `<div class="wrap one"><div class="one-h"><h1>Mixed review</h1><p id="rvinfo"></p></div><div id="rvw" class="one-b"></div></div>`;
 }
 async function afterReview() {
-  const ids = Object.keys(cert.lessons); await Promise.all(ids.map(loadLesson));
-  const extra = cert.bank ? await cert.bank() : {};
+  const ids = Object.keys(cert.lessons), [extra] = await reviewBank();
   const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const title = id => { const o = cert.objectives.find(x => x.id === id); return `${id.replace('-', '.')} ${esc(o.title)}`; };
   const run = () => {
@@ -312,11 +314,11 @@ function afterObjective(id) {
 // ---------- terminal lab ----------
 function lab() {
   crumb(`<b>Terminal lab</b>`);
-  return `<div class="wrap nl"><div class="nl-pg tl"><div class="nl-top"><h1>Terminal lab</h1><p>Repair a small office network with four real consoles.</p>${cert.commands && cert.jobs ? '<button class="btn sm" data-a="find">Find a command</button>' : ''}</div><div id="scn"></div>
-<div class="labgrid"><div><div class="brief" id="brief"></div>
+  return `<div class="wrap one">${tabHead('Terminal lab', ['Consoles', ...(cert.commands && cert.jobs ? ['Find a command'] : []), 'About this lab'])}<div class="one-b one-t">
+<div class="tl"><div id="scn"></div><div class="labgrid"><div class="tl-l" data-t="0">${halves('Task and hints', 'Network map')}<div class="brief" id="brief"></div>
 <div class="topo"><svg id="topo" role="img" aria-label="Lab topology with live link status"></svg></div></div>
 <div id="console"></div></div></div>
-<details class="deep"><summary>What the lab models, and what it does not</summary><div><p>Modeled: interface and port state, VLAN membership, 802.1Q trunks and allowed VLANs, router-on-a-stick subinterfaces, connected and static routes, ARP, ICMP replies and TTL, TCP port state (open, closed, filtered by host firewall), NAT overload to the internet, DNS with suffix search, CNAMEs, SRV and MX records, forwarding, and DHCP DORA through an IP helper with APIPA fallback.</p><p style="margin:0">Not modeled yet: spanning tree changes, ACLs, wireless, IPv6 routing, OSPF. Those arrive with their objectives in later checkpoints.</p></div></details><div id="cmdhelp"></div></div>`;
+${cert.commands && cert.jobs ? '<div class="one-find" data-list id="cmdhelp"></div>' : ''}<div class="one-s one-txt"><p>Repair a small office network with four real consoles. A change on the switch or router shows at once in the map and on the computers.</p><p>Modeled: interface and port state, VLAN membership, 802.1Q trunks and allowed VLANs, router-on-a-stick subinterfaces, connected and static routes, ARP, ICMP replies and TTL, TCP port state (open, closed, filtered by host firewall), NAT overload to the internet, DNS with suffix search, CNAMEs, SRV and MX records, forwarding, and DHCP DORA through an IP helper with APIPA fallback.</p><p style="margin:0">Not modeled yet: spanning tree changes, ACLs, wireless, IPv6 routing, OSPF. Those arrive with their objectives in later checkpoints.</p></div></div></div>`;
 }
 function afterLab() {
   let consoleApi = null, scen = SCENARIOS[0], hintN = 0;
@@ -360,9 +362,10 @@ function afterLab() {
     api.cur = scen.start; consoleApi = api; topo(); brief();
   }
   new ResizeObserver(topo).observe($('#topo'));
+  const tab = pageTabs($('.view'));
   load('free');
   if (cert.commands && cert.jobs) import('./cmdlab.js').then(m => $('#cmdhelp') && m.commandHelp($('#cmdhelp'), cert, async (at, lines) => {
-    const api = consoleApi; box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const api = consoleApi; tab(0);
     api.switchTo({ w: 'PC1', p: 'PC1', l: 'LNX1', s: 'SW1', r: 'R1' }[at]);
     // Start from the right place: cmd or PowerShell on the PC, and not inside a setting on a Cisco device.
     if (at === 'w' && api.label() !== 'cmd') await api.run('exit');
@@ -375,15 +378,15 @@ function afterLab() {
 
 function ports() {
   crumb(`<b>Port trainer</b>`);
-  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Port trainer</h1><p class="lead">Twenty prompts, weighted toward the ports you miss. Accuracy per protocol is saved, so each run gets harder in the right places.</p></div>
-<div class="seg" style="margin-bottom:10px"><button class="on" data-p="official">Official list (20)</button><button data-p="all">Official plus extras (${PORTS.length})</button></div>
-<div id="drill"></div><h2>Your accuracy by protocol</h2><div id="acc"></div><h2>Reference</h2><div data-w="ports"></div></div>`;
+  return `<div class="wrap one">${tabHead('Port trainer', ['Practice', 'Your accuracy', 'Port list'])}<div class="one-b one-t"><div><p class="one-p">Twenty questions. The ports you miss come back more often.</p>
+<div class="seg" role="group" aria-label="Which ports"><button class="on" data-p="official">Official list (20)</button><button data-p="all">Official plus extras (${PORTS.length})</button></div><div id="drill"></div></div>
+<div id="acc" class="one-s"></div><div class="one-s"><div data-w="ports"></div></div></div></div>`;
 }
 function afterPorts() {
   const run = p => { portDrill($('#drill'), 20, p); };
   document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); run(b.dataset.p); });
-  run('official'); hydrate($('.view'));
-  const acc = () => { const d = store.get().drill || {}; const rows = Object.entries(d).map(([k, v]) => [k, v.r, v.w, Math.round(v.r / Math.max(1, v.r + v.w) * 100)]).sort((a, b) => a[3] - b[3]); $('#acc').innerHTML = rows.length ? `<div style="display:grid;gap:6px">${rows.map(r => `<div style="display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px"><b>${esc(r[0])}</b><div class="meter" style="height:8px"><i style="width:${r[3]}%;background:${r[3] >= 80 ? 'var(--ok)' : r[3] >= 50 ? 'var(--warn)' : 'var(--bad)'}"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)">${r[3]}%</span></div>`).join('')}</div>` : '<p style="color:var(--mut)">Answer a few prompts and your weakest protocols will rise to the top here.</p>'; };
+  run('official'); hydrate($('.view')); pageTabs($('.view'));
+  const acc = () => { const d = store.get().drill || {}; const rows = Object.entries(d).map(([k, v]) => [k, v.r, v.w, Math.round(v.r / Math.max(1, v.r + v.w) * 100)]).sort((a, b) => a[3] - b[3]); $('#acc').innerHTML = rows.length ? `<div class="acc">${rows.map(r => `<div style="display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:14px"><b>${esc(r[0])}</b><div class="meter" style="height:8px"><i style="width:${r[3]}%;background:${r[3] >= 80 ? 'var(--ok)' : r[3] >= 50 ? 'var(--warn)' : 'var(--bad)'}"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)">${r[3]}%</span></div>`).join('')}</div>` : '<p style="color:var(--mut)">Answer a few prompts and your weakest protocols will rise to the top here.</p>'; };
   acc(); const off = store.on(acc); window.__off = off;
 }
 
@@ -391,8 +394,7 @@ async function cards() {
   crumb(`<b>Flashcards</b>`);
   const ids = Object.keys(cert.lessons);
   await Promise.all(ids.map(loadLesson));
-  return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Flashcards</h1><p class="lead">Spaced review across every finished lesson. Cards you rate Good come back in days, cards you miss come back today.</p></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><select id="deck"><option value="all">All finished lessons</option>${ids.map(id => `<option value="${id}">${id.replace('-', '.')} ${esc(cert.objectives.find(o => o.id === id).title)}</option>`).join('')}</select></div><div id="fcw"></div></div>`;
+  return `<div class="wrap one"><div class="one-h"><h1>Flashcards</h1><select id="deck" aria-label="Which cards"><option value="all">All finished lessons</option>${ids.map(id => `<option value="${id}">${id.replace('-', '.')} ${esc(cert.objectives.find(o => o.id === id).title)}</option>`).join('')}</select></div><div id="fcw" class="one-b one-fc"></div></div>`;
 }
 function afterCards() {
   const draw = v => { const ids = v === 'all' ? Object.keys(cert.lessons) : [v]; const cs = ids.flatMap(id => lessonCache[id].cards); flashcards($('#fcw'), cs, ids.length > 1 ? ids[0] : v); };
@@ -400,18 +402,15 @@ function afterCards() {
 }
 
 function subnetPage() {
-  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Subnetting</h1><p class="lead">Every way the exam asks about subnets, with a method and practice for each, plus a drill, a calculator, and a VLSM planner.</p></div>
-<h2 class="st-h">Every type of subnetting question</h2><p class="st-hp">The exam asks about subnets in about a dozen ways. Each type below has the method, a worked example, and fresh practice questions. Jump to a type:</p>
-<div data-w="subtypes"></div>
-<h2 class="st-h">Tools</h2><div data-w="drill"></div><div data-w="calc"></div><div data-w="vlsm"></div>
-<p style="color:var(--ink2)">The concepts behind these tools are in <a href="#obj-1-7">1.7 IPv4 addressing and subnetting</a>.</p></div>`;
+  return `<div class="wrap one">${tabHead('Subnetting', ['Question types', 'Drill', 'Calculator', 'VLSM planner'])}<div class="one-b one-t sn">
+<div data-w="subtypes"></div><div data-w="drill"></div><div data-t="0">${halves('Results', 'How it works')}<div data-w="calc"></div></div><div data-t="0">${halves('Needs', 'Plan')}<div data-w="vlsm"></div></div></div></div>`;
 }
 let ACR = null;
 async function acronymsPage() {
   ACR = ACR || await cert.acronyms();
   const letters = [...new Set(ACR.map(a => a[0][0].toUpperCase()))];
-  return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Acronym list</h1><p class="lead">${cert.acronymsLead(ACR.length)}</p></div>
-<div class="acr-bar"><div class="seg"><button data-m="browse" class="on">Browse</button><button data-m="quiz">Quiz me</button></div><input type="search" class="acr-q" placeholder="Search acronyms or meanings" aria-label="Search acronyms"><div class="acr-l"><button data-l="" class="on">All</button>${letters.map(l => `<button data-l="${l}">${l}</button>`).join('')}</div></div><div id="acr"></div></div>`;
+  return `<div class="wrap one"><div class="one-h"><h1>Acronym list</h1><div class="seg" role="group" aria-label="What to do"><button data-m="browse" class="on">Browse</button><button data-m="quiz">Quiz me</button></div></div><p class="one-p">${cert.acronymsLead(ACR.length)}</p>
+<div class="acr-bar"><input type="search" class="acr-q" placeholder="Search acronyms or meanings" aria-label="Search acronyms"><div class="acr-l"><button data-l="" class="on">All</button>${letters.map(l => `<button data-l="${l}">${l}</button>`).join('')}</div></div><div id="acr" class="one-b"></div></div>`;
 }
 function afterAcronyms() {
   let q = '', L = '', mode = 'browse';
@@ -428,7 +427,7 @@ function afterAcronyms() {
   };
   $('.acr-q').oninput = e => { q = e.target.value; draw(); };
   document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L = b.dataset.l; document.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
-  document.querySelectorAll('.acr-bar [data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('.acr-bar [data-m]').forEach(x => x.classList.toggle('on', x === b)); document.querySelector('.acr-q').style.display = document.querySelector('.acr-l').style.display = mode === 'quiz' ? 'none' : ''; draw(); });
+  document.querySelectorAll('.one-h [data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll('.one-h [data-m]').forEach(x => x.classList.toggle('on', x === b)); document.querySelector('.acr-bar').style.display = mode === 'quiz' ? 'none' : ''; draw(); });
   draw();
 }
 function soon(id) {
@@ -534,7 +533,7 @@ async function afterPractice({ id: h, page }, v) {
   if (h === 'ports') afterPorts();
   if (h === 'cards') afterCards();
   if (h === 'review') return afterReview();
-  if (h === 'subnet') hydrate($('.view'));
+  if (h === 'subnet') { hydrate($('.view')); const go = pageTabs($('.view')); $('.sn').addEventListener('planner', () => go(3)); }
   if (h === 'acronyms') afterAcronyms();
   if (h === 'pbq') return (await import('./pbq.js')).pbqPage(v, cert);
   if (h === 'exam') return (await import('./exam.js')).examPage(v, cert);
