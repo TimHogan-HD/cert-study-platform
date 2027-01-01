@@ -8,7 +8,23 @@ export const KINDS = {
   server: { name: 'Server', stem: 'SRV', kind: 'linux', os: 'Ubuntu' },
   switch: { name: 'Switch', stem: 'SW', kind: 'ios-sw', os: 'Catalyst 9200' },
   router: { name: 'Router', stem: 'R', kind: 'ios-rtr', os: 'ISR 4331' },
+  internet: { name: 'Internet', only: 'Internet', kind: 'inet', os: 'your provider, and the sites behind it' },
 };
+/* The internet of the lab: the sites that answer, and the provider's router between them and every customer line.
+   ms: how long a round trip takes. Only 8.8.8.8 and 1.1.1.1 are real; the names and other addresses are set aside for examples. */
+export const TRANSIT = '198.51.100.1';
+const web = (name, title, ms) => ({ name, ms, kind: 'linux', listen: [[80]], http: { server: 'nginx', title } });
+export const SITES = {
+  '8.8.8.8': { name: 'dns.google', ms: 14, kind: 'linux', listen: [[53]], svc: { dns: true } },
+  '1.1.1.1': { name: 'one.one.one.one', ms: 11, kind: 'linux', listen: [[53]], svc: { dns: true } },
+  '198.51.100.80': web('www.example.com', 'Example website', 22),
+  '192.0.2.44': web('shop.example.net', 'Example shop', 31),
+  [TRANSIT]: { name: 'core1.provider.example', ms: 8, kind: 'linux', listen: [] },
+};
+export const LINES = 4;
+/* What a customer line comes with: 8 public addresses, of which the provider's router has the first. A device that asks with
+   DHCP gets one of the last four, so `you` is free for a router that is set up by hand. */
+export const lineOf = n => { const at = ip2n('203.0.113.0') + (n - 1) * 8, a = k => n2ip(at + k); return { net: a(0), prefix: 29, gw: a(1), you: a(2), from: a(3), to: a(6), dns: '8.8.8.8' }; };
 export const kindOf = d => Object.keys(KINDS).find(k => KINDS[k].kind === d.kind);
 export const MAX = 14;
 const PORTS = 12;
@@ -20,7 +36,7 @@ const h2 = n => n.toString(16).padStart(2, '0');
    VLAN 1, and a router's interfaces are shut down. Returns its name. */
 export function addDevice(net, kind, x = .5, y = .5) {
   const K = KINDS[kind]; let i = 1; while (net.devices[K.stem + i]) i++;
-  const label = K.stem + i, m = ++net.n, tail = [h2(0x10 + m), h2((m * 37) & 255)], d = { kind: K.kind, label, hostname: label, x, y };
+  const label = K.only || K.stem + i, m = ++net.n, tail = [h2(0x10 + m), h2((m * 37) & 255)], d = { kind: K.kind, label, hostname: label, x, y };
   const nic = { id: 'eth0', dhcp: false, ip: null, prefix: 0, gw: null, dns: [], suffix: DOMAIN, up: true, disconnected: true, duplex: 'Full', mtu: 1500 };
   if (kind === 'pc') Object.assign(d, { os: 'Windows 11 Pro', user: `${label.toLowerCase()}\\student`, hosts: {}, dnsCache: {}, arp: {}, fw: { icmp: true, allow: [135, 445] }, services: [['Dhcp', 'DHCP Client', 'Running'], ['Dnscache', 'DNS Client', 'Running']],
     listen: [[135, 'svchost', 1168], [445, 'System', 4]], udpListen: [[68, 'svchost', 1520]], conns: [],
@@ -32,6 +48,7 @@ export function addDevice(net, kind, x = .5, y = .5) {
     ports: Object.fromEntries(Array.from({ length: PORTS }, (_, p) => [`Gi1/0/${p + 1}`, { mode: 'access', vlan: 1 }])) });
   if (kind === 'router') Object.assign(d, { model: 'ISR4331', ios: '17.9.4a', arp: {}, routes: [], nat: false,
     ifs: Object.fromEntries([0, 1, 2].map(p => [`Gi0/${p}`, { phys: true, ip: null, shut: true, mac: `7c21.0e${h2(0x40 + m)}.${tail[1]}0${p}` }])) });
+  if (kind === 'internet') Object.assign(d, { arp: {}, ifs: Object.fromEntries(Array.from({ length: LINES }, (_, p) => [`Line ${p + 1}`, { phys: true, ip: lineOf(p + 1).gw, prefix: 29, shut: false, mac: `00:1b:2a:${tail.join(':')}:0${p + 1}` }])) });
   net.devices[label] = d; services(d);
   return label;
 }
@@ -70,7 +87,17 @@ function office() {
   Object.assign(SRV1.svc, { dns: true, dhcp: true, pool: poolFor('192.168.10.1', 24, '192.168.20.10') }); services(SRV1);
   return net;
 }
+/* The same office with a provider: R1 has a public address, a default route, and NAT for both VLANs. */
+function online() {
+  const net = office(), { R1 } = net.devices; R1.x = .22; addDevice(net, 'internet', .8, .11); connect(net, 'R1', 'Internet', 'Gi0/1', 'Line 1');
+  Object.assign(R1.ifs['Gi0/1'], { ip: lineOf(1).you, prefix: 29, shut: false, nat: 'outside', desc: 'To the provider' }); R1.ifs['Gi0/0.10'].nat = R1.ifs['Gi0/0.20'].nat = 'inside';
+  R1.routes.push({ net: '0.0.0.0', prefix: 0, via: lineOf(1).gw }); R1.nameServer = '192.168.20.10';
+  R1.acls = { NAT_INSIDE: { rules: [{ seq: 10, act: 'permit', src: { ip: '192.168.0.0', wild: '0.0.255.255' } }] } };
+  R1.natRules = [{ list: 'NAT_INSIDE', if: 'Gi0/1' }];
+  return net;
+}
 export const STARTS = [
   { id: 'office', t: 'Small office', d: 'Two VLANs, a router and a server, all working', make: office },
+  { id: 'online', t: 'Office with internet', d: 'The small office, with NAT and a line to the internet', make: online },
   { id: 'empty', t: 'Empty', d: 'Build your own from nothing', make: emptyNet },
 ];

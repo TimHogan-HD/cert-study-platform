@@ -2,6 +2,7 @@
 // Abbreviations (sh ip int br), ? help, modes, running-config built from live state.
 // E is the engine of the fixed lab (engine.js) or of a network that the reader built (js/netlab/sim.js, which sets E.sim).
 import { pad, lpad, err, dim, wait, macCisco } from './common.js';
+import { parseRule, ruleText, extByNumber } from './acl.js';
 import { isIp, ip2prefix, mask2ip, inNet, n2ip, ip2n, pmask } from './ip.js';
 
 const LONG = { Gi: 'GigabitEthernet', Vlan: 'Vlan', Po: 'Port-channel' };
@@ -112,6 +113,7 @@ export function makeIos(E, dev) {
         const i = d.ifs[n]; if (i.desc) B.push(` description ${i.desc}`); if (i.dot1q) B.push(` encapsulation dot1Q ${i.dot1q}`);
         B.push(i.ip ? ` ip address ${i.ip} ${mask2ip(i.prefix)}` : ' no ip address');
         if (i.helper) B.push(` ip helper-address ${i.helper}`);
+        if (i.nat) B.push(` ip nat ${i.nat}`); for (const w of ['in', 'out']) if (i.acl?.[w]) B.push(` ip access-group ${i.acl[w]} ${w}`);
         if (d.nat && i.ip) B.push(i.wan ? ' ip nat outside' : ' ip nat inside');
         if (i.shut) B.push(' shutdown'); if (i.phys) B.push(' negotiation auto');
       }
@@ -127,8 +129,8 @@ export function makeIos(E, dev) {
     } else {
       Object.keys(d.ifs).forEach(n => L.push(...ifBlock(n), '!'));
       if (d.nat) L.push('ip nat inside source list NAT_INSIDE interface GigabitEthernet0/1 overload');
-      d.routes.forEach(r => L.push(`ip route ${r.net} ${mask2ip(r.prefix)} ${r.via}`));
-      if (d.nat) L.push('!', 'ip access-list standard NAT_INSIDE', ' 10 permit 10.10.0.0 0.0.255.255'); if (d.nameServer) L.push('!', `ip name-server ${d.nameServer}`); L.push('!');
+      L.push(...natCfg()); d.routes.forEach(r => L.push(`ip route ${r.net} ${mask2ip(r.prefix)} ${r.via}`));
+      if (d.nat) L.push('!', 'ip access-list standard NAT_INSIDE', ' 10 permit 10.10.0.0 0.0.255.255'); L.push(...aclCfg()); if (d.nameServer) L.push('!', `ip name-server ${d.nameServer}`); L.push('!');
     }
     L.push('line con 0', ' logging synchronous', 'line vty 0 4', ' transport input ssh', '!', 'end');
     return L.join('\n');
@@ -184,10 +186,100 @@ export function makeIos(E, dev) {
     return isSw() ? `Cisco IOS XE Software, Version 17.09.05\nCisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_LITE_IOSXE), Version 17.9.5, RELEASE SOFTWARE (fc2)\n\n${D().hostname} uptime is 41 weeks, 2 days, 7 hours, 12 minutes\nSystem image file is "flash:cat9k_lite_iosxe.17.09.05.SPA.bin"\n\ncisco C9200L-24P-4G (ARM64) processor with 1336059K/6147K bytes of memory.\n28 Gigabit Ethernet interfaces\n\nModel Number                       : C9200L-24P-4G\nSystem Serial Number               : JAE24510ABC` : `Cisco IOS XE Software, Version 17.09.04a\nCisco IOS Software [Cupertino], ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)\n\n${D().hostname} uptime is 8 hours, 40 minutes\nSystem returned to ROM by Reload Command\nSystem image file is "bootflash:isr4300-universalk9.17.09.04a.SPA.bin"\n\ncisco ISR4331/K9 (1RU) processor with 1795979K/6147K bytes of memory.\n3 Gigabit Ethernet interfaces\nConfiguration register is 0x2102`;
   }
   function natTrans() {
+    if (E.sim) { const T = E.nat(dev); return T.length ? ['Pro  Inside global         Inside local          Outside local         Outside global', ...T.map(([p, ...c]) => pad(p, 5) + c.map((x, i) => (i < 3 ? pad(x, 22) : x)).join('')), `Total number of translations: ${T.length}`].join('\n') : 'Total number of translations: 0'; }
     if (!D().nat) return '';
     if (!E.rIfSeg('Gi0/1')) return 'Pro  Inside global         Inside local          Outside local         Outside global';
     return 'Pro  Inside global         Inside local          Outside local         Outside global\ntcp  203.0.113.2:5021      10.10.20.115:50133    93.184.215.14:443     93.184.215.14:443\nudp  203.0.113.2:4410      10.10.10.10:53122     8.8.8.8:53            8.8.8.8:53\nicmp 203.0.113.2:41        10.10.20.50:41        8.8.8.8:41            8.8.8.8:41\nTotal number of translations: 3';
   }
+
+  // ----- NAT and access lists: only on the routers of the network lab, whose engine applies them -----
+  const acls = () => (D().acls ||= {}), natIs = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  let cur = []; // the words of the command being run, to point at a wrong one
+  const caret = k => err(' '.repeat(prompt().length + cur.slice(0, k).join(' ').length + (k ? 1 : 0)) + '^\n% Invalid input detected at \'^\' marker.');
+  const wrong = (rest, at) => (at >= rest.length ? err('% Incomplete command.') : caret(cur.length - rest.length + at));
+  const words = a => a[0].split(/\s+/);
+  const kind = l => (l.ext ? 'Extended' : 'Standard');
+  function aclShow(name) {
+    const L = []; for (const [n, l] of Object.entries(D().acls || {})) {
+      if (name && n !== name) continue; L.push(`${kind(l)} IP access list ${n}`);
+      for (const r of l.rules) { const h = E.hits(dev, n, r); L.push(`    ${r.seq} ${ruleText(r, true)}${h ? ` (${h} match${h === 1 ? '' : 'es'})` : ''}`); }
+    }
+    return L.join('\n');
+  }
+  const aclCfg = () => Object.entries(D().acls || {}).flatMap(([n, l]) => ['!', `ip access-list ${kind(l).toLowerCase()} ${n}`, ...l.rules.map(r => ` ${r.seq} ${ruleText(r)}`)]);
+  const natSrc = r => (r.lip ? `static ${r.proto ? `${r.proto} ${r.lip} ${r.lport} ` : r.lip + ' '}${r.if ? `interface ${longIf(r.if)}` : r.gip}${r.gport ? ` ${r.gport}` : ''}` : `list ${r.list} ${r.if ? `interface ${longIf(r.if)}` : `pool ${r.pool}`}${r.if || r.over ? ' overload' : ''}`);
+  const natCfg = () => [...Object.entries(D().natPools || {}).map(([n, q]) => `ip nat pool ${n} ${q.from} ${q.to} netmask ${mask2ip(q.prefix)}`), ...[...(D().natRules || []), ...(D().natStatic || [])].map(r => `ip nat inside source ${natSrc(r)}`)];
+  function openAcl(ext, name) {
+    const num = /^\d+$/.test(name); if (num && extByNumber(+name) !== ext) return caret(cur.length - 1);
+    const l = acls()[name]; if (l && !!l.ext !== ext) return err('% Access-list type conflicts with prior definition');
+    acls()[name] ||= { ...(ext ? { ext } : {}), rules: [] }; ctx = name; mode = 'acl'; return '';
+  }
+  function addRule(name, act, rest, seq, no) {
+    const l = acls()[name], p = parseRule(act, rest, !!l.ext); if (!p.rule) return wrong(rest, p.at);
+    const t = ruleText(p.rule), at = l.rules.findIndex(r => ruleText(r) === t);
+    if (no) { if (at < 0) return err('% No such rule in the list.'); l.rules.splice(at, 1); return ''; }
+    if (seq && l.rules.some(r => r.seq === seq)) return err('% Duplicate sequence number');
+    if (at < 0) { l.rules.push({ seq: seq || (l.rules.at(-1)?.seq || 0) + 10, ...p.rule }); l.rules.sort((a, b) => a.seq - b.seq); }
+    return p.mask ? dim('(Access lists take a wildcard mask, the opposite of a subnet mask: 0.0.0.255 for a /24. This rule fits other addresses than you expect.)') : '';
+  }
+  /* The words after "ip nat inside source". */
+  function readNat(a) {
+    const w = words(a), lo = w.map(x => x.toLowerCase()), is = (x, full) => !!x && full.startsWith(x), iff = i => { const two = normIf((w[i] || '') + (w[i + 1] || '')), one = normIf(w[i]); return one ? [one, i + 1] : two ? [two, i + 2] : [null, i]; };
+    const bad = i => ({ out: wrong(w, i) }), port = x => (/^\d+$/.test(x || '') && +x > 0 && +x < 65536 ? +x : null);
+    if (is(lo[0], 'list')) {
+      if (!w[1]) return bad(1);
+      if (is(lo[2], 'interface')) { const [n, i] = iff(3); if (!n || !ifExists(n)) return bad(3); if (w[i] && !is(lo[i], 'overload')) return bad(i); return { dyn: { list: w[1], if: n } }; }
+      if (is(lo[2], 'pool')) { if (!w[3]) return bad(3); if (w[4] && !is(lo[4], 'overload')) return bad(4); return { dyn: { list: w[1], pool: w[3], ...(w[4] ? { over: true } : {}) } }; }
+      return bad(2);
+    }
+    if (!is(lo[0], 'static')) return bad(0);
+    const proto = ['tcp', 'udp'].find(x => x === lo[1]); let i = proto ? 2 : 1;
+    if (!isIp(w[i] || '')) return bad(i); const s = { ...(proto ? { proto } : {}), lip: w[i++] };
+    if (proto) { if (!port(w[i])) return bad(i); s.lport = port(w[i++]); }
+    if (is(lo[i], 'interface')) { const [n, j] = iff(i + 1); if (!n || !ifExists(n)) return bad(i + 1); s.if = n; i = j; } else if (isIp(w[i] || '')) s.gip = w[i++]; else return bad(i);
+    if (s.if && !proto) return { out: err('% This lab needs a protocol and ports with interface, for example: ip nat inside source static tcp 192.168.20.10 80 interface gi0/1 80') };
+    if (proto) { if (!port(w[i])) return bad(i); s.gport = port(w[i++]); }
+    return w[i] ? bad(i) : { stat: s };
+  }
+  const rtrOnly = fn => a => (isSw() ? err('% Invalid input detected.\n') + dim('(In this lab, access lists work on routers.)') : fn(a));
+  const LAB_SHOW = [
+    ['show ip access-lists', rtrOnly(() => aclShow())], ['show ip access-lists <word>', rtrOnly(a => aclShow(a[0]))], ['show access-lists', rtrOnly(() => aclShow())], ['show access-lists <word>', rtrOnly(a => aclShow(a[0]))],
+    ['show ip interface <if>', rtrOnly(a => { const i = D().ifs[a[0]]; if (!i) return err('% Invalid input detected.'); const st = rLine(a[0]), al = w => (i.acl?.[w] ? `is ${i.acl[w]}` : 'is not set'); return `${longIf(a[0])} is ${st[0]}, line protocol is ${st[1]}\n  ${i.ip ? `Internet address is ${i.ip}/${i.prefix}` : 'Internet protocol processing disabled'}${i.helper ? `\n  Helper address is ${i.helper}` : ''}\n  Outgoing access list ${al('out')}\n  Inbound  access list ${al('in')}\n  Network address translation is ${i.nat ? `enabled, interface in domain ${i.nat}` : 'disabled'}`; })],
+    ['show ip nat statistics', rtrOnly(() => { const n = E.nat(dev), side = w => Object.entries(D().ifs).filter(([, i]) => i.nat === w).map(([k]) => longIf(k)).join(', ') || 'none', st = (D().natStatic || []).length; return `Total active translations: ${n.length} (${st} static, ${n.length - st} dynamic)\nOutside interfaces:\n  ${side('outside')}\nInside interfaces:\n  ${side('inside')}`; })],
+  ];
+  const LAB_EXEC = [
+    ['clear ip nat translation *', rtrOnly(() => { E.clearNat(dev); return ''; })], ['clear access-list counters', rtrOnly(() => { E.clearHits(dev); return ''; })], ['clear ip access-list counters', rtrOnly(() => { E.clearHits(dev); return ''; })],
+  ];
+  const LAB_GLOBAL = [
+    ['ip access-list standard <word>', rtrOnly(a => openAcl(false, a[0]))], ['ip access-list extended <word>', rtrOnly(a => openAcl(true, a[0]))],
+    ...['standard', 'extended'].map(k => [`no ip access-list ${k} <word>`, rtrOnly(a => { if (!acls()[a[0]]) return err('% Access list does not exist.'); delete acls()[a[0]]; return ''; })]),
+    ['access-list <n> <rest>', rtrOnly(a => { const ext = extByNumber(+a[0]), w = a[1].split(/\s+/), act = ['permit', 'deny', 'remark'].find(x => x.startsWith(w[0].toLowerCase())); if (ext === null) return caret(1); if (!act) return caret(2); if (act === 'remark') return ''; const made = !acls()[a[0]]; acls()[a[0]] ||= { ...(ext ? { ext } : {}), rules: [] }; const out = addRule(a[0], act, w.slice(1)); if (made && !acls()[a[0]].rules.length) delete acls()[a[0]]; return out; })],
+    ['no access-list <n>', rtrOnly(a => { delete acls()[a[0]]; return ''; })],
+    ['ip nat inside source <rest>', rtrOnly(a => { const r = readNat(a); if (r.out) return r.out; const l = r.dyn ? (D().natRules ||= []) : (D().natStatic ||= []), x = r.dyn || r.stat;
+      if (r.stat && l.some(s => s.gip === x.gip && s.if === x.if && s.proto === x.proto && s.gport === x.gport && !natIs(s, x))) return err(`% Similar static entry already exists for this outside address${x.gport ? ' and port' : ''}`);
+      if (r.dyn) { const same = l.findIndex(s => s.list === x.list); if (same >= 0) l.splice(same, 1); } if (!l.some(s => natIs(s, x))) l.push(x); return ''; })],
+    ['no ip nat inside source <rest>', rtrOnly(a => { const r = readNat(a); if (r.out) return r.out; const k = r.dyn ? 'natRules' : 'natStatic', n = (D()[k] || []).length; D()[k] = (D()[k] || []).filter(s => !natIs(s, r.dyn || r.stat)); return D()[k].length === n ? err('% Translation not found') : ''; })],
+    ['ip nat pool <word> <ip> <ip> netmask <ip>', rtrOnly(a => pool(a, ip2prefix(a[3])))], ['ip nat pool <word> <ip> <ip> prefix-length <n>', rtrOnly(a => pool(a, +a[3]))],
+    ['no ip nat pool <word>', rtrOnly(a => { delete D().natPools?.[a[0]]; return ''; })],
+  ];
+  function pool([name, from, to], prefix) { if (ip2n(to) < ip2n(from) || !inNet(from, to, prefix)) return err('%Pool start and end must be in the same network, start first'); (D().natPools ||= {})[name] = { from, to, prefix }; return ''; }
+  const onIf = fn => rtrOnly(a => each(n => fn(D().ifs[n], a)));
+  const LAB_IF = [
+    ...['inside', 'outside'].flatMap(k => [[`ip nat ${k}`, onIf(i => { i.nat = k; })], [`no ip nat ${k}`, onIf(i => { if (i.nat === k) delete i.nat; })]]),
+    ...['in', 'out'].flatMap(w => [[`ip access-group <word> ${w}`, onIf((i, a) => { (i.acl ||= {})[w] = a[0]; if (!acls()[a[0]]) return dim(`(Access list ${a[0]} does not exist yet, so it lets everything through.)`); })], [`no ip access-group <word> ${w}`, onIf(i => { if (i.acl) delete i.acl[w]; })]]),
+    ['ip address dhcp', () => dim('(In this lab, a router gets its address by hand. Open Internet to see which one your provider gives you.)')],
+  ];
+  const acl = (act, no) => a => addRule(ctx, act, words(a), 0, no);
+  const ACLC = [
+    ['permit <rest>', acl('permit')], ['deny <rest>', acl('deny')], ['no permit <rest>', acl('permit', true)], ['no deny <rest>', acl('deny', true)],
+    ['<n> permit <rest>', a => addRule(ctx, 'permit', a[1].split(/\s+/), +a[0])], ['<n> deny <rest>', a => addRule(ctx, 'deny', a[1].split(/\s+/), +a[0])],
+    ['no <n>', a => { const l = acls()[ctx], i = l.rules.findIndex(r => r.seq === +a[0]); if (i < 0) return err('% No such rule in the list.'); l.rules.splice(i, 1); return ''; }],
+    ['remark <rest>', () => ''], ['do <rest>', a => execLine(a[0], EXEC)],
+    ['ip access-list standard <word>', a => openAcl(false, a[0])], ['ip access-list extended <word>', a => openAcl(true, a[0])],
+    ['interface <if>', a => GLOBAL.find(g => g[0] === 'interface <if>')[1](a)],
+    ['exit', () => { mode = 'conf'; ctx = null; return ''; }],
+    ['end', () => { mode = 'exec'; ctx = null; return '\u0002' + syslog('%SYS-5-CONFIG_I: Configured from console by console'); }],
+  ];
 
   function iosPing(a) {
     const host = a.find(x => !/^(source|repeat|size)$/i.test(x) && !/^\d+$/.test(x) || isIp(x));
@@ -208,7 +300,7 @@ export function makeIos(E, dev) {
     const host = a[0]; if (!host) return err('% Incomplete command.');
     let ip = host; if (!isIp(host)) { const r = E.ipFor(dev, host); if (r.err) return err('% Unrecognized host or address, or protocol not running.'); ip = r.ip; }
     const p = E.sim ? E.trace(dev, ip, 'udp') : E.ping(dev, ip); const out = ['Type escape sequence to abort.', `Tracing the route to ${ip}`, 'VRF info: (vrf in name/id, vrf out name/id)'];
-    let acc = 0; (p.hops || []).forEach((h, i) => { acc += h.ms; out.push(wait(400), `${lpad(i + 1, 3)} ${h.ip} ${Math.max(1, acc)} msec ${Math.max(1, acc + 1)} msec ${Math.max(1, acc)} msec`); });
+    let acc = 0; (p.hops || []).forEach((h, i) => { acc += h.ms; const ms = Math.max(1, Math.round(acc)); out.push(wait(400), `${lpad(i + 1, 3)} ${h.ip} ${ms} msec ${ms + 1} msec ${ms} msec`); });
     if (!p.ok) { const k = (p.hops || []).length; for (let i = k; i < k + 4; i++) out.push(wait(900), `${lpad(i + 1, 3)}  *  *  *`); out.push(dim('(simulation: trace stopped early)')); }
     return out;
   }
@@ -263,8 +355,9 @@ export function makeIos(E, dev) {
     ['show users', () => '    Line       User       Host(s)              Idle       Location\n*  0 con 0                idle                 00:00:00'],
     ['show ip dhcp binding', () => isSw() ? err('% Invalid input detected.') : 'Bindings from all pools not associated with VRF:\nIP address      Client-ID/              Lease expiration        Type       State      Interface\n                Hardware address/\n                User name\n' + dim('(R1 is a DHCP relay here, not a server. The scope lives on SRV1.)')],
   ];
+  if (E.sim) SHOW.push(...LAB_SHOW);
   const EXEC = [
-    ...SHOW,
+    ...SHOW, ...(E.sim ? LAB_EXEC : []),
     ['enable', () => { priv = true; return ''; }],
     ['disable', () => { priv = false; return ''; }],
     ['configure terminal', () => { if (!priv) return err('% Invalid input detected.'); mode = 'conf'; return 'Enter configuration commands, one per line.  End with CNTL/Z.'; }],
@@ -280,6 +373,7 @@ export function makeIos(E, dev) {
     ['logout', () => ({ exit: true })],
   ];
   const GLOBAL = [
+    ...(E.sim ? LAB_GLOBAL : []),
     ['hostname <word>', a => { D().hostname = a[0]; return ''; }],
     ['interface range <rest>', a => { const m = a[0].replace(/\s+/g, '').match(/^([a-z]+)(\d+\/\d+\/)(\d+)-(\d+)$/i); if (!m) return err('% Invalid input detected.'); const list = []; for (let i = +m[3]; i <= +m[4]; i++) { const n = normIf(m[1] + m[2] + i); if (!n || !ifExists(n)) return err('% Invalid input detected.'); list.push(n); } ctx = list; mode = 'if'; return ''; }],
     ['interface <if>', a => { const n = a[0]; if (!isSw() && newSub(n) && !D().ifs[n]) D().ifs[n] = { parent: n.split('.')[0], ip: null }; if (isSw() && n.startsWith('Vlan') && !D().svi[n.slice(4)]) D().svi[n.slice(4)] = { ip: null, prefix: 24, shut: true }; if (!ifExists(n)) return err('% Invalid input detected.'); ctx = n; mode = 'if'; return ''; }],
@@ -338,7 +432,7 @@ export function makeIos(E, dev) {
     ['ip helper-address <ip>', a => { if (isSw()) return err('% Invalid input detected.'); D().ifs[ctx].helper = a[0]; return ''; }],
     ['no ip helper-address <ip>', () => { delete D().ifs[ctx].helper; return ''; }],
     ['no ip helper-address', () => { delete D().ifs[ctx].helper; return ''; }],
-    ['ip nat inside', () => ''], ['ip nat outside', () => ''],
+    ...(E.sim ? LAB_IF : [['ip nat inside', () => ''], ['ip nat outside', () => '']]),
     ['do <rest>', a => execLine(a[0], EXEC)],
     ['interface <if>', a => GLOBAL.find(g => g[0] === 'interface <if>')[1](a)],
     ['exit', () => { mode = 'conf'; ctx = null; return ''; }],
@@ -361,7 +455,7 @@ export function makeIos(E, dev) {
     let w = raw.replace(/\?$/, '').trim().split(/\s+/).filter(Boolean);
     // merge "gi 1/0/7" into one token
     const merged = []; for (let i = 0; i < w.length; i++) { const pv = (merged[merged.length - 1] || '').toLowerCase(); if (((pv.length >= 2 && 'interfaces'.startsWith(pv)) || pv === 'range') && /^[a-z-]+$/i.test(w[i]) && /^\d+(\/\d+)*(\.\d+)?$/.test(w[i + 1] || '') && normIf(w[i] + w[i + 1])) { merged.push(w[i] + w[i + 1]); i++; } else merged.push(w[i]); }
-    w = merged;
+    w = merged; cur = w;
     let cands = table.map(([p, fn]) => ({ p: p.split(' '), fn, args: [] }));
     for (let i = 0; i < w.length; i++) {
       const x = w[i], xl = x.toLowerCase();
@@ -407,15 +501,15 @@ export function makeIos(E, dev) {
   const hist = [];
   function run(line) {
     if (line.trim()) hist.push(line.trim());
-    const t = mode === 'exec' ? EXEC : mode === 'conf' ? GLOBAL : mode === 'if' ? IFC : mode === 'vlan' ? VLANC : LINEC;
+    const t = mode === 'exec' ? EXEC : mode === 'conf' ? GLOBAL : mode === 'if' ? IFC : mode === 'vlan' ? VLANC : mode === 'acl' ? ACLC : LINEC;
     return execLine(line, t);
   }
   function prompt() {
     const h = D().hostname;
-    return mode === 'exec' ? `${h}${priv ? '#' : '>'}` : mode === 'conf' ? `${h}(config)#` : mode === 'if' ? `${h}(config-${Array.isArray(ctx) ? 'if-range' : String(ctx).includes('.') ? 'subif' : 'if'})#` : mode === 'vlan' ? `${h}(config-vlan)#` : `${h}(config-line)#`;
+    return mode === 'exec' ? `${h}${priv ? '#' : '>'}` : mode === 'conf' ? `${h}(config)#` : mode === 'if' ? `${h}(config-${Array.isArray(ctx) ? 'if-range' : String(ctx).includes('.') ? 'subif' : 'if'})#` : mode === 'acl' ? `${h}(config-${D().acls?.[ctx]?.ext ? 'ext' : 'std'}-nacl)#` : mode === 'vlan' ? `${h}(config-vlan)#` : `${h}(config-line)#`;
   }
   function complete(partial) {
-    const t = mode === 'exec' ? EXEC : mode === 'conf' ? GLOBAL : mode === 'if' ? IFC : VLANC;
+    const t = mode === 'exec' ? EXEC : mode === 'conf' ? GLOBAL : mode === 'if' ? IFC : mode === 'acl' ? ACLC : VLANC;
     const ws = partial.split(/\s+/); const i = ws.length - 1; const pre = ws.slice(0, -1).map(x => x.toLowerCase()); const last = ws[i].toLowerCase();
     const opts = new Set();
     t.forEach(([p]) => { const ps = p.split(' '); if (ps.length <= i) return; if (pre.every((x, k) => ps[k].startsWith('<') || ps[k].toLowerCase().startsWith(x))) { const tk = ps[i]; if (!tk.startsWith('<') && tk.toLowerCase().startsWith(last)) opts.add(tk); } });
@@ -437,3 +531,11 @@ export const IOS_HELP = `IOS quick reference (abbreviations work: sh ip int br, 
   (config-if)# [no] shutdown | switchport mode access|trunk | switchport access vlan <n>
              switchport trunk allowed vlan [add|remove] <list> | ip address <ip> <mask>
              ip helper-address <ip> | encapsulation dot1Q <n> | description <text>`;
+
+export const IOS_LAB_HELP = `
+  NAT and access lists, on a router:
+  show ip nat translations | show ip access-lists | show ip interface <if>
+  (config)# ip nat inside source list <list> interface <if> overload
+            ip nat inside source static tcp <inside ip> <port> interface <if> <port>
+            ip access-list standard|extended <name>, then: permit | deny ... | no <number>
+  (config-if)# ip nat inside|outside | ip access-group <name> in|out`;

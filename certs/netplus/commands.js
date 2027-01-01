@@ -165,6 +165,7 @@ const G = [
     ['ip nat inside source', 'r', 'Says which private addresses to translate. overload lets them all share one public address (PAT).', 'ip nat inside source list NAT_INSIDE interface gi0/1 overload'],
     ['show ip nat translations', 'r', 'Shows which private address and port became which public one.'],
     ['ip access-list', 'c', 'Creates or opens a list of rules (ACL) that allow or block traffic. The first rule that fits decides.', 'ip access-list extended HR_IN'],
+    ['access-list', 'c', 'Adds a rule to a numbered access list: 1 to 99 looks at the source only, 100 to 199 also at the destination and the port.', 'access-list 1 permit 192.168.0.0 0.0.255.255'],
     ['permit', 'c', 'A rule in an access list that lets matching traffic through.', 'permit tcp any host 10.10.10.20 eq 443'],
     ['deny', 'c', 'A rule in an access list that blocks matching traffic. Every list ends with a hidden deny ip any any.', 'deny ip any any'],
     ['ip access-group', 'c', 'Puts an access list to work on an interface, for traffic coming in or going out.', 'ip access-group HR_IN in'],
@@ -253,7 +254,7 @@ export const placeOf = name => AT.get(name);
 export const moduleOf = name => [...AT.get(name)].map(k => PLACES[k]).join(', ');
 export { PLACES };
 // In the lessons, but not in the practice consoles.
-export const NOT_HERE = new Set(['mtr', 'pktmon', 'iperf3', 'ansible-playbook', 'ip routing', 'router ospf', 'network', 'show ip ospf neighbor', 'monitor session', 'lldp run', 'spanning-tree vlan', 'ip access-list', 'ip access-group', 'permit', 'deny', 'show ip access-lists', 'ip nat inside source', 'copy running-config']);
+export const NOT_HERE = new Set(['mtr', 'pktmon', 'iperf3', 'ansible-playbook', 'ip routing', 'router ospf', 'network', 'show ip ospf neighbor', 'monitor session', 'lldp run', 'spanning-tree vlan', 'ip access-list', 'access-list', 'ip access-group', 'permit', 'deny', 'show ip access-lists', 'ip nat inside source', 'copy running-config']);
 // The command that a line of text starts with.
 export const match = makeMatch([...AT.keys()]);
 
@@ -273,3 +274,5 @@ export const LANG = {
     })).join('\n');
   },
 };
+// Of those, the ones that a router in the network lab (#netlab) runs.
+export const IN_NETLAB = new Set(['ip access-list', 'access-list', 'ip access-group', 'permit', 'deny', 'show ip access-lists', 'ip nat inside source']);

@@ -79,13 +79,13 @@ export function makeLinux(E, dev) {
     const out = [`PING ${tg.name} (${tg.ip}) 56(84) bytes of data.`]; let ok = 0; const t = [];
     for (let k = 1; k <= c; k++) {
       const p = E.ping(dev, tg.ip); out.push(wait(k === 1 ? 200 : 650));
-      if (p.ok) { const ms = p.local ? 0.03 : Math.max(0.2, jitter(p.rtt) + Math.random()); t.push(ms); ok++; const o = E.owner(tg.ip) || ''; const base = o.startsWith('INET') ? 128 - 10 : (E.net.devices[o] || {}).kind === 'linux' || /Ubuntu/.test((E.net.devices[o] || {}).os || '') || tg.ip.startsWith('127') ? 64 : (E.net.devices[o] || {}).kind?.startsWith('ios') ? 255 : 128; out.push(`64 bytes from ${tg.name !== tg.ip ? (E.reverseName(tg.ip) || tg.name) + ' (' + tg.ip + ')' : tg.ip}: icmp_seq=${k} ttl=${base - Math.max(0, p.hops.length - 1)} time=${ms.toFixed(ms < 10 ? 2 : 1)} ms`); }
+      if (p.ok) { const ms = p.local ? 0.03 : Math.max(0.2, jitter(p.rtt) + Math.random()); t.push(ms); ok++; const o = E.owner(tg.ip) || ''; const base = o.startsWith('INET') ? 128 - 10 : (E.net.devices[o] || {}).kind === 'linux' || /Ubuntu/.test((E.net.devices[o] || {}).os || '') || tg.ip.startsWith('127') ? 64 : (E.net.devices[o] || {}).kind?.startsWith('ios') ? 255 : 128; out.push(`64 bytes from ${tg.name !== tg.ip ? (E.reverseName(tg.ip) || tg.name) + ' (' + tg.ip + ')' : tg.ip}: icmp_seq=${k} ttl=${p.ttl ?? base - Math.max(0, p.hops.length - 1)} time=${ms.toFixed(ms < 10 ? 2 : 1)} ms`); }
       else if (p.fail === 'arp' && p.at === dev) { out.push(wait(2400), `From ${n.ip} icmp_seq=${k} Destination Host Unreachable`); D().failedArp = { [p.nh]: 1 }; }
-      else if (p.fail === 'arp' || p.fail === 'netunreach') out.push(`From ${p.hops[0] ? p.hops[0].ip : n.gw} icmp_seq=${k} Destination ${p.fail === 'arp' ? 'Host' : 'Net'} Unreachable`);
+      else if (p.fail === 'arp' || p.fail === 'netunreach') out.push(`From ${p.hops[0] ? p.hops[0].ip : n.gw} icmp_seq=${k} ${p.filtered ? 'Packet filtered' : `Destination ${p.fail === 'arp' ? 'Host' : 'Net'} Unreachable`}`);
       else out.push(wait(900));
     }
     const loss = Math.round((c - ok) / c * 100);
-    out.push(`\n--- ${tg.name} ping statistics ---\n${c} packets transmitted, ${ok} received, ${(loss ? '+' + (c - ok) + ' errors, ' : '').replace(/.*/, x => out.some(l => typeof l === 'string' && l.includes('Unreachable')) ? x : '')}${loss}% packet loss, time ${c * 1003 - 1000}ms`);
+    out.push(`\n--- ${tg.name} ping statistics ---\n${c} packets transmitted, ${ok} received, ${(loss ? '+' + (c - ok) + ' errors, ' : '').replace(/.*/, x => out.some(l => typeof l === 'string' && /Unreachable|Packet filtered/.test(l)) ? x : '')}${loss}% packet loss, time ${c * 1003 - 1000}ms`);
     if (t.length) { const mn = Math.min(...t), mx = Math.max(...t), av = t.reduce((x, y) => x + y, 0) / t.length; out.push(`rtt min/avg/max/mdev = ${mn.toFixed(3)}/${av.toFixed(3)}/${mx.toFixed(3)}/${((mx - mn) / 3).toFixed(3)} ms`); }
     return out;
   }
@@ -101,7 +101,7 @@ export function makeLinux(E, dev) {
     if (!p.ok) {
       const k = (p.hops || []).length;
       if (p.fail === 'arp' && p.at === dev) { out.push(wait(3000), ` 1  ${n.ip} (${n.ip})  3065.612 ms !H  3065.540 ms !H  3065.509 ms !H`); return out; }
-      if (p.fail === 'netunreach' || p.fail === 'arp') { out.push(` ${k + 1}  ${nm(p.hops[k - 1] ? p.hops[k - 1].ip : n.gw)}  1.102 ms !${p.fail === 'arp' ? 'H' : 'N'}  0.998 ms !${p.fail === 'arp' ? 'H' : 'N'}  1.044 ms !${p.fail === 'arp' ? 'H' : 'N'}`); return out; }
+      if (p.fail === 'netunreach' || p.fail === 'arp') { out.push(` ${k + 1}  ${nm(p.hops[k - 1] ? p.hops[k - 1].ip : n.gw)}  1.102 ms !${p.filtered ? 'X' : p.fail === 'arp' ? 'H' : 'N'}  0.998 ms !${p.filtered ? 'X' : p.fail === 'arp' ? 'H' : 'N'}  1.044 ms !${p.filtered ? 'X' : p.fail === 'arp' ? 'H' : 'N'}`); return out; }
       for (let i = k; i < k + 5; i++) out.push(wait(900), ` ${i + 1}  * * *`);
       out.push(dim('(simulation: remaining hops would also time out; trace stopped early)'));
     }
@@ -197,7 +197,7 @@ export function makeLinux(E, dev) {
     if (c.state === 'unreach' || c.state === 'filtered') return [wait(2500), pre + err(`curl: (28) Failed to connect to ${m[2]} port ${port} after 130012 ms: Couldn't connect to server`)];
     if (c.state === 'closed') return pre + err(`curl: (7) Failed to connect to ${m[2]} port ${port} after 1 ms: Couldn't connect to server`);
     if (c.page) { const [head, body] = c.page.replace(/\r/g, '').split('\n\n'); return (v ? `${pre}* Connected to ${m[2]} (${tg.ip}) port ${port}\n> ${I ? 'HEAD' : 'GET'} ${path} HTTP/1.1\n> Host: ${m[2]}\n> User-Agent: curl/8.5.0\n>\n< ${head.replace(/\n/g, '\n< ')}\n<\n` : '') + (I ? head : body); }
-    const o = E.owner(tg.ip); const h = o.startsWith('INET') ? E.net.inet.hosts[tg.ip].http : E.net.devices[o].http;
+    const o = E.owner(tg.ip) || ''; const h = o.startsWith('INET') ? E.net.inet.hosts[tg.ip].http : E.net.devices[o]?.http;
     const head = `HTTP/1.1 200 OK\nServer: ${h ? h.server : 'unknown'}\nDate: ${new Date().toUTCString()}\nContent-Type: text/html\nContent-Length: 1256\nConnection: keep-alive`;
     return (v ? pre + `* Connected to ${m[2]} (${tg.ip}) port ${port}\n${port === 443 ? '* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384\n' : ''}> GET / HTTP/1.1\n> Host: ${m[2]}\n> User-Agent: curl/8.5.0\n>\n< ` + head.replace(/\n/g, '\n< ') + '\n<\n' : '') + (I ? head : `<!doctype html>\n<html><head><title>${h ? h.title : ''}</title></head>\n<body><h1>${h ? h.title : 'Welcome'}</h1></body></html>`);
   }
