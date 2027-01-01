@@ -84,7 +84,7 @@ export default {
     { id: 'cards', g: 'test', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
     { id: 'acronyms', g: 'ref', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz' },
     { id: 'commands', g: 'ref', t: 'Commands and tools', i: 'term', d: 'Find a command by what you want to do', page: () => import('./fig-commands.js').then(m => m.commandsPage) },
-    { id: 'breakin', t: 'Break-in lab', i: 'term', d: 'Attack a practice shop, then repair its code', page: () => Promise.all([import('../../js/breakin.js'), import('./breakin.js')]).then(([m, lab]) => v => m.breakin(v, lab.default)) },
+    { id: 'breakin', t: 'Break-in labs', i: 'term', d: 'Attack a practice shop in three ways, then repair its code', page: () => Promise.all([import('../../js/breakin.js'), import('./breakin.js')]).then(([m, lab]) => v => m.breakins(v, lab.default)) },
     { id: 'packets', t: 'Packet lab', i: 'net', d: 'Find ten attacks in network captures', page: () => Promise.all([import('../../js/netlab/cases.js'), import('./captures.js')]).then(([m, lab]) => m.casesPage(lab.default)) },
     { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Do whole jobs on practice admin screens',
       note: 'The screens are made up, because the exam names no product. Real ones look different, but the terms and the decisions are the same.' },

@@ -172,11 +172,13 @@ function install() {
     }
     // Quiz answers, exam starts and other choices outside the figures.
     const loose = () => [...main.querySelectorAll('button')].filter(b => !b.closest('[data-w],nav') && b.checkVisibility() && !b.disabled), here = location.href;
-    for (let i = 0; i < Math.min(25, loose().length) && location.href === here; i++) {
+    // A page with several labs shows one at a time, so each is opened and clicked through.
+    for (const lab of main.querySelectorAll('[data-lab]').length ? [...main.querySelectorAll('[data-lab]')] : [null]) { lab?.click(); await frame();
+    for (let i = 0; i < Math.min(lab ? 40 : 25, loose().length) && location.href === here; i++) {
       const b = loose()[i], label = short(b.textContent) || b.getAttribute('aria-label') || String(i);
-      if (skip.includes(b.dataset.a)) continue;
+      if (skip.includes(b.dataset.a) || (lab && b.dataset.lab)) continue;
       b.click(); await frame(); await frame(); note(`after "${label}"`, __fit(main));
-    }
+    } }
     return all;
   };
 }

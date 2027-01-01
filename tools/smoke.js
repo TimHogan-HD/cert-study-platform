@@ -23,6 +23,8 @@ const { loadPlaywright, serve, open, ready, routes } = require('./pw');
 const ROOT = path.resolve(__dirname, '..');
 const WORKERS = 4;
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
+// Break-in labs: presses the main button of a part and waits for a comment that fits.
+const actor = p => async (fig, re) => { await p.click(`${fig} [data-a=check]`); await p.waitForFunction(([f, r]) => new RegExp(r).test(document.querySelector(`${f}>.kq-msg`).textContent), [fig, re]).catch(async () => assert(false, `expected ${re}, got: ${await p.textContent(`${fig}>.kq-msg`)}`)); };
 const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}'));
 const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(100); await ready(p); };
 
@@ -880,8 +882,7 @@ const SCENARIOS = [
     await p.waitForFunction(() => (JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').courses?.secplus?.exams || []).length === 1);
   }],
   ['secplus.html#breakin', 'the break-in lab: each attack works, a weak repair is refused, and with parameters the same attack fails', async p => {
-    const A = '.bi-1', B = '.bi-fix', msg = f => p.textContent(`${f}>.kq-msg`);
-    const act = async (fig, re) => { await p.click(`${fig} [data-a=check]`); await p.waitForFunction(([f, r]) => new RegExp(r).test(document.querySelector(`${f}>.kq-msg`).textContent), [fig, re]).catch(async () => assert(false, `expected ${re}, got: ${await msg(fig)}`)); };
+    const A = '.bi-1', B = '.bi-fix', msg = f => p.textContent(`${f}>.kq-msg`), act = actor(p);
     await p.fill(`${A} [data-f=email]`, 'nobody@example.com'); await act(A, '^Wrong email');
     for (const i of [0, 1, 2]) { await p.click(`${A} [data-i="${i}"]`); await p.click(`${A} [data-a=show]`); await act(A, '^Right'); }
     const kept = async why => { for (const [i, t] of [[0, /^'$/], [1, /^' OR/], [2, /^lucy/]]) { await p.click(`${A} [data-i="${i}"]`); assert(t.test(await p.inputValue(`${A} [data-f=email]`)) && /^Right/.test(await msg(A)), `step ${i + 1} was cleared by ${why}`); } };
@@ -899,9 +900,56 @@ const SCENARIOS = [
     await p.click(`${A} [data-a=reset]`);
     assert(!await p.locator(`${A} .done`).count() && await p.inputValue(`${A} [data-f=email]`) === '', 'Start over does not clear every step');
   }],
-  ...[[1280, 620], [1366, 660], [1536, 730]].map(([width, height]) => ['secplus.html#breakin', `both parts of the break-in lab fit a ${width} by ${height} window`, async p => {
+  ['secplus.html#breakin', 'the directory traversal lab: ../ leaves the folder, a filter is tricked, and only a check of the result holds', async p => {
+    await p.click('[data-lab=brf]');
+    const A = '.bi-1', B = '.bi-fix', act = actor(p), got = () => p.textContent('.bi-text');
+    await p.click(`${A} [data-file="the-harbor.txt"]`); await p.waitForFunction(() => /^A normal sample/.test(document.querySelector('.bi-1>.kq-msg').textContent));
+    await p.click(`${A} [data-a=leave]`); await p.fill(`${A} [data-f=file]`, '%2e%2e%2fconfig.env'); await act(A, '^Right'); assert(/DB_PASSWORD/.test(await got()), 'an encoded address is not decoded');
+    await p.fill(`${A} [data-f=file]`, '../../../../etc/shadow'); await act(A, '^Permission denied');
+    for (const i of [0, 1, 2]) { await p.click(`${A} [data-i="${i}"]`); await p.click(`${A} [data-a=show]`); await act(A, '^Right'); }
+    for (const [i, re] of [[0, '^The attacker still'], [1, '^The filter can'], [2, '^"Wait'], [3, '^Right'], [4, '^Right']]) { await p.click(`${B} [data-x="${i}"]`); await act(B, re); }
+    await p.fill(`${B} textarea`, 'const p = resolve("/var/www/shop/samples/" + form.file);\nif (!p.startsWith("/var/www/shop/samples")) return "No";\nreturn files.read(p) || "No";'); await act(B, '^The folder next door');
+    await p.click(`${B} [data-a=show]`); await act(B, '^Right'); await p.click(`${B} [data-a=again]`);
+    await p.waitForFunction(() => /^Your repair holds/.test(document.querySelector('.bi-1>.kq-msg').textContent));
+    await p.reload(); await p.waitForFunction(() => document.querySelector('[data-lab=brf].on.done') && document.querySelector('.bi-1>.kq-msg.ok'));
+  }],
+  ['secplus.html#breakin', 'the request forgery lab: the cookie comes along, SameSite alone does not hold, and a token does', async p => {
+    await p.click('[data-lab=brc]');
+    const A = '.bi-1', B = '.bi-fix', act = actor(p), told = re => p.waitForFunction(r => new RegExp(r).test(document.querySelector('.bi-1>.kq-msg').textContent), re).catch(async () => assert(false, `expected ${re}, got: ${await p.textContent('.bi-1>.kq-msg')}`));
+    const lure = async re => { await p.click(`${A} [data-a=lure]`); await p.click(`${A} [data-a=click]`); await told(re); };
+    await p.click(`${A} [data-a=show]`); await act(A, '^Right');
+    await p.click(`${A} [data-i="1"]`); await lure('^The shop has no such page');
+    await p.click(`${A} [data-a=leave]`); await p.fill(`${A} textarea`, '<img src="https://shop.birchline.example/account/email?email=mallory@evil.example">'); await p.click(`${A} [data-a=lure]`); await told('^Right');
+    await p.click(`${A} [data-a=show]`); await lure('^Right');
+    await p.click(`${A} [data-i="2"]`); await lure('^The cookie stayed');
+    await p.click(`${A} [data-a=show]`); await lure('^Right');
+    for (const [i, re] of [[0, '^The forged form still'], [1, '^The forged form still'], [2, '^The form fails, but'], [3, "^A page on the shop's own blog"], [4, '^Right']]) { await p.click(`${B} [data-x="${i}"]`); await act(B, re); }
+    const code = await p.inputValue(`${B} textarea`);
+    await p.fill(`${B} textarea`, code.replace('request.form.token !== user.token', '!request.form.token')); await act(B, '^Any token');
+    await p.fill(`${B} textarea`, code.replace('{ token: user.token }', '{ }')); await act(B, "^Lucy can't change");
+    await p.fill(`${B} textarea`, code.replace('{ token: user.token }', '{ }').replace('request.form.token !== user.token', 'request.headers.origin !== "https://shop.birchline.example"')); await act(B, '^Right');
+    await p.click(`${B} [data-a=again]`); await told('^Your repair holds');
+  }],
+  ...[[1280, 620], [1366, 660], [1536, 730], [390, 800]].map(([width, height]) => ['secplus.html#breakin', `the break-in labs at ${width} by ${height}: each part fits the window, and nothing moves on a press`, async p => {
     await p.setViewportSize({ width, height });
-    for (const f of ['.bi-1', '.bi-fix']) { const h = await p.locator(f).evaluate(x => x.offsetHeight); assert(h <= height - 56, `${f} is ${h}px tall`); }
+    for (const lab of ['brk', 'brf', 'brc']) {
+      await p.click(`[data-lab=${lab}]`); await p.waitForFunction(() => document.querySelector('.bi-read').textContent);
+      const at = {}, look = async (fig, why) => {
+        await p.waitForTimeout(60);
+        const now = await p.evaluate(f => { const F = document.querySelector(f), top = F.getBoundingClientRect().top; return ['.bi-2col', '.bi-db .bi-read', '.bi-db .bi-ans', '.bi-t button:last-child', ':scope>.kq-bar', ':scope>.kq-msg'].map(s => [s, F.querySelector(s)]).filter(([, e]) => e).map(([s, e]) => [s, Math.round(e.getBoundingClientRect().top - top)]); }, fig);
+        for (const [s, y] of now) { const k = fig + s; at[k] ??= y; assert(Math.abs(at[k] - y) <= 1, `${lab}: ${k} moved by ${y - at[k]}px (${why})`); }
+      };
+      for (const i of [0, 1, 2]) {
+        await p.click(`.bi-1 [data-i="${i}"]`); await look('.bi-1', `step ${i + 1}`); await p.click('.bi-1 [data-a=show]'); await look('.bi-1', `answer ${i + 1}`);
+        if (lab === 'brc' && i) { await p.click('.bi-1 [data-a=lure]'); await look('.bi-1', `lure ${i + 1}`); await p.click('.bi-1 [data-a=click]'); } else await p.click('.bi-1 [data-a=check]');
+        await p.waitForSelector('.bi-1>.kq-msg.ok'); await look('.bi-1', `result ${i + 1}`);
+      }
+      for (let x = 0; x < await p.locator('[data-x]').count(); x++) {
+        await p.click(`[data-x="${x}"]`); await look('.bi-fix', `repair ${x}`); await p.click('.bi-fix [data-a=check]'); await p.waitForSelector('.bi-fix>.kq-msg:is(.ok,.bad,.tip)');
+        for (let t = 0; t < 6; t++) { await p.click(`[data-t="${t}"]`); await look('.bi-fix', `repair ${x}, test ${t + 1}`); }
+      }
+      if (width > 1000) for (const f of ['.bi-1', '.bi-fix']) { const h = await p.locator(f).evaluate(x => x.offsetHeight); assert(h <= height - 56, `${lab} ${f} is ${h}px tall`); }
+    }
   }]),
   ['secplus.html#commands', 'the command search finds a goal, and a command explains itself', async p => {
     await p.waitForSelector('#cfindq');
