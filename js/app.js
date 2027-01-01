@@ -13,16 +13,16 @@ initAcronyms();
 initTurns();
 if (cert.commands) import('./cmdtips.js').then(m => m.initCommandTips(cert));
 import { initTutor } from './tutor.js'; initTutor();
-import { BRAND, MENU_BUTTON, SITE, SYNC_API, certMenu, oldRoute, openDrawer, themeButton, wireMenu } from './site.js';
+import { MENU_BUTTON, MENU_TOP, SITE, SYNC_API, certMenu, oldRoute, openDrawer, topButtons, wireMenu } from './site.js';
 import { startSync, syncButton } from './sync.js';
-import { glideTo, place, swap } from './motion.js';
+import { glideTo, glideToY, place, swap } from './motion.js';
+import { jumpButtons } from './jump.js';
 import { initTurns } from './turn.js';
 
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// "Network+ N10-009", or just "SC-200" where the exam code is the name.
-const NAME = esc(cert.short === cert.code ? cert.code : `${cert.short} ${cert.code}`);
+const CODE = cert.short === cert.code ? '' : esc(cert.code); // where the course is not named after its exam code
 const has = id => cert.practice.some(p => p.id === id && !p.soon);
 const top = Math.max(...cert.domains.map(d => d.weight));
 const domOf = o => cert.domains.find(d => d.n === o.d);
@@ -77,11 +77,11 @@ function sidebar(route) {
     return `<div class="dom${on ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><div class="dh"><a href="#dom-${d.n}"${route === 'dom-' + d.n ? ' class="on" aria-current="page"' : ''}>${ring(objs.filter(o => st.done[o.id]).length, objs.length)}<span>${esc(d.name)}</span></a><button aria-expanded="${on}" aria-label="Lessons of ${esc(d.name)}">${chev}</button></div><div class="items">${rows.map(([g, list]) => menuGroup(g, list, route, st)).join('')}</div></div>`;
   }).join('');
   const html = `
-${SITE ? `<a class="brand" href="index.html" title="All certifications">${BRAND}</a>` : `<div class="brand">${BRAND}</div>`}
+${MENU_TOP}
 <button class="certsel" data-a="cert" aria-haspopup="true"><b>${esc(cert.short)}${cert.short === cert.code ? '' : ` <span>${cert.code}</span>`}</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10l5 5 5-5"/></svg></button>
 <button class="search" data-a="search">${'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'}Search<kbd>${/Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K'}</kbd></button>
 <nav class="nav">
-<a href="#home" class="${route === 'home' ? 'on' : ''}">${ic('home')}Home</a>
+<a href="#home" class="${route === 'home' ? 'on' : ''}">${ic('home')}Course home</a>
 <a href="#overview" class="${route === 'overview' ? 'on' : ''}">${ic('book')}Exam overview</a>
 <div class="grp">Objectives</div>${doms}
 ${PGROUPS.map(([name, list]) => `<div class="grp">${name}</div>
@@ -92,7 +92,6 @@ ${list.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p
   else {
     $('.side').innerHTML = html;
     if (SYNC_API) $('.foot').append(syncButton());
-    if (SITE) $('.foot').append(themeButton());
   }
   $('.side').querySelectorAll('.dh>button,.sgrp>button').forEach(b => b.onclick = () => { const box = b.closest('.sgrp,.dom'), on = box.classList.toggle('open'), key = box.dataset.g || +box.dataset.d; open.set(key, on); b.setAttribute('aria-expanded', on); });
   // A press on a domain's name opens its list and its page. A press on an open one closes the list and stays on the page.
@@ -119,10 +118,10 @@ function morph(now, next) {
 // ---------- views ----------
 // A page sets its top bar while it is being built. route() puts both on screen in one step.
 let bar = '';
-const crumb = (html, actions = '') => { bar = `${MENU_BUTTON}<div class="crumb">${html}</div><span class="sp"></span>${actions}`; };
+const crumb = (html, actions = '') => { bar = `${MENU_BUTTON}<a class="cname" href="#home">${esc(cert.short)}</a><div class="crumb">${html}</div><span class="sp"></span>${actions}`; };
 
 function home() {
-  crumb(`<b>${NAME}</b>`);
+  crumb(CODE);
   const st = store.get();
   const total = cert.objectives.length, done = cert.objectives.filter(o => st.done[o.id]).length;
   const R = readiness(cert, st), scored = R.objs.some(r => r.n);
@@ -175,7 +174,7 @@ function nextUp(st, R) {
 }
 
 async function reviewPage() {
-  crumb(`Practice <span>/</span> <b>Mixed review</b>`);
+  crumb(`<b>Mixed review</b>`);
   return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Mixed review</h1><p class="lead">Up to fifteen questions. The ones you missed or guessed come back first, then a mix from the objectives you have studied, weakest first. Mixed topics feel harder than drilling one lesson, and that is how the exam asks them.</p></div><p id="rvinfo" class="rvinfo"></p><div id="rvw"></div></div>`;
 }
 async function afterReview() {
@@ -203,7 +202,7 @@ async function afterReview() {
 }
 
 function overview() {
-  crumb(`${esc(cert.short)} <span>/</span> <b>Exam overview</b>`);
+  crumb(`<b>Exam overview</b>`);
   const x = cert.exam;
   return `<div class="wrap" style="max-width:880px">
 <div class="head"><h1>Exam overview</h1><p class="lead">What the ${cert.code} exam looks like, how it is scored, and how to use this guide.</p></div>
@@ -237,7 +236,7 @@ async function domain(n) {
   const first = Object.fromEntries(rows.map(([k, , list]) => [k, list[0].id]));
   const mark = o => `<span class="chk${st.done[o.id] ? ' done' : ''}" role="img" aria-label="${st.done[o.id] ? 'Done' : 'Not done'}"></span>`;
   const to = (y, dir) => y ? `<a class="${dir}" href="#dom-${y.n}"><small>${dir === 'prev' ? 'Previous' : 'Next'} domain</small><b>${y.n}.0 ${esc(y.name)}</b></a>` : '<span></span>';
-  crumb(`${esc(cert.short)} <span>/</span> <b>${n}.0 ${esc(d.name)}</b>`);
+  crumb(`<b>${n}.0 ${esc(d.name)}</b>`);
   return `<div class="wrap domp" style="max-width:880px">
 <div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--${d.color})"></i>Domain ${n}</span><span>${share(d)} of the exam, about ${Math.round(d.weight * x.of / 100)} of ${x.of} questions</span></div><h1>${esc(d.name)}</h1><p class="lead">${esc(D.lead)}</p>
 <div class="dgo"><a class="btn pri" href="#obj-${next.id}">${done && done < objs.length ? 'Continue' : 'Start'} with ${next.id.replace('-', '.')} ${esc(next.title)}</a><span>${done} of ${objs.length} lessons done</span></div></div>
@@ -256,7 +255,7 @@ async function objective(id) {
   const o = cert.objectives.find(x => x.id === id);
   if (!o) return notFound();
   const d = domOf(o);
-  crumb(`${esc(cert.short)} <span>/</span> <a href="#dom-${d.n}">${d.n}.0 ${esc(d.name)}</a> <span>/</span> <b>${o.id.replace('-', '.')} ${esc(o.title)}</b>`, ready(id) ? `<button class="btn sm hide-s" data-a="done">${store.get().done[id] ? check + ' Completed' : 'Mark complete'}</button>` : '');
+  crumb(`<a href="#dom-${d.n}">${d.n}.0 ${esc(d.name)}</a> <span>/</span> <b>${o.id.replace('-', '.')} ${esc(o.title)}</b>`, ready(id) ? `<button class="btn sm hide-s" data-a="done">${store.get().done[id] ? check + ' Completed' : 'Mark complete'}</button>` : '');
   const headHtml = (extra = '') => `<div class="head"><div class="eyebrow"><span class="pill"><i style="background:var(--${d.color})"></i>Domain ${d.n}: ${esc(d.name)}</span><span>Objective ${o.id.replace('-', '.')}</span>${extra}</div><h1>${esc(o.title)}</h1><div class="verb">${esc(o.verb)}</div>`;
   if (!ready(id)) {
     return `<div class="wrap" style="max-width:880px">${headHtml(`<span class="tag">Lesson not built yet</span>`)}</div>
@@ -308,7 +307,7 @@ function afterObjective(id) {
 
 // ---------- terminal lab ----------
 function lab() {
-  crumb(`${esc(cert.short)} <span>/</span> <b>Terminal lab</b>`);
+  crumb(`<b>Terminal lab</b>`);
   return `<div class="wrap nl"><div class="nl-pg tl"><div class="nl-top"><h1>Terminal lab</h1><p>A small office network with four real consoles. Every command is answered from its live state, so a change on the switch shows up in the PC's ping.</p></div>
 <div class="labgrid"><div><div class="scen"><div class="scen-t"><select id="scn" aria-label="Scenario">${SCENARIOS.map(s => `<option value="${s.id}">${esc(s.title)} (${s.level})</option>`).join('')}</select>${cert.commands && cert.jobs ? '<button class="btn" data-a="find">Find a command</button>' : ''}</div>
 <div class="brief" id="brief"></div></div>
@@ -372,7 +371,7 @@ function afterLab() {
 }
 
 function ports() {
-  crumb(`${esc(cert.short)} <span>/</span> <b>Port trainer</b>`);
+  crumb(`<b>Port trainer</b>`);
   return `<div class="wrap" style="max-width:980px"><div class="head"><h1>Port trainer</h1><p class="lead">Twenty prompts, weighted toward the ports you miss. Accuracy per protocol is saved, so each run gets harder in the right places.</p></div>
 <div class="seg" style="margin-bottom:10px"><button class="on" data-p="official">Official list (20)</button><button data-p="all">Official plus extras (${PORTS.length})</button></div>
 <div id="drill"></div><h2>Your accuracy by protocol</h2><div id="acc"></div><h2>Reference</h2><div data-w="ports"></div></div>`;
@@ -386,7 +385,7 @@ function afterPorts() {
 }
 
 async function cards() {
-  crumb(`${esc(cert.short)} <span>/</span> <b>Flashcards</b>`);
+  crumb(`<b>Flashcards</b>`);
   const ids = Object.keys(cert.lessons);
   await Promise.all(ids.map(loadLesson));
   return `<div class="wrap" style="max-width:880px"><div class="head"><h1>Flashcards</h1><p class="lead">Spaced review across every finished lesson. Cards you rate Good come back in days, cards you miss come back today.</p></div>
@@ -431,7 +430,7 @@ function afterAcronyms() {
 }
 function soon(id) {
   const p = PRACTICE.find(x => x.id === id);
-  crumb(`${esc(cert.short)} <span>/</span> <b>${esc(p.t)}</b>`);
+  crumb(`<b>${esc(p.t)}</b>`);
   return `<div class="wrap" style="max-width:880px"><div class="head"><h1>${esc(p.t)}</h1></div><div class="soonbox"><b>Still being built</b><p style="margin:0;color:var(--ink2)">${esc(p.soon)}</p><div><a class="btn" href="#${cert.home.lab[0]}">${cert.home.lab[1]}</a></div></div></div>`;
 }
 function notFound() { crumb('<b>Not found</b>'); return `<div class="wrap"><h1>Page not found</h1><p><a href="#home">Go home</a></p></div>`; }
@@ -461,14 +460,15 @@ let tt; function toast(m) { const t = $('.toast'); t.textContent = m; t.classLis
 
 // ---------- router ----------
 let turn = 0;
+const here = () => (location.hash || '#home').slice(1) || 'home';
 /* Builds the page first, while the old one stays on screen, then puts all of it in place in one step behind a crossfade. */
 async function route() {
   const moved = oldRoute(location.hash);
   if (moved) return location.replace(moved);
-  const h = (location.hash || '#home').slice(1) || 'home', mine = ++turn, y = place.get();
+  const h = here(), mine = ++turn, y = place.get();
   const v = $('.view');
   const pr = PRACTICE.find(p => p.id === h);
-  crumb(pr ? `Practice / <b>${esc(pr.t)}</b>` : `<b>${NAME}</b>`);
+  crumb(pr ? `<b>${esc(pr.t)}</b>` : CODE);
   let html;
   if (h === 'home') html = home();
   else if (h === 'overview') html = overview();
@@ -481,7 +481,7 @@ async function route() {
   else if (h === 'ports') html = ports();
   else if (h === 'cards') html = await cards();
   else if (h === 'review') html = await reviewPage();
-  else if (h === 'ready') { crumb('Practice <span>/</span> <b>Readiness</b>'); html = readyPage(cert); }
+  else if (h === 'ready') { crumb('<b>Readiness</b>'); html = readyPage(cert); }
   else if (h === 'subnet') html = subnetPage();
   else if (h === 'acronyms') html = await acronymsPage();
   else if (h === 'pbq' || h === 'labs' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
@@ -494,7 +494,7 @@ async function route() {
     // Lessons and domain pages carry their domain's color (page head, labels, small marks). Every other page uses the first, blue.
     const n = /^(obj|dom)-/.test(h) ? h[4] : 1;
     for (const [k, c] of [['--dom', `var(--d${n})`], ['--tint', `var(--t${n})`], ['--deep', `var(--n${n})`]]) document.documentElement.style.setProperty(k, c);
-    $('.top').innerHTML = bar; wireMenu();
+    $('.top').innerHTML = bar; if (SITE) $('.top').append(...topButtons('index.html')); wireMenu();
     v.innerHTML = html;
     if (h.startsWith('obj-')) afterObjective(h.slice(4));
     const more = pr && !pr.soon && afterPractice(pr, v);
@@ -531,6 +531,18 @@ async function afterPractice({ id: h, page }, v) {
   if (h === 'plan') return (await import('./plan.js')).planPage(v, cert);
 }
 addEventListener('hashchange', route);
+/* A press on the menu's row for the page on show goes back to that page's start. Most pages are one screen, so they keep
+   what the reader did and scroll up. These have screens of their own inside, and open on their first one again. */
+const INSIDE = ['pbq', 'labs', 'exam', 'acronyms'];
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('.side a[href^="#"],.top .cname');
+  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.hash.slice(1) !== here()) return;
+  e.preventDefault();
+  openDrawer(false); // on a phone
+  if (!INSIDE.includes(here())) { $('.tabs [data-t=learn]:not(.on)')?.click(); return glideToY(0); }
+  if ($('.ex-shell') && !confirm('Leave this exam? Your answers in it are lost.')) return;
+  place.top(); route();
+});
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
   else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input,textarea,select,[contenteditable]')) { e.preventDefault(); openSearch(); }
@@ -538,10 +550,10 @@ addEventListener('keydown', e => {
 });
 document.body.insertAdjacentHTML('beforeend', `<div class="pal" role="dialog" aria-label="Search"><div class="box"><input type="search" placeholder="Search objectives, topics${has('ports') ? ', ports' : ''}" aria-label="Search"><div class="res"></div><div class="palf" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Move</span><span><kbd>Enter</kbd>Open</span><span><kbd>Esc</kbd>Close</span></div></div></div><div class="scrim"></div><div class="toast" role="status"></div>`);
 $('.scrim').onclick = () => openDrawer(false);
+jumpButtons();
 // Diagrams measure their text before they draw it, so every weight of the font has to be here first. After a second, start without.
 await Promise.race([Promise.all([...document.fonts].map(f => f.load())).catch(() => { }), new Promise(r => setTimeout(r, 1000))]);
 route();
-const here = () => (location.hash || '#home').slice(1) || 'home';
 if (SITE) {
   // Progress that arrives from another device repaints the summaries, never a quiz in progress.
   if (SYNC_API) startSync(fresh => {
