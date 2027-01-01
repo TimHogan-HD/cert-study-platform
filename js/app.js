@@ -50,11 +50,13 @@ const PRACTICE = PGROUPS.flatMap(([, list]) => list);
 const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
 // What the reader opened (true) or closed (false) by hand: domains by number, objectives by id ('1-1').
-// Otherwise only the lesson or domain page being read has its box open or, on other pages, the next lesson to do.
+// Otherwise only the lesson or domain page being read has its box open. It stays open on a page that is neither, so the row just pressed
+// does not move. A course starts with everything closed.
 const open = new Map();
-const isOpen = (key, objs, route, st) => {
-  if (route === 'dom-' + key || objs.some(o => route === 'obj-' + o.id)) return true;
-  return open.get(key) ?? (!/^(obj|dom)-/.test(route) && objs.includes(cert.objectives.find(o => !st.done[o.id]) || cert.objectives[0]));
+let lastRead = '';
+const isOpen = (key, objs, route) => {
+  const has = r => r === 'dom-' + key || objs.some(o => r === 'obj-' + o.id);
+  return has(route) || (open.get(key) ?? has(lastRead));
 };
 // How far a domain is, as a ring, and an objective, as one dash per part.
 const ring = (n, of) => `<svg class="ring" width="20" height="20" viewBox="0 0 20 20" role="img" aria-label="${n} of ${of} done"><circle cx="10" cy="10" r="8"/>${n ? `<circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${n / of * 100} 100"/>` : ''}</svg>`;
@@ -65,14 +67,15 @@ const num = id => `<span class="num">${id.replace('-', '.')}</span>`;
 function menuGroup(g, list, route, st) {
   const at = o => route === 'obj-' + o.id;
   if (!g) return `<a class="one${at(list[0]) ? ' on' : ''}" href="#obj-${list[0].id}">${num(list[0].id)}<span>${esc(list[0].title)}</span>${ready(list[0].id) ? dashes(list, st) : ''}</a>`;
-  const on = isOpen(g, list, route, st), done = list.filter(o => st.done[o.id]).length;
+  const on = isOpen(g, list, route), done = list.filter(o => st.done[o.id]).length;
   return `<div class="sgrp${on ? ' open' : ''}" data-g="${g}"><button aria-expanded="${on}">${num(g)}<span>${esc(cert.groups[g])}</span>${dashes(list, st)}<span class="pct" aria-hidden="true">${done} of ${list.length}</span></button><div class="items">${list.map(o => `<a href="#obj-${o.id}" title="${o.id.replace('-', '.')}"${at(o) ? ' class="on"' : ''}>${ready(o.id) ? `<span class="chk${st.done[o.id] ? ' done' : ''}" role="img" aria-label="${st.done[o.id] ? 'Done' : 'Not done'}"></span>` : '<span></span>'}<span>${esc(o.title)}</span></a>`).join('')}</div></div>`;
 }
 function sidebar(route) {
+  if (/^(obj|dom)-/.test(route)) lastRead = route;
   const st = store.get();
   const doms = cert.domains.map(d => {
     const objs = cert.objectives.filter(o => o.d === d.n);
-    const on = isOpen(d.n, objs, route, st);
+    const on = isOpen(d.n, objs, route);
     const rows = groups(objs).flatMap(([, list, g]) => g ? [[g, list]] : list.map(o => ['', [o]]));
     return `<div class="dom${on ? ' open' : ''}" data-d="${d.n}" style="--dc:var(--${d.color})"><div class="dh"><a href="#dom-${d.n}"${route === 'dom-' + d.n ? ' class="on" aria-current="page"' : ''}>${ring(objs.filter(o => st.done[o.id]).length, objs.length)}<span>${esc(d.name)}</span></a><button aria-expanded="${on}" aria-label="Lessons of ${esc(d.name)}">${chev}</button></div><div class="items">${rows.map(([g, list]) => menuGroup(g, list, route, st)).join('')}</div></div>`;
   }).join('');

@@ -580,10 +580,28 @@ const SCENARIOS = [
     await go(p, '#obj-2-2a');
     assert(await p.locator('.sgrp[data-g="2-1"] .dash').isVisible() && await p.locator('.sgrp[data-g="2-1"] .dash .k').count() === 1, 'the closed objective does not show its finished part');
   }],
+  ['index.html', 'every course opens with its menu closed, from the home page and from another course, and never flashes open', async p => {
+    await p.addInitScript(() => { const look = () => { if (document.querySelector('.dom.open, .sgrp.open')) window.wasOpen = true; requestAnimationFrame(look); }; look(); });
+    const closed = async from => { await p.waitForSelector('.side .dom'); await ready(p); await p.waitForTimeout(300); assert(!await p.evaluate(() => window.wasOpen), `${p.url()} opened a list, coming from ${from}`); };
+    const pages = ['netplus.html', 'sc200.html', 'ms700.html', 'secplus.html', 'pages/az900.html'];
+    for (const page of pages) {
+      await p.goto(new URL('/index.html', p.url()).href); await ready(p);
+      await p.locator(`a[href^="${page}"]`).first().click(); await p.waitForURL(u => u.pathname === `/${page}`); await closed('the home page');
+    }
+    for (const page of pages) {
+      await p.click('.certsel'); await p.locator(`.certmenu a[href$="${page}"]`).click(); await p.waitForURL(u => u.pathname === `/${page}`); await closed('another course');
+    }
+  }, MOTION],
+  ...[['secplus.html#obj-1-1b', '#labs'], ['obj-2-2', '#exam'], ['pages/az900.html#day-3', '#practice']].map(([r, to]) => [r, 'the menu stands still when a reader goes from a lesson to a practice page', async p => {
+    const row = p.locator(`.nav a[href="${to}"]`); await row.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+    const moved = await row.evaluate(async a => { const y = a.getBoundingClientRect().top, t = performance.now(); let most = 0; a.click(); while (performance.now() - t < 900) { await new Promise(requestAnimationFrame); most = Math.max(most, Math.abs(a.getBoundingClientRect().top - y)); } return most; });
+    assert(moved < 1, `the pressed row moved ${moved}px`);
+  }, MOTION]),
   ['sc200.html#home', 'a skill group in the menu opens, closes, and stays that way on the next page', async p => {
     const shown = g => p.locator(`.sgrp[data-g="${g}"] .items`).isVisible(), tap = g => p.click(`.sgrp[data-g="${g}"] > button`);
-    assert(await shown('1-1') && !await shown('1-2'), 'only the next group should start open');
-    await tap('1-1'); await tap('1-2');
+    await p.click('.dom[data-d="1"] .dh > button');
+    assert(!await shown('1-1') && !await shown('1-2'), 'a group should not start open');
+    await tap('1-1'); await tap('1-1'); await tap('1-2');
     assert(!await shown('1-1') && await shown('1-2'), 'the buttons did not open and close');
     await go(p, '#obj-1-3a');
     assert(!await shown('1-1') && await shown('1-2') && await shown('1-3'), 'the menu forgot its state, or hid the open lesson');
