@@ -828,6 +828,9 @@ const SCENARIOS = [
     const act = async (fig, re) => { await p.click(`${fig} [data-a=check]`); await p.waitForFunction(([f, r]) => new RegExp(r).test(document.querySelector(`${f}>.kq-msg`).textContent), [fig, re]).catch(async () => assert(false, `expected ${re}, got: ${await msg(fig)}`)); };
     await p.fill(`${A} [data-f=email]`, 'nobody@example.com'); await act(A, '^Wrong email');
     for (const i of [0, 1, 2]) { await p.click(`${A} [data-i="${i}"]`); await p.click(`${A} [data-a=show]`); await act(A, '^Right'); }
+    const kept = async why => { for (const [i, t] of [[0, /^'$/], [1, /^' OR/], [2, /^lucy/]]) { await p.click(`${A} [data-i="${i}"]`); assert(t.test(await p.inputValue(`${A} [data-f=email]`)) && /^Right/.test(await msg(A)), `step ${i + 1} was cleared by ${why}`); } };
+    await kept('another step');
+    await p.reload(); await p.waitForFunction(() => document.querySelector('.bi-1>.kq-msg.ok')); await kept('a reload');
     for (const [i, re] of [[0, '^The attacker still'], [1, "^Liam O'Brien can't"], [2, '^The attacker still']]) { await p.click(`${B} [data-x="${i}"]`); await act(B, re); }
     await p.fill(`${B} textarea`, 'while (true) {}'); await act(B, '^This code does not run');
     await p.fill(`${B} textarea`, `const e = form.email.replaceAll("'", "''"), u = db.get("SELECT name, role FROM customers WHERE email = '" + e + "' AND pw_hash = '" + hash(form.password) + "'");\nreturn u ? signIn(u) : "No";`);
@@ -837,7 +840,13 @@ const SCENARIOS = [
     await p.click(`${B} [data-a=again]`);
     await p.waitForFunction(() => /^Your repair holds/.test(document.querySelector('.bi-1>.kq-msg').textContent));
     assert(Object.keys((await saved(p)).courses.secplus.labs).filter(k => k.startsWith('brk:')).length === 4, 'the tasks were not saved');
+    await p.click(`${A} [data-a=reset]`);
+    assert(!await p.locator(`${A} .done`).count() && await p.inputValue(`${A} [data-f=email]`) === '', 'Start over does not clear every step');
   }],
+  ...[[1280, 620], [1366, 660], [1536, 730]].map(([width, height]) => ['secplus.html#breakin', `both parts of the break-in lab fit a ${width} by ${height} window`, async p => {
+    await p.setViewportSize({ width, height });
+    for (const f of ['.bi-1', '.bi-fix']) { const h = await p.locator(f).evaluate(x => x.offsetHeight); assert(h <= height - 56, `${f} is ${h}px tall`); }
+  }]),
   ['secplus.html#commands', 'the command search finds a goal, and a command explains itself', async p => {
     await p.waitForSelector('#cfindq');
     await p.locator('#clist code[data-cmd="1"]').first().hover();
