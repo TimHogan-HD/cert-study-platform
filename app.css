@@ -1360,7 +1360,7 @@ table.stk td.num::before{white-space:normal}
    figure has one fixed height that fits a small laptop, so Run shows its result without scrolling, and nothing grows. */
 [data-w]:has(>.fig.kq>.kq-task){container:kqw/inline-size}
 @container kqw (min-width:620px){
-.fig.kq{position:relative;height:clamp(564px,100dvh - 100px,660px);display:grid;grid-template:"bar bar" 48px "task ed" minmax(0,1fr) "task live" auto "task run" auto "task out" minmax(0,1fr) "msg out" clamp(152px,100dvh - 540px,196px) "sch out" 40px/minmax(0,6fr) minmax(0,8fr)}
+.fig.kq{position:relative;height:clamp(564px,100dvh - 100px,660px);display:grid;grid-template:"bar bar" minmax(48px,auto) "task ed" minmax(0,1fr) "task live" auto "task run" auto "task out" minmax(0,1fr) "msg out" clamp(152px,100dvh - 540px,196px) "sch out" 40px/minmax(0,6fr) minmax(0,8fr)}
 .fig.kq>.bar{grid-area:bar}.fig.kq>.kq-task{grid-area:task;min-height:0;overflow:auto;padding:12px 14px 8px;border-right:1px solid var(--line)}.fig.kq>.kq-ed{grid-area:ed;height:auto;min-height:0}.fig.kq>.kq-live{grid-area:live}
 .fig.kq>.kq-bar{grid-area:run;flex-wrap:nowrap;gap:6px;padding:10px 12px;white-space:nowrap;border-block:1px solid var(--line)}.fig.kq>.kq-bar .btn{padding-inline:10px}.fig.kq>.kq-bar .kq-key{display:none}
 .fig.kq>.kq-msg{grid-area:msg;min-height:0;overflow:auto;padding:6px 14px;font-size:14px;line-height:20px;border-right:1px solid var(--line)}.fig.kq>:is(.kq-out,.ps-o){grid-area:out;height:auto;min-height:0;overflow:auto}.fig.kq>.ps-o span{white-space:pre-wrap}
