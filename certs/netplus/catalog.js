@@ -63,7 +63,7 @@ export default {
       ['EX-s1', 'exam', 'Quick 20 practice exam', 25, '#exam'],
       ['PB-2', 'pbq', 'PBQ lab: firewall rules and switch ports', 30, '#pbq'],
       ['PB-3', 'pbq', 'PBQ lab: drag-and-drop and exhibit items', 30, '#pbq'],
-      ['NL-1', 'lab', 'Network and packet lab: repair nine broken networks', 60, '#netlab', 'Troubleshooting is a quarter of the exam'],
+      ['NL-1', 'lab', 'Network and packet lab: repair 14 broken networks', 90, '#netlab', 'Troubleshooting is a quarter of the exam'],
     ],
     finish: [
       ['EX-s2', 'exam', 'Quick 20 practice exam', 25, '#exam'],

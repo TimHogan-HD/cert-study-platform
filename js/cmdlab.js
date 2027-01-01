@@ -15,7 +15,7 @@ export function blocks(script) {
 
 // run(at, lines) types the lines into the right console.
 export async function commandHelp(el, cert, run) {
-  const { COMMANDS, PLACES, NOT_HERE, moduleOf, match } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs();
+  const { COMMANDS, PLACES, NOT_HERE, IN_NETLAB, moduleOf, match } = await cert.commands(), { JOBS, WORDS, RULES } = await cert.jobs();
   el.innerHTML = `<h2>The commands, by what they are for</h2><div id="labfind"></div><div id="lablist"><p class="ps-kl">Point at a command, or tap it, to see what it does and where it runs. Outlined ones are in the lessons, but these consoles don't have them.</p>
 <div class="ps-ks">${COMMANDS.map(([name, a]) => `<section><h3>${esc(name)}</h3><div class="ps-k">${a.map(([c]) => `<code${NOT_HERE.has(c) ? ' class="no"' : ''}>${esc(c)}</code>`).join('')}</div></section>`).join('')}</div></div>`;
   const find = el.querySelector('#labfind');
@@ -25,7 +25,7 @@ export async function commandHelp(el, cert, run) {
     eg: ['what is my IP address', 'is a port open', 'which switch port is a PC on', 'flush DNS', 'move a PC to another VLAN'],
     intro: 'Names and addresses belong to the practice network. Put your own in their place.',
     job: 'job', none: '"gateway", "VLAN" or "DNS"',
-    code: q => `<div class="cl-j">${blocks(q).map(b => `<div class="cl-r"><span class="cl-p">${PLACES[b.at]}</span><div class="cl-c">${b.lines.map(l => `<code>${esc(l)}</code>`).join('')}</div>${b.lines.some(l => NOT_HERE.has(match(l))) ? '<small>Not in this lab</small>' : `<button type="button" class="btn sm" data-run="${esc(b.at + b.lines.join('\n'))}" aria-label="Run in ${PLACES[b.at]}">Run</button>`}</div>`).join('')}</div>`,
+    code: q => `<div class="cl-j">${blocks(q).map(b => `<div class="cl-r"><span class="cl-p">${PLACES[b.at]}</span><div class="cl-c">${b.lines.map(l => `<code>${esc(l)}</code>`).join('')}</div>${b.lines.some(l => NOT_HERE.has(match(l))) ? (b.lines.some(l => IN_NETLAB.has(match(l))) ? '<small>Runs in the <a href="#netlab">network lab</a></small>' : '<small>Not in this lab</small>') : `<button type="button" class="btn sm" data-run="${esc(b.at + b.lines.join('\n'))}" aria-label="Run in ${PLACES[b.at]}">Run</button>`}</div>`).join('')}</div>`,
     where: moduleOf, can: () => false, copy: false,
   });
   find.addEventListener('click', e => { const b = e.target.closest('[data-run]'); if (b) run(b.dataset.run[0], b.dataset.run.slice(1).split('\n')); });

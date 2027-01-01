@@ -62,7 +62,7 @@ export function encode(f) {
 const PORTS = { 22: 'SSH', 53: 'DNS', 67: 'DHCP', 68: 'DHCP', 80: 'HTTP', 443: 'HTTPS' };
 const hex = (n, w = 4) => '0x' + n.toString(16).padStart(w, '0');
 const ARPOP = { 1: 'request', 2: 'reply' }, PROTO = { 1: 'ICMP', 6: 'TCP', 17: 'UDP' };
-const ICMP = { '0,0': 'Echo (ping) reply', '8,0': 'Echo (ping) request', '3,0': 'Destination unreachable (Network unreachable)', '3,1': 'Destination unreachable (Host unreachable)', '3,3': 'Destination unreachable (Port unreachable)', '11,0': 'Time-to-live exceeded (Time to live exceeded in transit)' };
+const ICMP = { '0,0': 'Echo (ping) reply', '8,0': 'Echo (ping) request', '3,0': 'Destination unreachable (Network unreachable)', '3,1': 'Destination unreachable (Host unreachable)', '3,3': 'Destination unreachable (Port unreachable)', '3,13': 'Destination unreachable (Communication administratively filtered)', '11,0': 'Time-to-live exceeded (Time to live exceeded in transit)' };
 const OPT = { 1: 'Subnet Mask', 3: 'Router', 6: 'Domain Name Server', 12: 'Host Name', 15: 'Domain Name', 50: 'Requested IP Address', 51: 'IP Address Lease Time', 53: 'DHCP Message Type', 54: 'DHCP Server Identifier', 55: 'Parameter Request List', 61: 'Client identifier' };
 
 /* Returns { proto, info, src, dst, len, layers, f }. A layer is { name, sum, at, len, rows: [{ t, at, len, k }] }: at and len

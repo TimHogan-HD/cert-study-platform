@@ -1,7 +1,7 @@
 // The network and packet lab: place devices, cable them, set them up in the consoles of js/net/, and read what crosses
 // every cable. model.js holds the networks, sim.js runs them, analyzer.js shows the packets. The network is kept in this
 // browser under csp-netlab.
-import { KINDS, MAX, STARTS, kindOf, addDevice, services, poolFor, portsOf, portName, linkAt, freePort, connect, removeDevice } from './model.js';
+import { KINDS, MAX, STARTS, SITES, TRANSIT, LINES, lineOf, kindOf, addDevice, services, poolFor, portsOf, portName, linkAt, freePort, connect, removeDevice } from './model.js';
 import { makeSim } from './sim.js';
 import { mountAnalyzer, tint } from './analyzer.js';
 import { dissect } from './packets.js';
@@ -15,6 +15,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const IC = {
   pc: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>', server: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h7"/>',
   switch: '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h12l-2.5-2M18 13.5H6l2.5 2"/>', router: '<circle cx="12" cy="12" r="9"/><path d="M12 6v12M6 12h12M10 8l2-2 2 2M10 16l2 2 2-2"/>',
+  internet: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.6a5 5 0 0 1-.6 9.9z"/>',
 };
 const icon = k => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const NW = 104, NH = 74; // size of a device on the drawing
@@ -37,7 +38,7 @@ ${done ? '' : FIRSTS}${FIX}<div class="fig nl-net"><div class="bar"><b>Your netw
 <div class="nl-map"><svg></svg></div>
 <div class="nl-say" role="status"></div><div class="nl-dev"></div></div>
 <div class="nl-pk"></div>
-${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what it leaves out</summary><div><ul><li><b>Done for real:</b> ARP, switching with MAC tables, VLANs and trunks, spanning tree, routing with static routes, TTL, ping and traceroute, DHCP with a relay, DNS, TCP and HTTP. A packet arrives only if every step on its way works.</li><li><b>Left out for now:</b> the internet, NAT, access lists, Wi-Fi, IPv6, routing protocols and HTTPS.</li><li><b>Simpler than real life:</b> spanning tree is worked out at once and is the same for every VLAN, the DNS server knows every device by its name, and Windows lets pings in.</li></ul></div></details></div>`;
+${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what it leaves out</summary><div><ul><li><b>Done for real:</b> ARP, switching with MAC tables, VLANs and trunks, spanning tree, routing with static routes, TTL, ping and traceroute, DHCP with a relay, DNS, TCP, HTTP, NAT with its table, and access lists. A packet arrives only if every step on its way works.</li><li><b>The internet here</b> is one provider and a few sites. Their web pages, names and addresses are examples, except 8.8.8.8 and 1.1.1.1, and no packet leaves your browser.</li><li><b>Left out for now:</b> Wi-Fi, IPv6, routing protocols and HTTPS.</li><li><b>Simpler than real life:</b> spanning tree is worked out at once and is the same for every VLAN, the DNS server knows every device by its name and asks 8.8.8.8 for the rest, and Windows lets pings in.</li></ul></div></details></div>`;
   const $ = s => v.querySelector(s), map = $('.nl-map'), svg = $('.nl-map svg'), dev = $('.nl-dev');
   let net, sim, lab, mission = null /* the broken network being repaired */, sel = null, mode = null, from = null, cable = null, undo = null, tab = 'console', shown = 0 /* the last frame that the list has: a packet appears when its dot arrives */, busy = null, dropsAt = 0, told = 0; // told: how many drops the reader has heard of
 
@@ -57,7 +58,7 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
   // ---------- the drawing ----------
   const H = () => map.clientHeight, W = () => map.clientWidth;
   const pos = d => ({ x: Math.round(Math.max(NW / 2 + 6, Math.min(W() - NW / 2 - 6, d.x * W()))), y: Math.round(Math.max(NH / 2 + 6, Math.min(H() - NH / 2 - 6, d.y * H()))) });
-  const face = d => { if (d.nics) return d.nics[0].ip || 'no address'; const on = sim.neighbours(d.label).length; return d.ports ? `${on} of ${portsOf(d).length} ports` : Object.values(d.ifs).filter(i => i.ip).length + ' addresses'; };
+  const face = d => { if (d.nics) return d.nics[0].ip || 'no address'; const on = sim.neighbours(d.label).length; return d.kind === 'inet' ? `${on} of ${LINES} lines` : d.ports ? `${on} of ${portsOf(d).length} ports` : Object.values(d.ifs).filter(i => i.ip).length + ' addresses'; };
   // Where a cable leaves the box of a device, and a point `far` pixels further on.
   function edge(a, b, far = 0) { const dx = b.x - a.x, dy = b.y - a.y, k = Math.min(dx ? (NW / 2 + 1) / Math.abs(dx) : 9, dy ? (NH / 2 + 1) / Math.abs(dy) : 9), len = Math.hypot(dx, dy) || 1; return { x: a.x + dx * k + dx / len * far, y: a.y + dy * k + dy / len * far }; }
   function draw() {
@@ -75,7 +76,7 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
     }
     for (const [l, A, B, len] of ends) {
       for (const [[k, p], X, Y] of [[l.a, A, B], [l.b, B, A]]) {
-        if (net.devices[k].nics) continue;
+        if (net.devices[k].nics || net.devices[k].kind === 'inet') continue;
         const t = short ? p.replace('Gi', '') : p, w = t.length * 7.3 + 8; // a port's name slides along its cable until it has room
         for (let d = 20; d < len / 2; d += 12) { const e = edge(X, Y, d), x = e.x - w / 2, y = e.y - 9; if (x < 2 || x + w > W() - 2 || hits(x, y, w, 18)) continue; taken.push([x, y, w, 18]); tags += `<g class="nl-p"><rect x="${x}" y="${y}" width="${w}" height="18" rx="4"/><text x="${e.x}" y="${e.y + 4.5}">${t}</text></g>`; break; }
       }
@@ -89,7 +90,7 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
     }
     map.classList.toggle('wire', mode === 'cable'); let e = map.querySelector('.nl-none'); const none = !Object.keys(net.devices).length;
     if (none && !e) map.insertAdjacentHTML('beforeend', '<p class="nl-none">Add a device to start. Drag it where you want it.</p>'); else if (!none && e) e.remove();
-    const c = $('[data-a=cable]'); c.setAttribute('aria-pressed', mode === 'cable'); c.classList.toggle('pri', mode === 'cable'); $('[data-a=remove]').disabled = !sel; v.querySelectorAll('[data-add]').forEach(b => { b.disabled = Object.keys(net.devices).length >= MAX; });
+    const c = $('[data-a=cable]'); c.setAttribute('aria-pressed', mode === 'cable'); c.classList.toggle('pri', mode === 'cable'); $('[data-a=remove]').disabled = !sel; v.querySelectorAll('[data-add]').forEach(b => { b.disabled = Object.keys(net.devices).length >= MAX || !!net.devices[KINDS[b.dataset.add].only]; });
   }
   const say = (html, act) => { $('.nl-say').innerHTML = `<span>${html}</span>${act ? `<button class="btn sm" data-a="${act[0]}">${act[1]}</button>` : ''}`; };
   const idle = () => say(mode === 'cable' ? (from ? `Now tap the device at the other end of the cable from ${from}.` : 'Tap the first device, then the second.') : Object.keys(net.devices).length ? 'Tap a device to open it, or a cable to see its packets.' : 'The Small office is ready to use. Or build your own.');
@@ -98,14 +99,14 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
   const before = what => { undo = { net: JSON.stringify(net), cable, what }; };
   function changed(text, act) { const woke = sim.settle(); draw(); panel(); keep(); if (text) say(text + (woke.length ? ` ${woke.join(' and ')} asked for an address.` : ''), act); play(); }
   function add(kind, x, y) {
-    if (Object.keys(net.devices).length >= MAX) return;
+    if (Object.keys(net.devices).length >= MAX || net.devices[KINDS[kind].only]) return;
     if (x === undefined) { // the first free spot
       const used = Object.values(net.devices).map(pos), at = [], room = ([a, b]) => { const p = pos({ x: a, y: b }); return Math.min(1, ...used.map(u => Math.max(Math.abs(u.x - p.x) / (NW + 10), Math.abs(u.y - p.y) / (NH + 14)))); }; // 1: clear of every box
       for (const fy of [.5, .86, .11]) for (const fx of [.5, .25, .75, .1, .9]) at.push([fx, fy]); for (let b = 0; b <= 1; b += .02) for (let a = 0; a <= 1; a += .05) at.push([a, b]);
       [x, y] = at.reduce((best, c) => (room(c) > room(best) ? c : best));
     }
     const k = addDevice(net, kind, x, y); sel = ['dev', k]; tab = 'console'; undo = null; if (mode) from = null;
-    changed(`${k} is added. ${kind === 'router' ? 'Its interfaces are shut down until you turn them on.' : 'Press Cable to connect it.'}`);
+    changed(`${k} is added. ${kind === 'router' ? 'Its interfaces are shut down until you turn them on.' : kind === 'internet' ? 'Press Cable to connect it to a router.' : 'Press Cable to connect it.'}`);
   }
   function wire(k) {
     if (!freePort(net, k)) return say(`${k} has no free port.`);
@@ -151,25 +152,47 @@ ${done ? FIRSTS : ''}<details class="deep"><summary>What this lab does, and what
     if (a === 'cable') { mode = mode ? null : 'cable'; from = null; draw(); idle(); }
     if (a === 'remove') remove();
     if (a === 'undo' && undo) { const u = undo; undo = null; const n = JSON.parse(u.net); n.cable = u.cable; stopDots(); open(n); say(`${u.what} is back.`); }
-    if (a === 'load') { if (mission) leave(); const s = STARTS.find(x => x.id === $('.nl-st select').value); before('Your network'); stopDots(); open(s.make()); say(`${s.t}: ${s.d.toLowerCase()}.`, ['undo', 'Undo']); }
+    if (a === 'load') { if (mission) leave(); const s = STARTS.find(x => x.id === $('.nl-st select').value); before('Your network'); stopDots(); open(s.make()); say(`${s.t}: ${s.d[0].toLowerCase()}${s.d.slice(1)}.`, ['undo', 'Undo']); }
     if (a === 'why') { const seen = new Set(), t = why().filter(d => !seen.has(d.dev + d.why) && seen.add(d.dev + d.why)).slice(0, 5); $('.nl-say').innerHTML = `<ol>${t.map(d => `<li><b>${esc(d.dev)}</b>: ${esc(d.why)}.</li>`).join('')}</ol>`; }
   });
   const why = () => sim.drops.slice(dropsAt);
 
   // ---------- the panel of a device or a cable ----------
-  const cmds = d => { const srv = Object.values(net.devices).find(x => x.svc && x !== d), pc = Object.values(net.devices).find(x => x.kind === 'win' && x !== d), to = (srv || pc)?.label.toLowerCase(); return {
-    pc: ['ipconfig /all', ...(to ? [`ping ${to}`, `tracert ${to}`] : []), ...(srv ? [`curl http://${to}`] : []), 'arp -a', 'ipconfig /renew'], server: ['ip a', 'ip route', ...(pc ? [`ping -c 2 ${pc.label.toLowerCase()}`] : []), 'ss -tulpn'],
-    switch: ['enable', 'show vlan brief', 'show interfaces status', 'show mac address-table', 'show interfaces trunk'], router: ['enable', 'show ip interface brief', 'show ip route', 'show arp'] }[kindOf(d)]; };
+  const cmds = d => { const srv = Object.values(net.devices).find(x => x.svc && x !== d), pc = Object.values(net.devices).find(x => x.kind === 'win' && x !== d), to = (srv || pc)?.label.toLowerCase(), www = net.devices.Internet; return {
+    pc: ['ipconfig /all', ...(to ? [`ping ${to}`, `tracert ${to}`] : []), ...(srv ? [`curl http://${to}`] : []), ...(www ? ['curl http://www.example.com', 'tracert www.example.com'] : ['arp -a']), 'ipconfig /renew'], server: ['ip a', 'ip route', ...(pc ? [`ping -c 2 ${pc.label.toLowerCase()}`] : []), 'ss -tulpn'],
+    switch: ['enable', 'show vlan brief', 'show interfaces status', 'show mac address-table', 'show interfaces trunk'], router: ['enable', 'show ip interface brief', 'show ip route', 'show arp', ...(Object.values(d.ifs || {}).some(i => i.nat) ? ['show ip nat translations'] : []), ...(Object.keys(d.acls || {}).length ? ['show ip access-lists'] : [])] }[kindOf(d)]; };
   function panel() {
     if (!sel) { dev.innerHTML = ''; return; }
     if (sel[0] === 'cable') return cablePanel(net.links.find(l => l.id === sel[1]));
-    const d = net.devices[sel[1]], K = KINDS[kindOf(d)];
+    const d = net.devices[sel[1]], K = KINDS[kindOf(d)]; if (d.kind === 'inet') return provider(d);
     dev.innerHTML = `<div class="nl-t"><b>${esc(d.label)}</b><span>${K.name}, ${K.os}</span><div class="seg" role="group" aria-label="View">${[['console', 'Console'], ['set', d.nics ? 'Settings' : 'Ports']].map(([k, t]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div></div><div class="nl-x"></div>`;
     dev.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { tab = b.dataset.t; panel(); }; });
     const x = dev.querySelector('.nl-x');
     if (tab === 'console') return mountConsole(x, { lab, devices: [d.label], names: { [d.label]: `${esc(d.label)} · ${K.os}` }, screens: lab.screens, hist: lab.hist, cmds: cmds(d), fast: calm(), onRun: () => { const woke = sim.settle(); draw(); keep(); if (woke.length) play(); } });
     if (!d.nics) return ports(x, d);
     hostForm(x, d);
+  }
+  /* The internet has no console: this says what the provider gives, what can be reached, and how to connect a router to it. */
+  function provider(d) {
+    const used = Array.from({ length: LINES }, (_, n) => n + 1), me = net.links.find(l => l.a[0] === d.label || l.b[0] === d.label), [far, line] = !me ? [] : me.a[0] === d.label ? [me.b, me.a[1]] : [me.a, me.b[1]];
+    const q = lineOf(line ? +line.split(' ')[1] : 1), r = far && net.devices[far[0]].ifs ? far[1].toLowerCase() : 'gi0/1';
+    const row = (c, k) => `<tr>${c.map((t, i) => `<td data-k="${k[i]}">${esc(t)}</td>`).join('')}</tr>`, K1 = ['Line', 'Goes to', 'Your router\'s address', 'Gateway'], K2 = ['Name', 'Address', 'Kind'];
+    const table = (k, rows) => `<table class="t"><thead><tr>${k.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(c => row(c, k)).join('')}</tbody></table>`;
+    dev.innerHTML = `<div class="nl-t"><b>Internet</b><span>Your provider, and the sites behind it</span></div><div class="nl-x"><div class="nl-g nl-in"><div><h4>What your provider gives you</h4><p>Each line has 8 public addresses, mask 255.255.255.248. A PC on a line gets one of them by itself.</p>${table(K1, used.map(n => [`Line ${n}`, where(d.label, `Line ${n}`) || 'free', lineOf(n).you, lineOf(n).gw]))}
+<h4>What you can reach</h4>${table(K2, Object.entries(SITES).filter(([ip]) => ip !== TRANSIT).map(([ip, s]) => [s.name, ip, s.http ? 'Web page' : 'DNS server']))}</div>
+<div class="nl-how"><h4>Connect a router</h4><ul><li><b>A public address</b> on the interface to the internet.</li><li><b>A default route</b> to the provider, for everything it does not know.</li><li><b>NAT</b>, because private addresses get no answer from the internet.</li></ul><pre>enable
+configure terminal
+interface ${r}
+ip address ${q.you} 255.255.255.248
+ip nat outside
+no shutdown
+interface gi0/0.10
+ip nat inside
+exit
+ip route 0.0.0.0 0.0.0.0 ${q.gw}
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface ${r} overload
+end</pre><p>In the small office, gi0/0.10 is the users. Mark gi0/0.20, the server, as inside too: it looks up names for everybody.</p></div></div></div>`;
   }
   const where = (k, p) => { const l = linkAt(net, k, p); if (!l) return ''; const o = l.a[0] === k && l.a[1] === p ? l.b : l.a; return `${o[0]}${net.devices[o[0]].nics ? '' : ' ' + o[1]}`; };
   function ports(x, d) {
@@ -216,8 +239,9 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
     head: '<label class="nl-st"><span>Cable</span><select aria-label="Cable"></select></label>',
     clear: () => { stopDots(); sim.clear(); dropsAt = told = 0; packets(); }, goTo: (id, no) => { look(id); pa.choose(no); }, onFilter: () => tick(),
     path(no) {
+      const end = (p, w) => { const ip = p.f[`ip.${w}`]?.[0], n = p.f[`tcp.${w}port`]?.[0] ?? p.f[`udp.${w}port`]?.[0]; return ip && (n === undefined ? ip : `${ip}:${n}`); };
       const f = sim.frames.find(x => x.no === no), who = byId(), nm = m => (who[m] ? `${who[m]} ${m.slice(-5)}` : m === 'ff:ff:ff:ff:ff:ff' ? 'Broadcast' : m);
-      return sim.frames.filter(x => x.pid === f?.pid && x.no <= shown).map(x => { const p = dissect(x.bytes); return { cable: x.link, no: x.no, from: x.from, to: x.to, src: nm(p.f['eth.src'][0]), dst: nm(p.f['eth.dst'][0]), vlan: p.f['vlan.id']?.[0], ttl: p.f['ip.ttl']?.[0], on: x.no === no }; });
+      return sim.frames.filter(x => x.pid === f?.pid && x.no <= shown).map(x => { const p = dissect(x.bytes); return { cable: x.link, no: x.no, from: x.from, to: x.to, src: nm(p.f['eth.src'][0]), dst: nm(p.f['eth.dst'][0]), vlan: p.f['vlan.id']?.[0], ttl: p.f['ip.ttl']?.[0], sip: end(p, 'src'), dip: end(p, 'dst'), on: x.no === no }; });
     },
   });
   $('.nl-pk select').onchange = e => look(e.target.value);

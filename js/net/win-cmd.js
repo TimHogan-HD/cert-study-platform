@@ -104,7 +104,7 @@ export function cmdCommands(E, dev) {
       if (p.ok) {
         const tm = p.local ? 0 : jitter(p.rtt);
         times.push(tm); got++;
-        const ttl = ttlBase(tg.ip) - Math.max(0, (p.hops || []).length - 1);
+        const ttl = p.ttl ?? ttlBase(tg.ip) - Math.max(0, (p.hops || []).length - 1);
         out.push(`Reply from ${tg.ip}: bytes=${size} time${tm < 1 ? '<1' : '=' + tm}ms TTL=${p.local ? 128 : ttl}`);
       } else if (p.fail === 'noroute' || p.fail === 'linkdown') { out.push('PING: transmit failed. General failure.'); lost++; }
       else if (p.fail === 'arp') { const from = p.at === dev ? p.from : (p.hops[0] || {}).ip; out.push(`Reply from ${from}: Destination host unreachable.`); got++; }
@@ -283,7 +283,7 @@ export function cmdCommands(E, dev) {
     if (c.state === 'unreach' || c.state === 'filtered') return [wait(2500), err(`curl: (28) Failed to connect to ${m[2]} port ${port} after 21046 ms: Could not connect to server`)];
     if (c.state === 'closed') return err(`curl: (7) Failed to connect to ${m[2]} port ${port} after 2 ms: Could not connect to server`);
     if (c.page) { const [head, body] = c.page.replace(/\r/g, '').split('\n\n'); return I ? head : body; }
-    const o = E.owner(tg.ip); const h = o.startsWith('INET') ? E.net.inet.hosts[tg.ip].http : E.net.devices[o].http;
+    const o = E.owner(tg.ip) || ''; const h = o.startsWith('INET') ? E.net.inet.hosts[tg.ip].http : E.net.devices[o]?.http;
     const head = `HTTP/1.1 200 OK\nServer: ${h ? h.server : 'unknown'}\nContent-Type: text/html; charset=UTF-8\nContent-Length: 1256\nConnection: keep-alive`;
     return I ? head : `<!doctype html>\n<html><head><title>${h ? h.title : ''}</title></head>\n<body><h1>${h ? h.title : 'It works'}</h1></body></html>`;
   }

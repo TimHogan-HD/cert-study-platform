@@ -2,21 +2,25 @@
 // if every frame of it finds its way, so a wrong VLAN, mask or route fails here for the same reason as on real equipment.
 // Every frame on every cable is kept as bytes (packets.js) for the analyzer. The object that makeSim() returns answers the
 // same calls as js/net/engine.js, so the consoles of js/net/ work on both. What it leaves out is listed in page.js.
-import { ip2n, n2ip, inNet, isIp, isApipa, mask2ip, pmask, bcast } from '../net/ip.js';
+import { ip2n, n2ip, inNet, isIp, isApipa, isPrivate, mask2ip, pmask, bcast } from '../net/ip.js';
+import { decide, ruleText } from '../net/acl.js';
 import { macDash } from '../net/common.js';
 import { encode, BCAST } from './packets.js';
-import { linkAt, portsOf } from './model.js';
+import { linkAt, portsOf, SITES, TRANSIT, lineOf } from './model.js';
+import { makeNat } from './nat.js';
 
 const norm = m => macDash(m).toLowerCase().replace(/-/g, ':'), ZERO = '00:00:00:00:00:00', ANY = '0.0.0.0', ALL = '255.255.255.255';
 const KEEP = 4000; // frames kept
-const TTL = { win: 128, linux: 64, 'ios-sw': 255, 'ios-rtr': 255 };
+const TTL = { win: 128, linux: 64, 'ios-sw': 255, 'ios-rtr': 255, inet: 255 };
 
 export function makeSim(net) {
   const D = () => net.devices, rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const epoch = Date.now(), frames = [], drops = [];
   let clock = 0, queue = [], order = 0, no = 0, pid = 0, ipid = rand(1000, 30000), muted = false, depth = 0, lastPing = -9;
   const macs = {}, waiting = new Set(), pending = new Map(), conns = new Map(), seen = {}; // macs: what each switch has learned, 'vlan|mac' to port
+  const hits = {}, hitKey = (dev, name, rule) => `${dev}|${name}|${rule.seq} ${ruleText(rule)}`; // how often each rule of each access list matched
   const api = { frames, drops, epoch, onchange: null };
+  const nat = makeNat({ dev: k => D()[k], now: () => Math.max(clock, (Date.now() - epoch) / 1000), ifs: k => ifs(k), listed: (k, list, p) => permits(k, list, p).ok });
 
   // ---------- time ----------
   const at = (dt, fn) => { const e = { t: clock + dt, o: order++, fn }; queue.push(e); return e; };
@@ -36,8 +40,8 @@ export function makeSim(net) {
   /* Answers a question about the network ("can it reach it?") and leaves no trace: no frames, nothing learned. */
   function quiet(fn) {
     if (muted) return fn();
-    const keep = JSON.stringify([macs, Object.entries(D()).map(([k, d]) => [k, d.arp])]), c = clock;
-    muted = true; try { return op(fn); } finally { muted = false; clock = c; const [m, a] = JSON.parse(keep); Object.keys(macs).forEach(k => delete macs[k]); Object.assign(macs, m); a.forEach(([k, v]) => { D()[k].arp = v; }); }
+    const keep = JSON.stringify([macs, Object.entries(D()).map(([k, d]) => [k, d.arp]), hits, nat.tables]), c = clock;
+    muted = true; try { return op(fn); } finally { muted = false; clock = c; const [m, a, h, t] = JSON.parse(keep); for (const [o, was] of [[macs, m], [hits, h], [nat.tables, t]]) { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, was); } a.forEach(([k, v]) => { D()[k].arp = v; }); }
   }
   /* Waits for the packet that `take` accepts, sending again at the given times. Returns what take returned, or the failure. */
   function wait(w, send, tries, limit) {
@@ -62,7 +66,7 @@ export function makeSim(net) {
       }
       if (d.ports) { const t = macs[k] ||= {}; for (const [e, p] of Object.entries(t)) if (!portUp(k, p) || !carries(d, p, +e.split('|')[0])) delete t[e]; }
     }
-    const real = new Set(allIfs().map(i => `${i.ip}|${i.mac}`)); // an address that moved or left runs out of every ARP table
+    const real = new Set(allIfs().flatMap(i => [i.ip, ...(i.nat ? nat.owned(i.dev, i) : [])].map(ip => `${ip}|${i.mac}`))); // an address that moved or left runs out of every ARP table
     for (const d of Object.values(D())) for (const [ip, m] of Object.entries(d.arp)) if (!real.has(`${ip}|${norm(m)}`)) delete d.arp[ip];
     for (const k of Object.keys(macs)) if (!D()[k]) delete macs[k];
     blocked = tree();
@@ -119,7 +123,7 @@ export function makeSim(net) {
     const d = D()[dev];
     if (d.nics) { const n = d.nics[0]; return [{ dev, name: n.name, port: 'eth0', vlan: 0, ip: n.ip, prefix: n.prefix, mac: norm(n.mac), up: portUp(dev, 'eth0') }]; }
     if (d.ports) return Object.entries(d.svi).map(([v, s]) => ({ dev, name: 'Vlan' + v, svi: +v, ip: s.ip, prefix: s.prefix, mac: norm(d.mac), up: !s.shut && !!d.vlans[v] && Object.keys(d.ports).some(p => portUp(dev, p) && carries(d, p, +v)) }));
-    return Object.entries(d.ifs).filter(([, i]) => i.phys || i.dot1q).map(([name, i]) => { const p = i.parent || name; return { dev, name, port: p, vlan: i.dot1q || 0, ip: i.ip, prefix: i.prefix, mac: norm(d.ifs[p].mac), up: !i.shut && portUp(dev, p), helper: i.helper }; });
+    return Object.entries(d.ifs).filter(([, i]) => i.phys || i.dot1q).map(([name, i]) => { const p = i.parent || name; return { dev, name, port: p, vlan: i.dot1q || 0, ip: i.ip, prefix: i.prefix, mac: norm(d.ifs[p].mac), up: !i.shut && portUp(dev, p), helper: i.helper, nat: i.nat, acl: i.acl }; });
   }
   const allIfs = () => Object.keys(D()).flatMap(ifs).filter(i => i.ip);
   const isRouter = dev => D()[dev].kind === 'ios-rtr';
@@ -154,47 +158,82 @@ export function makeSim(net) {
     if (f.dst !== BCAST && f.dst !== i.mac) return; // meant for someone else: the network card ignores it
     if (f.arp) {
       const a = f.arp; if (!i.ip) return;
-      if (a.op === 1 && a.tip === i.ip && a.sip !== i.ip) {
+      if (a.op === 1 && a.sip !== i.ip && (a.tip === i.ip || (i.nat && nat.owned(dev, i).includes(a.tip)))) {
         if (!inNet(a.sip, i.ip, i.prefix)) return drop(dev, `${a.sip} asks for its address from outside ${n2ip(ip2n(i.ip) & pmask(i.prefix))}/${i.prefix}, so it gives no answer`, f);
-        learn(dev, a.sip, a.smac); out(i, { dst: a.smac, src: i.mac, arp: { op: 2, smac: i.mac, sip: i.ip, tmac: a.smac, tip: a.sip }, pid: ++pid });
+        learn(dev, a.sip, a.smac); out(i, { dst: a.smac, src: i.mac, arp: { op: 2, smac: i.mac, sip: a.tip, tmac: a.smac, tip: a.sip }, pid: ++pid });
       } else if (a.op === 2 && a.tip === i.ip) learn(dev, a.sip, a.smac);
       return;
     }
-    const p = f.ip;
+    const was = f.ip; let p = was;
+    if (isRouter(dev)) { if (blocks(dev, i, 'in', p, p)) return; if (i.nat === 'outside') p = nat.incoming(dev, i, p); }
     if (p.udp?.data?.dhcp) return dhcpIn(dev, i, p);
     if (ifs(dev).some(x => x.ip === p.dst) || (i.ip && p.dst === bcast(i.ip, i.prefix))) return deliver(dev, i, p);
-    if (isRouter(dev)) return forward(dev, i, p);
+    if (isRouter(dev)) return forward(dev, i, p, was);
+    if (D()[dev].kind === 'inet') return internet(dev, i, p);
     drop(dev, `the packet is for ${p.dst}, which is not its address`, p);
   }
-  const icmpError = (dev, i, p, type, code) => { if (!p.icmp || p.icmp.type === 8) sendIp(dev, pkt(i.ip, p.src, { icmp: { type, code, orig: p } }, dev)); };
-  function forward(dev, i, p) {
-    if (p.ttl <= 1) { icmpError(dev, i, p, 11, 0); return drop(dev, 'its time to live ran out (TTL 0)', p, true); }
-    if (!route(dev, p.dst)) { icmpError(dev, i, p, 3, 0); return drop(dev, `it has no route to ${p.dst}`, p); }
-    p.hops?.push(i.ip);
-    sendIp(dev, { ...p, ttl: p.ttl - 1 }, () => icmpError(dev, i, p, 3, 1));
+  const icmpError = (dev, i, p, type, code, ttl) => { if (!p.icmp || p.icmp.type === 8) sendIp(dev, { ...pkt(i.ip, p.src, { icmp: { type, code, orig: p } }, dev), ...(ttl ? { ttl } : {}) }); };
+  /* Does this access list let the packet through? Counts the rule that decided. */
+  function permits(dev, name, p) {
+    const r = decide(D()[dev].acls?.[name], p); if (r.rule) { const k = hitKey(dev, name, r.rule); hits[k] = (hits[k] || 0) + 1; }
+    return r;
   }
-  function deliver(dev, i, p) {
-    const d = D()[dev], back = body => sendIp(dev, pkt(p.dst, p.src, body, dev));
+  /* The access list on an interface, for packets that come in or go out there. was: the packet as it arrived, for the answer to its sender. */
+  function blocks(dev, i, way, p, was, from = i) {
+    const name = i.acl?.[way]; if (!name) return false;
+    const r = permits(dev, name, p); if (r.ok) return false;
+    drop(dev, `access list ${name} (${i.name}, ${way}) blocks it. ${r.rule ? `Rule ${r.rule.seq} decides: ${ruleText(r.rule).replace(/ +/g, ' ')}` : 'No rule fits, and every list ends with a hidden deny'}`, p);
+    if (was.dst !== ALL) icmpError(dev, from, was, 3, 13);
+    return true;
+  }
+  /* On its way through a router: the route first, then NAT, then the access list of the interface where it leaves. was: as it arrived. */
+  function forward(dev, i, p, was = p) {
+    if (p.ttl <= 1) { icmpError(dev, i, was, 11, 0); return drop(dev, 'its time to live ran out (TTL 0)', p, true); }
+    const r = route(dev, p.dst); if (!r) { icmpError(dev, i, was, 3, 0); return drop(dev, `it has no route to ${p.dst}`, p); }
+    p.hops?.push(i.ip); let q = { ...p, ttl: p.ttl - 1 };
+    if (i.nat === 'inside' && r.i.nat === 'outside') { q = nat.outgoing(dev, r.i, q); if (q.full) { icmpError(dev, i, was, 3, 1); return drop(dev, `every address of the NAT pool ${q.full} is in use`, p); } }
+    if (isRouter(dev) && blocks(dev, r.i, 'out', q, was, i)) return;
+    sendIp(dev, q, () => icmpError(dev, i, was, 3, 1));
+  }
+  /* The provider and everything behind it. Two routers stand between a customer line and a site. */
+  function internet(dev, i, p) {
+    if (isPrivate(p.src)) return drop(dev, `the packet comes from ${p.src}, a private address. No answer could find its way back, so the provider drops it. The router needs NAT`, p);
+    if (!SITES[p.dst]) {
+      if (ifs(dev).some(x => inNet(p.dst, x.ip, x.prefix))) return forward(dev, i, p); // another customer
+      icmpError(dev, i, p, 3, 0); return drop(dev, isPrivate(p.dst) ? `${p.dst} is a private address, and those do not exist on the internet` : `nothing in this lab's internet has the address ${p.dst}`, p);
+    }
+    if (p.ttl <= 1) { icmpError(dev, i, p, 11, 0); return drop(dev, 'its time to live ran out (TTL 0)', p, true); }
+    p.hops?.push(i.ip); const site = SITES[p.dst], core = p.dst === TRANSIT;
+    if (p.ttl <= 2 && !core) { at(SITES[TRANSIT].ms / 1000, () => icmpError(dev, { ip: TRANSIT }, p, 11, 0, 254)); return drop(dev, 'its time to live ran out (TTL 0)', p, true); }
+    if (!core) p.hops?.push(TRANSIT);
+    at(site.ms / 1000, () => deliver(dev, { ip: p.dst }, { ...p, ttl: p.ttl - (core ? 1 : 2) }, site, core ? 63 : 62));
+  }
+  /* The packet is for this device, or for a site (h) of the internet, whose answers arrive with the TTL that is left then. */
+  function deliver(dev, i, p, h = D()[dev], ttl) {
+    const back = (body, more) => sendIp(dev, { ...pkt(p.dst, p.src, body, dev), ...(ttl ? { ttl } : {}), ...more });
     if (p.icmp) {
       if (p.icmp.type !== 8) return answer(dev, p);
-      if (d.fw?.icmp === false) return drop(dev, 'its firewall blocks ping', p);
+      if (h.fw?.icmp === false) return drop(dev, 'its firewall blocks ping', p);
       return back({ icmp: { ...p.icmp, type: 0 } });
     }
     if (p.udp) {
       const q = p.udp.data?.dns; if (answer(dev, p)) return;
-      if (q && !q.reply && p.udp.dport === 53 && d.svc?.dns) return back({ udp: { sport: 53, dport: p.udp.sport, data: { dns: { ...q, reply: true, ...lookup(q.q, q.type) } } } });
+      if (q && !q.reply && p.udp.dport === 53 && h.svc?.dns) {
+        const say = a => back({ udp: { sport: 53, dport: p.udp.sport, data: { dns: { ...q, reply: true, ...a } } } });
+        return ttl ? say(publicDns(q.q, q.type)) : asksOutside(dev, q.q, q.type) ? ask(dev, p, q, say) : say(lookup(q.q, q.type));
+      }
       drop(dev, `nothing listens on UDP port ${p.udp.dport}`, p, p.udp.dport !== 53);
-      return icmpError(dev, i, p, 3, 3);
+      return icmpError(dev, i, p, 3, 3, ttl);
     }
-    if (!answer(dev, p)) server(dev, p);
+    if (!answer(dev, p)) server(dev, p, h, back);
   }
   /* Gives a packet to the command that is waiting for it. */
   function answer(dev, p) { for (const w of waiting) if (w.dev === dev && !w.out) { const o = w.take(p); if (o) { if (o !== true) w.out = o; return true; } } return false; }
 
   // ---------- TCP and the web server ----------
   const connKey = p => `${p.dst}:${p.tcp.dport}|${p.src}:${p.tcp.sport}`;
-  function server(dev, p) {
-    const d = D()[dev], t = p.tcp, k = connKey(p), c = conns.get(k), back = (flags, seq, ack, data) => sendIp(dev, { ...pkt(p.dst, p.src, { tcp: { sport: t.dport, dport: t.sport, flags, seq, ack, data, win: 64240 } }, dev), df: true });
+  function server(dev, p, d, reply) {
+    const t = p.tcp, k = connKey(p), c = conns.get(k), back = (flags, seq, ack, data) => reply({ tcp: { sport: t.dport, dport: t.sport, flags, seq, ack, data, win: 64240 } }, { df: true });
     if (t.flags === 'S') {
       const open = (d.listen || (d.kind.startsWith('ios') ? [[22]] : [])).some(l => l[0] === t.dport), allowed = !d.fw || d.fw.allow.includes(t.dport);
       if (!allowed && d.kind === 'win') return drop(dev, `its firewall drops TCP port ${t.dport} and says nothing`, p);
@@ -249,28 +288,29 @@ export function makeSim(net) {
     const mine = o => o && (udp ? o.udp?.dport === port && o.src === src : o.icmp?.id === id && o.icmp?.seq === seq);
     const w = { dev, take: p => {
       const i = p.icmp; if (!i) return false;
-      if (!udp && i.type === 0 && i.id === id && i.seq === seq) return { ok: true };
+      if (!udp && i.type === 0 && i.id === id && i.seq === seq) return { ok: true, ttl: p.ttl };
       if (!i.orig || !mine(i.orig)) return false;
       if (i.type === 11) return { by: p.src, fail: 'ttl' };
       if (i.code === 3) return { ok: true };
-      return { by: p.src, fail: i.code ? 'arp' : 'netunreach' };
+      return { by: p.src, fail: i.code === 1 ? 'arp' : 'netunreach', filtered: i.code === 13 };
     } };
     const body = udp ? { udp: { sport: 40000 + (id & 1023), dport: port, data: { zeros: 32 } } } : { icmp: { type: 8, id, seq } };
     const r = wait(w, () => { const p = pkt(src, dst, body, dev); sendIp(dev, { ...p, ttl: ttl || p.ttl, hops }, (why, x) => { w.out ??= { ...cant(dev, why, x), dead: true }; }); }, [], 4);
     if (r.dead) return r;
     const ms = (clock - t0) * 1000;
-    if (r.ok) return { ok: true, hops: hopList(hops, dst), rtt: ms, local: owner(dst) === dev };
-    return { ok: false, fail: r.fail, hops: r.by ? [{ ip: r.by, ms: 1 }] : [], by: r.by, rtt: ms };
+    if (r.ok) return { ok: true, hops: hopList(hops, dst), rtt: ms, ttl: r.ttl, local: owner(dst) === dev };
+    return { ok: false, fail: r.fail, filtered: r.filtered, hops: r.by ? [{ ip: r.by, ms: 1 }] : [], by: r.by, rtt: ms };
   }
   const ids = {}, d16 = dev => (D()[dev].kind === 'win' ? 1 : ids[dev] ||= rand(2, 60000)); let seqNo = 0;
   const ping = (dev, dst) => op(() => { clock = Math.max(clock, lastPing + 1); lastPing = clock; return probe(dev, dst, 0, false, (seqNo = (seqNo % 65535) + 1)); });
   /* One hop more each time, as tracert (ICMP) and traceroute (UDP) do it. */
   const trace = (dev, dst, how) => op(() => {
-    const hops = []; let silent = 0, seq = 0;
+    const hops = []; let silent = 0, seq = 0, last = 0;
+    const step = (ip, rtt) => { const ms = Math.max(.3, rtt - last); last = Math.max(last, rtt); return { ip, ms }; }; // each hop takes what it adds
     for (let ttl = 1; ttl <= 30 && silent < 2; ttl++) {
       let r; for (let k = 0; k < 3; k++) { r = probe(dev, dst, ttl, how === 'udp', how === 'udp' ? seq++ : (seqNo = (seqNo % 65535) + 1)); if (!r.ok && r.fail !== 'ttl') break; }
-      if (r.ok) return { ok: true, hops: [...hops, { ip: dst, ms: 1 }] };
-      if (r.fail === 'ttl') { hops.push({ ip: r.by, ms: hops.length ? 1 : .4 }); silent = 0; } else if (r.fail !== 'timeout') return { ...r, hops }; else silent++;
+      if (r.ok) return { ok: true, hops: [...hops, step(dst, r.rtt)] };
+      if (r.fail === 'ttl') { hops.push(step(r.by, r.rtt)); silent = 0; } else if (r.fail !== 'timeout') return { ...r, hops }; else silent++;
     }
     return { ok: false, fail: 'timeout', hops };
   });
@@ -281,24 +321,41 @@ export function makeSim(net) {
   function lookup(name, type) {
     const z = '.' + net.domain;
     if (type === 'PTR') { const ip = name.replace(/\.in-addr\.arpa$/, '').split('.').reverse().join('.'), o = owner(ip); return o ? { auth: true, ans: [{ name, type, ttl: 3600, data: D()[o].hostname.toLowerCase() + z }] } : { rcode: 3, ans: [] }; }
-    const k = name.endsWith(z) && Object.keys(D()).find(x => D()[x].hostname.toLowerCase() === name.slice(0, -z.length)), i = k && ifs(k).find(x => x.ip);
+    const k = name.endsWith(z) && Object.keys(D()).find(x => D()[x].kind !== 'inet' && D()[x].hostname.toLowerCase() === name.slice(0, -z.length)), i = k && ifs(k).find(x => x.ip);
     return !i ? { rcode: 3, auth: name.endsWith(z), ans: [] } : { auth: true, ans: type === 'A' ? [{ name, type, ttl: 3600, data: i.ip }] : [] };
+  }
+  const hasInternet = () => Object.values(D()).some(d => d.kind === 'inet'), FORWARD = '8.8.8.8';
+  const fromPtr = name => name.replace(/\.in-addr\.arpa$/, '').split('.').reverse().join('.');
+  /* What the DNS servers of the internet know: its sites. */
+  function publicDns(name, type) {
+    if (type === 'PTR') { const s = SITES[fromPtr(name)]; return s ? { ans: [{ name, type, ttl: 300, data: s.name }] } : { rcode: 3, ans: [] }; }
+    const ip = Object.keys(SITES).find(x => SITES[x].name === name); return ip ? { ans: type === 'A' ? [{ name, type, ttl: 300, data: ip }] : [] } : { rcode: 3, ans: [] };
+  }
+  /* A DNS server of the lab asks 8.8.8.8 for names that are not its own, when there is an internet to ask. */
+  const asksOutside = (dev, name, type) => hasInternet() && (type === 'PTR' ? !isPrivate(fromPtr(name)) : !name.endsWith('.' + net.domain));
+  const asking = new Set();
+  function ask(dev, p, q, say) {
+    const key = `${p.src}|${p.udp.sport}|${q.id}`; if (asking.has(key)) return; asking.add(key); // the client asked again: still busy
+    const id = rand(1, 65535), sport = rand(49200, 65000), src = srcIp(dev, FORWARD);
+    const w = { dev, take: x => { if (x.udp?.dport !== sport || x.udp.data?.dns?.id !== id) return false; const { rcode, ans } = x.udp.data.dns; end({ rcode, ans }); return true; } };
+    const end = a => { if (!asking.delete(key)) return; waiting.delete(w); give.off = true; say(a); }, give = at(2.5, () => end({ rcode: 2, ans: [] }));
+    if (src) { waiting.add(w); sendIp(dev, pkt(src, FORWARD, { udp: { sport, dport: 53, data: { dns: { id, q: q.q, type: q.type } } } }, dev)); }
   }
   const resolve = (dev, name, opt = {}) => op(() => {
     const d = D()[dev], type = (opt.type || 'A').toUpperCase(); name = String(name).toLowerCase().replace(/\.$/, '');
     if (type === 'A' && isIp(name)) return { ok: true, answers: [{ name, type: 'A', data: name }], local: true };
     if (!opt.server && d.hosts?.[name]) return { ok: true, answers: [{ name, type: 'A', data: d.hosts[name] }], hostsFile: true };
     const ds = opt.server || (d.nics ? d.nics[0].dns?.[0] : d.nameServer); if (!ds) return { ok: false, err: 'noserver' };
-    const self = ds.startsWith('127.') && d.svc?.dns, base = { server: ds, serverName: reverseName(ds) }, q = type === 'PTR' || (isIp(name) && type !== 'A') ? (isIp(name) ? name.split('.').reverse().join('.') + '.in-addr.arpa' : name) : name.includes('.') ? name : `${name}.${net.domain}`;
-    const real = type === 'PTR' || isIp(name) ? 'PTR' : type, src = srcIp(dev, ds); let r;
-    if (self) r = { ok: lookup(q, real) };
+    const q = type === 'PTR' || (isIp(name) && type !== 'A') ? (isIp(name) ? name.split('.').reverse().join('.') + '.in-addr.arpa' : name) : name.includes('.') ? name : `${name}.${net.domain}`;
+    const real = type === 'PTR' || isIp(name) ? 'PTR' : type, self = ds.startsWith('127.') && d.svc?.dns, base = { server: ds, serverName: reverseName(ds) }, to = self && asksOutside(dev, q, real) ? FORWARD : ds, src = srcIp(dev, to); let r;
+    if (self && to === ds) r = { ok: lookup(q, real) };
     else if (!src) return { ...base, ok: false, err: 'timeout' };
     else {
       const id = rand(1, 65535), sport = rand(49200, 65000), w = { dev, take: p => (p.udp?.data?.dns?.id === id && p.udp.dport === sport ? { ok: p.udp.data.dns } : p.icmp?.orig?.udp?.sport === sport ? { fail: 'refused' } : false) };
-      r = wait(w, () => sendIp(dev, pkt(src, ds, { udp: { sport, dport: 53, data: { dns: { id, q, type: real } } } }, dev), why => { w.out ??= { fail: why }; }), [1, 2], 4);
+      r = wait(w, () => sendIp(dev, pkt(src, to, { udp: { sport, dport: 53, data: { dns: { id, q, type: real } } } }, dev), why => { w.out ??= { fail: why }; }), [1, 2], 4);
     }
     if (!r.ok) return { ...base, ok: false, err: 'timeout' };
-    return { ...base, ok: r.ok.ans.length > 0, answers: r.ok.ans, qname: q, auth: r.ok.auth, err: r.ok.rcode === 3 ? 'nxdomain' : r.ok.ans.length ? null : 'nodata', nodata: !r.ok.ans.length };
+    return { ...base, ok: r.ok.ans.length > 0, answers: r.ok.ans, qname: q, auth: r.ok.auth, err: r.ok.rcode === 3 ? 'nxdomain' : r.ok.rcode ? 'servfail' : r.ok.ans.length ? null : 'nodata', nodata: !r.ok.ans.length };
   });
   const ipFor = (dev, host) => { const r = resolve(dev, host); if (!r.ok) return { err: r.err, r }; const a = r.answers.filter(x => x.type === 'A').pop(); return a ? { ip: a.data, name: r.qname || host, r } : { err: 'nodata', r }; };
 
@@ -318,8 +375,8 @@ export function makeSim(net) {
       if (!i.helper) return drop(dev, `routers do not pass broadcasts on, and ${i.name} has no ip helper-address`, p);
       return sendIp(dev, dhcpPkt(i.ip, i.helper, { ...m, giaddr: i.ip, hops: 1 }, dev));
     }
-    if (!d.svc?.dhcp || !i.ip) return;
-    const q = d.svc.pool, near = m.giaddr || m.ciaddr || i.ip, leases = d.leases ||= {};
+    const line = d.kind === 'inet' && lineOf(+i.name.split(' ')[1]); if ((!d.svc?.dhcp && !line) || !i.ip) return;
+    const q = line || d.svc.pool, near = m.giaddr || m.ciaddr || i.ip, leases = d.leases ||= {};
     if (m.msg === 'Release') { delete leases[m.mac]; return; }
     if (!q || !inNet(near, q.net, q.prefix)) return drop(dev, `it has no address pool for the network of ${near}`, p);
     const taken = new Set([...Object.entries(leases).filter(([k]) => k !== m.mac).map(x => x[1]), q.gw]); let ip = leases[m.mac];
@@ -327,7 +384,7 @@ export function makeSim(net) {
     if (!ip) return drop(dev, 'every address of its pool is taken', p);
     if (m.msg === 'Request' && m.server && m.server !== i.ip) return; // the client took another server's offer
     const ok = m.msg === 'Discover' || (m.want || m.ciaddr) === ip; if (ok && m.msg === 'Request') leases[m.mac] = ip;
-    const r = { op: 2, msg: m.msg === 'Discover' ? 'Offer' : ok ? 'ACK' : 'NAK', xid: m.xid, mac: m.mac, giaddr: m.giaddr, hops: m.hops, bcast: true, yiaddr: ok ? ip : null, server: i.ip, lease: 691200, mask: mask2ip(q.prefix), prefix: q.prefix, gw: q.gw, dns: q.dns, domain: net.domain };
+    const r = { op: 2, msg: m.msg === 'Discover' ? 'Offer' : ok ? 'ACK' : 'NAK', xid: m.xid, mac: m.mac, giaddr: m.giaddr, hops: m.hops, bcast: true, yiaddr: ok ? ip : null, server: i.ip, lease: 691200, mask: mask2ip(q.prefix), prefix: q.prefix, gw: q.gw, dns: q.dns, domain: line ? undefined : net.domain };
     if (m.ciaddr) return sendIp(dev, dhcpPkt(i.ip, m.ciaddr, r, dev, true));
     return m.giaddr ? sendIp(dev, dhcpPkt(i.ip, m.giaddr, r, dev, true, true)) : shout(i, dhcpPkt(i.ip, ALL, r, dev, true));
   }
@@ -361,7 +418,7 @@ export function makeSim(net) {
 
   // ---------- what the consoles ask ----------
   const owner = ip => (allIfs().find(i => i.ip === ip && i.up) || allIfs().find(i => i.ip === ip))?.dev || null;
-  const reverseName = ip => { const o = owner(ip); return o && Object.values(D()).some(d => d.svc?.dns) ? `${D()[o].hostname.toLowerCase()}.${net.domain}` : null; };
+  const reverseName = ip => { if (SITES[ip] && hasInternet()) return SITES[ip].name; const o = owner(ip); return D()[o]?.kind === 'inet' ? 'gw.provider.example' : o && Object.values(D()).some(d => d.svc?.dns) ? `${D()[o].hostname.toLowerCase()}.${net.domain}` : null; };
   const neighbours = dev => portsOf(D()[dev]).flatMap(p => { const l = linkAt(net, dev, p); if (!l || !linkUp(l)) return []; const [k, q] = far(l, dev, p); return [{ port: p, dev: k, peer: q }]; });
   return Object.assign(api, {
     sim: true, net, rand, op, sync, ping, trace, tcp, trip, resolve, ipFor, dhcp, release, owner, reverseName, portUp, linkUp, neighbours, ifs,
@@ -377,6 +434,9 @@ export function makeSim(net) {
     macOf: ip => allIfs().find(i => i.ip === ip)?.mac || null, isApipa,
     /* After a change to cables or settings: PCs that just got a link ask for an address, as Windows does. */
     settle: () => { const woke = sync(); woke.forEach(k => { const n = D()[k].nics[0]; n.lease = null; dhcp(k, n.name); }); return woke; },
+    /* What a router's console shows of its access lists and translations. */
+    hits: (dev, name, rule) => hits[hitKey(dev, name, rule)] || 0, clearHits: dev => Object.keys(hits).forEach(k => { if (k.startsWith(dev + '|')) delete hits[k]; }),
+    nat: dev => nat.rows(dev), clearNat: dev => nat.clear(dev),
     time: () => clock, clear: () => { frames.length = 0; drops.length = 0; },
   });
 }

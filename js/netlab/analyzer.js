@@ -8,7 +8,7 @@ const QUICK = ['arp', 'icmp', 'dns', 'dhcp', 'http', 'tcp.flags.syn == 1'];
 const GLOSS = { ARP: 'arp', ICMP: 'icmp', DNS: 'name', DHCP: 'name', UDP: 'name', HTTP: 'http', TCP: 'tcp' };
 export const tint = (proto, bad) => (bad ? 'bad' : GLOSS[proto] || '');
 
-/* d: { title, head: HTML for the title bar, path(no): [{ cable, from, to, src, dst, vlan, ttl, on }] for one packet on every
+/* d: { title, head: HTML for the title bar, path(no): [{ cable, from, to, src, dst, sip, dip, vlan, ttl, on }] for one packet on every
    cable, epoch: ms since 1970 of time 0, file: name of the saved capture, empty: text, clear(): clears, onFilter(text, packets),
    onPick(packet or undefined), quick: filters to offer } */
 export function mountAnalyzer(el, d) {
@@ -68,8 +68,9 @@ export function mountAnalyzer(el, d) {
   function path(p) {
     const at = $('.pa-p'); if (!at) return; const a = p ? d.path(p.no) : [];
     if (!a.length) { at.innerHTML = '<h4>This packet on every cable</h4><p>Open a packet to follow it from cable to cable.</p>'; return; }
+    const nat = a.some(x => x.sip !== a[0].sip || x.dip !== a[0].dip); // the addresses are shown when a router translated them
     const cell = (k, v, was) => `<td data-k="${k}"${was !== undefined && was !== v ? ' class="ch"' : ''}>${esc(v)}</td>`;
-    at.innerHTML = `<h4>This packet on every cable</h4><div class="scroll"><table class="t"><thead><tr><th>Cable</th><th>From MAC</th><th>To MAC</th><th>VLAN tag</th><th>TTL</th></tr></thead><tbody>${a.map((x, i) => { const w = a[i - 1] || {}; return `<tr${x.on ? ' class="here"' : ''}><td data-k="Cable"><button data-c="${esc(x.cable)}" data-p="${x.no}">${esc(x.from)} → ${esc(x.to)}</button></td>${cell('From MAC', x.src, w.src)}${cell('To MAC', x.dst, w.dst)}${cell('VLAN tag', x.vlan || 'none', i ? w.vlan || 'none' : undefined)}${cell('TTL', x.ttl ?? 'none', i ? w.ttl ?? 'none' : undefined)}</tr>`; }).join('')}</tbody></table></div><p>${a.some((x, i) => i && x.ttl < a[i - 1].ttl) ? 'Coloured cells changed on the way. A switch only adds or removes the VLAN tag. The router writes new MAC addresses and takes 1 off the TTL.' : a.length > 1 ? 'Coloured cells changed on the way. Switches pass the addresses on as they are.' : 'It crossed one cable.'}</p>`;
+    at.innerHTML = `<h4>This packet on every cable</h4><div class="scroll"><table class="t"><thead><tr><th>Cable</th><th>From MAC</th><th>To MAC</th>${nat ? '<th>From address</th><th>To address</th>' : ''}<th>VLAN tag</th><th>TTL</th></tr></thead><tbody>${a.map((x, i) => { const w = a[i - 1] || {}; return `<tr${x.on ? ' class="here"' : ''}><td data-k="Cable"><button data-c="${esc(x.cable)}" data-p="${x.no}">${esc(x.from)} → ${esc(x.to)}</button></td>${cell('From MAC', x.src, w.src)}${cell('To MAC', x.dst, w.dst)}${nat ? cell('From address', x.sip, w.sip) + cell('To address', x.dip, w.dip) : ''}${cell('VLAN tag', x.vlan || 'none', i ? w.vlan || 'none' : undefined)}${cell('TTL', x.ttl ?? 'none', i ? w.ttl ?? 'none' : undefined)}</tr>`; }).join('')}</tbody></table></div><p>${nat ? 'Coloured cells changed on the way. The router translated an address (NAT): inside it is private, and on the internet it is public. It also writes new MAC addresses and takes 1 off the TTL.' : a.some((x, i) => i && x.ttl < a[i - 1].ttl) ? 'Coloured cells changed on the way. A switch only adds or removes the VLAN tag. The router writes new MAC addresses and takes 1 off the TTL.' : a.length > 1 ? 'Coloured cells changed on the way. Switches pass the addresses on as they are.' : 'It crossed one cable.'}</p>`;
   }
 
   // ---------- the filter ----------

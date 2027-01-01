@@ -657,6 +657,16 @@ const SCENARIOS = [
     }
     await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-dev [data-t=console]'); assert(/Welcome to SRV1/.test(await run(p, '.nl-dev', 'curl http://10.0.0.2')), 'the page of the web server does not load');
   }],
+  ['netlab', 'an office gets its internet line by hand: cable, address, route and NAT, and the analyzer shows the translation', async p => {
+    await p.waitForSelector('.nl-d'); await p.click('[data-add=internet]'); assert(await p.locator('[data-add=internet]').isDisabled(), 'a second internet can be added');
+    await p.click('[data-a=cable]'); await p.click('.nl-d[data-d=R1]'); await p.click('.nl-d[data-d=Internet]'); await p.click('.nl-d[data-d=Internet]');
+    const cmds = (await p.textContent('.nl-in pre')).split('\n'); await p.click('.nl-d[data-d=R1]');
+    for (const c of [...cmds.slice(0, -1), 'interface gi0/0.20', 'ip nat inside', 'end']) assert(!/% /.test(await run(p, '.nl-dev', c)), `the router refuses "${c}"`);
+    await p.click('.nl-d[data-d=PC1]'); assert(/Example website/.test(await run(p, '.nl-dev', 'curl http://www.example.com')), 'the page of the internet does not open');
+    await p.selectOption('.nl-pk select', { label: 'R1 to Internet' }); await p.fill('.pa-f input', 'tcp.flags.syn == 1 && tcp.dstport == 80'); await p.locator('.pa-r[data-no]').first().click();
+    assert(/^203\.0\.113\.2:/.test(await p.locator('.pa-p .here td[data-k="From address"].ch').textContent()), 'the public address is not marked as changed');
+    await p.click('.nl-d[data-d=R1]'); assert(/tcp +203\.0\.113\.2:\d+ +192\.168\.10\.100:\d+ +198\.51\.100\.80:80/.test(await run(p, '.nl-dev', 'show ip nat translations')), 'the NAT table is empty');
+  }],
   ['netlab', 'every broken network is repaired by its own steps, and the network of the reader comes back', async p => {
     await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); const { MISSIONS } = await import(pathToFileURL(path.join(ROOT, 'js/netlab/missions.js')));
     for (const m of MISSIONS) {
