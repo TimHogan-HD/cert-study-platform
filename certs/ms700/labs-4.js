@@ -142,7 +142,7 @@ export default [
     ],
   },
   {
-    id: 'lab-events', title: 'Webinars and town halls', obj: '3-1b', mins: 14, portal: 'Admin centers',
+    id: 'lab-events', title: 'Set up webinars and town halls', obj: '3-1b', mins: 14, portal: 'Admin centers',
     brief: 'Anybody at Contoso can invite the whole internet to an event today. The managing director wants this for Marketing only. And her assistant Elena Brandt plans a talk for 6,000 employees. Liam in Support has a large event next week, which must still take place.',
     state: {
       people: [['Ines Costa', 'Marketing', 'E3'], ['Hugo Martin', 'Marketing', 'E3'], ['Elena Brandt', 'Head Office', 'F3'], ['Mona Haddad', 'Head Office', 'E5'], ['Liam Chen', 'Support', 'E5'], ['Ana Lima', 'Retail', 'E3']].map(([name, dept, l]) => ({ name, dept, lic: [`Microsoft 365 ${l}`] })),

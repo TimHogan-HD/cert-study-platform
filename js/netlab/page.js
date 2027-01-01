@@ -7,12 +7,13 @@ import { fwPanel } from './fwpanel.js';
 import { makeSim } from './sim.js';
 import { mountAnalyzer, tint } from './analyzer.js';
 import { dissect } from './packets.js';
+import { labRow } from '../labrow.js';
 import { MISSIONS, GROUPS, newSeed, breakNet, tryNet } from './missions.js';
 import { mountConsole } from '../terminal.js';
 import { isIp, ip2prefix, mask2ip, inNet } from '../net/ip.js';
 import { store } from '../store.js';
 
-const KEY = 'csp-netlab', SEEN = 'csp-netlab-seen', STEPS = 'csp-netlab-steps', MINE = 'csp-netlab-saved', SPLIT = 'csp-netlab-split', // SEEN: the layouts of the last broken networks, so the next ones differ. STEPS: 'off' when the reader hid the mini labs. MINE: [{ name, net }]. SPLIT: how much of the width the drawing has
+const KEY = 'csp-netlab', SEEN = 'csp-netlab-seen', MINE = 'csp-netlab-saved', SPLIT = 'csp-netlab-split', // SEEN: the layouts of the last broken networks, so the next ones differ. STEPS: 'off' when the reader hid the mini labs. MINE: [{ name, net }]. SPLIT: how much of the width the drawing has
    calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const IC = {
@@ -34,15 +35,14 @@ const MINI = [
   ['Block ping on a firewall', 'Ping srv2 from PC1. In the Settings of FW1, open the rule "Inside to web server", take PING away, and ping again.', 'guarded', d => d.PC1 && d.FW1 && d.SRV2],
 ];
 const btn = (k, t, grow) => `<button class="btn sm${k === 'check' ? ' pri' : ''}" data-f="${k}"${grow ? ' data-grow="ok"' : ''}>${t}</button>`;
-const FIX = `<div class="fig nl-fix" hidden><div class="bar"><b></b><span class="nl-fb">${btn('check', 'Check my repair', 1)}${btn('hint', 'Hint', 1)}${btn('how', 'Show me how', 1)}${btn('again', 'Start over', 1)}${btn('new', 'New network', 1)}${btn('leave', 'Back to my network', 1)}</span></div><p class="kq-task"></p><div class="kq-msg" role="status" hidden></div></div>`;
+const FIX = `<div class="fig nl-fix"><div class="nl-ml" role="status">${MINI.map((m, i) => `<p data-l="${i}">${m[1]}</p>`).join('')}<p data-l="end">All six labs of this group are done. Next, pick another group above and repair a network.</p><p data-l="fix"></p></div><div class="nl-do"><div class="nl-one"><button class="btn sm" data-p="fit">Open its network</button></div><div class="nl-fb">${btn('check', 'Check repair', 1)}${btn('hint', 'Hint', 1)}${btn('how', 'Show me how', 1)}${btn('again', 'Start over', 1)}${btn('new', 'New network', 1)}${btn('leave', 'My network', 1)}</div></div><div class="kq-msg" role="status" hidden></div></div>`;
 let saved = null; // the network while the page is open, so that leaving it and coming back keeps the consoles too
 
 export function netlabPage(v) {
-  const allDone = MINI.every((_, i) => store.get().labs[`netlab:${i + 1}`]), card = (attr, t, d) => `<button ${attr}><b>${t}</b><span>${d}</span></button>`, size = MISSIONS.length / GROUPS.length;
-  v.innerHTML = `<div class="wrap nl"><div class="nl-pg"><div class="nl-top"><h1>Network and packet lab</h1><button class="btn sm" data-p="steps" data-grow="ok" aria-expanded="false">Mini labs<span></span></button><button class="btn sm" data-p="list" aria-expanded="false">Fix a broken network<span></span></button><button class="btn sm" data-p="nets" aria-expanded="false">Networks</button>
-<div class="nl-pop" data-for="list" data-layer="1" hidden><p>Each network has one fault. Its layout, addresses and ports are new every time. Your own network is kept.</p><div class="nl-cols">${GROUPS.map((g, k) => `<div role="group" aria-label="${g}"><h2>${g}</h2>${MISSIONS.slice(k * size, k * size + size).map(m => card(`data-m="${m.id}" aria-pressed="false"`, m.t, m.s)).join('')}</div>`).join('')}</div></div>
+  const card = (attr, t, d) => `<button ${attr}><b>${t}</b><span>${d}</span></button>`, size = MISSIONS.length / GROUPS.length;
+  v.innerHTML = `<div class="wrap nl"><div class="nl-pg"><div class="nl-top"><h1>Network and packet lab</h1><div class="nl-kinds"></div><button class="btn sm" data-p="nets" aria-expanded="false">Networks</button>
 <div class="nl-pop" data-for="nets" data-layer="1" tabindex="-1" hidden><h2>Ready to use</h2><div class="nl-cards">${STARTS.map(s => card(`data-s="${s.id}"`, s.t, s.d)).join('')}</div><div class="nl-rnd"><p><b>Random network.</b> Another layout, other addresses, VLANs and ports each time. Everything in it works.</p><button class="btn sm" data-s="random">Make one</button></div><h2>Your saved networks</h2><form class="nl-save"><input type="text" maxlength="30" aria-label="Name of the network" placeholder="Name for the network you have open"><button class="btn sm">Save</button></form><div class="nl-mine"></div></div></div>
-<div class="nl-first" hidden><div class="nl-pips" role="group" aria-label="Mini labs"><button class="nl-ar" data-g="-1" aria-label="Previous mini lab">‹</button>${MINI.map((m, i) => `<button data-i="${i}" aria-label="${i + 1}, ${m[0]}" title="${m[0]}">${i + 1}</button>`).join('')}<button class="nl-ar" data-g="1" aria-label="Next mini lab">›</button></div><div class="nl-ml" role="status">${MINI.map((m, i) => `<p data-l="${i}"><b>${i + 1}. ${m[0]}.</b> ${m[1]}</p>`).join('')}<p data-l="end"><b>All six mini labs are done.</b> Next, fix a broken network, or build your own. The numbers bring a lab back.</p></div><button class="btn sm" data-p="fit">Load its network</button><button class="pa-x" data-p="steps" data-grow="ok" aria-label="Hide the mini labs" title="Hide">×</button></div>${FIX}<div class="fig nl-net">
+<div class="nl-labs"></div>${FIX}<div class="fig nl-net">
 <div class="nl-tools" role="toolbar" aria-label="Add to the network"><span>Add</span>${Object.entries(KINDS).map(([k, K]) => `<button class="btn sm" data-add="${k}">${icon(k)}${K.name}</button>`).join('')}<i></i><button class="btn sm" data-a="cable" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 19C5 9 19 15 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Cable</button><button class="btn sm" data-a="remove" disabled>Remove</button></div>
 <div class="nl-two"><div class="nl-left"><div class="nl-map"><svg></svg></div>
 <div class="nl-say" role="status"></div></div>
@@ -110,7 +110,9 @@ export function netlabPage(v) {
   // ---------- changes ----------
   const before = what => { undo = { net: JSON.stringify(net), cable, what }; };
   function changed(text, act) { const woke = sim.settle(); draw(); panel(); keep(); if (text) say(text + (woke.length ? ` ${woke.join(' and ')} asked for an address.` : ''), act); play(); }
+  function full(on = !two.classList.contains('wide')) { const b = $('[data-a=wide]'); two.classList.toggle('wide', on); b.textContent = on ? 'Show drawing' : 'Full width'; b.setAttribute('aria-pressed', on); if (!on) draw(); }
   function add(kind, x, y) {
+    if (two.classList.contains('wide')) full(false); // a device needs its place in the drawing
     if (Object.keys(net.devices).length >= MAX || net.devices[KINDS[kind].only]) return;
     if (x === undefined) { // the first free spot
       const used = Object.values(net.devices).map(pos), at = [], room = ([a, b]) => { const p = pos({ x: a, y: b }); return Math.min(1, ...used.map(u => Math.max(Math.abs(u.x - p.x) / (NW + 10), Math.abs(u.y - p.y) / (NH + 14)))); }; // 1: clear of every box
@@ -164,7 +166,7 @@ export function netlabPage(v) {
     if (a === 'cable') { mode = mode ? null : 'cable'; from = null; draw(); idle(); }
     if (a === 'remove') remove();
     if (a === 'undo' && undo) { const u = undo; undo = null; const n = JSON.parse(u.net); n.cable = u.cable; stopDots(); open(n); say(`${u.what} is back.`); }
-    if (a === 'wide') { const on = $('.nl-two').classList.toggle('wide'), b = $('[data-a=wide]'); b.textContent = on ? 'Show drawing' : 'Full width'; b.setAttribute('aria-pressed', on); if (!on) draw(); }
+    if (a === 'wide') full();
     if (a === 'why') { const seen = new Set(), t = why().filter(d => !seen.has(d.dev + d.why) && seen.add(d.dev + d.why)).slice(0, 5); $('.nl-say').innerHTML = `<span>Where it stopped, and why:</span><ol>${t.map(d => `<li><b>${esc(d.dev)}</b>: ${esc(d.why)}.</li>`).join('')}</ol>`; }
   });
   const why = () => sim.drops.slice(dropsAt);
@@ -298,9 +300,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   // ---------- broken networks ----------
   const fix = $('.nl-fix'), fixed = id => !!store.get().labs[`netlab:f-${id}`];
   function fixDraw() {
-    const n = MISSIONS.filter(m => fixed(m.id)).length, at = MISSIONS.findIndex(m => m.id === mission?.id); $('[data-p=list] span').textContent = `${n} of ${MISSIONS.length}`;
-    v.querySelectorAll('[data-m]').forEach((b, i) => { b.classList.toggle('on', i === at); b.classList.toggle('done', fixed(b.dataset.m)); b.setAttribute('aria-pressed', i === at); });
-    fix.hidden = !mission; fix.dataset.seed = mission?.seed || ''; if (mission) { fix.querySelector('.bar b').textContent = MISSIONS[at].t; fix.querySelector('.kq-task').innerHTML = mission.ticket; } steps();
+    fix.dataset.seed = mission?.seed || ''; if (mission) fix.querySelector('[data-l=fix]').innerHTML = mission.ticket; steps();
   }
   const note = (k, h, t) => { const m = fix.querySelector('.kq-msg'); m.hidden = !h; m.className = `kq-msg ${k || ''}`; m.innerHTML = h ? `<b>${h}</b><span>${t}</span><button class="pa-x" data-f="shut" aria-label="Close" title="Close"></button>` : ''; m.scrollTop = 0; };
   const tip = (h, t) => (fix.querySelector('.kq-msg b')?.textContent === h ? note() : note('tip', h, t)); // a second press closes it
@@ -312,7 +312,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   function leave() { mission = null; undo = null; stopDots(); open(restore() || STARTS[0].make()); fixDraw(); note(); idle(); }
   function checkFix() {
     const r = tryNet(net, mission.tests), list = r.map(x => `${x.t}: <b>${x.ok ? 'yes' : 'no'}</b>`).join('<br>');
-    if (r.every(x => x.ok)) { const id = `netlab:f-${mission.id}`; if (!fixed(mission.id)) store.set(s => { s.labs[id] = Date.now(); }); fixDraw(); return note('ok', 'Fixed', `${mission.why} <br><b>On the exam:</b> ${mission.exam}<br>New network gives you the same fault in another network.`); }
+    if (r.every(x => x.ok)) { const id = `netlab:f-${mission.id}`; if (!fixed(mission.id)) store.set(s => { s.labs[id] = Date.now(); }); fixDraw(); return note('ok', 'Fixed', `${mission.why} <br><b>On the exam:</b> ${mission.exam}<br>New network gives you the same fault in a new layout.`); }
     const old = r.find(x => !x.ok && /^169\.254\./.test(net.devices[x.pc]?.nics[0].ip || ''));
     note('bad', 'Not fixed yet', list + (old ? `<br>${old.pc} still has an address that it gave itself. After a repair, ask for a new one: <code>ipconfig /renew</code>.` : ''));
   }
@@ -334,15 +334,18 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
       () => Object.values(net.devices).some(d => d.kind === 'win' && d.label !== 'PC1' && d.label !== 'PC2' && d.nics[0].lease),
       () => from('Internet', p => p.proto === 'HTTP'),
       () => sim.drops.some(d => net.devices[d.dev]?.policies && /ping\), so the last rule|denies it \(.*ping/.test(d.why))];
-    if (mission || !hint1) return; if (has(mini) || ended || !got[mini]()) return; // one at a time: the one that the reader sees
+    if (mission) return; if (has(mini) || ended || !got[mini]()) return; // one at a time: the one that the reader sees
     store.set(s => { s.labs[`netlab:${mini + 1}`] = Date.now(); }); steps(); clearTimeout(step);
     step = setTimeout(() => { const n = next(); if (n < 0) ended = true; else mini = n; steps(); tick(); }, calm() ? 0 : 1400); // time to see the check mark
   }
-  let hint1 = !allDone; try { if (localStorage.getItem(STEPS) === 'off') hint1 = false; } catch { }
+  const row = labRow($('.nl-labs'), [{ t: 'Learn the basics', labs: MINI.map((m, i) => ({ id: `m${i}`, t: m[0] })) }, ...GROUPS.map((t, k) => ({ t, labs: MISSIONS.slice(k * size, k * size + size) }))], {
+    tabs: $('.nl-kinds'), done: id => (/^m\d$/.test(id) ? has(+id[1]) : fixed(id)),
+    open(id) { popOpen(); if (!/^m\d$/.test(id)) return begin(id); clearTimeout(step); mini = +id[1]; ended = false; if (mission) leave(); else steps(); note(); tick(); },
+  });
   function steps() {
-    const b = $('[data-p=steps]'), on = hint1 && !mission, n = MINI.filter((_, i) => has(i)).length; b.disabled = !!mission; b.setAttribute('aria-expanded', on); b.querySelector('span').textContent = `${n} of ${MINI.length}`; $('.nl-first').hidden = !on;
-    v.querySelectorAll('.nl-pips [data-i]').forEach((p, i) => { p.classList.toggle('on', i === mini && !ended); p.classList.toggle('done', has(i)); p.setAttribute('aria-pressed', i === mini && !ended); });
-    v.querySelectorAll('.nl-ml p').forEach(p => p.classList.toggle('on', p.dataset.l === (ended ? 'end' : String(mini)))); $('[data-p=fit]').classList.toggle('no', ended || !!MINI[mini][3](net.devices));
+    const at = mission ? 'fix' : ended ? 'end' : String(mini); row.show(mission?.id || `m${mini}`);
+    v.querySelectorAll('.nl-ml p').forEach(p => p.classList.toggle('on', p.dataset.l === at)); $('.nl-fb').classList.toggle('on', !!mission); $('.nl-one').classList.toggle('on', !mission);
+    $('[data-p=fit]').classList.toggle('no', ended || !!MINI[mini][3](net.devices));
   }
 
   // ---------- the lists that open over the page ----------
@@ -351,13 +354,11 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   const popOpen = which => { v.querySelectorAll('.nl-pop').forEach(p => { const on = p.dataset.for === which; p.hidden = !on; $(`[data-p=${p.dataset.for}]`).setAttribute('aria-expanded', on); }); if (which === 'nets') mineDraw(); };
   v.querySelector('.nl-pg').addEventListener('click', e => {
     const b = e.target.closest('button'), d = b?.dataset || {}, pop = e.target.closest('.nl-pop');
-    if (d.p === 'steps') { hint1 = !hint1; try { hint1 ? localStorage.removeItem(STEPS) : localStorage.setItem(STEPS, 'off'); } catch { } steps(); tick(); }
-    if (b?.closest('.nl-pips')) { clearTimeout(step); mini = d.i ? +d.i : ((ended ? 0 : mini) + +d.g + MINI.length) % MINI.length; ended = false; steps(); tick(); }
     if (d.p === 'fit') { const s = STARTS.find(x => x.id === MINI[mini][2]); load(s.make, `${s.t} is open.`); steps(); }
-    if (d.m) { popOpen(); begin(d.m); } else if (d.s) { popOpen(); const s = STARTS.find(x => x.id === d.s); load(s ? s.make : () => randomNet(), s ? `${s.t} is open.` : 'A random network is open. Tap its devices to see how it is set up.'); steps(); }
+    if (d.s) { popOpen(); const s = STARTS.find(x => x.id === d.s); load(s ? s.make : () => randomNet(), s ? `${s.t} is open.` : 'A random network is open. Tap its devices to see how it is set up.'); steps(); }
     else if (d.own) { popOpen(); const m = mine()[d.own]; load(() => structuredClone(m.net), `${esc(m.name)} is open.`); steps(); }
     else if (d.del) { put(mine().filter((_, i) => i !== +d.del)); mineDraw(); pop.focus({ preventScroll: true }); }
-    else if (d.p === 'list' || d.p === 'nets') popOpen($(`.nl-pop[data-for=${d.p}]`).hidden ? d.p : undefined); else if (!pop && e.target.isConnected) popOpen();
+    else if (d.p === 'nets') popOpen($('.nl-pop').hidden ? 'nets' : undefined); else if (!pop && e.target.isConnected) popOpen();
   });
   $('.nl-save').onsubmit = e => { e.preventDefault(); const i = $('.nl-save input'), name = i.value.trim(); if (!name) return i.focus(); const ok = put([{ name, net: JSON.parse(JSON.stringify({ ...net, cable })) }, ...mine().filter(m => m.name !== name)].slice(0, 20)); i.value = ''; mineDraw(); if (!ok) $('.nl-mine').innerHTML = '<p>This browser has no room left to save it.</p>'; };
   $('.nl-top').addEventListener('keydown', e => { const p = v.querySelector('.nl-pop:not([hidden])'); if (e.key === 'Escape' && p) { popOpen(); $(`[data-p=${p.dataset.for}]`).focus(); } });

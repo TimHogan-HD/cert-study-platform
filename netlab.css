@@ -7,15 +7,15 @@
 .nl .fig{margin:0}.nl [hidden]{display:none!important}
 .nl-pg{display:flex;flex-direction:column;gap:12px;margin:-12px 0 22px}
 .nl-top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.nl-top h1{margin:0 auto 0 0;font-size:24px;line-height:32px}.nl-top .btn span{font-weight:450;color:var(--ink2)}.nl-top [aria-expanded=true]{border-color:var(--ac);background:var(--acbg)}
+.nl-kinds{display:flex}.nl-top h1{margin-right:auto}@container nl (max-width:955px){.nl-kinds{order:9;flex:1 1 100%}}
 .nl-pop{outline:0;position:absolute;right:0;top:calc(100% + 8px);z-index:15;width:min(960px,100%);max-height:calc(100dvh - 130px);overflow-y:auto;padding:16px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);box-shadow:var(--sh3)}.nl-top .nl-pop p{margin:0 0 12px;font-size:15px;color:var(--ink2)}.nl-pop h2{margin:0 0 8px;font-size:15px;line-height:20px;letter-spacing:0;color:var(--lab)}
-.nl-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.nl-cols>div{display:grid;gap:8px;align-content:start}.nl-cols h2{margin:0}.nl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
-:is(.nl-cols,.nl-cards,.nl-mine) button:not(.pa-x){position:relative;display:block;width:100%;min-height:66px;padding:8px 34px 8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;cursor:pointer}:is(.nl-cols,.nl-cards,.nl-mine) button:hover{border-color:var(--ac)}:is(.nl-cols,.nl-cards,.nl-mine) b{display:block;font-size:15px;line-height:20px;font-weight:600}:is(.nl-cols,.nl-cards,.nl-mine) span{display:block;font-size:13px;line-height:17px;color:var(--ink2)}
-.nl-cols button{height:76px}.nl-cols button.on{border-color:var(--ac);background:var(--acbg)}.nl-cols button.done::after{content:"✓";position:absolute;right:10px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--okbg);color:var(--ok);font-size:13px;line-height:20px;font-weight:700;text-align:center}
+.nl-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+:is(.nl-cards,.nl-mine) button:not(.pa-x){position:relative;display:block;width:100%;min-height:66px;padding:8px 34px 8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;cursor:pointer}:is(.nl-cards,.nl-mine) button:hover{border-color:var(--ac)}:is(.nl-cards,.nl-mine) b{display:block;font-size:15px;line-height:20px;font-weight:600}:is(.nl-cards,.nl-mine) span{display:block;font-size:13px;line-height:17px;color:var(--ink2)}
 .nl-rnd{display:flex;align-items:center;gap:12px;margin:12px 0 16px;padding:8px 12px;border-radius:8px;background:var(--bar)}.nl-top .nl-rnd p{flex:1;margin:0;font-size:14px}.nl-rnd p b{color:var(--ink)}.nl-save{display:flex;gap:8px;margin-bottom:10px}.nl-save input{flex:1;height:36px;min-height:0;font-size:15px}.nl-save .btn{min-height:36px;min-width:72px}
-.nl-mine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:58px}.nl-top .nl-mine>p{grid-column:1/-1;margin:0}.nl-mine>div{position:relative}.nl-mine button:not(.pa-x){min-height:56px;padding-right:44px}.nl-mine b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nl-mine .pa-x{position:absolute;right:6px;top:10px}:is(.nl-mine,.nl-first) .pa-x{flex:none;font-size:20px;line-height:20px}
-.nl-first{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:10px;background:var(--bar);font-size:14px;line-height:20px;min-height:58px}.nl-first code{padding:0 .35em}.nl-first>.btn{flex:none}.nl-first .no{visibility:hidden}
-.nl-ml{flex:1;display:grid;align-items:center}.nl-ml p{grid-area:1/1;margin:0;visibility:hidden;color:var(--ink2)}.nl-ml p.on{visibility:visible}.nl-ml p b{color:var(--ink)}
-.nl-pips{flex:none;display:flex;gap:4px}.nl-pips button{width:32px;height:32px;padding:0;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;font-weight:600;cursor:pointer;color:var(--ink2)}.nl-pips .nl-ar{border:0;background:none;font-size:20px;line-height:20px}.nl-pips button:hover{border-color:var(--ac);color:var(--ink)}.nl-pips .done{background:var(--okbg);color:var(--ok);border-color:transparent}.nl-pips .on{box-shadow:0 0 0 2px var(--ac);border-color:var(--ac);color:var(--ink)}
+.nl-mine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:58px}.nl-top .nl-mine>p{grid-column:1/-1;margin:0}.nl-mine>div{position:relative}.nl-mine button:not(.pa-x){min-height:56px;padding-right:44px}.nl-mine b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nl-mine .pa-x{position:absolute;right:6px;top:10px}.nl-mine .pa-x{flex:none;font-size:20px;line-height:20px}
+.nl-fix .nl-do{flex:none;display:grid}.nl-do>div{grid-area:1/1;align-self:center;visibility:hidden}.nl-do>.on{visibility:visible}
+.nl-fb{display:grid;grid-template-columns:repeat(3,auto);gap:6px}.nl-fix .no{visibility:hidden}.nl-one{display:flex;justify-content:flex-end}
+.nl-ml{flex:1;display:grid;align-items:center}.nl-ml p{grid-area:1/1;margin:0;visibility:hidden;font-size:15px;line-height:20px;font-weight:550;color:var(--ink)}.nl-ml p.on{visibility:visible}.nl-ml code{padding:0 .35em}
 .nl-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--bar)}
 .nl-tools>span{font-size:14px;font-weight:600;color:var(--lab)}.nl-tools>i{width:1px;height:20px;background:var(--line2)}.nl-tools svg{width:18px;height:18px}.nl-tools .btn{gap:6px}
 .nl-map{position:relative;height:440px;overflow:hidden;background:radial-gradient(circle,color-mix(in oklab,var(--line2) 40%,transparent) 1px,transparent 1.5px) 0 0/24px 24px,var(--panel)}
@@ -57,9 +57,9 @@
 .fw .nl-form{padding-top:4px}.fw .nl-form h4{margin:0;font-size:16px}.fw .nl-i{margin:0}.fw .nl-i select{width:100%;font-size:15px}.fw .nl-i :is(input,select){height:40px;min-height:0}.fw-s{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
 
 /* broken networks */
-.nl-fix .bar{gap:8px 12px;padding-block:8px}.nl-fb{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.nl-fix>.kq-task{margin:0;padding:10px 16px;font-size:16px;line-height:1.45;font-weight:600}
-/* The answer lies over the tools and the top of the drawing, so the network stays where it is. */
-.fig.nl-fix{position:relative;z-index:6;overflow:visible}.nl-fix .bar{border-radius:11px 11px 0 0}.nl-fix>.kq-task{min-height:66px}@container nl (max-width:960px){.nl-fix .bar b{flex:1 1 100%}.nl-fix .nl-fb{margin:0}.nl-fix>.kq-task{min-height:90px}}@container nl (max-width:400px){.nl-fix>.kq-task{min-height:136px}}@container nl (max-width:340px){.nl-fix>.kq-task{min-height:160px}}
+/* One height for every lab, because the network below would move. The answer lies over the tools and the top of the drawing. */
+.fig.nl-fix{position:relative;z-index:6;overflow:visible;box-sizing:border-box;min-height:82px;padding:8px 12px 8px 16px;display:flex;align-items:center;gap:8px 16px;background:var(--bar)}
+@container nl (max-width:960px){.fig.nl-fix{min-height:102px}}@container nl (max-width:760px){.fig.nl-fix{flex-direction:column;align-items:stretch;padding:12px;min-height:196px}.nl-fb{grid-template-columns:repeat(3,1fr)}.nl-fb .btn{padding-inline:4px}.nl-fix .nl-ml{align-items:start}}@container nl (max-width:400px){.fig.nl-fix{min-height:226px}}@container nl (max-width:340px){.fig.nl-fix{min-height:246px}}
 .nl-fix .kq-msg{position:absolute;left:-1px;top:calc(100% + 4px);width:min(440px,100% + 2px);min-height:0;max-height:240px;overflow-y:auto;padding-right:48px;border:1px solid var(--line2);border-radius:10px;box-shadow:var(--sh3)}/* as strong as the text, because the box is coloured */
 .nl-fix .kq-msg .fw-e{min-height:0;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.nl-fix .kq-msg .pa-x{position:absolute;right:4px;top:4px;font-size:20px;line-height:20px}.nl-fix .kq-msg .pa-x::before{content:"×"}.nl-fix .kq-msg span :is(b,code){display:inline;color:inherit}.nl-fix .kq-msg ol{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}.nl-fix .kq-msg pre{margin:6px 0 0;padding:10px 12px;border-radius:8px;background:var(--term);color:var(--termink);font-size:13px;line-height:1.6;white-space:pre-wrap}
 
@@ -74,9 +74,10 @@
   .nl-pt{max-height:none}
 }
 
+/* a low window: the drawing gets the room */
+@media (max-height:740px){@container nl (min-width:956px){.nl-pg{gap:8px;min-height:0}.nl-net{min-height:440px}.nl-tools{padding-block:4px}}}
+
 /* questions about a capture (cases.js): the labs in one row, the question on the left, the packets on the right */
-.cs-labs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}.cs-labs button{position:relative;height:64px;padding:5px 8px;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:8px;background:var(--bg);text-align:left;cursor:pointer}.cs-labs b{font-size:13px;line-height:18px;font-weight:600;color:var(--lab)}.cs-labs button>span{font-size:13px;line-height:17px;font-weight:550;color:var(--ink)}
-.cs-labs button:hover{border-color:var(--ac)}.cs-labs .on{background:var(--acbg);border-color:var(--ac)}.cs-labs .done::after{content:"✓";position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:50%;background:#1a7f4b;color:#fff;font-size:12px;line-height:16px;font-weight:700;text-align:center}
 .cs .bar{padding-block:8px}.cs .bar b{display:block;font-size:16px;line-height:22px}.cs .bar span{display:block;font-size:13px;line-height:18px;color:var(--ink2)}
 .cs .kq-task{padding-bottom:0}.cs-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.cs-st button{min-height:32px;padding:3px 4px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:14px;cursor:pointer}.cs-st button.on{background:var(--acbg);border-color:var(--ac);color:var(--ink)}.cs-st button.done{color:var(--ok)}
 .cs .kq-q{margin-bottom:10px;padding-block:8px 10px}.cs .kq-q::before{margin-bottom:2px}.cs .kq-q p{font-size:16px;line-height:22px}
@@ -85,14 +86,13 @@
 .cs .kq-bar{padding-block:10px;display:grid;grid-template-columns:1fr 1fr}.cs .kq-msg{height:142px;min-height:0;overflow-y:auto;line-height:20px}.cs .kq-msg span :is(b,code){display:inline;color:inherit}
 
 .nl-top p{flex:1 1 100%;margin:0;font-size:15px;color:var(--ink2)}.cs-two{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.cs-pa>.pa{border:1px solid var(--line2);border-radius:12px;overflow:hidden;box-shadow:var(--sh1)}
-@container nl (max-width:859px){.cs-labs{gap:4px}.cs-labs button{height:44px;padding:0;justify-content:center;align-items:center}.cs-labs button>span,.cs-labs b span{display:none}.cs-labs b{font-size:15px;color:var(--ink)}.cs-labs .done::after{right:2px;top:2px;width:14px;height:14px;font-size:10px;line-height:14px}}
-@container nl (min-width:860px){.cs-two{flex:1 1 0!important;min-height:0;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.cs-two>*{min-height:0}.cs{display:flex;flex-direction:column}.cs>*{flex:none}.cs>.kq-msg{flex:1 0 76px;height:auto}.cs-pg .nl-top{gap:4px 18px;align-items:baseline}.cs-pg .nl-top h1{margin:0}.cs-pg .nl-top p{flex:0 1 auto}.nl-pg.cs-pg{min-height:590px}}
+@container nl (min-width:860px){.cs-two{flex:1 1 0!important;min-height:0;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.cs-two>*{min-height:0}.cs{display:flex;flex-direction:column}.cs>*{flex:none}.cs>.kq-msg{flex:1 0 76px;height:auto}:is(.cs-pg,.tl) .nl-top{gap:4px 18px;align-items:baseline}:is(.cs-pg,.tl) .nl-top h1{margin:0}:is(.cs-pg,.tl) .nl-top p{flex:0 1 auto}.tl .nl-top .btn{margin-left:auto}.nl-pg.cs-pg{min-height:590px}}
 /* a low window: a wider left column, so that the texts need fewer lines */
-@media (max-height:740px){@container nl (min-width:960px){.cs-two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.cs .bar{padding-block:5px}.cs .kq-task{padding-top:8px}.cs .kq-q{margin-bottom:8px;padding-block:5px 7px}.cs-st{margin-bottom:6px}.cs .kq-bar{padding-block:8px}.cs .kq-bar .btn{min-height:36px}.cs-labs button{height:58px;padding-block:3px}.nl-pg.cs-pg{gap:8px}.cs-o .tc-o button{min-height:40px;padding-block:2px}.cs>.kq-msg{padding-block:6px}}}
+@media (max-height:740px){@container nl (min-width:960px){.cs-two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.cs .bar{padding-block:5px}.cs .kq-task{padding-top:8px}.cs .kq-q{margin-bottom:8px;padding-block:5px 7px}.cs-st{margin-bottom:6px}.cs .kq-bar{padding-block:8px}.cs .kq-bar .btn{min-height:36px}.nl-pg.cs-pg{gap:8px}.cs-o .tc-o button{min-height:40px;padding-block:2px}.cs>.kq-msg{padding-block:6px}}}
 
 /* the Terminal lab: the same screen, with the scenario and the drawing beside the console */
 .tl #console .termbox{margin:0}
-@container nl (min-width:860px){.nl-pg.tl{height:auto;min-height:0}.tl .labgrid{grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:start}.tl #console{position:sticky;top:64px;height:calc(100dvh - 164px);min-height:480px;grid-template-rows:minmax(0,1fr)}.tl .topo{min-height:0}.tl .topo svg{height:max(320px,min(384px,100dvh - 430px))}.tl .termbox{min-height:0;display:flex;flex-direction:column}.tl .term.tall{flex:1;height:auto;min-height:0}}
+@container nl (min-width:860px){.nl-pg.tl{height:auto;min-height:0}.tl .labgrid{grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:start}.tl #console{position:sticky;top:64px;height:calc(100dvh - 220px);min-height:400px;grid-template-rows:minmax(0,1fr)}.tl .topo{min-height:0}.tl .topo svg{height:max(290px,min(384px,100dvh - 472px))}.tl .termbox{min-height:0;display:flex;flex-direction:column}.tl .term.tall{flex:1;height:auto;min-height:0}}
 
 /* ---------- the analyzer ---------- */
 /* Each row has the colour Wireshark gives it: --pk is the strong one for the moving dots, --rw the row. Rows touch each other, and
@@ -121,15 +121,15 @@
 .pa-p .ch{color:var(--warn);background:var(--warnbg);font-weight:600}.pa-p .here td:first-child{box-shadow:inset 3px 0 var(--ac)}
 @container nl (min-width:860px){.nl .pa{height:100%}.nl .pa-m{flex:1;height:auto;min-height:0}.cs-pa{display:grid}}
 @container pa (min-width:960px){.pa-r{grid-template-columns:36px 76px 120px 120px 64px 44px minmax(0,1fr);gap:0 14px}.pa-r>i:nth-child(6){display:block}.pa-d{grid-template-columns:minmax(0,1fr) 560px}}
-@container pa (max-width:520px){.pa-d{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 150px}.pa-b{border-left:0;border-top:1px solid var(--line2)}}
+@container pa (max-width:520px){.pa-d{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) 150px;overflow-y:auto}.pa-b{border-left:0;border-top:1px solid var(--line2)}}
 /* Two lines per packet: protocol and addresses, then what it says. */
 @container pa (max-width:520px){.pa-r{grid-template-columns:28px 50px minmax(0,1fr) minmax(0,1fr);gap:0 8px;padding:4px 12px}.pa-r.hd,.pa-r>i:nth-child(2){display:none}.pa-r>b{grid-area:1/2}.pa-r>em{grid-area:2/2/3/-1}.pa-r>i:first-child{text-align:left}}
 @container nl (max-width:1300px){.nl-g,.nl-in{grid-template-columns:minmax(0,1fr)}.nl-how{border-left:0;border-top:1px solid var(--line)}}
-@container nl (max-width:859px){.nl-x .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nl-x .chips button{flex:none}.nl-first{position:relative;flex-wrap:wrap;padding:8px 12px}.nl-first>.pa-x{position:absolute;right:8px;bottom:8px}.nl-pips{flex:1 1 100%;justify-content:space-between}.nl-pips button{width:36px;height:40px}.nl-ml{flex:1 1 100%}}
+@container nl (max-width:859px){.nl-x .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nl-x .chips button{flex:none}}
 @media (max-width:620px){
   .nl-tools{display:grid;grid-template-columns:repeat(6,1fr);padding:10px 12px;gap:6px}.nl-tools>:is(span,i){display:none}.nl-tools .btn{min-height:40px;padding-inline:6px;grid-column:span 2}.nl-tools :is([data-a=cable],[data-a=remove]){grid-column:span 3}
-  .nl-pop{width:100%;padding:12px}.nl-cols,.nl-cards,.nl-mine{grid-template-columns:minmax(0,1fr)}.nl-cols{gap:16px}.nl-cols button{height:auto}.nl-say{height:76px}.nl-t [data-a=wide]{display:none}
-  .nl-top h1{flex:1 1 100%}.nl-top .btn{flex:1 1 auto;padding-inline:6px;gap:5px}.nl-top .btn,.nl-fb .btn{min-height:40px}.nl-fb{margin:0}
+  .nl-pop{width:100%;padding:12px}.nl-cards,.nl-mine{grid-template-columns:minmax(0,1fr)}.nl-say{height:76px}.nl-t [data-a=wide]{display:none}
+  .nl-top h1{flex:1 1 auto}.nl-top .btn,.nl-fb .btn{min-height:40px}
   .nl-map{height:540px}.nl-t{flex-wrap:wrap;padding-inline:12px}.nl-form,.nl-how{padding-inline:12px}.nl-i{grid-template-columns:minmax(0,1fr)}.nl-ends{grid-template-columns:1fr 1fr}
   .pa-f{flex-wrap:wrap;padding-inline:12px}.pa-f input{flex:1 1 100%;order:-1;height:40px}.pa-f select{flex:1;max-width:none;height:40px}.pa-h{padding-inline:12px}.pa-m{height:620px}.pa-o{height:72%}.pa:not(.none) .pa-l::after{height:72%}.pa-v{padding-left:12px;gap:6px}.pa-v b{display:none}.pa-v .seg{margin-right:auto}.pa-v .btn{padding-inline:7px}.pa-v .seg button{padding-inline:8px}.pa-n{flex-wrap:wrap;height:84px;padding-inline:12px;align-content:center}.pa-n span{flex:1 1 100%;min-height:34px;align-content:center}
 }

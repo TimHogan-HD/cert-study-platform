@@ -192,6 +192,12 @@ function portalLabs(file, labs, cert) {
       for (const k of [...Object.keys(D.parts), ...D.story[1].map(s => s[0])]) if (!keys.includes(k)) say(`names ${k}, which is not in it`);
       for (const [n] of D.links) if (n === d.n || !cert.domains.some(x => x.n === n)) say(`links to domain ${n}`);
     }
+    if (cert.exercises) {
+      const E = (await cert.exercises()).flatMap(g => (g.labs.length > 10 && report(`${dir}/exercises.js`, 'labs', `"${g.t}" has more than ten labs`), g.labs)), listed = E.map(l => `${l[0]}/${l[1]}`), real = [], w = cert.key === 'sc200' ? 'kql' : 'pwsh';
+      for (const id of Object.keys(cert.lessons)) { const L = (await cert.lessons[id]()).default; for (const [k, x] of Object.entries(L.data)) if (x?.tasks?.[0]?.a && L.sections.some(s => s.html.includes(`data-w="${w}" data-d="${k}"`))) real.push(`${id}/${k}`); }
+      for (const k of real) if (!listed.includes(k)) report(`${dir}/exercises.js`, 'labs', `${k} is not in the list of the console`);
+      for (const [i, k] of listed.entries()) if (!real.includes(k) || listed.indexOf(k) !== i) report(`${dir}/exercises.js`, 'labs', `${k} is no exercise, or is listed twice`);
+    }
     if (cert.labs) portalLabs(`${dir}/labs.js`, await cert.labs(), cert);
     for (const [id, , , , link] of cert.plan ? [...Object.values(cert.plan.after).flat(), ...cert.plan.practice, ...cert.plan.finish] : []) if (!routesOf(cert).has(link.slice(1))) report(`${dir}/catalog.js`, 'plan', `task ${id} links to ${link}, which is not a page`);
     const bank = cert.bank ? await cert.bank() : {};

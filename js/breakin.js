@@ -13,6 +13,7 @@
 //   verdict(outs, ok): [ok, tip or bad, heading, text], ask: a question for js/teach.js, end: HTML below }
 // out: what happened (see the kind), or { codeError }. Everything but names is HTML.
 import { store } from './store.js';
+import { labRow } from './labrow.js';
 import { ask } from './teach.js';
 import { esc, colourJs, editor, wireEditor } from './breakin/kit.js';
 import login from './breakin/login.js';
@@ -59,15 +60,21 @@ const askBox = (h, a) => `<div class="bi-db"><p class="bi-h">${h}</p><div class=
 export function breakins(v, { title, lead, labs }) {
   const pick = 'breakin-open';
   v.innerHTML = `<div class="wrap bi" style="max-width:1060px"><div class="head"><h1>${esc(title)}</h1><p class="lead">${lead}</p></div>
-<div class="bi-labs" role="tablist" aria-label="Labs">${labs.map(l => `<button role="tab" data-lab="${l.id}"><b>${esc(l.title)}</b><span>${esc(l.short)}</span></button>`).join('')}</div><div class="bi-lab"></div></div>`;
-  const all = [...v.querySelectorAll('[data-lab]')], ticks = () => all.forEach((b, i) => b.classList.toggle('done', [...labs[i].tasks.map(t => t.id), 'fix'].every(t => store.get().labs[`${labs[i].id}:${t}`])));
+<div class="bi-labs"></div><div class="bi-lab"></div>
+<div class="bi-all bi-ask">${labs.map(l => `<div data-of="${l.id}"></div>`).join('')}</div><div class="bi-all">${labs.map(l => `<div data-of="${l.id}">${l.end}</div>`).join('')}</div></div>`;
+  // The question and the notes of every lab lie on top of each other, row by row, so they stay in place from lab to lab.
+  labs.forEach(l => ask(v.querySelector(`.bi-ask [data-of="${l.id}"]`), l.ask));
+  const deep = [...v.querySelectorAll('.bi-all details')]; deep.forEach(d => { d.ontoggle = () => deep.forEach(x => { x.open = d.open; }); });
+  const byId = id => labs.find(l => l.id === id), row = labRow(v.querySelector('.bi-labs'), [{ t: title, labs: labs.map(l => ({ id: l.id, t: `${l.title}: ${l.short}` })) }], {
+    open: id => { store.set(s => { s.labs[pick] = { t: Date.now(), id }; }); open(byId(id)); }, done: id => [...byId(id).tasks.map(t => t.id), 'fix'].every(t => store.get().labs[`${id}:${t}`]),
+  }), ticks = () => row.marks();
   let box, leave = () => { };
   const open = l => {
-    leave(); all.forEach(b => { const on = b.dataset.lab === l.id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    leave(); row.show(l.id);
+    v.querySelectorAll('[data-of]').forEach(x => { const on = x.dataset.of === l.id; x.classList.toggle('on', on); x.setAttribute('aria-hidden', !on); });
     const next = document.createElement('div'); next.className = 'bi-lab'; v.querySelector('.bi-lab').replaceWith(next); box = next;
     leave = breakin(box, l, ticks); ticks();
   };
-  all.forEach((b, i) => { b.onclick = () => { if (b.classList.contains('on')) return; store.set(s => { s.labs[pick] = { t: Date.now(), id: labs[i].id }; }); open(labs[i]); }; });
   open(labs.find(l => l.id === store.get().labs[pick]?.id) || labs[0]);
 }
 
@@ -87,10 +94,7 @@ ${askBox(kind.heads[0], kind.heads[2])}</div>
 <div class="bi-try" role="group" aria-label="Repairs to try"><b>Repairs to try</b>${FIXES.map(([t], i) => `<button class="chip" data-x="${i}" aria-pressed="false">${t}</button>`).join('')}</div>
 <div class="bi-2col bi-3col"><div><p class="bi-h">The code</p>${editor(`Code of ${lab.file}`)}</div>
 <div><p class="bi-h">${kind.attack}</p><div class="bi-t">${TESTS.map((t, i) => `<button data-t="${i}" aria-pressed="false"><span>${esc(t.t)}</span><b></b></button>`).join('')}</div></div>${askBox(kind.heads[1], kind.short || kind.heads[2])}</div>
-<div class="kq-bar"><button class="btn pri" data-a="check">Run the tests</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Start over</button><button class="btn" data-a="again" disabled>Attack the repaired shop</button></div><div class="kq-msg" role="status"></div></div>
-<div data-ask></div>
-${lab.end}`;
-  ask(v.querySelector('[data-ask]'), lab.ask);
+<div class="kq-bar"><button class="btn pri" data-a="check">Run the tests</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Start over</button><button class="btn" data-a="again" disabled>Attack the repaired shop</button></div><div class="kq-msg" role="status"></div></div>`;
 
   const A = v.querySelector('.bi-1'), B = v.querySelector('.bi-fix'), $a = s => A.querySelector(s), $b = s => B.querySelector(s);
   const say = (fig, k, h, t) => { const m = fig.querySelector(':scope>.kq-msg'); m.className = `kq-msg ${k}`; m.innerHTML = `<b>${esc(h)}</b><span>${t}</span>`; };

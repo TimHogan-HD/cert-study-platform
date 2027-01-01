@@ -1,4 +1,5 @@
 // The query console and the figures built from real query results. Loaded only by pages that use them (see WIDGETS).
+import { exerciseRow } from '../labrow.js';
 import { run, lex, show, WORDS } from './engine.js';
 import { DB, COLS } from '../../certs/sc200/data.js';
 import { TABLES } from '../../certs/sc200/schema.js';
@@ -61,7 +62,7 @@ export function kql(el, d) {
   let cur = Math.max(0, tasks.findIndex(t => !done(t.id))), err = null;
   el.innerHTML = `<div class="fig kq"><div class="bar"><b>${esc(d.title || 'Query console')}</b><span class="hintx">Clock stopped at Dec 15, 09:00 UTC</span></div>
 ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Tasks">${tasks.map((t, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${esc(t.t)}</span></button>`).join('')}</div>
-<div class="dstk kq-q">${tasks.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>` : d.frame ? '<div class="kq-task"><div class="kq-q kq-free"><p>Write any query and run it. For a task, pick an exercise above.</p></div></div>' : ''}
+<div class="dstk kq-q">${tasks.map((t, i) => `<div data-q="${i}"><p>${t.q}</p></div>`).join('')}</div></div>` : d.frame ? '<div class="kq-task"><div class="kq-q kq-free"><p>Write any query and run it. For a task, pick a lab above.</p></div></div>' : ''}
 <div class="kq-ed" style="--rows:${d.frame || Math.min(lines, 14)}"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="KQL query"></textarea></div><button class="kq-live" disabled></button>
 <div class="kq-bar"><button class="btn pri" data-a="run">Run query</button>${tasks.length ? '<button class="btn" data-a="hint">Hint</button><button class="btn" data-a="answer">Show answer</button>' : d.frame ? '<button class="btn" disabled>Hint</button><button class="btn" disabled>Show answer</button>' : ''}<button class="btn" data-a="clear">${tasks.length || d.frame ? 'Start over' : 'Clear'}</button><span class="kq-key">Ctrl + Enter runs it</span></div>
 <div class="kq-msg" role="status"></div><div class="kq-out" tabindex="0" aria-label="Results"></div>
@@ -145,25 +146,19 @@ export function kqlgroup(el, d) {
 // The practice page: every task from the finished lessons, or a free console. The catalog points here.
 export async function kqlPage(v, cert) {
   const { COMMANDS: LIST, AREAS, moduleOf } = await cert.commands(), jobs = await cert.jobs(), runs = c => (moduleOf(c) === 'Table' ? !!TABLES[c] : !WORDS.later.includes(c.replace('()', '')));
-  const name = ([id, L, x]) => `${id.replace('-', '.')} ${x.title}`;
-  v.innerHTML = `<div class="wrap"><div class="head lab"><h1>Query console</h1><p class="lead">Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p></div>
-<div class="kq-pick"><label for="kqset">Exercises</label><select id="kqset"><option value="free">Write your own query</option></select><button class="btn" data-a="find">Find a query</button></div><div id="kqbox" class="kq-frame"></div>
+  v.innerHTML = `<div class="wrap"><div class="head lab kq-head"><h1>Query console</h1><button class="btn sm" data-a="find">Find a query</button><p class="lead">Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p></div>
+<div class="kq-pick"><div id="kqset"></div></div><div id="kqbox" class="kq-frame"></div>
 <h2>Find the right KQL</h2><div id="kqfind"></div><div id="kqlist"></div>
 <details class="deep"><summary>What this console does, and what it leaves out</summary><div><p>It runs the steps the lessons teach: where, project, extend, summarize, distinct, count, take, top, sort, join, lookup, union, mv-expand, let, and the common functions. Table and column names match Microsoft Learn. It also runs parse, make-series, prev and next, search, and render. <code>series_decompose_anomalies()</code> uses a shorter method than the real one, so its scores differ. Rarer steps, such as scan, are named as real but not run.</p><p>The people, addresses and events are invented. In the portal you search up to 30 days of your own data, and results show in your time zone.</p></div></details></div>`;
-  const box = v.querySelector('#kqbox'), sel = v.querySelector('#kqset'), sets = [];
-  const pick = () => (sel.value === 'free' ? kql(box, { frame: 8, start: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc' }) : kql(box, { ...sets[sel.value][2], frame: 8 }));
-  sel.onchange = pick; pick();
+  const box = v.querySelector('#kqbox'), start = q => kql(box, { frame: 8, start: q });
+  const row = await exerciseRow(v.querySelector('#kqset'), cert, { free: 'Write your own query', key: 'kql:', open: d => (d ? kql(box, { ...d, frame: 8 }) : start('DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc')) });
   commandList(v.querySelector('#kqlist'), LIST, AREAS, { what: 'KQL words', no: c => !runs(c), note: 'Point at a word, or tap it, to see what it does and an example.', out: 'Outlined ones are real, but this console can\'t run them.' });
   findBox(v.querySelector('#kqfind'), v.querySelector('#kqlist'), {
     search: makeSearch({ ...jobs, COMMANDS: LIST }), code, can: () => true, job: 'ready query', command: 'matching word', list: 'KQL for this', none: '"sign-in", "email" or "count"',
     hint: 'Key words, a goal, or a word of KQL',
     eg: ['failed logins', 'who clicked a link', 'encoded powershell', 'count per hour', 'newest row per device'],
     intro: 'Each query runs on the practice data. Put your own names, addresses and times in their place.',
-    pick(q) { sel.value = 'free'; kql(box, { frame: 8, start: q }); box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.querySelector('textarea').focus({ preventScroll: true }); },
+    pick(q) { row.show('free'); start(q); box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.querySelector('textarea').focus({ preventScroll: true }); },
   });
   v.querySelector('[data-a=find]').onclick = () => toSearch(v);
-  // The console is usable at once; the exercises of every lesson join the list when they have loaded.
-  const all = await Promise.all(Object.entries(cert.lessons).map(async ([id, load]) => [id, (await load()).default]));
-  sets.push(...all.flatMap(([id, L]) => Object.values(L.data).filter(x => x?.tasks?.[0]?.a).map(x => [id, L, x])));
-  for (const d of cert.domains) sel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(`${d.n}.0 ${d.name}`)}">${sets.map((x, i) => (x[0][0] === String(d.n) ? `<option value="${i}">${esc(name(x))}</option>` : '')).join('')}</optgroup>`);
 }

@@ -29,6 +29,6 @@ export async function commandHelp(el, cert, run) {
     code: q => `<div class="cl-j">${blocks(q).map(b => `<div class="cl-r"><span class="cl-p">${PLACES[b.at]}</span><div class="cl-c">${b.lines.map(l => `<code>${esc(l)}</code>`).join('')}</div>${b.lines.some(l => NOT_HERE.has(match(l))) ? (b.lines.some(l => IN_NETLAB.has(match(l))) ? '<small>Runs in the <a href="#netlab">network lab</a></small>' : '<small>Not in this lab</small>') : `<button type="button" class="btn sm" data-run="${esc(b.at + b.lines.join('\n'))}" aria-label="Run in ${PLACES[b.at]}">Run</button>`}</div>`).join('')}</div>`,
     where: moduleOf, can: () => false, copy: false,
   });
-  const jump = document.querySelector('.scen-t [data-a=find]'); if (jump) jump.onclick = () => toSearch(el);
+  const jump = document.querySelector('.tl [data-a=find]'); if (jump) jump.onclick = () => toSearch(el);
   find.addEventListener('click', e => { const b = e.target.closest('[data-run]'); if (b) run(b.dataset.run[0], b.dataset.run.slice(1).split('\n')); });
 }
