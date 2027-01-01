@@ -122,6 +122,16 @@ export const JOBS = [
   ['See the configuration of one port', 'show run interface settings part only one interface', 's> enable\ns> show running-config interface gi1/0/7'],
   ['Save the configuration', 'write memory copy run start keep changes after reboot restart lost settings permanent', 's> enable\ns> copy running-config startup-config'],
   ['Change the name of a switch or router', 'rename hostname set device name', sw('hostname SW1')],
+
+  // Everyday PowerShell
+  ['Restart a stuck Windows service', 'print spooler printer queue not printing services start stop hung', 'p> Get-Service Spooler\np> Restart-Service Spooler'],
+  ['Close a program that hangs', 'kill end task process frozen not responding force quit', 'p> Get-Process notepad\np> Stop-Process -Name notepad'],
+  ['Find a text in a log file', 'search errors log file grep findstr look for word in files', 'p> Select-String ERROR C:\\Lab\\app.log'],
+  ['Test a whole list of servers', 'ping many several hosts from a file loop bulk check all devices', 'p> Get-Content C:\\Lab\\hosts.txt | ForEach-Object { Test-Connection $_ -Count 1 }'],
+  ['Save the output in a file', 'export csv excel report write results text file', 'p> Get-NetTCPConnection | Export-Csv C:\\Lab\\connections.csv -NoTypeInformation\np> Get-NetRoute | Out-File C:\\Lab\\routes.txt', 'Export-Csv is for Excel. Out-File keeps the look of the screen.'],
+  ['Look through files and folders', 'browse directory list files open read folder cd dir', 'p> Set-Location C:\\Lab\np> Get-ChildItem\np> Get-Content inventory.csv'],
+  ['Find the right PowerShell command', 'which cmdlet discover commands help how do i use syntax', 'p> Get-Command *Adapter*\np> Get-Help Restart-NetAdapter'],
+  ['Allow PowerShell scripts to run', 'running scripts is disabled on this system execution policy ps1 blocked', 'p> Get-ExecutionPolicy\np> Set-ExecutionPolicy RemoteSigned', 'This needs PowerShell started as administrator.'],
 ];
 
 // Single words that mean the same.
@@ -140,6 +150,11 @@ export const RULES = {
 };
 
 export const TESTS = [
+  ['printer stuck restart spooler', 'Restart a stuck Windows service'],
+  ['kill a frozen program', 'Close a program that hangs'],
+  ['find errors in a log', 'Find a text in a log file'],
+  ['ping a list of servers', 'Test a whole list of servers'],
+  ['scripts are disabled', 'Allow PowerShell scripts to run'],
   ['computer cant get on the internet', 'Find out why a computer is offline'],
   ['restart a switch', 'Restart a switch or router'],
   ['acl', 'Block traffic with an access list'],

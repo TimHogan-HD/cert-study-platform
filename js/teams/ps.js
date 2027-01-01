@@ -1,6 +1,8 @@
 // A small PowerShell for the practice console of the Teams course: variables, pipelines, script blocks, foreach,
 // lists, hash tables, and the usual formatting. It knows no cmdlets about Teams; those come in as `cmds` (see cmds.js).
 
+import { readCsv, writeCsv } from '../net/ps-files.js';
+
 export class PsError extends Error { constructor(msg, hint = '', line = 0) { super(msg); this.hint = hint; this.line = line; } }
 const low = s => String(s).toLowerCase();
 
@@ -166,6 +168,8 @@ const COMMON = ['WhatIf', 'Confirm', 'ErrorAction', 'Verbose', 'Force'];
 // Returns { out: [text blocks or lists of objects], last: objects shown last }.
 export function run(src, cmds, ctx) {
   const out = []; ctx.vars ||= {};
+  // Lines of Write-Host in a row stay together.
+  let host = -1; const say = s => { if (host >= 0 && host === out.length - 1) out[host] += `\n${s}`; else host = out.push(s) - 1; };
   const val = (n, it) => {
     switch (n.k) {
       case 'val': return n.v;
@@ -206,7 +210,11 @@ export function run(src, cmds, ctx) {
   function command(c, input, it) {
     const n = low(c.name), basic = BASIC[ALIAS[n] || n];
     try {
-      if (basic) return basic(bind(c, basic.params, it), input || [], { body, val, ctx });
+      if (basic) {
+        const a = bind(c, basic.params, it), does = CHANGES[ALIAS[n] || n];
+        if (a.WhatIf && does) { out.push(`What if: Performing the operation "${does}" on target "${a.Path ?? a.FilePath}".`); return []; }
+        return basic(a, input || [], { body, val, ctx, cmds, piped: input !== null, out, say });
+      }
       const cmd = cmds[n];
       if (!cmd) throw new PsError(`The term '${c.name}' is not recognized as the name of a cmdlet.`, near(c.name, cmds));
       if (cmd.module && !ctx.connected.has(cmd.module)) throw new PsError(`You are not connected. Run ${MODULES[cmd.module]} first.`, `${cmd.name} needs a signed-in session.`);
@@ -245,9 +253,24 @@ function near(name, known) {
 }
 
 /* ---------- the commands every PowerShell has ---------- */
-const ALIAS = { '?': 'where-object', where: 'where-object', '%': 'foreach-object', foreach: 'foreach-object', select: 'select-object', sort: 'sort-object', group: 'group-object', measure: 'measure-object', ft: 'format-table', fl: 'format-list', echo: 'write-output' };
+const ALIAS = { '?': 'where-object', where: 'where-object', '%': 'foreach-object', foreach: 'foreach-object', select: 'select-object', sort: 'sort-object', group: 'group-object', measure: 'measure-object', ft: 'format-table', fl: 'format-list', echo: 'write-output', write: 'write-output', gcm: 'get-command', help: 'get-help', man: 'get-help', gm: 'get-member', gmo: 'get-module', gal: 'get-alias', diff: 'compare-object', compare: 'compare-object', ipcsv: 'import-csv', epcsv: 'export-csv', gc: 'get-content', cat: 'get-content', type: 'get-content', sc: 'set-content', ac: 'add-content', dir: 'get-childitem', ls: 'get-childitem', gci: 'get-childitem', del: 'remove-item', rm: 'remove-item', ri: 'remove-item', sls: 'select-string', sleep: 'start-sleep', cls: 'clear-host', clear: 'clear-host' };
 const cmd = (params, f) => Object.assign(f, { params });
 const pick = (o, props) => { const r = { __id: o?.__id }; for (const p of props) for (const k of /[*?]/.test(p) ? visible(o).filter(x => wild(p).test(x)) : [p]) r[typeof o === 'object' && o ? visible(o).find(x => low(x) === low(k)) || k : k] = get(o, k); return r; };
+// Files of the practice folder, by name: a list of rows (CSV) or a list of lines (text).
+const fileName = p => low(p).split(/[\\/]/).pop();
+const CHANGES = { 'remove-item': 'Remove File', 'set-content': 'Set Content', 'add-content': 'Add Content', 'out-file': 'Output to File', 'export-csv': 'Export-Csv' };
+const needs = (v, cmdlet, what, eg) => { if (v === undefined || v === null || v === true) throw new PsError(`${cmdlet} needs ${what}.`, `For example: ${eg}`); return v; };
+function open(p, ctx) {
+  const all = ctx.files ||= {}, f = all[fileName(p)];
+  if (!f) throw new PsError(`Cannot find path '${p}' because it does not exist.`, `This practice folder holds ${Object.keys(all).join(', ')}.`);
+  return f;
+}
+const textOf = f => (f.length && typeof f[0] === 'object' ? writeCsv(f, visible(f[0]), show).split('\n') : f.map(show));
+const plain = v => (Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(visible(v).map(k => [k, plain(v[k])])) : v);
+const asText = items => format(items, 200).replace(/[\u0001\u0002]/g, '').split('\n');
+const titled = k => k.replace(/(^|-)(\w)/g, (m, a, b) => a + b.toUpperCase()).replace('Foreach', 'ForEach').replace('Childitem', 'ChildItem').replace('policy', 'Policy');
+const SOURCE = { teams: 'MicrosoftTeams', graph: 'Microsoft.Graph', exchange: 'ExchangeOnlineManagement', purview: 'ExchangeOnlineManagement', sharepoint: 'Microsoft.Online.SharePoint.PowerShell' };
+const row = (id, o) => ({ __id: id, ...o });
 const BASIC = {
   'where-object': cmd(['FilterScript', 'Property', 'Value', 'EQ', 'NE', 'Like', 'NotLike', 'Match', 'GT', 'LT', 'GE', 'LE', 'In', 'Contains'], (a, input, { body, val, ctx }) => {
     if (a.FilterScript?.k === 'block') return input.filter(o => truth(body(a.FilterScript, o)));
@@ -269,9 +292,61 @@ const BASIC = {
   'format-table': cmd(['Property', 'AutoSize', 'Wrap'], (a, input) => input.map(o => (typeof o === 'object' ? { ...(a.Property ? pick(o, list(a.Property)) : o), __cols: a.Property ? list(a.Property) : o.__cols, __list: 0 } : o))),
   'format-list': cmd(['Property'], (a, input) => input.map(o => (typeof o === 'object' ? { ...(a.Property ? pick(o, list(a.Property)) : o), __cols: null, __list: 1 } : o))),
   'write-output': cmd(['InputObject'], a => list(a.InputObject)),
-  'get-date': cmd([], () => ['2026-12-14 09:00']),
-  'import-csv': cmd(['Path'], (a, i, { ctx }) => { const f = ctx.files?.[low(a.Path).split(/[\\/]/).pop()]; if (!f) throw new PsError(`Could not find file '${a.Path}'.`, ctx.files ? `This practice folder holds ${Object.keys(ctx.files).join(', ')}.` : ''); return structuredClone(f); }),
-  'export-csv': cmd(['Path', 'NoTypeInformation'], (a, input, { ctx }) => { if (!a.Path) throw new PsError('Export-Csv needs a file name.', 'For example: Export-Csv teams.csv'); (ctx.files ||= {})[low(a.Path).split(/[\\/]/).pop()] = structuredClone(input); ctx.saved = [...(ctx.saved || []), a.Path]; return [`(saved ${input.length} rows to ${a.Path})`]; }),
+  'write-host': cmd(['Object', 'ForegroundColor', 'NoNewline'], (a, input, { say }) => { say(list(a.Object ?? input).map(show).join(' ')); return []; }),
+  'get-date': cmd(['Format'], a => [a.Format ? String(a.Format).replace(/yyyy|MM|dd|HH|mm|ss/g, k => ({ yyyy: '2026', MM: '12', dd: '14', HH: '09', mm: '00', ss: '00' }[k])) : '2026-12-14 09:00']),
+  'start-sleep': cmd(['Seconds', 'Milliseconds'], () => []),
+  'clear-host': cmd([], (a, i, { out }) => { out.length = 0; return []; }),
+  'get-executionpolicy': cmd([], (a, i, { ctx }) => [ctx.policy || 'Restricted']),
+  'set-executionpolicy': cmd(['ExecutionPolicy', 'Scope'], (a, i, { ctx }) => {
+    const all = ['Restricted', 'AllSigned', 'RemoteSigned', 'Unrestricted', 'Bypass'], hit = all.find(x => low(x) === low(needs(a.ExecutionPolicy, 'Set-ExecutionPolicy', 'a policy', 'Set-ExecutionPolicy RemoteSigned')));
+    if (!hit) throw new PsError(`'${a.ExecutionPolicy}' is not an execution policy.`, `Use one of these: ${all.join(', ')}.`);
+    ctx.policy = hit; return [];
+  }),
+
+  // Finding help
+  'get-command': cmd(['Name', 'Module', 'Verb', 'Noun'], (a, i, { cmds }) => [...Object.values(cmds).map(c => [c.name, SOURCE[c.module] || '']), ...Object.keys(BASIC).map(k => [titled(k), 'Windows PowerShell'])]
+    .filter(([n, m]) => [[a.Name, n], [a.Module, m], [a.Verb, n.split('-')[0]], [a.Noun, n.split('-')[1]]].every(([want, x]) => want == null || list(want).some(w => wild(w).test(x))))
+    .sort((x, y) => x[0].localeCompare(y[0])).map(([Name, Source]) => row(Name, { Name, Source }))),
+  'get-help': cmd(['Name', 'Examples', 'Full'], (a, i, { cmds, ctx }) => {
+    const k = low(needs(a.Name, 'Get-Help', 'the name of a command', 'Get-Help Get-Team')), n = ALIAS[k] || k, c = BASIC[n] || cmds[n], text = ctx.help?.get(n);
+    if (!c && !text) throw new PsError(`Get-Help could not find ${a.Name}.`, near(a.Name, cmds));
+    return [['NAME', `    ${cmds[n]?.name || (BASIC[n] ? titled(n) : a.Name)}`, '', 'SYNOPSIS', `    ${text || 'No text in this practice console.'}`, ...(c?.params.length ? ['', 'PARAMETERS HERE', ...c.params.map(p => `    -${p}`)] : [])].join('\n')];
+  }),
+  'get-member': cmd(['Name', 'MemberType'], (a, input) => {
+    if (!input.length) throw new PsError('You must specify an object for the Get-Member cmdlet.', 'Send it one through a pipe: Get-Team | Get-Member');
+    const o = input[0], kind = v => (Array.isArray(v) ? 'Object[]' : typeof v === 'boolean' ? 'bool' : typeof v === 'number' ? 'int' : typeof v === 'object' && v ? 'Object' : 'string');
+    return (typeof o === 'object' && o ? visible(o).sort().map(k => [k, kind(o[k])]) : [['Length', 'int']]).filter(([k]) => !a.Name || wild(a.Name).test(k)).map(([Name, t]) => row(Name, { Name, MemberType: 'Property', Definition: `${t} ${Name}` }));
+  }),
+  'get-module': cmd(['Name', 'ListAvailable'], (a, i, { ctx }) => [...new Set(['Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Utility', ...[...ctx.connected].map(c => SOURCE[c])])].sort().filter(n => !a.Name || wild(a.Name).test(n)).map(Name => row(Name, { Name }))),
+  'get-alias': cmd(['Name', 'Definition'], a => Object.entries(ALIAS).filter(([k, v]) => (!a.Name || wild(a.Name).test(k)) && (!a.Definition || wild(a.Definition).test(v))).sort().map(([k, v]) => row(k, { Name: k, Definition: titled(v) }))),
+
+  'compare-object': cmd(['ReferenceObject', 'DifferenceObject', 'Property', 'IncludeEqual'], (a, input) => {
+    const eg = 'Compare-Object $old $new'; needs(a.ReferenceObject, 'Compare-Object', 'two lists', eg);
+    const L = list(a.ReferenceObject), R = list(a.DifferenceObject ?? input), key = o => low(a.Property ? list(a.Property).map(p => show(get(o, p))).join('|') : show(o)), has = (A, o) => A.some(x => key(x) === key(o));
+    const say = (o, SideIndicator) => row(key(o) + SideIndicator, { ...(a.Property ? pick(o, list(a.Property)) : { InputObject: o }), SideIndicator });
+    return [...(a.IncludeEqual ? L.filter(o => has(R, o)).map(o => say(o, '==')) : []), ...R.filter(o => !has(L, o)).map(o => say(o, '=>')), ...L.filter(o => !has(R, o)).map(o => say(o, '<='))];
+  }),
+
+  // Files
+  'get-childitem': cmd(['Path', 'Filter', 'Recurse'], (a, i, { ctx }) => Object.entries(ctx.files || {}).filter(([n]) => [a.Path, a.Filter].every(p => !p || /^\.?[\\/]?$/.test(p) || wild(fileName(p)).test(n))).sort().map(([Name, f]) => row(Name, { Mode: '-a---', LastWriteTime: '12/14/2026 9:00 AM', Length: textOf(f).join('\r\n').length, Name }))),
+  'test-path': cmd(['Path'], (a, i, { ctx }) => [Object.keys(ctx.files || {}).some(n => wild(fileName(needs(a.Path, 'Test-Path', 'a path', 'Test-Path staff.csv'))).test(n))]),
+  'get-content': cmd(['Path', 'TotalCount', 'Tail', 'Raw', 'Encoding'], (a, i, { ctx }) => { let r = textOf(open(needs(a.Path, 'Get-Content', 'a file', 'Get-Content people.txt'), ctx)); if (a.TotalCount) r = r.slice(0, a.TotalCount); if (a.Tail) r = r.slice(-a.Tail); return a.Raw ? [r.join('\n')] : r; }),
+  'set-content': cmd(['Path', 'Value', 'Encoding'], (a, input, { ctx }) => { (ctx.files ||= {})[fileName(needs(a.Path, 'Set-Content', 'a file', 'Set-Content notes.txt "Done"'))] = list(a.Value ?? input).flatMap(x => show(x).split('\n')); return []; }),
+  'add-content': cmd(['Path', 'Value', 'Encoding'], (a, input, { ctx }) => { const n = fileName(needs(a.Path, 'Add-Content', 'a file', 'Add-Content notes.txt "Done"')), all = ctx.files ||= {}; all[n] = [...textOf(all[n] || []), ...list(a.Value ?? input).flatMap(x => show(x).split('\n'))]; return []; }),
+  'out-file': cmd(['FilePath', 'Append', 'Encoding'], (a, input, { ctx }) => { const n = fileName(needs(a.FilePath, 'Out-File', 'a file', 'Get-Team | Out-File teams.txt')), all = ctx.files ||= {}; all[n] = [...(a.Append ? textOf(all[n] || []) : []), ...asText(input)]; return []; }),
+  'remove-item': cmd(['Path', 'Recurse'], (a, i, { ctx }) => {
+    const p = needs(a.Path, 'Remove-Item', 'a file', 'Remove-Item notes.txt'), hit = Object.keys(ctx.files || {}).filter(n => wild(fileName(p)).test(n));
+    if (!hit.length && !/[*?]/.test(p)) open(p, ctx);
+    for (const n of hit) delete ctx.files[n]; return [];
+  }),
+  'select-string': cmd(['Pattern', 'Path'], (a, input, { ctx }) => {
+    const want = list(needs(a.Pattern, 'Select-String', 'a text to look for', 'Select-String okafor people.txt')), hit = l => want.some(w => compare('match', l, w));
+    return a.Path ? textOf(open(a.Path, ctx)).flatMap((l, i) => (hit(l) ? [`${fileName(a.Path)}:${i + 1}:${l}`] : [])) : input.flatMap(x => (typeof x === 'object' ? asText([x]) : [show(x)])).filter(hit);
+  }),
+  'convertto-json': cmd(['InputObject', 'Depth', 'Compress'], (a, input) => { const v = a.InputObject !== undefined ? plain(a.InputObject) : input.length === 1 ? plain(input[0]) : input.map(plain); return [JSON.stringify(v, null, a.Compress ? 0 : 2)]; }),
+  'convertfrom-json': cmd(['InputObject'], (a, input) => { try { const s = list(a.InputObject ?? input), one = s.length > 1 && s.every(x => /^\s*\{.*\}\s*$/.test(x)) ? s : [s.join('\n')]; return one.flatMap(x => list(JSON.parse(x))); } catch { throw new PsError('Conversion from JSON failed.', 'The text is not valid JSON.'); } }),
+  'import-csv': cmd(['Path', 'Encoding'], (a, i, { ctx }) => { const f = open(needs(a.Path, 'Import-Csv', 'a file name', 'Import-Csv staff.csv'), ctx); return f.length && typeof f[0] !== 'object' ? readCsv(f.join('\n')) : structuredClone(f); }),
+  'export-csv': cmd(['Path', 'NoTypeInformation', 'Encoding'], (a, input, { ctx }) => { if (!a.Path) throw new PsError('Export-Csv needs a file name.', 'For example: Export-Csv teams.csv'); (ctx.files ||= {})[fileName(a.Path)] = structuredClone(input); ctx.saved = [...(ctx.saved || []), a.Path]; return [`(saved ${input.length} rows to ${a.Path})`]; }),
 };
 export const COMMANDS = Object.keys(BASIC);
 

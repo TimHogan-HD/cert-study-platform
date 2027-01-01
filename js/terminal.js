@@ -20,7 +20,7 @@ function makeWin(E, startMode, dev) {
   const PSBANNER = 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n';
   return {
     banner: () => mode === 'ps' ? PSBANNER : 'Microsoft Windows [Version 10.0.26100.2605]\n(c) Microsoft Corporation. All rights reserved.\n',
-    prompt: () => mode === 'ps' ? 'PS C:\\Windows\\system32> ' : mode === 'ns' ? '> ' : 'C:\\Windows\\system32>',
+    prompt: () => mode === 'ps' ? `PS ${ps.where()}> ` : mode === 'ns' ? '> ' : 'C:\\Windows\\system32>',
     label: () => mode === 'ps' ? 'PowerShell' : mode === 'ns' ? 'nslookup' : 'cmd',
     run(line) {
       const t = line.trim();
@@ -49,7 +49,7 @@ function makeWin(E, startMode, dev) {
       if (k === 'exit') return { exit: true };
       if (k === 'nslookup' && w.length === 1) { mode = 'ns'; ns = { server: null, type: 'A' }; return cmd.nsHeader(null); }
       if (cmd[k] && typeof cmd[k] === 'function' && !['target', 'nsquery', 'nsheader'].includes(k)) return cmd[k](w.slice(1));
-      if (/^(get|set|test|resolve|clear|new|remove|restart|enable|disable|invoke)-/i.test(k)) return `\u0001'${w[0]}' is not recognized as an internal or external command,\n\u0001operable program or batch file.\n\u0002(This is cmd. Type powershell first to run cmdlets.)`;
+      if (/^(get|set|test|resolve|clear|new|remove|restart|enable|disable|invoke|add|copy|move|rename|start|stop|select|sort|where|foreach|group|measure|format|import|export|out|write)-/i.test(k)) return `\u0001'${w[0]}' is not recognized as an internal or external command,\n\u0001operable program or batch file.\n\u0002(This is cmd. Type powershell first to run cmdlets.)`;
       return `\u0001'${w[0]}' is not recognized as an internal or external command,\n\u0001operable program or batch file.`;
     },
     complete(s) {
@@ -66,7 +66,10 @@ const PS_HELP = `Cmdlets in this lab (Windows PowerShell 5.1). Pipelines and ali
   Test-Connection <host> [-Count n] [-Quiet]   Resolve-DnsName <name> [-Type MX] [-Server ip]
   Get-DnsClientServerAddress   Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses ip
   Get-DnsClientCache   Clear-DnsClientCache   Restart-NetAdapter -Name Ethernet   Get-Service   Get-Process
-  Invoke-WebRequest (iwr) <url>   Get-Command   Get-Help <cmdlet>   Get-History
+  Invoke-WebRequest (iwr) <url>   Get-Command   Get-Help <cmdlet>   Get-History   Get-Alias
+  Files (a few wait in C:\\Lab): Get-ChildItem (dir)  Set-Location (cd)  Get-Content (cat)  Set-Content  Add-Content
+            New-Item  Copy-Item  Move-Item  Rename-Item  Remove-Item  Test-Path  Select-String  Export-Csv  Import-Csv
+  Programs: Get-Process  Stop-Process  Get-Service  Start-Service  Stop-Service  Restart-Service
   Pipeline: Where-Object (? / where)  Select-Object (select)  Sort-Object  ForEach-Object (%)
             Format-Table (ft)  Format-List (fl)  Measure-Object  Group-Object  Get-Member (gm)
   Native tools also work here: ipconfig, ping, tracert, nslookup, netstat, arp, route print

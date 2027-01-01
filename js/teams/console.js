@@ -9,6 +9,7 @@ import './cmds-monitor.js';
 import './cmds-meetings.js';
 import './cmds-messages.js';
 import { makeTenant } from '../../certs/ms700/tenant.js';
+import { COMMANDS as TEXTS } from '../../certs/ms700/commands.js';
 import { store } from '../store.js';
 import { makeSearch, findBox } from '../cmdsearch.js';
 import { commandList, toSearch } from '../cmdlist.js';
@@ -28,9 +29,11 @@ export function paint(src) {
 const code = q => `<pre class="kc ps-c">${q.split('\n').map(l => `<span style="--i:${l.search(/\S|$/) + 2}">${paint(l) || ' '}</span>`).join('')}</pre>`;
 const text = blocks => blocks.map(b => format(b)).join('\n\n').split('\n').map(l => (l[0] === '\u0001' ? `<b>${esc(l.slice(1))}</b>` : esc(l).replace(/\u0002(.*?)\u0002/g, '<b>$1</b>'))).join('\n');
 
+const HELP = new Map(TEXTS.flatMap(g => g[1]).map(([n, t]) => [n.toLowerCase(), t]));
+
 /* ---------- running a script on a fresh practice company ---------- */
 export function makeContext(setup, off) {
-  const ctx = { t: makeTenant(), connected: new Set(off ? [] : ALL), files: { 'staff.csv': [{ UserPrincipalName: 'ben.okafor@contoso.com' }, { UserPrincipalName: 'carla.reyes@contoso.com' }, { UserPrincipalName: 'dan.whitlock@contoso.com' }] } };
+  const ctx = { t: makeTenant(), help: HELP, connected: new Set(off ? [] : ALL), files: { 'people.txt': ['ana.lima@contoso.com', 'ben.okafor@contoso.com', 'kira.patel@contoso.com'], 'staff.csv': [{ UserPrincipalName: 'ben.okafor@contoso.com' }, { UserPrincipalName: 'carla.reyes@contoso.com' }, { UserPrincipalName: 'dan.whitlock@contoso.com' }] } };
   if (setup) { run(setup, CMDS, ctx); ctx.vars = {}; }
   return ctx;
 }

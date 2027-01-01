@@ -1025,6 +1025,25 @@ const SCENARIOS = [
     await p.fill('#cfindq', 'block traffic with an access list');
     assert(!await p.locator('.cfind-j').first().locator('[data-run]').count(), 'a job that the lab can\'t do has a Run button');
   }],
+  ['netplus.html#lab', 'everyday PowerShell commands work on files, services and programs', async p => {
+    const type = async (line, want) => { await p.fill('.term .inl input', line); await p.keyboard.press('Enter'); await p.waitForFunction(r => new RegExp(r).test(document.querySelector('.term').textContent), want.source); };
+    await p.fill('#cfindq', 'printer stuck restart spooler');
+    await p.locator('.cfind-j [data-run]').first().click();
+    await p.waitForFunction(() => /Restart-Service Spooler\n[\s\S]*system32> ?$/.test(document.querySelector('.term').textContent));
+    await type('cd C:\\Lab', /PS C:\\Lab> ?$/);
+    await type('dir', /Directory: C:\\Lab[\s\S]*inventory\.csv[\s\S]*Lab> ?$/);
+    await type('Select-String ERROR app.log', /app\.log:2:[\s\S]*app\.log:4:/);
+    await type('Start-Sleep 1', /Start-Sleep 1\s+PS C:\\Lab> ?$/);
+    await type('Get-Location', /C:\\Lab\s+PS C:\\Lab> ?$/);
+    assert(!await p.locator('.term .e').count(), 'a command fails');
+  }],
+  ['ms700.html#pwsh', 'everyday PowerShell commands work on files and explain commands', async p => {
+    const run = async q => { await p.fill('.kq-ed textarea', q); await p.click('.ps [data-a=run]'); return p.textContent('.ps-o'); };
+    assert(/Lists teams/.test(await run('Get-Help Get-Team')), 'Get-Help does not explain a command');
+    assert(/=>/.test(await run('Compare-Object (Get-Content people.txt) (Import-Csv staff.csv).UserPrincipalName')), 'two lists are not compared');
+    assert(/^Hi ana.*\nHi ben/.test(await run('foreach ($p in Get-Content people.txt) { Write-Host "Hi $p" }')), 'Write-Host leaves gaps');
+    assert(!/people/.test(await run('Remove-Item people.txt\nGet-ChildItem')), 'the file is still there');
+  }],
   ['netplus.html#lab', 'a command explains itself in the console and in the list', async p => {
     await p.waitForSelector('#lablist [data-cmd="1"]');
     const tip = async name => { await p.waitForSelector('#cmdtip.on'); assert((await p.textContent('#cmdtip b')) === name, `the tip is not about ${name}`); };
