@@ -38,10 +38,11 @@ const LOGO = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"
 export const BRAND = `${LOGO}<b>Cert Study</b>`;
 
 // ---------- lesson menu: a drawer on phones, a column that the reader can hide on wider screens ----------
+// data-fit: the list scrolls under this row, so boxes cross its edge on purpose.
 // Its top, with the name of the site, hides it. While it is hidden, the same mark stands at the left of the top bar and brings it back.
 const narrow = matchMedia('(max-width: 900px)'); // the same width as in app.css
 const drawer = () => document.querySelector('.side').classList.contains('open');
-export const MENU_TOP = `<button class="brand" type="button" title="Hide menu" aria-label="Cert Study: hide menu" aria-expanded="true">${BRAND}${icon('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M16.5 9.5L14 12l2.5 2.5"/>', 20)}</button>`;
+export const MENU_TOP = `<button class="brand" type="button" data-fit="ok" title="Hide menu" aria-label="Cert Study: hide menu" aria-expanded="true">${BRAND}${icon('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M16.5 9.5L14 12l2.5 2.5"/>', 20)}</button>`;
 export const MENU_BUTTON = `<button class="menu" type="button" title="Show menu" aria-label="Menu: show" aria-expanded="false">${LOGO}<span>Menu</span></button>`;
 export function openDrawer(on) {
   document.querySelector('.side').classList.toggle('open', on);
