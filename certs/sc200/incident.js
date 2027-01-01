@@ -3,7 +3,7 @@
 // the app new names. So a query has to be read from the alerts and the tables, not remembered. Nothing in here touches the page.
 //
 // incident(seed) returns
-//   { db, intro, queue, story, groups, entities, risks, steps, start(): a fresh state }
+//   { db, queue, story, groups, entities, risks, steps, start(): a fresh state }
 //   queue:    [{ id, title, sev, last, alerts, facts: [line], check(new values, state): what is wrong, or '' }]
 //   story:    [{ t: time, h: text, src: product and severity }] for an alert, or { t, h, need: task id } for what a task finds
 //   entities: [{ id, g: group, name, about, now(s): its state in words, acts: [{ l: label, off(s): greyed out, do(s): message }] }]
