@@ -185,4 +185,27 @@ async function switchOver(page, press, stay) {
   }, [press, stay]);
 }
 
-module.exports = { loadPlaywright, serve, open, ready, routes, slideMenu, switchOver };
+/* Presses the menu's row for the page on show and looks at every frame: only the inside of the page may change, in one step.
+   The window doesn't fade, the menu and the top bar stand still, and no empty or half-loaded page shows. Needs motion on. */
+async function goBack(page) {
+  return page.evaluate(async () => {
+    const out = new Map(), bad = (what, by) => out.set(what, Math.max(out.get(what) || 0, Math.round(by * 10) / 10)), root = document.documentElement;
+    const text = () => (document.querySelector('.view,.page-main>:not([hidden])')?.innerText || '').trim();
+    const frame = () => [...document.querySelectorAll('.side .nav>*,.side .nav a,.top>*')].filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    const was = frame(); let y = scrollY;
+    document.querySelector('.side .nav a.on').click();
+    for (const t0 = performance.now(); performance.now() - t0 < 900;) {
+      await new Promise(requestAnimationFrame);
+      if (root.dataset.swap) bad('the whole window fades', 1);
+      if (text().length < 40 || /^Loading/.test(text())) bad('an empty page shows', 1);
+      if (scrollY > y + 1) bad('the page scrolls down on its way up', scrollY - y);
+      y = scrollY;
+      const now = frame(); if (now.length !== was.length) bad('the menu or the top bar changes', 1);
+      else now.forEach((r, i) => { const by = Math.max(...r.map((n, k) => Math.abs(n - was[i][k]))); if (by > .6) bad('the menu or the top bar moves', by); });
+    }
+    if (scrollY) bad('the page is not at its top', scrollY);
+    return [...out].map(([k, v]) => `${k}: ${v}`);
+  });
+}
+
+module.exports = { loadPlaywright, serve, open, ready, routes, slideMenu, switchOver, goBack };
