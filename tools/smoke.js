@@ -741,6 +741,21 @@ const SCENARIOS = [
     await p.click('.ex-rev [data-a=submit]');
     await p.waitForFunction(() => (JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').courses?.secplus?.exams || []).length === 1);
   }],
+  ['secplus.html#breakin', 'the break-in lab: each attack works, a weak repair is refused, and with parameters the same attack fails', async p => {
+    const A = '.bi-1', B = '.bi-fix', msg = f => p.textContent(`${f}>.kq-msg`);
+    const act = async (fig, re) => { await p.click(`${fig} [data-a=check]`); await p.waitForFunction(([f, r]) => new RegExp(r).test(document.querySelector(`${f}>.kq-msg`).textContent), [fig, re]).catch(async () => assert(false, `expected ${re}, got: ${await msg(fig)}`)); };
+    await p.fill(`${A} [data-f=email]`, 'nobody@example.com'); await act(A, '^Wrong email');
+    for (const i of [0, 1, 2]) { await p.click(`${A} [data-i="${i}"]`); await p.click(`${A} [data-a=show]`); await act(A, '^Right'); }
+    for (const [i, re] of [[0, '^The attacker still'], [1, "^Liam O'Brien can't"], [2, '^The attacker still']]) { await p.click(`${B} [data-x="${i}"]`); await act(B, re); }
+    await p.fill(`${B} textarea`, 'while (true) {}'); await act(B, '^This code does not run');
+    await p.fill(`${B} textarea`, `const e = form.email.replaceAll("'", "''"), u = db.get("SELECT name, role FROM customers WHERE email = '" + e + "' AND pw_hash = '" + hash(form.password) + "'");\nreturn u ? signIn(u) : "No";`);
+    await act(B, '^All tests pass');
+    await p.fill(`${B} textarea`, 'const u = db.get("SELECT name, role FROM customers WHERE email = ?", [form.email]);\nreturn u ? signIn(u) : "No";'); await act(B, '^Any password');
+    await p.click(`${B} [data-a=show]`); await act(B, '^Right');
+    await p.click(`${B} [data-a=again]`);
+    await p.waitForFunction(() => /^Your repair holds/.test(document.querySelector('.bi-1>.kq-msg').textContent));
+    assert(Object.keys((await saved(p)).courses.secplus.labs).filter(k => k.startsWith('brk:')).length === 4, 'the tasks were not saved');
+  }],
   ['secplus.html#commands', 'the command search finds a goal, and a command explains itself', async p => {
     await p.waitForSelector('#cfindq');
     await p.locator('#clist code[data-cmd="1"]').first().hover();

@@ -460,3 +460,27 @@ section>pre.code+:is(p,ul,.callout){margin-top:14px}
 /* Admin labs: a DNS record can be the title of a page */
 .po-main h2{overflow-wrap:anywhere}
 .pbq-exhibit pre.sp-log.wide{white-space:pre;overflow-wrap:normal}.sp-log.wide span{padding-left:0;text-indent:0}
+
+/* ---------- break-in lab (certs/secplus/breakin.js) ---------- */
+:root .bi .fig{max-width:none}.bi>[data-ask]{width:100%}.bi .fig{margin-bottom:24px}.bi .fig>.kq-msg{min-height:88px}.bi-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding:4px 16px 16px;align-items:start}
+.fig .bi-h{margin:0 0 8px;font-size:14px;font-weight:650;color:var(--lab)}.bi-h2{margin:32px 0 12px;font-size:20px}.bi-end{margin:16px 0 0;font-size:15px;color:var(--ink2)}
+.bi-web{border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+.bi-url{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--panel2)}.bi-url i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.bi-url span{flex:1;min-width:0;margin-left:6px;padding:4px 10px;border-radius:8px;background:var(--bg);font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi-pg{grid-template-columns:minmax(0,1fr)}.bi-pg>div{display:grid;align-content:start;gap:12px;padding:20px 24px}
+.bi-logo{font-size:20px;font-weight:700;color:var(--ink)}
+.bi-pg label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--ink)}
+.bi-pg input{width:100%;height:40px;padding:4px 12px;border:1px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--panel));font:16px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}.bi-pg .bi-pw{-webkit-text-security:disc}
+.fig .bi-pg p{margin:0;font-size:15px;line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}.fig .bi-pg .bi-say{min-height:44px}.fig .bi-pg .bi-say.bad{color:var(--bad)}.fig .bi-pg .bi-hi{font-size:18px;font-weight:650;color:var(--ink)}
+.bi-pg .btn{justify-self:start}
+.bi-q{display:flex;flex-direction:column;min-height:172px}.kc.bi-sql{flex:1;padding:12px 14px;border-radius:10px;background:light-dark(var(--page),var(--bg))}.bi-sql .me{padding:1px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}.bi-sql .n{text-decoration:line-through}.bi-sql .e{color:var(--bad);text-decoration:underline wavy var(--bad) 1.5px;text-underline-offset:4px}
+.bi :is(.bi-sql,.bi-leg) .me{text-decoration:none;border-radius:4px;background:color-mix(in srgb,var(--ac) 24%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent)}
+.bi-val{display:grid;gap:4px;font-size:14px}.bi-val:empty{display:none}.bi-val{margin-top:10px}.bi-val>span{display:flex;gap:8px;align-items:baseline}.bi-val small{font-size:13px;color:var(--mut)}.bi-val code{overflow-wrap:anywhere}
+.fig .bi-read{min-height:44px;margin:10px 0 12px;font-size:15px;line-height:1.45;color:var(--ink2)}.fig .bi-read.bad{color:var(--bad)}.fig .bi-read.ok{color:var(--ok)}
+.bi-ans{min-height:164px}.fig .bi-ans p{margin:0;font-size:15px;color:var(--ink2);overflow-wrap:anywhere}.fig .bi-ans p.bad{color:var(--bad)}
+.bi-ans ol{margin:0;padding:0;list-style:none;border-radius:10px;overflow:hidden;background:var(--bg)}.bi-ans li{display:flex;align-items:center;gap:10px;min-height:32px;margin:0;padding:3px 12px;font-size:15px;color:var(--ink)}.bi-ans li small{font-size:13px;color:var(--mut)}.bi-ans li em{margin-left:auto;font-size:13px;font-style:normal;font-weight:600;color:var(--ink)}.bi-ans li.on{background:var(--acbg)}.bi-ans li.on small{color:var(--ink2)}
+.bi-leg{display:flex;flex-wrap:wrap;gap:6px 20px;padding:0 16px 4px;font-size:14px;color:var(--ink2)}.bi-leg i{margin-right:7px;font:14px/1.5 "Geist Mono",ui-monospace,monospace}.bi-leg .o{color:light-dark(#2749bd,#a8c0ff)}.bi-leg .s{color:var(--key)}.bi-leg .n{color:var(--mut);text-decoration:line-through}.bi-leg .me{padding:0 4px}
+.bi-try{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.bi-try .chip{font-family:inherit}.bi .kq-ed{border-radius:10px;overflow:hidden}
+.bi-t{display:grid;gap:6px;margin-bottom:16px}.bi-t button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;min-height:40px;padding:6px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:15px;text-align:left;color:var(--ink);cursor:pointer}
+.bi-t button b{font-size:14px;font-weight:600;color:var(--mut)}.bi-t .ok b{color:var(--ok)}.bi-t .bad b{color:var(--bad)}.bi-t .ok b::before{content:"✓ "}.bi-t .bad b::before{content:"✗ "}.bi-t button:hover,.bi-t .on{border-color:var(--ac)}.bi-t .on{background:var(--acbg)}
+@media(max-width:760px){.bi-2col{grid-template-columns:minmax(0,1fr)}.bi-pg>div{padding:16px}.bi .kq-ed{height:calc(20*1.6*16px + 28px)}.bi-q{min-height:204px}.bi .fig>.kq-msg{min-height:156px}.fig .bi-read{min-height:66px}}
