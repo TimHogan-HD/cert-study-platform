@@ -26,6 +26,12 @@ const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
 const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}'));
 const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(100); await ready(p); };
 
+/* Opens a category of a command list: a button, or the drop-down menu on a phone. */
+async function openList(p, name) {
+  if (await p.isVisible('.cmdl-i')) await p.locator('.cmdl-i button').getByText(name, { exact: true }).click();
+  else await p.selectOption('.cmdl select', String((await p.locator('.cmdl-i button').allTextContents()).indexOf(name)));
+}
+
 /* Type a command into the visible console and wait until it stops running. */
 async function run(p, scope, cmd) {
   const input = p.locator(`${scope} .term .inl input`);
@@ -844,19 +850,38 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
+  ...[['sc200.html#kql', 20], ['ms700.html#pwsh', 20], ['netplus.html#lab', 15], ['secplus.html#commands', 10], ['ms700.html#pwsh', 20, 'phone']].map(([route, min, phone]) => [route, `the command list shows one category at a time, A to Z${phone ? ', from a menu on a phone' : ', at one height'}`, async p => {
+    if (phone) await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForSelector('.cmdl');
+    const names = await p.locator('.cmdl-i button').allTextContents(), high = () => p.locator('.cmdl').evaluate(x => x.offsetHeight), wide = await p.isVisible('.cmdl-i');
+    assert(wide === !phone && await p.isVisible('.cmdl select') === !!phone, 'the wrong kind of menu shows');
+    assert(names.length >= min && names.every((n, i) => !i || names[i - 1].localeCompare(n, 'en', { sensitivity: 'base' }) <= 0), 'the categories are not A to Z');
+    const before = await high();
+    for (const i of [names.length - 1, 1]) {
+      await openList(p, names[i]);
+      assert(await p.locator('.cmdl-p section:visible').count() === 1 && await p.locator('.cmdl-p section.on').getAttribute('aria-label') === names[i] && await p.inputValue('.cmdl select') === String(i), `${names[i]} does not open alone`);
+      if (wide) assert(await high() === before, 'the list changes height');
+    }
+    if (wide) assert(before < 600, `the list is ${before}px high`);
+    const find = p.locator('[data-a=find]'); if (!await find.count()) return;
+    await find.click(); await p.waitForFunction(ph => document.querySelector('.cfind').getBoundingClientRect().top >= 52 && (ph || document.querySelector('.cmdl').getBoundingClientRect().bottom <= innerHeight), phone);
+  }]),
   ['ms700.html#pwsh', 'a command explains itself on hover, on tap, and in the editor', async p => {
     const tip = async what => { await p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 }); };
-    await p.waitForSelector('.ps-ks section');
-    assert(await p.locator('.ps-ks section').count() > 10, 'the commands are not grouped by job');
+    await p.waitForSelector('.cmdl');
+    await openList(p, 'Teams');
     await p.hover('.ps-k code:text-is("Get-Team")'); await tip('Get-Team');
+    await openList(p, 'Call queues');
     await p.click('.ps-k code:text-is("New-CsCallQueue")'); await tip('New-CsCallQueue');
     await p.fill('.kq-ed textarea', 'Get-TeamUser -GroupId 1');
+    await p.evaluate(() => scrollTo(0, 0));
     const b = await p.locator('.kq-ed pre i.o').first().boundingBox();
     await p.mouse.move(b.x + 5, b.y + 5); await tip('Get-TeamUser');
   }],
   ['sc200.html#kql', 'a word of KQL explains itself in the list, in the editor, and in a lesson, but not in a quiz', async p => {
     const tip = what => p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 });
-    await p.waitForSelector('.ps-ks section');
+    await p.waitForSelector('.cmdl');
+    await openList(p, 'Count and group');
     await p.hover('.ps-k code:text-is("arg_max()")'); await tip('arg_max()');
     await p.fill('.kq-ed textarea', 'AlertInfo | summarize count()');
     const b = await p.locator('.kq-ed pre i.f').first().boundingBox();
@@ -904,7 +929,7 @@ const SCENARIOS = [
   }]),
   ['secplus.html#commands', 'the command search finds a goal, and a command explains itself', async p => {
     await p.waitForSelector('#cfindq');
-    await p.locator('#clist code[data-cmd="1"]').first().hover();
+    await p.locator('#clist .on code[data-cmd="1"]').first().hover();
     assert(await p.locator('#cmdtip.on').count() === 1, 'a command in the list does not explain itself');
     await p.fill('#cfindq', 'has this file been changed');
     assert(await p.textContent('.cfind-j h3') === 'Check whether a file was changed', 'the wrong job comes first');
@@ -955,6 +980,7 @@ const SCENARIOS = [
   ['netplus.html#lab', 'a command explains itself in the console and in the list', async p => {
     await p.waitForSelector('#lablist [data-cmd="1"]');
     const tip = async name => { await p.waitForSelector('#cmdtip.on'); assert((await p.textContent('#cmdtip b')) === name, `the tip is not about ${name}`); };
+    await openList(p, 'IP address: see it');
     await p.locator('#lablist code', { hasText: 'show ip interface brief' }).hover(); await tip('show ip interface brief');
     await p.click('.termtabs [data-d=R1]'); await p.fill('.term .inl input', 'sh ip int br'); await p.keyboard.press('Enter');
     await p.waitForSelector('.term .c'); await p.locator('.term .c').first().hover(); await tip('show ip interface brief');

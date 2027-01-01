@@ -468,9 +468,12 @@ section>pre.code+:is(p,ul,.callout){margin-top:14px}
 .bi .kq-q{margin-bottom:10px;padding:8px 14px}.bi .kq-q::before{display:none}.bi .kq-q p{font-size:16px}
 .bi-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 20px;padding:0 16px 10px}.bi-2col>div{display:flex;flex-direction:column;min-width:0;min-height:0}
 .bi .kq-bar{flex:none}.bi-fix>.kq-bar{padding-block:6px 10px}.bi .fig>.kq-msg{flex:none;min-height:60px;padding-block:8px}.bi .fig>.kq-msg>b{display:inline;margin-right:8px}.bi .fig>.kq-msg>span{display:inline}
-.bi-web{display:flex;flex-direction:column;flex:1;border-radius:12px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
-.bi-url{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--panel2)}.bi-url i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line2)}
-.bi-url span{flex:1;min-width:0;margin-left:6px;padding:3px 10px;border-radius:8px;background:var(--bg);font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi-web{display:flex;flex-direction:column;flex:1;border:2px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:0 8px 20px -12px rgb(0 0 0 / .45)}
+.bi-web svg{flex:none}.bi-web em{min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bi-tabs{display:flex;align-items:center;gap:10px;height:34px;padding:4px 10px 0 6px;background:color-mix(in oklab,var(--line2) 62%,var(--panel));color:var(--ink)}.bi-tabs>i{flex:1}
+.bi-tabs>span{display:flex;align-items:center;gap:8px;min-width:0;align-self:stretch;padding:0 8px 0 10px;border-radius:8px 8px 0 0;background:var(--panel2);font-size:13px;font-weight:600}.bi-tabs>span svg:last-child{width:12px;height:12px}
+.bi-url{display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line2);background:var(--panel2);color:var(--ink2)}.bi-url>span{display:flex;gap:8px}
+.bi-url>b{display:flex;align-items:center;gap:6px;flex:1;min-width:0;height:28px;padding:0 10px;border-radius:14px;background:var(--bg);font-size:13px;font-weight:400;color:var(--ink)}
 .bi-pg{grid-template-columns:minmax(0,1fr)}.bi-pg>div{display:grid;align-content:start;gap:10px;padding:14px 16px}.bi-logo{font-size:18px;line-height:24px;font-weight:700;color:var(--ink)}
 .bi-pg label{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;font-size:14px;font-weight:600;color:var(--ink)}
 .bi-pg input{width:100%;height:40px;padding:4px 12px;border:1px solid var(--line2);border-radius:8px;background:light-dark(var(--page),var(--panel));font:16px/1.4 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}.bi-pg .bi-pw{-webkit-text-security:disc}

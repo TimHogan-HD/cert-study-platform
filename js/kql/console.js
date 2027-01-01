@@ -6,6 +6,7 @@ import { ctable } from '../components.js';
 import { store } from '../store.js';
 import { chart } from './chart.js';
 import { makeSearch, findBox } from '../cmdsearch.js';
+import { commandList, toSearch } from '../cmdlist.js';
 import { assist } from './editor.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const many = (n, w) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
@@ -146,12 +147,12 @@ export async function kqlPage(v, cert) {
   const name = ([id, L, x]) => `${id.replace('-', '.')} ${x.title}`;
   v.innerHTML = `<div class="wrap"><div class="head"><h1>Query console</h1><p class="lead">Practice Kusto Query Language (KQL) on a made-up week at Contoso Freight. Nothing leaves your browser, and nothing can break.</p></div>
 <div class="kq-pick"><label for="kqset">Exercises</label><select id="kqset"><option value="free">Write your own query</option></select><button class="btn" data-a="find">Find a query</button></div><div id="kqbox"></div>
-<h2>Find the right KQL</h2><div id="kqfind"></div><div id="kqlist"><p class="ps-kl">Point at a word, or tap it, to see what it does and an example. This works in the editor and in the lessons too. Outlined ones are real, but this console can't run them.</p>
-<div class="ps-ks">${LIST.map(([g, a]) => `<section><h3>${esc(g)}</h3><div class="ps-k">${a.map(([c]) => `<code${runs(c) ? '' : ' class="no"'}>${esc(c)}</code>`).join('')}</div></section>`).join('')}</div></div>
+<h2>Find the right KQL</h2><div id="kqfind"></div><div id="kqlist"></div>
 <details class="deep"><summary>What this console does, and what it leaves out</summary><div><p>It runs the steps the lessons teach: where, project, extend, summarize, distinct, count, take, top, sort, join, lookup, union, mv-expand, let, and the common functions. Table and column names match Microsoft Learn. It also runs parse, make-series, prev and next, search, and render. <code>series_decompose_anomalies()</code> uses a shorter method than the real one, so its scores differ. Rarer steps, such as scan, are named as real but not run.</p><p>The people, addresses and events are invented. In the portal you search up to 30 days of your own data, and results show in your time zone.</p></div></details></div>`;
   const box = v.querySelector('#kqbox'), sel = v.querySelector('#kqset'), sets = [];
   const pick = () => (sel.value === 'free' ? kql(box, { start: 'DeviceProcessEvents\n| where Timestamp > ago(1d)\n| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine\n| sort by Timestamp desc' }) : kql(box, sets[sel.value][2]));
   sel.onchange = pick; pick();
+  commandList(v.querySelector('#kqlist'), LIST, { no: c => !runs(c), note: 'Point at a word, or tap it, to see what it does and an example. This works in the editor and in the lessons too. Outlined ones are real, but this console can\'t run them.' });
   findBox(v.querySelector('#kqfind'), v.querySelector('#kqlist'), {
     search: makeSearch({ ...jobs, COMMANDS: LIST }), code, can: () => true, job: 'ready query', command: 'matching word', list: 'KQL for this', none: '"sign-in", "email" or "count"',
     hint: 'Key words, a goal, or a word of KQL',
@@ -159,7 +160,7 @@ export async function kqlPage(v, cert) {
     intro: 'Each query runs on the practice data. Put your own names, addresses and times in their place.',
     pick(q) { sel.value = 'free'; kql(box, { start: q }); box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.querySelector('textarea').focus({ preventScroll: true }); },
   });
-  v.querySelector('[data-a=find]').onclick = () => { const i = v.querySelector('#cfindq'); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); };
+  v.querySelector('[data-a=find]').onclick = () => toSearch(v);
   // The console is usable at once; the exercises of every lesson join the list when they have loaded.
   const all = await Promise.all(Object.entries(cert.lessons).map(async ([id, load]) => [id, (await load()).default]));
   sets.push(...all.flatMap(([id, L]) => Object.values(L.data).filter(x => x?.tasks?.[0]?.a).map(x => [id, L, x])));
