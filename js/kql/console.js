@@ -56,8 +56,11 @@ export function matches(got, task) {
 }
 
 // d: { title, tasks: [{ id, t: short name, q: question, s: starting query, a: answer, need: [columns], hint, note }], start,
-//   frame: rows of the editor on the practice page, where every exercise has the same frame (.kq-frame), so nothing moves between two }
+//   frame: rows of the editor on the practice page, where every exercise has the same frame (.kq-frame), so nothing moves between two,
+//   db: other data than the practice company's, tap(text of a value, its cell): every value in the result can be tapped (js/desk.js) }
+// Returns { set(query, run it too) }.
 export function kql(el, d) {
+  const db = d.db || DB;
   const tasks = d.tasks || [], lines = Math.max(6, ...tasks.flatMap(t => [t.s, t.a]).concat(d.start || '').map(q => (q || '').split('\n').length + 1));
   const done = id => store.get().labs['kql:' + id];
   let cur = Math.max(0, tasks.findIndex(t => !done(t.id))), err = null;
@@ -67,7 +70,7 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 <div class="kq-ed" style="--rows:${d.frame || Math.min(lines, 14)}"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="KQL query"></textarea></div><button class="kq-live" disabled></button>
 <div class="kq-bar"><button class="btn pri" data-a="run">Run query</button>${tasks.length ? '<button class="btn" data-a="hint">Hint</button><button class="btn" data-a="answer">Show answer</button>' : d.frame ? '<button class="btn" disabled>Hint</button><button class="btn" disabled>Show answer</button>' : ''}<button class="btn" data-a="clear">${tasks.length || d.frame ? 'Start over' : 'Clear'}</button><span class="kq-key">Ctrl + Enter runs it</span></div>
 <div class="kq-msg" role="status"></div><div class="kq-out" tabindex="0" aria-label="Results"></div>
-<details class="kq-sch" data-layer="1"><summary>Tables and columns</summary><div class="kq-tl">${Object.entries(TABLES).map(([n, t]) => `<button class="chip" data-t="${n}">${n}<small>${esc(t.about)}, ${many(DB.tables[n].rows.length, 'row')}</small></button>`).join('')}</div><div class="kq-cl"></div></details></div>`;
+<details class="kq-sch" data-layer="1"><summary>Tables and columns</summary><div class="kq-tl">${Object.entries(TABLES).map(([n, t]) => `<button class="chip" data-t="${n}">${n}<small>${esc(t.about)}, ${many(db.tables[n].rows.length, 'row')}</small></button>`).join('')}</div><div class="kq-cl"></div></details></div>`;
   const $ = s => el.querySelector(s), ta = $('textarea'), pre = $('.kq-ed pre'), msg = $('.kq-msg'), out = $('.kq-out');
   let help = null;
   const draw = () => { help?.sync(); pre.innerHTML = paint(ta.value, err || help?.marks()) + '\n'; pre.scrollTop = ta.scrollTop; };
@@ -78,7 +81,7 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
   function go(i) { cur = i; nav(); set(tasks[i].s || ''); idle(); }
   function exec() {
     let r; err = null;
-    try { r = run(ta.value, DB); } catch (e) {
+    try { r = run(ta.value, db); } catch (e) {
       if (e.hint === undefined) throw e;
       err = e; draw(); out.innerHTML = '';
       const line = ta.value.slice(0, e.at).split('\n').length;
@@ -92,7 +95,7 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
     else say('', size, !r.rows.length ? 'No rows. Check the time range, then upper and lower case, then whether this table holds that kind of event.' : t ? 'This does not answer the task yet.' : '');
   }
   ta.addEventListener('input', () => { err = null; });
-  help = assist(ta, pre, $('.kq-live'), draw);
+  help = assist(ta, pre, $('.kq-live'), draw, undefined, db);
   ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; });
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); exec(); } });
   $('[data-a=run]').onclick = exec;
@@ -105,12 +108,25 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
   } else { set(d.start || ''); idle(); }
   const pick = n => {
     el.querySelectorAll('.kq-tl .chip').forEach(b => b.classList.toggle('sel', b.dataset.t === n));
-    const used = COLS[n].map((c, i) => DB.tables[n].rows.some(r => r[i] !== null && r[i] !== '')), li = f => COLS[n].filter((c, i) => used[i] === f).map(([c, t]) => `<button data-c="${c}"><code>${c}</code><small>${t}</small></button>`).join('');
+    const used = COLS[n].map((c, i) => db.tables[n].rows.some(r => r[i] !== null && r[i] !== '')), li = f => COLS[n].filter((c, i) => used[i] === f).map(([c, t]) => `<button data-c="${c}"><code>${c}</code><small>${t}</small></button>`).join('');
     $('.kq-cl').innerHTML = `<p>Columns with practice data. Tap one to add it to your query.</p><div>${li(true)}</div><p>In the real table, empty here.</p><div class="off">${li(false)}</div>`;
     $('.kq-cl').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { const p = ta.selectionStart; ta.setRangeText(b.dataset.c, p, ta.selectionEnd, 'end'); ta.focus(); err = null; draw(); }; });
   };
   el.querySelectorAll('.kq-tl .chip').forEach(b => { b.onclick = () => pick(b.dataset.t); });
   pick(Object.keys(TABLES)[0]);
+  if (d.tap) {
+    // One value at a time is reached with Tab, and the arrow keys go to the next.
+    const cells = () => [...out.querySelectorAll('.kq-t td')], first = () => { const c = out.querySelector('.kq-t td'); if (c && !out.querySelector('td[tabindex]')) c.tabIndex = 0; };
+    out.classList.add('tap'); new MutationObserver(first).observe(out, { childList: true });
+    out.addEventListener('click', e => { const c = e.target.closest('.kq-t td'); if (c && !String(getSelection())) d.tap(c.textContent, c); });
+    out.addEventListener('keydown', e => {
+      const c = e.target.closest('td'); if (!c) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return d.tap(c.textContent, c); }
+      const row = c.parentElement.children.length, by = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: row, ArrowUp: -row }[e.key], to = by && cells()[cells().indexOf(c) + by];
+      if (to) { e.preventDefault(); c.removeAttribute('tabindex'); to.tabIndex = 0; to.focus(); }
+    });
+  }
+  return { set(q, now) { set(q); if (now) exec(); else idle(); } };
 }
 
 // A query read from top to bottom: first as one block, then each step, what it does, and how many rows are left after it.

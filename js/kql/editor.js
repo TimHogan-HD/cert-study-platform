@@ -33,11 +33,12 @@ function next() {
 // Numbers are the engine's CompletionKind. The class gives the same colour as in the query.
 const KIND = { 7: ['step', 'o'], 8: ['word', 'o'], 9: ['step', 'o'], 11: ['test', 'o'], 12: ['chart', 'd'], 13: ['column', 'c'], 14: ['table', 't'], 15: ['function', 'f'], 16: ['function', 'f'], 17: ['function', 'f'], 18: ['function', 'f'], 19: ['name', 'c'], 20: ['name', 'c'], 26: ['type', 'd'] };
 const columns = new Map();
+let data = DB; // the data of the query box that was opened last
 // A column's type and a value from the practice data, from the first table in the query that has it.
 function column(name, q) {
   const t = Object.keys(COLS).find(n => COLS[n].some(c => c[0] === name) && new RegExp(`\\b${n}\\b`).test(q)), key = `${t}.${name}`;
   if (!t) return null;
-  if (!columns.has(key)) { const i = COLS[t].findIndex(c => c[0] === name), r = DB.tables[t].rows.find(r => r[i] !== null && r[i] !== ''); columns.set(key, { t, type: COLS[t][i][1], eg: r?.[i] }); }
+  if (!columns.has(key)) { const i = COLS[t].findIndex(c => c[0] === name), r = data.tables[t].rows.find(r => r[i] !== null && r[i] !== ''); columns.set(key, { t, type: COLS[t][i][1], eg: r?.[i] }); }
   return columns.get(key);
 }
 function describe(i, q) {
@@ -89,7 +90,8 @@ function rects(pre, from, to) {
 // ta: the text box. pre: its coloured copy. line: the .kq-live button below, which says what was found. draw(): colours the
 // query again, with marks(), and calls sync() first. real(q): for text that is not KQL yet, such as the {TimeRange} of a
 // workbook, gives the query it stands for. It must keep every position, so a replacement has the same length.
-export function assist(ta, pre, line, draw, real = q => q) {
+export function assist(ta, pre, line, draw, real = q => q, db = DB) {
+  if (data !== db) { data = db; columns.clear(); }
   let marks = [], stuck = null, last = ta.value, items = [], from = 0, list = [], cur = 0, moved = false, timer, tip = null, close1 = '', sure = false;
   const open = () => owner === me && !pop.hidden, typed = () => ta.value.slice(from, ta.selectionStart);
 
@@ -108,7 +110,7 @@ export function assist(ta, pre, line, draw, real = q => q) {
     return out;
   }
   // What keeps the practice console from running the query, or null.
-  const tryRun = () => { try { run(real(ta.value), DB); } catch (e) { if (e.hint !== undefined) return e; } return null; };
+  const tryRun = () => { try { run(real(ta.value), db); } catch (e) { if (e.hint !== undefined) return e; } return null; };
   // The console's own check knows what the reader probably meant ("Did you mean FileName?").
   function explain(m) {
     if (m.say) return m;

@@ -43,6 +43,7 @@ export default {
     { id: 'ready', g: 'ref', t: 'Readiness', i: 'ready', d: 'A score for every lesson, and what to study next' },
     { id: 'kql', t: 'Query console', i: 'term', d: 'Write queries against a week of practice data', page: () => import('../../js/kql/console.js').then(m => m.kqlPage) },
     { id: 'cards', g: 'test', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
+    { id: 'desk', t: 'Incident desk', i: 'desk', d: 'Work one attack from the first alert to closing it', page: () => import('../../js/desk.js').then(m => m.deskPage) },
     { id: 'acronyms', g: 'ref', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
     { id: 'labs', t: 'Portal labs', i: 'pbq', d: 'Do whole jobs in a practice portal' },
     { id: 'exam', g: 'test', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
@@ -58,6 +59,7 @@ export default {
       ],
       2: [
         ['LB-3', 'lab', 'Portal labs: work an incident, phishing, and identity attacks', 45, '#labs', 'Practice the order: evidence, contain, clean up'],
+        ['ID-1', 'lab', 'Incident desk: work one attack from triage to closing it', 40, '#desk', 'Joins queries, containment and clean-up in the order the exam asks for'],
         ['LB-4', 'lab', 'Portal lab: audit and content search', 15, '#labs'],
       ],
       3: [
