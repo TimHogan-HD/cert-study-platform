@@ -48,11 +48,13 @@ async function serve(code, form) {
   try { await up; } catch (e) { worker.terminate(); worker = null; return { failed: e.message, log: [] }; }
   const id = ++seq, mine = worker;
   return new Promise(ok => {
+    // Jobs run in order, so the first timer to ring belongs to the one that hangs. The jobs behind it start again on a new server.
     const t = setTimeout(() => {
-      if (mine === worker) { worker.terminate(); worker = null; }
-      for (const [k, f] of waiting) { waiting.delete(k); f({ codeError: 'The code did not finish within 2 seconds', log: [] }); }
+      mine.terminate(); if (mine === worker) worker = null;
+      waiting.get(id)({ codeError: 'The code did not finish within 2 seconds', log: [] }); waiting.delete(id);
+      for (const [k, f] of [...waiting]) { waiting.delete(k); f(null); }
     }, 2000);
-    waiting.set(id, out => { clearTimeout(t); ok(out); });
+    waiting.set(id, out => { clearTimeout(t); ok(out || serve(code, form)); });
     mine.postMessage({ id, job: { code, form, people: PEOPLE } });
   });
 }
@@ -261,7 +263,7 @@ ${askBox('Behind the scenes: what the database receives')}</div>
     say(B, '', 'Testing', 'Five people try to sign in.');
     for (const t of TESTS) { out.push(await serve(text, t.f(mem))); if (mine !== run) return; if (out.at(-1).codeError || out.at(-1).failed) break; }
     while (out.length < TESTS.length) out.push(out.at(-1)); // code that stops once is not tried again
-    res = out; live = text;
+    res = out; if (!out.some(o => o.codeError || o.failed)) live = text; // the shop never runs code that stops
     const [k, h, t] = verdict(res);
     const miss = TESTS.findIndex((x, i) => !x.ok(res[i])); pick = Math.max(0, miss);
     rows(); say(B, k, h, t); $b('[data-a=again]').disabled = k !== 'ok';
