@@ -319,8 +319,8 @@ function portalLabs(file, labs, cert) {
 
   /* ── The network lab: its networks work, and its packets can be read and filtered ── */
   {
-    const [{ makeSim }, M, P] = await Promise.all(['sim', 'model', 'packets'].map(f => load(`js/netlab/${f}.js`))), no = msg => report('js/netlab/sim.js', 'netlab', msg);
-    const office = M.STARTS[0].make(), sim = makeSim(office); sim.settle(); const pc = office.devices.PC1.nics[0];
+    const [{ makeSim }, M, P, { STARTS }] = await Promise.all(['sim', 'model', 'packets', 'starts'].map(f => load(`js/netlab/${f}.js`))), no = msg => report('js/netlab/sim.js', 'netlab', msg);
+    const office = STARTS[0].make(), sim = makeSim(office); sim.settle(); const pc = office.devices.PC1.nics[0];
     if (!/^192\.168\.10\.1\d\d$/.test(pc.ip)) no(`PC1 got ${pc.ip} from the DHCP server`);
     if (!sim.ping('PC1', '192.168.20.10').ok) no('PC1 cannot ping SRV1');
     if (!/Welcome/.test(sim.tcp('PC1', '192.168.20.10', 80, { http: { host: 'srv1', ua: 'curl' } }).page)) no('the web page does not load');
@@ -341,7 +341,7 @@ function portalLabs(file, labs, cert) {
     const bad = packets.find(p => JSON.stringify(p.layers).includes('[incorrect]')); if (bad) report('js/netlab/packets.js', 'netlab', `packet ${bad.no} has a wrong checksum`);
     for (const [q, n] of [['ip.addr == 192.168.20.0/24 && icmp.type in {8, 0}', 1], ['!(arp or ip)', 0], ['tcp.flags.syn == 1 and not tcp.flags.ack == 1', 1], ['dns.qry.name contains "srv1"', 1], ['ip.ttl < 2', 1]]) { const t = P.makeFilter(q); if (t.error || packets.some(t.test) !== !!n) report('js/netlab/packets.js', 'netlab', `filter "${q}": ${t.error || 'wrong packets'}`); }
     // The internet, NAT and access lists, set up in the console the way a reader does it.
-    const web = M.STARTS.find(s => s.id === 'online').make(), E = makeSim(web); M.addDevice(web, 'pc'); M.connect(web, 'PC3', 'Internet'); E.settle();
+    const web = STARTS.find(s => s.id === 'online').make(), E = makeSim(web); M.addDevice(web, 'pc'); M.connect(web, 'PC3', 'Internet'); E.settle();
     const { makeIos } = await load('js/net/ios.js'), R1 = makeIos(E, 'R1'), ios = (...a) => a.map(c => { const o = [R1.run(c)].flat().join('\n'); if (/% /.test(o)) no(`R1: "${c}" answers ${o.trim()}`); return o; }).at(-1), open = (k, h) => { const ip = E.resolve(k, h).answers?.at(-1)?.data, r = ip && E.tcp(k, ip, 80, { http: { host: h, ua: 'curl' } }); return /200 OK/.test(r?.page || ''); };
     R1.setPriv(true); const sent = () => P.readCapture(E.frames.filter(f => f.from === 'R1' && f.to === 'Internet'));
     if (!open('PC1', 'www.example.com') || E.resolve('PC1', 'nobody.example.com').err !== 'nxdomain') no('the internet can\'t be reached by name');
@@ -358,16 +358,28 @@ function portalLabs(file, labs, cert) {
     const A = await load('js/net/acl.js'), fits = (t, p) => A.matches(A.parseRule('permit', t.split(' '), !/^(any|host|\d)/.test(t)).rule, { src: '10.1.1.5', dst: '10.2.2.9', ...p }), T = (sport, dport, flags = 'S') => ({ tcp: { sport, dport, flags } });
     for (const [t, p, want] of [['any', {}, 1], ['10.1.1.5', {}, 1], ['10.1.1.0 0.0.0.3', {}, 0], ['10.1.1.0 0.0.0.255', {}, 1], ['ip host 10.1.1.5 host 10.2.2.9', {}, 1], ['tcp any any eq 23', T(4000, 23), 1], ['tcp any eq 23 any', T(4000, 23), 0], ['tcp any any range 20 25', T(4000, 26), 0], ['tcp any any gt 1023', T(80, 4000, 'SA'), 1], ['tcp any any established', T(80, 4000), 0], ['udp any any', T(1, 2), 0], ['icmp any any echo', { icmp: { type: 0 } }, 0]]) if (fits(t, p) !== !!want) report('js/net/acl.js', 'netlab', `"permit ${t}" should ${want ? '' : 'not '}fit ${JSON.stringify(p)}`);
     for (const t of ['tcp any', 'ip any any eq 80', 'tcp any any eq', 'foo any any', 'tcp any any eq 70000', 'udp any any established']) if (A.parseRule('permit', t.split(' '), true).rule) report('js/net/acl.js', 'netlab', `"permit ${t}" should be refused`);
+    // A firewall, set up in its console: nothing passes at first, one rule opens the way out, and replies need no rule.
+    const { makeFortios } = await load('js/net/fortios.js'), fn = M.emptyNet(); for (const k of ['pc', 'firewall', 'internet', 'pc']) M.addDevice(fn, k); M.connect(fn, 'PC1', 'FW1', 'eth0', 'port2'); M.connect(fn, 'FW1', 'Internet', 'port1', 'Line 1'); M.connect(fn, 'PC2', 'Internet');
+    Object.assign(fn.devices.PC1.nics[0], { dhcp: false, ip: '10.0.0.5', prefix: 24, gw: '10.0.0.1', dns: ['8.8.8.8'] }); const F = makeSim(fn), con = makeFortios(F, 'FW1'), forti = (...a) => a.map(c => { const o = [con.run(c)].flat().filter(x => typeof x === 'string').join('\n'); if (/parse error|Command fail/.test(o)) no(`FW1: "${c}" answers ${o.trim()}`); return o; }).at(-1), page = (k, h) => { const ip = F.resolve(k, h).answers?.at(-1)?.data; return !!ip && /200 OK/.test(F.tcp(k, ip, 80, { http: { host: h, ua: 'curl' } }).page || ''); };
+    F.settle(); forti('conf sys int', 'edit port1', 'set ip 203.0.113.2/29', 'next', 'edit port2', 'set ip 10.0.0.1 255.255.255.0', 'end', 'config router static', 'edit 0', 'set gateway 203.0.113.1', 'set device port1', 'end');
+    if (F.ping('PC1', '8.8.8.8').ok || !F.ping('PC1', '10.0.0.1').ok || !/no policy allows it/.test(F.drops.map(d => d.why).join())) no('a firewall without rules lets a packet through, or does not say why it stops');
+    forti('config firewall policy', 'edit 0', 'set name "Out"', 'set srcintf port2', 'set dstintf port1', 'set srcaddr all', 'set dstaddr all', 'set service DNS HTTP', 'set action accept', 'set nat enable', 'end');
+    if (!page('PC1', 'www.example.com') || F.ping('PC1', '8.8.8.8').ok || F.ping('PC2', '10.0.0.5').ok) no('the rule of the firewall lets through too much or too little');
+    if (!/tcp +\d+ +10\.0\.0\.5:\d+ +203\.0\.113\.2:\d+ +198\.51\.100\.80:80 +-/.test(forti('get system session list')) || !/set service "DNS" "HTTP"\n {8}set nat enable\n {4}next\nend/.test(forti('show firewall policy')) || !/S\* +0\.0\.0\.0\/0 \[10\/0\] via 203\.0\.113\.1, port1/.test(forti('get router info routing-table all'))) no('the console of the firewall shows something else than it does');
+    for (const c of ['foo', 'config foo', 'show firewall foo']) if (!/Command fail/.test(con.run(c))) no(`FW1 accepts "${c}"`);
+    forti('config firewall policy', 'edit 2'); if (!/Attribute 'srcintf' MUST be set/.test(con.run('next'))) no('the firewall accepts a rule with holes'); con.run('abort');
+    for (const s of STARTS) { const net = s.make(), E = makeSim(net); E.settle(); const pc = net.devices.PC1, to = net.devices.SRV2 || net.devices.SRV1 || net.devices.PC2; if (pc && !E.ping('PC1', to.nics[0].ip).ok) no(`"${s.t}" does not work`); }
     const X = await load('js/netlab/missions.js');
+    if (X.MISSIONS.length % X.GROUPS.length) report('js/netlab/missions.js', 'netlab', 'the groups of broken networks are not equally long');
     // Every broken network, on every layout it can have: broken at the start, and repaired by its own steps.
     const looks = new Set();
     for (const [at, m] of X.MISSIONS.entries()) for (const layout of m.on) for (let i = 1; i <= 4; i++) {
-      const seed = `${layout}-${i * 7919 + at * 104729}`, bad = msg => report('js/netlab/missions.js', m.id, `${seed}: ${msg}`), { net, tests, how, ...texts } = X.breakNet(m.id, seed), E = makeSim(net); E.settle(); looks.add(net.devices.R1.ifs && JSON.stringify(net.devices.R1.ifs));
+      const seed = `${layout}-${i * 7919 + at * 104729}`, bad = msg => report('js/netlab/missions.js', m.id, `${seed}: ${msg}`), { net, tests, how, ...texts } = X.breakNet(m.id, seed), E = makeSim(net); E.settle(); looks.add(JSON.stringify((net.devices.R1 || net.devices.FW1).ifs));
       if (X.tryNet(net, tests).every(x => x.ok)) bad('it is not broken at the start');
       if (/undefined|NaN|\[object/.test(JSON.stringify([texts.ticket, texts.hint, texts.why, how]))) bad('a text names something that is not there');
       for (const [k, ...c] of how) {
         const dev = net.devices[k], { set, tick } = c[0];
-        if (c[0].say) { if (set?.gw) dev.nics[0].gw = set.gw; if (set?.mask) dev.nics[0].prefix = 24; if (set?.pdns) dev.svc.pool.dns = set.pdns; if (tick) dev.svc[tick] = true; M.services(dev); } else if (dev.nics) { if (!E.dhcp(k).ok) bad(`${k} gets no address`); } else { const q = makeIos(E, k); for (const line of c) if (/% /.test([q.run(line)].flat().join('\n').replace(/%SYS\S+ /, ''))) bad(`${k} refuses "${line}"`); }
+        if (c[0].say) { if (set?.gw) dev.nics[0].gw = set.gw; if (set?.mask) dev.nics[0].prefix = 24; if (set?.pdns) dev.svc.pool.dns = set.pdns; if (tick) dev.svc[tick] = true; M.services(dev); } else if (dev.nics) { if (!E.dhcp(k).ok) bad(`${k} gets no address`); } else { const q = dev.kind === 'fw' ? makeFortios(E, k) : makeIos(E, k); for (const line of c) if (/% |parse error|Command fail/.test([q.run(line)].flat().join('\n').replace(/%SYS\S+ /, ''))) bad(`${k} refuses "${line}"`); }
         E.settle();
       }
       for (const x of X.tryNet(net, tests)) if (!x.ok) bad(`after its own repair: ${x.t}: no`);

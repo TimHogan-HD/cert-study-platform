@@ -1,44 +1,55 @@
 // The network and packet lab: place devices, cable them, set them up in the consoles of js/net/, and read what crosses
 // every cable. model.js holds the networks, sim.js runs them, analyzer.js shows the packets. The network is kept in this
-// browser under csp-netlab.
-import { KINDS, MAX, STARTS, SITES, TRANSIT, LINES, lineOf, kindOf, addDevice, services, poolFor, portsOf, portName, linkAt, freePort, connect, removeDevice } from './model.js';
+// browser under csp-netlab, and the ones a reader saves by name under csp-netlab-saved.
+import { KINDS, MAX, SITES, TRANSIT, LINES, lineOf, kindOf, addDevice, services, poolFor, portsOf, portName, linkAt, freePort, connect, removeDevice } from './model.js';
+import { STARTS, randomNet } from './starts.js';
+import { fwPanel } from './fwpanel.js';
 import { makeSim } from './sim.js';
 import { mountAnalyzer, tint } from './analyzer.js';
 import { dissect } from './packets.js';
-import { MISSIONS, newSeed, breakNet, tryNet } from './missions.js';
+import { MISSIONS, GROUPS, newSeed, breakNet, tryNet } from './missions.js';
 import { mountConsole } from '../terminal.js';
 import { isIp, ip2prefix, mask2ip, inNet } from '../net/ip.js';
 import { store } from '../store.js';
 
-const KEY = 'csp-netlab', SEEN = 'csp-netlab-seen', STEPS = 'csp-netlab-steps', // SEEN: the layouts of the last broken networks, so the next ones differ. STEPS: 'off' when the reader hid the first steps
+const KEY = 'csp-netlab', SEEN = 'csp-netlab-seen', STEPS = 'csp-netlab-steps', MINE = 'csp-netlab-saved', SPLIT = 'csp-netlab-split', // SEEN: the layouts of the last broken networks, so the next ones differ. STEPS: 'off' when the reader hid the mini labs. MINE: [{ name, net }]. SPLIT: how much of the width the drawing has
    calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const IC = {
   pc: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>', server: '<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h7"/>',
   switch: '<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h12l-2.5-2M18 13.5H6l2.5 2"/>', router: '<circle cx="12" cy="12" r="9"/><path d="M12 6v12M6 12h12M10 8l2-2 2 2M10 16l2 2 2-2"/>',
+  firewall: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',
   internet: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.6a5 5 0 0 1-.6 9.9z"/>',
 };
 const icon = k => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const NH = 74; let NW = 104; // size of a device on the drawing, narrower on the smallest phones so that three fit side by side
-const FIRST = [
-  ['Ping the server', 'Tap PC1, type <code>ping srv1</code> in its console, and watch the packets cross.'],
-  ['Look at another cable', 'Tap the cable between SW1 and R1. Each ping is there twice, with two different VLAN tags.'],
-  ['Filter the list', 'In Packets, type <code>icmp</code> in the filter. Then open a packet and tap its lines.'],
-  ['Add a PC', 'Press PC, then Cable, then the new PC and SW1. It gets an address by itself.'],
+const NH = 74; let NW = 104; // size of a device on the drawing, narrower on phones, so that three fit side by side with cables between them
+/* The mini labs: [title, what to do, the network it needs, does this network fit]. tick() sees when one is done, and moves on. */
+const SMALL = d => d.PC1 && d.SRV1 && d.SW1 && d.R1;
+const MINI = [
+  ['Follow a ping', 'Tap PC1 and type <code>ping srv1</code> in its console. Colored dots show each packet on its way to the server and back.', 'office', SMALL],
+  ['See a VLAN tag', 'Tap the cable between SW1 and R1 to read its packets. Each ping crosses it twice, once in each VLAN.', 'office', SMALL],
+  ['Filter packets', 'In Packets, type <code>icmp</code> in the filter, so only the pings are left. Wireshark uses the same words.', 'office', SMALL],
+  ['Connect a new PC', 'Press PC, then Cable, then the new PC and SW1. Watch the PC ask for an address, and get one.', 'office', SMALL],
+  ['Open a web page on the internet', 'Type <code>curl http://www.example.com</code> on PC1. Compare the source address before and after R1: that is NAT.', 'online', d => d.PC1 && d.Internet],
+  ['Let a firewall block something', 'Ping srv2 from PC1. In the Settings of FW1, open the rule "Inside to web server", take PING away, and ping again.', 'guarded', d => d.PC1 && d.FW1 && d.SRV2],
 ];
 const btn = (k, t, grow) => `<button class="btn sm${k === 'check' ? ' pri' : ''}" data-f="${k}"${grow ? ' data-grow="ok"' : ''}>${t}</button>`;
 const FIX = `<div class="fig nl-fix" hidden><div class="bar"><b></b><span class="nl-fb">${btn('check', 'Check my repair', 1)}${btn('hint', 'Hint', 1)}${btn('how', 'Show me how', 1)}${btn('again', 'Start over', 1)}${btn('new', 'New network', 1)}${btn('leave', 'Back to my network', 1)}</span></div><p class="kq-task"></p><div class="kq-msg" role="status" hidden></div></div>`;
 let saved = null; // the network while the page is open, so that leaving it and coming back keeps the consoles too
 
 export function netlabPage(v) {
-  const steps1 = FIRST.every((_, i) => store.get().labs[`netlab:${i + 1}`]);
-  v.innerHTML = `<div class="wrap nl"><div class="nl-pg"><div class="nl-top"><h1>Network and packet lab</h1><button class="btn sm" data-p="steps" data-grow="ok" aria-expanded="false">First steps<span></span></button><button class="btn sm" data-p="list" aria-expanded="false">Fix a broken network<span></span></button>
-<div class="nl-pop" data-layer="1" hidden><p>Each network has one fault. The layout, addresses and ports are new every time you open one. Your own network is kept.</p><div class="kq-nav" role="group" aria-label="Broken networks">${MISSIONS.map((m, i) => `<button data-m="${m.id}" data-grow="ok" aria-pressed="false">${i + 1}<span>${m.t}</span></button>`).join('')}</div></div></div>
-<div class="nl-first" role="status" hidden><p></p><button class="btn sm" data-p="steps" data-grow="ok">Hide</button></div>${FIX}<div class="fig nl-net">
-<div class="nl-tools" role="toolbar" aria-label="Add to the network"><span>Add</span>${Object.entries(KINDS).map(([k, K]) => `<button class="btn sm" data-add="${k}">${icon(k)}${K.name}</button>`).join('')}<i></i><button class="btn sm" data-a="cable" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 19C5 9 19 15 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Cable</button><button class="btn sm" data-a="remove" disabled>Remove</button><div class="nl-st"><select aria-label="Start from">${STARTS.map(s => `<option value="${s.id}">${esc(s.t)}</option>`).join('')}</select><button class="btn sm" data-a="load">Load</button></div></div>
-<div class="nl-two"><div class="nl-left"><div class="nl-map"><svg></svg></div><div class="nl-say" role="status"></div></div>
-<div class="nl-side"><div class="nl-t"><div class="seg" role="group" aria-label="View"><button data-t="console">Console</button><button data-t="set">Settings</button><button data-t="pk">Packets<i></i></button></div><span></span></div><div class="nl-dev"></div><div class="nl-pk"></div></div></div></div></div>
-<details class="deep"><summary>What this lab does, and what it leaves out</summary><div><ul><li><b>Done for real:</b> ARP, switching with MAC tables, VLANs and trunks, spanning tree, routing with static routes, TTL, ping and traceroute, DHCP with a relay, DNS, TCP, HTTP, NAT with its table, and access lists. A packet arrives only if every step on its way works.</li><li><b>The internet here</b> is one provider and a few sites. Their web pages, names and addresses are examples, except 8.8.8.8 and 1.1.1.1, and no packet leaves your browser.</li><li><b>Left out for now:</b> Wi-Fi, IPv6, routing protocols and HTTPS.</li><li><b>Simpler than real life:</b> spanning tree is worked out at once and is the same for every VLAN, the DNS server knows every device by its name and asks 8.8.8.8 for the rest, and Windows lets pings in.</li></ul></div></details></div>`;
+  const allDone = MINI.every((_, i) => store.get().labs[`netlab:${i + 1}`]), card = (attr, t, d) => `<button ${attr}><b>${t}</b><span>${d}</span></button>`, size = MISSIONS.length / GROUPS.length;
+  v.innerHTML = `<div class="wrap nl"><div class="nl-pg"><div class="nl-top"><h1>Network and packet lab</h1><button class="btn sm" data-p="steps" data-grow="ok" aria-expanded="false">Mini labs<span></span></button><button class="btn sm" data-p="list" aria-expanded="false">Fix a broken network<span></span></button><button class="btn sm" data-p="nets" aria-expanded="false">Networks</button>
+<div class="nl-pop" data-for="list" data-layer="1" hidden><p>Each network has one fault. Its layout, addresses and ports are new every time. Your own network is kept.</p><div class="nl-cols">${GROUPS.map((g, k) => `<div role="group" aria-label="${g}"><h2>${g}</h2>${MISSIONS.slice(k * size, k * size + size).map(m => card(`data-m="${m.id}" aria-pressed="false"`, m.t, m.s)).join('')}</div>`).join('')}</div></div>
+<div class="nl-pop" data-for="nets" data-layer="1" tabindex="-1" hidden><h2>Ready to use</h2><div class="nl-cards">${STARTS.map(s => card(`data-s="${s.id}"`, s.t, s.d)).join('')}</div><div class="nl-rnd"><p><b>Random network.</b> Another layout, other addresses, VLANs and ports each time. Everything in it works.</p><button class="btn sm" data-s="random">Make one</button></div><h2>Your saved networks</h2><form class="nl-save"><input type="text" maxlength="30" aria-label="Name of the network" placeholder="Name for the network you have open"><button class="btn sm">Save</button></form><div class="nl-mine"></div></div></div>
+<div class="nl-first" hidden><div class="nl-pips" role="group" aria-label="Mini labs"><button class="nl-ar" data-g="-1" aria-label="Previous mini lab">‹</button>${MINI.map((m, i) => `<button data-i="${i}" aria-label="${i + 1}, ${m[0]}" title="${m[0]}">${i + 1}</button>`).join('')}<button class="nl-ar" data-g="1" aria-label="Next mini lab">›</button></div><div class="nl-ml" role="status">${MINI.map((m, i) => `<p data-l="${i}"><b>${i + 1}. ${m[0]}.</b> ${m[1]}</p>`).join('')}<p data-l="end"><b>All six mini labs are done.</b> Next, fix a broken network, or build your own. The numbers bring a lab back.</p></div><button class="btn sm" data-p="fit">Load its network</button><button class="pa-x" data-p="steps" data-grow="ok" aria-label="Hide the mini labs" title="Hide">×</button></div>${FIX}<div class="fig nl-net">
+<div class="nl-tools" role="toolbar" aria-label="Add to the network"><span>Add</span>${Object.entries(KINDS).map(([k, K]) => `<button class="btn sm" data-add="${k}">${icon(k)}${K.name}</button>`).join('')}<i></i><button class="btn sm" data-a="cable" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 19C5 9 19 15 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Cable</button><button class="btn sm" data-a="remove" disabled>Remove</button></div>
+<div class="nl-two"><div class="nl-left"><div class="nl-map"><svg></svg></div>
+<div class="nl-say" role="status"></div></div>
+<div class="nl-grip" role="separator" aria-orientation="vertical" aria-label="Width of the drawing" aria-valuemin="20" aria-valuemax="75" tabindex="0"></div>
+<div class="nl-side"><div class="nl-t"><div class="seg" role="group" aria-label="View"><button data-t="console">Console</button><button data-t="set">Settings</button><button data-t="pk">Packets<i></i></button></div><span></span><button class="btn sm" data-a="wide" aria-pressed="false">Full width</button></div><div class="nl-dev"></div><div class="nl-pk"></div></div></div>
+<div class="nl-leg" aria-label="Legend"><span><i class="bx"></i>Device: tap or drag</span><span><i class="ln"></i>Cable: tap for packets</span><span><i class="ln off"></i>No link</span><span><i class="dt up"></i>Port up</span><span><i class="dt dn"></i>Port down</span><span title="Spanning tree blocks it to stop a loop"><i class="dt blk"></i>Blocked port</span><span class="pks">Packets: ${[['arp', 'ARP'], ['icmp', 'Ping'], ['name', 'DNS, DHCP'], ['tcp', 'TCP'], ['http', 'Web']].map(([c, t]) => `<em class="${c}">${t}</em>`).join('')}</span></div></div></div>
+<details class="deep"><summary>What this lab does, and what it leaves out</summary><div><ul><li><b>Done for real:</b> ARP, switching with MAC tables, VLANs and trunks, spanning tree, routing with static routes, TTL, ping and traceroute, DHCP with a relay, DNS, TCP, HTTP, NAT with its table, access lists, and a firewall with zones, rules, sessions and port forwarding. A packet arrives only if every step on its way works.</li><li><b>The internet here</b> is one provider and a few sites. Their web pages, names and addresses are examples, except 8.8.8.8 and 1.1.1.1, and no packet leaves your browser.</li><li><b>Left out for now:</b> Wi-Fi, IPv6, routing protocols and HTTPS.</li><li><b>Simpler than real life:</b> spanning tree is worked out at once and is the same for every VLAN, the DNS server knows every device by its name and asks 8.8.8.8 for the rest, Windows lets pings in, and the firewall judges addresses and ports but does not look inside the traffic.</li></ul></div></details></div>`;
   const $ = s => v.querySelector(s), map = $('.nl-map'), svg = $('.nl-map svg'), dev = $('.nl-dev');
   let net, sim, lab, mission = null /* the broken network being repaired */, sel = null, who = null /* the device whose console is open */, mode = null, from = null, cable = null, undo = null, tab = 'console', shown = 0 /* the last frame that the list has: a packet appears when its dot arrives */, busy = null, dropsAt = 0, told = 0; // told: how many drops the reader has heard of
 
@@ -58,11 +69,11 @@ export function netlabPage(v) {
   // ---------- the drawing ----------
   const H = () => map.clientHeight, W = () => map.clientWidth;
   const pos = d => ({ x: Math.round(Math.max(NW / 2 + 6, Math.min(W() - NW / 2 - 6, d.x * W()))), y: Math.round(Math.max(NH / 2 + 6, Math.min(H() - NH / 2 - 6, d.y * H()))) });
-  const face = d => { if (d.nics) return d.nics[0].ip || 'no address'; const on = sim.neighbours(d.label).length; return d.kind === 'inet' ? `${on} of ${LINES} lines` : d.ports ? `${on} of ${portsOf(d).length} ports` : Object.values(d.ifs).filter(i => i.ip).length + ' addresses'; };
+  const face = d => { if (d.nics) return d.nics[0].ip || 'no address'; const on = sim.neighbours(d.label).length; return d.kind === 'inet' ? `${on} of ${LINES} lines` : d.ports ? `${on} of ${portsOf(d).length} ports` : d.policies ? `${d.policies.length} rule${d.policies.length === 1 ? '' : 's'}` : Object.values(d.ifs).filter(i => i.ip).length + ' addresses'; };
   // Where a cable leaves the box of a device, and a point `far` pixels further on.
   function edge(a, b, far = 0) { const dx = b.x - a.x, dy = b.y - a.y, k = Math.min(dx ? (NW / 2 + 1) / Math.abs(dx) : 9, dy ? (NH / 2 + 1) / Math.abs(dy) : 9), len = Math.hypot(dx, dy) || 1; return { x: a.x + dx * k + dx / len * far, y: a.y + dy * k + dy / len * far }; }
   function draw() {
-    NW = W() < 350 ? 96 : 104; map.style.setProperty('--nw', NW + 'px');
+    NW = W() < 420 ? 92 : 104; map.style.setProperty('--nw', NW + 'px');
     svg.setAttribute('width', W()); svg.setAttribute('height', H()); svg.setAttribute('viewBox', `0 0 ${W()} ${H()}`);
     const P = {}, short = W() < 620; for (const [k, d] of Object.entries(net.devices)) P[k] = pos(d);
     const taken = Object.values(P).map(p => [p.x - NW / 2, p.y - NH / 2, NW, NH]), hits = (x, y, w, h) => taken.some(t => x < t[0] + t[2] + 3 && x + w + 3 > t[0] && y < t[1] + t[3] + 2 && y + h + 2 > t[1]);
@@ -94,7 +105,7 @@ export function netlabPage(v) {
     const c = $('[data-a=cable]'); c.setAttribute('aria-pressed', mode === 'cable'); c.classList.toggle('pri', mode === 'cable'); $('[data-a=remove]').disabled = !sel; v.querySelectorAll('[data-add]').forEach(b => { b.disabled = Object.keys(net.devices).length >= MAX || !!net.devices[KINDS[b.dataset.add].only]; });
   }
   const say = (html, act) => { $('.nl-say').innerHTML = `<span>${html}</span>${act ? `<button class="btn sm" data-a="${act[0]}">${act[1]}</button>` : ''}`; };
-  const idle = () => say(mode === 'cable' ? (from ? `Now tap the device at the other end of the cable from ${from}.` : 'Tap the first device, then the second.') : Object.keys(net.devices).length ? 'Tap a device to open it, or a cable to see its packets.' : 'The Small office is ready to use. Or build your own.');
+  const idle = () => say(mode === 'cable' ? (from ? `Now tap the device at the other end of the cable from ${from}.` : 'Tap the first device, then the second.') : Object.keys(net.devices).length ? 'Tap a device to open it, or a cable to see its packets.' : 'Add a device, or open a ready-made one under Networks.');
 
   // ---------- changes ----------
   const before = what => { undo = { net: JSON.stringify(net), cable, what }; };
@@ -107,7 +118,7 @@ export function netlabPage(v) {
       [x, y] = at.reduce((best, c) => (room(c) > room(best) ? c : best));
     }
     const k = addDevice(net, kind, x, y); sel = ['dev', k]; tab = 'console'; undo = null; if (mode) from = null;
-    changed(`${k} is added. ${kind === 'router' ? 'Its interfaces are shut down until you turn them on.' : kind === 'internet' ? 'Press Cable to connect it to a router.' : 'Press Cable to connect it.'}`);
+    changed(`${k} is added. ${kind === 'router' ? 'Its interfaces are shut down until you turn them on.' : kind === 'firewall' ? 'Without rules, it lets nothing through.' : kind === 'internet' ? 'Press Cable to connect it to a router or a firewall.' : 'Press Cable to connect it.'}`);
   }
   function wire(k) {
     if (!freePort(net, k)) return say(`${k} has no free port.`);
@@ -153,25 +164,28 @@ export function netlabPage(v) {
     if (a === 'cable') { mode = mode ? null : 'cable'; from = null; draw(); idle(); }
     if (a === 'remove') remove();
     if (a === 'undo' && undo) { const u = undo; undo = null; const n = JSON.parse(u.net); n.cable = u.cable; stopDots(); open(n); say(`${u.what} is back.`); }
-    if (a === 'load') { if (mission) leave(); const s = STARTS.find(x => x.id === $('.nl-st select').value); before('Your network'); stopDots(); open(s.make()); say(`${s.t}: ${s.d[0].toLowerCase()}${s.d.slice(1)}.`, ['undo', 'Undo']); }
-    if (a === 'why') { const seen = new Set(), t = why().filter(d => !seen.has(d.dev + d.why) && seen.add(d.dev + d.why)).slice(0, 5); $('.nl-say').innerHTML = `<ol>${t.map(d => `<li><b>${esc(d.dev)}</b>: ${esc(d.why)}.</li>`).join('')}</ol>`; }
+    if (a === 'wide') { const on = $('.nl-two').classList.toggle('wide'), b = $('[data-a=wide]'); b.textContent = on ? 'Show drawing' : 'Full width'; b.setAttribute('aria-pressed', on); if (!on) draw(); }
+    if (a === 'why') { const seen = new Set(), t = why().filter(d => !seen.has(d.dev + d.why) && seen.add(d.dev + d.why)).slice(0, 5); $('.nl-say').innerHTML = `<span>Where it stopped, and why:</span><ol>${t.map(d => `<li><b>${esc(d.dev)}</b>: ${esc(d.why)}.</li>`).join('')}</ol>`; }
   });
   const why = () => sim.drops.slice(dropsAt);
+  /* Puts another network in place of this one. */
+  function load(make, text) { if (mission) leave(); before('Your network'); stopDots(); tab = 'console'; open(make()); say(text, ['undo', 'Undo']); }
 
   // ---------- the panel of a device or a cable ----------
   const cmds = d => { const srv = Object.values(net.devices).find(x => x.svc && x !== d), pc = Object.values(net.devices).find(x => x.kind === 'win' && x !== d), to = (srv || pc)?.label.toLowerCase(), www = net.devices.Internet; return {
     pc: ['ipconfig /all', ...(to ? [`ping ${to}`, `tracert ${to}`] : []), ...(srv ? [`curl http://${to}`] : []), ...(www ? ['curl http://www.example.com', 'tracert www.example.com'] : ['arp -a']), 'ipconfig /renew'], server: ['ip a', 'ip route', ...(pc ? [`ping -c 2 ${pc.label.toLowerCase()}`] : []), 'ss -tulpn'],
-    switch: ['enable', 'show vlan brief', 'show interfaces status', 'show mac address-table', 'show interfaces trunk'], router: ['enable', 'show ip interface brief', 'show ip route', 'show arp', ...(Object.values(d.ifs || {}).some(i => i.nat) ? ['show ip nat translations'] : []), ...(Object.keys(d.acls || {}).length ? ['show ip access-lists'] : [])] }[kindOf(d)]; };
+    firewall: ['show firewall policy', 'get router info routing-table all', 'get system session list', ...(www ? ['execute ping 8.8.8.8'] : [])], switch: ['enable', 'show vlan brief', 'show interfaces status', 'show mac address-table', 'show interfaces trunk'], router: ['enable', 'show ip interface brief', 'show ip route', 'show arp', ...(Object.values(d.ifs || {}).some(i => i.nat) ? ['show ip nat translations'] : []), ...(Object.keys(d.acls || {}).length ? ['show ip access-lists'] : [])] }[kindOf(d)]; };
   function panel() {
     if (sel?.[0] === 'dev') who = sel[1]; if (!net.devices[who]) who = Object.keys(net.devices)[0] || null;
     const d = net.devices[who], link = sel?.[0] === 'cable' && net.links.find(l => l.id === sel[1]), inet = d?.kind === 'inet', at = tab === 'console' && inet ? 'set' : tab;
-    v.querySelectorAll('.nl-side [data-t]').forEach(b => { const on = b.dataset.t === at; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (b.dataset.t === 'console') b.disabled = inet || !d; if (b.dataset.t === 'set') b.textContent = link ? 'Cable' : d && !d.nics && !inet ? 'Ports' : 'Settings'; });
+    v.querySelectorAll('.nl-side [data-t]').forEach(b => { const on = b.dataset.t === at; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (b.dataset.t === 'console') b.disabled = inet || !d; if (b.dataset.t === 'set') b.textContent = link ? 'Cable' : d && !d.nics && !d.policies && !inet ? 'Ports' : 'Settings'; });
     const t = $('.nl-t>span'), K = d && KINDS[kindOf(d)]; t.innerHTML = at === 'pk' ? '' : at === 'set' && link ? cableState(link) : inet ? '<b>Internet</b>' : at === 'set' && d ? `<b>${esc(d.label)}</b>` : '';
     dev.hidden = at === 'pk'; $('.nl-pk').hidden = at !== 'pk'; if (at === 'pk') return pa.shown();
     if (at === 'set' && link) return cablePanel(link); if (!d) { dev.innerHTML = '<p class="nl-no">A device that you add opens here.</p>'; return; }
     if (inet) return provider(d);
     dev.innerHTML = '<div class="nl-x"></div>'; const x = dev.firstChild;
     if (at === 'console') return mountConsole(x, { lab, devices: [d.label], names: { [d.label]: `${esc(d.label)} · ${K.os}` }, screens: lab.screens, hist: lab.hist, cmds: cmds(d), fast: calm(), onRun: () => { const woke = sim.settle(); draw(); keep(); if (woke.length) play(); } });
+    if (d.policies) return fwPanel(x, { d, sim, where, changed });
     if (!d.nics) return ports(x, d);
     hostForm(x, d);
   }
@@ -185,7 +199,7 @@ export function netlabPage(v) {
     const table = (k, rows) => `<table class="t"><thead><tr>${k.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(c => row(c, k)).join('')}</tbody></table>`;
     dev.innerHTML = `<div class="nl-x"><div class="nl-g nl-in"><div><h4>What your provider gives you</h4><p>Each line has 8 public addresses, mask 255.255.255.248. A PC on a line gets one of them by itself.</p>${table(K1, used.map(n => [`Line ${n}`, where(d.label, `Line ${n}`) || 'free', lineOf(n).you, lineOf(n).gw]))}
 <h4>What you can reach</h4>${table(K2, Object.entries(SITES).filter(([ip]) => ip !== TRANSIT).map(([ip, s]) => [s.name, ip, s.http ? 'Web page' : 'DNS server']))}</div>
-<div class="nl-how"><h4>Connect a router</h4><ul><li><b>A public address</b> on the interface to the internet.</li><li><b>A default route</b> to the provider, for everything it does not know.</li><li><b>NAT</b>, because private addresses get no answer from the internet.</li></ul><pre>enable
+<div class="nl-how"><h4>Connect a router or a firewall</h4><ul><li><b>A public address</b> on the interface to the internet.</li><li><b>A default route</b> to the provider, for everything it does not know.</li><li><b>NAT</b>, because private addresses get no answer from the internet.</li></ul><pre>enable
 configure terminal
 interface ${r}
 ip address ${q.you} 255.255.255.248
@@ -197,7 +211,7 @@ exit
 ip route 0.0.0.0 0.0.0.0 ${q.gw}
 access-list 1 permit 192.168.0.0 0.0.255.255
 ip nat inside source list 1 interface ${r} overload
-end</pre><p>In the small office, gi0/0.10 is the users. Mark gi0/0.20, the server, as inside too: it looks up names for everybody.</p></div></div></div>`;
+end</pre><p>In the small office, gi0/0.10 is the users. Mark gi0/0.20, the server, as inside too: it looks up names for everybody. On a firewall, do the same under Settings, and add a rule with NAT.</p></div></div></div>`;
   }
   const where = (k, p) => { const l = linkAt(net, k, p); if (!l) return ''; const o = l.a[0] === k && l.a[1] === p ? l.b : l.a; return `${o[0]}${net.devices[o[0]].nics ? '' : ' ' + o[1]}`; };
   function ports(x, d) {
@@ -242,7 +256,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   // ---------- packets ----------
   const byId = () => Object.fromEntries(Object.keys(net.devices).flatMap(k => sim.ifs(k).map(i => [i.mac, k])));
   const pa = mountAnalyzer($('.nl-pk'), {
-    compact: true, title: 'Packets', file: 'netlab.pcap', get epoch() { return sim.epoch; }, empty: 'Nothing has crossed this cable yet. Type a ping in the console of a PC.',
+    title: 'Packets', file: 'netlab.pcap', get epoch() { return sim.epoch; }, empty: 'Nothing has crossed this cable yet. Type a ping in the console of a PC.',
     head: '<select aria-label="Cable"></select>',
     clear: () => { stopDots(); sim.clear(); dropsAt = told = 0; packets(); }, goTo: (id, no) => { look(id); pa.choose(no); }, onFilter: () => tick(),
     path(no) {
@@ -286,7 +300,7 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
   function fixDraw() {
     const n = MISSIONS.filter(m => fixed(m.id)).length, at = MISSIONS.findIndex(m => m.id === mission?.id); $('[data-p=list] span').textContent = `${n} of ${MISSIONS.length}`;
     v.querySelectorAll('[data-m]').forEach((b, i) => { b.classList.toggle('on', i === at); b.classList.toggle('done', fixed(b.dataset.m)); b.setAttribute('aria-pressed', i === at); });
-    fix.hidden = !mission; fix.dataset.seed = mission?.seed || ''; if (mission) { fix.querySelector('.bar b').textContent = `${at + 1}. ${MISSIONS[at].t}`; fix.querySelector('.kq-task').innerHTML = mission.ticket; } steps();
+    fix.hidden = !mission; fix.dataset.seed = mission?.seed || ''; if (mission) { fix.querySelector('.bar b').textContent = MISSIONS[at].t; fix.querySelector('.kq-task').innerHTML = mission.ticket; } steps();
   }
   const note = (k, h, t) => { const m = fix.querySelector('.kq-msg'); m.hidden = !h; m.className = `kq-msg ${k || ''}`; m.innerHTML = h ? `<b>${h}</b><span>${t}</span>` : ''; m.scrollTop = 0; };
   const tip = (h, t) => (fix.querySelector('.kq-msg b')?.textContent === h ? note() : note('tip', h, t)); // a second press closes it
@@ -309,28 +323,51 @@ ${s ? `<fieldset><legend>Services</legend><div class="nl-r">${[['web', 'Web serv
     else if (a === 'hint') tip('Where to look', mission.hint); else if (a === 'how') tip('One way to repair it', repair(mission));
   });
 
-  // ---------- first steps ----------
+  // ---------- mini labs ----------
+  const has = i => !!store.get().labs[`netlab:${i + 1}`], next = () => MINI.findIndex((_, i) => !has(i)); let mini = Math.max(0, next()), ended = next() < 0, step = 0;
   function tick() {
-    const trunk = net.links.find(l => l.id === cable), got = [
-      () => sim.frames.some(f => f.from === 'SRV1' && dissect(f.bytes).f['icmp.type']?.[0] === 0),
-      () => trunk && [trunk.a[0], trunk.b[0]].sort().join() === 'R1,SW1' && pa.packets.some(p => p.f['vlan.id'] && p.proto === 'ICMP'),
+    const trunk = net.links.find(l => l.id === cable), from = (k, test) => sim.frames.some(f => f.from === k && f.no <= shown && test(dissect(f.bytes))), got = [
+      () => from('SRV1', p => p.f['icmp.type']?.[0] === 0),
+      () => trunk && [trunk.a[0], trunk.b[0]].sort().join() === 'R1,SW1' && tab === 'pk' && pa.packets.some(p => p.f['vlan.id'] && p.proto === 'ICMP'),
       () => /icmp/.test($('.pa-f input').value) && pa.packets.some(p => p.proto === 'ICMP'),
-      () => Object.values(net.devices).some(d => d.kind === 'win' && d.label !== 'PC1' && d.label !== 'PC2' && d.nics[0].lease)];
-    let next = false; FIRST.forEach((_, i) => { const id = `netlab:${i + 1}`; if (!store.get().labs[id] && got[i]()) { store.set(s => { s.labs[id] = Date.now(); }); next = true; } }); if (next) steps();
+      () => Object.values(net.devices).some(d => d.kind === 'win' && d.label !== 'PC1' && d.label !== 'PC2' && d.nics[0].lease),
+      () => from('Internet', p => p.proto === 'HTTP'),
+      () => sim.drops.some(d => net.devices[d.dev]?.policies && /ping\), so the last rule|denies it \(.*ping/.test(d.why))];
+    if (mission || !hint1) return; if (has(mini) || ended || !got[mini]()) return; // one at a time: the one that the reader sees
+    store.set(s => { s.labs[`netlab:${mini + 1}`] = Date.now(); }); steps(); clearTimeout(step);
+    step = setTimeout(() => { const n = next(); if (n < 0) ended = true; else mini = n; steps(); tick(); }, calm() ? 0 : 1400); // time to see the check mark
   }
-  let hint1 = !steps1; try { if (localStorage.getItem(STEPS) === 'off') hint1 = false; } catch { }
-  function steps() { // one line: the first step that is not done yet
-    const has = FIRST.map((_, i) => !!store.get().labs[`netlab:${i + 1}`]), i = has.indexOf(false), b = $('[data-p=steps]'), on = hint1 && !mission;
-    b.hidden = !!mission; b.setAttribute('aria-expanded', on); b.querySelector('span').textContent = `${has.filter(Boolean).length} of ${FIRST.length}`; $('.nl-first').hidden = !on;
-    $('.nl-first p').innerHTML = i < 0 ? '<b>All four steps are done.</b> Next, fix a broken network, or build your own.' : `<b>${i + 1}. ${FIRST[i][0]}.</b> ${FIRST[i][1]}`;
+  let hint1 = !allDone; try { if (localStorage.getItem(STEPS) === 'off') hint1 = false; } catch { }
+  function steps() {
+    const b = $('[data-p=steps]'), on = hint1 && !mission, n = MINI.filter((_, i) => has(i)).length; b.disabled = !!mission; b.setAttribute('aria-expanded', on); b.querySelector('span').textContent = `${n} of ${MINI.length}`; $('.nl-first').hidden = !on;
+    v.querySelectorAll('.nl-pips [data-i]').forEach((p, i) => { p.classList.toggle('on', i === mini && !ended); p.classList.toggle('done', has(i)); p.setAttribute('aria-pressed', i === mini && !ended); });
+    v.querySelectorAll('.nl-ml p').forEach(p => p.classList.toggle('on', p.dataset.l === (ended ? 'end' : String(mini)))); $('[data-p=fit]').classList.toggle('no', ended || !!MINI[mini][3](net.devices));
   }
-  const pop = $('.nl-pop'), popBtn = $('[data-p=list]'), popOpen = on => { pop.hidden = !on; popBtn.setAttribute('aria-expanded', on); };
+
+  // ---------- the lists that open over the page ----------
+  const mine = () => { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch { return []; } }, put = l => { try { localStorage.setItem(MINE, JSON.stringify(l)); return true; } catch { return false; } };
+  const mineDraw = () => { const l = mine(); $('.nl-mine').innerHTML = l.map((m, i) => `<div><button data-own="${i}"><b>${esc(m.name)}</b><span>${Object.keys(m.net.devices).length} devices</span></button><button class="pa-x" data-del="${i}" aria-label="Delete ${esc(m.name)}" title="Delete">×</button></div>`).join('') || '<p>Nothing saved yet. Saved networks stay in this browser.</p>'; };
+  const popOpen = which => { v.querySelectorAll('.nl-pop').forEach(p => { const on = p.dataset.for === which; p.hidden = !on; $(`[data-p=${p.dataset.for}]`).setAttribute('aria-expanded', on); }); if (which === 'nets') mineDraw(); };
   v.querySelector('.nl-pg').addEventListener('click', e => {
-    const b = e.target.closest('[data-p],[data-m]');
-    if (b?.dataset.p === 'steps') { hint1 = !hint1; try { hint1 ? localStorage.removeItem(STEPS) : localStorage.setItem(STEPS, 'off'); } catch { } steps(); }
-    if (b?.dataset.m) { popOpen(false); begin(b.dataset.m); } else if (b === popBtn) popOpen(pop.hidden); else if (!e.target.closest('.nl-pop')) popOpen(false);
+    const b = e.target.closest('button'), d = b?.dataset || {}, pop = e.target.closest('.nl-pop');
+    if (d.p === 'steps') { hint1 = !hint1; try { hint1 ? localStorage.removeItem(STEPS) : localStorage.setItem(STEPS, 'off'); } catch { } steps(); tick(); }
+    if (b?.closest('.nl-pips')) { clearTimeout(step); mini = d.i ? +d.i : ((ended ? 0 : mini) + +d.g + MINI.length) % MINI.length; ended = false; steps(); tick(); }
+    if (d.p === 'fit') { const s = STARTS.find(x => x.id === MINI[mini][2]); load(s.make, `${s.t} is open.`); steps(); }
+    if (d.m) { popOpen(); begin(d.m); } else if (d.s) { popOpen(); const s = STARTS.find(x => x.id === d.s); load(s ? s.make : () => randomNet(), s ? `${s.t} is open.` : 'A random network is open. Tap its devices to see how it is set up.'); steps(); }
+    else if (d.own) { popOpen(); const m = mine()[d.own]; load(() => structuredClone(m.net), `${esc(m.name)} is open.`); steps(); }
+    else if (d.del) { put(mine().filter((_, i) => i !== +d.del)); mineDraw(); pop.focus({ preventScroll: true }); }
+    else if (d.p === 'list' || d.p === 'nets') popOpen($(`.nl-pop[data-for=${d.p}]`).hidden ? d.p : undefined); else if (!pop && e.target.isConnected) popOpen();
   });
-  $('.nl-top').addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { popOpen(false); popBtn.focus(); } });
+  $('.nl-save').onsubmit = e => { e.preventDefault(); const i = $('.nl-save input'), name = i.value.trim(); if (!name) return i.focus(); const ok = put([{ name, net: JSON.parse(JSON.stringify({ ...net, cable })) }, ...mine().filter(m => m.name !== name)].slice(0, 20)); i.value = ''; mineDraw(); if (!ok) $('.nl-mine').innerHTML = '<p>This browser has no room left to save it.</p>'; };
+  $('.nl-top').addEventListener('keydown', e => { const p = v.querySelector('.nl-pop:not([hidden])'); if (e.key === 'Escape' && p) { popOpen(); $(`[data-p=${p.dataset.for}]`).focus(); } });
+
+  // ---------- the line between the drawing and the panel ----------
+  const grip = $('.nl-grip'), two = $('.nl-two'), split = (n, save) => { n = Math.round(Math.max(20, Math.min(75, n)) * 10) / 10; two.style.setProperty('--split', n + '%'); grip.setAttribute('aria-valuenow', Math.round(n)); if (save) try { localStorage.setItem(SPLIT, n); } catch { } return n; };
+  let wide = 43; try { wide = +localStorage.getItem(SPLIT) || 43; } catch { } split(wide);
+  grip.onpointerdown = e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('on'); };
+  grip.onpointermove = e => { if (!grip.classList.contains('on')) return; const r = two.getBoundingClientRect(); wide = split((e.clientX - r.left) / r.width * 100); };
+  grip.onpointerup = grip.onpointercancel = () => { grip.classList.remove('on'); split(wide, true); }; grip.ondblclick = () => { wide = split(43, true); };
+  grip.onkeydown = e => { const m = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (m) { e.preventDefault(); wide = split(wide + m, true); } };
 
   new ResizeObserver(() => { if (map.isConnected && net) draw(); }).observe(map);
   mission = saved?.mission || null; if (saved) open(saved.net, saved); else open(restore() || STARTS[0].make());

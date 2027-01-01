@@ -1,6 +1,6 @@
 /* "Your turn": a figure that asks something of the reader has an amber title bar until it is done. Then it turns quiet and
    says "Done", so what is left stands out. What asks, and when it is done, is read from the figure's parts, so no figure
-   needs code for it. The look is under "Your turn" in app.css. */
+   needs code for it. Pages under "Hands-on practice" in the menu leave it out (js/app.js sets data-hands). The look is under "Your turn" in app.css. */
 const ASKS = ['.kq-task', '.tc-o', '.pk2', '.match', '.sorter', '.ord', '.sd', '.rp', '.ls-brief', '.rt-set', '.kq-bar~.kq-msg', '.kq-msg~.kq-bar'];
 const ASK = `.fig:is(.tc-r,${ASKS.map(x => `:has(>${x})`).join()}):has(>.bar):not(.kq:not(:has(>.kq-task)))`; // a console without a task is a tool
 
@@ -28,6 +28,7 @@ function look(f) {
   if (fin && before === false) f.classList.add('now'); // it was done just now: the colour fades
 }
 function update(root) {
+  if ('hands' in document.body.dataset) return; // a hands-on practice page is all exercise, so nothing needs marking
   const f = root.closest('.fig');
   if (f) { if (f.matches(ASK)) look(f); } else root.querySelectorAll(ASK).forEach(look);
 }

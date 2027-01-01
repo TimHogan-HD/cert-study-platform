@@ -6,6 +6,11 @@ import { emptyNet, addDevice, connect, services, poolFor, lineOf } from './model
 /* stick: every VLAN on one switch, the router on a trunk. two: users and servers on two switches, and the router on either one.
    legs: a switch on each side of the router. sites: two offices, each with its router. chain: the same, with a router between. */
 export const LAYOUTS = ['stick', 'two', 'legs', 'sites', 'chain'];
+/* With a firewall at the internet, and the web server of x.web in a network of its own (DMZ). dmz: a router and VLANs behind the
+   firewall. edge: the firewall is the only router. Both always have the internet. */
+export const GUARDED = ['dmz', 'edge'];
+/* A policy of a firewall. o: what differs from "everything between these two ports is allowed" */
+export const rule = (id, name, from, to, o) => ({ id, name, from: [from], to: [to], src: ['all'], dst: ['all'], svc: ['ALL'], act: 'accept', ...o });
 
 /* Random numbers that a seed repeats (mulberry32). */
 export function dice(seed) {
@@ -20,8 +25,10 @@ export function dice(seed) {
      web, dns: the servers with the web page and with DNS and DHCP (often the same one), webIp, dnsIp
      sw: the switch of the PCs, port: { PC1, PC2 }, spare: a free port of sw in VLAN 1
      cut: the trunk port where the server VLAN can be lost, wan: { a, b, aIf, bIf, aIp, bIp } between two sites, mid: the router between
+     fw: { in, dmz, out, srv: its ports }, hole: { net, gw }: the DMZ, in a guarded layout, where web is always SRV2
      edge, out, pub, gate: the router at the internet, its interface, its public address, the provider's; seen: a PC on the internet */
 export function drawNetwork(layout, seed, { inet, visitor } = {}) {
+  if (GUARDED.includes(layout)) return drawGuarded(layout, seed, visitor);
   const d = dice(seed), net = emptyNet(), D = net.devices, far = layout === 'sites' || layout === 'chain', split = !inet && !far && layout !== 'stick' && d.coin();
   // ---------- addresses ----------
   const fam = d.pick(['192.168.', `10.${d.num(1, 200)}.`, `172.${d.num(16, 30)}.`]), [n1, n2] = d.some(Array.from({ length: 60 }, (_, i) => i + 2), 2), last = d.pick(['1', '1', '254']);
@@ -87,5 +94,36 @@ export function drawNetwork(layout, seed, { inet, visitor } = {}) {
     if (visitor) connect(net, 'PC3', 'Internet', 'eth0', `Line ${l2}`);
   }
   for (const r of Object.keys(phys)) D[r].ifs = Object.fromEntries(Object.entries(D[r].ifs).sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true })));
+  return { net, x };
+}
+
+function drawGuarded(layout, seed, visitor) {
+  const d = dice(seed), net = emptyNet(), D = net.devices, edge = layout === 'edge', name = d.pick(['Web_page', 'Public_web', 'Website']);
+  const fam = d.pick(['192.168.', `10.${d.num(1, 200)}.`, `172.${d.num(16, 30)}.`]), [n1, n2, n3] = d.some(Array.from({ length: 60 }, (_, i) => i + 2), 3), last = d.pick(['1', '1', '254']), [v1, v2] = d.some([10, 15, 20, 25, 30, 40, 50, 60, 70, 80], 2);
+  const [users, srv, hole] = [n1, n2, n3].map(n => ({ net: `${fam}${n}.`, gw: `${fam}${n}.${last}` })), link = fam.startsWith('10.') ? `172.31.${d.num(1, 200)}.` : `10.255.${d.num(1, 200)}.`, [h1, h2] = d.some(Array.from({ length: 40 }, (_, i) => i + 10), 2);
+  const [l1, l2] = d.some([1, 2, 3, 4], 2), L = lineOf(l1), x = { layout, users, srv, hole, web: 'SRV2', dns: 'SRV1', webIp: hole.net + h1, dnsIp: srv.net + h2, pub: L.you, gate: L.gw, edge: 'FW1', vip: name, port: {} };
+  const P = edge ? { FW1: [.5, .5], SW1: [.14, .5], PC1: [.14, .9], PC2: [.5, .9], SRV1: [.86, .9], SRV2: [.86, .5], net: [.5, .1], seen: [.86, .1] }
+    : { R1: [.14, .1], FW1: [.5, .1], SW1: [.14, .5], PC1: [.14, .9], PC2: [.5, .9], SRV1: [.86, .9], SRV2: [.5, .48], net: [.86, .1], seen: [.86, .48] };
+  const flip = d.coin(), add = (kind, k) => { const [a, b] = P[k]; return addDevice(net, kind, flip ? 1 - a : a, b); };
+  if (!edge) add('router', 'R1'); add('firewall', 'FW1'); add('switch', 'SW1'); add('pc', 'PC1'); add('pc', 'PC2'); add('server', 'SRV1'); add('server', 'SRV2'); add('internet', 'net'); if (visitor) { add('pc', 'seen'); x.seen = 'PC3'; }
+  const { FW1, SW1, R1 } = D, [out, pin, dmz, psrv] = d.some([1, 2, 3, 4], 4).map(n => `port${n}`), ports = d.some([1, 2, 3, 4, 5, 6, 7, 8], 8).map(n => `Gi1/0/${n}`), up = `Gi1/0/${d.num(9, 12)}`;
+  for (const i of Object.values(FW1.ifs)) delete i.role; const face = (p, ip, prefix, role, more) => Object.assign(FW1.ifs[p], { ip, prefix, role, ...more }); x.fw = { in: pin, dmz, out, srv: edge ? psrv : pin }; x.out = out;
+  face(out, L.you, 29, 'wan'); face(dmz, hole.gw, 24, 'dmz'); SW1.vlans[v1] = 'USERS'; Object.assign(users, { vlan: v1 }); Object.assign(srv, { vlan: v2 });
+  const host = (k, v) => { const p = ports.pop(); SW1.ports[p].vlan = v; connect(net, k, 'SW1', 'eth0', p); x.port[k] = p; }; host('PC1', v1); host('PC2', v1); x.sw = 'SW1'; x.spare = ports.pop(); SW1.ports[ports.pop()].vlan = v1;
+  connect(net, 'FW1', 'Internet', out, `Line ${l1}`); connect(net, 'FW1', 'SRV2', dmz, 'eth0');
+  if (edge) {
+    SW1.ports[up].vlan = v1; connect(net, 'SW1', 'FW1', up, pin); connect(net, 'FW1', 'SRV1', psrv, 'eth0'); face(pin, users.gw, 24, 'lan', { helper: x.dnsIp }); face(psrv, srv.gw, 24, 'lan'); Object.assign(users, { r: 'FW1', if: pin }); Object.assign(srv, { r: 'FW1', if: psrv });
+  } else {
+    SW1.vlans[v2] = 'SERVERS'; host('SRV1', v2); const [a, b] = d.some(['Gi0/0', 'Gi0/1', 'Gi0/2'], 2); SW1.ports[up] = { mode: 'trunk', allowed: [v1, v2].sort((p, q) => p - q), native: 1, desc: 'Uplink to R1' }; connect(net, 'SW1', 'R1', up, a); connect(net, 'FW1', 'R1', pin, b);
+    Object.assign(R1.ifs[a], { shut: false, desc: 'Trunk to SW1' }); Object.assign(R1.ifs[b], { shut: false, ip: link + 2, prefix: 30, desc: 'To FW1' }); face(pin, link + 1, 30, 'lan');
+    for (const [N, v, t] of [[users, v1, 'USERS'], [srv, v2, 'SERVERS']]) { const i = `${a}.${v}`; R1.ifs[i] = { parent: a, dot1q: v, ip: N.gw, prefix: 24, desc: t, ...(N === users ? { helper: x.dnsIp } : {}) }; Object.assign(N, { r: 'R1', if: i }); FW1.routes.push({ net: N.net + 0, prefix: 24, via: link + 2 }); }
+    R1.ifs = Object.fromEntries(Object.entries(R1.ifs).sort((p, q) => p[0].localeCompare(q[0], 'en', { numeric: true }))); R1.routes.push({ net: '0.0.0.0', prefix: 0, via: link + 1 }); R1.nameServer = x.dnsIp;
+  }
+  FW1.routes.unshift({ net: '0.0.0.0', prefix: 0, via: L.gw }); FW1.nameServer = x.dnsIp;
+  for (const [k, N, ip] of [['SRV1', srv, x.dnsIp], ['SRV2', hole, x.webIp]]) { Object.assign(D[k].nics[0], { ip, prefix: 24, gw: N.gw, dns: [x.dnsIp] }); if (k === 'SRV1') Object.assign(D[k].svc, { web: false, dns: true, dhcp: true, pool: poolFor(users.gw, 24, x.dnsIp) }); services(D[k]); }
+  FW1.vips[name] = { if: out, ext: L.you, to: x.webIp, port: 80, toPort: 80 };
+  const list = [['Inside to internet', pin, out, { nat: true }], ...(edge ? [['Users to servers', pin, psrv, {}], ['Servers to internet', psrv, out, { nat: true }]] : []), ['Inside to DMZ', pin, dmz, { svc: ['HTTP', 'PING'] }], ['Visitors to web page', out, dmz, { dst: [name], svc: ['HTTP'] }]];
+  FW1.policies = list.map(([t, a, b, o], i) => rule(i + 1, t, a, b, o)); x.pol = Object.fromEntries(list.map(([t], i) => [t, i + 1]));
+  if (visitor) connect(net, 'PC3', 'Internet', 'eth0', `Line ${l2}`);
   return { net, x };
 }

@@ -402,7 +402,7 @@ const SCENARIOS = [
     assert(/Shielded Twisted Pair/.test(await shown()), '5.2 does not say Shielded Twisted Pair');
   }],
   ['index.html', 'the home page shows progress in each course, and continues where the reader stopped', async p => {
-    const card = k => p.locator(`.pk-card[data-c=${k}]`);
+    const card = k => p.locator(`.pk-card[data-cert=${k}]`);
     assert(/Not started/.test(await card('netplus').textContent()) && /Start with 1\.1/.test(await card('sc200').textContent()), 'a new reader does not get a start button');
     await p.evaluate(() => localStorage.setItem('certstudy.progress.v1', JSON.stringify({ done: { '1-1': 5, '1-2': 6 }, last: { id: '2-2', t: 7 }, courses: { sc200: { done: { '1-1a': 5 }, last: { id: '1-1b', t: 8 } } } })));
     await p.reload(); await ready(p);
@@ -694,6 +694,8 @@ const SCENARIOS = [
     await p.locator('.pa-r[data-no]').first().click(); await p.locator('.pa-t button', { hasText: 'Time to Live: 127' }).click();
     assert(await p.textContent('.pa-b u.on') === '7f', 'the bytes of the chosen field are not marked'); await p.click('[data-a=by]');
     assert(await p.inputValue('.pa-f input') === 'ip.ttl == 127', 'Filter by this writes another filter');
+    const open = () => p.locator('.pa-o').isVisible(); await p.click('[data-a=close]'); assert(!await open() && !await p.locator('.pa-r.on').count(), 'a packet does not close'); await p.locator('.pa-r[data-no]').first().click(); await p.keyboard.press('Escape'); assert(!await open(), 'Escape does not close the packet');
+    await p.locator('.pa-r[data-no]').first().click(); await p.locator('.pa-r[data-no]').first().click(); assert(!await open(), 'a second click does not close the packet'); await p.locator('.pa-r[data-no]').first().click();
     await p.click('[data-v=path]'); assert(await p.locator('.pa-p:visible tbody tr').count() === 4, 'the packet should be followed over four cables');
     await p.fill('.pa-f input', 'ip.addr = 1'); assert(await p.locator('.pa-h.bad').count() && await p.locator('.pa-r[data-no]').count(), 'a wrong filter is not explained, or empties the list');
   }],
@@ -707,7 +709,7 @@ const SCENARIOS = [
     await p.reload(); await p.waitForSelector('.nl-d[data-d=PC3]');
   }],
   ['netlab', 'a network built from nothing works after its settings are typed in', async p => {
-    await p.waitForSelector('.nl-d'); await p.selectOption('.nl-st select', 'empty'); await p.click('[data-a=load]'); assert(!await p.locator('.nl-d').count(), 'the network is not empty');
+    await p.waitForSelector('.nl-d'); await p.click('[data-p=nets]'); await p.click('[data-s=empty]'); assert(!await p.locator('.nl-d').count(), 'the network is not empty');
     await p.click('[data-add=pc]'); await p.click('[data-add=server]'); await p.click('[data-a=cable]'); await p.click('.nl-d[data-d=PC1]'); await p.click('.nl-d[data-d=SRV1]');
     for (const [d, ip] of [['PC1', '10.0.0.1'], ['SRV1', '10.0.0.2']]) {
       await p.click(`.nl-d[data-d=${d}]`); await p.click('.nl-side [data-t=set]'); await p.check('input[value=static]'); await p.fill('[data-k=ip]', ip); await p.fill('[data-k=mask]', '255.0.255.0'); await p.click('.nl-go .btn');
@@ -740,15 +742,36 @@ const SCENARIOS = [
       await p.click('[data-f=again]'); assert(await seed() === was, `${m.id}: Start over changes the network`);
       await p.click('[data-f=new]'); assert((await seed()).split('-')[0] !== was.split('-')[0], `${m.id}: it has the same layout again`);
     }
-    assert(await p.locator('.nl-pop .kq-nav .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
+    assert(await p.locator('.nl-cols .done').count() === MISSIONS.length, 'the repairs are not marked'); await p.click('[data-f=leave]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the own network is lost');
   }],
-  ['netlab', 'the first steps move on by themselves and stay hidden, the list of broken networks closes, and a cable opens its packets', async p => {
-    await p.waitForSelector('.nl-d'); const step = () => p.textContent('.nl-first p'); assert(/^1\. Ping/.test(await step()), 'the first step does not show'); await run(p, '.nl-dev', 'ping srv1');
-    await p.waitForFunction(() => /^2\. /.test(document.querySelector('.nl-first p').textContent)); await p.click('.nl-first .btn'); await p.reload(); await p.waitForSelector('.nl-d'); assert(!await p.locator('.nl-first').isVisible(), 'the hidden steps are back');
-    await p.click('[data-p=list]'); assert(await p.locator('.nl-pop').isVisible(), 'the list does not open'); await p.keyboard.press('Escape'); assert(!await p.locator('.nl-pop').isVisible(), 'Escape does not close the list');
+  ['netlab', 'the mini labs move on by themselves, go back and forth, and stay hidden, the list of broken networks closes, and a cable opens its packets', async p => {
+    await p.waitForSelector('.nl-d'); const step = () => p.textContent('.nl-ml p.on'); assert(/^1\. Follow/.test(await step()), 'the first step does not show'); await run(p, '.nl-dev', 'ping srv1');
+    await p.waitForFunction(() => /^2\. /.test(document.querySelector('.nl-ml p.on').textContent)); await p.click('[aria-label="Previous mini lab"]'); assert(/^1\. /.test(await step()), 'the mini labs do not go back'); await p.click('.nl-pips [data-i="5"]'); await p.click('[data-p=fit]'); assert(await p.locator('.nl-d[data-d=FW1]').count(), 'the network of a mini lab does not open');
+    await p.click('.nl-first .pa-x'); await p.reload(); await p.waitForSelector('.nl-d'); assert(!await p.locator('.nl-first').isVisible(), 'the hidden steps are back');
+    await p.click('[data-p=list]'); assert(await p.locator('.nl-pop[data-for=list]').isVisible(), 'the list does not open'); await p.keyboard.press('Escape'); assert(!await p.locator('.nl-pop[data-for=list]').isVisible(), 'Escape does not close the list');
     await p.locator('[data-c]').first().press('Enter'); assert(await p.locator('.nl-pk').isVisible() && !await p.locator('.nl-dev').isVisible(), 'a cable does not open its packets');
     await p.click('.nl-side [data-t=set]'); assert(await p.locator('.nl-ends').isVisible(), 'the ports of the cable are missing'); await p.click('.nl-d[data-d=R1]'); assert(/Interface/.test(await p.textContent('.nl-dev')), 'the ports of R1 are missing');
   }],
+  ['netlab', 'a firewall: a rule without ping stops a ping and says why, the order changes, a wrong address is refused, and its console agrees', async p => {
+    await p.waitForSelector('.nl-d'); await p.click('[data-p=nets]'); await p.click('[data-s=guarded]'); const ping = async () => { await p.click('.nl-d[data-d=PC1]'); await run(p, '.nl-dev', 'cls'); return /Received = 1/.test(await run(p, '.nl-dev', 'ping -n 1 srv2')); }; assert(await ping(), 'PC1 cannot ping the web server');
+    await p.click('.nl-d[data-d=FW1]'); await p.click('.nl-side [data-t=set]'); await p.click('.fw-e >> nth=1'); await p.fill('[data-k=src]', '10.0.0.300'); await p.uncheck('[data-k="s:PING"]'); await p.click('.nl-go .pri'); assert(/is no address/.test(await p.textContent('.nl-go span')), 'a wrong address is accepted');
+    await p.fill('[data-k=src]', '192.168.10.0/24'); await p.click('.nl-go .pri'); await p.click('.nl-side [data-t=console]'); assert(!await ping(), 'the ping passes without a rule'); await p.click('[data-a=why]'); assert(/FW1: no policy allows it \(port2 to port3, ping\)/.test(await p.textContent('.nl-say')), 'the reason is missing');
+    await p.click('.nl-d[data-d=FW1]'); await p.click('.nl-side [data-t=set]'); await p.click('[data-up="1"]'); await p.click('.nl-side [data-t=console]'); const t = await run(p, '.nl-dev', 'show firewall policy'); assert(t.indexOf('edit 2') < t.indexOf('edit 1') && /set srcaddr "192\.168\.10\.0\/24"/.test(t), 'the console shows other rules than the form');
+    await p.click('.nl-side [data-t=set]'); for (const [v, n] of [['ports', 4], ['vips', 1], ['routes', 3]]) { await p.click(`.fw-v [data-v=${v}]`); assert(await p.locator('.fw tbody tr').count() === n, `${v}: wrong rows`); await p.locator('.fw-e').first().click(); await p.click('.nl-go .pri'); assert(await p.locator('.fw tbody tr').count() === n, `${v}: an unchanged entry cannot be saved`); }
+  }],
+  ['netlab', 'a network can be saved, opened and deleted, a random one differs, and the drawing can be resized or hidden', async p => {
+    await p.waitForSelector('.nl-d'); await p.click('[data-add=pc]'); await p.click('[data-p=nets]'); await p.fill('.nl-save input', 'Mine <b>'); await p.click('.nl-save .btn');
+    const look = () => p.textContent('.nl-map'), seen = new Set(); for (let i = 0; i < 4; i++) { if (i) await p.click('[data-p=nets]'); await p.click('[data-s=random]'); seen.add(await look()); } assert(seen.size > 1, 'the random network is always the same');
+    await p.reload(); await p.waitForSelector('.nl-d'); await p.click('[data-p=nets]'); assert(await p.textContent('.nl-mine b') === 'Mine <b>', 'the saved network is gone'); await p.click('[data-own="0"]'); assert(await p.locator('.nl-d[data-d=PC3]').count(), 'the saved network does not open');
+    await p.click('[data-p=nets]'); await p.click('[data-del="0"]'); assert(!await p.locator('[data-own]').count(), 'the saved network is not deleted'); await p.keyboard.press('Escape');
+    const w = () => p.evaluate(() => document.querySelector('.nl-left').offsetWidth), was = await w(); await p.focus('.nl-grip'); await p.keyboard.press('ArrowRight'); assert(await w() > was, 'the drawing does not grow'); await p.click('[data-a=wide]'); assert(!await w(), 'Full width keeps the drawing'); await p.click('[data-a=wide]'); assert(await w() > was, 'the drawing does not come back');
+  }],
+  ['netlab', 'nothing moves while the tab changes, with motion on', async p => {
+    await p.waitForSelector('.nl-d'); const parts = ['.nl-t .seg', '[data-t=console]', '[data-t=set]', '[data-t=pk]', '.nl-map', '.nl-side', '.nl-d[data-d=PC1]', '.nl-leg'];
+    const moved = act => p.evaluate(async ([list, sel]) => { const box = () => list.map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(); }), was = box(), out = new Set(); document.querySelector(sel).click(); for (const t0 = performance.now(); performance.now() - t0 < 500;) { await new Promise(requestAnimationFrame); box().forEach((b, i) => { if (b !== was[i]) out.add(list[i]); }); } return [...out].join(' '); }, [parts, act]);
+    for (const t of ['pk', 'set', 'console', 'pk']) { const m = await moved(`.nl-side [data-t=${t}]`); assert(!m, `${m} moves on the way to ${t}`); } const m = await moved('.pa-r[data-no]'); assert(!m, `${m} moves when a packet opens`);
+  }, MOTION],
+  ['secplus.html#packets', 'hands-on practice has no amber bars', async p => { await p.waitForSelector('.cs .kq-task'); assert(!await p.locator('.turn').count(), 'the packet lab has an amber bar'); await p.goto(new URL('/netplus.html#subnet', p.url()).href); await p.waitForSelector('[data-w] .fig'); assert(!await p.locator('.turn').count(), 'the subnetting page has an amber bar'); }],
   ['secplus.html#packets', 'every capture: a wrong packet gets a reason, the shown answers are accepted, and the next capture opens', async p => {
     await p.waitForSelector('.pa-r[data-no]'); const msg = () => p.textContent('.cs>.kq-msg'), n = await p.locator('.kq-nav button').count();
     await p.locator('.pa-r[data-no]').first().click(); await p.click('[data-a=check]'); assert(/does not prove it/.test(await msg()), 'a wrong packet is accepted');
@@ -757,7 +780,7 @@ const SCENARIOS = [
       if (pick) await p.locator('.cs-o button').getByText(await p.textContent('.cs>.kq-msg span b'), { exact: true }).click(); else await p.click('.cs [data-a=check]');
       assert(/^Right/.test(await msg()), `capture ${Math.floor(i / 3) + 1}, question ${i % 3 + 1}: ${await msg()}`); if (i < n * 3 - 1) await p.click('.cs [data-a=next]');
     }
-    assert(await p.locator('.kq-nav .done').count() === n && await p.locator('.cs.fin').count(), 'the captures are not marked as done');
+    assert(await p.locator('.kq-nav .done').count() === n, 'the captures are not marked as done');
   }],
   ['netlab', 'packets travel over the drawing and join the list when they arrive', async p => {
     await p.waitForSelector('.nl-d'); await p.click('.nl-side [data-t=pk]'); await p.click('.nl-pk [data-a=clear]'); await p.click('.nl-side [data-t=console]'); await p.fill('.nl-dev .term input', 'ping -n 1 192.168.20.10'); await p.press('.nl-dev .term input', 'Enter');
