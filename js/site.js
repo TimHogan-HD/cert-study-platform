@@ -61,7 +61,7 @@ narrow.addEventListener('change', labelMenu);
 // ---------- certification menu ----------
 // The certifications without a course of their own. js/home.js lists them too.
 export const PAGES = [
-  { href: 'pages/az900.html', name: 'Azure Fundamentals: 6-day cram', code: 'AZ-900', note: 'AZ-900, not a full course', blurb: 'Six days to the exam, not a full course: comparison tables, exam traps, practice questions and a timed practice exam.' },
+  { key: 'az900', href: 'pages/az900.html', name: 'Azure Fundamentals: 6-day cram', code: 'AZ-900', note: 'AZ-900, not a full course', blurb: 'Six days to the exam, not a full course: comparison tables, exam traps, practice questions and a timed practice exam.' },
 ];
 export function certMenu(button, cert) {
   const old = document.querySelector('.certmenu');

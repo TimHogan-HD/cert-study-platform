@@ -345,7 +345,7 @@ const SCENARIOS = [
     assert(/Shielded Twisted Pair/.test(await shown()), '5.2 does not say Shielded Twisted Pair');
   }],
   ['index.html', 'the home page shows progress in each course, and continues where the reader stopped', async p => {
-    const card = k => p.locator(`.pk-card[data-c=${k}]`);
+    const card = k => p.locator(`.pk-card[data-cert=${k}]`);
     assert(/Not started/.test(await card('netplus').textContent()) && /Start with 1\.1/.test(await card('sc200').textContent()), 'a new reader does not get a start button');
     await p.evaluate(() => localStorage.setItem('certstudy.progress.v1', JSON.stringify({ done: { '1-1': 5, '1-2': 6 }, last: { id: '2-2', t: 7 }, courses: { sc200: { done: { '1-1a': 5 }, last: { id: '1-1b', t: 8 } } } })));
     await p.reload(); await ready(p);

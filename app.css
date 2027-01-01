@@ -1693,3 +1693,17 @@ details[open]::details-content{height:auto}
 .turn.fin>.bar::before{content:"✓ Done";background:var(--okbg);color:var(--ok)}
 .turn.now{animation:calm .5s var(--ease)}.turn.now>.bar{animation:calmbar .5s var(--ease)}.turn.now>.bar::before{animation:calmtag .3s var(--ease)}
 @keyframes calm{from{box-shadow:0 0 0 1.5px var(--turnln),0 10px 28px -16px var(--turnln)}}@keyframes calmbar{from{background:var(--turn)}}@keyframes calmtag{from{transform:scale(.8);opacity:0}}
+
+/* ===== A colour for each cert, so a glance tells which guide this is. It is only in the frame: the menu, the top bar of pages that are not
+   lessons, and the home page's cards. It never goes inside a figure or on a label, where Security+ red would read as a mistake.
+   --ch is the hue and --cc how strong it is. --cert is for marks, --cwash a quiet fill. ===== */
+:is(:root,.pk-card,.nx)[data-cert]{--cert:light-dark(oklch(.52 calc(.15*var(--cc)) var(--ch)),oklch(.76 calc(.12*var(--cc)) var(--ch)));--cwash:light-dark(oklch(.935 calc(.03*var(--cc)) var(--ch)),oklch(.285 calc(.042*var(--cc)) var(--ch)))}
+[data-cert=netplus]{--ch:270;--cc:1}[data-cert=sc200]{--ch:200;--cc:1}[data-cert=ms700]{--ch:298;--cc:1}[data-cert=secplus]{--ch:22;--cc:1}[data-cert=az900]{--ch:246;--cc:1}
+:root[data-cert] .side{background:linear-gradient(in oklab,var(--cwash),color-mix(in oklab,var(--cwash) 30%,var(--side)) 190px,color-mix(in oklab,var(--cwash) 18%,var(--side)))}
+:root[data-cert] .app::before{content:"";position:fixed;inset:0 0 auto;height:3px;z-index:60;background:var(--cert);pointer-events:none}
+:root[data-cert] .certsel{background:light-dark(color-mix(in oklab,var(--cert) 9%,#fff),color-mix(in oklab,var(--cert) 24%,var(--side)));border-color:color-mix(in oklab,var(--cert) 45%,transparent)}
+:root[data-cert] body:not([data-page=lesson]) .top{background:var(--cwash);border-bottom-color:transparent}
+:root[data-cert] body:not([data-page=lesson]) .view{background:linear-gradient(in oklab,var(--cwash),var(--page)) 0 0/100% 190px no-repeat}
+.pk-card[data-cert],.nx[data-cert]{background:linear-gradient(in oklab,var(--cwash),var(--bg) 110px)}
+.pk-card[data-cert] h3::before,.nx[data-cert] small::before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--cert);vertical-align:.12em}.nx[data-cert] small::before{margin-right:7px;vertical-align:-.04em}
+.pk-card[data-cert] .pk-prog u{background:var(--cert)}

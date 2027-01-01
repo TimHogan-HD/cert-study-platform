@@ -66,7 +66,7 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 
 ### Adding a course
 
-1. Copy `sc200.html`, and change its title, description, headings and `course` tag.
+1. Copy `sc200.html`, and change its title, description, headings, `course` tag and `data-cert`. Give the cert a hue in the last block of `app.css`.
 2. Add `certs/<key>/catalog.js` (use SC-200's as the model; `blurb` is its text on the home page), `domains.js` and `acronyms.js`, and an entry in `certs/index.js`. The certification menu and the home page fill themselves in.
 3. Set `teach: true` in the catalog, so that `check.js` asks for the teaching figures in every lesson.
 4. While lessons are missing, set `status` in the catalog. `check.js` then accepts gaps. A practice page with a `soon` text is listed as not ready, and one with `page` loads its own module.
@@ -127,6 +127,7 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Colours come from the tokens** at the top of `app.css`, which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels.
 - **Slate blue surfaces, quiet colour.** Plain grey read as monotone, and saturated colour everywhere read as artificial, so stay between the two. The surfaces are the same slate blue on every page: `--page` is behind everything, `--panel` is the inside of a figure, `--bg` is a box on either, and `--panel2` is table heads. The dark page is not near-black.
 - **Colour only where it tells the reader something.** A lesson's page head (`--head`), labels (`--lab`) and small marks take its domain's hue, which `js/app.js` sets on the root (`--dom`, `--deep`, `--tint`). Figure title bars (`--bar`), home, and the practice pages stay slate.
+- **Each cert has its own colour, and only in the frame:** `data-cert` on a page's `<html>` picks it (the last block of `app.css`), and it tints the lesson menu, the thin line at the top, the head of pages that are not lessons, and the cert's card on the home page. Keep it out of figures, labels and buttons, where Security+ red would read as a mistake. A new course needs the attribute and a `--ch` hue that is not amber or green.
 - **In the lesson menu, a row's parent is the box it sits in,** not an indent or a vertical line: an open domain is a tinted box, and the open objective is a card that lists every part (1.1a, 1.1b) with a check or an empty circle. Keep the parts in the menu, so none is missed. Each level has its own shade, strongest at the top. An objective with one lesson opens the same way as the rest. A press on a domain's name opens its list and its page, and a second press closes the list. The arrow beside it opens and closes the list only.
 - **Practice pages sit in three groups,** the same in every course: hands-on practice, test yourself, plan and reference, each from A to Z. `g` in the catalog's `practice` picks the group, and `js/app.js` does the sorting. AZ-900 has only the second.
 - **Fills separate things, not outlines.** On the dark theme a static box has no border, and only things a reader can tap get one. Don't nest a box in a box without a reason.
