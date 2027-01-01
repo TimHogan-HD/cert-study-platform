@@ -6,6 +6,7 @@ import { SCENARIOS } from './net/model.js';
 import { store } from './store.js';
 import { mountSim } from './sim.js';
 import { pages, groupList, groupTabs } from './pages.js';
+import { dayRow, examDay } from './pbqday.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -96,7 +97,7 @@ export function mountPbq(el, q, opts = {}) {
   return { grade, reveal, answered: () => cells().every(x => ans[x.key] != null && ans[x.key] !== '') };
 }
 
-function save(id, pct) { store.set(s => { s.pbq = s.pbq || {}; const o = s.pbq[id] || { best: 0 }; s.pbq[id] = { best: Math.max(o.best, pct), last: pct, t: Date.now() }; }); }
+export function save(id, pct) { store.set(s => { s.pbq = s.pbq || {}; const o = s.pbq[id] || { best: 0 }; s.pbq[id] = { best: Math.max(o.best, pct), last: pct, t: Date.now() }; }); }
 
 function mountLab(el, q, opts) {
   const scen = SCENARIOS.find(s => s.id === q.scen);
@@ -124,13 +125,15 @@ export async function pbqPage(el, cert) {
     el.innerHTML = groupList('PBQ lab', txt.lead || 'Performance-based questions (PBQs) ask you to do something, not just pick an answer. CompTIA says partial credit may be given, so answer every part. Candidates report 5 or 6 of them at the start of the exam, and they take the most time.', [
       grp('Network simulations', txt.sim || 'Built like CompTIA\'s official sample: click devices on a diagram, run a few commands, and fix settings in tabbed windows. The command prompt supports only what the task needs, as on the exam.', PBQS.filter(q => q.type === 'sim')),
       grp('Exhibits, matching, and ordering', txt.grid || 'Read an exhibit and fill in or place the answers. Some use drag and drop.', PBQS.filter(q => q.type === 'grid')),
-      grp('Deep labs', 'A full command line on every device, including Cisco IOS configuration. Harder than the exam, and good for really learning the fix.', PBQS.filter(q => q.type === 'lab'))].filter(g => g.n));
+      grp('Deep labs', 'A full command line on every device, including Cisco IOS configuration. Harder than the exam, and good for really learning the fix.', PBQS.filter(q => q.type === 'lab'))].filter(g => g.n), '', dayRow(cert));
     groupTabs(el, at, n => { at = n; });
+    el.querySelector('[data-a=day]').onclick = () => examDay(cert, PBQS, null, list);
     el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => open(PBQS.find(q => q.id === b.dataset.id)));
   }
   function open(q) {
-    el.innerHTML = `<div class="wrap one"><div class="one-h"><button class="btn sm" data-a="back">All PBQs</button><h1>${esc(q.title)}</h1><p>${/[a-z]$/.test(q.obj) ? 'Lesson' : 'Objective'} <a href="#obj-${q.obj}">${q.obj.replace('-', '.')}</a>, about ${q.mins} minutes</p></div><div class="pbq-host one-b"></div></div>`;
+    el.innerHTML = `<div class="wrap one"><div class="one-h"><button class="btn sm" data-a="back">All PBQs</button><h1>${esc(q.title)}</h1><p>${/[a-z]$/.test(q.obj) ? 'Lesson' : 'Objective'} <a href="#obj-${q.obj}">${q.obj.replace('-', '.')}</a>, about ${q.mins} minutes</p>${q.type === 'lab' ? '' : '<button class="btn sm" data-a="day">Exam-day mode</button>'}</div><div class="pbq-host one-b"></div></div>`;
     el.querySelector('[data-a=back]').onclick = list;
+    if (q.type !== 'lab') el.querySelector('[data-a=day]').onclick = () => examDay(cert, PBQS, q);
     mountPbq(el.querySelector('.pbq-host'), q);
     scrollTo(0, 0);
   }
