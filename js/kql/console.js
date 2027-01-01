@@ -66,9 +66,9 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
 <details class="kq-sch"><summary>Tables and columns</summary><div class="kq-tl">${Object.entries(TABLES).map(([n, t]) => `<button class="chip" data-t="${n}">${n}<small>${esc(t.about)}, ${many(DB.tables[n].rows.length, 'row')}</small></button>`).join('')}</div><div class="kq-cl"></div></details></div>`;
   const $ = s => el.querySelector(s), ta = $('textarea'), pre = $('.kq-ed pre'), msg = $('.kq-msg'), out = $('.kq-out');
   let help = null;
-  const draw = () => { pre.innerHTML = paint(ta.value, err || help?.marks()) + '\n'; pre.scrollTop = ta.scrollTop; };
+  const draw = () => { help?.sync(); pre.innerHTML = paint(ta.value, err || help?.marks()) + '\n'; pre.scrollTop = ta.scrollTop; };
   const say = (kind, head, text = '') => { msg.className = `kq-msg ${kind}`; msg.innerHTML = `<b>${esc(head)}</b>${text ? `<span>${text}</span>` : ''}`; };
-  const set = q => { ta.value = q; err = null; help.reset(); draw(); };
+  const set = q => { ta.value = q; err = null; draw(); };
   const idle = () => { say('', 'Ready', 'Change the query, then run it.'); out.innerHTML = '<p>Results show here.</p>'; };
   function nav() { el.querySelectorAll('.kq-nav button').forEach((b, i) => { b.classList.toggle('on', i === cur); b.classList.toggle('done', !!done(tasks[i].id)); b.setAttribute('aria-selected', i === cur); }); el.querySelectorAll('[data-q]').forEach((q, i) => { q.classList.toggle('on', i === cur); q.setAttribute('aria-hidden', i !== cur); }); }
   function go(i) { cur = i; nav(); set(tasks[i].s || ''); idle(); }
@@ -103,7 +103,7 @@ ${tasks.length ? `<div class="kq-task"><div class="kq-nav" role="tablist" aria-l
     el.querySelectorAll('.kq-tl .chip').forEach(b => b.classList.toggle('sel', b.dataset.t === n));
     const used = COLS[n].map((c, i) => DB.tables[n].rows.some(r => r[i] !== null && r[i] !== '')), li = f => COLS[n].filter((c, i) => used[i] === f).map(([c, t]) => `<button data-c="${c}"><code>${c}</code><small>${t}</small></button>`).join('');
     $('.kq-cl').innerHTML = `<p>Columns with practice data. Tap one to add it to your query.</p><div>${li(true)}</div><p>In the real table, empty here.</p><div class="off">${li(false)}</div>`;
-    $('.kq-cl').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { const p = ta.selectionStart; ta.setRangeText(b.dataset.c, p, ta.selectionEnd, 'end'); ta.focus(); err = null; help.reset(); draw(); }; });
+    $('.kq-cl').querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { const p = ta.selectionStart; ta.setRangeText(b.dataset.c, p, ta.selectionEnd, 'end'); ta.focus(); err = null; draw(); }; });
   };
   el.querySelectorAll('.kq-tl .chip').forEach(b => { b.onclick = () => pick(b.dataset.t); });
   pick(Object.keys(TABLES)[0]);

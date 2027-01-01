@@ -595,6 +595,19 @@ const SCENARIOS = [
     await p.waitForFunction(() => /^No mistakes/.test(document.querySelector('.kq-live').textContent));
     assert(!await p.locator('.kq-ed pre i.e').count(), 'the underline stays after the fix');
   }],
+  ['sc200.html#kql', 'the editor never says a query is fine when the console can not run it', async p => {
+    await p.waitForSelector('.kq-ed textarea'); await p.fill('.kq-ed textarea', 'print hash_sha256("a")');
+    await p.waitForFunction(() => /does not have it/.test(document.querySelector('.kq-live').textContent), null, { timeout: 15000 });
+  }],
+  ['sc200.html#kql', 'without its engine, the editor still runs a query', async p => {
+    await p.route(/vendor\/kusto/, r => r.fulfill({ contentType: 'text/javascript', body: 'throw new Error()' }));
+    await p.waitForSelector('.kq-ed textarea'); await p.fill('.kq-ed textarea', 'DeviceInfo | count'); await p.click('.kq [data-a=run]');
+    assert(await p.textContent('.kq-out td') === '102', 'the query did not run');
+  }],
+  ...[['1-2c', '.l12c:has(textarea)', 'SigninLogs\n| where TimeGenerated {TimeRange}\n| where Locaton == "US"', 'Locaton', 'Location'], ['1-4a', '.l14a', 'DeviceProcessEvents\n| where Filename == "a"', 'Filename', 'FileName']].map(([id, box, q, bad, good]) => [`sc200.html#obj-${id}`, 'the query box in the lesson underlines only the mistake', async p => {
+    await p.locator(`${box} textarea`).fill(q);
+    await p.waitForFunction(([b, w, g]) => { const f = document.querySelector(b), e = f.querySelectorAll('.kq-ed pre i.e'); return e.length === 1 && e[0].textContent === w && f.querySelector('.kq-live').textContent.includes(g); }, [box, bad, good], { timeout: 15000 });
+  }]),
   ['obj-3-4', 'every tutor starter gets an answer, and free text is off', async p => {
     await p.click('.tu-fab');
     assert(!(await p.locator('.tu-f').isVisible()), 'free-text box is visible on the site');

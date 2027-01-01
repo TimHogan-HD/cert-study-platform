@@ -18,7 +18,7 @@ function start() {
   tell('loading');
   worker = new Worker(new URL('./lang-worker.js', import.meta.url));
   worker.onmessage = ({ data }) => { const b = busy; busy = null; if (state !== 'on') tell('on'); next(); if (b.id === data.id) b.done(data); };
-  worker.onerror = () => { waiting.clear(); busy = null; tell('failed'); };
+  worker.onerror = e => { e.preventDefault(); waiting.clear(); busy = null; tell('failed'); };
   worker.postMessage({ tables: COLS });
 }
 function ask(kind, msg, done) { start(); if (state === 'failed') return; waiting.set(kind, { ...msg, done }); next(); }
@@ -86,9 +86,11 @@ function rects(pre, from, to) {
 }
 
 /* ---------- one editor ---------- */
-// ta: the text box. pre: its coloured copy. line: where the editor says what it found. draw(): colours the query again.
-export function assist(ta, pre, line, draw) {
-  let marks = [], last = ta.value, items = [], from = 0, list = [], cur = 0, moved = false, timer, tip = null, close1 = '', sure = false;
+// ta: the text box. pre: its coloured copy. line: the .kq-live button below, which says what was found. draw(): colours the
+// query again, with marks(), and calls sync() first. real(q): for text that is not KQL yet, such as the {TimeRange} of a
+// workbook, gives the query it stands for. It must keep every position, so a replacement has the same length.
+export function assist(ta, pre, line, draw, real = q => q) {
+  let marks = [], stuck = null, last = ta.value, items = [], from = 0, list = [], cur = 0, moved = false, timer, tip = null, close1 = '', sure = false;
   const open = () => owner === me && !pop.hidden, typed = () => ta.value.slice(from, ta.selectionStart);
 
   /* mistakes */
@@ -105,25 +107,31 @@ export function assist(ta, pre, line, draw) {
     }
     return out;
   }
+  // What keeps the practice console from running the query, or null.
+  const tryRun = () => { try { run(real(ta.value), DB); } catch (e) { if (e.hint !== undefined) return e; } return null; };
   // The console's own check knows what the reader probably meant ("Did you mean FileName?").
   function explain(m) {
     if (m.say) return m;
     m.say = m.text === 'Expected: ;' ? 'This does not fit here. A new step starts with |.' : `${m.text.replace(/\.$/, '')}.`; m.hint = '';
-    try { run(ta.value, DB); } catch (e) { if (e.hint && e.at < m.end && Math.max(e.end, e.at + 1) > m.at) m.hint = e.hint; }
+    const e = tryRun(); if (e?.hint && e.at < m.end && Math.max(e.end, e.at + 1) > m.at) m.hint = e.hint;
     return m;
   }
   // One line for below the editor: where, which word, and the advice, or its first sentence when it is long. The underline has the rest.
   function brief(m) {
     const cut = (t, n) => (t.length > n ? `${t.slice(0, n).trimEnd()}...` : t), { hint, say, spot } = explain(m), word = ta.value.slice(m.at, m.end), all = hint || say, text = all.length < 70 ? all : all.match(/^.*?[.?](?= |$)/)?.[0] || all;
-    return `Line ${row(m.at)}${spot || text.includes(word) ? '' : `, <code>${esc(cut(word, 24))}</code>`}: ${esc(cut(text, 110))}`;
+    return `Line ${row(m.at)}${spot || text.includes(`'${word}'`) ? '' : `, <code>${esc(cut(word, 24))}</code>`}: ${esc(cut(text, 110))}`;
   }
   function report() {
     const n = marks.length, m = marks[0];
     line.classList.toggle('bad', !!n); line.disabled = !n;
-    line.innerHTML = n ? `<b>${n === 1 ? '1 mistake' : `${n} mistakes`}</b><span>${brief(m)}</span>` : `<span>${state === 'loading' ? 'Loading suggestions...' : state === 'failed' ? 'Suggestions could not load. You can still write and run queries.' : state === 'on' ? (open() ? (matchMedia('(pointer: coarse)').matches ? 'Tap a suggestion to use it' : 'Tab takes a suggestion, Esc closes the list') : !sure ? 'Checking...' : ta.value.trim() ? 'No mistakes found' : 'Start with the name of a table') : 'Suggestions appear as you type'}</span>`;
+    line.innerHTML = n ? `<b>${n === 1 ? '1 mistake' : `${n} mistakes`}</b><span>${brief(m)}</span>` : `<span>${state === 'loading' ? 'Loading suggestions...' : state === 'failed' ? 'Suggestions could not load. You can still write and run queries.' : state === 'on' ? (open() ? (matchMedia('(pointer: coarse)').matches ? 'Tap a suggestion to use it' : 'Tab takes a suggestion, Esc closes the list') : !sure ? 'Checking...' : stuck ? esc(stuck) : ta.value.trim() ? 'No mistakes found' : 'Start with the name of a table') : 'Suggestions appear as you type'}</span>`;
   }
   // While the list is open, the word that the reader is still choosing is not a mistake yet.
-  function check() { const q = ta.value; ask('check', { q }, r => { if (q !== ta.value) return; sure = true; marks = tidy(r.marks).filter(m => !open() || m.end < ta.value.slice(0, from).trimEnd().length); draw(); report(); }); }
+  function check() { const q = ta.value; ask('check', { q: real(q) }, r => { if (q !== ta.value) return; sure = true; marks = tidy(r.marks).filter(m => !open() || m.end < ta.value.slice(0, from).trimEnd().length);
+    // Microsoft's engine accepts more than this console can run, so "No mistakes found" is only said when both agree.
+    const e = !marks.length && !open() && q.trim() && tryRun();
+    stuck = e ? (/real KQL/.test(e.message) ? e.message : `This console can't run it yet. Line ${row(e.at)}: ${e.hint || e.message}`) : null;
+    draw(); report(); }); }
   // Until the next check, underlines move along with the text. One that the edit touched goes away.
   function shift() {
     const q = ta.value, d = q.length - last.length; let a = 0, b = 0;
@@ -143,7 +151,7 @@ export function assist(ta, pre, line, draw) {
   function suggest() {
     const mine = ++turn;
     const q = ta.value, pos = ta.selectionStart;
-    ask('suggest', { q, pos }, r => {
+    ask('suggest', { q: real(q), pos }, r => {
       if (mine !== turn || q !== ta.value || pos !== ta.selectionStart || document.activeElement !== ta) return;
       from = r.start; items = r.items.filter(i => i.kind !== 2).map(i => describe(i, q)); show();
     });
@@ -229,7 +237,7 @@ export function assist(ta, pre, line, draw) {
   watchers.add(watch); report();
   return {
     marks: () => marks,
-    // The console put another query in the box.
-    reset() { marks = []; sure = false; last = ta.value; clearTimeout(timer); close(); hush(); report(); if (state === 'on' || state === 'loading') check(); },
+    // For a query that did not come from typing, such as an answer that is shown.
+    sync() { if (ta.value === last) return; marks = []; stuck = null; sure = false; last = ta.value; clearTimeout(timer); close(); hush(); report(); if (state === 'on' || state === 'loading') check(); },
   };
 }

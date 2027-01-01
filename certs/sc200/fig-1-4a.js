@@ -1,6 +1,7 @@
 // The rule wizard of lesson 1.4a. The query is run on the practice data, and the outcome is worked out from its rows.
 import { run } from '../../js/kql/engine.js';
 import { paint } from '../../js/kql/console.js';
+import { assist } from '../../js/kql/editor.js';
 import { ctable } from '../../js/components.js';
 import { store } from '../../js/store.js';
 import { DB } from './data.js';
@@ -33,7 +34,7 @@ export function lint(q) {
 export function detect(el, d) {
   let s, made, okd; const KEY = 'detect:14a';
   el.innerHTML = `<div class="fig l14a"><div class="bar"><b>${esc(d.title)}</b><span class="hintx">Runs on the practice data</span></div><p class="l14a-q">${d.q}</p>
-<h4>1. The query</h4><div class="kq-ed" style="--rows:9"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Query of the rule"></textarea></div>
+<h4>1. The query</h4><div class="kq-ed" style="--rows:9"><pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Query of the rule"></textarea></div><button class="kq-live" disabled></button>
 <div class="l14a-l" aria-label="What this query allows"></div>
 <h4>2. The settings</h4><div class="fm-f">${Object.entries(FIELDS).map(([k, [t, o]]) => `<div><div class="fm-l"><b id="l14a-${k}">${t}</b></div><div class="fm-o" role="radiogroup" aria-labelledby="l14a-${k}">${o.map(([v, x]) => `<button role="radio" data-k="${k}" data-v="${v}">${x}</button>`).join('')}</div></div>`).join('')}</div>
 <div class="kq-bar"><button class="btn pri" data-a="make">Create rule</button><button class="btn" data-a="hint">Hint</button><button class="btn" data-a="show">Show answer</button><button class="btn" data-a="reset">Start over</button></div><div class="kq-msg" role="status"></div>
@@ -41,8 +42,9 @@ export function detect(el, d) {
   const $ = x => el.querySelector(x), ta = $('textarea'), pre = $('.kq-ed pre'), msg = $('.kq-msg');
   const say = (k, h, t) => { msg.className = `kq-msg ${k}`; msg.innerHTML = `<b>${esc(h)}</b><span>${esc(t)}</span>`; };
   const allowed = (L, k, v) => (k === 'freq' ? v !== 'nrt' || L.list[4][1] : k === 'asset' ? v === 'none' || L.cols.includes(v === 'dev' ? 'DeviceId' : 'DeviceName') : k === 'act' ? v === 'none' || (v === 'user' ? L.list[3][1] : L.list[2][1]) : true);
+  let help = null;
   function draw() {
-    pre.innerHTML = paint(ta.value) + '\n'; pre.scrollTop = ta.scrollTop;
+    help?.sync(); pre.innerHTML = paint(ta.value, help?.marks()) + '\n'; pre.scrollTop = ta.scrollTop;
     const L = lint(ta.value);
     $('.l14a-l').innerHTML = L.list.map(([t, ok, why]) => `<div class="${ok ? 'ok' : ''}"><i></i><span><b>${t}</b><small>${ok ? 'Works with this query' : L.err ? 'The query has an error' : esc(why)}</small></span></div>`).join('');
     el.querySelectorAll('[data-k]').forEach(b => { const { k, v } = b.dataset, can = allowed(L, k, v); if (!can && s[k] === v) s[k] = null; b.disabled = !can; });
@@ -81,7 +83,7 @@ export function detect(el, d) {
     say('ok', 'Right. One alert, one laptop isolated', 'The rule checks each event as it arrives. The backup runs on, and every computer is watched.');
   }
   function reset() { s = { freq: null, asset: null, act: null, scope: 'all' }; ta.value = START; okd = !!store.get().labs[KEY]; made = false; draw(); idle(); }
-  ta.addEventListener('input', change); ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; });
+  ta.addEventListener('input', () => { made = false; idle(); }); help = assist(ta, pre, $('.kq-live'), draw); ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; });
   el.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { s[b.dataset.k] = b.dataset.v; change(); }; });
   $('[data-a=make]').onclick = make;
   $('[data-a=hint]').onclick = () => { const L = lint(ta.value); say('tip', 'Hint', L.err ? L.err.hint : L.slow.includes('comment') ? 'Delete the first line. A comment alone blocks the continuous frequency.' : !L.list[1][1] ? 'In the last line, after project, add DeviceId and ReportId.' : !/BackupAgent/i.test(ta.value) ? 'Create the rule once and read the table below. The column Started by tells the two cases apart. Then add: | where InitiatingProcessFileName != "BackupAgent.exe"' : 'The query is ready. Choose the fastest frequency, the device as asset, and isolation.'); };
