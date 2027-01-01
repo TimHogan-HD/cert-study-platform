@@ -2,6 +2,8 @@
 // Sort-Object, ForEach-Object, Format-Table/List, Measure-Object, Get-Member)
 // over cmdlets that read the lab network.
 import { pad, err, dim, wait, macDash, linkLocal, jitter } from './common.js';
+import { everyday } from './ps-files.js';
+import { COMMANDS } from '../../certs/netplus/commands.js';
 import { isIp, mask2ip, isApipa } from './ip.js';
 
 // ---------- tokenizer and parser ----------
@@ -143,14 +145,21 @@ function fmtList(objs, props) {
 function fmtDefault(items) {
   if (!items.length) return '';
   if (items.every(x => typeof x !== 'object' || x === null)) return items.map(show).join('\n');
-  const groups = []; for (const it of items) { const g = groups[groups.length - 1]; if (g && g.t === it.__type) g.a.push(it); else groups.push({ t: it.__type, a: [it] }); }
+  const groups = []; for (const it of items) { const g = groups[groups.length - 1]; if (g && g.t === (it.__dir || it.__type)) g.a.push(it); else groups.push({ t: it.__dir || it.__type, a: [it] }); }
   return groups.map(g => {
     const f = g.a[0];
-    if (typeof f !== 'object') return g.a.map(show).join('\n');
+    if (typeof f !== 'object' || f.__fmt === 'str') return g.a.map(show).join('\n');
+    if (f.__dir) return `\n\n    Directory: ${f.__dir}\n\n${fmtTable(g.a, f.__view)}`;
     if (f.__fmt === 'list' || (!f.__view && visible(f).length > 4)) return fmtList(g.a, f.__list);
     return fmtTable(g.a, f.__view);
   }).join('');
 }
+
+const TYPES = { FileInfo: 'System.IO.FileInfo', DirectoryInfo: 'System.IO.DirectoryInfo', Process: 'System.Diagnostics.Process', Service: 'System.ServiceProcess.ServiceController', MatchInfo: 'Microsoft.PowerShell.Commands.MatchInfo' };
+const typeName = o => TYPES[o.__type] || (!o.__type || o.__type === 'PSCustomObject' ? 'System.Management.Automation.PSCustomObject' : o.__type.startsWith('Selected') ? o.__type : `Microsoft.Management.Infrastructure.CimInstance#ROOT/StandardCimv2/MSFT_${o.__type}`);
+const source = k => (/^dns|-dns/.test(k) ? 'DnsClient' : /-net(tcp|udp|adapter|ip|route|neighbor|firewall)/.test(k) ? 'NetTCPIP' : /^(where|foreach)-|^get-(command|help|history|module)$|^clear-host$/.test(k) ? 'Microsoft.PowerShell.Core' : /executionpolicy/.test(k) ? 'Microsoft.PowerShell.Security' : /^(select|sort|format|measure|group|write|import|export|out|invoke)-|^get-(member|alias|date)$|^start-sleep$/.test(k) ? 'Microsoft.PowerShell.Utility' : 'Microsoft.PowerShell.Management');
+// What Get-Help says about a command without a text of its own in HELP: the explanation from the course's list.
+const about = name => { const c = COMMANDS.flatMap(g => g[1]).find(([n]) => n.toLowerCase() === name.toLowerCase()); return c && `\nNAME\n    ${c[0]}\n\nSYNOPSIS\n    ${c[1]}${c[2] ? `\n\nEXAMPLE\n    ${c[2]}` : ''}`; };
 
 export function makePs(E, dev, cmd) {
   const D = () => E.net.devices[dev];
@@ -231,7 +240,6 @@ export function makePs(E, dev, cmd) {
       return a.map(x => T('NetTCPConnection', x, v));
     },
     'get-netudpendpoint': () => D().udpListen.map(([port, , pid]) => T('NetUDPEndpoint', { LocalAddress: '0.0.0.0', LocalPort: port, OwningProcess: pid }, ['LocalAddress', 'LocalPort'])),
-    'get-process': p => { const seen = {}; D().listen.concat(D().udpListen).forEach(([, n, id]) => seen[id] = n); let a = Object.entries(seen).map(([id, n]) => T('Process', { Handles: 400 + (+id % 900), 'NPM(K)': 20 + (+id % 40), 'PM(K)': 4000 + (+id * 7 % 40000), 'WS(K)': 9000 + (+id * 13 % 90000), 'CPU(s)': ((+id % 97) / 7).toFixed(2), Id: +id, SI: 0, ProcessName: n })); if (p.named.id) a = a.filter(x => x.Id === +p.named.id); if (p.pos[0] || p.named.name) a = a.filter(x => wild(p.pos[0] || p.named.name).test(x.ProcessName)); if (!a.length && (p.named.id || p.pos[0])) throw new Error(`Cannot find a process with the ${p.named.id ? 'process identifier ' + p.named.id : 'name "' + p.pos[0] + '"'}. Verify the process name and call the cmdlet again.`); return a; },
     'get-service': p => { let a = D().services.map(([n, d, s]) => T('Service', { Status: s, Name: n, DisplayName: d, StartType: s === 'Running' ? 'Automatic' : 'Manual' }, ['Status', 'Name', 'DisplayName'])); if (p.pos[0] || p.named.name) a = a.filter(x => wild(p.pos[0] || p.named.name).test(x.Name) || wild(p.pos[0] || p.named.name).test(x.DisplayName)); return a; },
     'test-connection': p => {
       const host = p.named.computername || p.named.targetname || p.pos[0]; if (!host) throw new Error('Cannot process command because of one or more missing mandatory parameters: ComputerName.');
@@ -311,17 +319,21 @@ export function makePs(E, dev, cmd) {
       if (c.page) { const [head, body] = c.page.replace(/\r/g, '').split('\n\n'); return [T('WebResponse', { StatusCode: 200, StatusDescription: 'OK', Content: body, RawContent: head.split('\n')[0] + '…', Headers: str('{[Server, nginx]…}'), RawContentLength: body.length }, null, ['StatusCode', 'StatusDescription', 'Content', 'RawContent', 'Headers', 'RawContentLength'], 'list')]; }
       return [T('WebResponse', { StatusCode: 200, StatusDescription: 'OK', Content: '<!doctype html><html><head><title>…', RawContent: 'HTTP/1.1 200 OK…', Headers: str('{[Server, nginx]…}'), RawContentLength: 1256 }, null, ['StatusCode', 'StatusDescription', 'Content', 'RawContent', 'Headers', 'RawContentLength'], 'list')];
     },
-    'get-command': p => { const pat = p.pos[0] || p.named.name || '*'; return Object.keys(C).filter(k => k.includes('-') && wild(pat).test(k)).sort().map(k => T('CommandInfo', { CommandType: 'Cmdlet', Name: NAMES[k] || k, Version: '2.0.0.0', Source: /dns/.test(k) ? 'DnsClient' : /net(tcp|udp|adapter|ip|route|neighbor|firewall)/.test(k) ? 'NetTCPIP' : 'Microsoft.PowerShell.Management' }, ['CommandType', 'Name', 'Version', 'Source'])); },
-    'get-help': p => { const k = String(p.pos[0] || '').toLowerCase(); return [HELP[ALIAS[k] || k] || 'TOPIC\n    Simulated Windows PowerShell 5.1\n\n    Type Get-Command to list the cmdlets this lab supports.\n    Pipelines work: Get-NetTCPConnection | Where-Object State -eq Listen | Sort-Object LocalPort'] ; },
+    'get-command': p => [...Object.keys(C).map(k => NAMES[k]), ...STAGES, 'Clear-Host'].filter(n => wild(p.pos[0] || p.named.name || '*').test(n)).sort().map(n => T('CommandInfo', { CommandType: n === 'Clear-Host' ? 'Function' : 'Cmdlet', Name: n, Source: n === 'Clear-Host' ? '' : source(n.toLowerCase()) }, ['CommandType', 'Name', 'Source'])),
+    'get-help': p => { const k = String(p.pos[0] || '').toLowerCase(); return [HELP[ALIAS[k] || k] || about(ALIAS[k] || k) || 'TOPIC\n    Simulated Windows PowerShell 5.1\n\n    Type Get-Command to list the cmdlets this lab supports.\n    Pipelines work: Get-NetTCPConnection | Where-Object State -eq Listen | Sort-Object LocalPort'] ; },
     'get-history': () => history.map((h, i) => T('HistoryInfo', { Id: i + 1, CommandLine: h }, ['Id', 'CommandLine'])),
     'write-output': p => p.pos.map(x => typeof x === 'object' ? '' : x),
     'write-host': p => p.pos.map(x => typeof x === 'object' ? '' : x),
-    'get-date': () => [new Date().toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })],
+    'get-date': p => [p.named.format ? stamp(p.named.format) : new Date().toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' })],
+    'get-alias': p => Object.entries(ALIAS).filter(([a]) => !(p.pos[0] || p.named.name) || wild(p.pos[0] || p.named.name).test(a)).filter(([, n]) => !p.named.definition || wild(p.named.definition).test(n)).sort().map(([a, n]) => T('AliasInfo', { CommandType: 'Alias', Name: a, Definition: NAMES[n] || STAGES.find(x => x.toLowerCase() === n) || n }, ['CommandType', 'Name', 'Definition'])),
     'get-computerinfo': () => [T('ComputerInfo', { CsName: D().hostname, CsDomain: E.net.domain, OsName: 'Microsoft Windows 11 Pro', OsVersion: '10.0.26100', OsBuildNumber: '26100', WindowsProductName: 'Windows 10 Pro' }, null, null, 'list')],
   };
+  const day = everyday({ D, T, wild, show, visible, wait, hosts: () => cmd.type(['hosts']), typeName, sim: E.sim, render: items => items.map(x => x?.__raw).filter(Boolean).join('') + fmtDefault(items.filter(x => x?.__raw === undefined)) });
+  Object.assign(C, day.C);
+  const STAGES = ['Where-Object', 'Select-Object', 'Sort-Object', 'ForEach-Object', 'Format-Table', 'Format-List', 'Measure-Object', 'Get-Member', 'Group-Object'];
   const NAMES = {};
-  Object.keys(C).forEach(k => NAMES[k] = k.replace(/(^|-)(\w)/g, (m, a, b) => a + b.toUpperCase()).replace('Netadapter', 'NetAdapter').replace('Netipaddress', 'NetIPAddress').replace('Netipconfiguration', 'NetIPConfiguration').replace('Netipinterface', 'NetIPInterface').replace('Netroute', 'NetRoute').replace('Netneighbor', 'NetNeighbor').replace('Nettcpconnection', 'NetTCPConnection').replace('Netudpendpoint', 'NetUDPEndpoint').replace('Netconnection', 'NetConnection').replace('Dnsname', 'DnsName').replace('Dnsclientserveraddress', 'DnsClientServerAddress').replace('Dnsclientcache', 'DnsClientCache').replace('Netfirewallprofile', 'NetFirewallProfile').replace('Webrequest', 'WebRequest').replace('Computerinfo', 'ComputerInfo'));
-  const ALIAS = { gip: 'get-netipconfiguration', tnc: 'test-netconnection', gps: 'get-process', ps: 'get-process', gsv: 'get-service', iwr: 'invoke-webrequest', curl: 'invoke-webrequest', wget: 'invoke-webrequest', gcm: 'get-command', help: 'get-help', man: 'get-help', h: 'get-history', history: 'get-history', echo: 'write-output', write: 'write-output', where: 'where-object', '?': 'where-object', select: 'select-object', sort: 'sort-object', ft: 'format-table', fl: 'format-list', measure: 'measure-object', '%': 'foreach-object', foreach: 'foreach-object', gm: 'get-member', group: 'group-object' };
+  Object.keys(C).forEach(k => NAMES[k] = k.replace(/(^|-)(\w)/g, (m, a, b) => a + b.toUpperCase()).replace('Netadapter', 'NetAdapter').replace('Netipaddress', 'NetIPAddress').replace('Netipconfiguration', 'NetIPConfiguration').replace('Netipinterface', 'NetIPInterface').replace('Netroute', 'NetRoute').replace('Netneighbor', 'NetNeighbor').replace('Nettcpconnection', 'NetTCPConnection').replace('Netudpendpoint', 'NetUDPEndpoint').replace('Netconnection', 'NetConnection').replace('Dnsname', 'DnsName').replace('Dnsclientserveraddress', 'DnsClientServerAddress').replace('Dnsclientcache', 'DnsClientCache').replace('Netfirewallprofile', 'NetFirewallProfile').replace('Webrequest', 'WebRequest').replace('Computerinfo', 'ComputerInfo').replace('Childitem', 'ChildItem').replace('Executionpolicy', 'ExecutionPolicy'));
+  const ALIAS = { gip: 'get-netipconfiguration', tnc: 'test-netconnection', gps: 'get-process', ps: 'get-process', gsv: 'get-service', iwr: 'invoke-webrequest', curl: 'invoke-webrequest', wget: 'invoke-webrequest', gcm: 'get-command', help: 'get-help', man: 'get-help', h: 'get-history', history: 'get-history', echo: 'write-output', write: 'write-output', where: 'where-object', '?': 'where-object', select: 'select-object', sort: 'sort-object', ft: 'format-table', fl: 'format-list', measure: 'measure-object', '%': 'foreach-object', foreach: 'foreach-object', gm: 'get-member', group: 'group-object', dir: 'get-childitem', ls: 'get-childitem', gci: 'get-childitem', cd: 'set-location', sl: 'set-location', pwd: 'get-location', gl: 'get-location', cat: 'get-content', type: 'get-content', gc: 'get-content', sc: 'set-content', ac: 'add-content', ni: 'new-item', copy: 'copy-item', cp: 'copy-item', move: 'move-item', mv: 'move-item', ren: 'rename-item', rni: 'rename-item', del: 'remove-item', rm: 'remove-item', ri: 'remove-item', sls: 'select-string', epcsv: 'export-csv', ipcsv: 'import-csv', kill: 'stop-process', spps: 'stop-process', sasv: 'start-service', spsv: 'stop-service', sleep: 'start-sleep', gmo: 'get-module', gal: 'get-alias', cls: 'clear-host', clear: 'clear-host' };
 
   function stage(p, input) {
     const k = p.name.toLowerCase(), name = ALIAS[k] || k;
@@ -359,13 +371,15 @@ export function makePs(E, dev, cmd) {
         if (m) return input.flatMap(o => { const v = getPath(o, m[1]); return Array.isArray(v) ? v.map(x => x && x.__str ? x.__str : x) : [v && v.__str ? v.__str : v]; });
         const s = b.match(/^"(.*)"$/);
         if (s) return input.map(o => s[1].replace(/\$\((\$_\.[\w.]+)\)|\$_\.([\w]+)/g, (q, a1, a2) => show(getPath(o, (a1 || '$_.' + a2).slice(3)))));
-        throw new Error('ForEach-Object: this lab supports { $_.Property } and "text $($_.Property)" script blocks.');
+        // A command in the block runs once for each object, with the object's value in the place of $_.
+        if (/^[a-z]+(-[a-z]+)?(\s|$)/i.test(b)) return input.flatMap(o => pipeline(b.replace(/"([^"]*)"|\$_(?:\.(\w+))?/g, (q, t, k) => (t !== undefined ? `"${t.replace(/\$\(\$_\.(\w+)\)|\$_\b(?!\.)/g, (z, n) => show(n ? getPath(o, n) : o))}"` : `"${show(k ? getPath(o, k) : o)}"`))));
+        throw new Error('ForEach-Object: this lab supports one command, { $_.Property } and "text $($_.Property)" script blocks.');
       }
       case 'measure-object': { const prop = p.named.property || p.pos[0]; const o = { Count: input.length, Average: null, Sum: null, Maximum: null, Minimum: null, Property: prop || '' }; if (prop) { const v = input.map(x => +getPath(x, prop)).filter(x => !isNaN(x)); if (p.named.sum) o.Sum = v.reduce((a, b) => a + b, 0); if (p.named.average) o.Average = v.reduce((a, b) => a + b, 0) / (v.length || 1); if (p.named.maximum) o.Maximum = Math.max(...v); if (p.named.minimum) o.Minimum = Math.min(...v); } return [T('GenericMeasureInfo', o, null, ['Count', 'Average', 'Sum', 'Maximum', 'Minimum', 'Property'], 'list')]; }
       case 'group-object': { const prop = p.named.property || p.pos[0]; const g = {}; input.forEach(o => { const k = show(getPath(o, prop)); (g[k] = g[k] || []).push(o); }); return Object.entries(g).map(([k, v]) => T('GroupInfo', { Count: v.length, Name: k, Group: v.map(x => show(getPath(x, Object.keys(x)[0]))) }, ['Count', 'Name', 'Group'])); }
       case 'get-member': {
         const f = input.find(x => x && typeof x === 'object'); if (!f) return [];
-        return [{ __raw: `\n   TypeName: ${f.__type ? (f.__type.startsWith('Selected') ? f.__type : 'Microsoft.Management.Infrastructure.CimInstance#ROOT/StandardCimv2/MSFT_' + f.__type) : 'System.Management.Automation.PSCustomObject'}\n` }, ...visible(f).sort().map(k => T('MemberDefinition', { Name: k, MemberType: 'Property', Definition: `${typeof f[k] === 'number' ? 'int' : typeof f[k] === 'boolean' ? 'bool' : Array.isArray(f[k]) ? 'Object[]' : 'string'} ${k} {get;}` }, ['Name', 'MemberType', 'Definition']))];
+        return [{ __raw: `\n   TypeName: ${typeName(f)}\n` }, ...visible(f).sort().map(k => T('MemberDefinition', { Name: k, MemberType: 'Property', Definition: `${typeof f[k] === 'number' ? 'int' : typeof f[k] === 'boolean' ? 'bool' : Array.isArray(f[k]) ? 'Object[]' : 'string'} ${k} {get;}` }, ['Name', 'MemberType', 'Definition']))];
       }
       case 'format-table': { const props = p.named.property || (typeof p.pos[0] === 'string' ? p.pos.join(',') : null); return [{ __raw: fmtTable(input.filter(x => typeof x === 'object'), props ? String(props).split(',').map(x => x.trim()) : null) }]; }
       case 'format-list': { const props = p.named.property || (typeof p.pos[0] === 'string' ? p.pos.join(',') : null); return [{ __raw: fmtList(input.filter(x => typeof x === 'object'), props ? String(props).split(',').map(x => x.trim()) : null) }]; }
@@ -374,9 +388,10 @@ export function makePs(E, dev, cmd) {
     if (input.length) { /* cmdlets at the head only */ }
     const fn = C[name];
     if (!fn) throw new Error(`${p.name} : The term '${p.name}' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.`);
-    return fn(p);
+    return fn(p, input);
   }
 
+  const pipeline = text => splitPipes(text).map(parseCmd).reduce((data, s) => { const r = stage(s, data); return Array.isArray(r) ? r : [r]; }, []);
   const NATIVE = ['ipconfig', 'ping', 'tracert', 'pathping', 'nslookup', 'arp', 'netstat', 'route', 'hostname', 'whoami', 'getmac', 'netsh', 'nbtstat', 'telnet', 'systeminfo'];
   function run(line) {
     const t = line.trim(); if (!t) return '';
@@ -397,8 +412,8 @@ export function makePs(E, dev, cmd) {
         if (nn === 'select-string' || nn === 'sls' || nn === 'findstr') { const pat = nx.named.pattern || nx.pos[0]; return text.filter(l => new RegExp(pat, 'i').test(l)).join('\n'); }
         return stage(nx, text).map(show).join('\n');
       }
-      let data = [];
-      segs.forEach((s, i) => { data = stage(s, data); if (!Array.isArray(data)) data = [data]; });
+      let data = pipeline(t);
+      if (data.some(x => x?.wait)) return data.filter(x => x?.wait);
       const warns = data.filter(x => x && x.__warn).map(x => x.__warn);
       data = data.filter(x => !(x && x.__warn));
       const raw = data.filter(x => x && x.__raw !== undefined);
@@ -409,11 +424,14 @@ export function makePs(E, dev, cmd) {
     }
   }
   function complete(word) {
-    const all = Object.keys(C).map(k => NAMES[k]).concat(['Where-Object', 'Select-Object', 'Sort-Object', 'ForEach-Object', 'Format-Table', 'Format-List', 'Measure-Object', 'Get-Member', 'Group-Object']);
+    const all = Object.keys(C).map(k => NAMES[k]).concat(STAGES, 'Clear-Host');
     return all.filter(x => x.toLowerCase().startsWith(word.toLowerCase()));
   }
-  return { run, complete };
+  return { run, complete, where: day.where };
 }
+
+// A date as Get-Date -Format writes it, for names of files.
+const stamp = f => { const d = new Date(), two = n => String(n).padStart(2, '0'), v = { yyyy: d.getFullYear(), MM: two(d.getMonth() + 1), dd: two(d.getDate()), HH: two(d.getHours()), mm: two(d.getMinutes()), ss: two(d.getSeconds()) }; return f.replace(/yyyy|MM|dd|HH|mm|ss/g, k => v[k]); };
 
 const HELP = {
   'test-netconnection': `\nNAME\n    Test-NetConnection\n\nSYNTAX\n    Test-NetConnection [[-ComputerName] <string>] [-TraceRoute] [-Hops <int>] [-InformationLevel {Quiet | Detailed}]\n    Test-NetConnection [[-ComputerName] <string>] [-CommonTCPPort] {HTTP | RDP | SMB | WINRM} [-InformationLevel {Quiet | Detailed}]\n    Test-NetConnection [[-ComputerName] <string>] -Port <int> [-InformationLevel {Quiet | Detailed}]\n\nALIASES\n    tnc\n\nEXAMPLES\n    tnc srv1 -Port 445\n    Test-NetConnection 8.8.8.8 -TraceRoute\n    Test-NetConnection intranet -CommonTCPPort HTTP -InformationLevel Detailed`,

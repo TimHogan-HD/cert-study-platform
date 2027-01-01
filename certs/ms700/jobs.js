@@ -195,6 +195,13 @@ export const JOBS = [
   ['Count the results', 'how many number total teams', 'Get-Team | Measure-Object'],
   ['Show only some columns', 'pick properties select fields output', 'Get-Team | Select-Object DisplayName, Visibility'],
   ['Turn off surveys and feedback', 'disable stop rating popup feedback microsoft survey', 'Set-CsTeamsFeedbackPolicy -Identity Global -UserInitiatedMode Disabled -ReceiveSurveysMode Disabled'],
+
+  // Everyday PowerShell
+  ['Find the right PowerShell command', 'which cmdlet discover search commands name how do i', 'Get-Command *Meeting*\nGet-Help Get-CsTeamsMeetingPolicy'],
+  ['See which properties a result has', 'columns fields details get-member what can i filter sort by', 'Get-Team | Get-Member'],
+  ['Read a list of people from a file', 'import text file csv names load users from file', 'Get-Content people.txt\nImport-Csv staff.csv', 'Get-Content is for plain text, Import-Csv for a file with columns.'],
+  ['Compare two lists of people', 'difference missing who is not in both lists compare members', '$file = Get-Content people.txt\n$staff = (Import-Csv staff.csv).UserPrincipalName\nCompare-Object $file $staff', '<= is only in the first list, => only in the second.'],
+  ['Allow PowerShell scripts to run', 'running scripts is disabled on this system execution policy ps1 blocked', 'Get-ExecutionPolicy\nSet-ExecutionPolicy RemoteSigned -Scope CurrentUser'],
 ];
 
 // Words that mean the same to somebody who searches. Words in ACTS of js/cmdsearch.js, such as stop and block, are not here.
@@ -252,6 +259,7 @@ export const WORDS = [
 
 // What people type, and the job that must come first. check.js asks the search all of these.
 export const TESTS = [
+  ['discover commands', 'Find the right PowerShell command'], ['compare two lists', 'Compare two lists of people'], ['scripts are disabled', 'Allow PowerShell scripts to run'],
   ['stop people from recording', 'Stop people from recording meetings'], ['allow recording', 'Let people record meetings'], ['who owns a team', 'See the owners of a team'],
   ['bring back a deleted team', 'Bring back a deleted team or group'], ['delete team', 'Delete a team'], ['who deleted the team', 'Find out who deleted a team'], ['new team', 'Create a team'],
   ['kick someone out of a team', 'Remove a person from a team'], ['stop users creating teams', 'Decide who can create teams and groups'], ['give someone a phone number', 'Give a person a phone number'],

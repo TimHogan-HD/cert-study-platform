@@ -877,7 +877,7 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
-  ...[['sc200.html#kql'], ['ms700.html#pwsh'], ['netplus.html#lab'], ['secplus.html#commands'], ['ms700.html#pwsh', 'phone']].map(([route, phone]) => [route, `the command list says what each topic is and shows one at a time${phone ? ', from a menu on a phone' : ', at one height'}`, async p => {
+  ...[['sc200.html#kql'], ['ms700.html#pwsh'], ['netplus.html#lab'], ['secplus.html#commands'], ['ms700.html#pwsh', 'phone']].map(([route, phone]) => [route, `the command list says what each topic is and shows one at a time${phone ? ', from a menu on a phone' : ''}, at one height`, async p => {
     if (phone) await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForSelector('.cmdl-in');
     const high = () => p.locator('.cmdl').evaluate(x => x.offsetHeight), before = await high(), names = await p.locator('.cmdl-i b').allTextContents();
@@ -885,7 +885,7 @@ const SCENARIOS = [
     for (const n of [names[names.length - 1], names[1]]) {
       await openList(p, n);
       assert(await p.locator('.cmdl-p section:visible').count() === 1 && await p.locator('.cmdl-p section.on h4').textContent() === n, `${n} does not open alone`);
-      if (!phone) assert(await high() === before, 'the list changes height');
+      assert(await high() === before, 'the list changes height');
     }
     if (!phone) assert(before < 660, `the list is ${before}px high`);
     const find = p.locator('[data-a=find]'); if (!await find.count()) return;
@@ -1047,6 +1047,25 @@ const SCENARIOS = [
     }
     await p.fill('#cfindq', 'block traffic with an access list');
     assert(!await p.locator('.cfind-j').first().locator('[data-run]').count(), 'a job that the lab can\'t do has a Run button');
+  }],
+  ['netplus.html#lab', 'everyday PowerShell commands work on files, services and programs', async p => {
+    const type = async (line, want) => { await p.fill('.term .inl input', line); await p.keyboard.press('Enter'); await p.waitForFunction(r => new RegExp(r).test(document.querySelector('.term').textContent), want.source); };
+    await p.fill('#cfindq', 'printer stuck restart spooler');
+    await p.locator('.cfind-j [data-run]').first().click();
+    await p.waitForFunction(() => /Restart-Service Spooler\n[\s\S]*system32> ?$/.test(document.querySelector('.term').textContent));
+    await type('cd C:\\Lab', /PS C:\\Lab> ?$/);
+    await type('dir', /Directory: C:\\Lab[\s\S]*inventory\.csv[\s\S]*Lab> ?$/);
+    await type('Select-String ERROR app.log', /app\.log:2:[\s\S]*app\.log:4:/);
+    await type('Start-Sleep 1', /Start-Sleep 1\s+PS C:\\Lab> ?$/);
+    await type('Get-Location', /C:\\Lab\s+PS C:\\Lab> ?$/);
+    assert(!await p.locator('.term .e').count(), 'a command fails');
+  }],
+  ['ms700.html#pwsh', 'everyday PowerShell commands work on files and explain commands', async p => {
+    const run = async q => { await p.fill('.kq-ed textarea', q); await p.click('.ps [data-a=run]'); return p.textContent('.ps-o'); };
+    assert(/Lists teams/.test(await run('Get-Help Get-Team')), 'Get-Help does not explain a command');
+    assert(/=>/.test(await run('Compare-Object (Get-Content people.txt) (Import-Csv staff.csv).UserPrincipalName')), 'two lists are not compared');
+    assert(/^Hi ana.*\nHi ben/.test(await run('foreach ($p in Get-Content people.txt) { Write-Host "Hi $p" }')), 'Write-Host leaves gaps');
+    assert(!/people/.test(await run('Remove-Item people.txt\nGet-ChildItem')), 'the file is still there');
   }],
   ['netplus.html#lab', 'a command explains itself in the console and in the list', async p => {
     await p.waitForSelector('#lablist [data-cmd="1"]');
