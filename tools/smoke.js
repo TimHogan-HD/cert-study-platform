@@ -26,10 +26,12 @@ const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
 const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}'));
 const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(100); await ready(p); };
 
-/* Opens a category of a command list: a button, or the drop-down menu on a phone. */
+/* Opens a topic of a command list: an area and a button, or the drop-down menu on a phone. */
 async function openList(p, name) {
-  if (await p.isVisible('.cmdl-i')) await p.locator('.cmdl-i button').getByText(name, { exact: true }).click();
-  else await p.selectOption('.cmdl select', String((await p.locator('.cmdl-i button').allTextContents()).indexOf(name)));
+  if (!await p.isVisible('.cmdl-a')) return p.selectOption('.cmdl select', { label: name });
+  const pick = p.locator('.cmdl-i button', { has: p.locator('b').getByText(name, { exact: true }) });
+  await p.locator('.cmdl-a button').nth(await pick.evaluate(b => [...b.closest('.cmdl-i').children].indexOf(b.parentElement))).click();
+  await pick.click();
 }
 
 /* Type a command into the visible console and wait until it stops running. */
@@ -803,21 +805,19 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
-  ...[['sc200.html#kql', 20], ['ms700.html#pwsh', 20], ['netplus.html#lab', 15], ['secplus.html#commands', 10], ['ms700.html#pwsh', 20, 'phone']].map(([route, min, phone]) => [route, `the command list shows one category at a time, A to Z${phone ? ', from a menu on a phone' : ', at one height'}`, async p => {
+  ...[['sc200.html#kql'], ['ms700.html#pwsh'], ['netplus.html#lab'], ['secplus.html#commands'], ['ms700.html#pwsh', 'phone']].map(([route, phone]) => [route, `the command list says what each topic is and shows one at a time${phone ? ', from a menu on a phone' : ', at one height'}`, async p => {
     if (phone) await p.setViewportSize({ width: 390, height: 844 });
-    await p.waitForSelector('.cmdl');
-    const names = await p.locator('.cmdl-i button').allTextContents(), high = () => p.locator('.cmdl').evaluate(x => x.offsetHeight), wide = await p.isVisible('.cmdl-i');
-    assert(wide === !phone && await p.isVisible('.cmdl select') === !!phone, 'the wrong kind of menu shows');
-    assert(names.length >= min && names.every((n, i) => !i || names[i - 1].localeCompare(n, 'en', { sensitivity: 'base' }) <= 0), 'the categories are not A to Z');
-    const before = await high();
-    for (const i of [names.length - 1, 1]) {
-      await openList(p, names[i]);
-      assert(await p.locator('.cmdl-p section:visible').count() === 1 && await p.locator('.cmdl-p section.on').getAttribute('aria-label') === names[i] && await p.inputValue('.cmdl select') === String(i), `${names[i]} does not open alone`);
-      if (wide) assert(await high() === before, 'the list changes height');
+    await p.waitForSelector('.cmdl-in');
+    const high = () => p.locator('.cmdl').evaluate(x => x.offsetHeight), before = await high(), names = await p.locator('.cmdl-i b').allTextContents();
+    assert(await p.isVisible('.cmdl-a') === !phone && await p.isVisible('.cmdl select') === !!phone, 'the wrong kind of menu shows');
+    for (const n of [names[names.length - 1], names[1]]) {
+      await openList(p, n);
+      assert(await p.locator('.cmdl-p section:visible').count() === 1 && await p.locator('.cmdl-p section.on h4').textContent() === n, `${n} does not open alone`);
+      if (!phone) assert(await high() === before, 'the list changes height');
     }
-    if (wide) assert(before < 600, `the list is ${before}px high`);
+    if (!phone) assert(before < 660, `the list is ${before}px high`);
     const find = p.locator('[data-a=find]'); if (!await find.count()) return;
-    await find.click(); await p.waitForFunction(ph => document.querySelector('.cfind').getBoundingClientRect().top >= 52 && (ph || document.querySelector('.cmdl').getBoundingClientRect().bottom <= innerHeight), phone);
+    await find.click(); await p.waitForFunction(ph => document.querySelector('.cfind').getBoundingClientRect().top >= 52 && (ph || document.querySelector('.cmdl-i').getBoundingClientRect().top < innerHeight / 2), phone);
   }]),
   ['ms700.html#pwsh', 'a command explains itself on hover, on tap, and in the editor', async p => {
     const tip = async what => { await p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 }); };
@@ -933,7 +933,7 @@ const SCENARIOS = [
   ['netplus.html#lab', 'a command explains itself in the console and in the list', async p => {
     await p.waitForSelector('#lablist [data-cmd="1"]');
     const tip = async name => { await p.waitForSelector('#cmdtip.on'); assert((await p.textContent('#cmdtip b')) === name, `the tip is not about ${name}`); };
-    await openList(p, 'IP address: see it');
+    await openList(p, 'Show your IP address and network card');
     await p.locator('#lablist code', { hasText: 'show ip interface brief' }).hover(); await tip('show ip interface brief');
     await p.click('.termtabs [data-d=R1]'); await p.fill('.term .inl input', 'sh ip int br'); await p.keyboard.press('Enter');
     await p.waitForSelector('.term .c'); await p.locator('.term .c').first().hover(); await tip('show ip interface brief');

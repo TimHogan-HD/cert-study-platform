@@ -756,14 +756,16 @@ abbr.acr:hover,abbr.acr:focus-visible{background:var(--acbg);outline:none}
 .acr-tip.on{opacity:1}
 .acr-tip b{font:650 15px "Geist Mono",monospace;color:var(--ac)}.acr-tip span{font-weight:600}.acr-tip p{margin:0;color:var(--ink2)}
 /* Words of PowerShell and KQL that explain themselves (js/cmdtips.js), and their list on the console page */
-/* every command of a course, one category at a time (js/cmdlist.js). All categories share one place, as high as the longest, so nothing below moves */
-.cmdl{container:cmdl/inline-size;margin-bottom:18px}.cmdl[hidden]{display:none}.cmdl-in{padding:16px;border-radius:12px;background:var(--panel)}
-.cmdl-i{display:none}.cmdl-s{display:flex;align-items:center;gap:12px;font-weight:600}.cmdl-s select{flex:1 1 0;min-height:44px}
-.cmdl-p{margin-top:16px}.cmdl-p section:not(.on){display:none}.cmdl-n{margin:16px 0 0;font-size:14px;color:var(--ink2)}
-@container cmdl (min-width:760px){.cmdl-in{display:grid;grid-template-columns:452px minmax(0,1fr);gap:16px 20px}.cmdl-s{display:none}.cmdl-n{grid-column:1/-1;margin:0}.cmdl .ps-k{gap:6px}.cmdl .ps-k code{padding:3px 8px}
-.cmdl-i{display:grid;grid-template:repeat(var(--n),auto)/1fr 1fr;grid-auto-flow:column;gap:2px 8px;align-content:start}
-.cmdl-i button{min-height:32px;padding:4px 10px;border:0;border-radius:8px;background:none;font-size:14px;line-height:1.35;text-align:left;color:var(--ink2);cursor:pointer}.cmdl-i button:hover{background:var(--panel2)}.cmdl-i .on,.cmdl-i .on:hover{background:var(--acbg);color:var(--ink);-webkit-text-stroke:var(--bold)}
-.cmdl-p{display:grid;margin:0}.cmdl-p section{grid-area:1/1}.cmdl-p section:not(.on){display:block;visibility:hidden}}
+/* every command of a course, one topic at a time (js/cmdlist.js). All topics share one place, as high as the longest, so nothing below moves */
+.cmdl{container:cmdl/inline-size;margin-bottom:18px}.cmdl[hidden]{display:none}.cmdl-in{display:grid;gap:14px;padding:16px;border-radius:12px;background:var(--panel)}
+.cmdl-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}.cmdl h3{margin:0;font-size:17px}.cmdl-h p{margin:0;font-size:15px;color:var(--ink2)}:is(.cmdl-a,.cmdl-i,.cmdl-w){display:none}label.cmdl-s{display:flex;align-items:center;gap:12px;font-weight:600}.cmdl-s select{flex:1 1 0;min-height:44px}
+.cmdl-p section:not(.on){display:none}.cmdl h4{margin:0 0 10px;font-size:16px}.cmdl-p p{margin:12px 0 0;font-size:14px;color:var(--ink2)}.cmdl-p p.cmdl-s{margin:-4px 0 12px;font-size:15px}
+@container cmdl (min-width:760px){.cmdl-in{grid-template-columns:376px minmax(0,1fr)}.cmdl-h,.cmdl-a{grid-column:1/-1}.cmdl .cmdl-s{display:none}.cmdl-w{display:inline}.cmdl .ps-k{gap:6px}.cmdl .ps-k code{padding:3px 8px}
+.cmdl-a{display:flex;flex-wrap:wrap;gap:6px}.cmdl-a button{min-height:36px;padding:4px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;font-weight:550;cursor:pointer}
+.cmdl-i,.cmdl-p{display:grid;align-content:start}.cmdl-i>div,.cmdl-p section{grid-area:1/1}.cmdl-i>div{display:grid;gap:4px;align-content:start}.cmdl-i>div:not(.on),.cmdl-p section:not(.on){display:grid;visibility:hidden}.cmdl-p section:not(.on){display:block}
+.cmdl-i button{display:grid;min-height:44px;padding:5px 10px;border:0;border-radius:8px;background:none;text-align:left;font-size:14px;line-height:1.4;color:var(--ink2);cursor:pointer}.cmdl-i b{font-size:15px;font-weight:600;color:var(--ink)}
+:is(.cmdl-a,.cmdl-i) button:hover{background:var(--panel2)}:is(.cmdl-a,.cmdl-i) button.on{border-color:transparent;background:var(--acbg);color:var(--ink)}.cmdl-a .on{-webkit-text-stroke:var(--bold)}
+.cmdl-p{padding:14px 16px;border-radius:10px;background:var(--page)}}
 .ps-k{display:flex;flex-wrap:wrap;gap:8px}.ps-k code{max-width:100%;padding:5px 9px;overflow-wrap:anywhere;white-space:normal}.ps-k .no{background:none;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2)}
 [data-cmd="1"]{cursor:help;text-decoration:underline dotted color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:4px}[data-cmd="1"]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .cmd-tip b{overflow-wrap:anywhere}.cmd-tip p{color:var(--ink)}.cmd-tip p span{font-weight:400;white-space:nowrap}.cmd-tip small{font-size:13px;color:var(--mut)}

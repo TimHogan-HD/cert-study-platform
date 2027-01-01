@@ -3,7 +3,7 @@
 // in (), so that the step count and the function count() stay apart. check.js fails if the console knows a word that is
 // missing here, or if an example does not run.
 export const COMMANDS = [
-  ['Build bigger queries', [
+  ['Reuse parts of a query', [
     ['let', 'Gives a name to a value or a table, so that you can use it below. It ends with a semicolon.', 'let Start = ago(1d); DeviceLogonEvents | where Timestamp > Start'],
     ['toscalar()', 'Turns the result of a query into one value.', 'let Last = toscalar(AlertInfo | summarize max(Timestamp)); print Last'],
     ['materialize()', 'Keeps a result in memory, so that a query can use it twice without running it twice.', 'let T = materialize(DeviceLogonEvents | where ActionType == "LogonFailed"); T | count'],
@@ -35,7 +35,7 @@ export const COMMANDS = [
     ['min_of()', 'Gives the smallest of several values in the same row.', '| extend Low = min_of(SentBytes, ReceivedBytes)'],
     ['max_of()', 'Gives the largest of several values in the same row.', '| extend High = max_of(SentBytes, ReceivedBytes)'],
   ]],
-  ['Change text', [
+  ['Edit and split text', [
     ['tolower()', 'Turns text into lower case. Good before a join, because join compares upper and lower case.', '| extend Name = tolower(DeviceName)'],
     ['toupper()', 'Turns text into upper case.', '| extend Name = toupper(AccountName)'],
     ['strcat()', 'Joins texts into one.', '| extend Who = strcat(AccountName, " on ", DeviceName)'],
@@ -60,7 +60,7 @@ export const COMMANDS = [
     ['parse_user_agent()', 'Reads browser, system and device from a user agent text.', '| extend Agent = parse_user_agent(UserAgent, "browser")'],
     ['hash_sha256()', 'Gives the SHA-256 hash of a value.', 'print hash_sha256("hello")'],
   ]],
-  ['Choose and change columns', [
+  ['Choose and add columns', [
     ['project', 'Shows only the columns you name, in that order. It can also rename and calculate.', '| project Timestamp, Who = AccountName, FileName'],
     ['project-away', 'Hides the columns you name and keeps the rest.', '| project-away ReportId'],
     ['project-keep', 'Keeps only the columns you name, in the order they already have.', '| project-keep DeviceName, Timestamp'],
@@ -123,7 +123,7 @@ export const COMMANDS = [
     ['in', 'Is one of the values in the list. Upper and lower case count.', '| where Location in ("BR", "NL")'],
     ['in~', 'Is one of the values in the list. Case is ignored.', '| where FileName in~ ("cmd.exe", "powershell.exe")'],
   ]],
-  ['Convert to another type', [
+  ['Convert between data types', [
     ['tostring()', 'Turns a value into text. You need it before you group by a value from JSON.', '| extend City = tostring(LocationDetails.city)'],
     ['toint()', 'Turns a value into a whole number.', '| extend Code = toint(ResultType)'],
     ['tolong()', 'Turns a value into a whole number that may be very large.', '| extend Code = tolong(ResultType)'],
@@ -167,7 +167,7 @@ export const COMMANDS = [
     ['serialize', 'Fixes the order of the rows, so that prev(), next() and row_number() work.', '| serialize N = row_number()'],
     ['scan', 'Finds steps that follow each other, such as many failed sign-ins and then a good one.', '| sort by Timestamp asc | scan with (step s1: ActionType == "LogonFailed"; step s2: ActionType == "LogonSuccess";)'],
   ]],
-  ['If, case and empty values', [
+  ['Set a value by a condition', [
     ['iff()', 'Gives one value if a test is true, and another if it is not.', '| extend Net = iff(ipv4_is_private(RemoteIP), "inside", "outside")'],
     ['iif()', 'Another name for iff().', '| extend Net = iif(RemotePort == 443, "web", "other")'],
     ['case()', 'Checks several tests in order and gives the value of the first true one. The last value is for everything else.', '| extend Level = case(Severity == "High", 3, Severity == "Medium", 2, 1)'],
@@ -178,7 +178,7 @@ export const COMMANDS = [
     ['isnotnull()', 'Is true when a number, time or object is present.', '| where isnotnull(RemotePort)'],
     ['column_ifexists()', 'Uses a column if the table has it, and otherwise the value you give.', '| extend Who = column_ifexists("AccountUpn", "")'],
   ]],
-  ['IP addresses and places', [
+  ['IP addresses and locations', [
     ['ipv4_is_private()', 'Tests whether an address belongs to a private network, such as 10.0.0.0/8.', '| where not(ipv4_is_private(RemoteIP))'],
     ['ipv4_is_in_range()', 'Tests whether an address lies in one range.', '| where ipv4_is_in_range(RemoteIP, "203.0.113.0/24")'],
     ['ipv4_is_in_any_range()', 'Tests whether an address lies in one of several ranges.', '| where ipv4_is_in_any_range(RemoteIP, "203.0.113.0/24", "198.51.100.0/24")'],
@@ -220,7 +220,7 @@ export const COMMANDS = [
     ['search', 'Looks for a word in every column, and in every table if you name none. It is slow, so use it only when you do not know the table.', 'search in (DeviceProcessEvents, EmailAttachmentInfo) "RemoteSupport.exe"'],
     ['find', 'Looks in several tables for rows that pass a test, and shows which table each row is from.', 'find in (AlertInfo, AlertEvidence) where Title has "phish"'],
   ]],
-  ['Sort and show', [
+  ['Sort and draw charts', [
     ['top', 'Shows the first rows after sorting: the highest values, unless you add asc.', '| top 5 by Timestamp'],
     ['sort', 'Puts the rows in order. The highest comes first unless you add asc.', '| sort by Timestamp asc'],
     ['order', 'Another name for sort.', '| order by Timestamp desc'],
@@ -283,7 +283,7 @@ export const COMMANDS = [
     ['BehaviorAnalytics', 'In Sentinel. Actions compared with what is normal for the user, with InvestigationPriority from 0 to 10.'],
     ['Anomalies', 'In Sentinel. What the anomaly rules found. They raise no alerts themselves.'],
   ]],
-  ['Work with time', [
+  ['Dates and times', [
     ['ago()', 'Gives the time this long ago. Units: d days, h hours, m minutes, s seconds.', '| where Timestamp > ago(1d)'],
     ['now()', 'Gives the current time.', '| extend Age = now() - Timestamp'],
     ['datetime()', 'Writes a fixed date and time, in UTC.', '| where Timestamp > datetime(2026-12-14 08:30)'],
@@ -303,6 +303,43 @@ export const COMMANDS = [
     ['format_datetime()', 'Writes a time as text, in the form you choose.', '| extend Day = format_datetime(Timestamp, "yyyy-MM-dd")'],
     ['unixtime_seconds_todatetime()', 'Turns a Unix time (seconds since 1970) into a date.', 'print unixtime_seconds_todatetime(1797235200)'],
     ['ingestion_time()', 'Gives the time a row was stored, which can be later than the event. Near-real-time rules look at it.', '| where ingestion_time() > ago(5m)'],
+  ]],
+];
+// How the command list (js/cmdlist.js) sorts the categories above: [area, [[category, what it is about, in plain words], ...]].
+export const AREAS = [
+  ['Find rows', [
+    ['Combine tests', 'Join conditions with and, or, not'],
+    ['Compare numbers and times', 'Is a value higher, lower, or in a range'],
+    ['Compare text', 'Is a word equal to, in, or at the start of a text'],
+    ['Pick rows', 'Keep only the rows you need, or look for a word'],
+  ]],
+  ['Count and sort', [
+    ['Calculate with numbers', 'Sums, averages, highest, lowest, rounding'],
+    ['Count and group', 'How many per user, device or hour'],
+    ['Find unusual patterns', 'Spot a spike, or compare a row with the one before'],
+    ['Sort and draw charts', 'Put the top results first, or draw them'],
+  ]],
+  ['Change columns and values', [
+    ['Choose and add columns', 'Show, hide, rename or create columns'],
+    ['Convert between data types', 'Turn text into a number or a date, and back'],
+    ['Dates and times', 'The last 7 days, per hour, or the day of the week'],
+    ['Edit and split text', 'Cut out a part, replace, join, or decode text'],
+    ['IP addresses and locations', 'Is an address private, and which country is it in'],
+    ['Lists and JSON', 'Open a cell that holds several values'],
+    ['Set a value by a condition', 'If this is true, show that, and deal with empty cells'],
+  ]],
+  ['Combine and reuse', [
+    ['Combine tables', 'Match rows from two tables, or stack them'],
+    ['Reuse parts of a query', 'Name a step once, and use it again below'],
+  ]],
+  ['Tables to search', [
+    ['Tables: alerts and incidents', 'What Defender and Sentinel have already flagged'],
+    ['Tables: cloud and apps', 'Activity in Microsoft 365, Azure and other apps'],
+    ['Tables: devices', 'What ran, connected or changed on a computer'],
+    ['Tables: email and links', 'Mails, their attachments, and who clicked a link'],
+    ['Tables: people and sign-ins', 'Who signed in, from where, and account changes'],
+    ['Tables: servers and network', 'Logs from servers, Linux machines and firewalls'],
+    ['Tables: threats and behavior', 'Known bad addresses, and unusual user behavior'],
   ]],
 ];
 
