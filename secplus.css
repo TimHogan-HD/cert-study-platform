@@ -223,7 +223,7 @@
 
 /* ---------- 4.1d: the workshop (certs/secplus/fig-4-1d.js) ---------- */
 .exw .l41d-c{min-height:calc(var(--n)*1.6em + 30px)}
-.fig .l41d-t{list-style:none;margin:0 16px 6px;padding:0}.l41d-t li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 16px;padding:8px 10px;border-left:4px solid var(--line2);border-radius:6px;font-size:15px;line-height:1.4;color:var(--ink)}.l41d-t li+li{margin-top:4px}.l41d-t b{font-weight:600;color:var(--ink2)}
+.fig .l41d-t{list-style:none;margin:0 16px 6px;padding:0}.l41d-t li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 16px;padding:8px 10px;border-left:4px solid var(--line2);border-radius:6px;font-size:15px;line-height:1.4;color:var(--ink)}.l41d-t li+li{margin-top:4px}.l41d-t li{align-items:center}.l41d-t b{font-weight:600;color:var(--ink2);min-height:42px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-content:center}
 .l41d-t .ok{border-color:var(--ok);background:var(--okbg)}.l41d-t .bad{border-color:var(--bad);background:var(--badbg)}.l41d-t .ok b{color:var(--ok)}.l41d-t .bad b{color:var(--bad)}
 @media (max-width:700px){.l41d-t li{grid-template-columns:minmax(0,1fr)}.exw .l41d-c{min-height:calc(var(--n)*2.6em + 34px)}}
 

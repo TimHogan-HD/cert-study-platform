@@ -403,7 +403,7 @@ table.t{font-size:14px}.t th,.t td{padding:6px 6px}
 .facts2 b{font-weight:650;color:var(--key);overflow-wrap:anywhere}
 .pk2{padding:16px;display:grid;gap:12px;align-content:start}
 .pk-q{font-size:16px;font-weight:550}
-.pk-o{display:flex;flex-wrap:wrap;gap:8px}
+.pk-o{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
 .pk-f{font-size:15px;color:var(--ink2);min-height:22px}
 .race{display:block}
 details.deep{border:1px solid var(--line);border-radius:var(--r);margin:12px 0 18px;background:var(--bg)}
