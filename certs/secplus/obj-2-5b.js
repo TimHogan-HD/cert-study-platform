@@ -217,6 +217,7 @@ ${T(['Attack', 'How', 'Trace', 'Stops it'], [
 ])}
 <ul><li><b>Rogue access point:</b> any Wi-Fi device that nobody approved.</li>
 <li><b>Evil twin:</b> a rogue access point with the <b>same name</b> as yours. <span class="tag">beyond</span></li></ul>
+<p>See a flood, a rogue server, and a false ARP answer packet by packet in the <a href="#packets">packet lab</a>.</p>
 <h3>Three ways to flood</h3>
 <ul><li><b>Volumetric:</b> fills the line with traffic, such as a UDP flood.</li>
 <li><b>Protocol:</b> fills the connection table of a firewall or server, such as a SYN flood.</li>

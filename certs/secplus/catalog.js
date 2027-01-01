@@ -85,6 +85,7 @@ export default {
     { id: 'acronyms', g: 'ref', t: 'Acronym list', i: 'abc', d: 'Every acronym on the official list, with a quiz' },
     { id: 'commands', g: 'ref', t: 'Commands and tools', i: 'term', d: 'Find a command by what you want to do', page: () => import('./fig-commands.js').then(m => m.commandsPage) },
     { id: 'breakin', t: 'Break-in lab', i: 'term', d: 'Attack a practice shop, then repair its code', page: () => Promise.all([import('../../js/breakin.js'), import('./breakin.js')]).then(([m, lab]) => v => m.breakin(v, lab.default)) },
+    { id: 'packets', t: 'Packet lab', i: 'net', d: 'Find ten attacks in network captures', page: () => Promise.all([import('../../js/netlab/cases.js'), import('./captures.js')]).then(([m, lab]) => m.casesPage(lab.default)) },
     { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Do whole jobs on practice admin screens',
       note: 'The screens are made up, because the exam names no product. Real ones look different, but the terms and the decisions are the same.' },
     { id: 'pbq', t: 'PBQ lab', i: 'pbq', d: 'Network simulations, log reading, and drag and drop, in the style of the exam' },
@@ -96,6 +97,7 @@ export default {
       1: [['PB-1', 'pbq', 'PBQ lab: undo a change, and choose certificates', 25, '#pbq', 'Such tasks usually come first in the exam']],
       2: [
         ['PB-2', 'pbq', 'PBQ lab: web logs, sign-ins, malware, network attacks, and AI', 45, '#pbq', 'A quarter of the exam, and most of it is reading evidence'],
+        ['PK-1', 'lab', 'Packet lab: find ten attacks in network captures', 60, '#packets', 'The exam shows evidence and asks what it means'],
         ['DR-1', 'drill', 'Log viewer in lesson 4.8a: follow the attack without hints', 20, '#obj-4-8a'],
       ],
       3: [['PB-3', 'pbq', 'PBQ lab: zones, device placement, remote access, and recovery', 40, '#pbq']],

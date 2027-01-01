@@ -34,6 +34,14 @@
 .nl-first ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nl-first li{display:flex;gap:10px;padding:12px 16px;font-size:15px;line-height:1.45}.nl-first li b,.nl-first li span{display:block}.nl-first li span{color:var(--ink2)}
 .nl-first li>i{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:1.5px solid var(--line2)}.nl-first li.ok>i{border-color:#1a7f4b;background:#1a7f4b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")}
 
+/* broken networks */
+.nl-fm:not(.kq-task){padding:12px 16px 4px}.nl-fi{margin:0 0 10px;font-size:15px;color:var(--ink2)}.nl-fix [hidden]{display:none}.nl-fix pre i{font-style:normal}
+.nl-fix .kq-msg{min-height:112px}.nl-fix .kq-msg span :is(b,code){display:inline;color:inherit}.nl-fix .kq-msg ol{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}.nl-fix .kq-msg pre{margin:6px 0 0;padding:10px 12px;border-radius:8px;background:var(--term);color:var(--termink);font-size:13px;line-height:1.6;white-space:pre-wrap}
+
+/* questions about a capture (cases.js) */
+.cs-st{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.cs-st button{min-height:32px;padding:3px 11px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:14px;cursor:pointer}.cs-st button.on{background:var(--acbg);border-color:var(--ac);color:var(--ink)}.cs-st button.done{color:var(--ok)}
+.cs-o .tc-o{margin:0}.cs .kq-msg{min-height:90px}.cs .kq-msg span :is(b,code){display:inline;color:inherit}.cs [hidden]{display:none}
+
 /* ---------- the analyzer ---------- */
 /* One hue per protocol, close to Wireshark's own: on the list as a quiet tint, on the moving dots at full strength. */
 .arp{--pk:#f0d58c}.icmp{--pk:#f2a9d8}.name{--pk:#9fd0f7}.http{--pk:#a9e6a0}.tcp{--pk:#c6bdf5}.pa-r.bad{--pk:#ff8d8d}

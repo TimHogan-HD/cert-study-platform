@@ -331,6 +331,14 @@ function portalLabs(file, labs, cert) {
     for (const f of Object.keys(P.FIELDS)) if (!fields.has(f) && !['dns.cname'].includes(f)) report('js/netlab/packets.js', 'netlab', `no packet has the field "${f}"`);
     const bad = packets.find(p => JSON.stringify(p.layers).includes('[incorrect]')); if (bad) report('js/netlab/packets.js', 'netlab', `packet ${bad.no} has a wrong checksum`);
     for (const [q, n] of [['ip.addr == 192.168.20.0/24 && icmp.type in {8, 0}', 1], ['!(arp or ip)', 0], ['tcp.flags.syn == 1 and not tcp.flags.ack == 1', 1], ['dns.qry.name contains "srv1"', 1], ['ip.ttl < 2', 1]]) { const t = P.makeFilter(q); if (t.error || packets.some(t.test) !== !!n) report('js/netlab/packets.js', 'netlab', `filter "${q}": ${t.error || 'wrong packets'}`); }
+    const X = await load('js/netlab/missions.js');
+    for (const m of X.MISSIONS) if (X.tryNet(X.breakNet(m), m).every(x => x.ok)) report('js/netlab/missions.js', 'netlab', `"${m.id}" is not broken at the start`);
+    for (const c of (await load('certs/secplus/captures.js')).default.cases) {
+      const bad = msg => report('certs/secplus/captures.js', c.id, msg), ps = P.readCapture(c.make()), pass = q => { const t = P.makeFilter(q); if (t.error) bad(`filter ${q}: ${t.error}`); const n = t.error ? [] : ps.filter(t.test); if (!n.length) bad(`filter ${q} finds nothing`); return n; };
+      if (ps.some(p => JSON.stringify(p.layers).includes('[incorrect]'))) bad('a packet has a wrong checksum');
+      c.quick.forEach(pass);
+      c.steps.forEach((s, i) => { const n = pass(s.filter); if (s.o ? s.o.filter(x => x[1]).length !== 1 : !n.length || n.length === ps.length || !n.some(s.want)) bad(`question ${i + 1}: its own answer does not fit`); });
+    }
     for (const q of ['ip.adr == 1', 'ip.addr = 1.1.1.1', 'tcp.port ==', '(arp', 'arp dns', '"x']) if (!P.makeFilter(q).error) report('js/netlab/packets.js', 'netlab', `filter "${q}" should be refused`);
   }
 
