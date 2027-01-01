@@ -12,6 +12,7 @@
  *           Its message box may grow for a long message: js/motion.js glides it there once, and it stays
  *   MOVED   a control that moves away from the pointer when it is pressed
  *   SIZE    a row of buttons in which a press changes the size of a button
+ *   MENU    anything that changes while the lesson menu slides away or back, measured on every frame with motion on
  *
  * A press that opens or adds something may grow its figure: mark the figure or the control with
  * data-grow="ok". Exits non-zero on any finding. Dev-only, like fit.js, and it shares its helpers.
@@ -20,7 +21,7 @@
 'use strict';
 
 const path = require('path');
-const { loadPlaywright, serve, open, routes } = require('./pw');
+const { loadPlaywright, serve, open, routes, slideMenu } = require('./pw');
 
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
@@ -83,6 +84,12 @@ function install() {
     for (let job; (job = queue.shift());) {
       const [route, w] = job; let page;
       try {
+        if (w > 900 && route !== 'index.html') {
+          page = await open(browser, base, route, 'dark', { width: w, height: 900 }, seeded, undefined, true);
+          await page.waitForTimeout(500);
+          for (const press of ['.side .brand', '.top .menu']) for (const f of await slideMenu(page, press)) { const [, what, by] = f.match(/^(.*): (.*)$/); note(`MENU    ${route}  ${press}  ${what}`, w, by); }
+          await page.close();
+        }
         page = await open(browser, base, route, 'dark', { width: w, height: 900 }, seeded);
         await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
         await page.waitForFunction(() => [...document.querySelectorAll('main [data-w]')].every(x => x.firstElementChild), null, { timeout: 10000 });

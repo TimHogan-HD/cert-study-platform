@@ -1,5 +1,5 @@
 /* Motion with a job: it shows what changed and where it went, so nothing jumps.
-   - swap() crossfades a page change, the theme, and the lesson menu. site.js, app.js and az900.js call it.
+   - swap() crossfades a page change and the theme. site.js, app.js and az900.js call it.
    - One click listener covers every figure and quiz, so no figure needs code for it: a figure that changes height
      glides to it, a changed message fades in, and the pill of a segmented control slides to the pressed button.
    The rest is CSS, in the "Motion" part of app.css. A reader who asks for reduced motion gets none of it. */

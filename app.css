@@ -30,8 +30,8 @@
 --sh2:0 1px 2px light-dark(rgb(16 18 24 / .05),rgb(0 0 0 / .3)),0 6px 20px light-dark(rgb(16 18 24 / .07),rgb(0 0 0 / .28));
 --sh3:0 2px 6px light-dark(rgb(16 18 24 / .08),rgb(0 0 0 / .35)),0 24px 64px light-dark(rgb(16 18 24 / .18),rgb(0 0 0 / .5));
 --ease:cubic-bezier(.2,.7,.2,1);
-/* --fast is for a colour under the pointer, --mid for something that moves or opens. --bold thickens the text of a picked button without making it wider, so its neighbours stay put (font-weight would move them) */
---fast:.14s;--mid:.22s;--bold:.35px}
+/* --fast is for a colour under the pointer, --mid for something that moves or opens, and --slide with --glide for the lesson menu. --bold thickens the text of a picked button without making it wider, so its neighbours stay put (font-weight would move them) */
+--fast:.14s;--mid:.22s;--slide:.32s;--glide:cubic-bezier(.45,.05,.25,1);--bold:.35px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -296,7 +296,22 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .side.open{transform:none}
 }
 /* the reader hid the menu (js/site.js) */
-@media (min-width:901px){:root[data-menu=closed] .app{grid-template-columns:minmax(0,1fr)}:root[data-menu=closed] .side{display:none}:root[data-menu=closed] .menu{display:inline-flex}:root[data-menu=closed] .top.top{padding-left:10px}}
+/* Hiding the menu is one calm movement. The page is always laid out for the room beside the menu, so no text wraps anew and no box
+   changes size: the menu slides off, and the page glides along as one block to the middle of the window. The top bar runs under
+   the menu and stands still, and .menu waits there, with its mark exactly where the menu's own mark was. Nothing may be added
+   here that changes a size or a position in the page. slideMenu() in tools/pw.js measures it. */
+@media (min-width:901px){
+.side{grid-area:1/1;z-index:25;transition:transform var(--slide) var(--glide),visibility var(--slide)}
+.main{grid-area:1/1/2/3;padding-left:var(--sb)}
+.view{transition:translate var(--slide) var(--glide)}
+.main>.top{margin-left:calc(-1*var(--sb));padding-left:calc(var(--sb) + var(--tl))}
+.main>.top::after{left:var(--sb);transition:left var(--slide) var(--glide)}
+:root .top>.menu{display:inline-flex;position:absolute;left:11px;visibility:hidden;transition:visibility var(--slide),background-color var(--fast)}
+:root[data-menu=closed] .side{transform:translateX(-100%);visibility:hidden}
+:root[data-menu=closed] .view{translate:calc(var(--sb)/-2)}
+:root[data-menu=closed] .main>.top::after{left:0}
+:root[data-menu=closed] .top>.menu{visibility:visible}
+}
 @media (max-width:900px){.menu{display:inline-flex}}
 @media (max-width:600px){
 .termtabs .full{display:none}
@@ -1006,7 +1021,7 @@ abbr.acr{text-decoration-color:color-mix(in srgb,var(--mut) 55%,transparent);tex
 
 /* one content column: every page and the top bar start on the same left edge */
 .wrap{margin-inline:max(0px,(100% - 1180px)/2) auto}
-.top{padding-inline:max(3vw,16px,(100% - 1180px)/2) 16px}
+.top{--tl:max(3vw,16px,(100% - 1180px)/2);padding-inline:var(--tl) 16px}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 @supports (animation-timeline:scroll()){body[data-page=lesson] .top::after{animation:readbar linear both;animation-timeline:scroll(root)}}
 @keyframes readbar{to{transform:scaleX(1)}}
@@ -1713,7 +1728,8 @@ details[open]::details-content{height:auto}
 :root[data-cert] .top .cname{background:light-dark(color-mix(in oklab,var(--cert) 20%,#fff),color-mix(in oklab,var(--cert) 38%,var(--side)))}
 :root[data-cert] .certsel{background:light-dark(color-mix(in oklab,var(--cert) 9%,#fff),color-mix(in oklab,var(--cert) 24%,var(--side)));border-color:color-mix(in oklab,var(--cert) 45%,transparent)}
 :root[data-cert] body:not([data-page=lesson]) .top{background:var(--cwash);border-bottom-color:transparent}
-:root[data-cert] body:not([data-page=lesson]) .view{background:linear-gradient(in oklab,var(--cwash),var(--page)) 0 0/100% 190px no-repeat}
+:root[data-cert] body:not([data-page=lesson]) .main{background:linear-gradient(in oklab,var(--cwash),var(--page)) 0 56px/100% 190px no-repeat}
+@media (max-width:600px){:root[data-cert] body:not([data-page=lesson]) .main{background-position:0 52px}}
 .pk-card[data-cert],.nx[data-cert]{background:linear-gradient(in oklab,var(--cwash),var(--bg) 110px)}
 .pk-card[data-cert] h3::before,.nx[data-cert] small::before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--cert);vertical-align:.12em}.nx[data-cert] small::before{margin-right:7px;vertical-align:-.04em}
 .pk-card[data-cert] .pk-prog u{background:var(--cert)}
