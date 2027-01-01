@@ -58,7 +58,11 @@ function toggleMenu(e) {
   document.querySelector(hide ? '.top .menu' : '.side .brand').focus({ preventScroll: true });
 }
 // Call it each time the top bar is drawn.
-export function wireMenu() { for (const b of document.querySelectorAll('.top .menu,.side .brand')) b.onclick = toggleMenu; }
+export function wireMenu() {
+  for (const b of document.querySelectorAll('.top .menu,.side .brand')) b.onclick = toggleMenu;
+  // While the list is scrolled, its rows fade out under the site's name (app.css), so no row looks cut in half.
+  const side = document.querySelector('.side'); if (side && !side.onscroll) (side.onscroll = () => side.classList.toggle('scrolled', side.scrollTop > 2))();
+}
 
 // ---------- certification menu ----------
 // The certifications without a course of their own. js/home.js lists them too.

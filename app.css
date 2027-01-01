@@ -1025,7 +1025,7 @@ abbr.acr{text-decoration-color:color-mix(in srgb,var(--mut) 55%,transparent);tex
 /* sidebar */
 /* the menu's top stays in sight while the list scrolls: it is the way to hide the menu */
 .side{gap:4px;padding:0 10px 20px;scroll-padding-top:64px}
-.side .brand{position:sticky;top:0;z-index:2;flex:none;height:56px;padding:0 8px;border:0;border-radius:0 0 8px 8px;background:var(--side);text-align:left;cursor:pointer}.side .brand:hover{background:var(--panel2)}.side .brand svg:last-child{margin-left:auto;color:var(--ink2)}
+.side .brand{position:sticky;top:0;z-index:2;flex:none;height:56px;padding:0 8px;border:0;border-radius:0 0 8px 8px;background:var(--side);text-align:left;cursor:pointer}.side .brand:hover{background:var(--panel2)}.side .brand::after{content:"";position:absolute;inset:100% 0 auto;height:16px;background:linear-gradient(var(--bt,var(--side)),transparent);opacity:0;transition:opacity var(--fast);pointer-events:none}.side.scrolled .brand::after{opacity:1}.side .brand svg:last-child{margin-left:auto;color:var(--ink2)}
 .certsel,.search{box-shadow:var(--sh1);min-height:40px}
 .certsel:hover,.search:hover{border-color:var(--line2)}
 .search:hover{color:var(--ink2)}
@@ -1356,6 +1356,20 @@ table.stk td.num::before{white-space:normal}
 .kq-msg.bad{background:var(--badbg)}.kq-msg.bad b{color:var(--bad)}.kq-msg.ok{background:var(--okbg)}.kq-msg.ok b{color:var(--ok)}.kq-msg.tip{background:var(--warnbg)}.kq-msg.tip b{color:var(--warn)}
 .kq-msg:is(.bad,.ok,.tip) span{color:var(--ink)}
 .kq-out{overflow:auto;background:var(--bg)}.kq>.kq-out{height:300px}.kq-out>p{margin:0;padding:14px 16px;font-size:14px;color:var(--mut)}
+/* a task in a lesson, on a desktop: the task on the left, the query, Run and the result on the right, as on the console page. The
+   figure has one fixed height that fits a small laptop, so Run shows its result without scrolling, and nothing grows. */
+[data-w]:has(>.fig.kq>.kq-task){container:kqw/inline-size}
+@container kqw (min-width:620px){
+.fig.kq{position:relative;height:clamp(564px,100dvh - 100px,660px);display:grid;grid-template:"bar bar" minmax(48px,auto) "task ed" minmax(0,1fr) "task live" auto "task run" auto "task out" minmax(0,1fr) "msg out" clamp(152px,100dvh - 540px,196px) "sch out" 40px/minmax(0,6fr) minmax(0,8fr)}
+.fig.kq>.bar{grid-area:bar}.fig.kq>.kq-task{grid-area:task;min-height:0;overflow:auto;padding:12px 14px 8px;border-right:1px solid var(--line)}.fig.kq>.kq-ed{grid-area:ed;height:auto;min-height:0}.fig.kq>.kq-live{grid-area:live}
+.fig.kq>.kq-bar{grid-area:run;flex-wrap:nowrap;gap:6px;padding:10px 12px;white-space:nowrap;border-block:1px solid var(--line)}.fig.kq>.kq-bar .btn{padding-inline:10px}.fig.kq>.kq-bar .kq-key{display:none}
+.fig.kq>.kq-msg{grid-area:msg;min-height:0;overflow:auto;padding:6px 14px;font-size:14px;line-height:20px;border-right:1px solid var(--line)}.fig.kq>:is(.kq-out,.ps-o){grid-area:out;height:auto;min-height:0;overflow:auto}.fig.kq>.ps-o span{white-space:pre-wrap}
+.fig.kq>.kq-sch{grid-area:sch;border-top:1px solid var(--line);border-right:1px solid var(--line)}.fig.kq>.kq-sch summary{height:39px;padding-block:8px;font-size:14px;line-height:22px}
+.fig.kq>.kq-sch[open]{position:absolute;grid-area:1/1/-1/-1;inset:48px auto 0 0;width:min(100%,520px);z-index:3;overflow:auto;background:var(--panel);box-shadow:var(--sh3)}.fig.kq>.kq-sch[open] summary{position:sticky;top:0;z-index:1;background:var(--panel)}
+/* the tasks are numbers in one line, with the name of the open one below, as on the console page */
+.fig.kq .kq-nav{position:relative;flex-wrap:nowrap;padding-bottom:26px;margin-bottom:8px}.fig.kq .kq-nav button{min-width:36px;min-height:32px;padding-inline:8px;justify-content:center}.fig.kq .kq-nav button span,:root .fig.kq .kq-nav button::after{display:none}.fig.kq .kq-nav button.on span{display:block;position:absolute;left:0;right:0;bottom:0;font-size:14px;line-height:20px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fig.kq .kq-nav button.done:not(.on){border-color:transparent;background:var(--okbg);color:var(--ok)}.fig.kq .kq-nav button.done.on{box-shadow:inset 0 -3px 0 #1a7f4b}
+.fig.kq .kq-q{margin-bottom:0;padding:8px 12px 10px}.fig.kq .kq-q p{font-size:15px;line-height:21px}}
 .kq-t{border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.4;min-width:100%}
 .kq-t th,.kq-t td{text-align:left;vertical-align:top;padding:7px 12px;max-width:380px;overflow-wrap:break-word;white-space:nowrap}
 
@@ -1705,7 +1719,7 @@ details[open]::details-content{height:auto}
 :is(:root,.pk-card,.nx)[data-cert]{--cert:light-dark(oklch(.52 calc(.15*var(--cc)) var(--ch)),oklch(.76 calc(.12*var(--cc)) var(--ch)));--cwash:light-dark(oklch(.935 calc(.03*var(--cc)) var(--ch)),oklch(.285 calc(.042*var(--cc)) var(--ch)))}
 [data-cert=netplus]{--ch:270;--cc:1}[data-cert=sc200]{--ch:200;--cc:1}[data-cert=ms700]{--ch:298;--cc:1}[data-cert=secplus]{--ch:22;--cc:1}[data-cert=az900]{--ch:246;--cc:1}
 :root[data-cert] .side{background:linear-gradient(in oklab,var(--cwash) 56px,color-mix(in oklab,var(--cwash) 30%,var(--side)) 220px,color-mix(in oklab,var(--cwash) 18%,var(--side)))}
-:root[data-cert] .side .brand:not(:hover){background:var(--cwash)}
+:root[data-cert] .side .brand:not(:hover){background:var(--cwash)}:root[data-cert] .side{--bt:var(--cwash)}
 :root[data-cert] .top .cname{background:light-dark(color-mix(in oklab,var(--cert) 20%,#fff),color-mix(in oklab,var(--cert) 38%,var(--side)))}
 :root[data-cert] .certsel{background:light-dark(color-mix(in oklab,var(--cert) 9%,#fff),color-mix(in oklab,var(--cert) 24%,var(--side)));border-color:color-mix(in oklab,var(--cert) 45%,transparent)}
 :root[data-cert] body:not([data-page=lesson]) .top{background:var(--cwash);border-bottom-color:transparent}
