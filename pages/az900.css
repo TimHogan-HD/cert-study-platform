@@ -4,7 +4,6 @@
 /* the browser jumps to the address's id by itself: keep that clear of the sticky top bar */
 .view>article{scroll-margin-top:200px}.prose section{scroll-margin-top:76px}
 .az-go{display:flex;gap:10px;flex-wrap:wrap}
-a.brand{color:var(--ink)}a.brand:hover{text-decoration:none}
 .weights .wrow{cursor:default}.weights .wrow:hover{background:none}
 .objrow .n{color:color-mix(in oklab,var(--dc),var(--tone) 30%);font-weight:600}
 .ai-explain-btn{justify-self:start;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);font-size:14px;font-weight:550;cursor:pointer}

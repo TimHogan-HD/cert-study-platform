@@ -12,10 +12,12 @@ export const SYNC_API = document.querySelector('meta[name="sync-api"]')?.content
 // ---------- theme: follows the system until the reader picks one ----------
 const root = document.documentElement;
 const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+const icon = (d, n = 18) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', MOON = '<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/>';
 export function themeButton() {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'themebtn';
-  const label = () => { b.textContent = isDark() ? 'Switch to light' : 'Switch to dark'; };
+  b.type = 'button'; b.className = 'tbtn themebtn';
+  const label = () => { b.innerHTML = icon(isDark() ? SUN : MOON); b.title = isDark() ? 'Switch to light' : 'Switch to dark'; b.setAttribute('aria-label', b.title); };
   b.onclick = () => swap(() => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
     try { localStorage.setItem('csp-theme', root.dataset.theme); } catch (e) { }
@@ -24,39 +26,43 @@ export function themeButton() {
   label();
   return b;
 }
+// The far right of every top bar: home, which is the page with every certification, and the theme. home is the way to index.html.
+export function topButtons(home) {
+  const a = document.createElement('a');
+  a.className = 'tbtn homebtn'; a.href = home; a.title = 'Home: all certifications'; a.setAttribute('aria-label', a.title);
+  a.innerHTML = icon('<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>');
+  return [a, themeButton()];
+}
 
-export const BRAND = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg><b>Cert Study</b>';
+const LOGO = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--ink)"/><path d="M7 9h12M7 13h8M7 17h10" stroke="var(--bg)" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2" fill="var(--ac)"/></svg>';
+export const BRAND = `${LOGO}<b>Cert Study</b>`;
 
 // ---------- lesson menu: a drawer on phones, a column that the reader can hide on wider screens ----------
+// data-fit: the list scrolls under this row, so boxes cross its edge on purpose.
+// Its top, with the name of the site, hides it. While it is hidden, the same mark stands at the left of the top bar and brings it back.
 const narrow = matchMedia('(max-width: 900px)'); // the same width as in app.css
 const drawer = () => document.querySelector('.side').classList.contains('open');
-export const MENU_BUTTON = '<button class="menu" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>';
-function labelMenu() {
-  const b = document.querySelector('.top .menu');
-  if (!b) return;
-  const shown = narrow.matches ? drawer() : root.dataset.menu !== 'closed';
-  b.title = shown ? 'Hide menu' : 'Show menu';
-  b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', shown);
-}
+export const MENU_TOP = `<button class="brand" type="button" data-fit="ok" title="Hide menu" aria-label="Cert Study: hide menu" aria-expanded="true">${BRAND}${icon('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M16.5 9.5L14 12l2.5 2.5"/>', 20)}</button>`;
+export const MENU_BUTTON = `<button class="menu" type="button" title="Show menu" aria-label="Menu: show" aria-expanded="false">${LOGO}<span>Menu</span></button>`;
 export function openDrawer(on) {
   document.querySelector('.side').classList.toggle('open', on);
   document.body.classList.toggle('nav-open', on);
-  labelMenu();
 }
-function toggleMenu() {
-  if (narrow.matches) return openDrawer(!drawer());
+function toggleMenu(e) {
+  const press = e.currentTarget;
+  // The pressed button goes away with the change, so the focus moves to the one that undoes it.
+  const then = () => document.querySelector(press.matches('.menu') ? '.side .brand' : '.top .menu').focus({ preventScroll: true });
+  if (narrow.matches) { openDrawer(!drawer()); return then(); }
   const hide = root.dataset.menu !== 'closed';
-  return swap(() => showMenu(hide), 'menu');
+  return swap(() => { showMenu(hide); then(); }, 'menu');
 }
 function showMenu(hide) {
   if (hide) root.dataset.menu = 'closed'; else delete root.dataset.menu;
   try { hide ? localStorage.setItem('csp-menu', 'closed') : localStorage.removeItem('csp-menu'); } catch (e) { }
   if (!hide) document.querySelector('.side a.on')?.scrollIntoView({ block: 'nearest' });
-  labelMenu();
 }
 // Call it each time the top bar is drawn.
-export function wireMenu() { document.querySelector('.top .menu').onclick = toggleMenu; labelMenu(); }
-narrow.addEventListener('change', labelMenu);
+export function wireMenu() { for (const b of document.querySelectorAll('.top .menu,.side .brand')) b.onclick = toggleMenu; }
 
 // ---------- certification menu ----------
 // The certifications without a course of their own. js/home.js lists them too.

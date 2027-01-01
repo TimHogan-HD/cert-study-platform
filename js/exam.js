@@ -92,13 +92,14 @@ export async function examPage(el, cert) {
     timer = setInterval(tick, 1000); tick();
   }
   function tick() {
-    if (!el.isConnected) return clearInterval(timer);
+    if (!X.shell.isConnected) return clearInterval(timer); // the reader has left, or started another exam
     const left = Math.max(0, (X.end - Date.now()) / 1000), t = el.querySelector('.ex-time');
     if (t) { t.textContent = fmt(left); t.classList.toggle('low', left < 300); }
     if (left <= 0) submit(true);
   }
   function shell() {
     el.innerHTML = `<div class="ex-shell"><div class="ex-top"><b>${esc(MODES[X.mode].name)}</b><span class="ex-pos"></span><span class="ex-time" aria-label="Time left"></span><button class="btn sm" data-a="flag">Flag</button><button class="btn sm" data-a="review">${X.parts.length > 1 ? 'Review part' : 'Review all'}</button></div><div class="ex-body"></div><div class="ex-foot"><button class="btn" data-a="prev">Previous</button><span style="flex:1"></span><button class="btn pri" data-a="next">Next</button></div></div>`;
+    X.shell = el.firstElementChild;
     el.querySelector('[data-a=prev]').onclick = () => show(X.i - 1);
     el.querySelector('[data-a=next]').onclick = () => {
       if (X.reviewing) return el.querySelector('[data-a=submit]').click();

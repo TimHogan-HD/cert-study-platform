@@ -59,7 +59,7 @@ p{margin:0 0 14px}
 /* shell */
 .app{display:grid;grid-template-columns:var(--sb) minmax(0,1fr);min-height:100%}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--panel);padding:14px 12px 28px;display:flex;flex-direction:column;gap:6px}
-.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 10px}
+.brand{display:flex;align-items:center;gap:10px}
 .brand svg{flex:none}
 .brand b{font-size:15px;letter-spacing:-.01em}
 .certsel{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px}
@@ -80,7 +80,10 @@ p{margin:0 0 14px}
 .crumb b{color:var(--ink);font-weight:550}
 .top .sp{flex:1}.top .btn{flex:none;white-space:nowrap}
 .wrap a.btn{white-space:normal}
-.menu{display:inline-flex;border:1px solid var(--line);background:var(--bg);border-radius:8px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer}
+/* .menu brings the lesson menu back, so it shows only while the menu is hidden. .cname is the course, on every page of it. .tbtn is home and the theme, at the far right. */
+.menu{display:none;flex:none;align-items:center;gap:8px;height:40px;padding:0 12px 0 7px;border:0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.cname{flex:none;padding:0 12px;border-radius:8px;background:var(--acbg);color:var(--ink);font-size:15px;font-weight:650;line-height:32px;white-space:nowrap}.cname:hover{text-decoration:none}
+.tbtn{flex:none;display:grid;place-content:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;color:var(--ink);cursor:pointer}.tbtn+.tbtn{margin-left:-4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:5px 14px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font-size:14px;line-height:1.35;font-weight:550;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
 .btn:hover{background:var(--panel);text-decoration:none}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acink)}
@@ -293,7 +296,8 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .side.open{transform:none}
 }
 /* the reader hid the menu (js/site.js) */
-@media (min-width:901px){:root[data-menu=closed] .app{grid-template-columns:minmax(0,1fr)}:root[data-menu=closed] .side{display:none}}
+@media (min-width:901px){:root[data-menu=closed] .app{grid-template-columns:minmax(0,1fr)}:root[data-menu=closed] .side{display:none}:root[data-menu=closed] .menu{display:inline-flex}:root[data-menu=closed] .top.top{padding-left:10px}}
+@media (max-width:900px){.menu{display:inline-flex}}
 @media (max-width:600px){
 .termtabs .full{display:none}
 .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
@@ -1000,7 +1004,7 @@ abbr.acr{text-decoration-color:color-mix(in srgb,var(--mut) 55%,transparent);tex
 
 /* one content column: every page and the top bar start on the same left edge */
 .wrap{margin-inline:max(0px,(100% - 1180px)/2) auto}
-.top{padding-inline:max(3vw,16px,(100% - 1180px)/2)}
+.top{padding-inline:max(3vw,16px,(100% - 1180px)/2) 16px}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 @supports (animation-timeline:scroll()){body[data-page=lesson] .top::after{animation:readbar linear both;animation-timeline:scroll(root)}}
 @keyframes readbar{to{transform:scaleX(1)}}
@@ -1022,8 +1026,9 @@ abbr.acr{text-decoration-color:color-mix(in srgb,var(--mut) 55%,transparent);tex
 @media (max-width:600px){.fig .bar b{flex:1 1 0;min-width:8em}.fig .bar .seg{gap:2px;background:var(--panel);border-color:var(--line2)}}
 
 /* sidebar */
-.side{gap:4px;padding:12px 10px 20px}
-.brand{padding:8px 8px 10px}
+/* the menu's top stays in sight while the list scrolls: it is the way to hide the menu */
+.side{gap:4px;padding:0 10px 20px;scroll-padding-top:64px}
+.side .brand{position:sticky;top:0;z-index:2;flex:none;height:56px;padding:0 8px;border:0;border-radius:0 0 8px 8px;background:var(--side);text-align:left;cursor:pointer}.side .brand:hover{background:var(--panel2)}.side .brand svg:last-child{margin-left:auto;color:var(--ink2)}
 .certsel,.search{box-shadow:var(--sh1);min-height:40px}
 .certsel:hover,.search:hover{border-color:var(--line2)}
 .search:hover{color:var(--ink2)}
@@ -1124,9 +1129,8 @@ h1{font-size:28px}
 h2{font-size:24px}
 .lead{font-size:17px}
 .head{margin-bottom:22px}
-.crumb{font-size:0}.crumb b{font-size:15px}
 .top{height:52px;gap:10px}
-.menu{width:36px;height:36px;flex:none}
+.top{gap:8px}.menu,.tbtn{height:36px}.tbtn{width:36px}.cname{padding-inline:10px}.top .crumb{display:none}
 .prose section+section,.prose>h2{margin-top:36px;padding-top:28px}
 .hero{gap:22px;margin-bottom:28px}
 .hero .facts{gap:8px}
@@ -1263,14 +1267,12 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .certmenu a[aria-current]{background:var(--acbg)}
 .certmenu small{color:var(--mut);font-size:13px}
 .certmenu .all{color:var(--ac)}
-a.brand{color:inherit}a.brand:hover{text-decoration:none}
-.themebtn{display:block;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:13px;cursor:pointer}
-.themebtn:hover{border-color:var(--line2);background:var(--panel2)}
+.syncbtn{display:block;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:13px;cursor:pointer}
+.syncbtn:hover{border-color:var(--line2);background:var(--panel2)}
 .tu-f[hidden]{display:none}
 .tu-pan:has(.tu-f[hidden]) .tu-chips{flex-wrap:wrap}
 
 /* ---- Public site: sync dialog (js/sync.js) ---- */
-.themebtn[data-a=sync]{margin-bottom:-2px}
 .syncbox{width:min(460px,92vw);padding:0;border:1px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:var(--sh3)}
 .syncbox::backdrop{background:rgb(10 10 14 / .42)}
 .syncin{padding:22px}
@@ -1289,9 +1291,8 @@ a.brand{color:inherit}a.brand:hover{text-decoration:none}
 .nav a.on{background:var(--bar);color:var(--ink)}
 body[data-page=lesson] .top{background:var(--head);border-bottom:0}
 .top::after{background:var(--dom);bottom:0}
-.menu{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-
-.menu:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+:is(.menu,.tbtn){background:color-mix(in srgb,var(--ink) 10%,transparent)}
+:is(.menu,.tbtn):hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
 
 /* a lesson's head is a full-width band of the domain's colour that fades into the page. border-image paints it past the column's edges, and into the gap above the tabs, without adding size */
 body[data-page=lesson] .wrap>.head:first-child{border:0 solid transparent;border-image:linear-gradient(in oklab,var(--head) 52%,color-mix(in oklab,var(--head) 85%,var(--page)) 64%,color-mix(in oklab,var(--head) 50%,var(--page)) 78%,color-mix(in oklab,var(--head) 15%,var(--page)) 92%,var(--page)) 0 fill/0/0 100vmax 22px;clip-path:inset(0 -100vmax -22px);margin-top:-28px;padding-block:28px 28px}
@@ -1521,10 +1522,9 @@ table.stk td.num::before{white-space:normal}
 @media (max-width:700px){.tc-w ol>li{grid-template-columns:minmax(0,1fr);gap:8px;padding-left:42px}.tc-r ol>li{padding-left:42px}.tc-o{grid-template-columns:minmax(0,1fr)}.tc-start{padding-left:14px}}
 
 /* ---- Home page: pick a certification (index.html, js/home.js) ---- */
-.picker .top{padding-inline:max(3vw,16px,(100vw - 1180px)/2)}
+.picker .top{padding-inline:max(3vw,16px,(100vw - 1180px)/2) 16px}
 .picker .top::after{display:none}
 .picker .top .brand{padding:0}
-.picker .themebtn{margin:0;flex:none}
 .picker h2{font-size:20px;margin:30px 0 12px}
 .pk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .pk-card{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:14px;padding:22px;border-radius:14px;background:var(--bg);border:1px solid light-dark(var(--line),transparent)}
@@ -1634,8 +1634,8 @@ details[open]::details-content{height:auto}
 :is(.seg,.tabs).sliding>button{transition:color var(--mid)}
 :root .seg.slid>button.on.on.on{background:none;box-shadow:none}:root .tabs.slid>button.on{border-color:transparent}
 /* Under the finger, a control gives a little. */
-:is(.opt,.chip,.tile,.nx,.objrow,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.themebtn){transition:background-color var(--fast),border-color var(--fast),color var(--fast),box-shadow var(--fast),transform var(--fast) var(--ease)}
-:is(.opt,.chip,.tile,.nx,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.themebtn):active:not(:disabled){transform:scale(.985)}
+:is(.opt,.chip,.tile,.nx,.objrow,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.tbtn,.side .brand,.jump button){transition:background-color var(--fast),border-color var(--fast),color var(--fast),box-shadow var(--fast),transform var(--fast) var(--ease)}
+:is(.opt,.chip,.tile,.nx,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.tbtn,.side .brand,.jump button):active:not(:disabled){transform:scale(.985)}
 /* Menus, tips and panels come from the thing that opened them. */
 .certmenu,.tu-pan:not([hidden]),.syncbox[open]{animation:drop var(--mid) var(--ease)}.certmenu{transform-origin:50% 0}.tu-pan{transform-origin:100% 100%}
 @keyframes drop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
@@ -1700,3 +1700,10 @@ details[open]::details-content{height:auto}
 .turn.fin>.bar::before{content:"✓ Done";background:var(--okbg);color:var(--ok)}
 .turn.now{animation:calm .5s var(--ease)}.turn.now>.bar{animation:calmbar .5s var(--ease)}.turn.now>.bar::before{animation:calmtag .3s var(--ease)}
 @keyframes calm{from{box-shadow:0 0 0 1.5px var(--turnln),0 10px 28px -16px var(--turnln)}}@keyframes calmbar{from{background:var(--turn)}}@keyframes calmtag{from{transform:scale(.8);opacity:0}}
+
+/* ===== To the top or the end of a long page (js/jump.js). On phones they lie over the text, so they leave when the scrolling stops. ===== */
+.jump{position:fixed;right:16px;bottom:16px;z-index:30;display:grid;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);box-shadow:var(--sh2);transition:opacity var(--mid),visibility var(--mid)}
+.jump[hidden]{display:none}body:has(.tu-fab) .jump{bottom:76px}
+.jump button{display:grid;place-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.jump button:hover:not(:disabled){background:var(--panel2)}.jump button:disabled{opacity:.35;cursor:default}
+@media (max-width:900px){.jump:not(.live,:focus-within){opacity:0;visibility:hidden}.jump button{width:40px;height:40px}}
