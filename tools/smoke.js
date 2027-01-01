@@ -877,7 +877,7 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
-  ...[['sc200.html#kql'], ['ms700.html#pwsh'], ['netplus.html#lab'], ['secplus.html#commands'], ['ms700.html#pwsh', 'phone']].map(([route, phone]) => [route, `the command list says what each topic is and shows one at a time${phone ? ', from a menu on a phone' : ', at one height'}`, async p => {
+  ...[['sc200.html#kql'], ['ms700.html#pwsh'], ['netplus.html#lab'], ['secplus.html#commands'], ['ms700.html#pwsh', 'phone']].map(([route, phone]) => [route, `the command list says what each topic is and shows one at a time${phone ? ', from a menu on a phone' : ''}, at one height`, async p => {
     if (phone) await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForSelector('.cmdl-in');
     const high = () => p.locator('.cmdl').evaluate(x => x.offsetHeight), before = await high(), names = await p.locator('.cmdl-i b').allTextContents();
@@ -885,7 +885,7 @@ const SCENARIOS = [
     for (const n of [names[names.length - 1], names[1]]) {
       await openList(p, n);
       assert(await p.locator('.cmdl-p section:visible').count() === 1 && await p.locator('.cmdl-p section.on h4').textContent() === n, `${n} does not open alone`);
-      if (!phone) assert(await high() === before, 'the list changes height');
+      assert(await high() === before, 'the list changes height');
     }
     if (!phone) assert(before < 660, `the list is ${before}px high`);
     const find = p.locator('[data-a=find]'); if (!await find.count()) return;
