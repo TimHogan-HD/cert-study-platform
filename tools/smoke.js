@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { loadPlaywright, serve, open, ready, routes, slideMenu, switchOver } = require('./pw');
+const { loadPlaywright, serve, open, ready, routes, slideMenu, switchOver, goBack } = require('./pw');
 
 const ROOT = path.resolve(__dirname, '..');
 const WORKERS = 4;
@@ -1308,6 +1308,33 @@ const SCENARIOS = [
   ...['home', 'obj-1-2', 'lab', 'netlab', 'sc200.html#home', 'sc200.html#obj-2-1b', 'sc200.html#kql', 'ms700.html#home', 'ms700.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#home', 'secplus.html#dom-1', 'secplus.html#packets', 'secplus.html#breakin', 'pages/az900.html#home', 'pages/az900.html#day-1'].map(r => [r, 'the menu hides and comes back in one calm movement, and nothing else changes', async p => {
     await p.setViewportSize({ width: 1440, height: 810 }); await p.waitForTimeout(500);
     for (const press of ['.side .brand', '.top .menu']) { const bad = await slideMenu(p, press); assert(!bad.length, `${press}: ${bad.slice(0, 4).join('; ')}`); }
+  }, MOTION]),
+  // [page, what opens a screen inside it]. Without the second, the row only scrolls up.
+  ...[
+    ...['', 'sc200.html', 'ms700.html', 'secplus.html'].flatMap(c => [...(c ? ['labs'] : []), 'pbq', 'exam', 'acronyms', 'review', 'plan'].map(h => [c ? `${c}#${h}` : h, { pbq: '.pbq-card', labs: '.pbq-card', exam: '.ex-mode', acronyms: '.acr-bar [data-m=quiz]' }[h]])),
+    ['pages/az900.html#exam', '.ex-mode'], ['pages/az900.html#practice'], ['obj-1-2', '.tabs [data-t=quiz]'], ['secplus.html#packets', '.cs-labs button'], ['secplus.html#breakin', '.bi-labs button'], ['netlab'], ['sc200.html#kql'], ['ms700.html#pwsh'],
+  ].map(([r, inside]) => [r, 'a press on the open page in the menu changes only the page, with motion on', async p => {
+    await p.setViewportSize({ width: 1440, height: 810 });
+    if (!await p.locator('.side .nav a.on').count()) return; // not a page of this course
+    if (inside) { await p.locator(inside).nth(1).or(p.locator(inside).first()).first().click(); await p.waitForTimeout(300); }
+    await p.evaluate(() => scrollTo({ top: 300, behavior: 'instant' })); await p.waitForTimeout(300);
+    p.on('dialog', d => d.accept());
+    const bad = await goBack(p); assert(!bad.length, bad.join('; '));
+  }, MOTION]),
+  ...['home', 'sc200.html#home', 'ms700.html#home', 'secplus.html#home'].map(r => [r, 'a practice page never opens empty on a slow connection, with motion on', async p => {
+    await p.setViewportSize({ width: 1440, height: 810 });
+    await p.route('**/*.js', async q => { await new Promise(f => setTimeout(f, 500)); await q.continue(); });
+    for (const h of await p.$$eval('.side .prac a,.side .nav a', as => [...new Set(as.map(a => a.hash))].filter(h => h && !/^#(obj|dom|home)/.test(h)))) {
+      const empty = await p.evaluate(async h => {
+        const v = document.querySelector('.view'), old = v.firstElementChild; let empty = 0, t1 = 0; location.hash = h;
+        for (const t0 = performance.now(); performance.now() - t0 < 9000 && !(t1 && performance.now() - t1 > 200);) {
+          await new Promise(requestAnimationFrame); if (v.firstElementChild !== old) t1 ||= performance.now();
+          const t = v.innerText.trim(); if (t.length < 40 || /^Loading/.test(t)) empty++;
+        }
+        return !t1 ? 'never opens' : empty && `is empty for ${empty} frames`;
+      }, h);
+      assert(!empty, `${h} ${empty}`);
+    }
   }, MOTION]),
   // Every page where the reader goes from one lab or exercise to the next in place: [page, what to press, what must stay].
   ...[

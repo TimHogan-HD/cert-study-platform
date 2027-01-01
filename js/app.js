@@ -489,6 +489,7 @@ async function route() {
   else if (h === 'subnet') html = subnetPage();
   else if (h === 'acronyms') html = await acronymsPage();
   else if (h === 'pbq' || h === 'labs' || h === 'exam' || h === 'plan') html = '<div class="wrap"><p style="color:var(--mut)">Loading…</p></div>';
+  if (pr && !pr.soon) await fetchPage(pr);
   if (mine !== turn) return; // the reader has moved on while this one loaded
   const show = () => {
     if (window.__off) { window.__off(); window.__off = null; }
@@ -508,7 +509,7 @@ async function route() {
     title();
     if (!more) return;
     const done = more.then(() => { if (mine !== turn) return; title(); if (y && scrollY < y) window.scrollTo({ top: y }); });
-    // A practice page loads more of itself. The crossfade waits a moment for it, so "Loading…" is seldom seen.
+    // A practice page can load more of itself, such as its data. The crossfade waits a moment for it, so "Loading…" is seldom seen.
     return Promise.race([done, new Promise(r => setTimeout(r, 350))]);
   };
   await (turn === 1 ? show() : swap(show, 'page'));
@@ -516,10 +517,16 @@ async function route() {
   // Once its list has slid open, bring the current row into view.
   setTimeout(() => $('.side a.on')?.scrollIntoView({ block: 'nearest' }), turn === 1 ? 0 : 300);
 }
-// Pointing at a link to a lesson starts loading it, so the press shows it at once.
+// The files of a practice page. They are here before the page opens, so it never opens empty.
+const FILES = {
+  pbq: () => [import('./pbq.js'), cert.pbqs()], labs: () => [import('./labs.js'), cert.labs()], plan: () => [import('./plan.js')],
+  exam: () => [import('./exam.js'), cert.bank(), cert.pbqs?.(), cert.cases?.()],
+};
+const fetchPage = p => Promise.all(p.page ? [p.page(), cert.commands?.(), cert.jobs?.()] : FILES[p.id]?.() || []).catch(() => { }); // a failed file is reported when the page draws
+// Pointing at a link to a lesson or a practice page starts loading it, so the press shows it at once.
 for (const on of ['pointerover', 'focusin']) addEventListener(on, e => {
-  const id = e.target.closest?.('a[href^="#obj-"]')?.hash.slice(5);
-  if (id && ready(id)) loadLesson(id).catch(() => { });
+  const h = e.target.closest?.('a[href^="#"]')?.hash.slice(1), p = h && PRACTICE.find(x => x.id === h && !x.soon);
+  if (p) fetchPage(p); else if (h?.startsWith('obj-') && ready(h.slice(4))) loadLesson(h.slice(4)).catch(() => { });
 }, { passive: true });
 async function afterPractice({ id: h, page }, v) {
   // A course can bring its own practice page: `page` loads a function that draws into the view.
@@ -539,6 +546,13 @@ addEventListener('hashchange', route);
 /* A press on the menu's row for the page on show goes back to that page's start. Most pages are one screen, so they keep
    what the reader did and scroll up. These have screens of their own inside, and open on their first one again. */
 const INSIDE = ['pbq', 'labs', 'exam', 'acronyms'];
+/* Draws only the inside of the page, in one step. With route() the whole window would fade out and in again. */
+async function restart() {
+  const h = here(), v = $('.view'), html = h === 'acronyms' && await acronymsPage();
+  if (html) v.innerHTML = html;
+  await afterPractice(PRACTICE.find(p => p.id === h), v);
+  if (here() === h) { scrollTo(0, 0); place.keep(); }
+}
 document.addEventListener('click', e => {
   const a = e.target.closest?.('.side a[href^="#"],.top .cname');
   if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || a.hash.slice(1) !== here()) return;
@@ -546,7 +560,7 @@ document.addEventListener('click', e => {
   openDrawer(false); // on a phone
   if (!INSIDE.includes(here())) { $('.tabs [data-t=learn]:not(.on)')?.click(); return glideToY(0); }
   if ($('.ex-shell') && !confirm('Leave this exam? Your answers in it are lost.')) return;
-  place.top(); route();
+  restart();
 });
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
