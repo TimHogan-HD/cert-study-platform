@@ -310,7 +310,7 @@ function afterObjective(id) {
 function lab() {
   crumb(`${esc(cert.short)} <span>/</span> <b>Terminal lab</b>`);
   return `<div class="wrap nl"><div class="nl-pg tl"><div class="nl-top"><h1>Terminal lab</h1><p>A small office network with four real consoles. Every command is answered from its live state, so a change on the switch shows up in the PC's ping.</p></div>
-<div class="labgrid"><div><div class="scen"><select id="scn" aria-label="Scenario">${SCENARIOS.map(s => `<option value="${s.id}">${esc(s.title)} (${s.level})</option>`).join('')}</select>
+<div class="labgrid"><div><div class="scen"><div class="scen-t"><select id="scn" aria-label="Scenario">${SCENARIOS.map(s => `<option value="${s.id}">${esc(s.title)} (${s.level})</option>`).join('')}</select>${cert.commands && cert.jobs ? '<button class="btn" data-a="find">Find a command</button>' : ''}</div>
 <div class="brief" id="brief"></div></div>
 <div class="topo"><svg id="topo" role="img" aria-label="Lab topology with live link status"></svg></div></div>
 <div id="console"></div></div></div>
