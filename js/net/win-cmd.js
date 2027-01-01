@@ -1,5 +1,6 @@
 // Windows Command Prompt (elevated) on PC1. Output follows Windows 11 24H2 formatting.
 import { pad, lpad, err, dim, wait, words, macDash, linkLocal, jitter } from './common.js';
+import { percent as pct } from '../netlab/wifi.js';
 import { mask2ip, isIp, isApipa, ip2prefix } from './ip.js';
 
 export function cmdCommands(E, dev) {
@@ -27,7 +28,7 @@ export function cmdCommands(E, dev) {
       const n = D().nics.find(x => x.dhcp && up(x));
       if (!n) return err('The operation failed as no adapter is in the state permissible for\nthis operation.');
       const r = E.dhcp(dev, n.name);
-      if (!r.ok) return [wait(1800), '\nWindows IP Configuration\n', wait(1800), err('An error occurred while renewing interface Ethernet : unable to contact your DHCP server. Request has timed out.')];
+      if (!r.ok) return [wait(1800), '\nWindows IP Configuration\n', wait(1800), err(`An error occurred while renewing interface ${n.name} : unable to contact your DHCP server. Request has timed out.`)];
       return [wait(900), '\nWindows IP Configuration\n\n' + adapters(false)];
     }
     if (s.includes('/all')) return '\nWindows IP Configuration\n\n' + header() + '\n' + adapters(true);
@@ -268,9 +269,21 @@ export function cmdCommands(E, dev) {
     if (/^int(erface)? show int(erface)?/.test(s)) return '\nAdmin State    State          Type             Interface Name\n-------------------------------------------------------------------------\n' + D().nics.map(n => `${pad(n.adminOff ? 'Disabled' : 'Enabled', 15)}${pad(up(n) ? 'Connected' : 'Disconnected', 15)}${pad('Dedicated', 17)}${n.name}`).join('\n');
     const mi = s.match(/^int(?:erface)? set int(?:erface)? (?:name=)?"?([\w\- ]+?)"? (?:admin=)?(enabled?|disabled?)/);
     if (mi) { const n = nicByName(mi[1].trim()); if (!n) return err('No more data is available.'); n.adminOff = mi[2].startsWith('dis'); if (!n.disconnected) n.up = !n.adminOff; return ''; }
+    if (/^wlan show/.test(s) && E.air && D().wifi) return wlan(s);
     if (/^wlan show int(erfaces)?/.test(s)) return '\nThere is 1 interface on the system:\n\n    Name                   : Wi-Fi\n    Description            : Intel(R) Wi-Fi 6E AX211 160MHz\n    GUID                   : 6f1c1b0a-2b2d-4a8f-9a6d-2cb1d3e4f509\n    Physical address       : a4:c3:f0:22:91:5b\n    Interface type         : Primary\n    State                  : disconnected\n    Radio status           : Hardware On\n                             Software On';
     if (/^advfirewall show allprofiles( state)?/.test(s)) return ['Domain', 'Private', 'Public'].map(p => `\n${p} Profile Settings:\n----------------------------------------------------------------------\nState                                 ON`).join('\n') + '\nOk.';
     return err(`The following command was not found: ${a.join(' ')}.`);
+  }
+  /* A laptop of the network lab: what it is connected to, and what it hears. */
+  function wlan(s) {
+    const n = D().nics[0], a = E.air(dev), heard = E.scan(dev), line = (k, v, w = 23) => `    ${pad(k, w)}: ${v}`, band = b => `${b === '5' ? 5 : 2.4} GHz`, bss = (ap, b, i = 0) => E.net.devices[ap].mac.slice(0, -2) + (b === '5' ? 10 + i : '0' + i);
+    if (/^wlan show int/.test(s)) return '\nThere is 1 interface on the system:\n\n' + [['Name', n.name], ['Description', n.desc], ['Physical address', n.mac.replace(/-/g, ':').toLowerCase()], ['Interface type', 'Primary'], ['State', a.ap ? 'connected' : 'disconnected'],
+      ...(a.ap ? [['SSID', a.ssid], ['AP BSSID', bss(a.ap, a.band, a.i)], ['Band', band(a.band)], ['Channel', a.ch], ['Network type', 'Infrastructure'], ['Radio type', '802.11ax'], ['Authentication', a.auth], ['Cipher', a.auth === 'Open' ? 'None' : 'CCMP'], ['Connection mode', 'Auto Connect'], ['Receive rate (Mbps)', a.rate], ['Transmit rate (Mbps)', a.rate], ['Signal', `${pct(a.rssi)}%`], ['Rssi', a.rssi], ['Profile', a.ssid]] : [['Radio status', `Hardware On\n${' '.repeat(29)}Software ${n.adminOff ? 'Off' : 'On'}`]])].map(x => line(...x)).join('\n');
+    if (/^wlan show net/.test(s)) {
+      const names = [...new Set(heard.filter(h => h.rssi >= -90).map(h => h.ssid))], all = /mode=bssid/.test(s), sec = { open: ['Open', 'None'], wpa2: ['WPA2-Personal', 'CCMP'], mixed: ['WPA3-Personal', 'CCMP'], wpa3: ['WPA3-Personal', 'CCMP'] };
+      return `\nInterface name : ${n.name}\nThere are ${names.length} networks currently visible.\n\n` + names.map((name, i) => { const l = heard.filter(h => h.ssid === name && h.rssi >= -90); return `SSID ${i + 1} : ${name}\n` + [['Network type', 'Infrastructure'], ['Authentication', sec[l[0].sec][0]], ['Encryption', sec[l[0].sec][1]]].map(x => line(...x)).join('\n') + (all ? '\n' + l.map((h, j) => `${line(`BSSID ${j + 1}`, bss(h.ap, h.band, h.i))}\n${[['Signal', `${pct(h.rssi)}%`], ['Radio type', '802.11ax'], ['Band', band(h.band)], ['Channel', h.ch]].map(([k, v]) => `         ${pad(k, 18)}: ${v}`).join('\n')}`).join('\n') : ''); }).join('\n\n');
+    }
+    return err('The following command was not found: wlan show.');
   }
   function curl(a) {
     const I = a.some(x => /^-(I|-head)$/i.test(x)) ; const url = a.find(x => !x.startsWith('-'));

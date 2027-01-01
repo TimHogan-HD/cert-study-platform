@@ -375,17 +375,32 @@ function portalLabs(file, labs, cert) {
     for (const c of ['foo', 'config foo', 'show firewall foo']) if (!/Command fail/.test(con.run(c))) no(`FW1 accepts "${c}"`);
     forti('config firewall policy', 'edit 2'); if (!/Attribute 'srcintf' MUST be set/.test(con.run('next'))) no('the firewall accepts a rule with holes'); con.run('abort');
     for (const s of STARTS) { const net = s.make(), E = makeSim(net); E.settle(); const pc = net.devices.PC1, to = net.devices.SRV2 || net.devices.SRV1 || net.devices.PC2; if (pc && !E.ping('PC1', to.nics[0].ip).ok) no(`"${s.t}" does not work`); }
-    const X = await load('js/netlab/missions.js');
+    const X = await load('js/netlab/missions.js'), WF = await load('js/netlab/wifi.js'), PL = await load('js/netlab/planlabs.js'), { ip2prefix } = await load('js/net/ip.js');
+    // Wi-Fi: closer is stronger, channels disturb each other as they should, and a laptop that walks changes its access point and keeps its address.
+    {
+      const wn = STARTS.find(s => s.id === 'roam').make(), E = makeSim(wn), D = wn.devices, lap = D.LAP1; E.settle(); const near = E.air('LAP1'), ip = lap.nics[0].ip; if (!near.ap || !E.ping('LAP1', D.SRV1.nics[0].ip).ok) no('a laptop does not get through its access point');
+      Object.assign(lap, { x: D[near.ap === 'AP1' ? 'AP2' : 'AP1'].x, y: .9 }); E.settle(); if (E.air('LAP1').ap === near.ap || lap.nics[0].ip !== ip || !E.ping('SRV1', ip).ok) no('a laptop that moved to the other access point is not reached there');
+      for (const a of ['AP1', 'AP2']) D[a].radios['5'].on = false; const at = (c, x = .5) => { D.AP1.radios['2.4'].ch = 1; D.AP2.radios['2.4'].ch = c; lap.x = x; E.settle(); return E.air('LAP1'); };
+      if (at(6).loss || !at(3).loss || at(1).loss || !at(1).shared.length) no('the channels of two access points disturb each other wrongly'); const s = [.14, .3, .5].map(x => WF.signal(D.AP1, '2.4', { x, y: .9 })); if (Math.abs(D.AP1.x - .14) < .01 && !(s[0] > s[1] && s[1] > s[2])) no('the signal does not fall with the distance');
+      lap.wifi.pass = 'wrong-one'; E.settle(); if (E.air('LAP1').ap || E.ping('LAP1', D.SRV1.nics[0].ip).ok) no('a laptop joins with a wrong password');
+      if (!/State +: disconnected/.test([(await load('js/net/win-cmd.js')).cmdCommands(E, 'LAP1').netsh(['wlan', 'show', 'interfaces'])].flat().join(''))) no('netsh shows a connection that is not there');
+    }
+    // A plan with a mistake is refused, each for its own reason.
+    {
+      const plan = { block: { net: '10.1.1.0', prefix: 24 }, rows: [{ name: 'A', need: 50, ends: [], hosts: [] }, { name: 'B', need: 20, ends: [], hosts: [] }] }, good = [{ net: '10.1.1.0', prefix: 26, gw: '10.1.1.1' }, { net: '10.1.1.64', prefix: 27, gw: '10.1.1.65' }], why = (i, o) => PL.judgePlan(plan, good.map((g, j) => (i === j ? { ...g, ...o } : g))).map(b => b.t).join();
+      if (why(0, {})) no(`a right plan is refused: ${why(0, {})}`); for (const [i, o, t] of [[0, { prefix: 27 }, /needs 50/], [1, { net: '10.1.1.70' }, /inside a network/], [1, { net: '10.1.1.32', gw: '10.1.1.33' }, /overlaps/], [1, { net: '10.1.2.0', gw: '10.1.2.1' }, /not inside/], [1, { gw: '10.1.1.1' }, /outside/], [0, { gw: '10.1.1.63' }, /broadcast/]]) if (!t.test(why(i, o))) no(`the plan ${JSON.stringify(o)} should be refused as ${t}: ${why(i, o)}`);
+    }
     if (X.MISSIONS.length % X.GROUPS.length) report('js/netlab/missions.js', 'netlab', 'the groups of broken networks are not equally long');
     // Every broken network, on every layout it can have: broken at the start, and repaired by its own steps.
     const looks = new Set();
     for (const [at, m] of X.MISSIONS.entries()) for (const layout of m.on) for (let i = 1; i <= 4; i++) {
-      const seed = `${layout}-${i * 7919 + at * 104729}`, bad = msg => report('js/netlab/missions.js', m.id, `${seed}: ${msg}`), { net, tests, how, ...texts } = X.breakNet(m.id, seed), E = makeSim(net); E.settle(); looks.add(JSON.stringify((net.devices.R1 || net.devices.FW1).ifs));
+      const seed = `${layout}-${i * 7919 + at * 104729}`, bad = msg => report('js/netlab/missions.js', m.id, `${seed}: ${msg}`), { net, tests, how, ...texts } = X.breakNet(m.id, seed), E = makeSim(net); E.settle(); looks.add(JSON.stringify([(net.devices.R1 || net.devices.FW1).ifs, texts.plan?.block]));
       if (X.tryNet(net, tests).every(x => x.ok)) bad('it is not broken at the start');
       if (/undefined|NaN|\[object/.test(JSON.stringify([texts.ticket, texts.hint, texts.why, how]))) bad('a text names something that is not there');
       for (const [k, ...c] of how) {
-        const dev = net.devices[k], { set, tick } = c[0];
-        if (c[0].say) { if (set?.gw) dev.nics[0].gw = set.gw; if (set?.mask) dev.nics[0].prefix = 24; if (set?.pdns) dev.svc.pool.dns = set.pdns; if (tick) dev.svc[tick] = true; M.services(dev); } else if (dev.nics) { if (!E.dhcp(k).ok) bad(`${k} gets no address`); } else { const q = dev.kind === 'fw' ? makeFortios(E, k) : makeIos(E, k); for (const line of c) if (/% |parse error|Command fail/.test([q.run(line)].flat().join('\n').replace(/%SYS\S+ /, ''))) bad(`${k} refuses "${line}"`); }
+        const dev = net.devices[k], { set, tick, plan } = c[0];
+        if (plan) { const wrong = PL.judgePlan(texts.plan, plan); if (wrong.length) bad(`its own plan is refused: ${wrong[0].t}`); PL.usePlan(net, texts.plan, plan); E.settle(); continue; }
+        if (c[0].say) { for (const [f, v] of Object.entries(set || {})) if (WF.FIELD[f]) WF.setField(dev, f, v); if (set?.ip) Object.assign(dev.nics[0], { ip: set.ip, dhcp: false }); if (set?.gw) dev.nics[0].gw = set.gw; if (set?.mask) dev.nics[0].prefix = ip2prefix(set.mask); if (set?.pgw) dev.svc.pool = M.poolFor(set.pgw, ip2prefix(set.pmask)); if (set?.pdns) dev.svc.pool.dns = set.pdns; if (tick) dev.svc[tick] = true; M.services(dev); } else if (dev.nics) { if (!E.dhcp(k).ok) bad(`${k} gets no address`); } else { const q = dev.kind === 'fw' ? makeFortios(E, k) : makeIos(E, k); for (const line of c) if (/% |parse error|Command fail/.test([q.run(line)].flat().join('\n').replace(/%SYS\S+ /, ''))) bad(`${k} refuses "${line}"`); }
         E.settle();
       }
       for (const x of X.tryNet(net, tests)) if (!x.ok) bad(`after its own repair: ${x.t}: no`);

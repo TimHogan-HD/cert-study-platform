@@ -10,23 +10,18 @@
 import { connect, services, linkAt } from './model.js';
 import { LAYOUTS, GUARDED, drawNetwork, dice, rule } from './layouts.js';
 import { makeSim } from './sim.js';
-import { parseRule } from '../net/acl.js';
+import { IOS, lc, offline, allow, renew, closed, opens } from './judge.js';
+import { WIFI_LABS } from './wifilabs.js';
+import { PLAN_LABS } from './planlabs.js';
 
-const IOS = ['enable', 'configure terminal'], lc = s => s.toLowerCase();
-const offline = (net, x, ...pcs) => pcs.forEach(k => { const n = net.devices[k].nics[0]; delete net.devices[x.dns].leases?.[n.mac.toLowerCase().replace(/-/g, ':')]; Object.assign(n, { dhcp: true, ip: null, prefix: 0, gw: null, dns: [], lease: null, disconnected: true }); });
 const forward = (x, ip) => ({ proto: 'tcp', lip: ip, lport: 80, if: x.out, gport: 80 });
-/* A rule of an extended access list, as js/net/acl.js reads it. */
-const allow = (seq, text) => ({ seq, ...parseRule('permit', text.split(' '), true).rule });
-
-const closed = (k, ip, port, t) => ({ t, pc: k, ok: s => s.tcp(k, ip, port).state !== 'open' });
-const opens = (k, host) => ({ t: `${k} opens http://${host}`, pc: k, ok: s => { const a = s.resolve(k, host).answers?.filter(x => x.type === 'A').pop()?.data; return !!a && /200 OK/.test(s.tcp(k, a, 80, { http: { host, ua: 'curl' } }).page || ''); } });
 const BOTH = x => [opens('PC1', lc(x.web)), opens('PC2', lc(x.web))], WEB = () => [opens('PC1', 'www.example.com'), opens('PC2', 'www.example.com')];
-const renew = (...pcs) => pcs.map(k => [k, 'ipconfig /renew']), VLANS = ['stick', 'two'], FAR = ['sites', 'chain'];
+const VLANS = ['stick', 'two'], FAR = ['sites', 'chain'];
 
 const NO_SSH = x => `${x.seen}, on the internet, gets no SSH (port 22) at ${x.pub}`;
 
-/* Three groups of the same size, as the list shows them. */
-export const GROUPS = ['Fix the office network', 'Fix routing and internet', 'Fix firewall rules'];
+/* Groups of the same size, as the tabs show them. The names are short, because all of them share one line with the heading. */
+export const GROUPS = ['Fix office network', 'Fix routing', 'Fix firewalls', 'Fix Wi-Fi', 'Plan addresses'];
 export const MISSIONS = [
   // ---------- inside the office
   { id: 'vlan', t: 'Get a moved PC back online', on: LAYOUTS, at: x => x.pc, tests: BOTH,
@@ -160,6 +155,7 @@ export const MISSIONS = [
     how: x => [['FW1', 'config firewall policy', `edit ${x.bad}`, 'set service "HTTP"', 'end']],
     why: x => `The rule for visitors allowed every service (ALL), and the forward passed every port on. So anybody could try passwords at the SSH port of ${x.web}.`,
     exam: 'Least privilege: a rule names only the source, destination and service that are needed.' },
+  ...WIFI_LABS, ...PLAN_LABS,
 ];
 
 /* A seed for the next time somebody opens this one. avoid: layouts that the reader has just seen, the latest first. */
@@ -169,11 +165,11 @@ export function newSeed(id, avoid = []) {
 }
 /* One broken network: the mission with its texts written out for the network of this seed, and that network in `net`. */
 export function breakNet(id, seed) {
-  const m = MISSIONS.find(q => q.id === id), [layout, n] = seed.split('-'), { net, x } = drawNetwork(layout, +n, m);
+  const m = MISSIONS.find(q => q.id === id), [layout, n] = seed.split('-'), { net, x } = (m.draw || drawNetwork)(layout, +n, m);
   if (m.visitor && !x.fw) net.devices[x.edge].natStatic = [forward(x, x.webIp)];
-  makeSim(net).settle(); // every PC has its address before something breaks
-  m.harm(net, x, dice(+n + 1)); const say = f => (typeof f === 'function' ? f(x) : f), at = say(m.at) || 'PC1'; net.cable = linkAt(net, at, 'eth0')?.id;
-  return { id, seed, net, at, t: m.t, exam: m.exam, tests: m.tests(x), ticket: m.ticket(x), hint: m.hint(x), how: m.how(x), why: say(m.why) };
+  if (!x.plan) makeSim(net).settle(); // every PC has its address before something breaks
+  m.harm?.(net, x, dice(+n + 1)); const say = f => (typeof f === 'function' ? f(x) : f), at = say(m.at) || 'PC1'; net.cable = linkAt(net, at, 'eth0')?.id;
+  return { id, seed, net, at, t: m.t, exam: m.exam, tests: m.tests(x), ticket: say(m.ticket), hint: say(m.hint), how: m.how(x), why: say(m.why), plan: x.plan };
 }
 /* Tries the repaired network on a copy, so the reader's packets and tables stay as they are. */
 export function tryNet(net, tests) {

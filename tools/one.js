@@ -42,7 +42,7 @@ async function walk([kind, LIST]) {
     // On a phone, a page marked data-phone="scroll" may be longer than the window: the one-screen rule is for desktop (one.css, "a phone").
     if (root.scrollHeight > innerHeight + 1 && !(innerWidth <= 700 && $('.wrap.one[data-phone=scroll]'))) out.add(`${at}: the page is ${root.scrollHeight}px high, the window ${innerHeight}`);
     for (const e of main.querySelectorAll('*')) {
-      if (e.scrollHeight <= e.clientHeight + 2 || !e.clientHeight || e.closest(LIST) || !/auto|scroll|hidden/.test(getComputedStyle(e).overflowY) || !seen(e)) continue;
+      if (e.scrollHeight <= e.clientHeight + 2 || !e.clientHeight || e.closest(LIST) || (innerWidth <= 700 && e.matches('.nl-dev[data-phone=scroll]')) || !/auto|scroll|hidden/.test(getComputedStyle(e).overflowY) || !seen(e)) continue;
       if (e.matches('.q') && $('.fbk .btn', e)) continue; // an answered question: the reason and Next lie over its end
       out.add(`${at}: .${[...e.classList].join('.') || e.tagName} holds ${e.scrollHeight}px in ${e.clientHeight}`);
     }
