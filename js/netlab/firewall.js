@@ -1,5 +1,5 @@
 // The firewall of the lab, which decides the way a FortiGate does. Its settings are on the device (model.js):
-//   ifs[port]: { ip, prefix, role: 'wan' | 'lan' | 'dmz', access: ['ping'], shut }
+//   ifs[port]: { ip, prefix, role: 'wan' | 'lan' | 'dmz', alias: a name for the port, access: ['ping'], shut }
 //   policies: [{ id, name, from: [ports], to: [ports], src: [names], dst: [names], svc: [services], act: 'accept' | 'deny', nat, off }]
 //   addrs: { name: { ip, prefix } }   names that a policy can use for a network or one device; 'all' is always there
 //   vips: { name: { if, ext, to, port, toPort } }   port forwarding; without port, every port of the address is forwarded
@@ -12,7 +12,7 @@ const port = (k, ...r) => p => !!p[k] && r.some(([a, b = a]) => p[k].dport >= a 
 /* The services that a policy can name, as FortiOS has them from the start. */
 export const SERVICES = {
   ALL: () => true, ALL_ICMP: p => !!p.icmp, ALL_TCP: p => !!p.tcp, ALL_UDP: p => !!p.udp, DHCP: port('udp', [67, 68]), DNS: p => (p.udp || p.tcp)?.dport === 53, FTP: port('tcp', [21]),
-  HTTP: port('tcp', [80]), HTTPS: port('tcp', [443]), NTP: port('udp', [123]), PING: p => p.icmp?.type === 8, RDP: port('tcp', [3389]), SMTP: port('tcp', [25]), SNMP: port('udp', [161, 162]),
+  HTTP: port('tcp', [80]), HTTPS: port('tcp', [443]), MYSQL: port('tcp', [3306]), NTP: port('udp', [123]), PING: p => p.icmp?.type === 8, RDP: port('tcp', [3389]), SMB: port('tcp', [445]), SMTP: port('tcp', [25]), SNMP: port('udp', [161, 162]),
   SSH: port('tcp', [22]), SYSLOG: port('udp', [514]), TELNET: port('tcp', [23]), TRACEROUTE: port('udp', [33434, 33535]),
 };
 const LIFE = { tcp: 3600, udp: 180, icmp: 60 }; // seconds without traffic, the defaults of FortiOS
