@@ -8,10 +8,11 @@ const VIEWS = [['rules', 'Rules'], ['ports', 'Ports'], ['vips', 'Port forwards']
 const isMask = m => isIp(m) && mask2ip(ip2prefix(m)) === m;
 const place = new WeakMap(); // which list a firewall shows, and the entry that is open in a form
 
-/* env: { d: the firewall, sim, where(device, port): what a port leads to, changed(text): after a change, which draws the panel again } */
-export function fwPanel(x, { d, sim, where, changed }) {
+/* env: { d: the firewall, sim, where(device, port): what a port leads to, changed(text): after a change, which draws the panel again,
+   rulesOnly: true to leave out the other lists } */
+export function fwPanel(x, { d, sim, where, changed, rulesOnly }) {
   const at = place.get(d) || { view: 'rules', open: null }; place.set(d, at); const ports = Object.keys(d.ifs);
-  const P = p => `${p}${ROLE[d.ifs[p]?.role] ? ` (${ROLE[d.ifs[p].role]})` : ''}`, S = p => `${p}<small>${ROLE[d.ifs[p]?.role] || ''}</small>`, go = (view, open = null) => { Object.assign(at, { view, open }); fwPanel(x, { d, sim, where, changed }); };
+  const side = p => d.ifs[p]?.alias || ROLE[d.ifs[p]?.role] || '', P = p => `${p}${side(p) ? ` (${side(p)})` : ''}`, S = p => `${p}<small>${side(p)}</small>`, go = (view, open = null) => { Object.assign(at, { view, open }); fwPanel(x, { d, sim, where, changed, rulesOnly }); };
   const tab = (heads, rows) => `<table class="t"><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-k="${heads[i]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const edit = (k, t) => `<button class="fw-e" data-o="${esc(k)}">${esc(t)}</button>`;
   const LIST = {
@@ -63,7 +64,7 @@ export function fwPanel(x, { d, sim, where, changed }) {
     },
   };
   const f = at.open !== null && FORM[at.view](); if (at.open !== null && !f) at.open = null; // somebody removed it in the console
-  x.innerHTML = `<div class="fw"><div class="seg fw-v" role="group" aria-label="Settings of the firewall">${VIEWS.map(([k, t]) => `<button data-v="${k}" class="${k === at.view ? 'on' : ''}" aria-pressed="${k === at.view}">${t}</button>`).join('')}</div>${f ? `<form class="nl-form" novalidate><h4>${esc(f[0])}</h4>${f[1]}<div class="nl-go"><button class="btn pri">Save</button><button class="btn" type="button" data-b="back">Back</button>${f[3] && !NEW ? '<button class="btn" type="button" data-b="del">Delete</button>' : ''}<span role="status"></span></div></form>` : LIST[at.view]()}</div>`;
+  x.innerHTML = `<div class="fw">${rulesOnly ? '' : `<div class="seg fw-v" role="group" aria-label="Settings of the firewall">${VIEWS.map(([k, t]) => `<button data-v="${k}" class="${k === at.view ? 'on' : ''}" aria-pressed="${k === at.view}">${t}</button>`).join('')}</div>`}${f ? `<form class="nl-form" novalidate><h4>${esc(f[0])}</h4>${f[1]}<div class="nl-go"><button class="btn pri">Save</button><button class="btn" type="button" data-b="back">Back</button>${f[3] && !NEW ? '<button class="btn" type="button" data-b="del">Delete</button>' : ''}<span role="status"></span></div></form>` : LIST[at.view]()}</div>`;
   const form = x.querySelector('form'), el = k => form.querySelector(`[data-k="${k}"]`), val = k => { const e = el(k); return e.type === 'checkbox' ? e.checked : e.value.trim(); };
   const no = (k, t) => { form.querySelectorAll('.bad').forEach(b => b.classList.remove('bad')); if (k) { el(k).classList.add('bad'); el(k).focus(); } const o = form.querySelector('.nl-go span'); o.className = 'bad'; o.innerHTML = t; return false; };
   const done = text => { at.open = null; changed(text); };
