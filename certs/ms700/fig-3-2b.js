@@ -77,7 +77,7 @@ export function rings(s) {
 export function whorings(el) {
   const s = { how: 'Attendant', pres: 'on', kira: 'free', dan: 'busy', ana: 'free', omar: 'free' }, seg = (k, o, l) => `<div class="seg" role="group" aria-label="${l}">${o.map(([v, t]) => `<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const WHY = { Attendant: 'Everybody who can take the call rings at once. The first to answer gets it.', Serial: 'The list is tried from the top, one at a time. Then it starts again.', Round: 'The one with the fewest calls so far comes first, so that all get the same number.', Idle: 'One call waits and more agents are free, so only the two who were free the longest ring.' };
-  el.innerHTML = `<div class="fig l32w"><div class="bar"><b>One call waits. Who rings?</b><span class="hintx">Change the method and the agents</span></div>
+  el.innerHTML = `<div class="fig l32w"><div class="bar"><b>Call queue routing methods</b><span class="hintx">Change the method and the agents</span></div>
 <div class="l32w-s"><div><b>Routing method</b>${seg('how', HOW, 'Routing method')}</div><div><b>Presence-based routing</b>${seg('pres', [['on', 'On'], ['off', 'Off']], 'Presence-based routing')}</div></div>
 <ol>${AGENTS.map(([k, n, c, i]) => `<li data-p="${k}"><div><b>${n}</b><small>${c} call${c === 1 ? "" : "s"} today</small><small data-idle="${i}"></small></div>${seg(k, ST, `Status of ${n}`)}<em></em></li>`).join('')}</ol><div class="kq-msg" role="status"></div><div class="cap">The agents are in the order of the list. All of them are opted in to the queue.</div></div>`;
   const draw = () => {

@@ -9,7 +9,7 @@ const data = {
     know: ['Tell structured from unstructured data, and say why it matters', 'Name the state of data and the protection that fits', 'Choose a classification from the harm a leak would do', 'Pick the right method for each field and each receiver', 'Explain why data without names can still point to a person'],
   },
   order: {
-    title: 'One order, three states', intro: 'Follow the card number of one customer. It changes its state several times within a second.',
+    title: 'Data states during an order', intro: 'Follow the card number of one customer. It changes its state several times within a second.',
     lanes: ['Customer', 'WEB-01', 'DB-01'], scen: [{ name: 'Order', steps: [
       { a: 0, b: 1, l: 'Order with card', t: '<b>In transit.</b> It crosses networks that nobody here controls. TLS keeps it unreadable on the way.' },
       { a: 1, b: 1, l: 'Reads the order', t: '<b>In use.</b> The shop program must read the number, so it stands in memory in plain text for a moment.' },
@@ -56,7 +56,7 @@ const data = {
     ],
   },
   example: {
-    title: 'An insurance company shares its data', q: 'Willow Insurance gets four requests for customer data. This case is made up.',
+    title: 'Protect shared data', q: 'Willow Insurance gets four requests for customer data. This case is made up.',
     rows: [
       ['Developers want data for a <b>test</b> system.', 'Tests need the right form, not real people. Test systems are often badly protected.', '<b>Mask</b> a copy: made-up names, and numbers of the right length.'],
       ['The accounting system must refer to a <b>bank account</b> each month.', 'Masked digits can\'t be charged. But the system does not need to hold the real number either.', '<b>Tokenize:</b> it stores a stand-in, and only the vault knows the number.'],
@@ -84,7 +84,7 @@ const data = {
     ],
   },
   desk: {
-    title: 'The data desk', end: 'Customers and cards are made up. The hashes and encrypted values are real, shortened to fit, and new each time.',
+    title: 'Practice: protect customer data', end: 'Customers and cards are made up. The hashes and encrypted values are real, shortened to fit, and new each time.',
     fields: [
       { k: 'name', t: 'Name', v: ['Iris Vance', 'Paul Renner'], mask: ['I*** V****', 'P*** R*****'], deid: ['Customer', 'Customer'] },
       { k: 'pw', t: 'Password', v: ['Harbor-41-Lamp', 'reading4ever'], mask: ['H*************', 'r***********'], deid: ['a password', 'a password'] },
@@ -188,7 +188,7 @@ ${T(['Method', 'Result', 'Turned back?', 'Use it for'], [
 <li><b>Masking</b> can change a copy for good (static), or only the view, while the database keeps the full value (dynamic).</li>
 <li><b>Obfuscation</b> is the umbrella word for making something hard to understand. The example is Base64, which has no key.</li></ul>
 <div data-w="worked" data-d="example"></div>` },
-    { id: 'pairs', title: 'The pairs that get mixed up', covers: [3], html: `
+    { id: 'pairs', title: 'Similar methods compared', covers: [3], html: `
 <p class="lede">Most wrong answers come from two neighbors. Put them side by side.</p>
 ${T(['Pair', 'First', 'Second'], [
   ['<b>Hashing, encryption</b>', 'One way, no key', 'Both ways, with a key'],

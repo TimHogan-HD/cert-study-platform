@@ -39,7 +39,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A download with a hash beside it', q: 'You download a tool. The website shows a SHA-256 hash next to the link. This case is made up.',
+    title: 'Check a download with its hash', q: 'You download a tool. The website shows a SHA-256 hash next to the link. This case is made up.',
     rows: [
       ['Your file gives exactly the same hash as the website shows.', 'The file is what the website offers. It was not damaged on the way.', 'You know it is <b>unchanged</b>. Now ask: compared with what?'],
       ['The file and the hash come from the same web server.', 'Whoever breaks into that server can replace <b>both</b>. Then they match, and the file is still bad.', 'Do not take the hash as proof of <b>who</b> made the file.'],
@@ -72,7 +72,7 @@ const data = {
     ['What does a salt prevent, and what does it not prevent?', ['It stops shortcuts, not guessing:', '<b>Stops:</b> ready-made hash lists, and seeing who shares a password', '<b>Does not stop:</b> guessing one weak password']],
     ['Why is obfuscation not protection?', 'There is no secret key. Whoever knows the trick can undo it. It only slows a reader down.'],
   ] },
-  bench: { title: 'The crypto bench', end: 'The bench uses one quick round of SHA-256 to show the idea. Real systems store passwords with a slow method, such as Argon2 or bcrypt.' },
+  bench: { title: 'Try encryption and hashing', end: 'The bench uses one quick round of SHA-256 to show the idea. Real systems store passwords with a slow method, such as Argon2 or bcrypt.' },
   sort: {
     title: 'Which tool does the job?', buckets: ['Symmetric', 'Asymmetric', 'Hash', 'Signature'], items: [
       ['Protect a 2 TB backup', 'Symmetric', 'Large data needs a fast method.'],
@@ -85,7 +85,7 @@ const data = {
     ],
   },
   level: {
-    title: 'Pick the smallest level that covers the risk', items: [
+    title: 'Choose the encryption level', items: [
       { q: 'Sales laptops are often left in taxis.', o: ['Full disk', 'Database column', 'One file', 'Transport'], a: 0, why: 'A lost device is what full disk encryption is for. Everything on it is covered, also temporary files.' },
       { q: 'Database administrators may run the database, but must not read card numbers.', o: ['Full disk', 'Volume', 'Record or column', 'Transport'], a: 2, why: 'Disk and volume are open while the server runs. Encrypt the field itself, and keep the key away from the administrators.' },
       { q: 'One contract must go to a lawyer by email.', o: ['Full disk', 'One file', 'Partition', 'Whole database'], a: 1, why: 'File encryption goes with the file, wherever it is copied.' },

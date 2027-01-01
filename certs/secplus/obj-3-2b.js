@@ -10,7 +10,7 @@ const data = {
     know: ['Decide on an access request from user, device, place, and app', 'Say when a VPN is enough and when Zero Trust access fits better', 'Choose a safe protocol for remote control and file transfer', 'Tell SSE from SASE', 'Replace a service password with a gMSA, and explain why', 'Find and prevent privilege creep'],
   },
   flow: {
-    title: 'One request, checked before anything opens',
+    title: 'How Zero Trust checks a request',
     intro: 'Lena opens the customer list from a hotel. Watch what the gate does first, and what stays closed all the time.',
     vb: [700, 270],
     nodes: [
@@ -40,7 +40,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A technician of a supplier needs access', q: 'Kestrel Climate services the heating control of a shop. It asks for a VPN account. This case is made up.',
+    title: 'Access for a supplier', q: 'Kestrel Climate services the heating control of a shop. It asks for a VPN account. This case is made up.',
     rows: [
       ['"Please give us one account for the team."', 'With a shared account, no log can say who did what. And it stays when somebody leaves.', '<b>User management:</b> one account for each person, with an end date.'],
       ['They ask for the VPN.', 'The normal VPN opens the whole office network. They need one single server.', '<b>Least privilege:</b> open only the heating server for them.'],
@@ -50,7 +50,7 @@ const data = {
     end: 'one person, one account, one app, for a limited time, through a way that you control.',
   },
   gate: {
-    title: 'You are the policy engine', signals: [['user', 'User'], ['app', 'App and job'], ['inv', 'Inventory'], ['health', 'Device health'], ['place', 'Place'], ['none', 'No objection']],
+    title: 'Practice: decide access requests', signals: [['user', 'User'], ['app', 'App and job'], ['inv', 'Inventory'], ['health', 'Device health'], ['place', 'Place'], ['none', 'No objection']],
     policy: ['Risk alarm for the account: <b>block</b>', 'The job does not need this app: <b>block</b>', 'The device is not in the inventory: <b>block</b>', 'The device is not healthy: <b>block</b> until it is fixed', 'The place is new for this user: <b>ask for MFA again</b>', 'Everything fits: <b>allow</b> this app, for this session'],
     cases: [
       { id: '32b-1', t: 'Lena', q: 'Lena Ortiz from sales opens the customer list.', go: 'allow', by: 'none',
@@ -185,7 +185,7 @@ ${T(['Protocol', 'Port', 'Use it?'], [
   ['<b>PPTP</b>', 'TCP 1723', 'No, it is broken'],
 ])}
 <div class="callout note"><b>Newest state</b> New installations of Windows Server 2025 no longer accept PPTP and L2TP connections by default. An administrator would have to switch them on.</div>` },
-    { id: 'ways', title: 'Remote work without open doors', covers: [1], html: `
+    { id: 'ways', title: 'Secure remote access protocols', covers: [1], html: `
 <p class="lede">For each job there is an old way that anybody can read or attack, and a safe one.</p>
 ${T(['Job', 'Protocol', 'Rule'], [
   ['<b>Remote access</b> to Windows', 'RDP, port 3389', 'Never open to the internet. Put it behind a VPN, a gateway, or ZTNA, with MFA'],
@@ -229,7 +229,7 @@ ${T(['', 'SSE', 'SASE'], [
 ])}
 <div class="callout note"><b>Formula</b> SASE = SSE + SD-WAN. The current exam list names only SSE, but the two are easily mixed up.</div>
 <div data-w="sorter" data-d="sse"></div>` },
-    { id: 'ident', title: 'Accounts that do not become a risk', covers: [2], html: `
+    { id: 'ident', title: 'Secure accounts', covers: [2], html: `
 <p class="lede">The best gate does not help when an account behind it has a weak password, or far too many rights.</p>
 <h3>Services: the gMSA</h3>
 <p>A service, such as a backup, needs an account too. In the attack at Birchline, somebody guessed the password of <code>svc-backup</code>.</p>

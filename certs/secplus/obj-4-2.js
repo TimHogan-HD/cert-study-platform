@@ -48,7 +48,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Counting what is there', q: 'A branch office reports 40 devices in its inventory. Omar compares this with a network scan. This case is made up.', rows: [
+    title: 'Check an inventory', q: 'A branch office reports 40 devices in its inventory. Omar compares this with a network scan. This case is made up.', rows: [
       ['The scan finds 41 devices. The list has 40.', 'One too many? Not so fast. Two mistakes can hide each other, so equal numbers prove nothing.', 'Compare <b>line by line</b>, by serial or MAC address.'],
       ['Three listed laptops did not answer.', ['There are harmless and serious reasons:', 'Switched off or on a trip', 'Lost, stolen, or sold'], 'Look at the <b>last contact</b>. Two were seen yesterday. One was silent for 60 days.'],
       ['Four devices answered that are not in the list.', 'Nobody updates or watches them. Two turn out to be new printers. One is a private Wi-Fi router.', 'Add the printers. Take the <b>router</b> off the network.'],
@@ -94,7 +94,7 @@ const data = {
     title: 'Take a server out of service. In which order?', steps: ['Check retention rules and legal holds', 'Save what must be kept', 'Remove it from the network, DNS, and monitoring', 'Revoke its accounts and certificates', 'Erase or destroy the storage, and verify it', 'File the certificate and update the inventory'],
     notes: ['After erasing, it would be too late.', 'Copy it to the archive.', 'Nobody should still try to reach it.', 'Old accounts are open doors.', 'Check that it really worked.', 'The proof for an audit.'],
   },
-  life: { title: 'Follow laptop BB-LT-0147', end: 'Offers, numbers, and names are made up. The record at the bottom grows with each stage.' },
+  life: { title: 'Practice: manage one laptop', end: 'Offers, numbers, and names are made up. The record at the bottom grows with each stage.' },
   recall: { id: '42', items: [
     ['Why does security start before something is bought?', 'The plan decides how long updates come, whether encryption is possible, and which data the device may hold. Later, this is expensive or impossible.'],
     ['What is the difference between an owner and a custodian?', 'The owner answers for the asset and decides on class and access. The custodian, usually IT, does the daily work.'],
@@ -211,7 +211,7 @@ Verified      Read test, no data found
 Done by       Omar Reyes, 2031-01-16
 Approved by   Marcus Bell, 2031-01-17</pre>
 <div class="callout trap"><b>Often forgotten</b> Copiers with a disk inside, phones, USB sticks, saved switch settings, and old snapshots in the cloud.</div>` },
-    { id: 'life', title: 'Follow a laptop', covers: [0, 1, 2, 3], html: `
+    { id: 'life', title: 'Practice: the whole life cycle', covers: [0, 1, 2, 3], html: `
 <p class="lede">Now you decide at each stage. Watch how the record grows, and how an early choice helps at the end.</p>
 <div data-w="lifecycle" data-d="life"></div>` },
   ],

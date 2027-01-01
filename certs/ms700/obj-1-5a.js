@@ -56,7 +56,7 @@ const data = {
     ],
   },
   steps: {
-    title: 'Two codes, two places', rows: [
+    title: 'Set up a phone with two codes', rows: [
       ['You', 'Add the device', 'By its MAC address, one by one or from a file. State: <b>Awaiting activation</b>.'],
       ['You', 'Generate the verification code', 'Six digits, valid for 24 hours. Send them to the person on site.'],
       ['On site', 'Type the six digits on the phone', '<b>Settings &gt; Provision device</b>. State: <b>Ready for provisioning</b>.'],
@@ -79,7 +79,7 @@ const data = {
     ],
     end: 'In the portal: <b>Settings &gt; Device settings &gt; Templates</b>. The <b>Jobs</b> tab shows how far each phone is.',
   },
-  names: { title: 'The old name and the new one', pairs: [['Configuration profile', 'Settings template'], ['Device tag', 'Group'], ['Update phase', 'Update ring'], ['Provision devices', 'Planning > Android devices']] },
+  names: { title: 'Old and new names', pairs: [['Configuration profile', 'Settings template'], ['Device tag', 'Group'], ['Update phase', 'Update ring'], ['Provision devices', 'Planning > Android devices']] },
   mode: 'New-CsTeamsIPPhonePolicy -Identity \'Meeting Sign in\' -SignInMode \'MeetingSignIn\'\n\nGrant-CsTeamsIPPhonePolicy -Identity \'conf-adams@contoso.com\' -PolicyName \'Meeting Sign In\'',
   recall: { id: '15a', items: [
     ['What three things does an outside phone call need?', ['Find the one that is missing:', 'Teams', 'Teams Phone, which E5 already has', 'An operator: a Calling Plan from Microsoft, or another phone company']],

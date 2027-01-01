@@ -14,7 +14,7 @@ const data = {
     know: ['Choose between isolate, contain, and disable, and give the reason', 'Predict what still works after each action', 'Save evidence before you clean, and clean a laptop from a command line', 'Finish the work after Defender has stopped an attack by itself'],
   },
   example: {
-    title: 'Files are being locked in the warehouse', q: 'On a shared folder, files get locked one after another. This case is made up.',
+    title: 'Respond to ransomware', q: 'On a shared folder, files get locked one after another. This case is made up.',
     rows: [
       ['The damage is on the file server. The commands come from a warehouse laptop, WH-LT-04, which has Defender.', 'Start with the server, because the damage is there? The server only receives. The laptop goes on while I clean.', '<b>Isolate</b> the laptop. Defender runs on it, so it can carry out the order.'],
       ['More files get locked, now from the old computer that controls the doors. It does not have Defender.', 'Isolate this one, too? There is <b>nobody on it</b> to carry out the order. But the server has Defender, and it can refuse.', '<b>Contain</b> the old computer. All devices with Defender stop talking to it.'],
@@ -135,7 +135,7 @@ const data = {
     ],
   },
   story: {
-    title: 'Monday evening, seen from the incident', rows: [
+    title: 'Timeline of the ransomware attack', rows: [
       ['16:21', 'Attacker', 'Signs in to FILE-01 with the stolen account svc-backup.', C.stop],
       ['18:02', 'Attacker', 'Deletes the backup copies that Windows keeps, then starts locking files.', C.stop],
       ['Moments later', 'Defender, by itself', '<b>Contains user svc-backup</b> on every device with Defender, and <b>disables the account</b>.', C.auto],

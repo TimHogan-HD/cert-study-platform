@@ -33,7 +33,7 @@ const data = {
     ],
   },
   window: {
-    title: 'Does the way back fit into the window?', ticks: ['22:00', '23:00', '00:00', '01:00', '02:00'],
+    title: 'Backout plan and maintenance window', ticks: ['22:00', '23:00', '00:00', '01:00', '02:00'],
     rows: [
       { t: 'Plan A', ok: true, parts: [['Change', 1, C.go], ['Test', 1, C.ok], ['Reserve', 1, ''], ['Way back', 1, C.back]], point: [3, 'Last decision: 01:00.'], note: 'The way back takes one hour, so it must start at 01:00 at the latest.' },
       { t: 'Plan B', ok: false, parts: [['Change', 3, C.go], ['Test', 1, C.ok]], point: [3, 'Last decision: 01:00.'], note: 'At 01:00 the change has just ended, and nothing is tested. The way back no longer fits.' },
@@ -41,7 +41,7 @@ const data = {
     end: 'Count from the end: the end of the window, minus the time for the way back, is the last moment to decide.',
   },
   example: {
-    title: 'Restart the domain controller at noon?', q: 'A request says: "Restart DC-01 today at 12:00 to finish an update. Takes 5 minutes. Impact: none." How does an experienced reader take it apart?',
+    title: 'Review a change request', q: 'A request says: "Restart DC-01 today at 12:00 to finish an update. Takes 5 minutes. Impact: none." How does an experienced reader take it apart?',
     rows: [
       ['"Restart DC-01"', ['What depends on it?', 'Everybody signs in through DC-01', 'File shares and Wi-Fi ask it too'], '"Impact: none" is wrong. Name the <b>dependencies</b>.'],
       ['"Takes 5 minutes"', 'Five minutes if all goes well. And if the server does not start again? There is no word about it.', 'Ask for a <b>backout plan</b>: a snapshot from before the update.'],
@@ -51,7 +51,7 @@ const data = {
     end: 'ask of each line: what if this goes wrong? "None" and "we will see" are answers that nobody has checked.',
   },
   desk: {
-    title: 'You sit on the change advisory board', hint: 'Seven rows, one decision', save: 'cab', rowq: 'Tap the row that speaks against it. If all are fine, tap none:', need: 'One of these rows is a problem. Which one leaves a question open?',
+    title: 'Practice: review change requests', hint: 'Seven rows, one decision', save: 'cab', rowq: 'Tap the row that speaks against it. If all are fine, tap none:', need: 'One of these rows is a problem. Which one leaves a question open?',
     idle: 'Read all rows, then decide.', end: '<b>Send back:</b> a good idea, but the request is not ready. <b>Reject:</b> the change itself is too dangerous, however well it is described.',
     cases: [
       { id: '12-label', t: 'Rule', q: 'The warehouse needs a new label service. May the firewall rule go live?', rows: [['Change', 'Add <code>203.0.113.80</code>, port 443, to the allow list of fw01'], ['Owner', 'Omar Reyes'], ['Impact', 'One more address. No restart, no other rule changes'], ['Test results', 'Worked on the test firewall. Record attached'], ['Backout plan', 'If orders fail for 10 minutes: remove the rule, 2 minutes'], ['Window', 'Tuesday, 22:00 to 23:00. Change: 5 minutes'], ['Informed', 'Sam (warehouse), Lena (sales), help desk']],
@@ -84,7 +84,7 @@ const data = {
     ],
   },
   block: {
-    title: 'The forgotten line in the allow list',
+    title: 'A missing rule in an allow list',
     intro: 'A new firewall allows only what is on its list. Nobody wrote down that the cash desk talks to the payment company.',
     vb: [700, 150],
     nodes: [{ id: 'till', x: 90, y: 75, label: 'Cash desk', sub: 'store 2' }, { id: 'fw', x: 350, y: 75, label: 'Firewall', sub: 'old rules' }, { id: 'pay', x: 600, y: 75, label: 'Payment company', sub: '198.51.100.80' }],

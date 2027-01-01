@@ -22,7 +22,7 @@ const data = {
     ['What do you know when Graph answers 202, and what not?', 'Graph has accepted the job. It is not finished, and it can still fail. Read the address under Location until it says succeeded.'],
   ] },
   message: {
-    title: 'A message has two homes', rows: [
+    title: 'Where a chat message is stored', rows: [
       ['1. Send', 'Farid writes to Mona', 'The message goes to the <b>chat service</b> of Teams, in Azure. This is the live message that both of them see.', 'var(--ac)'],
       ['2. Copy', 'Exchange gets a copy', 'It lies in a <b>hidden folder</b> of both mailboxes. For a channel, it is the group mailbox. Users cannot open that folder.', 'var(--ac)'],
       ['3. Use', 'Purview works with the copy', 'Compliance staff search it with eDiscovery. Deleting it from a mailbox does not change the chat.', 'var(--ok)'],
@@ -32,7 +32,7 @@ const data = {
     end: 'So "gone from Teams" and "cannot be found any more" are two different things.',
   },
   search: {
-    title: 'The missing file from a chat', q: 'Kira needs the price list that a colleague shared in a group chat in spring. The colleague left the company. This case is made up.',
+    title: 'Find a file from a chat', q: 'Kira needs the price list that a colleague shared in a group chat in spring. The colleague left the company. This case is made up.',
     rows: [
       ['Kira says: "It was in Teams, so it must be in the team site."', ['Was it a channel?', 'No, a <b>group chat</b>. A chat has no team and no site'], 'Drop the team site. Ask who shared the file.'],
       ['The colleague who left shared it.', ['Every member of the chat has a copy?', 'No. The file exists once, in the <b>OneDrive of the sender</b>', 'The others only had access'], 'Go to the OneDrive of the person who left.'],
@@ -198,7 +198,7 @@ ${table(GONE, [['<b>A person\'s account</b>', 'In the end their OneDrive, with c
 <li><b>Limits:</b> 250 GB for a file, 25 TB for a site. The organization has 1 TB plus 10 GB for each eligible license.</li>
 <li><b>Mailbox types in retention:</b> ${c('UserMailbox')} for chats, ${c('GroupMailbox')} for standard and private channels, ${c('SubstrateGroup')} for shared channels.</li>
 <li>${c('MailUser')} is for people whose mailbox is on your own servers.</li></ul></div></details>` },
-    { id: 'tools', title: 'Three modules, one grammar', covers: [1], html: `
+    { id: 'tools', title: 'Three PowerShell modules', covers: [1], html: `
 <p class="lede">PowerShell asks or changes many things at once, on a schedule, and reaches settings that no admin center shows. Pick the module by what you want to touch.</p>
 ${table(MOD, [['<b>Best for</b>', 'Teams, channels, members, <b>policies</b>, voice', '<b>Groups:</b> creation, names, expiration, restore. Also licenses and reviews', 'The group in <b>Outlook</b>'], ['<b>Install-Module</b>', c('MicrosoftTeams'), c('Microsoft.Graph'), c('ExchangeOnlineManagement')], ['<b>Sign in</b>', c('Connect-MicrosoftTeams'), c('Connect-MgGraph -Scopes "..."'), c('Connect-ExchangeOnline')], ['<b>Looks like</b>', `${c('Get-Team')}, ${c('Get-Cs...')}`, `${c('Get-Mg...')}, ${c('Get-MgBeta...')}`, c('Get-UnifiedGroup')], ['<b>What you may do</b>', 'Your admin role', 'Your role <b>and</b> the scopes', 'Your admin role']])}
 <div class="callout trap"><b>Role and scope</b> A scope is a permission that you ask for when you sign in to Graph. A Teams Administrator without the right scope gets "not enough privileges".</div>

@@ -112,7 +112,7 @@ export const GRIDS = [
       { label: 'An employee who dials in by phone enters without waiting.', cells: [pick(['Yes', 'No'], 1, 'People on the phone have their own switch, and it is off.')] },
       { label: 'Rosa could let everyone skip the lobby in the meeting options.', cells: [pick(['Yes', 'No'], 0, 'The policy only suggests a lobby value. No template and no label holds it.')] },
     ] },
-  { id: 'ms-accountsteps', topic: 'accountsteps', title: 'Give a phone menu its number', obj: '3-2b', dom: 3, mins: 3, type: 'grid', dnd: true,
+  { id: 'ms-accountsteps', topic: 'accountsteps', title: 'Assign a number to an auto attendant', obj: '3-2b', dom: 3, mins: 3, type: 'grid', dnd: true,
     brief: 'An auto attendant needs a resource account with a number from Microsoft. The number and the licenses are already in the tenant. Put the four steps in order. Two steps do not belong.',
     cols: ['Order', 'Step'],
     rows: (o => [
@@ -143,7 +143,7 @@ export const SETS = [
       { s: 'Solution: You remove the usage All calls from the Global voice routing policy. Does this meet the goal?', ok: true, why: 'Teams finds no route any more, and falls back to the Calling Plan of the user.' },
       { s: 'Solution: You create a voice routing policy without usages, and assign it to the 80 users. Does this meet the goal?', ok: true, why: 'A policy that is assigned to a user beats Global. It holds no route, so the calls leave through the Calling Plan.' },
     ] },
-  { id: 'ninethousand', title: 'Nine thousand with chat', obj: '3-1b',
+  { id: 'ninethousand', title: 'A large event with chat', obj: '3-1b',
     stem: '<p>Tailwind Traders plans an event for <b>9,000 employees</b>. The managing director speaks, and the employees should be able to <b>chat and react</b>.</p><p>The organizer has Microsoft 365 Business Premium. The events policy allows both kinds of events, and attendee chat is set to Optimized. The licenses you need can be bought at any time.</p>',
     goal: 'All 9,000 employees must be able to attend, chat, and react.',
     items: [

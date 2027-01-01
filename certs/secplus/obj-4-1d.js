@@ -10,7 +10,7 @@ const data = {
     know: ['Say why an input check belongs on the server', 'Choose the right attributes for a session cookie', 'Put the steps after a leaked key in the right order', 'Explain what code signing proves, and what it does not', 'Pick the decoy that fits: honeypot, honeynet, honeyfile, honeytoken, or canary account'],
   },
   example: {
-    title: 'A book review with something extra', q: 'The shop lets customers write reviews. One review looks odd. This case is made up.', rows: [
+    title: 'A script in a review', q: 'The shop lets customers write reviews. One review looks odd. This case is made up.', rows: [
       ['The review reads: <code>Great book &lt;script&gt;...&lt;/script&gt;</code>', 'A review is text. But a browser runs whatever stands between script tags, for <b>every</b> visitor of the page.', 'Treat it as an attack: cross-site scripting.'],
       ['The form allows any 2,000 characters.', 'Can an allow list help here? Only partly: reviews need quotes and signs. A list of digits would be too strict.', 'Limit the length and the type, on the server.'],
       ['The page prints the review exactly as it was typed.', 'This is the real hole. If <code>&lt;</code> is shown as a <b>character</b>, it can\'t start a script.', 'Encode the text when it is shown (output encoding).'],
@@ -54,11 +54,11 @@ const data = {
     ],
   },
   leak: {
-    title: 'A key was pushed to a public repository. In which order?', steps: ['Revoke the key and make a new one', 'Search the logs for its use', 'Remove the key from the code', 'Clean the history if it is needed', 'Keep the new key in a vault'],
+    title: 'Order the steps after a leaked key', steps: ['Revoke the key and make a new one', 'Search the logs for its use', 'Remove the key from the code', 'Clean the history if it is needed', 'Keep the new key in a vault'],
     notes: ['Only this makes copies useless.', 'Did somebody already use it?', 'So that nobody copies it again.', 'Old versions still hold the line.', 'The code asks for it when it runs.'],
   },
   decoys: {
-    title: 'Name the decoy', items: [
+    title: 'Which deception tool is it?', items: [
       { q: 'A fake server with an open file share. Nothing real is on it.', o: ['Honeyfile', 'Honeypot', 'Canary account', 'Honeynet'], a: 1, why: 'A honeypot is one fake system. It rings when somebody connects.' },
       { q: 'A file called salaries-2027.xlsx that sends an alert when it is opened.', o: ['Honeyfile', 'Honeypot', 'Honeynet', 'Canary account'], a: 0, why: 'It is a file, so honeyfile is the exact word.' },
       { q: 'Twelve fake servers and PCs that look like a branch office.', o: ['Honeytoken', 'Honeypot', 'Honeyfile', 'Honeynet'], a: 3, why: 'Several honeypots in one network are a honeynet. You can watch how an intruder moves.' },
@@ -94,7 +94,7 @@ const data = {
       ['Alerts from decoys are always about outsiders', false, 'An insider can trigger it too. The point is the reason for the visit, not the person.'],
     ],
   },
-  shop: { title: 'The workshop: repair the shop and set a trap', end: 'The key is made up. The code is shortened to the lines that matter.' },
+  shop: { title: 'Practice: fix the code and set a decoy', end: 'The key is made up. The code is shortened to the lines that matter.' },
   recall: { id: '41d', items: [
     ['Why is an allow list better than a block list for input?', 'You know what good input looks like. You can never list everything bad, so a block list always has a hole.'],
     ['What do Secure, HttpOnly, and SameSite each protect against?', ['Three different thieves:', '<b>Secure:</b> somebody who listens on the network', '<b>HttpOnly:</b> a script on the page', '<b>SameSite:</b> another website']],
@@ -210,7 +210,7 @@ ${T(['Decoy', 'What it is', 'Rings when', 'Example'], [
 <li><b>Disruption</b> means that false targets also cost the attacker time and make them doubt what is real.</li>
 <li><b>It warns, it does not protect.</b> Patches and firewalls are still needed.</li></ul>
 <div data-w="pick" data-d="decoys"></div>` },
-    { id: 'shop', title: 'Repair the shop, and set the trap', covers: [0, 1, 2], html: `
+    { id: 'shop', title: 'Practice: secure the code, and set a decoy', covers: [0, 1, 2], html: `
 <p class="lede">Four jobs for one afternoon. Choose, watch the code change, and let the tests show whether it holds.</p>
 <div data-w="workshop" data-d="shop"></div>` },
   ],

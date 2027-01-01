@@ -16,7 +16,7 @@ const data = {
     ],
   },
   lastoctet: {
-    title: 'Take an address apart', q: 'Find the network, the broadcast, and the hosts of <code>172.20.5.220/27</code>.',
+    title: 'Find the network of an address', q: 'Find the network, the broadcast, and the hosts of <code>172.20.5.220/27</code>.',
     rows: [
       ['<code>/27</code>', '24 bits fill three octets. 27 - 24 = 3 bits are left: 128 + 64 + 32 = 224.', 'Mask: 255.255.255.224'],
       ['The mask octet is 224.', '256 - 224 = 32. So a subnet starts every 32 addresses.', 'Count: 0, 32, 64, 96, 128, 160, <b>192</b>, <b>224</b>'],
@@ -42,7 +42,7 @@ const data = {
     ],
   },
   thirdoctet: {
-    title: 'When the cut is in the third octet', q: 'The same method for <code>10.44.77.10/20</code>. Only the octet changes.',
+    title: 'A mask in the third octet', q: 'The same method for <code>10.44.77.10/20</code>. Only the octet changes.',
     rows: [
       ['<code>/20</code>', '16 bits fill two octets. 4 bits are in the third: 128 + 64 + 32 + 16 = 240.', 'Mask: 255.255.240.0'],
       ['The mask octet 240 is the <b>third</b> one.', '256 - 240 = 16. Look at 77 now, not at the 10.', 'Count in the third octet: 0, 16, 32, 48, <b>64</b>, <b>80</b>'],

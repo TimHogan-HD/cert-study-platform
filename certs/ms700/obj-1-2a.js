@@ -12,7 +12,7 @@ const data = {
     know: ['Pick the least role for a job, in Teams and around it', 'Say whether E3 is enough, and what to add if not', 'Name the portal that owns a setting', 'Choose the right kind of alert, and explain why one stays silent'],
   },
   example: {
-    title: 'The technician who wants everything', q: 'A technician looks after the desk phones in all 40 shops. He asks for the role Teams Administrator, "to be safe". This case is made up.',
+    title: 'Choose an admin role', q: 'A technician looks after the desk phones in all 40 shops. He asks for the role Teams Administrator, "to be safe". This case is made up.',
     rows: [
       ['He restarts phones, updates them, and gives them their settings.', ['Teams Administrator can do all of that', 'But what else comes with it?'], 'List the tasks first, and forget the role he named.'],
       ['All three tasks are about devices. None is about a person or a call.', 'Then the role with "device" in its name should cover them. Is anything missing?', 'Compare the list with <b>Teams Device Administrator</b>.'],

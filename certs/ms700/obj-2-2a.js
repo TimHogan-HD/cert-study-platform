@@ -13,7 +13,7 @@ const data = {
     know: ['Recommend a channel type, and say what cannot be changed later', 'Create, rename, delete, and restore a channel, and explain a name that is taken', 'Find the level that holds a setting: policy, team, or channel', 'Write a Teams policy for private and shared channels', 'Add, promote, and remove people in a private or shared channel'],
   },
   example: {
-    title: 'A channel for the shop refit', q: 'Omar asks for a channel in Shop Floor. A designer from marketing and two builders from another company must take part. This case is made up.',
+    title: 'Choose a channel type', q: 'Omar asks for a channel in Shop Floor. A designer from marketing and two builders from another company must take part. This case is made up.',
     rows: [
       ['The designer works at Contoso, but is not in the team Shop Floor.', ['Add the designer to the team?', 'That opens every standard channel, with its files', 'Too much for one refit'], 'Cross out standard and private. Both need team membership.'],
       ['The builders have Microsoft 365 at their own company.', ['Invite them as guests?', 'Guests are refused in shared channels', 'Their own accounts are accepted'], 'Do not make guest accounts. Plan direct connect with their company.'],
@@ -22,7 +22,7 @@ const data = {
     end: 'ask who must get in and with which account. That leaves one type, and only then look at the features.',
   },
   decide: {
-    title: 'Four questions, in this order', rows: [
+    title: 'Four questions to choose a channel type', rows: [
       ['1', 'Must people get in who are not in the team?', 'Colleagues, or a partner with their own accounts: <b>shared</b>. If not, go on.', 'var(--d3)'],
       ['2', 'Must some of the team stay out?', 'Only a part of the team, with or without guests: <b>private</b>. If not, go on.', 'var(--d1)'],
       ['3', 'Is it for the whole team?', '<b>Standard</b>. Also the only type with moderation and with Planner.', 'var(--d2)'],
@@ -134,7 +134,7 @@ export default {
   id: '2-2a', minutes: 55, widgets: { channelplan, levels },
   summary: 'Recommend the right channel type, and run channels: create and delete them, find the level of a setting, write the Teams policy, and manage members.',
   sections: [
-    { id: 'types', title: 'Three types, three lists', covers: [0], html: `
+    { id: 'types', title: 'Three types of channel', covers: [0], html: `
 <p class="lede">A channel is a part of a team for one topic. Its type is fixed on the first day, so the choice comes before everything else.</p>
 <div data-w="steps" data-d="decide"></div>
 <div data-w="worked" data-d="example"></div>

@@ -28,7 +28,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Three paths, one repair', q: 'This case is made up. The laptop of Leo, a web designer, is taken over. The map shows <b>three paths</b> from it to a store of payment keys. What do you remove?',
+    title: 'Read an attack path', q: 'This case is made up. The laptop of Leo, a web designer, is taken over. The map shows <b>three paths</b> from it to a store of payment keys. What do you remove?',
     rows: [
       ['Three paths. Leo\'s account is in the first one.', 'The first thought is to disable Leo. That stops one path. The other two use accounts that also signed in on this laptop.', 'Do not start at the laptop. <b>Read backwards from the target.</b>'],
       ['All three paths end the same way: the group Web team <b>has permissions to</b> the store.', 'The paths differ at the start and share the last step. One cut there closes all three.', 'Before you cut, ask who needs this connection.'],
@@ -98,7 +98,7 @@ const data = {
     end: '<b>Impacted</b> means it has happened: investigate. <b>Exposed</b> means it could happen: repair.',
   },
   actors: {
-    title: 'Names of attackers follow the weather', cap: 'Tap a name to see what it stands for.', testcap: 'Say what each name stands for, then tap to check.',
+    title: 'How Microsoft names attackers', cap: 'Tap a name to see what it stands for.', testcap: 'Say what each name stands for, then tap to check.',
     items: [
       { front: 'Typhoon', sub: 'China', back: 'means a group linked to China.', color: C.cut, cat: 'State' }, { front: 'Blizzard', sub: 'Russia', back: 'means a group linked to Russia.', color: C.cut, cat: 'State' },
       { front: 'Sandstorm', sub: 'Iran', back: 'means a group linked to Iran.', color: C.cut, cat: 'State' }, { front: 'Sleet', sub: 'North Korea', back: 'means a group linked to North Korea.', color: C.cut, cat: 'State' },

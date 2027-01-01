@@ -12,7 +12,7 @@ const data = {
     know: ['Turn a weakness into a complete risk sentence', 'Score a risk before and after its controls', 'Name the person who owns a risk, and say why it is seldom IT', 'Choose between transfer, accept, avoid, and mitigate', 'Keep a risk register alive with reviews'],
   },
   loop: {
-    title: 'The way of a risk, from worry to review', rows: [
+    title: 'The risk management process', rows: [
       ['1 Identify', 'What do we have, and what could happen to it?', 'List the assets. Give each one an owner. Write the risk as a sentence.', C.find],
       ['2 Assess', 'How bad is it?', 'Score likelihood and impact, and put the risk into a category.', C.rate],
       ['3 Analyze', 'Who owns it, and what protects us already?', 'Name one owner. Then score again, with the controls that work today.', C.own],
@@ -58,7 +58,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Tablets without a PIN', q: 'A check shows that the tablets of the sales team open without a PIN. Watch how this becomes an entry in the register.',
+    title: 'Write a risk register entry', q: 'A check shows that the tablets of the sales team open without a PIN. Watch how this becomes an entry in the register.',
     rows: [
       ['"The tablets have no PIN."', 'That is only a weakness. Who could use it, and what would follow?', 'Write: "Because the tablets have no PIN, <b>a thief</b> could read customer data, <b>and we would lose customers</b>."'],
       ['About two tablets are lost every year. A leak would cost about $60,000.', 'Twice a year is level 4 on the scale. $60,000 is level 3.', 'Score before controls: 4 x 3 = <b>12</b>, medium.'],

@@ -19,7 +19,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A patient list goes to the wrong place', q: 'At Lakeside Clinics, an assistant tries to mail a patient list to a private address. This case is made up.',
+    title: 'A blocked patient list', q: 'At Lakeside Clinics, an assistant tries to mail a patient list to a private address. This case is made up.',
     rows: [
       ['<code>dlp01 BLOCK user=k.dorn label=Restricted match=patient_id count=212</code>', 'The mail was stopped. It worked because the file carried a <b>label</b> that the system can read.', 'Nothing left the clinic. Now ask who has to act.'],
       ['The file came from the patient database.', 'Who can judge what 212 patient names would mean outside? Not IT.', 'The <b>data owner</b>, the head of care, judges the harm.'],
@@ -65,7 +65,7 @@ const data = {
     ],
   },
   chain: {
-    title: 'A breach at the bottom of the chain', intro: 'Attackers copy salary files from CloudNorth. The news has to travel up, one contract at a time.',
+    title: 'Breach notification from a subprocessor', intro: 'Attackers copy salary files from CloudNorth. The news has to travel up, one contract at a time.',
     lanes: ['CloudNorth', 'PayWell', 'Birchline', 'Authority'], scen: [{ name: 'Breach', steps: [
       { a: 0, b: 1, l: 'Data stolen', t: 'The <b>subprocessor</b> tells the company that hired it. It normally does not know whose staff is in the files.' },
       { a: 1, b: 2, l: 'Your staff is affected', t: 'The <b>processor</b> tells the controller without undue delay. It stays fully liable to Birchline, even though CloudNorth made the mistake.' },
@@ -120,7 +120,7 @@ const data = {
     ],
   },
   dispose: {
-    title: 'Is it really gone?', buckets: ['Can come back', 'Gone'], items: [
+    title: 'Is the data really deleted?', buckets: ['Can come back', 'Gone'], items: [
       ['File deleted, recycle bin emptied', 'Can come back', 'Only the entry is gone. The content stays until it is overwritten.'],
       ['Hard disk degaussed', 'Gone', 'The magnetic data is destroyed, and the drive too.'],
       ['SSD degaussed', 'Can come back', 'Chips do not care about a magnet.'],
@@ -172,7 +172,7 @@ ${T(['Role', 'What it does', 'Example'], [
 <li><b>One company, two roles:</b> PayWell is a processor for Birchline, but the controller for its own staff.</li></ul>
 <div data-w="ask" data-d="askOwner"></div>
 <div data-w="worked" data-d="example"></div>` },
-    { id: 'duty', title: 'Hand out the jobs', covers: [0], html: `
+    { id: 'duty', title: 'Practice: assign the roles', covers: [0], html: `
 <p class="lede">For each job, ask: is this a decision, care for the content, work on the systems, or daily use?</p>
 <div data-w="duty" data-d="duty"></div>
 <h3>When something goes wrong further down</h3>

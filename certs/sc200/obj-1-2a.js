@@ -19,7 +19,7 @@ const data = {
     ],
   },
   example: {
-    title: 'From a job to a role', q: 'A new <b>team lead</b> hands out incidents to the others each morning, and once a week corrects the text in a workbook. Which roles do they need?',
+    title: 'Choose a role', q: 'A new <b>team lead</b> hands out incidents to the others each morning, and once a week corrects the text in a workbook. Which roles do they need?',
     rows: [
       ['The words "team lead"', 'A lead sounds like a big role. But a title is not a list of actions, and roles know only actions.', 'Write down the actions: <b>assign incidents</b>, <b>change a workbook</b>.'],
       ['Assign incidents', 'Reader can only look. Going up from there, Responder is the first role with a Yes.', 'Take <b>Responder</b>.'],

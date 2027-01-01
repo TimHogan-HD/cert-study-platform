@@ -14,7 +14,7 @@ const data = {
     know: ['Plan the policies for a wall between departments, in both directions', 'Find out why a barrier does nothing', 'Handle teams and chats that are older than the barrier', 'Choose between barriers, communication compliance, insider risk, and DLP'],
   },
   example: {
-    title: 'How many policies does it take?', q: 'Contoso wants Finance apart from Marketing, and Finance apart from Support. Marketing and Support may talk. How many policies are needed? This case is made up.',
+    title: 'Count barrier policies', q: 'Contoso wants Finance apart from Marketing, and Finance apart from Support. Marketing and Support may talk. How many policies are needed? This case is made up.',
     rows: [
       ['Two walls: Finance and Marketing, Finance and Support', ['Each wall has two sides', 'So first I think of four policies'], 'Write down each side: F to M, M to F, F to S, S to F.'],
       ['Finance appears twice as the first side', ['A segment can have only <b>one</b> policy', 'But a policy can block several segments'], 'Put both into one: Finance blocks Marketing <b>and</b> Support.'],
@@ -67,7 +67,7 @@ const data = {
     ['Bullying, card numbers, a leaver with 4,000 downloads: which tools?', ['<b>Bullying:</b> communication compliance', '<b>Card numbers:</b> DLP', '<b>The leaver:</b> insider risk management']],
   ] },
   path: {
-    title: 'From a department name to a wall', rows: [
+    title: 'How an information barrier is built', rows: [
       ['1', 'Attribute', 'Fill in a property for everybody in Entra ID, such as Department. Use the same property for all segments.', 'var(--c-blue)'],
       ['2', 'Directory', 'Teams admin center: switch on <b>scoped directory search</b>, then wait 24 hours. Check that audit logging is on.', 'var(--c-blue)'],
       ['3', 'Segments', 'Purview portal, <b>Information Barriers &gt; Segments &gt; New segment</b>. A segment is a filter, such as Department is Finance.', 'var(--c-violet)'],
@@ -92,7 +92,7 @@ const data = {
   modes: '# a team from before the barrier (Exchange Online)\nSet-UnifiedGroup -Identity "Winter Catalog" -InformationBarrierMode Implicit\n\n# barriers in SharePoint and OneDrive, together\nSet-SPOTenant -InformationBarriersSuspension $false',
   proof: '# do the policies stand between these two?\nGet-ExoInformationBarrierRelationship -RecipientId1 farid.nasser@contoso.com `\n  -RecipientId2 hugo.martin@contoso.com',
   shell: {
-    title: 'Try it: build a wall with PowerShell', tasks: [
+    title: 'Try it: build a barrier with PowerShell', tasks: [
       { id: '12d-seg', t: 'Segments', q: 'The segment Finance exists. Make the segment <b>Marketing</b> for everybody whose department is Marketing.', setup: 'New-OrganizationSegment -Name "Finance" -UserGroupFilter "Department -eq \'Finance\'"', s: 'New-OrganizationSegment -Name "Marketing" ', a: 'New-OrganizationSegment -Name "Marketing" -UserGroupFilter "Department -eq \'Marketing\'"', hint: 'The filter is a text: <code>-UserGroupFilter "Department -eq \'Marketing\'"</code>. Single quotes go inside the double ones.', note: 'Choose the name with care. The name of a segment cannot be changed.' },
       { id: '12d-one', t: 'First side', q: 'Make the policy <b>Finance-Marketing</b>: Finance may not talk to Marketing. Leave it <b>inactive</b>.', setup: 'New-OrganizationSegment -Name "Finance" -UserGroupFilter "Department -eq \'Finance\'"\nNew-OrganizationSegment -Name "Marketing" -UserGroupFilter "Department -eq \'Marketing\'"', s: 'New-InformationBarrierPolicy -Name "Finance-Marketing" ', a: 'New-InformationBarrierPolicy -Name "Finance-Marketing" -AssignedSegment "Finance" -SegmentsBlocked "Marketing" -State Inactive', hint: '<code>-AssignedSegment</code> is the side the policy belongs to. <code>-SegmentsBlocked</code> is the other one. End with <code>-State Inactive</code>.', note: 'Inactive is a good start. First make all policies, then switch them on together.' },
       { id: '12d-two', t: 'Second side', q: 'One side alone is not supported. Make the policy <b>Marketing-Finance</b> for the other direction, inactive again.', setup: 'New-OrganizationSegment -Name "Finance" -UserGroupFilter "Department -eq \'Finance\'"\nNew-OrganizationSegment -Name "Marketing" -UserGroupFilter "Department -eq \'Marketing\'"\nNew-InformationBarrierPolicy -Name "Finance-Marketing" -AssignedSegment "Finance" -SegmentsBlocked "Marketing" -State Inactive', s: 'New-InformationBarrierPolicy -Name "Marketing-Finance" ', a: 'New-InformationBarrierPolicy -Name "Marketing-Finance" -AssignedSegment "Marketing" -SegmentsBlocked "Finance" -State Inactive', hint: 'The same command as before, with the two segments swapped.', note: 'Two segments, two policies. Nobody notices anything yet.' },
@@ -107,7 +107,7 @@ export default {
   id: '1-2d', minutes: 55, widgets: { barrierboard },
   summary: 'Keep departments apart with information barriers, and know when communication compliance, insider risk management, or DLP is the right tool.',
   sections: [
-    { id: 'wall', title: 'A wall between departments', covers: [0], html: `
+    { id: 'wall', title: 'What a barrier blocks', covers: [0], html: `
 <p class="lede">Some people in one company may not talk to each other. In a bank, for example, traders and researchers. <b>Information barriers</b> build that wall.</p>
 <ul><li><b>Segment:</b> a group of people with the same property, such as Department is Finance.</li>
 <li><b>Policy:</b> what one segment may not do, or may only do.</li>
@@ -183,7 +183,7 @@ ${row(ORG, '<b>MultiSegment</b>', '5,000', 'Up to 10')}
 <li><code>Stop-InformationBarrierPoliciesApplication</code> stops a running job. It does not undo what is done.</li>
 <li>Filters can also use <code>MemberOf</code>, <code>Company</code>, or <code>ExtensionAttribute1</code> to <code>15</code>.</li>
 <li>Each person in a segment with a policy needs a license. Information barriers are one of the Purview features of Microsoft 365 E5.</li></ul></div></details>` },
-    { id: 'said', title: 'Communication compliance: what people say', covers: [1], html: `
+    { id: 'said', title: 'Communication compliance', covers: [1], html: `
 <p class="lede"><b>Communication compliance</b> looks for harmful messages and shows them to a reviewer. It blocks nobody by itself.</p>
 <ol><li><b>Find:</b> the policy reads messages every hour. Text from Teams shows up after about 1 hour.</li>
 <li><b>Review:</b> a person reads the match. Names are hidden behind a code at first.</li>
@@ -211,7 +211,7 @@ ${row(CC, '<b>Copilot interactions</b>', 'Risky prompts and answers', '100%')}
 <li>You cannot rename a policy, or make one with PowerShell.</li>
 <li>The policy for reported messages can take up to 30 days to appear. You can change only its reviewers.</li>
 <li>If the reporter joined the chat after the message was sent, the message cannot be removed.</li></ul></div></details>` },
-    { id: 'did', title: 'Insider risk: what people do', covers: [1], html: `
+    { id: 'did', title: 'Insider risk management', covers: [1], html: `
 <p class="lede"><b>Insider risk management</b> does not read opinions. It adds up actions, such as downloads and copies, and raises an alert when they look like a leak.</p>
 <div class="callout trap"><b>First a trigger, then a score</b> Being in a policy changes nothing. The score starts only after a <b>triggering event</b>, such as a resignation date or a serious DLP alert.</div>
 <div class="scroll"><table class="t stk">${head(IR)}<tbody>

@@ -7,7 +7,7 @@ const data = {
     know: ['Sort a control under confidentiality, integrity, or availability', 'Judge which of two weaknesses to fix first', 'Explain what a certificate adds to encryption', 'Choose between RADIUS, TACACS+, LDAP, and SAML', 'Explain why IoT, OT, and guests get their own segments'],
   },
   riskwork: {
-    title: 'Two flaws, time for one', q: 'A scan finds a flaw in the VPN gateway, and one in a lab server. Your team can fix one today. Which one? (A made-up case.)',
+    title: 'Choose which flaw to fix', q: 'A scan finds a flaw in the VPN gateway, and one in a lab server. Your team can fix one today. Which one? (A made-up case.)',
     rows: [
       ['The VPN gateway has an unpatched flaw. It faces the Internet.', 'The flaw is the <b>vulnerability</b>. The <b>threat</b> is anyone on the Internet who looks for it.', 'Likelihood: high.'],
       ['Working attack code for it is public.', 'That code is the <b>exploit</b>. Nobody has used it on us, but that says nothing about tomorrow.', 'Likelihood: higher still.'],

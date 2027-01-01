@@ -58,7 +58,7 @@ const data = {
     ],
   },
   mediawork: {
-    title: 'Link two closets', q: 'Two closets in one long factory hall, 250 m apart. The link must run at 10 Gbps. (A made-up case.)',
+    title: 'Choose a cable for a long link', q: 'Two closets in one long factory hall, 250 m apart. The link must run at 10 Gbps. (A made-up case.)',
     rows: [
       ['250 m at 10 Gbps.', 'Cat 6a does 10 Gbps. But copper ends at <b>100 m</b>.', 'Fiber.'],
       ['Multimode or single-mode?', 'Single-mode also works, but its modules cost more. 10GBASE-SR reaches 300 m on OM3 multimode.', 'OM3 fiber with 10GBASE-SR.'],

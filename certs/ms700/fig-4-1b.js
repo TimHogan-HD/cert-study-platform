@@ -23,7 +23,7 @@ const CASES = [
 export function reportdesk(el) {
   let cur = 0, s = {};
   const done = new Set();
-  el.innerHTML = `<div class="fig mon l41b" data-noacr><div class="bar"><b>The report desk</b><span class="hintx">Six questions, eight reports</span></div>
+  el.innerHTML = `<div class="fig mon l41b" data-noacr><div class="bar"><b>Choose the right report</b><span class="hintx">Six questions, eight reports</span></div>
 <div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Questions">${CASES.map((c, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${c.t}</span></button>`).join('')}</div><div class="dstk kq-q">${CASES.map((c, i) => `<div data-q="${i}"><p>${c.q}</p></div>`).join('')}</div></div>
 <div class="mon-s"><h4>1. Which report can answer it?</h4><div class="l41b-r" role="radiogroup" aria-label="Report">${REPORTS.map(([k, n, w]) => `<button role="radio" data-r="${k}">${n}<small>${w}</small></button>`).join('')}</div></div>
 <div class="dstk mon-v"><div data-v=""><p class="mon-no">Open a report. You can look at as many as you like.</p></div>${REPORTS.map(([k, , , cols, rows, note]) => `<div data-v="${k}"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(([h, ...c]) => `<tr><th scope="row">${h}</th>${c.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table><p>${note}</p></div>`).join('')}</div>

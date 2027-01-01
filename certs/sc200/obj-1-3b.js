@@ -45,7 +45,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A new service on a server', q: 'Attackers like to install a service, because it can start by itself after a restart. In this made-up case, 30 servers send the set <b>Minimal</b>. Contoso wants event <b>4697</b>, service installed.',
+    title: 'Collect one extra event', q: 'Attackers like to install a service, because it can start by itself after a restart. In this made-up case, 30 servers send the set <b>Minimal</b>. Contoso wants event <b>4697</b>, service installed.',
     rows: [
       ['There is no 4697 in <code>SecurityEvent</code>.', 'Tempting: change the event set. But does Windows write the event at all? No set can send what does not exist.', 'Install a harmless test service on one server and look in its own Security log.'],
       ['The event is there, on the server.', ['So it is lost at the filter. Two ways to bring it:', '<b>Common</b> contains 4697, but also every sign-out of 30 servers, and nobody asked for those', '<b>A small filter</b> brings only 4697'], 'Keep Minimal, and add a second small rule.'],

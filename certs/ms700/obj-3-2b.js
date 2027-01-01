@@ -39,7 +39,7 @@ const data = {
     ['3', 'Neither?', 'Then the flow for business hours plays.', 'var(--ac)'],
   ], end: 'The clock is the time zone of the auto attendant, not that of the caller.' },
   example: {
-    title: 'Why do customers land at a stranger?', q: 'Callers should press 9 for Sales, or type the name of a person. Some who type "Will" reach the Sales queue at once. This case is made up.',
+    title: 'Callers reach the wrong person', q: 'Callers should press 9 for Sales, or type the name of a person. Some who type "Will" reach the Sales queue at once. This case is made up.',
     rows: [
       ['The menu has key 9 for Sales, and also dial by name.', ['Is somebody called Will in Sales?', 'It happens to other names too'], 'Look at the keys, not at the people.'],
       ['On a phone, W is on key <b>9</b>.', 'Teams compares keys first. The first letter of Will already is a menu choice, so the search never starts.', 'Do not mix menu keys with a search.'],
@@ -121,7 +121,7 @@ export default {
   id: '3-2b', minutes: 60, widgets: { flowlab, whorings },
   summary: 'Build a phone menu and a waiting line that never lose a caller. Give them accounts and numbers, choose who rings, and decide what happens at night, on holidays, and when nobody can answer.',
   sections: [
-    { id: 'two', title: 'Two machines, two jobs', covers: [0], html: `
+    { id: 'two', title: 'Auto attendants and call queues', covers: [0], html: `
 <p class="lede">An <b>auto attendant</b> is a phone menu: "for Sales, press 1". A <b>call queue</b> is a waiting line in front of a group of people.</p>
 ${table(T, ['<b>Job</b>', 'Decides where the call goes', 'Holds the call until a person answers'], ['<b>Knows hours and holidays</b>', '<b>Yes</b>', '<b>No</b>'], ['<b>Menu, speech, search by name</b>', 'Yes', 'No'], ['<b>Rings people</b>', 'Only by passing the call to one', 'Up to 200 agents'], ['<b>Music while you wait</b>', 'No', 'Yes'], ['<b>When it goes wrong</b>', 'The operator', 'Overflow, timeout, no agents'], ['<b>Page</b>', 'Voice &gt; Auto attendants', 'Voice &gt; Call queues'])}
 <div data-w="ask" data-d="askHours"></div>
@@ -221,7 +221,7 @@ ${table(['', 'Overflow', 'Timeout', 'No agents'], ['<b>Starts when</b>', 'Too <b
 <p class="lede">Now both machines together. Six callers try your phone menu. For each goal, say first which machine is to blame. Then change only what is needed.</p>
 <div data-w="flowlab"></div>
 <div data-w="pick" data-d="which"></div>` },
-    { id: 'lead', title: 'Let a team lead help', covers: [0], html: `
+    { id: 'lead', title: 'Authorized users', covers: [0], html: `
 <p class="lede">Shops change their greetings often. A team lead can do that without an admin role, if two things come together.</p>
 <ol><li><b>Authorized user:</b> the name of the person on this menu or queue, up to 15 each.</li>
 <li><b>Voice applications policy:</b> what these people may change. In Global, everything is off. Make a custom policy.</li></ol>

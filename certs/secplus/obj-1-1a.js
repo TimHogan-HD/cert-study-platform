@@ -40,7 +40,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A tablet is missing', q: 'A tablet for stock counts has been stolen from a Birchline store. The thief knows no PIN. The app on it was still signed in as <code>store2</code>.',
+    title: 'A stolen tablet', q: 'A tablet for stock counts has been stolen from a Birchline store. The thief knows no PIN. The app on it was still signed in as <code>store2</code>.',
     rows: [
       ['The storage is encrypted, and the screen was locked.', 'The thought "stolen, so the data is out" comes quickly. But who can read it without the PIN?', 'Confidentiality <b>most likely holds</b>. Still end the open session, in case someone gets past the lock.'],
       ['The stock list lives on the server. Another tablet shows it at once.', 'The device is gone, the service is not.', 'Availability holds. A lost device is a cost, not an outage.'],
@@ -49,7 +49,7 @@ const data = {
     end: 'ask all the questions one by one, and look for evidence for each. The loud problem is not always the real one.',
   },
   desk: {
-    title: 'The incident desk of Birchline Books', hint: 'Read, tap, decide', save: 'desk', rowq: 'Tap the line that proves it:', end: 'Names, addresses, and lines are made up. In the first three cases a goal is broken. In the last three, ask which step around the account it is about.',
+    title: 'Practice: six security incidents', hint: 'Read, tap, decide', save: 'desk', rowq: 'Tap the line that proves it:', end: 'Names, addresses, and lines are made up. In the first three cases a goal is broken. In the last three, ask which step around the account it is about.',
     cases: [
       { id: '11a-shop', t: 'Shop', mono: true, q: 'Customers complain about the online shop. What happened?', ctx: [['System', 'WEB-01'], ['Reported by', 'Lena Ortiz, sales']],
         rows: ['09:58 GET /books 200 OK 142 ms', '10:00 login user=n.patel result=success', '10:01 requests per second: 48,200 (normal: 40)', '10:02 GET /books 503 Service Unavailable'], want: [2, 3], miss: 'This line looks like a normal day. Look for something far from normal, or for an error.',
@@ -78,7 +78,7 @@ const data = {
     ],
   },
   depth: {
-    title: 'One false parcel notice meets five layers', rows: [
+    title: 'Defense in depth, layer by layer', rows: [
       ['Layer 1', 'Mail filter: missed', 'The sender is new and on no list, so the message reaches Sam in the warehouse.', C.warn],
       ['Layer 2', 'Training: missed', 'Sam expects a parcel and opens the link. This happens to everybody some day.', C.warn],
       ['Layer 3', 'Web filter: missed', 'The website is one hour old. The filter does not know it yet.', C.warn],
@@ -151,7 +151,7 @@ export default {
   data,
   widgets: { goaldesk: desk },
   sections: [
-    { id: 'cia', title: 'Three goals', covers: [1], html: `
+    { id: 'cia', title: 'Confidentiality, integrity, and availability', covers: [1], html: `
 <p class="lede">Confidentiality, integrity, and availability are the three goals of security. Together they are called <b data-noacr>CIA</b>.</p>
 ${T(['Goal', 'Question', 'Broken by', 'Protected by'], [
   ['<b>Confidentiality</b>', 'Who can <b>read</b> it?', 'A wrong permission, a stolen laptop, someone listening on the network', 'Encryption, access control, MFA'],
@@ -165,7 +165,7 @@ ${T(['Goal', 'Question', 'Broken by', 'Protected by'], [
 <p>One attack can break several goals. Ransomware is the best example:</p>
 <div data-w="ask" data-d="askRansom"></div>
 <div class="callout note"><b>The goals compete</b> Locking an account after three wrong passwords protects secrets. But now an attacker can lock people out on purpose, so it costs availability.</div>` },
-    { id: 'aaa', title: 'Who are you, and what may you do?', covers: [2], html: `
+    { id: 'aaa', title: 'Authentication, authorization, and accounting', covers: [2], html: `
 <p class="lede">AAA stands for three steps, always in this order. A fourth one comes before them.</p>
 ${T(['Step', 'Question', 'Lena at 08:02'], [
   ['Identification', 'Who do you say you are?', 'Types <code>l.ortiz</code>'],
@@ -187,7 +187,7 @@ ${T(['Step', 'Question', 'Lena at 08:02'], [
   ['<b>What it hides</b>', 'In its classic form only the password', 'The whole body of the message'],
   ['<b>The three steps</b>', 'Authentication and authorization come together', 'All three are separate'],
 ])}</div></details>` },
-    { id: 'deny', title: '"That was not me"', covers: [3], html: `
+    { id: 'deny', title: 'Non-repudiation', covers: [3], html: `
 <p class="lede"><b>Non-repudiation</b> means that a person can't credibly deny an action. The proof must convince a third party, also later.</p>
 ${T(['Proof', 'What it shows', 'Can one person deny it?'], [
   ['<b>Hash</b>', 'The file is unchanged', 'Yes. Anybody can make a hash'],
@@ -197,7 +197,7 @@ ${T(['Proof', 'What it shows', 'Can one person deny it?'], [
 ])}
 <p>Authentication convinces <b>the system</b>, now. Non-repudiation convinces <b>a judge</b>, next year.</p>
 <div data-w="ask" data-d="askShared"></div>` },
-    { id: 'desk', title: 'Six cases for you', covers: [1, 2, 3], html: `
+    { id: 'desk', title: 'Practice: six cases', covers: [1, 2, 3], html: `
 <p class="lede">Every case gives you evidence. Find the line that proves it, name what failed, and choose the control.</p>
 <div data-w="worked" data-d="example"></div>
 <div data-w="goaldesk" data-d="desk"></div>` },

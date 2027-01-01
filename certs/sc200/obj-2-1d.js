@@ -31,7 +31,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A database password was guessed', q: 'Alert: <b>Suspected successful brute force attack</b>, on a database in Azure. Brute force means trying one password after another. The login is <code>report-reader</code>. This case is made up.',
+    title: 'A brute force alert', q: 'Alert: <b>Suspected successful brute force attack</b>, on a database in Azure. Brute force means trying one password after another. The login is <code>report-reader</code>. This case is made up.',
     rows: [
       ['Thousands of failed sign-ins from 198.51.100.77, then one that worked.', 'Such guessing happens every day, so is this just noise? No. The last try <b>worked</b>, so somebody is inside.', 'Stop it at the resource: block the address in the firewall of the database.'],
       ['The address is blocked. The login still has the same password.', 'A new address costs the attacker nothing. What they really hold is the password.', 'Give the login a new password. Tell the owner of the reports, because the reports use it too.'],
@@ -213,7 +213,7 @@ export default {
   id: '2-1d', minutes: 55, widgets: { respond, planboard },
   summary: 'Go from an alert about a server, a key vault, or a storage account to the right first step. Then stop an app that keeps reading mail after the password was changed.',
   sections: [
-    { id: 'plans', title: 'No plan, no alert', covers: [0], html: `
+    { id: 'plans', title: 'Defender for Cloud plans', covers: [0], html: `
 <p class="lede">Microsoft Defender for Cloud protects what a company runs in Azure and other clouds. You pay per <b>plan</b>, and each plan watches one type of resource.</p>
 <ul><li><b>An attack looks different on each type:</b> guessed passwords on a server, or many secrets read at once in a vault.</li>
 <li><b>So each plan knows only its own type.</b> A step on anything else happens in silence.</li></ul>
@@ -266,7 +266,7 @@ ${table('Who may do what in Defender for Cloud', ['Role', 'See alerts', 'Dismiss
 <div class="callout trap"><b>Exam trap</b> <b>Trigger automated response</b> on a Defender for Cloud alert is not the automated investigation of Defender XDR.<ul>
 <li>It starts a <b>logic app</b>, a workflow that you built.</li>
 <li>To start one automatically, set up <b>workflow automation</b>. It reacts to alerts, recommendations, and changes in regulatory compliance.</li></ul></div>` },
-    { id: 'oauth', title: 'Apps that keep reading', covers: [1], html: `
+    { id: 'oauth', title: 'OAuth apps with access to data', covers: [1], html: `
 <p class="lede">Defender for Cloud Apps finds strange behavior of accounts, and risky apps that somebody has let in.</p>
 <div class="callout note"><b>A key of its own</b> An app is like a cleaning company that has a key to your office. A new key for you does not stop them. Take back theirs.</div>
 <div data-w="steps" data-d="why"></div>

@@ -19,7 +19,7 @@ const data = {
     ],
   },
   flow: {
-    title: 'The web server is taken over. How far does the attacker get?',
+    title: 'Flat and segmented networks',
     intro: 'WEB-01 stands in the screened subnet. fw01 allows exactly one way from there to the inside: to the shop database.',
     vb: [700, 260],
     nodes: [
@@ -37,7 +37,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A food company with one flat network', q: 'At Harbor Foods, every device sits in one network. An attacker used a camera to reach the file server. This case is made up.',
+    title: 'Split a flat network', q: 'At Harbor Foods, every device sits in one network. An attacker used a camera to reach the file server. This case is made up.',
     rows: [
       ['Cameras, laptops, file server, and packing machines share one network.', 'Any taken-over device reaches all others. A firewall at the internet never sees this traffic.', 'Make zones: cameras, staff, servers, machines. Put an <b>internal firewall</b> between them.'],
       ['Cameras only have to send pictures to one recorder.', 'Ask what it <b>must</b> reach, not what it might. That is one address, not the whole server zone.', 'One rule: cameras to the recorder. Everything else is denied.'],
@@ -126,7 +126,7 @@ const data = {
     ],
   },
   reduce: {
-    id: '32a-surface', title: 'Shrink the attack surface', q: 'WEB-01 runs only the shop. <b>Which entries can go, without breaking the shop?</b>', cols: ['Entry', 'What it is for'],
+    id: '32a-surface', title: 'Reduce the attack surface', q: 'WEB-01 runs only the shop. <b>Which entries can go, without breaking the shop?</b>', cols: ['Entry', 'What it is for'],
     rows: [
       { c: ['TCP 443', 'Web shop, for customers'], hit: false, why: 'This is the purpose of the server. It stays open, so protect it: patches and a web application firewall.' },
       { c: ['TCP 23', 'Telnet, "just in case"'], hit: true, why: 'Nobody needs it, and it sends passwords in plain text.' },
@@ -146,7 +146,7 @@ const data = {
     ],
   },
   fail: {
-    title: 'It breaks. What should happen?', items: [
+    title: 'Choose the failure mode', items: [
       { q: 'A firewall guards the card payment servers of a bank. Its software crashes.', o: ['Fail-open', 'Fail-closed', 'Fail soft', 'No plan needed'], a: 1, why: 'Card data that leaks can\'t be called back. A short outage is the smaller harm.' },
       { q: 'An inline IPS sits in the network of an intensive care unit. Its engine stops.', o: ['Fail-closed', 'Shut down the network', 'Fail-open, with an alarm', 'Fail-closed, with an alarm'], a: 2, why: 'Patient monitors must keep talking. The alarm matters, because nobody notices that inspection has stopped.' },
       { q: 'The web shop is overloaded. Orders must work, but product tips may disappear.', o: ['Fail soft', 'Fail-open', 'Fail-closed', 'Fail secure'], a: 0, why: 'The system drops the less important parts and keeps the main one going.' },

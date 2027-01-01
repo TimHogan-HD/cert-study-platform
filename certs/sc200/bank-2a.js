@@ -105,7 +105,7 @@ export const GRIDS = [
 ];
 
 export const SETS = [
-  { id: 'purge1500', title: 'A phish in 1,500 mailboxes', obj: '2-1a',
+  { id: 'purge1500', title: 'Remove a phishing email', obj: '2-1a',
     stem: '<p>Your company has Defender for Office 365 Plan 2, and all mailboxes are in Exchange Online. A phishing email arrived three days ago and is still in 1,500 inboxes. Your account can open Threat Explorer and has the <b>Search and Purge</b> role. A colleague with the same role is on duty.</p>',
     goal: 'Remove the message from all inboxes, in a way that lets users recover it themselves.',
     items: [

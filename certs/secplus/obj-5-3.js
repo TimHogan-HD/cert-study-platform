@@ -10,7 +10,7 @@ const data = {
     know: ['Pick the right request: RFI, RFP, RFQ, or EOI', 'Name an agreement by reading its clauses', 'Work out how much downtime an SLA allows', 'Say what a right to audit gives you', 'Spot what is missing in the rules for a penetration test'],
   },
   life: {
-    title: 'One vendor, from the first call to the last day', rows: [
+    title: 'The vendor management process', rows: [
       ['Ask', 'Information first, then offers', 'Birchline knows little about hosting, so it sends an RFI. Then it describes the problem in an RFP and asks for full offers.', C.ask],
       ['Check', 'Secrecy and due diligence', 'Before anybody shows plans, both sides sign an NDA. Then Priya reads reports, references, and the history of breaches.', C.check],
       ['Sign', 'Three papers', 'An MSA for the general terms, an SOW for the move of the shop, and an SLA for the promised availability.', C.sign],
@@ -53,7 +53,7 @@ const data = {
     ok: 'Each of the four can cost you later: a biased choice, a proof without value, a vendor that disappears, and data in unknown hands.',
   },
   example: {
-    title: 'Was the promise kept?', q: 'A mail provider promises 99.9% for each month. Its report for November says: "99.95%, all good." This case is made up.',
+    title: 'Check an SLA', q: 'A mail provider promises 99.9% for each month. Its report for November says: "99.95%, all good." This case is made up.',
     rows: [
       ['November has 30 days. The contract allows 0.1% downtime.', '30 days x 24 hours x 60 minutes are 43,200 minutes. 0.1% of that is 43.2.', 'Limit: <b>43.2 minutes</b> in this month.'],
       ['Your own monitoring counted 90 minutes without mail.', 'More than the report says. But is everything counted that way? Read the exceptions in the contract first.', 'Look up what does <b>not</b> count.'],

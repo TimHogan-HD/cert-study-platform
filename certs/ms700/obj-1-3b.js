@@ -13,7 +13,7 @@ const data = {
     know: ['Predict which policy a person gets, and prove it with one command', 'Choose between a user, a group, a batch, and a package', 'Repair a policy that does not arrive', 'Decide who sees preview features, and say what an update policy cannot do'],
   },
   example: {
-    title: 'The messaging policy that does not work', q: 'Kira, a support agent, must not delete messages. The group Support got the policy Keep Messages. She can still delete. This case is made up.',
+    title: 'A policy that does not apply', q: 'Kira, a support agent, must not delete messages. The group Support got the policy Keep Messages. She can still delete. This case is made up.',
     rows: [
       ['Keep Messages is assigned to Support, with rank 1.', ['Wait longer, or make the rank better?', 'Rank 1 is already the best', 'So something above all groups may win'], 'Look at Kira, not at the policy.'],
       ['Her page under <b>Users &gt; Manage users</b> shows another messaging policy, assigned directly.', 'Direct beats every group. The policy is one she got when she started, two years ago.', 'Ask whether anybody still needs that exception.'],

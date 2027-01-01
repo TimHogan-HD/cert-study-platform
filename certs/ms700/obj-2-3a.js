@@ -13,7 +13,7 @@ const data = {
     know: ['Find the gate that keeps an app from a person', 'Set a default for thousands of apps, and exceptions for a few', 'Tell available, installed, and pinned apart', 'Say who may approve which data access'],
   },
   example: {
-    title: 'The poll app that only some can add', q: 'Liam in Support wants Litware Polls. Hugo in Marketing uses it every day. This case is made up.',
+    title: 'An app that one user cannot add', q: 'Liam in Support wants Litware Polls. Hugo in Marketing uses it every day. This case is made up.',
     rows: [
       ['On <b>Manage apps</b>, the status is Allowed.', ['Block and allow it again?', 'Hugo uses it, so the first gate is open', 'The difference is the person'], 'Look at the app\'s tab <b>Users and groups</b>.'],
       ['Available to: <b>Specific users or groups</b>, with the group Marketing.', 'Liam is in Support. The app was saved by hand, so the org-wide default does not reach it.', 'Leave the default alone. This is about one app.'],
@@ -96,7 +96,7 @@ export default {
   id: '2-3a', minutes: 50, widgets: { appgates, storelook },
   summary: 'Decide which apps your people can use, put the right ones in front of them, and keep control of the data that apps may read.',
   sections: [
-    { id: 'four', title: 'Three settings that sound alike', covers: [0, 1], html: `
+    { id: 'four', title: 'Three app settings compared', covers: [0, 1], html: `
 <p class="lede">Teams has thousands of apps. You cannot judge each one, so you set a default, make exceptions, and arrange the important ones.</p>
 ${table(FOUR, [['<b>Answers</b>', 'What happens to apps nobody looked at?', 'Who can use <b>this app</b>?', 'What is pinned for <b>this person</b>?'], ['<b>Counts for</b>', 'The whole organization, for each kind of app', 'One app', 'A user or a group'], ['<b>Can install</b>', 'No', 'Yes', 'No longer'], ['<b>Can pin</b>', 'No', 'No', 'Yes'], ['<b>Arrives after</b>', 'A few hours', 'Up to 24 hours, rarely 6 days', 'A few hours']])}
 <p>The apps come in four kinds:</p>
@@ -190,13 +190,13 @@ ${table(CO, [['<b>Given by</b>', 'An admin', 'The person', 'The team owner, or a
 <li><b>Security and compliance</b> is a tab on the page of each app.</li>
 <li><b>Ratings:</b> each permission has a risk rating, and since 2026 there is an Organization Trust Score.</li>
 <li><b>Blocked by publisher</b> means that the maker wants an admin to configure the app first.</li></ul></div></details>` },
-    { id: 'gates', title: 'Block it, or let it through', covers: [0, 1, 2], html: `
+    { id: 'gates', title: 'Block or allow an app', covers: [0, 1, 2], html: `
 <p class="lede">Several ways stop an app. They differ in who is hit, and in what is left afterwards.</p>
 ${table(BL, [['<b>Manage apps &gt; Block</b>', 'Nobody can use it. The list of people stays'], ['<b>Available to No one</b>', 'Nobody can use it. The list is replaced'], ['<b>Org-wide default off</b>', 'Stops apps of that kind that nobody edited'], ['<b>Revoke consent in Entra</b>', 'The app loses its data access, but still shows']])}
 <div class="callout trap"><b>Blocking is not revoking</b> A blocked app keeps the consent it was given. If you will never use it again, revoke the consent too.</div>
 <p><b>Your turn.</b> Five requests about one app. Before you change anything, find the red gate.</p>
 <div data-w="appgates"></div>` },
-    { id: 'store', title: 'The look of the store', covers: [3], html: `
+    { id: 'store', title: 'Customize the store', covers: [3], html: `
 <p class="lede">The store has a page <b>Built for your org</b> with your company's own apps. Your logo and colors tell people that these apps are approved.</p>
 <div data-w="storelook"></div>
 ${table(LOOK, [['<b>Logo</b>', '240 x 60 pixels, or scaled', 'svg, png, jpg, up to 5 MB', 'Top right'], ['<b>Background picture</b>', '1212 x 100 pixels, or scaled', 'svg, png, jpg, under 5 MB', 'Banner'], ['<b>Background color</b>', 'Your choice', 'None', 'Banner'], ['<b>Text color</b>', 'Your choice', 'None', 'Name of the organization']])}

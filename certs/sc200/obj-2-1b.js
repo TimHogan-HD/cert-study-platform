@@ -56,7 +56,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Which ways in does this attacker have?', q: 'This case is made up. Nina Berg, a cloud-only account, has a <b>High</b> user risk. Nina says: "I approved something on my phone last night. I thought it was my own laptop."',
+    title: 'A user at high risk', q: 'This case is made up. Nina Berg, a cloud-only account, has a <b>High</b> user risk. Nina says: "I approved something on my phone last night. I thought it was my own laptop."',
     rows: [
       ['A sign-in last night from an unknown device. The password was right, and MFA was passed.', ['MFA was passed, so was it Nina? No, Nina approved a sign-in that somebody else had started. So the attacker has:', '<b>the password</b>', '<b>an open session</b>'], 'Write down two ways in. Reset the password now, so that no new session can start.'],
       ['The same device goes on opening files after the reset.', 'Was the reset useless? No, it closed one way in. The session is the other one.', 'Revoke the sessions. A last access token can work for up to an hour, so look again after that.'],
@@ -72,7 +72,7 @@ const data = {
     ['How do you choose between Confirm safe and Dismiss?', ['Ask whether there was a real risk.', '<b>Safe:</b> a false alarm, and Entra ID learns from it', '<b>Dismiss:</b> a real risk that did no harm, such as an approved test']],
   ] },
   token: {
-    title: 'What the attacker stole at 08:34', rows: [
+    title: 'What the attacker stole', rows: [
       ['1', 'Priya signs in on a fake page', 'The page passes everything to the real Microsoft page: the name, the password, and the approval on the phone.', C.off],
       ['2', 'Microsoft hands out a session', 'The sign-in was correct, so the browser gets a session. The fake page keeps a copy.', C.sign],
       ['3', 'The attacker uses the copy', 'No password and no phone are needed now. The session says: this person has already proved who they are.', C.stop],
@@ -117,7 +117,7 @@ const data = {
     ],
   },
   desk: {
-    title: 'The response desk',
+    title: 'Practice: respond to risky users',
     end: 'Priya is the case from the practice data, with one addition: the new phone is not in those tables. The other four situations are made up.',
     cases: [
       { id: '21b-priya', t: 'Stolen session', q: '<b>Priya Nair, High.</b> The session was stolen, and the attacker has been busy for an hour. Shut them out, clean up, and give Priya the account back.',

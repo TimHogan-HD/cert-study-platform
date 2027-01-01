@@ -10,12 +10,12 @@ const data = {
     know: ['Read RPO and RTO from a time line, and say if they were met', 'Work out MTTR and MTBF', 'Choose how often to copy, and where to keep the copies', 'Say why locked backups survive ransomware', 'Tell a simulation, a parallel test, and a failover test apart'],
   },
   day: {
-    title: 'One bad day at the file server', lost: 9, down: 4, rpo: 12, rto: 3, win: 14,
+    title: 'RPO and RTO during an outage', lost: 9, down: 4, rpo: 12, rto: 3, win: 14,
     rows: [['Last good backup', '02:00'], ['Data lost', '9 hours'], ['Failure', '11:00'], ['Allowed by the RPO', '12 hours: met'], ['Works again', '15:00'], ['Down', '4 hours'], ['To improve', 'The recovery'], ['Allowed by the RTO', '3 hours: missed']],
     end: 'Everything written between 02:00 and 11:00 is gone. The upper bar shows what happened, and the lower one what was allowed.',
   },
   example: {
-    title: 'What has to be improved?', q: 'A print shop has an order system: RPO 4 hours, RTO 6 hours. It is copied every night at 01:00. This case is made up.',
+    title: 'Does the backup meet the targets?', q: 'A print shop has an order system: RPO 4 hours, RTO 6 hours. It is copied every night at 01:00. This case is made up.',
     rows: [
       ['It fails at 16:00.', 'The last copy is from 01:00. All orders since then are gone: 15 hours.', '15 is more than 4. The <b>RPO is missed</b>.'],
       ['It runs again at 20:30.', 'From 16:00 to 20:30 are 4.5 hours.', '4.5 is less than 6. The <b>RTO is met</b>.'],
@@ -60,7 +60,7 @@ const data = {
     ],
   },
   lock: {
-    title: 'A stolen backup account meets a locked copy',
+    title: 'Immutable backup against a stolen account',
     intro: 'Suppose somebody has the password of <code>svc-backup</code>. This account may write and delete backups. Watch the last two steps.',
     vb: [700, 190],
     nodes: [
@@ -86,7 +86,7 @@ const data = {
       ['Restores work only on the same day', false, 'Then a backup would be useless. What exactly does the word successful refer to here?'],
     ],
   },
-  plan: { title: 'Birchline Books: choose the plan', end: 'Prices and times are made up. The order of thinking is real: the business sets RPO and RTO, and you find the cheapest plan that meets both.' },
+  plan: { title: 'Practice: choose a recovery plan', end: 'Prices and times are made up. The order of thinking is real: the business sets RPO and RTO, and you find the cheapest plan that meets both.' },
   back: {
     title: 'After ransomware: in which order do you bring things back?',
     steps: ['Remove the attacker and close the way in', 'Network and firewall', 'Directory: accounts and names (DC-01)', 'Database of the shop (DB-01)', 'Web server of the shop (WEB-01)', 'Users test it, and the business says yes'],

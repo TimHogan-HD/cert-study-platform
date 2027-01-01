@@ -26,7 +26,7 @@ const data = {
     ],
   },
   example: {
-    title: 'The wireless controller goes silent', q: 'In this made-up case, LOG-01 receives from office switches (plain syslog) and from a <b>wireless controller</b> (Common Event Format). Since an update yesterday, the controller is missing in the table. The switches are fine.',
+    title: 'Find missing CEF messages', q: 'In this made-up case, LOG-01 receives from office switches (plain syslog) and from a <b>wireless controller</b> (Common Event Format). Since an update yesterday, the controller is missing in the table. The switches are fine.',
     rows: [
       ['The switches still report, through the same LOG-01.', 'My reflex is to restart the agent. But the switches use the same daemon and agent, and they are not silent.', 'Leave the shared parts alone. The fault is in something that only the controller uses.'],
       ['On port 514, messages of the controller arrive.', 'That is one look in the middle, and it clears everything before it: the controller sends, the address is right, and the network works.', 'Look only at what comes after, and there at the rule.'],
@@ -69,7 +69,7 @@ const data = {
     end: 'LOG-01 is a <b>log forwarder</b>: a Linux machine that receives logs from devices that cannot run an agent. A Linux server that reports only its own logs needs no forwarder and no script.',
   },
   two: {
-    title: 'Two connectors, one path', layout: 'chips',
+    title: 'Syslog and CEF compared', layout: 'chips',
     cmp: { cols: ['What a message looks like', 'Where it lands', 'How you search it', 'Typical source'], rows: [
       ['Free text, different for every program', 'Syslog', 'You cut the values out of SyslogMessage', 'Linux servers, switches'],
       ['Fixed layout with named values', 'CommonSecurityLog', 'Ready columns: SourceIP, DeviceAction', 'Firewalls, proxies, intrusion detection'],

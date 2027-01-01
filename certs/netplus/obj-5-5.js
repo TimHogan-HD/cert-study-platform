@@ -43,7 +43,7 @@ const data = {
     ],
   },
   findwork: {
-    title: 'From an IP address to a desk', q: 'The firewall reports odd traffic from 10.10.20.115. Where is this PC? You can repeat this on the consoles below.',
+    title: 'Find a PC by its IP address', q: 'The firewall reports odd traffic from 10.10.20.115. Where is this PC? You can repeat this on the consoles below.',
     rows: [
       ['R1, <code>show arp</code>: 10.10.20.115 has <code>3c52.82a1.4f07</code>.', 'Ask the switch for the IP? A layer 2 switch sorts by MAC address. The router knows both.', 'Take the MAC address to the switch.'],
       ['SW1, <code>show mac address-table</code>: this MAC is in VLAN 20 on <code>Gi1/0/7</code>.', 'Is the PC really there? On an uplink, I would see several MACs or VLANs, as on Gi1/0/24. Here is one.', 'So it is plugged in right here.'],

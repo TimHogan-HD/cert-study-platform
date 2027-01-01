@@ -47,7 +47,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A harmless looking offer', q: 'Marcus gets an offer from an unknown company, <code>offer.rtf</code>. Marcus knows that RTF files can\'t hold macros. This case is made up.',
+    title: 'A suspicious attachment', q: 'Marcus gets an offer from an unknown company, <code>offer.rtf</code>. Marcus knows that RTF files can\'t hold macros. This case is made up.',
     rows: [
       ['The file ends in <b>.rtf</b>, not in .docm.', 'No macros is right. But that is only <b>one</b> way to hide something in a document.', 'Do not call it safe yet. What else can a document do?'],
       ['The log, two seconds later:<br><code>WINWORD.EXE connect 203.0.113.80:443</code>', ['Word opened a line to an unknown address.', 'An offer that is only text needs no internet'], 'Treat the file as an attack.'],
@@ -119,7 +119,7 @@ const data = {
     ],
   },
   token: {
-    title: 'Why the attacker needs neither password nor code',
+    title: 'How a stolen session token works',
     intro: 'After the sign-in, the website does not ask for the password on every page. It hands out a session token and trusts whoever shows it.',
     lanes: ['Theo', 'Bank website', 'Attacker'], scen: [{ name: 'Token', steps: [
       { a: 0, b: 1, l: 'Password and code', t: 'Theo signs in as it should be, with MFA. Both factors are checked, once.' },
@@ -171,7 +171,7 @@ export default {
   data,
   widgets: { inspect: (el, d) => import('./fig-2-3a.js').then(m => m.inspect(el, d)) },
   sections: [
-    { id: 'vector', title: 'A vector is a way in', covers: [0], html: `
+    { id: 'vector', title: 'What a threat vector is', covers: [0], html: `
 <p class="lede">Three words describe every attack that follows. A parcel makes a good comparison.</p>
 ${T(['Word', 'Meaning', 'With a parcel'], [
   ['<b>Threat vector</b>', 'The way in', 'The mail slot'],

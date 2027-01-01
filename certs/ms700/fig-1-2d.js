@@ -54,7 +54,7 @@ const GOALS = [
 export function barrierboard(el) {
   let cur = 0, s; const done = new Set();
   const seg = (attr, opts, label) => `<div class="seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button ${attr}="${v}">${t}</button>`).join('')}</div>`;
-  el.innerHTML = `<div class="fig l12d"><div class="bar"><b>Build a wall between departments</b><span class="hintx">One policy for each segment</span></div>
+  el.innerHTML = `<div class="fig l12d"><div class="bar"><b>Build an information barrier</b><span class="hintx">One policy for each segment</span></div>
 <div class="kq-task"><div class="kq-nav" role="tablist" aria-label="Goals">${GOALS.map((g, i) => `<button role="tab" data-i="${i}">${i + 1}<span>${g.t}</span></button>`).join('')}</div><div class="dstk kq-q">${GOALS.map((g, i) => `<div data-q="${i}"><p>${g.q}</p></div>`).join('')}</div></div>
 <div class="l12d-p">${SEG.map(([k, t, who]) => `<div data-seg="${k}"><h4>${t}<small>${who}</small></h4>${seg('data-type', TYPE, `Policy of ${t}`)}<div class="l12d-c" role="group" aria-label="Segments in the policy of ${t}">${SEG.map(([v, n]) => `<button data-to="${v}">${n}</button>`).join('')}</div>${seg('data-on', [['1', 'Active'], ['', 'Inactive']], `State of the policy of ${t}`)}</div>`).join('')}
 <div class="l12d-a"><button class="btn" data-a="apply">Apply all policies</button><span></span></div></div>

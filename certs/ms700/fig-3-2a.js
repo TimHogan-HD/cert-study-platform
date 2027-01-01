@@ -56,7 +56,7 @@ export const GOALS = [
 
 export function phonedesk(el) {
   lab(el, {
-    cls: 'l32a', title: 'The phone desk', hint: 'Every change runs the four test calls again', goals: GOALS, idle: 'Read the test calls, change one thing, and see which of them change.',
+    cls: 'l32a', title: 'Assign phone numbers', hint: 'Every change runs the four test calls again', goals: GOALS, idle: 'Read the test calls, change one thing, and see which of them change.',
     body: `<div class="l32a-in">${FIELDS.map(([k, t, o, help]) => `<div><div><b>${t}</b>${help ? `<small>${help}</small>` : ''}</div><div class="l32a-o" role="group" aria-label="${t}">${o.map(([v, x]) => `<button class="chip" data-k="${k}" data-v="${v}">${x}</button>`).join('')}</div></div>`).join('')}</div><h4>Four test calls</h4><ul class="l32a-c">${CALLS.map(([k, t]) => `<li data-c="${k}"><b>${t}</b><em></em><span></span><i></i></li>`).join('')}</ul>`,
     draw(root, s, checked, i) {
       const r = calls(s), w = GOALS[i].w;

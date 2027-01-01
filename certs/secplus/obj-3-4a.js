@@ -39,7 +39,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Is it really doubled?', q: 'A ticket shop says that everything it has is redundant. You check it for the busiest hour. This case is made up.',
+    title: 'Check redundancy', q: 'A ticket shop says that everything it has is redundant. You check it for the busiest hour. This case is made up.',
     rows: [
       ['Three web servers, each 60% busy.', 'Together that is 180% of one server. If one fails, two share it: 180 / 2 = 90% each.', 'Keep them. It <b>just</b> holds.'],
       ['Two database servers, both working, each 70% busy.', 'It looks doubled. But one alone would have to do 140%.', 'Not redundant. Buy <b>stronger</b> servers, or a third.'],
@@ -48,7 +48,7 @@ const data = {
     end: 'take one part away. Then ask if the rest can carry the <b>full</b> load, and what both parts still share.',
   },
   outage: {
-    title: 'A power cut, second by second', rows: [
+    title: 'Timeline of a power cut', rows: [
       ['0 s', 'City power stops', 'The <b>UPS</b> takes over at once from its battery. The servers notice nothing.', C.bad],
       ['5 s', 'The generator starts', 'It needs some seconds, sometimes a minute, to start and run evenly. The UPS fills this gap.', C.cost],
       ['30 s', 'The generator takes over', 'It feeds the servers and charges the UPS again. Now only the fuel sets the limit.', C.ok],
@@ -85,7 +85,7 @@ const data = {
     ],
   },
   sort: {
-    title: 'The same thing twice, or two different things?', buckets: ['Redundancy', 'Platform diversity'], items: [
+    title: 'Redundancy or platform diversity?', buckets: ['Redundancy', 'Platform diversity'], items: [
       ['Two equal firewalls, one waits for the other to fail', 'Redundancy', 'Same model, same software: a second one of the same.'],
       ['Firewalls from two different makers', 'Platform diversity', 'A bug in one is not in the other.'],
       ['A cluster of two equal database servers', 'Redundancy', 'It helps when one machine fails.'],
@@ -112,7 +112,7 @@ const data = {
       ['Because it has to be in the same building', false, 'The opposite is true. What would a flood do to both?'],
     ],
   },
-  lab: { title: 'Birchline Books: break it, and keep the shop open', end: 'Times, loads, and sites are made up for this exercise. The method is real: engineers test it by switching parts off on purpose.' },
+  lab: { title: 'Practice: test the redundancy', end: 'Times, loads, and sites are made up for this exercise. The method is real: engineers test it by switching parts off on purpose.' },
   fits: {
     title: 'Which solution fits?', items: [
       { q: 'Visitors come in waves. At night, most servers have nothing to do.', o: ['A hot site', 'Autoscaling', 'RAID 1', 'A UPS'], a: 1, why: 'Autoscaling adds machines for the wave and removes them after it. You pay only for what you use.' },
@@ -137,7 +137,7 @@ export default {
   data,
   widgets: { breakit: (el, d) => import('./fig-3-4a.js').then(m => m.breakit(el, d)), raids: (el, d) => import('./fig-3-4a.js').then(m => m.raids(el, d)) },
   sections: [
-    { id: 'redund', title: 'A second one takes over', covers: [2], html: `
+    { id: 'redund', title: 'Redundancy strategies', covers: [2], html: `
 <p class="lede">Redundancy means that you have more than you need, so that one can fail. There are several ways to do it.</p>
 ${T(['Strategy', 'What it does', 'Typical use'], [
   ['<b>Load balancing</b>', 'Spreads requests over several servers, and leaves out one that fails', 'Web servers'],
@@ -154,7 +154,7 @@ ${T(['Strategy', 'What it does', 'Typical use'], [
 <h3>What each strategy costs</h3>
 <ul><li><b>Autoscaling needs a maximum.</b> Otherwise a flood of false requests adds machine after machine, and you get the bill.</li>
 <li><b>Multicloud needs skills in two systems.</b> It also makes everything more complex, and complex systems have more mistakes.</li></ul>` },
-    { id: 'capacity', title: 'Enough left to carry the load', covers: [5, 2], html: `
+    { id: 'capacity', title: 'Capacity planning', covers: [5, 2], html: `
 <p class="lede">A second server helps only if it can do the work of both. <b>Capacity planning</b> asks: is there enough for normal, busy, and bad days?</p>
 ${T(['Resource', 'Question', 'Birchline in December'], [
   ['<b>People</b>', 'Is there enough trained staff, also when somebody is ill?', 'Two people can restore the shop, not only Marcus'],
@@ -205,7 +205,7 @@ ${T(['', 'Synchronous', 'Asynchronous'], [
 <ul><li><b>NAS</b> shares <b>files</b> with many users. <b>SAN</b> gives servers <b>raw disk space</b> over its own fast network.</li>
 <li><b>Both need redundancy too.</b> One storage box for ten servers is a single point of failure for all ten.</li></ul>
 <div class="callout note"><b>RAID on the exam</b> CompTIA's SY0-801 list says only "Storage" and does not name RAID. Know the table above, but do not expect many questions.</div>` },
-    { id: 'diverse', title: 'Not all of the same kind', covers: [1], html: `
+    { id: 'diverse', title: 'Platform diversity', covers: [1], html: `
 <p class="lede">Two equal parts also share the same bugs. Platform diversity means that not everything depends on one kind of thing.</p>
 ${T(['Where', 'How', 'Survives'], [
   ['<b>Vendor platform</b>', 'Products from two suppliers', 'A bad update, a flaw, or a supplier that closes'],
@@ -215,7 +215,7 @@ ${T(['Where', 'How', 'Survives'], [
 <div class="callout note"><b>A real case</b> On July 19, 2024, a faulty CrowdStrike update crashed about 8.5 million Windows computers. A second Windows server with the same software crashed as well.</div>
 <div data-w="ask" data-d="askDiv"></div>
 <div data-w="sorter" data-d="sort"></div>` },
-    { id: 'sites', title: 'When the whole building is gone', covers: [0], html: `
+    { id: 'sites', title: 'Cold, warm, and hot sites', covers: [0], html: `
 <p class="lede">All doubled parts in one room burn together. So plan a second place. The question is how much is already there when you arrive.</p>
 ${T(['', 'Cold site', 'Warm site', 'Hot site'], [
   ['<b>What is there</b>', 'Space, power, network connection, cooling. No equipment', 'Some or all hardware, software, and lines', 'Everything, set up and running, with staff'],
@@ -231,7 +231,7 @@ ${T(['', 'Cold site', 'Warm site', 'Hot site'], [
 <li><b>Fit for equipment:</b> cooling, humidity control, fire suppression, and no water pipes above the servers.</li>
 <li><b>Allowed:</b> in another country, other data laws can apply.</li></ul>
 <div class="callout note"><b>The cloud as a second site</b> Images of your servers can wait in a cloud, switched off. That is a warm site without a building. Running copies make it a hot one.</div>` },
-    { id: 'break', title: 'Break it yourself', covers: [0, 2, 3, 5], html: `
+    { id: 'break', title: 'Practice: cause a failure', covers: [0, 2, 3, 5], html: `
 <p class="lede">This is the online shop, layer by layer. Every layer has to work, or nobody can buy a book.</p>
 <div data-w="breakit" data-d="lab"></div>
 <div data-w="pick" data-d="fits"></div>` },

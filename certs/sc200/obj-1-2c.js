@@ -27,7 +27,7 @@ const data = {
     ],
   },
   exampleTile: {
-    title: 'From a question to a tile', q: 'A new mail filter was switched on. The manager asks: "<b>Does it help?</b>" This case is made up.',
+    title: 'Plan a workbook tile', q: 'A new mail filter was switched on. The manager asks: "<b>Does it help?</b>" This case is made up.',
     rows: [
       ['The question: does it help?', ['A table with all blocked messages contains everything, so it seems the safest choice.', 'But nobody sees a change in 4,000 rows, and the question is about change'], 'Count the messages for each day, and draw a line over time.'],
       ['Tomorrow, others will ask for a week, or a month', 'Three tiles would do it. But then every correction must be made three times.', 'Make one tile, and let the reader choose the time with a <b>parameter</b>.'],
@@ -54,7 +54,7 @@ const data = {
     ],
   },
   exampleCard: {
-    title: 'A card with good advice for somebody else', q: 'SOC optimization shows a card of the type <b>Similar organizations</b>: others like you collect the audit log of Google Cloud. This case is made up.',
+    title: 'Judge a SOC optimization card', q: 'SOC optimization shows a card of the type <b>Similar organizations</b>: others like you collect the audit log of Google Cloud. This case is made up.',
     rows: [
       ['Suggested step: connect the source', 'What is missing here: a rule, data, or a reason? Data is missing, so the answer seems to be "connect it".', 'Do not connect yet. Ask what would write this log.'],
       ['Contoso Freight has nothing in Google Cloud', 'Then the table would stay empty. The page compares you with others. It cannot know <b>why</b> you are different.', 'Leave the source out.'],

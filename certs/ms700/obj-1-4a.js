@@ -13,7 +13,7 @@ const data = {
     know: ['Say which side blocks a chat, and which setting there', 'Give one team its own list of allowed companies', 'Choose a sharing level for the organization and for one site', 'Say who needs a license when outsiders join in'],
   },
   example: {
-    title: 'The supplier that cannot be found', q: 'Hugo searches for Lena at Litware and finds nobody. Last week it worked. This case is made up.',
+    title: 'A contact that cannot be found', q: 'Hugo searches for Lena at Litware and finds nobody. Last week it worked. This case is made up.',
     rows: [
       ['Liam in Support still chats with Lena.', ['Did Litware block us?', 'Then Liam could not reach her either', 'So it is about Hugo'], 'Leave both organization settings alone.'],
       ['Hugo has the external access policy <b>Agencies</b>. It allows only two domains.', 'Litware is not one of them. The organization allows it, but a custom policy replaces that list.', 'Ask who gave Hugo the policy, and why.'],
@@ -97,7 +97,7 @@ export default {
   id: '1-4a', minutes: 50, widgets: { outways: outways(0), fedsim, spshare },
   summary: 'Let your people talk to other companies, limit it for some of them, and decide who outside may open a file. You can also say who needs a license.',
   sections: [
-    { id: 'ways', title: 'Talk, let in, or share a room', covers: [1], html: `
+    { id: 'ways', title: 'External access, guests, and shared channels', covers: [1], html: `
 <p class="lede">Contoso and its partner Fabrikam work together more and more closely. That story runs through three lessons, and each step gives an outsider a little more.</p>
 <div data-w="outways"></div>
 <p>This lesson is the phone call: <b>external access</b>, also called federation. Everybody keeps their own account and stays in their own company.</p>
@@ -164,7 +164,7 @@ ${table(LAYER, [['<b>Command</b>', '<code>Set-CsTenantFederationConfiguration</c
 <div data-w="pwsh" data-d="shell"></div>
 <details class="deep"><summary>An allow list, a group, and blocked people</summary><div><div data-w="pscode" data-d="more"></div></div></details>
 <div class="callout note"><b>Two details</b> <code>AllowedDomains</code> does not take a plain name, so you build a list first. The console shows the settings of this lesson. The real output has more.</div>` },
-    { id: 'files', title: 'Files have their own gate', covers: [3], html: `
+    { id: 'files', title: 'Sharing settings for files', covers: [3], html: `
 <p class="lede">Channel files live in SharePoint, chat files in OneDrive. So a file has a gate of its own, after everything Teams allows.</p>
 ${table(LV, [['<b>Anyone</b>', 'Whoever holds the link. Only files and folders, not sites', 'None', '<code>ExternalUserAndGuestSharing</code>'], ['<b>New and existing guests</b>', 'Invited people, who are added to your directory', 'Yes, or a code', '<code>ExternalUserSharingOnly</code>'], ['<b>Existing guests</b>', 'Only guests who are already in your directory', 'Yes', '<code>ExistingExternalUserSharingOnly</code>'], ['<b>Only people in your organization</b>', 'Nobody outside', 'External sharing is off', '<code>Disabled</code>']])}
 <p>You set a level in three places. <b>SharePoint for the organization is the upper limit</b> for the other two.</p>
@@ -213,7 +213,7 @@ ${table(PAY, [['<b>External access</b>', 'Nothing extra', 'Nothing extra'], ['<b
 <li><b>Smart access reviews for guests:</b> the add-on ID Governance for guests, also billed by active users.</li></ul></div></details>` },
   ],
   data: { ...data,
-    more: { title: 'Two partners, a group, and a blocked person', q: '# only two partners for the whole organization\n$x = New-CsEdgeDomainPattern -Domain "fabrikam.com"\n$y = New-CsEdgeDomainPattern -Domain "litware.com"\n$allow = New-CsEdgeAllowList -AllowedDomain $x,$y\nSet-CsTenantFederationConfiguration -AllowedDomains $allow\n\n# a policy for a group\nGrant-CsExternalAccessPolicy -Group $group -PolicyName "Finance Partners" -Rank 1\n\n# block one person\nSet-CsTeamsExternalAccessConfiguration -Identity Global -BlockExternalAccessUserAccess $true\nSet-CsTeamsExternalAccessConfiguration -Identity Global -BlockedUsers @("max@prizes.example")' },
+    more: { title: 'Allow two domains and block one user', q: '# only two partners for the whole organization\n$x = New-CsEdgeDomainPattern -Domain "fabrikam.com"\n$y = New-CsEdgeDomainPattern -Domain "litware.com"\n$allow = New-CsEdgeAllowList -AllowedDomain $x,$y\nSet-CsTenantFederationConfiguration -AllowedDomains $allow\n\n# a policy for a group\nGrant-CsExternalAccessPolicy -Group $group -PolicyName "Finance Partners" -Rank 1\n\n# block one person\nSet-CsTeamsExternalAccessConfiguration -Identity Global -BlockExternalAccessUserAccess $true\nSet-CsTeamsExternalAccessConfiguration -Identity Global -BlockedUsers @("max@prizes.example")' },
     spo: { title: 'A domain list for file sharing', q: 'Connect-SPOService -Url https://contoso-admin.sharepoint.com\nSet-SPOTenant -SharingDomainRestrictionMode AllowList -SharingAllowedDomainList "fabrikam.com litware.com"\nGet-SPOTenant | Select-Object SharingCapability, OneDriveSharingCapability' },
   },
   traps: [

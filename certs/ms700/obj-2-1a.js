@@ -62,7 +62,7 @@ const data = {
     ],
   },
   start4: {
-    title: 'Where can this team start?', items: [
+    title: 'What can this team be made from?', items: [
       { q: 'A Microsoft 365 group with 12,000 members should get a team.', o: ['Add a team to it', 'Not possible with this group', 'Connect its site first'], a: 1, why: 'The group must have fewer than 10,000 members when it gets its team. The team may grow to 25,000 later.' },
       { q: 'The distribution list "Night Shift" should become a team.', o: ['Create a team from the group', 'Copy it as a team', 'Make a new team, and import its people'], a: 2, why: 'A distribution list is no Microsoft 365 group, so no team can be added to it. An import takes up to 3,500 people from it, as they are today.' },
       { q: 'A Microsoft 365 group was made two minutes ago by a script. The Graph request for its team answers 404.', o: ['Try again a little later', 'Make the group again', 'Add a license'], a: 0, why: 'A group younger than 15 minutes may not be known everywhere. Try three times, 10 seconds apart.' },
@@ -90,7 +90,7 @@ const data = {
     ],
   },
   choice: {
-    title: 'Three wishes on one morning', q: 'Noor answers three requests. For each, she first asks what exists. The case is made up.',
+    title: 'Three requests for a team', q: 'Noor answers three requests. For each, she first asks what exists. The case is made up.',
     rows: [
       ['"HR has a group with a mailbox. We want a team."', ['The people and mails are there already', 'A new team would split them in two'], 'Create the team <b>from the group</b>. Nothing has to move.'],
       ['"Repeat last year\'s fair, with a new crew."', ['One team, and it exists', 'It happens once, so a template is too much work'], '<b>Copy</b> it, and leave out the part Members.'],
@@ -144,7 +144,7 @@ ${table(CHECK, [['Own domain name, licenses for Teams, Exchange, and SharePoint,
 <div class="callout trap"><b>Orange is not always wrong</b> No expiration policy can be your choice. After a change, a check can stay orange for up to 24 hours.</div>
 <ul class="dense"><li><b>Not in the menu?</b> You have no Teams license. The tasks also need Planner and Forms.</li><li><b>An error when you start?</b> The Deployment team exists already. Ask its owner to add you.</li><li><b>The welcome post</b> in General comes from a bot, with links and next steps.</li></ul>
 <details class="deep"><summary>Small print: plans, licenses, and clouds</summary><div><ul class="dense"><li><b>Smallest license:</b> Microsoft 365 Business Basic.</li><li><b>Other plans:</b> an old Skype for Business upgrade, and Education, only for schools.</li><li><b>Clouds:</b> not in GCC High and DoD. In GCC the survey is not pinned as a tab.</li><li><b>Stream licenses</b> are still on the list of checks for meetings. Parts of Advisor are old.</li></ul></div></details>` },
-    { id: 'make', title: 'One team, four tools', covers: [1], html: `
+    { id: 'make', title: 'Four ways to create a team', covers: [1], html: `
 <p class="lede">You can make the same team in four places. Ask who does it, how many teams there are, and whether a person sits at the keyboard.</p>
 <div data-w="fourtools" data-d="x"></div>
 <h3>What each tool can do at once</h3>

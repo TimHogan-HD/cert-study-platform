@@ -56,7 +56,7 @@ const data = {
     end: 'take the claim, find the record that could prove it wrong, choose the sample yourself, and count the exceptions.',
   },
   sample: {
-    id: '55a-sample', title: 'Your sample: 8 of 40 new accounts', q: 'Birchline claims: "Every new account is approved by a <b>manager</b>, in writing, <b>before</b> it is created." Which records break this claim?',
+    id: '55a-sample', title: 'Check a sample of new accounts', q: 'Birchline claims: "Every new account is approved by a <b>manager</b>, in writing, <b>before</b> it is created." Which records break this claim?',
     cols: ['Account', 'Approved', 'Created'], rows: [
       { c: ['t.novak2', 'Mar 3, 09:10, Ada Brooks', 'Mar 3, 11:42'], hit: false, why: 'Same day, but the approval came first. That is all the claim asks.' },
       { c: ['temp-wh04', 'Mar 11, 08:00, Sam Keller', 'Mar 9, 16:25'], hit: true, why: 'Created two days too early. The approval was added afterwards.' },
@@ -82,7 +82,7 @@ const data = {
     end: 'The school district asks for the Type 2. A good plan on one day in June says nothing about October.',
   },
   hand: {
-    title: 'Who tells whom what', intro: 'The school district never visits Birchline. It trusts the report, because the firm that wrote it has nothing to gain.',
+    title: 'How a SOC 2 report is used', intro: 'The school district never visits Birchline. It trusts the report, because the firm that wrote it has nothing to gain.',
     lanes: ['Birchline', 'Audit firm', 'School district'], scen: [{ name: 'SOC 2', steps: [
       { a: 2, b: 0, l: 'Prove that our data is safe', t: 'The customer asks for a report. This is why most companies start a SOC 2 at all.' },
       { a: 0, b: 1, l: 'Claim', t: 'In a signed <b>assertion</b>, management states which controls it has, and that they work.' },
@@ -154,7 +154,7 @@ export default {
   data,
   widgets: { soctime: (el, d) => import('./fig-5-5a.js').then(m => m.soctime(el, d)) },
   sections: [
-    { id: 'kinds', title: 'Who checks whom', covers: [2], html: `
+    { id: 'kinds', title: 'Audits and assessments', covers: [2], html: `
 <p class="lede">Two words are often mixed up. The difference is the yardstick.</p>
 ${T(['', 'Audit', 'Assessment'], [
   ['<b>Question</b>', 'Is the rule met, yes or no?', 'How good is it, and what should we improve?'],

@@ -20,7 +20,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A supplier was hacked in May', q: 'This case is made up. It is December. A supplier asks: "Did anybody use our network to sign in to your accounts <b>since May</b>? Which accounts, and how often?"',
+    title: 'Search old logs', q: 'This case is made up. It is December. A supplier asks: "Did anybody use our network to sign in to your accounts <b>since May</b>? Which accounts, and how often?"',
     rows: [
       [['Since May. That is longer than 90 days:', 'Your sign-in logs stay in fast storage for 90 days', 'Older ones are only in the data lake'], ['A hunting query would run and show some rows. That is the danger:', 'It finds September to December and <b>looks complete</b>', 'No error says that May is missing'], 'Read from the data lake.'],
       ['Which accounts, and how often.', 'A search job reaches back to May too. But it brings back rows. It cannot count them for each account.', 'You need full KQL on old data.'],

@@ -28,7 +28,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Three questions for one table', q: 'Contoso also collects its <b>door badge</b> log, a small table. A rule raises an alert when somebody signs in at an office PC without opening the door. This case is made up.',
+    title: 'Choose a tier for a table', q: 'Contoso also collects its <b>door badge</b> log, a small table. A rule raises an alert when somebody signs in at an office PC without opening the door. This case is made up.',
     rows: [
       ['A detection rule reads the table', ['It is small, and about doors, not computers. So send it to the lake?', 'No: a rule reads it all day, and a rule cannot go down to the basement'], 'Choose the <b>analytics tier</b>.'],
       ['The rule looks back one day, analysts up to 30 days', 'So 30 days would be enough. But fast storage is free up to day 90. A shorter time saves nothing.', 'Set analytics retention to <b>90 days</b>.'],
@@ -138,7 +138,7 @@ export default {
   id: '1-2b', minutes: 50, widgets: { retain },
   summary: 'Decide for each table where it lives and how long it is kept, so that detections work, auditors are happy, and the bill stays small.',
   sections: [
-    { id: 'tiers', title: 'Fast, cheap, or already there', covers: [0], html: `
+    { id: 'tiers', title: 'The storage tiers', covers: [0], html: `
 <p class="lede">Every kind of log has its own table. Its <b>tier</b> is the storage it sits in. Speed costs money, so give it only to tables that need it.</p>
 <div data-w="explorer" data-d="tiers"></div>
 <div data-w="ask" data-d="askImportant"></div>

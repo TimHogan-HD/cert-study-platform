@@ -21,7 +21,7 @@ const data = {
     ],
   },
   example: {
-    title: 'From a wish to a rule', q: 'The server team asks: "Please give us <b>every new incident about the server FILE-01</b>." Rule 10 already closes the incidents that the nightly backup test sets off. This case is made up.',
+    title: 'Plan an automation rule', q: 'The server team asks: "Please give us <b>every new incident about the server FILE-01</b>." Rule 10 already closes the incidents that the nightly backup test sets off. This case is made up.',
     rows: [
       ['"Every <b>new</b> incident"', ['"When incident is updated" sounds right, because giving it to a team is a change.', 'But the trigger is what <b>starts</b> the rule, not what the rule does'], 'Choose <b>When incident is created</b>.'],
       ['"About the server <b>FILE-01</b>"', ['The analytics rule that found the last one? The next incident may come from another rule.', 'What all the wanted incidents share, and no others: the server'], 'Set the condition: <b>Host name</b> is FILE-01.'],

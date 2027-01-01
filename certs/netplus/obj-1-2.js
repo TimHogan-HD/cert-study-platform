@@ -50,7 +50,7 @@ const data = {
     ],
   },
   choosecase: {
-    title: 'Four requests, four choices', q: 'A small design firm sends you its wish list. (A made-up case.)',
+    title: 'Choose four appliances', q: 'A small design firm sends you its wish list. (A made-up case.)',
     rows: [
       ['Forty people open the same drawings from shared folders.', 'A SAN sounds better. But it gives a <b>server</b> a disk, and people need <b>files</b>.', '<b>NAS</b>, over SMB'],
       ['Internet users must never reach the web server directly.', 'A proxy. A <b>forward</b> proxy speaks for our clients going out. Here, strangers come in.', '<b>Reverse proxy</b>'],

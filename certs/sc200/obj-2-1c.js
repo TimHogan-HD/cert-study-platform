@@ -22,7 +22,7 @@ const data = {
     ],
   },
   example: {
-    title: 'One ticket, two computers', q: 'An alert says <b>Suspected identity theft (pass-the-ticket)</b>. The account is Ana Silva\'s. This case is made up.',
+    title: 'A pass-the-ticket alert', q: 'An alert says <b>Suspected identity theft (pass-the-ticket)</b>. The account is Ana Silva\'s. This case is made up.',
     rows: [
       ['The same ticket was used from two addresses, nine minutes apart.', ['A ticket stays on the computer that asked for it. So either:', 'it was <b>copied</b>, or', 'both addresses are <b>one</b> laptop that moved from cable to Wi-Fi'], 'Rule out the harmless cause first: look up which device had each address.'],
       ['Two devices: Ana\'s laptop, and a PC in a meeting room.', 'The ticket was copied from the memory of the laptop. So the attacker already <b>runs a program there</b>.', 'Treat the laptop as taken over, not only the account.'],

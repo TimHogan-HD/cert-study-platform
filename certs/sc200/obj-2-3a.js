@@ -11,7 +11,7 @@ const data = {
     know: ['Decide whether a question is about an action or about content', 'Build an audit search, and say what an empty result means', 'Work out which mail a thief could read, from Sync and Bind records', 'Predict what a KeyQL search finds, and remove a message from all mailboxes'],
   },
   example: {
-    title: 'A price list is for sale', q: 'Tuesday, 23:00. A customer warns you that your new price list is offered for sale online. The file is on your sales site. This case is made up.',
+    title: 'Investigate a data leak', q: 'Tuesday, 23:00. A customer warns you that your new price list is offered for sale online. The file is on your sales site. This case is made up.',
     rows: [
       ['A file has left the company.', ['Search for the file itself? That finds copies, but not <b>who took it</b>.', 'The question is about an action, so it is one for the audit log'], 'Search for <code>FileDownloaded</code>, and leave the user field empty. I do not know yet who it was.'],
       ['Noor\'s account downloaded the list at 21:10, with 240 other files in four minutes.', ['So it was Noor?', 'The record names an <b>account</b>, not a person', 'Nobody picks 240 files by hand in four minutes'], 'Compare the address, the program, and the session with Noor\'s records from the afternoon.'],

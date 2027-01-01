@@ -30,7 +30,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A parcel notice', q: 'A user reports an email: "Your parcel is waiting". This case is made up. Watch how one report becomes a complete cleanup.',
+    title: 'Handle a reported phishing email', q: 'A user reports an email: "Your parcel is waiting". This case is made up. Watch how one report becomes a complete cleanup.',
     rows: [
       ['One report, one mailbox. The severity is Low.', ['Delete it and close? No:', 'an attacker who writes to one person usually writes to more', 'the report tells me that <b>somebody noticed</b>, not how many got it'], 'Search all mailboxes before you delete anything.'],
       ['The sender\'s address leads to 6 copies. The link leads to 31, from three senders.', ['The link is the better thread to follow:', 'a new sender address costs the attacker nothing', 'all of the messages must lead to the fake page'], 'Work with the list of 31.'],
@@ -65,7 +65,7 @@ const data = {
     ['Why does multifactor authentication not help against a fake page that passes the sign-in on?', ['The sign-in is real, and the attacker copies the session that comes out of it.', 'A session is not asked for a second factor again, so you must end it']],
   ] },
   story: {
-    title: 'Monday morning at Contoso Freight', rows: [
+    title: 'Timeline of the phishing attack', rows: [
       ['08:12', '14 copies arrive', '"Updated bank details", from a fake billing company. Nobody knows yet that the link is bad, so all 14 land in the inbox.', C.mail],
       ['08:31', 'Priya selects the link', 'Priya works in accounts payable. The page looks like the Microsoft sign-in page, so Priya signs in.', C.miss],
       ['08:41', 'Automatic purge starts', 'Microsoft now knows the link is bad. Defender goes back to the mailboxes and moves 11 copies to quarantine.', C.auto],
@@ -136,7 +136,7 @@ export default {
   id: '2-1a', minutes: 50,
   summary: 'Find every copy of a harmful email, remove the ones that the automatic cleanup missed, and find out who selected the link. Choose between the many ways to delete and block.',
   sections: [
-    { id: 'story', title: 'One phish, 14 mailboxes', covers: [0], html: `
+    { id: 'story', title: 'How Defender handles phishing', covers: [0], html: `
 <p class="lede">Microsoft Defender for Office 365 checks email, links, attachments, and Teams messages. But a link can look harmless on arrival, and turn out to be bad later.</p>
 <div data-w="steps" data-d="story"></div>
 <ul><li><b>How far back:</b> ZAP looks back <b>48 hours</b> after delivery.</li>

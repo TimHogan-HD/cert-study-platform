@@ -19,7 +19,7 @@ const data = {
     ],
   },
   example: {
-    title: 'A rule for a new printer', q: 'A law office gets a network printer, 10.8.40.9. Staff in 10.8.10.0/24 print over TCP 9100. The firewall already has two rules. This case is made up.',
+    title: 'A firewall rule for a printer', q: 'A law office gets a network printer, 10.8.40.9. Staff in 10.8.10.0/24 print over TCP 9100. The firewall already has two rules. This case is made up.',
     rows: [
       ['Rule 10: <code>deny any to 10.8.40.0/24</code>. The printer is in this network.', 'Nobody can print, and that is why they called. The tempting fix is to delete rule 10.', 'Keep it. It protects all other devices there.'],
       ['Staff need one service on one device.', 'So: from the staff network, to this address, only TCP 9100. Not "any".', 'Write <code>allow 10.8.10.0/24 to 10.8.40.9 tcp 9100</code>.'],
@@ -83,7 +83,7 @@ const data = {
     ],
   },
   dot1x: {
-    title: '802.1X: Dana plugs in a laptop',
+    title: '802.1X sign-in, step by step',
     intro: 'Until the end, the switch port passes only this sign-in, and nothing else.',
     lanes: ['Laptop (supplicant)', 'Switch (authenticator)', 'Authentication server'], scen: [{ name: '802.1X', steps: [
       { a: 1, b: 0, l: 'Who are you?', s: 'EAP-Request/Identity', t: 'The switch notices a device. The port stays closed for normal traffic.' },

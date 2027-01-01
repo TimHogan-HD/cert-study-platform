@@ -28,7 +28,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Blocked on 40 laptops, but not on 3', q: 'You block a program by its file hash. On 40 laptops it no longer starts. On three it still does. This case is made up.',
+    title: 'A file block that fails on some laptops', q: 'You block a program by its file hash. On 40 laptops it no longer starts. On three it still does. This case is made up.',
     rows: [
       ['The block works on 40 laptops.', 'Tempting: "The hash must be wrong." But a wrong hash, or a switch that is off, would fail <b>everywhere</b>.', 'Leave the rule alone. Look at what is different on the three.'],
       ['Two of them have another antivirus, so Defender Antivirus is passive.', 'The antivirus blocks files, and here it only watches. EDR in block mode does not help: it does not carry out indicators.', 'Block the file in the other product, or make Defender the active antivirus there.'],

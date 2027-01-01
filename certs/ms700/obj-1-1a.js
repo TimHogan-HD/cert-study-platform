@@ -13,7 +13,7 @@ const data = {
     know: ['Work out what a site needs for calls, meetings and town halls', 'Choose between a larger line, a limit, and a shared stream', 'Describe a company in Network planner and read its report', 'Say what the planner cannot tell you'],
   },
   example: {
-    title: 'Is 200 Mbps enough for one office?', q: 'The marketing office has a 200 Mbps line. At peak, 40 people are in meetings with video. This case is made up.',
+    title: 'Bandwidth for one office', q: 'The marketing office has a 200 Mbps line. At peak, 40 people are in meetings with video. This case is made up.',
     rows: [
       ['40 people, video on, Recommended quality.', ['Is it 40 times one number?', 'A meeting is not the same in both directions', 'You send one video and receive several'], 'Calculate up and down: 40 x 2,500 and 40 x 4,000 Kbps.'],
       ['100 Mbps up, 160 Mbps down.', ['160 is less than 200, so is it fine?', 'Sound comes on top: 40 x 58 Kbps, or 2.3 Mbps', 'And mail and files use the same line'], 'Use the larger direction: about 162 Mbps down.'],

@@ -19,7 +19,7 @@ const data = {
     ],
   },
   exLog: {
-    title: 'A log that is too quiet', q: 'A shop loses money at one register. The log of the register looks normal. This case is made up.',
+    title: 'Gaps in a log', q: 'A shop loses money at one register. The log of the register looks normal. This case is made up.',
     rows: [
       ['The entry numbers run 8812, 8813, 8817.', 'Numbers do not skip by themselves. Three entries are <b>missing</b>.', 'Do not touch the register. Note the gap.'],
       ['The log server has a copy of the same day.', 'The register sends each line at once. So the copy was made <b>before</b> anybody could delete.', 'Hash both files. They should be equal.'],
@@ -28,7 +28,7 @@ const data = {
     end: 'look for gaps, compare with the copy that is out of reach, and secure both versions before you talk to anybody.',
   },
   volatile: {
-    title: 'Collect first what disappears first', rows: [
+    title: 'Order of volatility', rows: [
       ['1', 'CPU registers and cache', 'Gone in less than a second. In practice, you can hardly ever save them.', C.a],
       ['2', 'Memory (RAM)', 'Running programs, open connections, the ARP and routing tables, encryption keys. Gone when the power is off.', C.a],
       ['3', 'Temporary files and swap', 'The system cleans them up, often at a restart.', C.b],
@@ -61,7 +61,7 @@ const data = {
     ],
   },
   path: {
-    title: 'From the stick to the report', rows: [
+    title: 'Steps to copy a USB stick as evidence', rows: [
       ['1', 'Take a photo, label it, seal it', 'Before you move anything. The record starts here: who, when, where.', C.d],
       ['2', 'Connect it through a write blocker', 'This small device lets data out, but no change in. Without it, a PC writes to the stick at once.', C.a],
       ['3', 'Hash the original', 'This is the fingerprint for all later comparisons.', C.c],
@@ -81,7 +81,7 @@ const data = {
     ],
   },
   bench: {
-    title: 'The evidence bench', end: 'The stick is a small one, made up in your browser\'s memory. The hashes are real. Change one bit, and the whole hash is different.',
+    title: 'Practice: copy and check evidence', end: 'The stick is a small one, made up in your browser\'s memory. The hashes are real. Change one bit, and the whole hash is different.',
     cases: [
       { id: '48b-copy', t: 'Copy', kind: 'copy', q: 'The stick was last used on Friday. Make a copy that <b>shows everything and changes nothing</b>.',
         set: [
@@ -108,7 +108,7 @@ const data = {
     ],
   },
   form: {
-    title: 'The missing hours', rows: [
+    title: 'Chain of custody', rows: [
       ['Two questions', 'Hash and record belong together', 'The hash says: <b>it did not change</b>. The record says: <b>these people could have changed it</b>. One does not replace the other.', C.d],
       ['Each move', 'Two names and a time', 'Who gave it, who took it, when, and why. The safe counts as a station too.', C.e],
       ['Each gap', 'A gift for the other side', 'Nobody can say who had the stick from 12:20 to 15:00. A court may then refuse it.', C.a],
@@ -201,10 +201,10 @@ $ sha256sum /evidence/item01.dd</pre>
 <li><b><code>conv=noerror,sync</code></b> goes on after a read error, and fills the gap with zeros.</li>
 <li><b>The catch:</b> it also fills up the last block. With <code>bs=4M</code>, the copy can become longer than the disk, and then the hash does not match.</li>
 <li><b>So</b> use the sector size of the disk as block size, such as <code>bs=512</code>.</li></ul></div></details>` },
-    { id: 'bench', title: 'Prove it yourself', covers: [0, 1], html: `
+    { id: 'bench', title: 'Practice: collect evidence', covers: [0, 1], html: `
 <p class="lede">Four tasks at the evidence bench. Watch the hashes, because they tell you what you did.</p>
 <div data-w="evidence" data-d="bench"></div>` },
-    { id: 'chain', title: 'Who had it, and when', covers: [0], html: `
+    { id: 'chain', title: 'Keep a chain of custody', covers: [0], html: `
 <p class="lede">A perfect copy is worth little if nobody knows who had the stick in between.</p>
 <pre class="code">Case BB-2026-014, item 01
 USB stick, 16 GB, black, serial S5X-0091

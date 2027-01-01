@@ -108,7 +108,7 @@ export const GRIDS = [
 ];
 
 export const SETS = [
-  { id: 'xdr-retention', title: 'One Defender table, three needs', obj: '1-2b',
+  { id: 'xdr-retention', title: 'Retention of a Defender table', obj: '1-2b',
     stem: '<p>Contoso has no Microsoft 365 E5 license. The table <b>DeviceLogonEvents</b> has the default retention. A new Sentinel <b>analytics rule</b> must compare it with firewall logs. Hunters must be able to query the last <b>90 days</b> in the analytics tier. The company must keep the data for <b>3 years</b>. Cost is not part of the goal.</p>',
     goal: 'The rule works on new data, hunters can look back 90 days, and the data is kept for 3 years.',
     items: [
@@ -116,7 +116,7 @@ export const SETS = [
       { s: 'Solution: You set analytics retention to 90 days and total retention to 3 years. Does this meet the goal?', ok: true, why: 'More than 30 days brings the table into the analytics tier, where the rule reads it. After day 90, the data stays in the lake until the 3 years are over.' },
       { s: 'Solution: You set analytics retention to 180 days and total retention to 3 years. Does this meet the goal?', ok: true, why: 'This gives more fast storage than anybody asked for, and it costs more. But it meets all three needs, and cost is not part of the goal.' },
     ] },
-  { id: 'no-agent', title: 'Workstations without an agent', obj: '1-3b',
+  { id: 'no-agent', title: 'Collect events without an agent', obj: '1-3b',
     stem: '<p>A factory has 300 Windows workstations in its own building. The vendor forbids <b>any added software</b> on them. All are in the domain. A built-in analytics rule reads failed sign-ins, event 4625, from the table <b>SecurityEvent</b>. You are <b>not allowed to change</b> the rule.</p>',
     goal: 'The unchanged rule finds failed sign-ins on the workstations, and no software is added to them.',
     items: [

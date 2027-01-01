@@ -10,7 +10,7 @@ const data = {
     know: ['Choose the method that finds a given kind of weakness', 'Put findings in order when the score alone misleads', 'Decide between a patch, a compensating control, and an exception', 'Prove that a fix worked', 'Tell a bounty program from a responsible disclosure policy'],
   },
   loop: {
-    title: 'One loop, again and again', rows: [
+    title: 'The vulnerability management cycle', rows: [
       ['1', 'Identify', 'Scan, check the cloud settings, read the code, and compare with the list of addresses.', C.a],
       ['2', 'Prioritize', 'Severity, exposure, known attacks, and the value of the system.', C.b],
       ['3', 'Remediate', 'Patch or change the setting. If that is not possible: protect it in another way, or get an exception.', C.c],
@@ -38,7 +38,7 @@ const data = {
     ],
   },
   example: {
-    title: 'Two findings, one evening', q: 'A dentist\'s office has time for one fix tonight. Which one? This case is made up.', rows: [
+    title: 'Choose which finding to fix', q: 'A dentist\'s office has time for one fix tonight. Which one? This case is made up.', rows: [
       ['A: CVSS 9.8 on an old test server. B: CVSS 7.5 on the remote desktop gateway.', 'The score says A. But the base score knows nothing about <b>this</b> office.', 'Ask who can reach each of them.'],
       ['The test server is on a separate network. The gateway is on the internet.', 'Nobody reaches A from outside. The whole world reaches B.', 'B moves up.'],
       ['B is in the KEV list. For A, no attack is known.', 'KEV means that attackers <b>already</b> use it. This is no longer a question of "if".', 'B is urgent.'],

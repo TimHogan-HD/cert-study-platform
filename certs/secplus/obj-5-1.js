@@ -10,7 +10,7 @@ const data = {
     know: ['Tell a policy, standard, procedure, and guideline apart by one sentence', 'Name the policy that settles a dispute', 'Say when an outside benchmark becomes binding', 'Choose between a runbook and an SOP', 'Explain why continuity and recovery need two plans'],
   },
   chain: {
-    title: 'One rule on its way through four documents', rows: [
+    title: 'Policy, standard, procedure, and guideline', rows: [
       ['Policy', 'Company laptops must be encrypted.', '<b>What and why.</b> Senior management signs it. It changes seldom, because it names no product.', C.policy],
       ['Standard', 'BitLocker with XTS-AES 256. The recovery key is stored in the directory.', '<b>How much, which one.</b> You can measure it, so an auditor can check it. It changes with the technology.', C.standard],
       ['Procedure', 'Step 1: open the management console. Step 2: assign the encryption profile. Step 3: ...', '<b>How.</b> The team that does the work writes it, and updates it often.', C.procedure],
@@ -19,7 +19,7 @@ const data = {
     end: 'Read it downward: each document makes the one above it more exact. Read it upward, and you find the reason for a setting.',
   },
   example: {
-    title: 'Four sentences about backups', q: 'Marcus Bell, the IT manager, finds four loose sentences in an old file. Into which document does each one go?',
+    title: 'Sort rules into documents', q: 'Marcus Bell, the IT manager, finds four loose sentences in an old file. Into which document does each one go?',
     rows: [
       ['"The shop must survive the loss of any one building."', 'It is binding ("must"), but I can\'t measure it, and it names no tool. It states a goal.', 'File it as <b>policy</b>. Management has to approve it.'],
       ['"A copy every 4 hours, kept for 30 days, encrypted with AES-256."', 'It says "copy", so it sounds like a task. But there are no steps, only values that I can check.', 'File it as a <b>standard</b>.'],
@@ -38,7 +38,7 @@ const data = {
     ],
   },
   policies: {
-    title: 'Which policy settles it?', items: [
+    title: 'Which policy applies?', items: [
       { q: 'The cleaning staff finds a customer list and a password note on a desk at night.', o: ['Clean desk', 'Data disposal', 'Acceptable use', 'BYOD'], a: 0, why: 'A clean desk policy asks for locked screens and no papers or notes left out.' },
       { q: 'Lena wants to run a private web store on the company laptop in the evening.', o: ['Privacy', 'Acceptable use', 'Access control', 'Clean desk'], a: 1, why: 'The AUP says what staff may and may not do with company systems.' },
       { q: 'Malware is spreading. May the help desk disconnect the file server without asking?', o: ['Information security', 'Acceptable use', 'Incident response', 'Access control'], a: 2, why: 'The incident response policy says who leads and who has the authority to act.' },
@@ -87,7 +87,7 @@ const data = {
     ],
   },
   desk: {
-    title: 'Birchline Books: which line settles it?', end: 'All documents are made up and shortened. Real ones also name an owner, a version, and a review date.',
+    title: 'Practice: find the right line', end: 'All documents are made up and shortened. Real ones also name an owner, a version, and a review date.',
     docs: [
       { k: 'is', kind: 'Policy', c: C.policy, t: 'Information security', by: 'Signed by Ada Brooks, CEO', lines: [
         ['is1', 'This policy applies to all staff, suppliers, and systems of Birchline Books.'], ['is2', 'Company laptops must be encrypted.'], ['is3', 'Passwords must be hard to guess, and protected from theft.'], ['is4', 'The IT manager issues standards that put this policy into numbers.']] },
@@ -150,7 +150,7 @@ ${T(['', 'Policy', 'Standard', 'Procedure', 'Guideline'], [
 <div data-w="steps" data-d="chain"></div>
 <div data-w="worked" data-d="example"></div>
 <div data-w="ask" data-d="askLevel"></div>` },
-    { id: 'policies', title: 'Ten policies, ten disputes', covers: [4], html: `
+    { id: 'policies', title: 'Ten policies', covers: [4], html: `
 <p class="lede">Most policies exist because somebody once argued about exactly this. Learn the dispute, and the name follows.</p>
 ${T(['Policy', 'Settles', 'Example'], [
   ['<b>Information security</b>', 'The goals, the roles, and the authority behind all other documents', '"The CEO makes the IT manager responsible"'],

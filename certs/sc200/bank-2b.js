@@ -291,7 +291,7 @@ export const GRIDS = [
 ];
 
 export const SETS = [
-  { id: 'ransomstop', title: 'Stop ransomware at its source', obj: '2-1g',
+  { id: 'ransomstop', title: 'Stop a ransomware attack', obj: '2-1g',
     stem: '<p>The server APP-07 is locking files on three file servers. The commands use the stolen account adm-files. All servers are onboarded to Defender for Endpoint. The forensic team needs the memory of APP-07 and will arrive in one hour.</p>',
     goal: 'APP-07 and the stolen account can lock no more files, and the memory of APP-07 is preserved.',
     items: [
