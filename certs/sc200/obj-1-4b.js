@@ -11,7 +11,7 @@ const data = {
     know: ['Choose interval, look-back, and threshold for a given attack, and give the reason', 'Explain why a rule misses an attack that is clearly in the log', 'Decide between event grouping, alert grouping, and suppression', 'Choose the kind of rule by asking what you can describe', 'Judge whether a silent rule is healthy'],
   },
   example: {
-    title: 'Settings of a scheduled rule', q: 'A company wants to know when somebody copies <b>more than 500 files within two hours</b>. This case is made up. Watch how the settings follow from the pattern.',
+    title: 'Detect many copied files', q: 'A company wants to know when somebody copies <b>more than 500 files within two hours</b>. This case is made up. Watch how the settings follow from the pattern.',
     rows: [
       ['In a test, a person copies 900 files in two hours. That is about 40 files every 5 minutes.', ['Fast is good, so run every 5 minutes and look back 5 minutes?', 'Each run sees about 40 files and never 500', 'The rule would run all night and find nothing'], 'Start with the look-back. The pattern takes two hours, so <b>look back two hours</b>.'],
       ['With a run every 5 minutes, the test now raises alert after alert.', 'Each run sees almost the same two hours again. Does anybody need to know within 5 minutes? The copying itself takes two hours.', 'Run it <b>every hour</b>. That is soon enough, and there are fewer overlaps.'],
