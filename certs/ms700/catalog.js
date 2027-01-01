@@ -39,14 +39,14 @@ export default {
   },
   acronymsLead: n => `The ${n} acronyms this course uses, spelled out, with what each one means in practice. Microsoft does not publish an official list.`,
   practice: [
-    { id: 'review', t: 'Mixed review', i: 'mix', d: 'Questions from finished lessons, missed ones first' },
-    { id: 'ready', t: 'Readiness', i: 'ready', d: 'A score for every lesson, and what to study next' },
+    { id: 'review', g: 'test', t: 'Mixed review', i: 'mix', d: 'Questions from finished lessons, missed ones first' },
+    { id: 'ready', g: 'ref', t: 'Readiness', i: 'ready', d: 'A score for every lesson, and what to study next' },
     { id: 'pwsh', t: 'PowerShell console', i: 'term', d: 'Run a practice company with real commands', page: () => import('../../js/teams/console.js').then(m => m.pwshPage) },
-    { id: 'cards', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
-    { id: 'acronyms', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
+    { id: 'cards', g: 'test', t: 'Flashcards', i: 'cards', d: 'All cards with spaced repetition' },
+    { id: 'acronyms', g: 'ref', t: 'Acronym list', i: 'abc', d: 'Every acronym in the course, with a quiz' },
     { id: 'labs', t: 'Admin labs', i: 'pbq', d: 'Whole jobs in practice admin centers' },
-    { id: 'exam', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
-    { id: 'plan', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day' },
+    { id: 'exam', g: 'test', t: 'Practice exam', i: 'exam', d: 'Timed, with case studies' },
+    { id: 'plan', g: 'ref', t: 'Study plan', i: 'plan', d: 'Your calendar to exam day' },
   ],
   plan: {
     after: {

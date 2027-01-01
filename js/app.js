@@ -42,7 +42,10 @@ const ic = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" f
 const chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
 const check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-const PRACTICE = cert.practice;
+// The practice pages by what they are for, the same groups in every course, and A to Z inside each.
+const PGROUPS = [['Hands-on practice', p => !p.g], ['Test yourself', p => p.g === 'test'], ['Plan and reference', p => p.g === 'ref']]
+  .map(([name, is]) => [name, cert.practice.filter(is).sort((a, b) => a.t.localeCompare(b.t))]).filter(([, list]) => list.length);
+const PRACTICE = PGROUPS.flatMap(([, list]) => list);
 
 const openMisses = () => waiting(store.get()).total;
 // ---------- sidebar ----------
@@ -81,8 +84,8 @@ ${SITE ? `<a class="brand" href="index.html" title="All certifications">${BRAND}
 <a href="#home" class="${route === 'home' ? 'on' : ''}">${ic('home')}Home</a>
 <a href="#overview" class="${route === 'overview' ? 'on' : ''}">${ic('book')}Exam overview</a>
 <div class="grp">Objectives</div>${doms}
-<div class="grp">Practice</div>
-${PRACTICE.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.soon ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="${waitingText(waiting(st))}">${openMisses()}</span>` : ''}</a>`).join('')}
+${PGROUPS.map(([name, list]) => `<div class="grp">${name}</div>
+${list.map(p => `<a href="#${p.id}" class="${route === p.id ? 'on' : ''}">${ic(p.i)}${p.t}${p.soon ? '<span class="soon">soon</span>' : ''}${p.id === 'review' && openMisses() ? `<span class="soon" title="${waitingText(waiting(st))}">${openMisses()}</span>` : ''}</a>`).join('')}`).join('')}
 </nav>
 <div class="foot">${!store.synced ? 'Progress saved in this browser.' : SITE ? 'Progress syncs between your devices.' : 'Progress saved to your account.'}</div>`;
   if ($('.side .foot')) { $('.certmenu')?.remove(); const t = $('.side').cloneNode(); t.innerHTML = html; morph($('.side'), t); }
@@ -150,7 +153,8 @@ function home() {
 </div>
 ${nextUp(st, R)}
 <h2 style="margin-top:8px">Practice</h2>
-<div class="tiles">${PRACTICE.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.soon ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>
+${PGROUPS.map(([name, list]) => `<h3 class="tgrp">${name}</h3>
+<div class="tiles">${list.filter(p => p.id !== 'review' && p.id !== 'ready').map(p => `<a class="tile" href="#${p.id}"><span class="ic">${ic(p.i)}</span><b>${p.t}${p.soon ? ` <span class="tag">Soon</span>` : ''}</b><span>${p.d}</span></a>`).join('')}</div>`).join('')}
 <h2>All objectives</h2>
 ${cert.domains.map(d => `<h3 class="domh" style="--dc:var(--${d.color})"><span class="n">${d.n}.0</span><a href="#dom-${d.n}">${esc(d.name)}</a><small>${share(d)} of the exam</small></h3><div class="objlist">${groups(cert.objectives.filter(o => o.d === d.n)).map(([head, list]) => head + list.map(o => `<a class="objrow" href="#obj-${o.id}"><span class="n">${o.id.replace('-', '.')}</span><span>${esc(o.title)}${head ? '' : `<small>${esc(o.verb)}</small>`}</span><span class="ort">${R.byId[o.id].n ? `<span class="tag" title="Readiness">${R.byId[o.id].score}% ready</span>` : ''}${st.done[o.id] ? '<span class="tag sec">Done</span>' : ready(o.id) ? '' : '<span class="tag">Soon</span>'}</span><span class="go">${chev}</span></a>`).join('')).join('')}</div>`).join('')}
 </div>`;
