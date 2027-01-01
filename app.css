@@ -59,7 +59,7 @@ p{margin:0 0 14px}
 /* shell */
 .app{display:grid;grid-template-columns:var(--sb) minmax(0,1fr);min-height:100%}
 .side{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--panel);padding:14px 12px 28px;display:flex;flex-direction:column;gap:6px}
-.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 10px}
+.brand{display:flex;align-items:center;gap:10px}
 .brand svg{flex:none}
 .brand b{font-size:15px;letter-spacing:-.01em}
 .certsel{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px}
@@ -80,7 +80,10 @@ p{margin:0 0 14px}
 .crumb b{color:var(--ink);font-weight:550}
 .top .sp{flex:1}.top .btn{flex:none;white-space:nowrap}
 .wrap a.btn{white-space:normal}
-.menu{display:inline-flex;border:1px solid var(--line);background:var(--bg);border-radius:8px;width:40px;height:40px;align-items:center;justify-content:center;cursor:pointer}
+/* .menu brings the lesson menu back, so it shows only while the menu is hidden. .cname is the course, on every page of it. .tbtn is home and the theme, at the far right. */
+.menu{display:none;flex:none;align-items:center;gap:8px;height:40px;padding:0 12px 0 7px;border:0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.cname{flex:none;padding:0 12px;border-radius:8px;background:var(--acbg);color:var(--ink);font-size:15px;font-weight:650;line-height:32px;white-space:nowrap}.cname:hover{text-decoration:none}
+.tbtn{flex:none;display:grid;place-content:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;color:var(--ink);cursor:pointer}.tbtn+.tbtn{margin-left:-4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:5px 14px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font-size:14px;line-height:1.35;font-weight:550;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
 .btn:hover{background:var(--panel);text-decoration:none}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acink)}
@@ -210,7 +213,7 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .topo{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:384px}
 .topo svg{display:block;width:100%;height:384px}
 .scen{display:grid;gap:10px}
-.scen select{width:100%}
+.scen select{width:100%}.scen-t{display:flex;gap:8px}.scen-t select{flex:1 1 0;min-width:0}
 .brief{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);font-size:15px}
 .brief .st{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:550}
 .brief .st i{width:9px;height:9px;border-radius:50%;background:var(--warn)}
@@ -293,7 +296,8 @@ input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
 .side.open{transform:none}
 }
 /* the reader hid the menu (js/site.js) */
-@media (min-width:901px){:root[data-menu=closed] .app{grid-template-columns:minmax(0,1fr)}:root[data-menu=closed] .side{display:none}}
+@media (min-width:901px){:root[data-menu=closed] .app{grid-template-columns:minmax(0,1fr)}:root[data-menu=closed] .side{display:none}:root[data-menu=closed] .menu{display:inline-flex}:root[data-menu=closed] .top.top{padding-left:10px}}
+@media (max-width:900px){.menu{display:inline-flex}}
 @media (max-width:600px){
 .termtabs .full{display:none}
 .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
@@ -500,7 +504,7 @@ pre.code i{font-style:normal}pre.code b{color:#a9baff}pre.code .bad{color:#ff7b7
 .acr-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .acr-q{flex:1 1 220px;font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink)}
 /* the command search (js/cmdsearch.js) */
-.cfind{padding:16px;border-radius:12px;background:var(--panel)}.cfind label{display:block;margin-bottom:8px;font-size:17px;font-weight:650;color:var(--ink)}.cfind-in{display:flex;gap:8px}.cfind-in .acr-q{flex:1 1 0;min-width:0;min-height:44px;font-size:16px}.cfind-in .acr-q::-webkit-search-cancel-button{display:none}
+.cfind{scroll-margin-top:72px;padding:16px;border-radius:12px;background:var(--panel)}.cfind label{display:block;margin-bottom:8px;font-size:17px;font-weight:650;color:var(--ink)}.cfind-in{display:flex;gap:8px}.cfind-in .acr-q{flex:1 1 0;min-width:0;min-height:44px;font-size:16px}.cfind-in .acr-q::-webkit-search-cancel-button{display:none}
 .cfind-in .btn[hidden]{display:none}.cfind-eg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--ink2)}.cfind-eg .btn{min-height:36px;font-weight:500}.cfind-n{min-height:24px;margin:14px 0 6px;font-weight:600;color:var(--ink)}.cfind-n:empty{min-height:0;margin:0 0 14px}.cfind-i{margin:0 0 14px;color:var(--ink2)}
 .cfind-r{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px}.cfind-r:empty{display:none}.cfind-r section{padding:14px 16px 16px;border-radius:12px;background:var(--panel)}.cfind-r h3{margin:0 0 10px;font-size:17px}.cfind-j p{margin:10px 0 0;font-size:15px;color:var(--ink2)}.cfind-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cfind-c dl{margin:0;display:grid;gap:10px}.cfind-c dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 18px;align-items:baseline}.cfind-c dt{overflow-wrap:anywhere}.cfind-c dd{margin:0;font-size:15px;color:var(--ink2)}@media (max-width:600px){.cfind-c dl>div{grid-template-columns:minmax(0,1fr)}}
@@ -756,7 +760,14 @@ abbr.acr:hover,abbr.acr:focus-visible{background:var(--acbg);outline:none}
 .acr-tip.on{opacity:1}
 .acr-tip b{font:650 15px "Geist Mono",monospace;color:var(--ac)}.acr-tip span{font-weight:600}.acr-tip p{margin:0;color:var(--ink2)}
 /* Words of PowerShell and KQL that explain themselves (js/cmdtips.js), and their list on the console page */
-.ps-kl{margin:0 0 14px}.ps-ks{display:grid;gap:14px;margin-bottom:18px}.ps-ks section{padding:14px 16px 16px;border-radius:12px;background:var(--panel)}.ps-ks h3{margin:0 0 10px;font-size:17px}
+/* every command of a course, one category at a time (js/cmdlist.js). All categories share one place, as high as the longest, so nothing below moves */
+.cmdl{container:cmdl/inline-size;margin-bottom:18px}.cmdl[hidden]{display:none}.cmdl-in{padding:16px;border-radius:12px;background:var(--panel)}
+.cmdl-i{display:none}.cmdl-s{display:flex;align-items:center;gap:12px;font-weight:600}.cmdl-s select{flex:1 1 0;min-height:44px}
+.cmdl-p{margin-top:16px}.cmdl-p section:not(.on){display:none}.cmdl-n{margin:16px 0 0;font-size:14px;color:var(--ink2)}
+@container cmdl (min-width:760px){.cmdl-in{display:grid;grid-template-columns:452px minmax(0,1fr);gap:16px 20px}.cmdl-s{display:none}.cmdl-n{grid-column:1/-1;margin:0}.cmdl .ps-k{gap:6px}.cmdl .ps-k code{padding:3px 8px}
+.cmdl-i{display:grid;grid-template:repeat(var(--n),auto)/1fr 1fr;grid-auto-flow:column;gap:2px 8px;align-content:start}
+.cmdl-i button{min-height:32px;padding:4px 10px;border:0;border-radius:8px;background:none;font-size:14px;line-height:1.35;text-align:left;color:var(--ink2);cursor:pointer}.cmdl-i button:hover{background:var(--panel2)}.cmdl-i .on,.cmdl-i .on:hover{background:var(--acbg);color:var(--ink);-webkit-text-stroke:var(--bold)}
+.cmdl-p{display:grid;margin:0}.cmdl-p section{grid-area:1/1}.cmdl-p section:not(.on){display:block;visibility:hidden}}
 .ps-k{display:flex;flex-wrap:wrap;gap:8px}.ps-k code{max-width:100%;padding:5px 9px;overflow-wrap:anywhere;white-space:normal}.ps-k .no{background:none;box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink2)}
 [data-cmd="1"]{cursor:help;text-decoration:underline dotted color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:4px}[data-cmd="1"]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .cmd-tip b{overflow-wrap:anywhere}.cmd-tip p{color:var(--ink)}.cmd-tip p span{font-weight:400;white-space:nowrap}.cmd-tip small{font-size:13px;color:var(--mut)}
@@ -993,7 +1004,7 @@ abbr.acr{text-decoration-color:color-mix(in srgb,var(--mut) 55%,transparent);tex
 
 /* one content column: every page and the top bar start on the same left edge */
 .wrap{margin-inline:max(0px,(100% - 1180px)/2) auto}
-.top{padding-inline:max(3vw,16px,(100% - 1180px)/2)}
+.top{padding-inline:max(3vw,16px,(100% - 1180px)/2) 16px}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 @supports (animation-timeline:scroll()){body[data-page=lesson] .top::after{animation:readbar linear both;animation-timeline:scroll(root)}}
 @keyframes readbar{to{transform:scaleX(1)}}
@@ -1015,8 +1026,9 @@ abbr.acr{text-decoration-color:color-mix(in srgb,var(--mut) 55%,transparent);tex
 @media (max-width:600px){.fig .bar b{flex:1 1 0;min-width:8em}.fig .bar .seg{gap:2px;background:var(--panel);border-color:var(--line2)}}
 
 /* sidebar */
-.side{gap:4px;padding:12px 10px 20px}
-.brand{padding:8px 8px 10px}
+/* the menu's top stays in sight while the list scrolls: it is the way to hide the menu */
+.side{gap:4px;padding:0 10px 20px;scroll-padding-top:64px}
+.side .brand{position:sticky;top:0;z-index:2;flex:none;height:56px;padding:0 8px;border:0;border-radius:0 0 8px 8px;background:var(--side);text-align:left;cursor:pointer}.side .brand:hover{background:var(--panel2)}.side .brand svg:last-child{margin-left:auto;color:var(--ink2)}
 .certsel,.search{box-shadow:var(--sh1);min-height:40px}
 .certsel:hover,.search:hover{border-color:var(--line2)}
 .search:hover{color:var(--ink2)}
@@ -1117,9 +1129,8 @@ h1{font-size:28px}
 h2{font-size:24px}
 .lead{font-size:17px}
 .head{margin-bottom:22px}
-.crumb{font-size:0}.crumb b{font-size:15px}
 .top{height:52px;gap:10px}
-.menu{width:36px;height:36px;flex:none}
+.top{gap:8px}.menu,.tbtn{height:36px}.tbtn{width:36px}.cname{padding-inline:10px}.top .crumb{display:none}
 .prose section+section,.prose>h2{margin-top:36px;padding-top:28px}
 .hero{gap:22px;margin-bottom:28px}
 .hero .facts{gap:8px}
@@ -1256,14 +1267,12 @@ body[data-page=exam] .tu-fab,body[data-page=exam] .tu-pan{display:none}
 .certmenu a[aria-current]{background:var(--acbg)}
 .certmenu small{color:var(--mut);font-size:13px}
 .certmenu .all{color:var(--ac)}
-a.brand{color:inherit}a.brand:hover{text-decoration:none}
-.themebtn{display:block;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:13px;cursor:pointer}
-.themebtn:hover{border-color:var(--line2);background:var(--panel2)}
+.syncbtn{display:block;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink2);font-size:13px;cursor:pointer}
+.syncbtn:hover{border-color:var(--line2);background:var(--panel2)}
 .tu-f[hidden]{display:none}
 .tu-pan:has(.tu-f[hidden]) .tu-chips{flex-wrap:wrap}
 
 /* ---- Public site: sync dialog (js/sync.js) ---- */
-.themebtn[data-a=sync]{margin-bottom:-2px}
 .syncbox{width:min(460px,92vw);padding:0;border:1px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:var(--sh3)}
 .syncbox::backdrop{background:rgb(10 10 14 / .42)}
 .syncin{padding:22px}
@@ -1282,9 +1291,8 @@ a.brand{color:inherit}a.brand:hover{text-decoration:none}
 .nav a.on{background:var(--bar);color:var(--ink)}
 body[data-page=lesson] .top{background:var(--head);border-bottom:0}
 .top::after{background:var(--dom);bottom:0}
-.menu{border-color:transparent;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-
-.menu:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+:is(.menu,.tbtn){background:color-mix(in srgb,var(--ink) 10%,transparent)}
+:is(.menu,.tbtn):hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
 
 /* a lesson's head is a full-width band of the domain's colour that fades into the page. border-image paints it past the column's edges, and into the gap above the tabs, without adding size */
 body[data-page=lesson] .wrap>.head:first-child{border:0 solid transparent;border-image:linear-gradient(in oklab,var(--head) 52%,color-mix(in oklab,var(--head) 85%,var(--page)) 64%,color-mix(in oklab,var(--head) 50%,var(--page)) 78%,color-mix(in oklab,var(--head) 15%,var(--page)) 92%,var(--page)) 0 fill/0/0 100vmax 22px;clip-path:inset(0 -100vmax -22px);margin-top:-28px;padding-block:28px 28px}
@@ -1514,10 +1522,9 @@ table.stk td.num::before{white-space:normal}
 @media (max-width:700px){.tc-w ol>li{grid-template-columns:minmax(0,1fr);gap:8px;padding-left:42px}.tc-r ol>li{padding-left:42px}.tc-o{grid-template-columns:minmax(0,1fr)}.tc-start{padding-left:14px}}
 
 /* ---- Home page: pick a certification (index.html, js/home.js) ---- */
-.picker .top{padding-inline:max(3vw,16px,(100vw - 1180px)/2)}
+.picker .top{padding-inline:max(3vw,16px,(100vw - 1180px)/2) 16px}
 .picker .top::after{display:none}
 .picker .top .brand{padding:0}
-.picker .themebtn{margin:0;flex:none}
 .picker h2{font-size:20px;margin:30px 0 12px}
 .pk-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .pk-card{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:14px;padding:22px;border-radius:14px;background:var(--bg);border:1px solid light-dark(var(--line),transparent)}
@@ -1627,8 +1634,8 @@ details[open]::details-content{height:auto}
 :is(.seg,.tabs).sliding>button{transition:color var(--mid)}
 :root .seg.slid>button.on.on.on{background:none;box-shadow:none}:root .tabs.slid>button.on{border-color:transparent}
 /* Under the finger, a control gives a little. */
-:is(.opt,.chip,.tile,.nx,.objrow,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.themebtn){transition:background-color var(--fast),border-color var(--fast),color var(--fast),box-shadow var(--fast),transform var(--fast) var(--ease)}
-:is(.opt,.chip,.tile,.nx,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.themebtn):active:not(:disabled){transform:scale(.985)}
+:is(.opt,.chip,.tile,.nx,.objrow,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.tbtn,.side .brand,.jump button){transition:background-color var(--fast),border-color var(--fast),color var(--fast),box-shadow var(--fast),transform var(--fast) var(--ease)}
+:is(.opt,.chip,.tile,.nx,.pbq-card,.ex-mode,.pager a,.fm-o button,.tc-o button,.kq-nav button,.ex-list button,.ft,.menu,.certsel,.search,.tbtn,.side .brand,.jump button):active:not(:disabled){transform:scale(.985)}
 /* Menus, tips and panels come from the thing that opened them. */
 .certmenu,.tu-pan:not([hidden]),.syncbox[open]{animation:drop var(--mid) var(--ease)}.certmenu{transform-origin:50% 0}.tu-pan{transform-origin:100% 100%}
 @keyframes drop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
@@ -1699,11 +1706,20 @@ details[open]::details-content{height:auto}
    --ch is the hue and --cc how strong it is. --cert is for marks, --cwash a quiet fill. ===== */
 :is(:root,.pk-card,.nx)[data-cert]{--cert:light-dark(oklch(.52 calc(.15*var(--cc)) var(--ch)),oklch(.76 calc(.12*var(--cc)) var(--ch)));--cwash:light-dark(oklch(.935 calc(.03*var(--cc)) var(--ch)),oklch(.285 calc(.042*var(--cc)) var(--ch)))}
 [data-cert=netplus]{--ch:270;--cc:1}[data-cert=sc200]{--ch:200;--cc:1}[data-cert=ms700]{--ch:298;--cc:1}[data-cert=secplus]{--ch:22;--cc:1}[data-cert=az900]{--ch:246;--cc:1}
-:root[data-cert] .side{background:linear-gradient(in oklab,var(--cwash),color-mix(in oklab,var(--cwash) 30%,var(--side)) 190px,color-mix(in oklab,var(--cwash) 18%,var(--side)))}
+:root[data-cert] .side{background:linear-gradient(in oklab,var(--cwash) 56px,color-mix(in oklab,var(--cwash) 30%,var(--side)) 220px,color-mix(in oklab,var(--cwash) 18%,var(--side)))}
+:root[data-cert] .side .brand:not(:hover){background:var(--cwash)}
+:root[data-cert] .top .cname{background:light-dark(color-mix(in oklab,var(--cert) 20%,#fff),color-mix(in oklab,var(--cert) 38%,var(--side)))}
 :root[data-cert] .app::before{content:"";position:fixed;inset:0 0 auto;height:3px;z-index:60;background:var(--cert);pointer-events:none}
-:root[data-cert] :is(.certsel,.top .cname){background:light-dark(color-mix(in oklab,var(--cert) 9%,#fff),color-mix(in oklab,var(--cert) 24%,var(--side)));border-color:color-mix(in oklab,var(--cert) 45%,transparent)}
+:root[data-cert] .certsel{background:light-dark(color-mix(in oklab,var(--cert) 9%,#fff),color-mix(in oklab,var(--cert) 24%,var(--side)));border-color:color-mix(in oklab,var(--cert) 45%,transparent)}
 :root[data-cert] body:not([data-page=lesson]) .top{background:var(--cwash);border-bottom-color:transparent}
 :root[data-cert] body:not([data-page=lesson]) .view{background:linear-gradient(in oklab,var(--cwash),var(--page)) 0 0/100% 190px no-repeat}
 .pk-card[data-cert],.nx[data-cert]{background:linear-gradient(in oklab,var(--cwash),var(--bg) 110px)}
 .pk-card[data-cert] h3::before,.nx[data-cert] small::before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:50%;background:var(--cert);vertical-align:.12em}.nx[data-cert] small::before{margin-right:7px;vertical-align:-.04em}
 .pk-card[data-cert] .pk-prog u{background:var(--cert)}
+
+/* ===== To the top or the end of a long page (js/jump.js). On phones they lie over the text, so they leave when the scrolling stops. ===== */
+.jump{position:fixed;right:16px;bottom:16px;z-index:30;display:grid;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);box-shadow:var(--sh2);transition:opacity var(--mid),visibility var(--mid)}
+.jump[hidden]{display:none}body:has(.tu-fab) .jump{bottom:76px}
+.jump button{display:grid;place-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.jump button:hover:not(:disabled){background:var(--panel2)}.jump button:disabled{opacity:.35;cursor:default}
+@media (max-width:900px){.jump:not(.live,:focus-within){opacity:0;visibility:hidden}.jump button{width:40px;height:40px}}

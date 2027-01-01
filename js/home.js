@@ -4,6 +4,7 @@ import { store } from './store.js';
 import { readiness } from './ready.js';
 import { BRAND, PAGES, SYNC_API, themeButton } from './site.js';
 import { startSync, syncButton } from './sync.js';
+import { jumpButtons } from './jump.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,6 +36,7 @@ function paint() {
 </div>`;
 }
 paint();
+jumpButtons();
 if (SYNC_API) startSync(paint);
 // Coming back with the browser's Back button can show this page as it was left, with old progress.
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });

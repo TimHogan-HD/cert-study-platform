@@ -23,8 +23,16 @@ const { loadPlaywright, serve, open, ready, routes } = require('./pw');
 const ROOT = path.resolve(__dirname, '..');
 const WORKERS = 4;
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
+// Break-in labs: presses the main button of a part and waits for a comment that fits.
+const actor = p => async (fig, re) => { await p.click(`${fig} [data-a=check]`); await p.waitForFunction(([f, r]) => new RegExp(r).test(document.querySelector(`${f}>.kq-msg`).textContent), [fig, re]).catch(async () => assert(false, `expected ${re}, got: ${await p.textContent(`${fig}>.kq-msg`)}`)); };
 const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}'));
 const go = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(100); await ready(p); };
+
+/* Opens a category of a command list: a button, or the drop-down menu on a phone. */
+async function openList(p, name) {
+  if (await p.isVisible('.cmdl-i')) await p.locator('.cmdl-i button').getByText(name, { exact: true }).click();
+  else await p.selectOption('.cmdl select', String((await p.locator('.cmdl-i button').allTextContents()).indexOf(name)));
+}
 
 /* Type a command into the visible console and wait until it stops running. */
 async function run(p, scope, cmd) {
@@ -223,8 +231,10 @@ const SCENARIOS = [
   }],
   ['obj-2-1', 'lesson menu hides, stays hidden on every page, and comes back', async p => {
     const side = p.locator('.side'), b = p.locator('.top .menu');
-    await b.click();
-    assert(!await side.isVisible() && await b.getAttribute('aria-expanded') === 'false', 'menu did not hide');
+    assert(!await b.isVisible(), 'there are two menu buttons');
+    await p.locator('.side .foot').scrollIntoViewIfNeeded();
+    await p.click('.side .brand');
+    assert(!await side.isVisible() && await b.isVisible(), 'menu did not hide, or nothing brings it back');
     await go(p, 'obj-2-2');
     for (const page of ['sc200.html', 'pages/az900.html']) {
       assert(!await side.isVisible(), `menu came back before ${page}`);
@@ -235,11 +245,56 @@ const SCENARIOS = [
     await b.click();
     assert(await p.locator('.side.open').isVisible(), 'phone menu does not open while the wide one is hidden');
     await p.keyboard.press('Escape');
-    assert(await b.getAttribute('aria-expanded') === 'false', 'phone menu did not close');
+    assert(!await p.locator('.side.open').count(), 'phone menu did not close on Escape');
+    await b.click(); await p.click('.side .brand');
+    assert(!await p.locator('.side.open').count(), 'the top of the phone menu does not close it');
     await p.setViewportSize({ width: 1280, height: 900 });
     await b.click(); await p.reload(); await ready(p);
     assert(await side.isVisible(), 'menu did not come back');
   }],
+  ...['home', 'sc200.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#netlab', 'pages/az900.html#day-2', 'index.html'].map(r => [r, 'home and the theme are in the upper right corner, and the top bar names the course', async p => {
+    for (const width of [1280, 360]) {
+      await p.setViewportSize({ width, height: 800 });
+      const far = await p.evaluate(() => innerWidth - document.querySelector('.themebtn').getBoundingClientRect().right);
+      assert(far >= 8 && far < 36, `the theme button is ${far}px from the right edge at ${width}px`);
+      if (r !== 'index.html') assert(await p.locator('.homebtn').isVisible() && await p.locator('.cname').isVisible(), `home or the course is missing at ${width}px`);
+    }
+  }]),
+  ...[['pbq', '.pbq-card', '.pbq-host'], ['secplus.html#pbq', '.pbq-card', '.pbq-host'], ['secplus.html#labs', '.pbq-card', '.po'], ['sc200.html#labs', '.pbq-card', '.po'], ['ms700.html#labs', '.pbq-card', '.po']].map(([r, card, inside]) => [r, 'a press on the open page in the menu goes back to its list', async p => {
+    await p.locator(card).nth(1).click(); await p.waitForSelector(inside);
+    await p.evaluate(() => scrollTo(0, 400));
+    await p.click('.side .nav a.on');
+    await p.waitForSelector(card);
+    assert(!await p.locator(inside).count() && await p.evaluate(() => scrollY) === 0, 'the list is not back, or not at its top');
+  }]),
+  ...['exam', 'pages/az900.html#exam'].map(r => [r, 'leaving a running exam through the menu asks first', async p => {
+    await p.locator('.ex-mode').first().click(); await p.waitForSelector('.ex-shell');
+    p.once('dialog', d => d.dismiss()); await p.click('.side .nav a.on');
+    assert(await p.locator('.ex-shell').isVisible(), 'the exam is gone after Cancel');
+    p.once('dialog', d => d.accept()); await p.click('.side .nav a.on');
+    await p.locator('.ex-mode').first().waitFor();
+    assert(!await p.locator('.ex-shell').count(), 'the exam is still there');
+  }]),
+  ['obj-1-2', 'a press on the open lesson in the menu goes back to its start', async p => {
+    await p.click('.tabs [data-t=quiz]'); await p.evaluate(() => scrollTo(0, 300));
+    await p.click('.side .nav a.on');
+    assert(await p.locator('.tabs [data-t=learn].on').count() && await p.evaluate(() => scrollY) === 0, 'not at the start of the lesson');
+  }],
+  ['pages/az900.html#practice', 'a press on the open page in the menu goes up', async p => {
+    await p.setViewportSize({ width: 1280, height: 400 }); await p.evaluate(() => scrollTo(0, 300)); await p.waitForTimeout(300);
+    await p.click('.side .nav a.on');
+    assert(await p.evaluate(() => scrollY) === 0, 'the page stayed where it was');
+  }],
+  ...['subnet', 'pages/az900.html#day-1'].map(r => [r, 'a long page has buttons to its top and its end, and a short one has none', async p => {
+    const [up, down] = [p.locator('.jump button').first(), p.locator('.jump button').last()], gap = () => p.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
+    assert(await up.isDisabled(), 'it offers the top at the top');
+    await down.click(); await p.waitForTimeout(100);
+    assert(await gap() < 3 && await down.isDisabled(), 'it did not reach the end');
+    await up.click(); await p.waitForTimeout(100);
+    assert(await p.evaluate(() => scrollY) === 0, 'it did not reach the top');
+    await p.evaluate(() => { location.hash = '#exam'; }); await p.waitForSelector('.ex-mode'); await p.waitForTimeout(100);
+    assert(!await p.locator('.jump').isVisible(), 'a short page has them too');
+  }]),
   ['home', 'certification menu leads to the AZ-900 page and back', async p => {
     await p.click('.certsel');
     await p.click('.certmenu a[href="pages/az900.html"]');
@@ -247,7 +302,7 @@ const SCENARIOS = [
     await p.click('.certsel');
     assert(new URL(await p.locator('.certmenu a', { hasText: 'SC-200' }).evaluate(a => a.href)).pathname === '/sc200.html', 'the menu on a page in pages/ points to the wrong folder');
     await p.keyboard.press('Escape');
-    await p.click('.side .brand');
+    await p.click('.homebtn');
     await p.waitForURL(/index\.html$/); await ready(p);
     assert(await p.locator('.pk-card').count() > 1, 'did not return to the list of certifications');
   }],
@@ -353,7 +408,7 @@ const SCENARIOS = [
     assert(/1 of 32 lessons done/.test(await card('sc200').textContent()), 'SC-200 progress is missing');
     await card('sc200').locator('.pri').click();
     await p.waitForURL(/sc200\.html#obj-1-1b$/); await ready(p);
-    await p.click('.side .brand');
+    await p.click('.homebtn');
     await p.waitForURL(/index\.html$/); await ready(p);
     await card('netplus').locator('.pri').click();
     await p.waitForURL(/netplus\.html#obj-2-2$/);
@@ -797,19 +852,38 @@ const SCENARIOS = [
     await go(p, '#review');
     await p.waitForFunction(() => /^1 (missed question|lucky guess) waiting/.test(document.querySelector('#rvinfo').textContent));
   }],
+  ...[['sc200.html#kql', 20], ['ms700.html#pwsh', 20], ['netplus.html#lab', 15], ['secplus.html#commands', 10], ['ms700.html#pwsh', 20, 'phone']].map(([route, min, phone]) => [route, `the command list shows one category at a time, A to Z${phone ? ', from a menu on a phone' : ', at one height'}`, async p => {
+    if (phone) await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForSelector('.cmdl');
+    const names = await p.locator('.cmdl-i button').allTextContents(), high = () => p.locator('.cmdl').evaluate(x => x.offsetHeight), wide = await p.isVisible('.cmdl-i');
+    assert(wide === !phone && await p.isVisible('.cmdl select') === !!phone, 'the wrong kind of menu shows');
+    assert(names.length >= min && names.every((n, i) => !i || names[i - 1].localeCompare(n, 'en', { sensitivity: 'base' }) <= 0), 'the categories are not A to Z');
+    const before = await high();
+    for (const i of [names.length - 1, 1]) {
+      await openList(p, names[i]);
+      assert(await p.locator('.cmdl-p section:visible').count() === 1 && await p.locator('.cmdl-p section.on').getAttribute('aria-label') === names[i] && await p.inputValue('.cmdl select') === String(i), `${names[i]} does not open alone`);
+      if (wide) assert(await high() === before, 'the list changes height');
+    }
+    if (wide) assert(before < 600, `the list is ${before}px high`);
+    const find = p.locator('[data-a=find]'); if (!await find.count()) return;
+    await find.click(); await p.waitForFunction(ph => document.querySelector('.cfind').getBoundingClientRect().top >= 52 && (ph || document.querySelector('.cmdl').getBoundingClientRect().bottom <= innerHeight), phone);
+  }]),
   ['ms700.html#pwsh', 'a command explains itself on hover, on tap, and in the editor', async p => {
     const tip = async what => { await p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 }); };
-    await p.waitForSelector('.ps-ks section');
-    assert(await p.locator('.ps-ks section').count() > 10, 'the commands are not grouped by job');
+    await p.waitForSelector('.cmdl');
+    await openList(p, 'Teams');
     await p.hover('.ps-k code:text-is("Get-Team")'); await tip('Get-Team');
+    await openList(p, 'Call queues');
     await p.click('.ps-k code:text-is("New-CsCallQueue")'); await tip('New-CsCallQueue');
     await p.fill('.kq-ed textarea', 'Get-TeamUser -GroupId 1');
+    await p.evaluate(() => scrollTo(0, 0));
     const b = await p.locator('.kq-ed pre i.o').first().boundingBox();
     await p.mouse.move(b.x + 5, b.y + 5); await tip('Get-TeamUser');
   }],
   ['sc200.html#kql', 'a word of KQL explains itself in the list, in the editor, and in a lesson, but not in a quiz', async p => {
     const tip = what => p.waitForFunction(w => document.querySelector('.cmd-tip.on b')?.textContent === w, what, { timeout: 3000 });
-    await p.waitForSelector('.ps-ks section');
+    await p.waitForSelector('.cmdl');
+    await openList(p, 'Count and group');
     await p.hover('.ps-k code:text-is("arg_max()")'); await tip('arg_max()');
     await p.fill('.kq-ed textarea', 'AlertInfo | summarize count()');
     const b = await p.locator('.kq-ed pre i.f').first().boundingBox();
@@ -832,8 +906,7 @@ const SCENARIOS = [
     await p.waitForFunction(() => (JSON.parse(localStorage.getItem('certstudy.progress.v1') || '{}').courses?.secplus?.exams || []).length === 1);
   }],
   ['secplus.html#breakin', 'the break-in lab: each attack works, a weak repair is refused, and with parameters the same attack fails', async p => {
-    const A = '.bi-1', B = '.bi-fix', msg = f => p.textContent(`${f}>.kq-msg`);
-    const act = async (fig, re) => { await p.click(`${fig} [data-a=check]`); await p.waitForFunction(([f, r]) => new RegExp(r).test(document.querySelector(`${f}>.kq-msg`).textContent), [fig, re]).catch(async () => assert(false, `expected ${re}, got: ${await msg(fig)}`)); };
+    const A = '.bi-1', B = '.bi-fix', msg = f => p.textContent(`${f}>.kq-msg`), act = actor(p);
     await p.fill(`${A} [data-f=email]`, 'nobody@example.com'); await act(A, '^Wrong email');
     for (const i of [0, 1, 2]) { await p.click(`${A} [data-i="${i}"]`); await p.click(`${A} [data-a=show]`); await act(A, '^Right'); }
     const kept = async why => { for (const [i, t] of [[0, /^'$/], [1, /^' OR/], [2, /^lucy/]]) { await p.click(`${A} [data-i="${i}"]`); assert(t.test(await p.inputValue(`${A} [data-f=email]`)) && /^Right/.test(await msg(A)), `step ${i + 1} was cleared by ${why}`); } };
@@ -851,13 +924,60 @@ const SCENARIOS = [
     await p.click(`${A} [data-a=reset]`);
     assert(!await p.locator(`${A} .done`).count() && await p.inputValue(`${A} [data-f=email]`) === '', 'Start over does not clear every step');
   }],
-  ...[[1280, 620], [1366, 660], [1536, 730]].map(([width, height]) => ['secplus.html#breakin', `both parts of the break-in lab fit a ${width} by ${height} window`, async p => {
+  ['secplus.html#breakin', 'the directory traversal lab: ../ leaves the folder, a filter is tricked, and only a check of the result holds', async p => {
+    await p.click('[data-lab=brf]');
+    const A = '.bi-1', B = '.bi-fix', act = actor(p), got = () => p.textContent('.bi-text');
+    await p.click(`${A} [data-file="the-harbor.txt"]`); await p.waitForFunction(() => /^A normal sample/.test(document.querySelector('.bi-1>.kq-msg').textContent));
+    await p.click(`${A} [data-a=leave]`); await p.fill(`${A} [data-f=file]`, '%2e%2e%2fconfig.env'); await act(A, '^Right'); assert(/DB_PASSWORD/.test(await got()), 'an encoded address is not decoded');
+    await p.fill(`${A} [data-f=file]`, '../../../../etc/shadow'); await act(A, '^Permission denied');
+    for (const i of [0, 1, 2]) { await p.click(`${A} [data-i="${i}"]`); await p.click(`${A} [data-a=show]`); await act(A, '^Right'); }
+    for (const [i, re] of [[0, '^The attacker still'], [1, '^The filter can'], [2, '^"Wait'], [3, '^Right'], [4, '^Right']]) { await p.click(`${B} [data-x="${i}"]`); await act(B, re); }
+    await p.fill(`${B} textarea`, 'const p = resolve("/var/www/shop/samples/" + form.file);\nif (!p.startsWith("/var/www/shop/samples")) return "No";\nreturn files.read(p) || "No";'); await act(B, '^The folder next door');
+    await p.click(`${B} [data-a=show]`); await act(B, '^Right'); await p.click(`${B} [data-a=again]`);
+    await p.waitForFunction(() => /^Your repair holds/.test(document.querySelector('.bi-1>.kq-msg').textContent));
+    await p.reload(); await p.waitForFunction(() => document.querySelector('[data-lab=brf].on.done') && document.querySelector('.bi-1>.kq-msg.ok'));
+  }],
+  ['secplus.html#breakin', 'the request forgery lab: the cookie comes along, SameSite alone does not hold, and a token does', async p => {
+    await p.click('[data-lab=brc]');
+    const A = '.bi-1', B = '.bi-fix', act = actor(p), told = re => p.waitForFunction(r => new RegExp(r).test(document.querySelector('.bi-1>.kq-msg').textContent), re).catch(async () => assert(false, `expected ${re}, got: ${await p.textContent('.bi-1>.kq-msg')}`));
+    const lure = async re => { await p.click(`${A} [data-a=lure]`); await p.click(`${A} [data-a=click]`); await told(re); };
+    await p.click(`${A} [data-a=show]`); await act(A, '^Right');
+    await p.click(`${A} [data-i="1"]`); await lure('^The shop has no such page');
+    await p.click(`${A} [data-a=leave]`); await p.fill(`${A} textarea`, '<img src="https://shop.birchline.example/account/email?email=mallory@evil.example">'); await p.click(`${A} [data-a=lure]`); await told('^Right');
+    await p.click(`${A} [data-a=show]`); await lure('^Right');
+    await p.click(`${A} [data-i="2"]`); await lure('^The cookie stayed');
+    await p.click(`${A} [data-a=show]`); await lure('^Right');
+    for (const [i, re] of [[0, '^The forged form still'], [1, '^The forged form still'], [2, '^The form fails, but'], [3, "^A page on the shop's own blog"], [4, '^Right']]) { await p.click(`${B} [data-x="${i}"]`); await act(B, re); }
+    const code = await p.inputValue(`${B} textarea`);
+    await p.fill(`${B} textarea`, code.replace('request.form.token !== user.token', '!request.form.token')); await act(B, '^Any token');
+    await p.fill(`${B} textarea`, code.replace('{ token: user.token }', '{ }')); await act(B, "^Lucy can't change");
+    await p.fill(`${B} textarea`, code.replace('{ token: user.token }', '{ }').replace('request.form.token !== user.token', 'request.headers.origin !== "https://shop.birchline.example"')); await act(B, '^Right');
+    await p.click(`${B} [data-a=again]`); await told('^Your repair holds');
+  }],
+  ...[[1280, 620], [1366, 660], [1536, 730], [390, 800]].map(([width, height]) => ['secplus.html#breakin', `the break-in labs at ${width} by ${height}: each part fits the window, and nothing moves on a press`, async p => {
     await p.setViewportSize({ width, height });
-    for (const f of ['.bi-1', '.bi-fix']) { const h = await p.locator(f).evaluate(x => x.offsetHeight); assert(h <= height - 56, `${f} is ${h}px tall`); }
+    for (const lab of ['brk', 'brf', 'brc']) {
+      await p.click(`[data-lab=${lab}]`); await p.waitForFunction(() => document.querySelector('.bi-read').textContent);
+      const at = {}, look = async (fig, why) => {
+        await p.waitForTimeout(60);
+        const now = await p.evaluate(f => { const F = document.querySelector(f), top = F.getBoundingClientRect().top; return ['.bi-2col', '.bi-db .bi-read', '.bi-db .bi-ans', '.bi-t button:last-child', ':scope>.kq-bar', ':scope>.kq-msg'].map(s => [s, F.querySelector(s)]).filter(([, e]) => e).map(([s, e]) => [s, Math.round(e.getBoundingClientRect().top - top)]); }, fig);
+        for (const [s, y] of now) { const k = fig + s; at[k] ??= y; assert(Math.abs(at[k] - y) <= 1, `${lab}: ${k} moved by ${y - at[k]}px (${why})`); }
+      };
+      for (const i of [0, 1, 2]) {
+        await p.click(`.bi-1 [data-i="${i}"]`); await look('.bi-1', `step ${i + 1}`); await p.click('.bi-1 [data-a=show]'); await look('.bi-1', `answer ${i + 1}`);
+        if (lab === 'brc' && i) { await p.click('.bi-1 [data-a=lure]'); await look('.bi-1', `lure ${i + 1}`); await p.click('.bi-1 [data-a=click]'); } else await p.click('.bi-1 [data-a=check]');
+        await p.waitForSelector('.bi-1>.kq-msg.ok'); await look('.bi-1', `result ${i + 1}`);
+      }
+      for (let x = 0; x < await p.locator('[data-x]').count(); x++) {
+        await p.click(`[data-x="${x}"]`); await look('.bi-fix', `repair ${x}`); await p.click('.bi-fix [data-a=check]'); await p.waitForSelector('.bi-fix>.kq-msg:is(.ok,.bad,.tip)');
+        for (let t = 0; t < 6; t++) { await p.click(`[data-t="${t}"]`); await look('.bi-fix', `repair ${x}, test ${t + 1}`); }
+      }
+      if (width > 1000) for (const f of ['.bi-1', '.bi-fix']) { const h = await p.locator(f).evaluate(x => x.offsetHeight); assert(h <= height - 56, `${lab} ${f} is ${h}px tall`); }
+    }
   }]),
   ['secplus.html#commands', 'the command search finds a goal, and a command explains itself', async p => {
     await p.waitForSelector('#cfindq');
-    await p.locator('#clist code[data-cmd="1"]').first().hover();
+    await p.locator('#clist .on code[data-cmd="1"]').first().hover();
     assert(await p.locator('#cmdtip.on').count() === 1, 'a command in the list does not explain itself');
     await p.fill('#cfindq', 'has this file been changed');
     assert(await p.textContent('.cfind-j h3') === 'Check whether a file was changed', 'the wrong job comes first');
@@ -908,6 +1028,7 @@ const SCENARIOS = [
   ['netplus.html#lab', 'a command explains itself in the console and in the list', async p => {
     await p.waitForSelector('#lablist [data-cmd="1"]');
     const tip = async name => { await p.waitForSelector('#cmdtip.on'); assert((await p.textContent('#cmdtip b')) === name, `the tip is not about ${name}`); };
+    await openList(p, 'IP address: see it');
     await p.locator('#lablist code', { hasText: 'show ip interface brief' }).hover(); await tip('show ip interface brief');
     await p.click('.termtabs [data-d=R1]'); await p.fill('.term .inl input', 'sh ip int br'); await p.keyboard.press('Enter');
     await p.waitForSelector('.term .c'); await p.locator('.term .c').first().hover(); await tip('show ip interface brief');
@@ -1118,7 +1239,7 @@ const SCENARIOS = [
     assert(a !== z && r.hs.some(h => h !== a && h !== z), `the figure jumps from ${a} to ${z}`);
   }, MOTION],
   ['obj-1-5', 'the menu hides and comes back, and the theme changes, behind a crossfade', async p => {
-    for (const [press, kind] of [['.top .menu', 'menu'], ['.top .menu', 'menu'], ['.themebtn', 'theme']]) {
+    for (const [press, kind] of [['.side .brand', 'menu'], ['.top .menu', 'menu'], ['.themebtn', 'theme']]) {
       await p.locator(press).click();
       assert(await p.evaluate(() => document.documentElement.dataset.swap) === kind, `${press} does not crossfade`);
       await p.waitForFunction(() => !document.documentElement.dataset.swap);

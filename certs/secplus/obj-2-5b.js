@@ -261,7 +261,8 @@ ${T(['Pair', 'First', 'Second'], [
 <p class="lede">Read the log like in the printer case: normal line first, then tests, then the hit.</p>
 <div data-w="evidence" data-d="cases"></div>
 <div data-w="matcher" data-d="match"></div>
-<div class="callout trap"><b>Exam trap</b> HTTPS does not stop injection. It protects the way to the server, and the attack travels safely inside it.</div>` },
+<div class="callout trap"><b>Exam trap</b> HTTPS does not stop injection. It protects the way to the server, and the attack travels safely inside it.</div>
+<p>Want to do it yourself? The <a href="#breakin">break-in labs</a> let you try injection, directory traversal, and request forgery on a practice shop.</p>` },
   ],
   traps: [
     'Status 200 on an attack is a reason to look. Compare the size before you call it a success.',

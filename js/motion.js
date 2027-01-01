@@ -18,12 +18,14 @@ export function swap(change, kind) {
 }
 let last = null;
 
+export const glideToY = top => scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' });
 export const glideTo = (e, block = 'start') => e.scrollIntoView({ block, behavior: calm.matches ? 'auto' : 'smooth' });
 
 /* Where the reader was on a page, kept with its history entry, so Back returns to the same spot. */
 export const place = {
   keep() { clearTimeout(timer); timer = 0; if ((history.state?.y || 0) !== Math.round(scrollY)) history.replaceState({ ...history.state, y: Math.round(scrollY) }, ''); },
   get: () => history.state?.y || 0,
+  top() { history.replaceState({ ...history.state, y: 0 }, ''); }, // the page starts at its top the next time it is drawn
 };
 let timer = 0;
 history.scrollRestoration = 'manual';

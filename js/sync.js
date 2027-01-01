@@ -117,7 +117,7 @@ export function startSync(onChange) {
 let box = null, note = '';
 export function syncButton() {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'themebtn'; b.dataset.a = 'sync';
+  b.type = 'button'; b.className = 'syncbtn'; b.dataset.a = 'sync';
   b.textContent = problem ? 'Sync paused' : link ? 'Sync settings' : 'Sync devices';
   b.onclick = () => {
     if (!box) {
