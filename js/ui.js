@@ -24,6 +24,7 @@ export function bindConf(root, onSet) {
 
 export function quiz(el, qs, key, opts = {}) {
   let order = qs.map((_, i) => i), i = 0, pick = new Set(), score = 0, missed = [], lucky = [], guess = false, locked = false;
+  const back = opts.back || 'Mixed review'; // where missed questions wait
   const shuffle = () => { order = qs.map((_, k) => k).sort(() => Math.random() - .5); };
   function start() { shuffle(); i = 0; score = 0; missed = []; lucky = []; show(); }
   const qid = k => opts.ids ? opts.ids[k] : key + '#' + k;
@@ -56,12 +57,12 @@ export function quiz(el, qs, key, opts = {}) {
   function lucked() {
     const k = order[i]; lucky = lucky.filter(x => x !== k); if (guess) lucky.push(k);
     record([[qid(k), mark(true, guess)]]);
-    el.querySelector('.cnote').textContent = guess ? 'Marked as a guess. It comes back in Mixed review.' : 'Got lucky? Switch to Guessing to see it again.';
+    el.querySelector('.cnote').textContent = guess ? 'Marked as a guess. It comes back in ' + back + '.' : 'Got lucky? Switch to Guessing to see it again.';
   }
   function finish() {
     const pct = Math.round(score / order.length * 100);
     if (!opts.noSave) store.set(s => { const o = s.quiz[key] || { best: 0, runs: 0 }; s.quiz[key] = { best: Math.max(o.best, pct), last: pct, runs: o.runs + 1, t: Date.now() }; });
-    el.innerHTML = `<div class="score"><b>${pct}%</b><div><div style="font-weight:550">${score} of ${order.length} correct${lucky.length ? `, ${lucky.length} by guessing` : ''}</div><div style="color:var(--mut);font-size:14px">${pct >= 85 ? (lucky.length ? 'Good score. The guesses come back in Mixed review.' : 'Exam ready on this objective.') : pct >= 70 ? 'Close. Review the misses below, then run it again.' : 'Reread the lesson sections tied to the misses, then retry.'}${opts.noSave ? '' : ` Best: ${store.get().quiz[key].best}%`}</div></div><span style="flex:1"></span><button class="btn pri" data-a="again">${opts.againLabel || 'Retake'}</button>${missed.length || lucky.length ? `<button class="btn" data-a="miss">Retry ${!lucky.length ? 'missed' : missed.length ? 'missed and guessed' : 'guessed'} only</button>` : ''}</div>` +
+    el.innerHTML = `<div class="score"><b>${pct}%</b><div><div style="font-weight:550">${score} of ${order.length} correct${lucky.length ? `, ${lucky.length} by guessing` : ''}</div><div style="color:var(--mut);font-size:14px">${pct >= 85 ? (lucky.length ? `Good score. The guesses come back in ${back}.` : 'Exam ready on this objective.') : pct >= 70 ? 'Close. Review the misses below, then run it again.' : 'Reread the lesson sections tied to the misses, then retry.'}${opts.noSave ? '' : ` Best: ${store.get().quiz[key].best}%`}</div></div><span style="flex:1"></span><button class="btn pri" data-a="again">${opts.againLabel || 'Retake'}</button>${missed.length || lucky.length ? `<button class="btn" data-a="miss">Retry ${!lucky.length ? 'missed' : missed.length ? 'missed and guessed' : 'guessed'} only</button>` : ''}</div>` +
       (missed.length || lucky.length ? `<h3>Review</h3>` + [...missed, ...lucky].map(k => { const q = qs[k]; const a = Array.isArray(q.a) ? q.a : [q.a]; return `<div class="q">${lucky.includes(k) ? '<div class="qn">Right, but guessed</div>' : ''}<div class="qt">${esc(q.q)}</div>${exhibit(q)}<div style="font-size:15px"><b>Answer:</b> ${a.map(x => esc(q.o[x])).join(', ')}</div><div class="why">${esc(q.why)}</div></div>`; }).join('') : '');
     el.querySelector('[data-a=again]').onclick = opts.again || start;
     const m = el.querySelector('[data-a=miss]'); if (m) m.onclick = () => { order = [...missed, ...lucky]; i = 0; score = 0; missed = []; lucky = []; show(); };

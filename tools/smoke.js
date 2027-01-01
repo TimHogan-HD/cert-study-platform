@@ -322,6 +322,20 @@ const SCENARIOS = [
     const row = async id => (await p.locator(`.rd[href="#obj-${id}"]`).innerText()).replace(/\s+/g, ' ');
     for (const [id, want] of [['1-1', /100% Ready/], ['1-2', /Was 100%.* 50% Fading/], ['1-3', /50% Needs work/], ['1-4', /75% Close/], ['1-5', /2 of 8 answers.* 25% More answers/], ['5-5', /Not started/]]) assert(want.test(await row(id)), `${id} reads "${await row(id)}"`);
   }],
+  ['ready', 'ready to book needs solid objectives and a good full practice exam', async p => {
+    const says = async exams => {
+      await p.evaluate(async exams => {
+        const { default: c } = await import('/certs/netplus/catalog.js'), ans = {}, t = Date.now();
+        for (const o of c.objectives) for (let i = 0; i < 8; i++) ans[`${o.id}#${i}`] = { t, v: 1 };
+        localStorage.setItem('certstudy.progress.v1', JSON.stringify({ ans, exams }));
+      }, exams);
+      await p.reload(); await ready(p);
+      return p.textContent('.rd-v b');
+    };
+    assert(await says([{ t: 1, mode: 'sprint', scaled: 900 }]) === 'One step left', 'a short exam is enough to book');
+    assert(await says([{ t: 1, mode: 'full', scaled: 760 }]) === 'One step left', 'a narrow pass is enough to book');
+    assert(await says([{ t: 1, mode: 'full', scaled: 850 }]) === 'Ready to book', 'a good full exam does not count');
+  }],
   ['obj-5-3', 'STP is spelled out as spanning tree here, and as cable in 5.2', async p => {
     const shown = () => p.evaluate(() => { const a = document.querySelector('abbr[data-acr=STP]'); a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return document.querySelector('.acr-tip').textContent; });
     await p.waitForSelector('abbr[data-acr=STP]');
@@ -899,6 +913,35 @@ const SCENARIOS = [
     await p.locator('#d1-r [data-v=yes]').first().click();
     await p.reload();
     assert(/^1 of/.test(await p.locator('#d1-r .hintx').textContent()), 'recall was not saved');
+  }],
+  ['pages/az900.html', 'practice questions grade, and a miss waits to be repeated', async p => {
+    // Recall answers from before the page had its own progress move over.
+    await p.evaluate(() => { localStorage.setItem('certstudy.progress.v1', '{"labs":{"rc:az1:0":{"ok":true,"t":1}}}'); location.hash = 'practice'; });
+    await p.reload(); await p.waitForSelector('#practice .q .opt');
+    const { q, right } = await p.evaluate(async () => { const B = await (await import('/certs/az900/catalog.js')).default.bank(), q = document.querySelector('#practice .qt').textContent, x = Object.values(B).flat().find(x => x.q === q); return { q, right: [].concat(x.a).map(k => x.o[k]) }; });
+    const opts = p.locator('#practice .opt'), wrong = (await opts.locator('span:last-child').allTextContents()).map((t, i) => [t, i]).filter(([t]) => !right.includes(t));
+    for (const [, i] of wrong.slice(0, right.length)) await opts.nth(i).click();
+    if (right.length > 1) { if (wrong.length < right.length) await opts.nth((await opts.locator('span:last-child').allTextContents()).indexOf(right[0])).click(); await p.click('#practice [data-a=check]'); }
+    assert(/Incorrect/.test(await p.textContent('#practice .fbk')), 'a wrong answer was accepted');
+    const s = (await saved(p)).courses.az900;
+    assert(Object.keys(s.miss).length === 1 && s.labs['rc:az1:0'].ok, 'the miss or the old recall answer is not in the AZ-900 progress');
+    await p.click('.az-sets [data-s=miss]');
+    assert(await p.textContent('#practice .qt') === q, 'the missed question does not come back');
+  }],
+  ['pages/az900.html', 'the practice exam has 40 questions, is saved, and asks new ones next time', async p => {
+    p.on('dialog', d => d.accept());
+    await p.evaluate(() => { location.hash = 'exam'; });
+    await p.click('[data-m=full]');
+    assert(/1 of 40/.test(await p.textContent('.ex-pos')), 'the exam does not have 40 questions');
+    const asked = [];
+    for (let i = 0; i < 40; i++) { const o = p.locator('.ex-body .opt'); if (await o.count()) { asked.push(await p.textContent('.ex-body .qt')); await o.first().click(); } if (i < 39) await p.click('.ex-foot [data-a=next]'); }
+    assert(asked.length === 35, `${asked.length} single questions instead of 35`);
+    await p.click('.ex-top [data-a=review]'); await p.click('.ex-rev [data-a=submit]');
+    await p.waitForSelector('.ex-res');
+    assert((await saved(p)).courses.az900.exams[0].pbq.length === 5, 'the exam was not saved');
+    for (const a of await p.locator('.ex-weak a').evaluateAll(l => l.map(a => a.hash.slice(1)))) assert(await p.locator(`[id="${a}"]`).count(), `#${a} does not exist`);
+    await p.click('[data-a=again]'); await p.click('[data-m=full]');
+    for (let i = 0; i < 40; i++) { if (await p.locator('.ex-body .opt').count()) assert(!asked.includes(await p.textContent('.ex-body .qt')), 'the second exam repeats a question'); if (i < 39) await p.click('.ex-foot [data-a=next]'); }
   }],
   ['pages/az900.html', 'checklist ticks persist under the existing keys', async p => {
     // Ticks saved before the page was redesigned still show, by position under the same key.

@@ -22,10 +22,12 @@ function layout(D, width) {
     for (const n of core) { n.beside = true; n.w = even(textW(n) + 62); n.h = ROW; n.x = Math.round(n.cx / D.w * width - n.w / 2); n.y = Math.round(n.cy - ROW / 2); }
     for (const z of zones) {
       for (const n of z.in) { n.w = even(Math.max(76, textW(n) + 18)); n.h = TALL; }
-      z.need = z.in.reduce((s, n) => s + n.w + GAP, GAP);
+      z.row = z.in.reduce((s, n) => s + n.w + GAP, GAP);
+      z.need = Math.max(z.row, even(Math.max(...halve(z.label).map(t => measure(t, ZONE))) + 24)); // its name fits on two lines at the least
     }
     // The bottom row shares the spare width in proportion to what each zone holds.
     const free = (width - 2 * PAD - GAP * (low.length - 1) - low.reduce((s, z) => s + z.need, 0)) / low.reduce((s, z) => s + z.in.length, 0);
+    if (free < 0) return narrow();
     let x = PAD;
     for (const z of low) { z.w = Math.floor(z.need + free * z.in.length); z.x = x; x += z.w + GAP; }
     for (const z of top) { z.x = PAD; z.w = Math.max(z.need, Math.round(z.w / D.w * width)); }
@@ -35,7 +37,7 @@ function layout(D, width) {
       const f = low.includes(z) ? foot : 16 * z.lines.length + 14, head = low.includes(z) ? 56 : 14;
       if (top.includes(z)) z.y = Math.round(z.in[0].cy - TALL / 2 - head);
       z.h = head + TALL + f; z.ly = z.y + z.h - 14 - 16 * (z.lines.length - 1);
-      const spare = (z.w - z.need) / z.in.length;
+      const spare = (z.w - z.row) / z.in.length;
       let at = z.x + GAP + spare / 2;
       for (const n of z.in) { n.x = Math.round(at); n.y = z.y + head; at += n.w + GAP + spare; }
     }

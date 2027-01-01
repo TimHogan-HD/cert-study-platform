@@ -119,7 +119,7 @@ export default {
       ['EX-f2', 'exam', 'Second full practice exam', 95, '#exam', 'Aim for 800 or higher before exam day'],
       ['EX-r2', 'review', 'Final review: weak lessons and flashcards', 45, '#cards'],
     ],
-    examDay: 'Hands-on questions usually come first. If one takes more than a few minutes, skip it, answer the multiple choice, and come back.',
+    examDay: 'Hands-on questions usually come first. If one takes more than a few minutes, skip it, answer the multiple choice, and come back. Leave no question empty.',
   },
   // Short names of the official objectives. They head the lists of lessons.
   groups: {
