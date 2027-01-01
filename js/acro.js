@@ -26,23 +26,29 @@ async function load() {
   RX = new RegExp(`(?<![\\w/.-])(${keys.join('|')})(s?)(?![\\w/+-])`, 'g');
 }
 
-function mark(root) {
+function mark(root, own) {
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => !n.nodeValue.trim() || n.parentElement.closest(NOGO) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
   for (const n of nodes) {
     const t = n.nodeValue; RX.lastIndex = 0; if (!RX.test(t)) continue; RX.lastIndex = 0;
-    const unit = n.parentElement.closest(UNIT) || root; let s = seen.get(unit); if (!s) seen.set(unit, s = new Set());
-    const html = esc(t).replace(RX, (m, k, pl) => {
+    const unit = n.parentElement.closest(UNIT) || root; let s = own || seen.get(unit); if (!s) seen.set(unit, s = new Map());
+    const told = new Set(), html = esc(t).replace(RX, (m, k, pl) => {
       const a = meaning(k); if (!a) return m;
-      const first = !s.has(k); s.add(k);
+      const first = !told.has(k) && !s.get(k)?.isConnected; told.add(k); // a figure that redraws spells it out again, so its size stays the same
       // Skip the spell-out when the full name is already written right next to it.
       const near = t.toLowerCase().includes(a[1].toLowerCase());
       return `<abbr class="acr" tabindex="0" data-acr="${esc(k)}">${k}${pl}</abbr>${first && !near ? `<span class="acx"> (${esc(a[1])})</span>` : ''}`;
     });
     // One inline wrapper, so grid and flex parents still see a single item.
     const span = document.createElement('span'); span.className = 'acw'; span.innerHTML = html; n.replaceWith(span);
+    span.querySelectorAll('.acx').forEach(x => s.set(x.previousSibling.dataset.acr, x));
+    span.querySelectorAll('.acr').forEach(x => { if (!s.has(x.dataset.acr)) s.set(x.dataset.acr, x); });
   }
 }
+
+/* The same for text that is only laid out to be measured. It does not count as a first use. */
+export const spell = root => { if (RX && on()) mark(root, new Map()); };
+const on = () => /^#(obj|dom)-/.test(location.hash);
 
 // One shared hover box.
 let tip;
@@ -63,10 +69,14 @@ document.addEventListener('focusin', e => { const el = e.target.closest?.('abbr.
 document.addEventListener('click', e => { const el = e.target.closest?.('abbr.acr'); if (el) { e.stopPropagation(); show(el); } else hide(); }, true);
 addEventListener('scroll', hide, { passive: true });
 
-let q = 0;
 export async function initAcronyms() {
   await load();
-  const run = () => { q = 0; if (!/^#(obj|dom)-/.test(location.hash)) return; document.querySelectorAll('main .wrap, .wrap').forEach(mark); };
-  new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.body, { childList: true, subtree: true });
-  run();
+  // Only what changed, and before the browser draws it, so the words never appear a frame late.
+  const mo = new MutationObserver(list => {
+    if (on()) for (const e of new Set(list.map(r => r.target))) if (e.isConnected && !e.closest(NOGO)) (e.closest('.wrap') ? [e] : e.querySelectorAll('.wrap')).forEach(x => mark(x));
+    mo.takeRecords();
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  if (on()) document.querySelectorAll('.wrap').forEach(x => mark(x));
+  document.dispatchEvent(new Event('spelled'));
 }

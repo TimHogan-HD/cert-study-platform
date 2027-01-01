@@ -136,6 +136,8 @@ const tutorOn = ctx => ctx.route(/\.html/, async r => {
   await r.fulfill({ response: res, body: (await res.text()).replace('name="tutor-api" content=""', 'name="tutor-api" content="/api/explain"') });
 });
 
+/* Every scenario runs with reduced motion, so a press has its result at once. MOTION scenarios see what a reader sees. */
+const MOTION = 'motion on';
 /* Sync is switched off the same way. SYNC scenarios run with it on, and get a second device to use. */
 const SYNC = 'sync on';
 const syncOn = ctx => ctx.route(u => ['/', '/index.html', '/netplus.html'].includes(u.pathname), async r => {
@@ -319,6 +321,20 @@ const SCENARIOS = [
     await p.reload(); await ready(p);
     const row = async id => (await p.locator(`.rd[href="#obj-${id}"]`).innerText()).replace(/\s+/g, ' ');
     for (const [id, want] of [['1-1', /100% Ready/], ['1-2', /Was 100%.* 50% Fading/], ['1-3', /50% Needs work/], ['1-4', /75% Close/], ['1-5', /2 of 8 answers.* 25% More answers/], ['5-5', /Not started/]]) assert(want.test(await row(id)), `${id} reads "${await row(id)}"`);
+  }],
+  ['ready', 'ready to book needs solid objectives and a good full practice exam', async p => {
+    const says = async exams => {
+      await p.evaluate(async exams => {
+        const { default: c } = await import('/certs/netplus/catalog.js'), ans = {}, t = Date.now();
+        for (const o of c.objectives) for (let i = 0; i < 8; i++) ans[`${o.id}#${i}`] = { t, v: 1 };
+        localStorage.setItem('certstudy.progress.v1', JSON.stringify({ ans, exams }));
+      }, exams);
+      await p.reload(); await ready(p);
+      return p.textContent('.rd-v b');
+    };
+    assert(await says([{ t: 1, mode: 'sprint', scaled: 900 }]) === 'One step left', 'a short exam is enough to book');
+    assert(await says([{ t: 1, mode: 'full', scaled: 760 }]) === 'One step left', 'a narrow pass is enough to book');
+    assert(await says([{ t: 1, mode: 'full', scaled: 850 }]) === 'Ready to book', 'a good full exam does not count');
   }],
   ['obj-5-3', 'STP is spelled out as spanning tree here, and as cable in 5.2', async p => {
     const shown = () => p.evaluate(() => { const a = document.querySelector('abbr[data-acr=STP]'); a.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return document.querySelector('.acr-tip').textContent; });
@@ -906,6 +922,35 @@ const SCENARIOS = [
     await p.reload();
     assert(/^1 of/.test(await p.locator('#d1-r .hintx').textContent()), 'recall was not saved');
   }],
+  ['pages/az900.html', 'practice questions grade, and a miss waits to be repeated', async p => {
+    // Recall answers from before the page had its own progress move over.
+    await p.evaluate(() => { localStorage.setItem('certstudy.progress.v1', '{"labs":{"rc:az1:0":{"ok":true,"t":1}}}'); location.hash = 'practice'; });
+    await p.reload(); await p.waitForSelector('#practice .q .opt');
+    const { q, right } = await p.evaluate(async () => { const B = await (await import('/certs/az900/catalog.js')).default.bank(), q = document.querySelector('#practice .qt').textContent, x = Object.values(B).flat().find(x => x.q === q); return { q, right: [].concat(x.a).map(k => x.o[k]) }; });
+    const opts = p.locator('#practice .opt'), wrong = (await opts.locator('span:last-child').allTextContents()).map((t, i) => [t, i]).filter(([t]) => !right.includes(t));
+    for (const [, i] of wrong.slice(0, right.length)) await opts.nth(i).click();
+    if (right.length > 1) { if (wrong.length < right.length) await opts.nth((await opts.locator('span:last-child').allTextContents()).indexOf(right[0])).click(); await p.click('#practice [data-a=check]'); }
+    assert(/Incorrect/.test(await p.textContent('#practice .fbk')), 'a wrong answer was accepted');
+    const s = (await saved(p)).courses.az900;
+    assert(Object.keys(s.miss).length === 1 && s.labs['rc:az1:0'].ok, 'the miss or the old recall answer is not in the AZ-900 progress');
+    await p.click('.az-sets [data-s=miss]');
+    assert(await p.textContent('#practice .qt') === q, 'the missed question does not come back');
+  }],
+  ['pages/az900.html', 'the practice exam has 40 questions, is saved, and asks new ones next time', async p => {
+    p.on('dialog', d => d.accept());
+    await p.evaluate(() => { location.hash = 'exam'; });
+    await p.click('[data-m=full]');
+    assert(/1 of 40/.test(await p.textContent('.ex-pos')), 'the exam does not have 40 questions');
+    const asked = [];
+    for (let i = 0; i < 40; i++) { const o = p.locator('.ex-body .opt'); if (await o.count()) { asked.push(await p.textContent('.ex-body .qt')); await o.first().click(); } if (i < 39) await p.click('.ex-foot [data-a=next]'); }
+    assert(asked.length === 35, `${asked.length} single questions instead of 35`);
+    await p.click('.ex-top [data-a=review]'); await p.click('.ex-rev [data-a=submit]');
+    await p.waitForSelector('.ex-res');
+    assert((await saved(p)).courses.az900.exams[0].pbq.length === 5, 'the exam was not saved');
+    for (const a of await p.locator('.ex-weak a').evaluateAll(l => l.map(a => a.hash.slice(1)))) assert(await p.locator(`[id="${a}"]`).count(), `#${a} does not exist`);
+    await p.click('[data-a=again]'); await p.click('[data-m=full]');
+    for (let i = 0; i < 40; i++) { if (await p.locator('.ex-body .opt').count()) assert(!asked.includes(await p.textContent('.ex-body .qt')), 'the second exam repeats a question'); if (i < 39) await p.click('.ex-foot [data-a=next]'); }
+  }],
   ['pages/az900.html', 'checklist ticks persist under the existing keys', async p => {
     // Ticks saved before the page was redesigned still show, by position under the same key.
     await p.evaluate(() => { localStorage.setItem('az900v2-cloud', '{"c1":true}'); location.hash = 'd5-6'; });
@@ -920,6 +965,51 @@ const SCENARIOS = [
     await p.evaluate(() => document.querySelector('.ai-explain-btn').click());
     await p.waitForFunction(() => /^Stubbed: Explain this topic/.test(document.querySelector('.ai-explain-output').textContent));
   }, TUTOR],
+  ['obj-1-1', 'a question says "Your turn" until it is answered right, and information never does', async p => {
+    const f = p.locator('[data-w=ask] .fig').first(), tag = () => f.evaluate(x => getComputedStyle(x.querySelector('.bar'), '::before').content);
+    assert(await tag() === '"Your turn"', `it opens with ${await tag()}`);
+    assert(!await p.locator(':is([data-w=explorer],[data-w=layers],[data-w=worked]) .turn').count(), 'a figure that only informs asks for a turn');
+    const n = await f.locator('.tc-o button').count(); let right = -1;
+    for (let i = 0; i < n && right < 0; i++) { await f.locator('.tc-o button').nth(i).click(); const ok = await f.locator('.tc-o .ok').count(); assert(!!ok === await f.evaluate(x => x.classList.contains('fin')), 'the title bar does not follow the answer'); if (ok) right = i; }
+    await f.locator('.tc-o button').nth(right ? 0 : 1).click();
+    assert(/Done/.test(await tag()), 'it forgets the right answer');
+    const m = p.locator('[data-w=recall]');
+    for (const b of await m.locator('[data-v=yes]').all()) { assert(!await m.locator('.fin').count(), 'recall is done too early'); await b.click(); }
+    assert(await m.locator('.turn.fin').count(), 'recall is not done after the last answer');
+  }],
+  ['obj-1-2', 'a page change crossfades, and Back returns to the same spot', async p => {
+    const settled = () => p.waitForFunction(() => !document.documentElement.dataset.swap && !document.querySelector('.side').matches(':empty'));
+    await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(400);
+    const spot = await p.evaluate(() => { const e = document.elementFromPoint(700, 300); window.spot = e.textContent.slice(0, 60); return window.spot; });
+    await p.locator('.side a[href="#obj-1-3"]').click();
+    await p.waitForFunction(() => document.documentElement.dataset.swap === 'page', null, { polling: 10 });
+    await settled();
+    assert(await p.evaluate(() => scrollY) === 0 && /cloud/i.test(await p.locator('h1').textContent()), 'the new page does not start at its top');
+    assert(await p.locator('.side a.on[href="#obj-1-3"]').count(), 'the menu does not show the new page');
+    await p.goBack(); await p.waitForFunction(() => /appliances/i.test(document.querySelector('h1').textContent)); await settled(); await p.waitForTimeout(300);
+    const y = await p.evaluate(() => scrollY), now = await p.evaluate(() => document.elementFromPoint(700, 300).textContent.slice(0, 60));
+    assert(Math.abs(y - 1500) < 3 && now === spot, `Back lands at ${y}, on "${now}"`);
+  }, MOTION],
+  ['obj-1-2', 'a figure glides to its new height, and the pill slides', async p => {
+    const r = await p.evaluate(async () => {
+      const b = [...document.querySelectorAll('[data-w=explorer] .bar .seg button:not(.on)')][0], box = b.closest('[data-w]'), hs = [];
+      b.scrollIntoView({ block: 'center' }); hs.push(box.offsetHeight); b.click();
+      let pill = false; const t = performance.now();
+      while (performance.now() - t < 700) { await new Promise(requestAnimationFrame); hs.push(box.offsetHeight); pill ||= !!box.querySelector('.pillx'); }
+      return { hs, pill, left: !!box.querySelector('.pillx,.sliding') };
+    });
+    const [a, z] = [r.hs[0], r.hs.at(-1)];
+    assert(r.pill && !r.left, 'the pill did not slide, or stayed behind');
+    assert(a !== z && r.hs.some(h => h !== a && h !== z), `the figure jumps from ${a} to ${z}`);
+  }, MOTION],
+  ['obj-1-5', 'the menu hides and comes back, and the theme changes, behind a crossfade', async p => {
+    for (const [press, kind] of [['.top .menu', 'menu'], ['.top .menu', 'menu'], ['.themebtn', 'theme']]) {
+      await p.locator(press).click();
+      assert(await p.evaluate(() => document.documentElement.dataset.swap) === kind, `${press} does not crossfade`);
+      await p.waitForFunction(() => !document.documentElement.dataset.swap);
+    }
+    assert(await p.locator('.side').isVisible() && await p.evaluate(() => document.documentElement.dataset.menu) !== 'closed', 'the menu did not come back');
+  }, MOTION],
 ];
 
 /* The real API handlers, with only the outbound calls replaced. */
@@ -974,14 +1064,14 @@ async function pool(items, work) {
       await c.route('**/api/explain', async r => { const { status, json } = await api.explain(r.request().postDataJSON()); await r.fulfill({ status, json }); });
       await c.route('**/api/progress', async r => { const q = r.request(), { status, json } = await api.progress(q.method(), q.headers(), q.postDataJSON()); await r.fulfill({ status, json }); });
     };
-    const ctx = await browser.newContext({ viewport });
+    const calm = mode === MOTION ? 'no-preference' : 'reduce', ctx = await browser.newContext({ viewport, reducedMotion: calm });
     try {
       await wire(ctx);
       if (mode === TUTOR) await tutorOn(ctx);
       if (mode === SYNC) await syncOn(ctx);
       const page = await open(ctx, base, route, 'dark', undefined, undefined, m => errors.push(m));
       await act(page, async () => {
-        const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const other = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
         others.push(other);
         await wire(other); await syncOn(other);
         const q = await open(other, base, route, 'dark', undefined, undefined, m => errors.push(m));

@@ -85,15 +85,13 @@ function serve(root) {
 /* Where a route lives: "home", "obj-1-7", "lab" are hash routes of netplus.html; "sc200.html#home" and "pages/az900.html" name their file. */
 const urlFor = route => (route.includes('.html') ? `/${route}` : `/netplus.html#${route}`);
 
-async function open(browser, base, route, theme, viewport, initScript, onError, fonts) {
-  const page = await browser.newPage({ viewport });
+async function open(browser, base, route, theme, viewport, initScript, onError, motion) {
+  // Tools measure and press at once, so they ask for reduced motion, which switches js/motion.js off. motion: true leaves it on.
+  const page = await browser.newPage({ viewport, reducedMotion: motion ? 'no-preference' : 'reduce' });
   if (onError) {
     page.on('pageerror', e => onError(e.message));
     page.on('console', m => m.type() === 'error' && onError(`console: ${m.text()}`));
   }
-  // Fonts come from Google; the tools run offline on the fallback stack, so results do not depend on the network.
-  // fit.js measures text, so it asks for the real ones.
-  if (!fonts) await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ contentType: 'text/css', body: '' }));
   // Set the theme the way the app does, before its inline script reads it.
   await page.addInitScript(t => {
     try { if (!localStorage.getItem('csp-theme')) localStorage.setItem('csp-theme', t); } catch {}

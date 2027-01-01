@@ -13,7 +13,7 @@ python3 -m http.server 8080
 
 **API function** (`api/explain.js`) runs as a Vercel serverless function. For local testing it requires the `ANTHROPIC_API_KEY` environment variable and the Vercel CLI (`npx vercel dev`).
 
-**`tools/`** holds the dev utilities. `check.js` checks modules, lessons, quizzes, links and the API topic list; `smoke.js` opens every page at two widths and clicks through every interactive feature; `shot.js` screenshots one page in dark, light, and mobile; `snap.js` screenshots every page and compares two snapshot sets pixel by pixel. `fit.js` finds components that fall out of their boxes: it opens every page at five widths, clicks through every figure, and measures boxes and text after each click. CI runs `check.js`, `smoke.js` and `fit.js` on every PR (`.github/workflows/check.yml`). Nothing under `tools/` is part of the site. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
+**`tools/`** holds the dev utilities. `check.js` checks modules, lessons, quizzes, links and the API topic list; `smoke.js` opens every page at two widths and clicks through every interactive feature; `shot.js` screenshots one page in dark, light, and mobile; `snap.js` screenshots every page and compares two snapshot sets pixel by pixel. `fit.js` finds components that fall out of their boxes: it opens every page at five widths, clicks through every figure, and measures boxes and text after each click. `jitter.js` presses every button of every figure and reports a control that moves away from the pointer, a button that changes size, and a figure that jumps to another height (`jitter.js obj-1-7` for one page, `--shard 1/4` to split the run). CI runs `check.js`, `smoke.js` and `fit.js` on every PR (`.github/workflows/check.yml`). Nothing under `tools/` is part of the site. All but `check.js` need Playwright available to node (`npm i -g playwright` locally; the Claude Code web environment already has it, so skip the install there).
 
 ## Architecture
 
@@ -28,17 +28,20 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `js/course.js` | Which course the page shows (`cert`), read from the `course` tag |
 | `js/app.js` | Hash router (`#home`, `#dom-1`, `#obj-1-7`, `#lab`), sidebar, search, and most page views. Anything specific to one course comes from its catalog |
 | `js/site.js` | The lesson menu's show and hide button. Site-only parts: theme button, certification menu, tutor over the API, redirects from the previous site's `#/netplus/...` links |
+| `js/motion.js` | Motion for the whole site: the crossfade of a page change (`swap()`), the scroll position that Back returns to (`place`), and one click listener that makes every figure glide to a new height and the picked look slide. No figure needs code for it. The CSS part is under "Motion" in `app.css`. Readers who ask for reduced motion get none of it, and neither do the tools, except the `MOTION` scenarios in `smoke.js` |
+| `js/turn.js` | The amber "Your turn" title bar of a figure that asks something, and the quiet "Done" once it is answered. It reads both from the figure's parts, so a new task figure built from `kq-task`, `kq-bar` and `kq-msg` gets it by itself. A figure of another shape goes in `ASKS` and `done()` |
+| `fonts/` | Geist and Geist Mono, served from the site and preloaded, so text never changes face after it is drawn |
 | `js/store.js`, `js/merge.js` | Progress, in localStorage under `certstudy.progress.v1` (an artifact also syncs it to the reader's account), and the three-way merge both kinds of sync use |
 | `js/sync.js`, `api/progress.js` | Site-only sync between devices: the dialog and client, and the function that stores progress in Redis |
 | `js/ui.js` | Quiz and flashcards |
-| `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them |
+| `js/ready.js` | Saves each graded answer (right, guessed, wrong), and the readiness score and page built from them. It says to book the exam only when the score is high enough and the latest full practice exam scored 800 or more |
 | `js/widgets.js`, `components.js`, `components2.js`, `subnet.js` | Interactive figures, looked up by name from `data-w` |
 | `js/diagram-layout.js`, `js/sim-map.js` | Layout for `diagram()` and for the simulation maps. Both draw at full size for the width they get, so text is never scaled down |
 | `js/teach.js` | Figures that teach: `start` (the problem and the one idea), `worked` (an example with the thinking shown), `ask` (a question after an idea, with a reason for every answer), `recall` (answer from memory) |
 | `js/net/`, `js/terminal.js` | The simulated network: `model.js` is the state and fault scenarios, `engine.js` forwards packets, and there is one file per shell |
 | `js/labs.js` | Portal labs for any course: draws a practice admin portal from data and checks the tasks against its state. The format is at the top of the file |
 | `js/pbq.js`, `js/sim.js`, `js/plan.js`, `js/tutor.js` | PBQ lab, network simulations, study plan, tutor |
-| `js/exam.js` | Practice exam. A course whose entry in `certs/index.js` has `cases` gets the Microsoft style: a case study, single questions with answer grids, and a yes or no set, where a finished part stays closed. The sizes are the catalog's `exam.modes` |
+| `js/exam.js` | Practice exam. A course whose entry in `certs/index.js` has `cases` gets the Microsoft style: a case study, single questions with answer grids, and a yes or no set, where a finished part stays closed. The sizes are the catalog's `exam.modes`. Each exam takes questions the reader has never answered first, then the ones answered longest ago |
 | `js/kql/` | KQL (Kusto Query Language): `engine.js` runs queries, `chart.js` draws their `render` step, `console.js` is the console and the `kql*` figures. `editor.js` gives suggestions and underlines mistakes as the reader types, with Microsoft's language engine from `vendor/kusto/` in a worker (`lang-worker.js`). The engine is 0.5 MB, so it loads on the first click into an editor. `check.js` proves that it accepts every right answer. Loaded only by pages that use them |
 | `js/soc.js` | Security operations figures: `ruletuner` (runs a Sentinel rule's query on the practice data for every scheduled time), `liveresp` (practice live response console), `windows`. Loaded only by pages that use them |
 | `js/forms.js` | Figures any course can use that need no practice data: `form` (a portal screen to fill in), `triage` (pick the rows that matter), `steps` |
@@ -54,7 +57,8 @@ Each course has its own page and shares every script: `netplus.html` is Network+
 | `certs/secplus/` | Security+ SY0-801, the same shape. `logs.js` is the practice company of the log viewer: seven logs of one attack. Lessons, labs and questions quote its lines, times and addresses. `bank-*.js` hold the extra exam questions (append only), `sims.js` and `pbq.js` the performance-based questions, `labs.js` the admin labs. `fig-commands.js` is the Commands page: there is no console, so `jobs.js` lines are shown and not run. `casefile.js`, `fig-kit.js` and `fig-tasks.js` are three exercise frames (cases, Check, Show answer, Start over): use one of them for a new figure |
 | `js/logs.js` | The log viewer (`logdesk`): filter, count, and tasks solved by tapping the line that proves it. Loaded only by pages that use it |
 | `sc200.css`, `ms700.css`, `secplus.css` | Styles only that course uses, linked by its page. A lesson's own figures have its prefix (`.l21f-` for 2-1f) |
-| `pages/az900.html` | The AZ-900 6-day cram, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900-teach.js` holds what the teaching figures of days 1 to 5 say (`check.js` asks the same of them as of a lesson); `az900.css` holds what `app.css` lacks |
+| `pages/az900.html` | The AZ-900 6-day cram, in the same design as the courses but not one of them: one `<article>` per day, all in the file. `az900.js` shows one at a time (`#day-3`, `#d3-4` for a section) and builds the menu from the headings; `az900-teach.js` holds what the teaching figures of days 1 to 5 say (`check.js` asks the same of them as of a lesson); `az900.css` holds what `app.css` lacks. `#practice` and `#exam` use the shared quiz and `js/exam.js` |
+| `certs/az900/` | Only for the practice questions and the practice exam of the cram. `catalog.js` has the exam sizes and which day teaches each objective, and is not in `certs/index.js`, because the cram has no lessons. `bank.js` holds the questions and answer grids, append only |
 | `pages/secplus.html` | Sends old bookmarks to `secplus.html` |
 
 ### Adding a course
@@ -75,6 +79,8 @@ A lesson module exports `sections` (each with `covers`, the indexes of the offic
 A figure that only one lesson uses goes in a `fig-*.js` next to the lesson, and the lesson exports it in `widgets`. Load it with `import()` if it imports `js/store.js`, because `check.js` runs lessons without a browser. If it has a Show answer button (`data-a="show"`), `smoke.js` checks by itself that every step accepts that answer.
 
 **Portal labs** are data in `certs/<key>/labs*.js`, switched on by `labs` in `certs/index.js`. A task's `test` looks at the result, never at the way there, and `how` gives the steps that `smoke.js` replays through the page, so "Show me how" is always right. `check.js` checks that nothing is solved at the start.
+
+**The guides exist first of all to get a reader through the exam.** Every topic of the official outline needs exam questions, not just a mention in a lesson. Don't let the right answer be the longest option more often than chance.
 
 **Exam questions** beyond the quizzes are in `certs/sc200/bank-*.js` (questions, grids and yes or no sets) and `case-*.js`. Append only, because progress is saved by position. Before you add some, have someone answer them without the key.
 
@@ -108,6 +114,11 @@ A sync code is the whole sign-in: 80 random bits, stored only as a hash. `api/pr
 - **Traffic diagrams show the reply too.** Flows loop the request, then the return path; a one-way flow says why.
 - **Everything stays inside its box.** A port, badge or label belongs wholly inside the box it describes or wholly outside it, never across the edge. `fit.js` fails on it.
 - **Nothing changes height when a reader selects or steps.** Put varying captions in `.dstk`, which sizes to the tallest.
+- **One set of sizes.** Controls are 32, 36, 40 or 44px high, corners 6, 8, 10, 12 or 14px, and a figure's side margin is 16px. Text is whole pixels. Times are `--fast` and `--mid`.
+- **A picked button never changes its font weight,** because that changes its width and moves its neighbours. Use `-webkit-text-stroke: var(--bold)`.
+- **Motion has a job:** it shows what changed or where it went. A figure may grow once for its longest text, and `js/motion.js` holds that height. A press that adds or opens something, so it has to change the height, gets `data-grow="ok"` for `jitter.js`.
+- **Amber title bars mean "your turn", and nothing else.** A figure that asks is amber until it is done, and one that informs never is.
+- **The page being read has an outline in the lesson menu,** in every course and the AZ-900 cram.
 - **Write for beginners,** and spell out acronyms.
 - **Colours come from the tokens** at the top of `app.css`, which use `light-dark()`. Text a student needs uses `--ink` or `--ink2`; `--mut` is for secondary labels.
 - **Slate blue surfaces, quiet colour.** Plain grey read as monotone, and saturated colour everywhere read as artificial, so stay between the two. The surfaces are the same slate blue on every page: `--page` is behind everything, `--panel` is the inside of a figure, `--bg` is a box on either, and `--panel2` is table heads. The dark page is not near-black.

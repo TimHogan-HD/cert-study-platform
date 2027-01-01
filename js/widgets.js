@@ -73,7 +73,7 @@ function cast(el) {
     return { sw, rt, hosts, far, H };
   }
   function draw() {
-    const W = s.clientWidth; const { sw, rt, hosts, far } = nodes(W);
+    const W = s.clientWidth; if (!W) return; const { sw, rt, hosts, far } = nodes(W);
     const p = Math.min(1, t);
     const recv = h => m === 'uni' ? h.l === 'C' : m === 'bro' ? h.role !== 'src' && hosts.includes(h) : m === 'mul' ? h.role === 'g' : (m === 'any' ? h.l === 'E' : false);
     let g = '';

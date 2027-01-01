@@ -1,8 +1,10 @@
 // Which course this page is. Each course has its own page, marked with
 // <meta name="course" content="key"> (Network+ without one), and shares every script. Links inside a course stay plain hashes.
 import { CERTS } from '../certs/index.js';
+import az900 from '../certs/az900/catalog.js';
 const key = document.querySelector('meta[name="course"]')?.content;
-export const cert = CERTS.find(c => c.key === key) || CERTS[0];
+// AZ-900 is a cram and not a course: it has questions and an exam, but no lessons, so it is not in CERTS.
+export const cert = [...CERTS, az900].find(c => c.key === key) || CERTS[0];
 // Network+ came first, so its saved progress and tutor topics have no course name on them.
 export const FIRST = cert === CERTS[0];
 

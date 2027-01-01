@@ -1,4 +1,5 @@
 import { CERTS } from '../certs/index.js';
+import { swap } from './motion.js';
 // What the public site needs and a claude.ai artifact does not. Every page of the site has
 // <meta name="tutor-api">; without that tag this module only answers "not the site". The tag's
 // content is the tutor's endpoint, and an empty one hides the tutor.
@@ -15,11 +16,11 @@ export function themeButton() {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'themebtn';
   const label = () => { b.textContent = isDark() ? 'Switch to light' : 'Switch to dark'; };
-  b.onclick = () => {
+  b.onclick = () => swap(() => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
     try { localStorage.setItem('csp-theme', root.dataset.theme); } catch (e) { }
     label();
-  };
+  }, 'theme');
   label();
   return b;
 }
@@ -45,6 +46,9 @@ export function openDrawer(on) {
 function toggleMenu() {
   if (narrow.matches) return openDrawer(!drawer());
   const hide = root.dataset.menu !== 'closed';
+  return swap(() => showMenu(hide), 'menu');
+}
+function showMenu(hide) {
   if (hide) root.dataset.menu = 'closed'; else delete root.dataset.menu;
   try { hide ? localStorage.setItem('csp-menu', 'closed') : localStorage.removeItem('csp-menu'); } catch (e) { }
   if (!hide) document.querySelector('.side a.on')?.scrollIntoView({ block: 'nearest' });
@@ -57,7 +61,7 @@ narrow.addEventListener('change', labelMenu);
 // ---------- certification menu ----------
 // The certifications without a course of their own. js/home.js lists them too.
 export const PAGES = [
-  { href: 'pages/az900.html', name: 'Azure Fundamentals: 6-day cram', code: 'AZ-900', note: 'AZ-900, not a full course', blurb: 'Six days to the exam, not a full course: comparison tables, exam traps and a pre-exam checklist.' },
+  { href: 'pages/az900.html', name: 'Azure Fundamentals: 6-day cram', code: 'AZ-900', note: 'AZ-900, not a full course', blurb: 'Six days to the exam, not a full course: comparison tables, exam traps, practice questions and a timed practice exam.' },
 ];
 export function certMenu(button, cert) {
   const old = document.querySelector('.certmenu');

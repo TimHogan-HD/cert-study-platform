@@ -1,7 +1,13 @@
 // The AZ-900 6-day cram: shows one day at a time, and builds the menu, the page rail and the pager from its headings.
 import { BRAND, MENU_BUTTON, TUTOR_API, askSite, certMenu, openDrawer, themeButton, wireMenu } from '../js/site.js';
+import { glideTo, place, swap } from '../js/motion.js';
+import { initTurns } from '../js/turn.js';
 import * as FIGURES from '../js/teach.js';
 import { TEACH } from './az900-teach.js';
+import { cert } from '../js/course.js';
+import { store } from '../js/store.js';
+import { quiz } from '../js/ui.js';
+import { examPage } from '../js/exam.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -11,7 +17,7 @@ const pages = $$('#view > article').map(el => ({
   el, id: el.id, title: el.dataset.title, n: +(el.id.match(/^day-(\d)$/) || [])[1] || 0,
   heads: $$('section[id]', el).map(s => ({ id: s.id, text: $('h2', s).textContent })),
 }));
-const days = pages.filter(p => p.n);
+const days = pages.filter(p => p.n), tests = pages.filter(p => p.id === 'practice' || p.id === 'exam');
 const nameOf = p => (p.n ? `Day ${p.n}: ${p.title}` : p.title);
 
 // ---------- menu ----------
@@ -23,8 +29,10 @@ side.innerHTML = `
 <a href="#home">${icon('<path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/>')}Home</a>
 <div class="grp">6-day cram</div>
 ${days.map(p => `<div class="dom" data-p="${p.id}" style="--dc:var(--d${p.el.dataset.d})"><div class="dh"><a href="#${p.id}"><span class="dnum">${p.n}</span><span>${esc(p.title)}</span></a><button aria-expanded="false" aria-label="Sections of day ${p.n}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="items">${p.heads.map((h, i) => `<a class="one" href="#${h.id}"><span class="num">${p.n}.${i + 1}</span><span>${esc(h.text)}</span></a>`).join('')}</div></div>`).join('')}
+<div class="grp">Test yourself</div>
+${tests.map(p => `<a href="#${p.id}">${icon(p.id === 'exam' ? '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>' : '<path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>')}${p.title}</a>`).join('')}
 </nav>
-<div class="foot" style="margin-top:auto;padding:16px 8px 0;font-size:12.5px;color:var(--mut)">Progress saved in this browser.</div>`;
+<div class="foot">Progress saved in this browser.</div>`;
 $('.foot').append(themeButton());
 const setOpen = (dom, on) => { dom.classList.toggle('open', on); $('button', dom).setAttribute('aria-expanded', on); };
 for (const b of $$('.dh > button', side)) b.onclick = () => { const dom = b.closest('.dom'), on = !dom.classList.contains('open'); setOpen(dom, on); dom.toggleAttribute('data-kept', on); };
@@ -59,11 +67,50 @@ const spy = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-80px 0px -70% 0px' });
 $$('#view section[id]').forEach(s => spy.observe(s));
 
+// ---------- practice questions and exam ----------
+// Ten questions at a time. New ones first, then the ones answered longest ago; "To repeat" holds misses and lucky guesses.
+async function practice(el) {
+  const BANK = await cert.bank(), all = Object.entries(BANK).flatMap(([obj, list]) => list.map((q, i) => ({ q, obj, id: `${obj}#b${i}` })));
+  const open = () => { const miss = store.get().miss; return all.filter(x => miss[x.id] && !miss[x.id].ok); };
+  let set = 'all';
+  el.innerHTML = `<div class="wrap" style="max-width:880px"><div class="head"><h1>Practice questions</h1><p class="lead">${all.length} questions in the style of the exam, ten at a time. New ones come first.</p></div><div class="seg az-sets" role="group" aria-label="Which questions"></div><div class="az-quiz"></div></div>`;
+  const bar = () => {
+    const n = open().length;
+    $('.az-sets', el).innerHTML = [['all', 'All domains'], ...cert.domains.map(d => [`${d.n}`, d.name]), ['miss', `To repeat (${n})`]].map(([k, t]) => `<button data-s="${k}" class="${k === set ? 'on' : ''}" aria-pressed="${k === set}">${t}</button>`).join('');
+    for (const b of $$('[data-s]', el)) b.onclick = () => { set = b.dataset.s; run(); };
+  };
+  function run() {
+    bar();
+    const seen = store.get().ans, t = x => seen[x.id]?.t || 0, pool = set === 'miss' ? open() : all.filter(x => set === 'all' || x.obj[0] === set);
+    const ten = pool.map(x => [Math.random(), x]).sort((a, b) => t(a[1]) - t(b[1]) || a[0] - b[0]).slice(0, 10).map(x => x[1]), host = document.createElement('div');
+    $('.az-quiz', el).replaceChildren(host);
+    if (!ten.length) { host.innerHTML = '<p>Nothing to repeat. Questions you miss or guess wait here until you get them right and feel sure.</p>'; return; }
+    quiz(host, ten.map(x => x.q), 'practice', { noSave: true, ids: ten.map(x => x.id), again: run, againLabel: 'Next ten', back: 'To repeat', onDone: bar,
+      src: k => { const o = cert.objectives.find(x => x.id === ten[k].obj); return `<a class="qsrc" href="#${o.day}">Read again: ${esc(o.title)}</a>`; } });
+  }
+  run();
+  // Misses from the practice exam count too, so the number is read again when the reader comes back.
+  addEventListener('hashchange', bar);
+}
+const drawn = new Set();
+function drawTest(p) {
+  if (drawn.has(p.id)) return;
+  drawn.add(p.id);
+  p.id === 'exam' ? examPage(p.el, cert) : practice(p.el);
+}
+
 // ---------- router: #home, #day-3, or a section inside a day ----------
+let shown = null;
 function route() {
   const id = location.hash.slice(1), target = id ? document.getElementById(id) : null;
-  const p = pages.find(x => x.el === target || (target && x.el.contains(target))) || pages[0];
+  const p = pages.find(x => x.el === target || (target && x.el.contains(target))) || pages[0], y = place.get(), same = shown === p;
+  const go = () => show(id, target, p, y, same);
+  if (shown && !same) swap(go, 'page'); else go();
+  shown = p;
+}
+function show(id, target, p, y, same) {
   for (const x of pages) x.el.hidden = x !== p;
+  if (tests.includes(p)) drawTest(p);
   const root = document.documentElement.style, d = p.el.dataset.d || 1;
   for (const [k, v] of [['--dom', `var(--d${d})`], ['--tint', `var(--t${d})`], ['--deep', `var(--n${d})`]]) root.setProperty(k, v);
   document.body.dataset.page = p === pages[0] ? 'home' : 'lesson';
@@ -75,15 +122,20 @@ function route() {
   $$('.nav a', side).forEach(a => a.classList.toggle('on', a.hash === `#${id || 'home'}`));
   openDrawer(false);
   if (target?.matches('details')) target.open = true;
-  if (target && target !== p.el) (target.matches('section') ? $('h2', target) : target).scrollIntoView();
-  else scrollTo({ top: 0, behavior: 'instant' });
+  const to = target && target !== p.el && (target.matches('section') ? $('h2', target) : target);
+  if (y || !to) scrollTo({ top: y, behavior: 'instant' });
+  else if (same) glideTo(to); else to.scrollIntoView();
 }
 addEventListener('hashchange', route);
 // A second press on the current link must still scroll.
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash && !e.defaultPrevented) { e.preventDefault(); route(); } });
 
+// Recall answers were saved with Network+ until this page got progress of its own.
+const before = Object.entries(store.all().labs || {}).filter(([k]) => /^rc:az\d:/.test(k) && !store.get().labs[k]);
+if (before.length) store.set(s => { Object.assign(s.labs, Object.fromEntries(before)); });
 // The teaching figures. Recall answers are saved with the rest of the site's progress.
 for (const p of days) for (const el of $$('[data-w]', p.el)) FIGURES[el.dataset.w](el, TEACH[p.id][el.dataset.d]);
+initTurns();
 
 // Tables of three or more columns become one card per row on phones (app.css, .stk).
 for (const t of $$('table.t')) {

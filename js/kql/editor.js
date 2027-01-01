@@ -112,10 +112,15 @@ export function assist(ta, pre, line, draw) {
     try { run(ta.value, DB); } catch (e) { if (e.hint && e.at < m.end && Math.max(e.end, e.at + 1) > m.at) m.hint = e.hint; }
     return m;
   }
+  // One line for below the editor: where, which word, and the first sentence of the advice. The underline has the rest.
+  function brief(m) {
+    const cut = (t, n) => (t.length > n ? `${t.slice(0, n).trimEnd()}...` : t), { hint, say, spot } = explain(m), word = ta.value.slice(m.at, m.end), text = (hint || say).match(/^.*?[.?](?= |$)/)?.[0] || say;
+    return `Line ${row(m.at)}${spot || text.includes(word) ? '' : `, <code>${esc(cut(word, 24))}</code>`}: ${esc(cut(text, 110))}`;
+  }
   function report() {
     const n = marks.length, m = marks[0];
     line.classList.toggle('bad', !!n); line.disabled = !n;
-    line.innerHTML = n ? `<b>${n === 1 ? '1 mistake' : `${n} mistakes`}</b><span>Line ${row(m.at)}${m.spot ? '' : `, <code>${esc(ta.value.slice(m.at, m.end))}</code>`}: ${esc(explain(m).hint || m.say)}</span>` : `<span>${state === 'loading' ? 'Loading suggestions...' : state === 'failed' ? 'Suggestions could not load. You can still write and run queries.' : state === 'on' ? (open() ? (matchMedia('(pointer: coarse)').matches ? 'Tap a suggestion to use it' : 'Tab takes a suggestion, Esc closes the list') : !sure ? 'Checking...' : ta.value.trim() ? 'No mistakes found' : 'Start with the name of a table') : 'Suggestions appear as you type'}</span>`;
+    line.innerHTML = n ? `<b>${n === 1 ? '1 mistake' : `${n} mistakes`}</b><span>${brief(m)}</span>` : `<span>${state === 'loading' ? 'Loading suggestions...' : state === 'failed' ? 'Suggestions could not load. You can still write and run queries.' : state === 'on' ? (open() ? (matchMedia('(pointer: coarse)').matches ? 'Tap a suggestion to use it' : 'Tab takes a suggestion, Esc closes the list') : !sure ? 'Checking...' : ta.value.trim() ? 'No mistakes found' : 'Start with the name of a table') : 'Suggestions appear as you type'}</span>`;
   }
   // Not while the list is open: a step that the reader is still choosing is not a mistake.
   function check() { const q = ta.value; if (open()) return; ask('check', { q }, r => { if (q !== ta.value || open()) return; sure = true; marks = tidy(r.marks); draw(); report(); }); }
