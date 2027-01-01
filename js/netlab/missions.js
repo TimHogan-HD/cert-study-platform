@@ -1,146 +1,147 @@
-// The broken networks of the network lab. Each one starts as a network that works, then `harm` breaks one thing in it.
-// { id: saved, so never rename one; t: short name; at: the device to open first; ticket: what the user says; hint: where to look;
-//   how: steps that repair it, which smoke.js replays through the page: ['SW1', 'command', ...] in a console, or
-//   ['SRV1', { say, set: { field: value } | tick: service }] in the settings; why: what it was; exam: what to remember }
-// `tests` looks at the result only, so any repair that works counts. Names and sentences are HTML.
-import { STARTS, emptyNet, addDevice, connect, services, linkAt, lineOf } from './model.js';
+// The broken networks of the network lab. Each time a reader opens one, layouts.js draws an office with other devices, addresses
+// and ports, and `harm` breaks one thing in it. The seed says which network it was: 'layout-number'.
+// { id: saved, so never rename one; t: short name; on: the layouts it fits; inet: with an internet line; visitor: with a PC on the internet,
+//   and the web page open to it; harm(net, x, dice): breaks it, and may add to x; tests: what has to work afterwards;
+//   ticket: what the user says; hint: where to look; how: steps that repair it, which smoke.js replays through the page:
+//   ['SW1', 'command', ...] in a console, or ['SRV1', { say, set: { field: value } | tick: service }] in the settings;
+//   why: what it was; exam: what to remember }
+// Everything that names a device or an address is a function of x, which layouts.js describes. `tests` looks at the result only,
+// so any repair that works counts. Names and sentences are HTML.
+import { connect, services, linkAt } from './model.js';
+import { LAYOUTS, drawNetwork, dice } from './layouts.js';
 import { makeSim } from './sim.js';
 import { parseRule } from '../net/acl.js';
 
-const ready = net => { makeSim(net).settle(); return net; }; // every PC has its address
-const start = id => STARTS.find(s => s.id === id).make(), office = () => ready(start('office')), online = () => ready(start('online'));
-const offline = (net, ...pcs) => pcs.forEach(k => { const n = net.devices[k].nics[0]; delete net.devices.SRV1.leases?.[n.mac.toLowerCase().replace(/-/g, ':')]; Object.assign(n, { dhcp: true, ip: null, prefix: 0, gw: null, dns: [], lease: null, disconnected: true }); });
-const SRV = '192.168.20.10', IOS = ['enable', 'configure terminal'];
-
-/* Two offices, each behind its own router. */
-function branch() {
-  const net = emptyNet();
-  addDevice(net, 'pc', .14, .78); addDevice(net, 'router', .22, .25); addDevice(net, 'router', .78, .25); addDevice(net, 'server', .86, .78);
-  const { PC1, R1, R2, SRV1 } = net.devices, on = (r, p, ip, prefix) => Object.assign(r.ifs[p], { ip, prefix, shut: false });
-  connect(net, 'PC1', 'R1', 'eth0', 'Gi0/0'); connect(net, 'R1', 'R2', 'Gi0/1', 'Gi0/1'); connect(net, 'R2', 'SRV1', 'Gi0/0', 'eth0');
-  on(R1, 'Gi0/0', '10.1.1.1', 24); on(R1, 'Gi0/1', '10.0.0.1', 30); on(R2, 'Gi0/1', '10.0.0.2', 30); on(R2, 'Gi0/0', '10.2.2.1', 24);
-  Object.assign(PC1.nics[0], { dhcp: false, ip: '10.1.1.10', prefix: 24, gw: '10.1.1.1', dns: ['10.2.2.10'] });
-  Object.assign(SRV1.nics[0], { ip: '10.2.2.10', prefix: 24, gw: '10.2.2.1', dns: ['10.2.2.10'] }); SRV1.svc.dns = true; services(SRV1);
-  R1.routes.push({ net: '10.2.2.0', prefix: 24, via: '10.0.0.2' });
-  return net;
-}
-
-/* The office with internet, its web page open to the world, and PC3 somewhere on the internet. */
-const PUB = lineOf(1).you, forward = ip => ({ proto: 'tcp', lip: ip, lport: 80, if: 'Gi0/1', gport: 80 });
-function visitor() {
-  const net = start('online'); addDevice(net, 'pc', .84, .5); connect(net, 'PC3', 'Internet', 'eth0', 'Line 2');
-  net.devices.R1.natStatic = [forward(SRV)]; return ready(net);
-}
+const IOS = ['enable', 'configure terminal'], lc = s => s.toLowerCase();
+const offline = (net, x, ...pcs) => pcs.forEach(k => { const n = net.devices[k].nics[0]; delete net.devices[x.dns].leases?.[n.mac.toLowerCase().replace(/-/g, ':')]; Object.assign(n, { dhcp: true, ip: null, prefix: 0, gw: null, dns: [], lease: null, disconnected: true }); });
+const forward = (x, ip) => ({ proto: 'tcp', lip: ip, lport: 80, if: x.out, gport: 80 });
 /* A rule of an extended access list, as js/net/acl.js reads it. */
 const allow = (seq, text) => ({ seq, ...parseRule('permit', text.split(' '), true).rule });
 
 const closed = (k, ip, port, t) => ({ t, pc: k, ok: s => s.tcp(k, ip, port).state !== 'open' });
 const opens = (k, host) => ({ t: `${k} opens http://${host}`, pc: k, ok: s => { const a = s.resolve(k, host).answers?.filter(x => x.type === 'A').pop()?.data; return !!a && /200 OK/.test(s.tcp(k, a, 80, { http: { host, ua: 'curl' } }).page || ''); } });
-const BOTH = [opens('PC1', 'srv1'), opens('PC2', 'srv1')], WEB = [opens('PC1', 'www.example.com'), opens('PC2', 'www.example.com')];
+const BOTH = x => [opens('PC1', lc(x.web)), opens('PC2', lc(x.web))], WEB = () => [opens('PC1', 'www.example.com'), opens('PC2', 'www.example.com')];
+const renew = (...pcs) => pcs.map(k => [k, 'ipconfig /renew']), VLANS = ['stick', 'two'], FAR = ['sites', 'chain'];
 
 export const MISSIONS = [
-  { id: 'vlan', t: 'The moved PC', at: 'PC2', tests: BOTH,
-    ticket: 'PC2 was moved to another port of the switch. Since then it has no network. PC1 works.',
-    harm(net) { net.links = net.links.filter(l => l.a[0] !== 'PC2'); connect(net, 'PC2', 'SW1', 'eth0', 'Gi1/0/8'); offline(net, 'PC2'); },
-    hint: 'PC2 gave itself a 169.254 address, so no DHCP server heard it. Open SW1, then Ports, and compare the port of PC2 with the port of PC1.',
-    how: [['SW1', ...IOS, 'interface gi1/0/8', 'switchport access vlan 10', 'end'], ['PC2', 'ipconfig /renew']],
+  { id: 'vlan', t: 'The moved PC', on: LAYOUTS, at: x => x.pc, tests: BOTH,
+    harm(net, x, d) { x.pc = d.pick(['PC1', 'PC2']); x.ok = x.pc === 'PC1' ? 'PC2' : 'PC1'; net.links = net.links.filter(l => l.a[0] !== x.pc); connect(net, x.pc, x.sw, 'eth0', x.spare); offline(net, x, x.pc); },
+    ticket: x => `${x.pc} was moved to another port of the switch. Since then it has no network. ${x.ok} works.`,
+    hint: x => `${x.pc} gave itself a 169.254 address, so no DHCP server heard it. Open ${x.sw}, then Ports, and compare the port of ${x.pc} with the port of ${x.ok}.`,
+    how: x => [[x.sw, ...IOS, `interface ${lc(x.spare)}`, `switchport access vlan ${x.users.vlan}`, 'end'], ...renew(x.pc)],
     why: 'The new port was in VLAN 1, where every port of a switch starts. The DHCP request never left that VLAN.',
     exam: 'One user is offline after a move: check the VLAN of the port first.' },
-  { id: 'shut', t: 'After maintenance', at: 'PC1', tests: BOTH,
-    ticket: 'Somebody worked on the router last night. Now nobody reaches the server, but PC1 and PC2 still reach each other.',
-    harm(net) { net.devices.R1.ifs['Gi0/0'].shut = true; },
-    hint: 'What fails for everybody is something they share. On R1, type <code>show ip interface brief</code> and read the Status column.',
-    how: [['R1', ...IOS, 'interface gi0/0', 'no shutdown', 'end']],
-    why: 'The interface was <b>administratively down</b>: somebody typed <code>shutdown</code>. Its subinterfaces went down with it, and so did the gateway of both VLANs.',
+  { id: 'shut', t: 'After maintenance', on: LAYOUTS, tests: BOTH,
+    harm(net, x, d) { x.off = d.pick(x.up ? [x.up] : [x.users, x.srv, ...(x.wan ? [{ r: x.wan.a, if: x.wan.aIf }, { r: x.wan.b, if: x.wan.bIf }] : [])]); net.devices[x.off.r].ifs[x.off.if].shut = true; },
+    ticket: () => 'Somebody worked on the network last night. Now nobody reaches the server, but PC1 and PC2 still reach each other.',
+    hint: x => `What fails for everybody is something they share. ${x.wan ? 'On each router' : 'On R1'}, type <code>show ip interface brief</code> and read the Status column.`,
+    how: x => [[x.off.r, ...IOS, `interface ${lc(x.off.if)}`, 'no shutdown', 'end']],
+    why: x => `Interface ${x.off.if} of ${x.off.r} was <b>administratively down</b>: somebody typed <code>shutdown</code>.${x.up ? ' Its subinterfaces went down with it, and so did the gateway of both VLANs.' : ' Everything that went through it had no way left.'}`,
     exam: '"Administratively down" is a setting. "Down" alone is a cable, or the other end.' },
-  { id: 'web', t: 'The page is refused', at: 'PC1', tests: BOTH,
-    ticket: 'The server answers a ping, but its web page does not open.',
-    harm(net) { const s = net.devices.SRV1; s.svc.web = false; services(s); },
-    hint: 'A ping proves layers 1 to 3. Try <code>curl http://srv1</code>, then look at the TCP packets: what does the server answer to the SYN?',
-    how: [['SRV1', { say: 'Turn on Web server', tick: 'web' }]],
+  { id: 'web', t: 'The page is refused', on: LAYOUTS, tests: BOTH,
+    harm(net, x) { const s = net.devices[x.web]; s.svc.web = false; services(s); },
+    ticket: x => `${x.web} answers a ping, but its web page does not open.`,
+    hint: x => `A ping proves layers 1 to 3. Try <code>curl http://${lc(x.web)}</code>, then look at the TCP packets: what does the server answer to the SYN?`,
+    how: x => [[x.web, { say: 'Turn on Web server', tick: 'web' }]],
     why: 'The server answered the SYN with a reset (RST): it is there, but nothing listens on port 80. The web server was switched off.',
     exam: 'A reset means the port is closed. No answer at all points to a firewall, or to a broken path.' },
-  { id: 'gateway', t: 'The silent server', at: 'PC1', tests: BOTH,
-    ticket: 'SRV1 got its address settings by hand today. Since then, no PC reaches it.',
-    harm(net) { net.devices.SRV1.nics[0].gw = '192.168.20.254'; },
-    hint: 'Ping 192.168.20.10 from PC1, and look at the cable between SRV1 and SW1. The request arrives. What does SRV1 ask for then?',
-    how: [['SRV1', { say: 'Set the default gateway to 192.168.20.1', set: { gw: '192.168.20.1' } }]],
-    why: 'SRV1 got every request, but sent its replies to a gateway that does not exist. Its ARP question for 192.168.20.254 never got an answer.',
+  { id: 'gateway', t: 'The silent server', on: LAYOUTS, tests: BOTH,
+    harm(net, x, d) { x.bad = x.srv.net + d.pick([x.srv.gw.endsWith('.1') ? 254 : 1, d.num(200, 240)]); net.devices[x.web].nics[0].gw = x.bad; },
+    ticket: x => `${x.web} got its address settings by hand today. Since then, no PC reaches it.`,
+    hint: x => `Ping ${x.webIp} from PC1, and look at the cable of ${x.web}. The request arrives. What does ${x.web} ask for then?`,
+    how: x => [[x.web, { say: `Set the default gateway to ${x.srv.gw}`, set: { gw: x.srv.gw } }]],
+    why: x => `${x.web} got every request, but sent its replies to a gateway that does not exist. Its ARP question for ${x.bad} never got an answer.`,
     exam: 'A device with a wrong gateway still reaches its own network. Only traffic to other networks fails.' },
-  { id: 'mask', t: 'Settings by hand', at: 'PC2', tests: BOTH,
-    ticket: 'Somebody typed in the address of PC2 by hand. Now it reaches nothing, not even PC1.',
-    harm(net) { Object.assign(net.devices.PC2.nics[0], { dhcp: false, ip: '192.168.10.150', prefix: 25, lease: null }); },
-    hint: 'Open the settings of PC2. Work out which addresses are in its network with this mask. Is the gateway one of them?',
-    how: [['PC2', { say: 'Set the subnet mask to 255.255.255.0', set: { mask: '255.255.255.0' } }]],
-    why: 'With 255.255.255.128, the network of PC2 is only .128 to .255. So PC1 and the gateway looked like another network, with no way to get there.',
+  { id: 'mask', t: 'Settings by hand', on: LAYOUTS, at: x => x.pc, tests: BOTH,
+    harm(net, x, d) {
+      x.pc = d.pick(['PC1', 'PC2']); x.ok = x.pc === 'PC1' ? 'PC2' : 'PC1'; const [lo, hi, p] = x.users.gw.endsWith('.1') ? d.pick([[128, 255, 25], [192, 255, 26]]) : [0, 63, 26]; // never the part with the gateway or the other PC
+      x.range = `.${lo} to .${hi}`; x.mask = p === 25 ? '255.255.255.128' : '255.255.255.192'; Object.assign(net.devices[x.pc].nics[0], { dhcp: false, ip: x.users.net + d.num(lo + 10, hi - 10), prefix: p, lease: null });
+    },
+    ticket: x => `Somebody typed in the address of ${x.pc} by hand. Now it reaches nothing, not even ${x.ok}.`,
+    hint: x => `Open the settings of ${x.pc}. Work out which addresses are in its network with this mask. Is the gateway one of them?`,
+    how: x => [[x.pc, { say: 'Set the subnet mask to 255.255.255.0', set: { mask: '255.255.255.0' } }]],
+    why: x => `With ${x.mask}, the network of ${x.pc} is only ${x.range}. So ${x.ok} and the gateway looked like another network, with no way to get there.`,
     exam: 'The gateway must be inside the network that the address and the mask describe.' },
-  { id: 'relay', t: 'A Monday morning', at: 'PC1', tests: BOTH,
-    ticket: 'The router got a new configuration at the weekend. Today no PC gets an address.',
-    harm(net) { delete net.devices.R1.ifs['Gi0/0.10'].helper; offline(net, 'PC1', 'PC2'); },
-    hint: 'The DHCP server is in VLAN 20, and the PCs are in VLAN 10. A Discover is a broadcast. What does a router do with a broadcast?',
-    how: [['R1', ...IOS, 'interface gi0/0.10', 'ip helper-address 192.168.20.10', 'end'], ['PC1', 'ipconfig /renew'], ['PC2', 'ipconfig /renew']],
+  { id: 'relay', t: 'A Monday morning', on: LAYOUTS, tests: BOTH,
+    harm(net, x) { delete net.devices[x.users.r].ifs[x.users.if].helper; offline(net, x, 'PC1', 'PC2'); },
+    ticket: x => `${x.users.r} got a new configuration at the weekend. Today no PC gets an address.`,
+    hint: x => `The DHCP server is ${x.dns}, in another network than the PCs. A Discover is a broadcast. What does a router do with a broadcast?`,
+    how: x => [[x.users.r, ...IOS, `interface ${lc(x.users.if)}`, `ip helper-address ${x.dnsIp}`, 'end'], ...renew('PC1', 'PC2')],
     why: 'Routers do not pass broadcasts on. The DHCP relay, <code>ip helper-address</code>, was missing, so the server never heard the PCs.',
-    exam: 'DHCP server in another VLAN: the router interface of the clients needs a relay.' },
-  { id: 'trunk', t: 'Halfway there', at: 'PC1', tests: BOTH,
-    ticket: 'Both PCs can ping their gateway, 192.168.10.1, but not the server. The switch was changed yesterday.',
-    harm(net) { net.devices.SW1.ports['Gi1/0/12'].allowed = [10]; },
-    hint: 'Ping 192.168.20.10, then look at the cable between SW1 and R1. R1 sends something in VLAN 20. On SW1, type <code>show interfaces trunk</code>.',
-    how: [['SW1', ...IOS, 'interface gi1/0/12', 'switchport trunk allowed vlan add 20', 'end']],
-    why: 'The trunk to the router carried only VLAN 10. Everything that R1 sent in VLAN 20 was thrown away at the switch.',
+    exam: 'DHCP server in another network: the router interface of the clients needs a relay.' },
+  { id: 'trunk', t: 'Halfway there', on: VLANS, tests: BOTH,
+    harm(net, x) { net.devices[x.cut.sw].ports[x.cut.port].allowed = [x.users.vlan]; },
+    ticket: x => `Both PCs can ping their gateway, ${x.users.gw}, but not the server. A switch was changed yesterday.`,
+    hint: x => `Ping ${x.webIp} from PC1, and follow the packets in VLAN ${x.srv.vlan} from R1 on. Where do they end? On ${x.layout === 'two' ? 'each switch' : x.cut.sw}, type <code>show interfaces trunk</code>.`,
+    how: x => [[x.cut.sw, ...IOS, `interface ${lc(x.cut.port)}`, `switchport trunk allowed vlan add ${x.srv.vlan}`, 'end']],
+    why: x => `Port ${x.cut.port} of ${x.cut.sw} is a trunk that carried only VLAN ${x.users.vlan}. Everything in VLAN ${x.srv.vlan}, the network of the server, was thrown away there.`,
     exam: '<code>switchport trunk allowed vlan 10</code> replaces the whole list. To keep the others, use <code>add</code>.' },
-  { id: 'dns', t: 'Numbers work', at: 'PC1', tests: BOTH,
-    ticket: 'The page opens with http://192.168.20.10, but not with http://srv1.',
-    harm(net) { const d = net.devices; d.SRV1.svc.pool.dns = '192.168.20.53'; for (const k of ['PC1', 'PC2']) Object.assign(d[k].nics[0], { dns: ['192.168.20.53'], lease: { ...d[k].nics[0].lease, dns: '192.168.20.53' } }); },
-    hint: 'An address works and a name does not, so it is DNS. Type <code>ipconfig /all</code> on PC1. Which DNS server does it use, and who told it so?',
-    how: [['SRV1', { say: 'Set "DNS server to hand out" to 192.168.20.10', set: { pdns: SRV } }], ['PC1', 'ipconfig /renew'], ['PC2', 'ipconfig /renew']],
-    why: 'The DHCP server handed out 192.168.20.53 as the DNS server, and nobody has that address. The PCs kept it until they renewed.',
+  { id: 'dns', t: 'Numbers work', on: LAYOUTS, tests: BOTH,
+    harm(net, x, d) { const D = net.devices; x.bad = x.srv.net + d.num(51, 59); D[x.dns].svc.pool.dns = x.bad; for (const k of ['PC1', 'PC2']) Object.assign(D[k].nics[0], { dns: [x.bad], lease: { ...D[k].nics[0].lease, dns: x.bad } }); },
+    ticket: x => `The page opens with http://${x.webIp}, but not with http://${lc(x.web)}.`,
+    hint: x => `An address works and a name does not, so it is DNS. Type <code>ipconfig /all</code> on PC1. Which DNS server does it use, and who told it so? The DNS server here is ${x.dns}.`,
+    how: x => [[x.dns, { say: `Set "DNS server to hand out" to ${x.dnsIp}`, set: { pdns: x.dnsIp } }], ...renew('PC1', 'PC2')],
+    why: x => `The DHCP server handed out ${x.bad} as the DNS server, and nobody has that address. The PCs kept it until they renewed.`,
     exam: 'A wrong DHCP option reaches every client. Repair it at the server, then renew.' },
-  { id: 'route', t: 'The way back', at: 'PC1', make: branch, tests: [opens('PC1', '10.2.2.10')],
-    ticket: 'Two offices were connected today. PC1 should open http://10.2.2.10 in the other office, but it gets no answer.',
-    harm() { },
-    hint: 'Ping 10.2.2.10 and follow the packets from cable to cable. The request arrives at SRV1, and the reply starts. On which router does it end? Type <code>show ip route</code> there.',
-    how: [['R2', ...IOS, 'ip route 10.1.1.0 255.255.255.0 10.0.0.1', 'end']],
-    why: 'R1 knew the way to the server, but R2 had no route back to 10.1.1.0. The reply reached R2 and ended there.',
+  { id: 'route', t: 'The way back', on: FAR, tests: x => [opens('PC1', x.webIp), opens('PC2', x.webIp)],
+    harm(net, x) { const r = x.mid || 'R2'; x.lost = { r, via: x.wan.aIp }; net.devices[r].routes = net.devices[r].routes.filter(y => y.net !== x.users.net + 0); },
+    ticket: x => `Two offices were connected today. The PCs should open http://${x.webIp} in the other office, but they get no answer.`,
+    hint: x => `Ping ${x.webIp} and follow the packets from cable to cable. The request arrives at ${x.web}, and the reply starts. On which router does it end? Type <code>show ip route</code> there.`,
+    how: x => [[x.lost.r, ...IOS, `ip route ${x.users.net}0 255.255.255.0 ${x.lost.via}`, 'end']],
+    why: x => `The way to the server was known, but ${x.lost.r} had no route back to ${x.users.net}0. The reply reached ${x.lost.r} and ended there.`,
     exam: 'Every route needs a route back. Check both directions.' },
-  { id: 'default', t: 'No way out', at: 'PC1', make: online, tests: WEB,
-    ticket: 'The office got its internet line today. Everything inside works, but http://www.example.com does not open.',
-    harm(net) { net.devices.R1.routes = []; },
-    hint: 'Ping 8.8.8.8 from PC1. Who answers, and with which words? Then type <code>show ip route</code> on R1 and read the line "Gateway of last resort".',
-    how: [['R1', ...IOS, 'ip route 0.0.0.0 0.0.0.0 203.0.113.1', 'end']],
-    why: 'R1 knew only the networks on its own interfaces. Without a default route, it had nowhere to send packets for the internet.',
+  { id: 'default', t: 'No way out', on: ['stick', 'two', 'legs', 'sites'], inet: true, tests: WEB,
+    harm(net, x) { const r = net.devices[x.edge]; r.routes = r.routes.filter(y => y.prefix); },
+    ticket: () => 'The office got its internet line today. Everything inside works, but http://www.example.com does not open.',
+    hint: x => `Ping 8.8.8.8 from PC1. Who answers, and with which words? Then type <code>show ip route</code> on ${x.edge} and read the line "Gateway of last resort".`,
+    how: x => [[x.edge, ...IOS, `ip route 0.0.0.0 0.0.0.0 ${x.gate}`, 'end']],
+    why: x => `${x.edge} knew only the networks of the office. Without a default route, it had nowhere to send packets for the internet.`,
     exam: '<code>0.0.0.0 0.0.0.0</code> is the default route. It fits every address, and is used when no better route does.' },
-  { id: 'nat', t: 'Only the server is online', at: 'PC1', make: online, tests: WEB,
-    ticket: 'SRV1 reaches the internet. PC1 and PC2 look up names, but no page of the internet opens.',
-    harm(net) { net.devices.R1.acls.NAT_INSIDE.rules = [{ seq: 10, act: 'permit', src: { ip: '192.168.20.0', wild: '0.0.0.255' } }]; },
-    hint: 'Ping 8.8.8.8 from PC1, and look at the cable between R1 and Internet. Which source address does the packet have there? Then type <code>show ip access-lists</code> on R1.',
-    how: [['R1', ...IOS, 'ip access-list standard NAT_INSIDE', 'permit 192.168.10.0 0.0.0.255', 'end']],
+  { id: 'nat', t: 'Only the server is online', on: ['stick', 'two', 'legs', 'sites'], inet: true, tests: WEB,
+    harm(net, x) { const l = net.devices[x.edge].acls[x.list]; l.rules = l.rules.slice(1); },
+    ticket: x => `${x.web} reaches the internet. PC1 and PC2 look up names, but no page of the internet opens.`,
+    hint: x => `Ping 8.8.8.8 from PC1, and look at the cable between ${x.edge} and Internet. Which source address does the packet have there? Then type <code>show ip access-lists</code> on ${x.edge}.`,
+    how: x => [[x.edge, ...IOS, `ip access-list standard ${x.list}`, `permit ${x.users.net}0 0.0.0.255`, 'end']],
     why: 'The list that says which addresses NAT translates held only the network of the server. The packets of the PCs left with a private source address, and the provider dropped them.',
     exam: 'Private addresses are not routed on the internet. One network online and another not: check what NAT translates.' },
-  { id: 'forward', t: 'The page nobody sees', at: 'PC3', make: visitor, tests: [opens('PC3', PUB)],
-    ticket: `The web page of SRV1 should be open to everybody. From the internet, PC3 tries http://${PUB} and gets no page. Inside the office, the page works.`,
-    harm(net) { net.devices.R1.natStatic = [forward('192.168.20.11')]; },
-    hint: 'Try <code>curl http://203.0.113.2</code> on PC3. Then type <code>show ip nat translations</code> on R1. To which inside address does port 80 lead, and is that SRV1?',
-    how: [['R1', ...IOS, 'no ip nat inside source static tcp 192.168.20.11 80 interface gi0/1 80', 'ip nat inside source static tcp 192.168.20.10 80 interface gi0/1 80', 'end']],
-    why: 'The port forward sent port 80 to 192.168.20.11, where no device is. R1 asked for it with ARP, and nobody answered.',
+  { id: 'forward', t: 'The page nobody sees', on: ['stick', 'two', 'legs'], inet: true, visitor: true, at: x => x.seen, tests: x => [opens(x.seen, x.pub)],
+    harm(net, x) { net.devices[x.edge].natStatic = [forward(x, x.free)]; },
+    ticket: x => `The web page of ${x.web} should be open to everybody. From the internet, ${x.seen} tries http://${x.pub} and gets no page. Inside the office, the page works.`,
+    hint: x => `Try <code>curl http://${x.pub}</code> on ${x.seen}. Then type <code>show ip nat translations</code> on ${x.edge}. To which inside address does port 80 lead, and is that ${x.web}?`,
+    how: x => [[x.edge, ...IOS, `no ip nat inside source static tcp ${x.free} 80 interface ${lc(x.out)} 80`, `ip nat inside source static tcp ${x.webIp} 80 interface ${lc(x.out)} 80`, 'end']],
+    why: x => `The port forward sent port 80 to ${x.free}, where no device is. ${x.edge} asked for it with ARP, and nobody answered.`,
     exam: 'Port forwarding is static NAT for one port: the public address and port lead to one private address and port.' },
-  { id: 'hidden', t: 'The hidden last line', at: 'PC1', make: online, tests: [...WEB, closed('PC1', SRV, 22, 'PC1 still gets no SSH (port 22) at SRV1')],
-    ticket: 'R1 has a new access list for the users: only web pages and ping are allowed. Now http://www.example.com does not open for them. The rule about SSH must stay.',
-    harm(net) { const { R1 } = net.devices; R1.acls.USERS_IN = { ext: true, rules: [allow(10, 'tcp any any eq 80'), allow(20, 'icmp any any'), allow(30, 'udp any any eq 67')] }; R1.ifs['Gi0/0.10'].acl = { in: 'USERS_IN' }; },
-    hint: 'Ping 8.8.8.8, then ping www.example.com. One works. What does a PC need before it can open a page by name? Compare that with <code>show ip access-lists</code> on R1.',
-    how: [['R1', ...IOS, 'ip access-list extended USERS_IN', 'permit udp any any eq 53', 'end']],
+  { id: 'hidden', t: 'The hidden last line', on: ['stick', 'two', 'legs', 'sites'], inet: true, tests: x => [...WEB(), closed('PC1', x.webIp, 22, `PC1 still gets no SSH (port 22) at ${x.web}`)],
+    harm(net, x, d) { const r = net.devices[x.users.r]; x.acl = d.pick(['USERS_IN', 'STAFF_IN', 'FROM_USERS']); (r.acls ||= {})[x.acl] = { ext: true, rules: [allow(10, 'tcp any any eq 80'), allow(20, 'icmp any any'), allow(30, 'udp any any eq 67')] }; r.ifs[x.users.if].acl = { in: x.acl }; },
+    ticket: x => `${x.users.r} has a new access list for the users: only web pages and ping are allowed. Now http://www.example.com does not open for them. The ban on SSH must stay.`,
+    hint: x => `Ping 8.8.8.8, then ping www.example.com. One works. What does a PC need before it can open a page by name? Compare that with <code>show ip access-lists</code> on ${x.users.r}.`,
+    how: x => [[x.users.r, ...IOS, `ip access-list extended ${x.acl}`, 'permit udp any any eq 53', 'end']],
     why: 'The list allowed web pages, ping and DHCP, but not DNS. Every access list ends with a hidden <code>deny ip any any</code>, so the lookups were dropped.',
     exam: 'What no rule allows is denied. After "allow only web", remember DNS on port 53.' },
-  { id: 'replies', t: 'Questions without answers', at: 'PC1', make: visitor, tests: [WEB[0], opens('PC3', PUB), closed('PC3', PUB, 22, `PC3, on the internet, still gets no SSH (port 22) at ${PUB}`)],
-    ticket: 'An access list now guards the line to the internet: visitors may open the web page of SRV1, and nothing else. Since then, nobody in the office gets a page from the internet. The guard must stay.',
-    harm(net) { const { R1 } = net.devices; R1.acls.OUTSIDE_IN = { ext: true, rules: [allow(10, 'tcp any host 203.0.113.2 eq 80')] }; R1.ifs['Gi0/1'].acl = { in: 'OUTSIDE_IN' }; },
-    hint: 'Ping 8.8.8.8 from PC1, and look at the cable between R1 and Internet. The answer comes back. Where does it end? An access list judges every packet by itself: which rule lets an answer in?',
-    how: [['R1', ...IOS, 'ip access-list extended OUTSIDE_IN', 'permit tcp any any established', 'permit udp host 8.8.8.8 eq 53 any', 'end']],
+  { id: 'replies', t: 'Questions without answers', on: ['stick', 'two', 'legs'], inet: true, visitor: true, tests: x => [...WEB(), opens(x.seen, x.pub), closed(x.seen, x.pub, 22, `${x.seen}, on the internet, still gets no SSH (port 22) at ${x.pub}`)],
+    harm(net, x, d) { const r = net.devices[x.edge]; x.acl = d.pick(['OUTSIDE_IN', 'FROM_INTERNET', 'GUARD']); r.acls[x.acl] = { ext: true, rules: [allow(10, `tcp any host ${x.pub} eq 80`)] }; r.ifs[x.out].acl = { in: x.acl }; },
+    ticket: x => `An access list now guards the line to the internet: visitors may open the web page of ${x.web}, and nothing else. Since then, nobody in the office gets a page from the internet. The guard must stay.`,
+    hint: x => `Ping 8.8.8.8 from PC1, and look at the cable between ${x.edge} and Internet. The answer comes back. Where does it end? An access list judges every packet by itself: which rule lets an answer in?`,
+    how: x => [[x.edge, ...IOS, `ip access-list extended ${x.acl}`, 'permit tcp any any established', 'permit udp host 8.8.8.8 eq 53 any', 'end']],
     why: 'The list also dropped the answers to questions from inside. <code>established</code> lets in TCP packets of a running conversation, and the second rule lets in the answers of the DNS server.',
     exam: 'An access list is stateless: allow the replies too. A stateful firewall remembers who asked, and allows them by itself.' },
 ];
-export function breakNet(m) { const net = (m.make || office)(); m.harm(net); net.cable = linkAt(net, m.at, 'eth0')?.id; return net; }
+
+/* A seed for the next time somebody opens this one. avoid: layouts that the reader has just seen, the latest first. */
+export function newSeed(id, avoid = []) {
+  const all = MISSIONS.find(m => m.id === id).on, left = [avoid, avoid.slice(0, 1)].map(a => all.filter(l => !a.includes(l))).find(l => l.length) || all;
+  return `${left[Math.floor(Math.random() * left.length)]}-${Math.floor(Math.random() * 1e9)}`;
+}
+/* One broken network: the mission with its texts written out for the network of this seed, and that network in `net`. */
+export function breakNet(id, seed) {
+  const m = MISSIONS.find(q => q.id === id), [layout, n] = seed.split('-'), { net, x } = drawNetwork(layout, +n, m);
+  if (m.visitor) net.devices[x.edge].natStatic = [forward(x, x.webIp)];
+  makeSim(net).settle(); // every PC has its address before something breaks
+  m.harm(net, x, dice(+n + 1)); const say = f => (typeof f === 'function' ? f(x) : f), at = say(m.at) || 'PC1'; net.cable = linkAt(net, at, 'eth0')?.id;
+  return { id, seed, net, at, t: m.t, exam: m.exam, tests: m.tests(x), ticket: m.ticket(x), hint: m.hint(x), how: m.how(x), why: say(m.why) };
+}
 /* Tries the repaired network on a copy, so the reader's packets and tables stay as they are. */
-export function tryNet(net, m) {
+export function tryNet(net, tests) {
   const copy = JSON.parse(JSON.stringify(net)), s = makeSim(copy); s.settle();
-  return m.tests.map(x => ({ t: x.t, pc: x.pc, ok: !!copy.devices[x.pc] && x.ok(s) }));
+  return tests.map(x => ({ t: x.t, pc: x.pc, ok: !!copy.devices[x.pc] && x.ok(s) }));
 }
