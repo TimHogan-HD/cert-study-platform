@@ -223,8 +223,10 @@ const SCENARIOS = [
   }],
   ['obj-2-1', 'lesson menu hides, stays hidden on every page, and comes back', async p => {
     const side = p.locator('.side'), b = p.locator('.top .menu');
-    await b.click();
-    assert(!await side.isVisible() && await b.getAttribute('aria-expanded') === 'false', 'menu did not hide');
+    assert(!await b.isVisible(), 'there are two menu buttons');
+    await p.locator('.side .foot').scrollIntoViewIfNeeded();
+    await p.click('.side .brand');
+    assert(!await side.isVisible() && await b.isVisible(), 'menu did not hide, or nothing brings it back');
     await go(p, 'obj-2-2');
     for (const page of ['sc200.html', 'pages/az900.html']) {
       assert(!await side.isVisible(), `menu came back before ${page}`);
@@ -235,11 +237,56 @@ const SCENARIOS = [
     await b.click();
     assert(await p.locator('.side.open').isVisible(), 'phone menu does not open while the wide one is hidden');
     await p.keyboard.press('Escape');
-    assert(await b.getAttribute('aria-expanded') === 'false', 'phone menu did not close');
+    assert(!await p.locator('.side.open').count(), 'phone menu did not close on Escape');
+    await b.click(); await p.click('.side .brand');
+    assert(!await p.locator('.side.open').count(), 'the top of the phone menu does not close it');
     await p.setViewportSize({ width: 1280, height: 900 });
     await b.click(); await p.reload(); await ready(p);
     assert(await side.isVisible(), 'menu did not come back');
   }],
+  ...['home', 'sc200.html#obj-1-1a', 'ms700.html#labs', 'secplus.html#netlab', 'pages/az900.html#day-2', 'index.html'].map(r => [r, 'home and the theme are in the upper right corner, and the top bar names the course', async p => {
+    for (const width of [1280, 360]) {
+      await p.setViewportSize({ width, height: 800 });
+      const far = await p.evaluate(() => innerWidth - document.querySelector('.themebtn').getBoundingClientRect().right);
+      assert(far >= 8 && far < 36, `the theme button is ${far}px from the right edge at ${width}px`);
+      if (r !== 'index.html') assert(await p.locator('.homebtn').isVisible() && await p.locator('.cname').isVisible(), `home or the course is missing at ${width}px`);
+    }
+  }]),
+  ...[['pbq', '.pbq-card', '.pbq-host'], ['secplus.html#pbq', '.pbq-card', '.pbq-host'], ['secplus.html#labs', '.pbq-card', '.po'], ['sc200.html#labs', '.pbq-card', '.po'], ['ms700.html#labs', '.pbq-card', '.po']].map(([r, card, inside]) => [r, 'a press on the open page in the menu goes back to its list', async p => {
+    await p.locator(card).nth(1).click(); await p.waitForSelector(inside);
+    await p.evaluate(() => scrollTo(0, 400));
+    await p.click('.side .nav a.on');
+    await p.waitForSelector(card);
+    assert(!await p.locator(inside).count() && await p.evaluate(() => scrollY) === 0, 'the list is not back, or not at its top');
+  }]),
+  ...['exam', 'pages/az900.html#exam'].map(r => [r, 'leaving a running exam through the menu asks first', async p => {
+    await p.locator('.ex-mode').first().click(); await p.waitForSelector('.ex-shell');
+    p.once('dialog', d => d.dismiss()); await p.click('.side .nav a.on');
+    assert(await p.locator('.ex-shell').isVisible(), 'the exam is gone after Cancel');
+    p.once('dialog', d => d.accept()); await p.click('.side .nav a.on');
+    await p.locator('.ex-mode').first().waitFor();
+    assert(!await p.locator('.ex-shell').count(), 'the exam is still there');
+  }]),
+  ['obj-1-2', 'a press on the open lesson in the menu goes back to its start', async p => {
+    await p.click('.tabs [data-t=quiz]'); await p.evaluate(() => scrollTo(0, 300));
+    await p.click('.side .nav a.on');
+    assert(await p.locator('.tabs [data-t=learn].on').count() && await p.evaluate(() => scrollY) === 0, 'not at the start of the lesson');
+  }],
+  ['pages/az900.html#practice', 'a press on the open page in the menu goes up', async p => {
+    await p.setViewportSize({ width: 1280, height: 400 }); await p.evaluate(() => scrollTo(0, 300)); await p.waitForTimeout(300);
+    await p.click('.side .nav a.on');
+    assert(await p.evaluate(() => scrollY) === 0, 'the page stayed where it was');
+  }],
+  ...['subnet', 'pages/az900.html#day-1'].map(r => [r, 'a long page has buttons to its top and its end, and a short one has none', async p => {
+    const [up, down] = [p.locator('.jump button').first(), p.locator('.jump button').last()], gap = () => p.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY);
+    assert(await up.isDisabled(), 'it offers the top at the top');
+    await down.click(); await p.waitForTimeout(100);
+    assert(await gap() < 3 && await down.isDisabled(), 'it did not reach the end');
+    await up.click(); await p.waitForTimeout(100);
+    assert(await p.evaluate(() => scrollY) === 0, 'it did not reach the top');
+    await p.evaluate(() => { location.hash = '#exam'; }); await p.waitForSelector('.ex-mode'); await p.waitForTimeout(100);
+    assert(!await p.locator('.jump').isVisible(), 'a short page has them too');
+  }]),
   ['home', 'certification menu leads to the AZ-900 page and back', async p => {
     await p.click('.certsel');
     await p.click('.certmenu a[href="pages/az900.html"]');
@@ -247,7 +294,7 @@ const SCENARIOS = [
     await p.click('.certsel');
     assert(new URL(await p.locator('.certmenu a', { hasText: 'SC-200' }).evaluate(a => a.href)).pathname === '/sc200.html', 'the menu on a page in pages/ points to the wrong folder');
     await p.keyboard.press('Escape');
-    await p.click('.side .brand');
+    await p.click('.homebtn');
     await p.waitForURL(/index\.html$/); await ready(p);
     assert(await p.locator('.pk-card').count() > 1, 'did not return to the list of certifications');
   }],
@@ -353,7 +400,7 @@ const SCENARIOS = [
     assert(/1 of 32 lessons done/.test(await card('sc200').textContent()), 'SC-200 progress is missing');
     await card('sc200').locator('.pri').click();
     await p.waitForURL(/sc200\.html#obj-1-1b$/); await ready(p);
-    await p.click('.side .brand');
+    await p.click('.homebtn');
     await p.waitForURL(/index\.html$/); await ready(p);
     await card('netplus').locator('.pri').click();
     await p.waitForURL(/netplus\.html#obj-2-2$/);
@@ -1118,7 +1165,7 @@ const SCENARIOS = [
     assert(a !== z && r.hs.some(h => h !== a && h !== z), `the figure jumps from ${a} to ${z}`);
   }, MOTION],
   ['obj-1-5', 'the menu hides and comes back, and the theme changes, behind a crossfade', async p => {
-    for (const [press, kind] of [['.top .menu', 'menu'], ['.top .menu', 'menu'], ['.themebtn', 'theme']]) {
+    for (const [press, kind] of [['.side .brand', 'menu'], ['.top .menu', 'menu'], ['.themebtn', 'theme']]) {
       await p.locator(press).click();
       assert(await p.evaluate(() => document.documentElement.dataset.swap) === kind, `${press} does not crossfade`);
       await p.waitForFunction(() => !document.documentElement.dataset.swap);
